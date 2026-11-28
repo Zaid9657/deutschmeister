@@ -56,7 +56,7 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName }) {
   };
 
   return (
-    <StageShell
+    <StageShell stage={{ kind: 'pretest', pretest }}
       eyebrow={t('pretest.first.eyebrow', lang)}
       part={part}
       title={pretest.promptDe}
@@ -130,7 +130,7 @@ function RetrievalPretest({ pretest, id, part, onBack, onDone }) {
   })();
 
   return (
-    <StageShell
+    <StageShell stage={{ kind: 'pretest', pretest }}
       eyebrow={t('stage.pretest.eyebrow', lang)}
       part={part}
       title={pretest.promptDe}

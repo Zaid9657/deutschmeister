@@ -527,7 +527,7 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed, runId, atte
   switch (stage.kind) {
     case 'warmup':
       body = warmupCard ? (
-        <StageShell variant="input" eyebrow={t('stage.warmup.eyebrow', lang)} part={stage.part} title={t('stage.warmup.title', lang)} onBack={back}>
+        <StageShell stage={stage} variant="input" eyebrow={t('stage.warmup.eyebrow', lang)} part={stage.part} title={t('stage.warmup.title', lang)} onBack={back}>
           <ReviewCard
             content={warmupCard}
             mode={warmupMode}

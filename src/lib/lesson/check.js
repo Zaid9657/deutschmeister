@@ -436,6 +436,25 @@ const caseKept = (s) => s.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/
  */
 const accentsFolded = (s) => s.normalize('NFD').replace(/\p{M}/gu, '');
 
+/**
+ * A taught number stem is grammar/spelling to learn, not a bounced key. Compare repaired words
+ * with the key, so a real slip elsewhere still gets its usual retry. ß/ss is folded already;
+ * zwei/zwo and the correct sech-/sieb- stems are untouched.
+ */
+function numberFormMistake(input, accepted) {
+  const words = (value) => normalizeAnswer(String(value)).match(/\p{L}+/gu) || [];
+  const keys = new Set(accepted.flatMap(words));
+  for (const word of words(input)) {
+    const repaired = word
+      .replace(/einsund(?=zwanzig|dreissig|vierzig|fuenfzig|sechzig|siebzig|achtzig|neunzig)/g, 'einund')
+      .replace(/sechs(?=zehn|zig)/g, 'sech')
+      .replace(/sieben(?=zehn|zig)/g, 'sieb')
+      .replace(/drei(?:s|z|sz|ssz)ig/g, 'dreissig');
+    if (word !== repaired && keys.has(repaired)) return { given: word, expected: repaired };
+  }
+  return null;
+}
+
 export function checkAnswer(userInput, expected, {
   strict = false, dictation = false, caseSensitive = false, spelling = false, choice = false, readingAnswer = false, wordOrder = false, spelledLine = null,
   contractions = false, numerals = false, sentence = null,
@@ -458,6 +477,8 @@ export function checkAnswer(userInput, expected, {
   const user = prepare(userInput);
   const rawUser = raw(userInput);
   if (!user) return { result: RESULT.WRONG, expected: accepted[0] || '' };
+  const numberForm = numberFormMistake(userInput, accepted);
+  if (numberForm) return { result: RESULT.WRONG, expected: accepted[0] || '', reason: 'number-form', numberForm };
 
   if (sentence?.opening && !keepsOpening(userInput, sentence.opening)) {
     const opening = String(userInput).trim().split(/\s+/).slice(0, sentence.opening.split(/\s+/).length).join(' ');
@@ -524,7 +545,8 @@ export function checkAnswer(userInput, expected, {
   if (!dictation && !spellingMode) {
     const variant = (s) => {
       const words = numerals && String(s ?? '').trim().split(/\s+/).length >= 3 ? numberWordsToDigits(s) : s;
-      let t = (caseSensitive ? raw : prepare)(words).replace(/(?<!\p{L})gerne(?!\p{L})/gu, 'gern')
+      let t = (caseSensitive ? raw : prepare)(words).replace(/(?<!\p{L})zwo(?!\p{L})/gu, 'zwei')
+        .replace(/(?<!\p{L})gerne(?!\p{L})/gu, 'gern')
         .replace(/(?<!\p{L})(geht|gibt)s(?!\p{L})/giu, '$1 es');
       if (contractions) {
         t = t.replace(/(?<!\p{L})zu dem(?!\p{L})/gu, 'zum').replace(/(?<!\p{L})zu der(?!\p{L})/gu, 'zur')

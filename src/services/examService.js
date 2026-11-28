@@ -139,7 +139,7 @@ export async function completeAttempt(attemptId, { answers, score, maxScore, sec
 export async function listAttempts(userId, examKey) {
   const { data, error } = await supabase
     .from('exam_attempts')
-    .select('id, started_at, completed_at, score, max_score, status')
+    .select('id, started_at, completed_at, score, max_score, status, section_scores')
     .eq('user_id', userId)
     .eq('exam_key', examKey)
     .order('started_at', { ascending: false })

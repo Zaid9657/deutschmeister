@@ -802,7 +802,8 @@ test('optional Arabic command help is shared by lesson stages and isolates readi
   assert.deepEqual(TASK_COMMANDS_AR.map(x => x[0]), ['Weiter', 'Zurück', 'Lesen', 'Hören', 'Ergänzen', 'Satz bilden', 'Fragen', 'Sprechen', 'Schreiben', 'Prüfen']);
   for (const [, text] of TASK_COMMANDS_AR) assert.match(text, /\p{Script=Arabic}/u);
   for (const lang of ['en', 'de']) assert.notEqual(t('help.commandsArabic', lang), 'help.commandsArabic');
-  assert.match(read('src/components/lesson/StageShell.jsx'), /<CommandHelp \/>/u);
+  // The bare mount proved only generic commands; the stage prop now supplies the actual task instructions.
+  assert.match(read('src/components/lesson/StageShell.jsx'), /<CommandHelp stage=\{stage\} \/>/u);
   const help = read('src/components/lesson/CommandHelp.jsx');
   assert.match(help, /<details/u);
   assert.match(help, /lang="ar" dir="rtl"/u);

@@ -7,6 +7,7 @@ import { resolveModelltest } from '../../data/modelltest';
 import { describeCourseTest } from '../../data/courseTests/description.js';
 import { FORM_KEY, formNumber, hasForm, mockForm } from '../../data/mockExams/forms.js';
 import { createAttempt, findResumableAttempt, listAttempts } from '../../services/examService';
+import { listeningAttemptAnswers, listeningNotAssessed } from '../../services/examScoring.js';
 import SEO from '../../components/SEO';
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
@@ -62,7 +63,7 @@ const ModelltestOverview = () => {
   const handleStart = async () => {
     if (!user || !mock || !canStart) return;
     setStarting(true);
-    const attempt = await createAttempt(user.id, resolved.key, mock.sections[0].minutes, form > 1 ? { [FORM_KEY]: form } : {});
+    const attempt = await createAttempt(user.id, resolved.key, mock.sections[0].minutes, listeningAttemptAnswers(mock, form > 1 ? { [FORM_KEY]: form } : {}));
     setStarting(false);
     if (attempt) navigate(`/modelltest/${examSlug}/run`, { state: { attemptId: attempt.id } });
   };
@@ -146,7 +147,7 @@ const ModelltestOverview = () => {
                       {new Date(a.completed_at || a.started_at).toLocaleDateString('de-DE')}
                     </span>
                     <Chip tone="label">
-                      {a.max_score ? `${Math.round((a.score / a.max_score) * 100)} %` : '—'}
+                      {listeningNotAssessed(a) ? 'Hören nicht vollständig bewertet' : a.max_score ? `${Math.round((a.score / a.max_score) * 100)} %` : '—'}
                     </Chip>
                   </Card>
                 </li>

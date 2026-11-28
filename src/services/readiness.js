@@ -15,7 +15,7 @@
  */
 export function readinessFromAttempts(attempts, threshold = 0.7) {
   const completed = (attempts || [])
-    .filter((a) => a && a.status === 'completed' && a.max_score)
+    .filter((a) => a && a.status === 'completed' && a.max_score && !a.section_scores?.hoeren?.unassessed)
     .slice()
     .sort((a, b) => new Date(b.completed_at || b.started_at) - new Date(a.completed_at || a.started_at));
 

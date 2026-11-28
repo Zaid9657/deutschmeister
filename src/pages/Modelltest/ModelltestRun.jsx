@@ -12,7 +12,7 @@ import {
   advanceSection,
   completeAttempt,
 } from '../../services/examService';
-import { scoreObjectiveSections, mergeListeningResult, scoreListeningAnswers, openAnswers } from '../../services/examScoring';
+import { scoreObjectiveSections, mergeListeningResult, scoreListeningAnswers, openAnswers, requiresListeningPlayback } from '../../services/examScoring';
 import { useLessonLang } from '../../lib/lesson/lessonLang.js';
 import { useExerciseDetails, fetchExerciseQuestions } from '../../hooks/useListening';
 import { selectListeningQuestions } from '../../data/courseTests/listeningQuestions.js';
@@ -65,10 +65,12 @@ const COPY = {
     play: 'Abspielen',
     playsLeft: (n) => `Noch ${n}× abspielbar (wie in der Prüfung begrenzt)`,
     noPlays: 'Keine Wiedergabe mehr — beantworten Sie die Fragen.',
+    notHeard: 'Ohne erfolgreiche Wiedergabe werden diese Hörfragen nicht bewertet. Es gibt dann kein Hörergebnis und kein Gesamturteil.',
     playFailed: 'Die Wiedergabe ist nicht gestartet. Bitte erneut versuchen — dieser Versuch zählt nicht.',
     selfCheck: 'Selbstcheck (wird nicht automatisch bewertet):',
     open: (n) => (n === 1 ? 'In diesem Teil ist noch eine Aufgabe offen.' : `In diesem Teil sind noch ${n} Aufgaben offen.`),
     openFree: 'Offene Aufgaben zählen als falsch.',
+    openCourse: 'Hörfragen ohne erfolgreiche Wiedergabe werden nicht bewertet. Andere offene Aufgaben zählen als falsch.',
     anyway: 'Trotzdem weiter',
     finishAnyway: 'Trotzdem abschließen',
     finishing: 'Wird ausgewertet…',
@@ -84,10 +86,12 @@ const COPY = {
     play: 'Play',
     playsLeft: (n) => (n === 1 ? 'You can play it once more' : `You can play it ${n} more times`),
     noPlays: 'No more plays — please answer the questions.',
+    notHeard: 'These listening questions are not assessed until the recording plays successfully. Without it, there is no listening result or overall verdict.',
     playFailed: 'The recording did not start. Please try again — this try does not count.',
     selfCheck: 'Self-check (not marked automatically):',
     open: (n) => (n === 1 ? 'One task in this part is still open.' : `${n} tasks in this part are still open.`),
     openFree: 'Open tasks count as wrong.',
+    openCourse: 'Unheard listening questions are not assessed. Other unanswered tasks count as wrong.',
     anyway: 'Continue anyway',
     finishAnyway: 'Finish anyway',
     finishing: 'Marking your test…',
@@ -99,7 +103,7 @@ const COPY = {
 
 const FIELD = 'rounded-clay border border-rule bg-white text-ink placeholder:text-graphite focus:border-siegel focus:outline-none';
 
-function MockListeningPart({ part, answers, onAnswer, registerKey, copy = COPY.de }) {
+function MockListeningPart({ part, answers, onAnswer, registerKey, copy = COPY.de, requirePlayback = false }) {
   const { exercise, questions: allQuestions, loading, error, retry } = useExerciseDetails(part.level, String(part.exerciseNumber));
   // Plays live in the saved answers (`_plays`), so a reload cannot hand out fresh ones, and a play
   // counts only once the audio has actually started (Codex rescore, 2026-10-15: a blocked or
@@ -185,6 +189,7 @@ function MockListeningPart({ part, answers, onAnswer, registerKey, copy = COPY.d
           </p>
         )}
       </Card>
+      {requirePlayback && !plays && <p role="status" className="text-sm text-graphite">{copy.notHeard}</p>}
       {questions.map((q) => {
         const qid = q.id || q.question_number;
         const key = `listening:${part.key}:${qid}`;
@@ -297,6 +302,7 @@ const ModelltestRun = () => {
   const bilingual = Boolean(mock?.sections.some((s) => s.instructionsEn));
   const english = bilingual && lessonLang !== 'de';
   const copy = COPY[english ? 'en' : 'de'];
+  const requirePlayback = requiresListeningPlayback(mock, answers);
   const isLast = mock ? sectionIndex >= mock.sections.length - 1 : false;
 
   // Once the learner submits (or time runs out) the answers are FROZEN: a retry after a failed
@@ -557,6 +563,7 @@ const ModelltestRun = () => {
 
               {part.type === 'listening' && (
                 <MockListeningPart
+                  requirePlayback={requirePlayback}
                   part={part}
                   answers={answers}
                   onAnswer={setAnswer}
@@ -594,7 +601,7 @@ const ModelltestRun = () => {
         </div>
 
         {(finishError || sectionError) && <p role="alert" className="mt-8 rounded-clay border border-accent-aprikose bg-accent-aprikose-wash p-3 text-sm font-bold text-accent-aprikose-ink">{finishError || sectionError}</p>}
-        {asking && <p role="alert" className="mt-8 rounded-clay border border-accent-aprikose bg-accent-aprikose-wash p-3 text-sm font-bold text-accent-aprikose-ink">{copy.open(open)}{section.parts.some((p) => p.type !== 'writing') ? ` ${copy.openFree}` : ''}</p>}
+        {asking && <p role="alert" className="mt-8 rounded-clay border border-accent-aprikose bg-accent-aprikose-wash p-3 text-sm font-bold text-accent-aprikose-ink">{copy.open(open)}{section.parts.some((p) => p.type !== 'writing') ? ` ${requirePlayback ? copy.openCourse : copy.openFree}` : ''}</p>}
         <Button size="lg" className="mt-8 w-full" onClick={handIn} disabled={finishing || changingSection}>
           {finishing ? copy.finishing : asking ? (isLast ? copy.finishAnyway : copy.anyway) : isLast ? copy.finish : copy.next(mock.sections[sectionIndex + 1].title)}
           <ChevronRight className="w-4 h-4" />

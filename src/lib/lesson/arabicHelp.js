@@ -1,3 +1,4 @@
+import { INSTRUCTION_AR } from './instructionArabic.js';
 import { WRITING_INSTRUCTIONS_AR, WRITING_POINTS_AR } from './writingArabic.js';
 // Optional task and recovery help. Native-reader review: takeover/arabic-for-native-reader.md.
 export const TASKS_AR = {
@@ -202,6 +203,7 @@ export const TASKS_AR = {
 };
 
 export const FEEDBACK_AR = {
+  'practice.numberFormHint': 'راجعوا صيغة العدد: einund… بلا s، وsechzehn وsechzig، وsiebzehn وsiebzig، وdreißig. وتصحّ كتابة dreissig أيضًا.',
   'scene.hear': 'استمع إلى الحوار واقرأه.',
   'scene.meaning': 'اختر الإجابة التي تبيّن معنى الحوار.',
   'scene.say': 'قل الجملة بصوتك. يمكنك سماع النموذج أولًا.',
@@ -250,7 +252,9 @@ export const FEEDBACK_AR = {
 
 /** Optional Arabic help keyed by the complete English task, not a third interface language. */
 export function taskArabic(taskEn = '') {
-  if (TASKS_AR[taskEn]) return TASKS_AR[taskEn];
+  if (TASKS_AR[taskEn] || INSTRUCTION_AR[taskEn]) return TASKS_AR[taskEn] || INSTRUCTION_AR[taskEn];
+  const generated = generatedTaskArabic(taskEn);
+  if (generated) return generated;
   let m = taskEn.match(/^Fill the gap with the right form of “(.+)”\.$/u);
   if (m) return `أكمل الفراغ بالصيغة المناسبة للفعل ${m[1]}.`;
   m = taskEn.match(/^Fill the gap with the word that goes with “(.+)”\.$/u);
@@ -259,6 +263,64 @@ export function taskArabic(taskEn = '') {
   if (m) return `رتّب الكلمات لتكوين ${m[1] === 'question' ? 'سؤال' : 'جملة'}. ابدأ بـ ${m[2]}.`;
   return null;
 }
+/** Translate complete generated commands by grammar, including every appended constraint. */
+function generatedTaskArabic(source) {
+  let text = source;
+  const suffixes = [
+    [' Write the complete sentence, not just the missing word.', 'اكتبوا الجملة كاملة، وليس الكلمة الناقصة فقط.'],
+    [' Use one word in the gap.', 'استعملوا كلمة واحدة في الفراغ.'],
+    [' Use the present tense (Präsens).', 'استعملوا زمن الحاضر Präsens.'],
+    [' Use Perfekt.', 'استعملوا زمن الماضي Perfekt.'],
+  ];
+  const tail = [];
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const [en, ar] of suffixes) if (text.endsWith(en)) {
+      text = text.slice(0, -en.length); tail.unshift(ar); changed = true; break;
+    }
+  }
+  let translated = INSTRUCTION_AR[text] || TASKS_AR[text];
+  let m;
+  if (!translated && (m = text.match(/^Build the sentence in the (present|perfect|imperative) tense \(([^)]+)\)\. Start with “([^”]+)”\. Begin with “\3”\.(?: Put “([^”]+)” before “([^”]+)”\.)?$/u))) {
+    translated = `كوّنوا الجملة باستعمال ${m[2]}، وابدؤوا بـ ${m[3]}.${m[4] ? ` ضعوا ${m[4]} قبل ${m[5]}.` : ''}`;
+  }
+  if (!translated && (m = text.match(/^Write (\d+) as one German number word\.$/u))) translated = `اكتبوا العدد ${m[1]} بكلمة ألمانية واحدة.`;
+  if (!translated && (m = text.match(/^Complete the (definite|indefinite) article for (.+?)( as the subject)?\.$/u))) translated = `أكملوا ${m[1] === 'definite' ? 'أداة التعريف' : 'أداة التنكير'} للاسم ${m[2]}${m[3] ? ' عندما يكون فاعلًا' : ''}.`;
+  if (!translated && (m = text.match(/^Complete the definite article after (.+)\.$/u))) translated = `أكملوا أداة التعريف بعد ${m[1]}.`;
+  if (!translated && (m = text.match(/^Complete (.+) in the present tense\.$/u))) translated = `أكملوا تصريف الفعل ${m[1]} في الحاضر Präsens.`;
+  if (!translated && (m = text.match(/^Complete the perfect participle of (.+)\.$/u))) translated = `أكملوا صيغة Partizip II للفعل ${m[1]}.`;
+  if (!translated && (m = text.match(/^Complete (.+) as the perfect auxiliary\.$/u))) translated = `أكملوا تصريف ${m[1]} بوصفه الفعل المساعد في Perfekt.`;
+  if (!translated && (m = text.match(/^Use the formal Sie imperative of (.+?)(; Sie is already printed)?\.$/u))) translated = `استعملوا فعل الأمر من ${m[1]} بصيغة المخاطبة الرسمية Sie.${m[2] ? ' الضمير Sie مكتوب بالفعل.' : ''}`;
+  const negations = {
+    'the statement about the computer': 'الجملة عن الحاسوب',
+    'the need for a pillow': 'الحاجة إلى وسادة',
+    'the statement that this is a bathroom': 'الجملة التي تقول إن هذا حمّام',
+    'the location of the mirror': 'المكان المذكور للمرآة',
+    'having a discount': 'الحصول على تخفيض',
+    'the colour of the curtain': 'اللون المذكور للستارة',
+    'having a mirror in the room': 'وجود مرآة في الغرفة',
+    'the location of the entrance': 'المكان المذكور للمدخل',
+    'the price of the lamp': 'الثمن المذكور للمصباح',
+    'having time on Tuesday': 'وجود وقت يوم الثلاثاء',
+    'the arrival of the bus': 'وصول الحافلة',
+    'having a car': 'امتلاك سيارة',
+    'the statement that the cupboard is new': 'الجملة التي تقول إن الخزانة جديدة',
+    'the need for a bill': 'الحاجة إلى فاتورة',
+    'the statement that the coffee is cold': 'الجملة التي تقول إن القهوة باردة',
+    'having a balcony': 'وجود شرفة',
+  };
+  if (!translated && (m = text.match(/^Negate (.+)\.$/u)) && negations[m[1]]) translated = `انفوا ${negations[m[1]]}.`;
+  const questions = {
+    'the time of the excursion': 'موعد الرحلة', 'the location of the film on Friday': 'مكان عرض الفيلم يوم الجمعة',
+    'the destination of the bus': 'وجهة الحافلة', 'which person is coming': 'الشخص الذي سيأتي',
+    'the reason': 'السبب', 'the direction': 'الاتجاه', frequency: 'عدد مرات حدوث الشيء', duration: 'المدة',
+  };
+  if (!translated && (m = text.match(/^Ask about (.+)\.$/u)) && questions[m[1]]) translated = `اسألوا عن ${questions[m[1]]}.`;
+  if (!translated && text === 'Ask which person is coming.') translated = 'اسألوا من سيأتي.';
+  return translated ? [translated, ...tail].join(' ') : null;
+}
+
 export function feedbackArabic(key, values = {}) {
   return (FEEDBACK_AR[key] || '').replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
 }

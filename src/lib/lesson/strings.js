@@ -201,6 +201,7 @@ export const STRINGS = {
     'practice.wholeSentence': 'Whole sentence',
     'practice.tip': 'Tip: {hint}',
     'practice.caseHint': 'Watch the capitalisation.',
+    'practice.numberFormHint': "Check the number word: einund… (not einsund…), sechzehn/sechzig, siebzehn/siebzig, dreißig (also dreissig).",
 
     // ── derived exercises (match / word order / listen & choose) ────────────
     'match.instructions': 'Tap a German word, then its English translation.',
@@ -304,6 +305,8 @@ export const STRINGS = {
     // ── recap ────────────────────────────────────────────────────────────────
     'recap.firstTry': '{pct} % on the first try',
     'recap.canDo.title': 'What you can do now',
+    'recap.canDo.practised': 'What you practised in this lesson',
+    'recap.canDo.checkpoint': 'You have practised these goals. At the chapter checkpoint, you can try new tasks and see what you can do on your own.',
     'recap.canDo.inCheck.written': 'Shown in the final check, in writing.',
     'recap.canDo.inCheck.spoken': 'Shown in the final check, by speaking or in writing.',
     'recap.canDo.notInCheck': 'Not shown in the final check yet.',
@@ -719,6 +722,7 @@ export const STRINGS = {
     'practice.wholeSentence': 'Ganzer Satz',
     'practice.tip': 'Tipp: {hint}',
     'practice.caseHint': 'Achten Sie auf die Groß-/Kleinschreibung.',
+    'practice.numberFormHint': "Prüfen Sie das Zahlwort: einund… (ohne s), sechzehn/sechzig, siebzehn/siebzig, dreißig (auch dreissig).",
 
     // ── derived exercises (match / word order / listen & choose) ────────────
     'match.instructions': 'Tippen Sie ein deutsches Wort an, dann die englische Übersetzung.',
@@ -820,6 +824,8 @@ export const STRINGS = {
     // ── recap ────────────────────────────────────────────────────────────────
     'recap.firstTry': '{pct} % im ersten Versuch',
     'recap.canDo.title': 'Das können Sie jetzt',
+    'recap.canDo.practised': 'Das haben Sie in dieser Lektion geübt',
+    'recap.canDo.checkpoint': 'Am Kapitel-Checkpoint probieren Sie neue Aufgaben aus. Dort sehen Sie, was Ihnen schon selbstständig gelingt.',
     'recap.canDo.inCheck.written': 'Im Abschlusscheck schriftlich gezeigt.',
     'recap.canDo.inCheck.spoken': 'Im Abschlusscheck mündlich oder schriftlich gezeigt.',
     'recap.canDo.notInCheck': 'Im Abschlusscheck noch nicht gezeigt.',

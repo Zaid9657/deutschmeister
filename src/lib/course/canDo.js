@@ -36,3 +36,11 @@ export function canDoList(curriculum, done = new Set(), checked = {}) {
     return de.map((line, i) => ({ id: canDoId(l.id, i), lektionId: l.id, nr: l.nr, de: line, en: en[i], state: state === 'open' ? 'open' : seen?.[i] === true ? 'shown' : 'practise' }));
   });
 }
+
+/** Recap uses the same individual-evidence rule as the course home; no check means practice. */
+export function recapCanDo(lektion, checked = null, lang = 'en') {
+  const hasCheck = Boolean(lektion?.guided?.check);
+  return (lektion ? shownLines(lektion, lang) : []).map((line, i) => ({
+    line, shown: hasCheck && checked?.[i] === true,
+  }));
+}

@@ -215,7 +215,7 @@ export default function WortfeldStage({ stage, lektionId, group: savedGroup = 0,
   };
 
   return (
-    <StageShell
+    <StageShell stage={stage}
       eyebrow={t('stage.wortfeld.eyebrow', lang)}
       part={stage.part}
       title={stage.titleEn ? (lang === 'de' ? stage.title : stage.titleEn) : t('stage.wortfeld.title', lang, { n: words.length })}

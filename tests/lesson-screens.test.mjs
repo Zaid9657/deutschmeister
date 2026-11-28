@@ -286,7 +286,8 @@ test('I4: the final check reads every can-do state aloud, and a graded answer st
     assert.deepEqual(headings(checkShown).filter((h3) => [now, notYet].includes(h3)), [now, notYet], lng);
     assert.deepEqual(headings(checkShown.map(() => false)).filter((h3) => [now, notYet].includes(h3)), [notYet], `${lng}: nothing shown`);
     assert.deepEqual(headings(checkShown.map(() => true)).filter((h3) => [now, notYet].includes(h3)), [now], `${lng}: all shown`);
-    assert.deepEqual(headings(null).filter((h3) => [now, notYet].includes(h3)), [now], `${lng}: no check`);
+    // An absent check result proves no ability; the old [now] expectation praised missing evidence.
+    assert.deepEqual(headings(null).filter((h3) => [now, notYet].includes(h3)), [notYet], `${lng}: no check evidence`);
     fresh();
     const screen = text(recap(checkShown));
     for (const key of ['recap.canDo.inCheck.written', 'recap.canDo.notInCheck']) assert.ok(screen.includes(t(key, lng)), `${lng}: ${key} (a guest writes every turn)`);

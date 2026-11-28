@@ -13,7 +13,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import SaveProgressCard from '../course/SaveProgressCard.jsx';
 import { lessonDateFormat, t, useLessonLang } from '../../lib/lesson/strings.js';
 import { curriculumFor } from '../../data/curricula/index.js';
-import { shownLines } from '../../lib/course/canDo.js';
+import { recapCanDo } from '../../lib/course/canDo.js';
 import { clearVoices, readVoices } from '../../lib/lesson/voiceKeep.js';
 import { supabase } from '../../utils/supabase.js';
 import { checkSpeakingSupport } from '../speaking/mediaSupport.js';
@@ -120,22 +120,24 @@ export default function RecapStage({ checkShown = null, stage, accuracy, status,
   const noReading = Boolean(lektion) && lektion.links?.readingOrder == null && !lektion.guided?.read;
   const hasGoDeeper = Boolean(lektion && (listeningHref || readingHref || speakingHref));
 
-  // After a final check the can-dos stand in two lists (2026-11-25): the ones the check showed, with how
-  // (a guest, or a browser without a microphone, writes every turn), and the ones still to practise. A
-  // missed can-do never stands under „What you can do now“. Without a check there is one list, as before.
-  const canDo = lektion ? shownLines(lektion, lang) : [];
-  const rows = canDo.map((line, i) => ({ line, shown: !checkShown || checkShown[i] === true }));
+
+  // Completion records practice. Only an individual final-check result shows an ability.
+  const hasCheck = Boolean(lektion?.guided?.check);
+  const rows = recapCanDo(lektion, checkShown, lang);
+  const canDo = rows.map((row) => row.line);
   const [canSpeak] = useState(() => Boolean(user) && checkSpeakingSupport().supported);
-  const canDoLists = [
-    { title: t('recap.canDo.title', lang), how: checkShown && `recap.canDo.inCheck.${canSpeak ? 'spoken' : 'written'}`, rows: rows.filter((r) => r.shown) },
+  const canDoLists = hasCheck ? [
+    { title: t('recap.canDo.title', lang), how: `recap.canDo.inCheck.${canSpeak ? 'spoken' : 'written'}`, rows: rows.filter((r) => r.shown) },
     { title: t('recap.canDo.notYet', lang), how: 'recap.canDo.notInCheck', rows: rows.filter((r) => !r.shown) },
+  ].filter((list) => list.rows.length > 0) : [
+    { title: t('recap.canDo.practised', lang), how: 'recap.canDo.checkpoint', rows },
   ].filter((list) => list.rows.length > 0);
   const [voicesGone, setVoicesGone] = useState(false);
   const voiceOwner = user?.id;
   const voices = useMemo(() => (voicesGone ? {} : readVoices(lektion?.id, voiceOwner)), [voicesGone, lektion, voiceOwner]);
 
   return (
-    <StageShell
+    <StageShell stage={stage}
       eyebrow={t('stage.recap.eyebrow', lang)}
       part={stage.part}
       title={t('stage.recap.title', lang)}

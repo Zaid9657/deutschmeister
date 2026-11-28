@@ -132,7 +132,7 @@ export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(c
         {/* An illustrated scene gets room for its characters; the flat placeholder keeps its strip. */}
         <SituationScene lektionId={lektion.id} className={`mb-4 w-full rounded-clay border border-rule object-cover ${A11_ART.situations[lektion.id]?.src ? 'h-48 sm:h-64' : 'h-32 sm:h-40'}`} />
 
-        <StageShell
+        <StageShell stage={{ kind: 'intro' }}
           eyebrow={chapter ? ti('intro.chapter', lang, { nr: chapter.nr, title: chapterTitle }) : ti('intro.eyebrow', lang)}
           title={ti('intro.lektion', lang, { nr: lektion.nr, title: lektion.title })}
           lead={situation}
