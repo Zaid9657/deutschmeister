@@ -36,6 +36,13 @@ export {
 
 export const STRINGS = {
   en: {
+    'offer.next': 'Continue with lesson {nr}',
+    'offer.bridge': 'You have finished this lesson. The next situation to practise is “{title}”.',
+    'offer.opens': 'Your purchase opens the remaining {remaining} lessons and {checkpoints} checkpoints.',
+    'offer.opensWithTest': 'Your purchase opens the remaining {remaining} lessons and {checkpoints} checkpoints, plus the final test.',
+    'offer.once': 'Pay once for this course only, with {proDays} days of AI tools included.',
+    'offer.buy': 'Buy {code}',
+    'offer.coursePage': 'View the course',
     'help.commandsArabic': 'Task commands · مساعدة بالعربية',
     'checkpoint.exchange.title': 'A short personal conversation',
     'checkpoint.exchange.lead': 'Try these few turns with the speaking coach, using your own details and without reading a model answer.',
@@ -558,6 +565,13 @@ export const STRINGS = {
   },
 
   de: {
+    'offer.next': 'Weiter mit Lektion {nr}',
+    'offer.bridge': 'Sie haben diese Lektion abgeschlossen. Als Nächstes üben Sie die Situation „{title}“.',
+    'offer.opens': 'Mit dem Kauf öffnen Sie die übrigen {remaining} Lektionen und {checkpoints} Checkpoints.',
+    'offer.opensWithTest': 'Mit dem Kauf öffnen Sie die übrigen {remaining} Lektionen und {checkpoints} Checkpoints sowie den Abschlusstest.',
+    'offer.once': 'Einmal zahlen. Nur dieser Kurs, mit {proDays} Tagen KI-Werkzeugen inklusive.',
+    'offer.buy': '{code} kaufen',
+    'offer.coursePage': 'Kurs ansehen',
     'help.commandsArabic': 'Aufgaben verstehen · مساعدة بالعربية',
     'checkpoint.exchange.title': 'Ein kurzes persönliches Gespräch',
     'checkpoint.exchange.lead': 'Üben Sie diese wenigen Gesprächsschritte mit dem Sprechcoach: mit Ihren eigenen Angaben und ohne eine Musterantwort abzulesen.',

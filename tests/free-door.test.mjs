@@ -158,5 +158,6 @@ test('the scan is not vacuous: the known free doors are found', () => {
   assert.equal(count('src/pages/SignupPage.jsx'), 1, 'the signup page\'s "look around first" link');
   assert.match(read('src/pages/SignupPage.jsx'), /<Link to=\{FREE_COURSE_HREF\}/, 'named, not retyped');
   // The lock names the door, it does not retype it.
-  assert.match(read('src/components/LockedContentOverlay.jsx'), /setBuyIntent\(course.key\)/);
+  assert.match(read('src/components/LockedContentOverlay.jsx'), /<CourseBuyAction level=\{level\}/);
+  assert.match(read('src/lib/course/buyDestination.js'), /setBuyIntent\(course.key\)/);
 });
