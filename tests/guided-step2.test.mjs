@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import buildLesson, { isTypedItem } from '../src/lib/lesson/buildLesson.js';
 import { CURRICULUM_A11 as c } from '../src/data/curricula/a11.js';
 import { CURRICULUM_A12 as c12 } from '../src/data/curricula/a12.js';
+import * as curriculumMeta from '../src/data/curricula/meta.js';
 import { A11_META, lektionPartEstimate, lektionMinutesEstimate, STEP_SECONDS } from '../src/data/curricula/a11.meta.js';
 import { A11_ART } from '../src/data/curricula/a11.art.js';
 import * as checker from '../src/lib/lesson/check.js';
@@ -179,7 +180,9 @@ test('intro name is reused only in memory; new speech results save numbers and f
 test('guided recaps carry their story hooks after can-dos; legacy A1.2 has none', () => {
   assert.equal(stage('recap').nextHook, lesson.nextHook);
   for (const l of c.lektionen) assert.deepEqual(buildLesson({ curriculum: c, lektion: l, pool }).stages.at(-1).nextHook, l.nextHook);
-  for (const l of c12.lektionen) assert.equal(l.nextHook, undefined);
+  // Phase B gives the pilot a hook; legacy neighbours still have none.
+  assert.ok(c12.lektionen[0].nextHook.de.includes('Wohnungsanzeige'));
+  for (const l of c12.lektionen.filter(l => l.flow !== 'guided')) assert.equal(l.nextHook, undefined);
   assert.match(lesson.nextHook.de, /Bürgerbüro.*Formular/); assert.match(c.lektionen[1].dialog.setting, /Bürgerbüro/);
   const recap = read('src/components/lesson/RecapStage.jsx'); assert.ok(recap.indexOf('canDo.map') < recap.indexOf('stage.nextHook')); assert.ok(recap.indexOf('stage.nextHook') < recap.indexOf('<details className'));
 });
@@ -201,7 +204,7 @@ test('the bilingual lesson map appears only for guided lessons and agrees with t
     '../illustrations/CharacterAvatar.jsx': { default: 'CharacterAvatar' },
     '../illustrations/SituationScene.jsx': { default: 'SituationScene' },
     '../illustrations/OtterSays.jsx': { default: 'OtterSays' },
-    '../../data/curricula/a11.meta.js': { A11_META, lektionMinutesEstimate, lektionPartEstimate },
+    '../../data/curricula/meta.js': curriculumMeta,
     '../../data/curricula/a11.art.js': { A11_ART },
     '../../lib/courseFlow.js': { courseHome: () => '/course/a1.1' },
   };

@@ -150,6 +150,703 @@ export const CURRICULUM_A12 = {
     {
       nr: 1,
       id: 'a1.2-l01',
+      flow: "guided",
+      guided: {
+        "previousFlow": {
+          "flow": "legacy",
+          "stageCounts": {
+            "pretest": 1,
+            "dialog": 10,
+            "wortfeld": 16,
+            "notice": 1,
+            "phonetik": 3,
+            "practice": 7,
+            "derived": 3,
+            "dictation": 2,
+            "speaking": 3,
+            "writing": 1,
+            "requeue": null,
+            "recap": null
+          },
+          "items": {
+            "wortfeld": [
+              "ba975b9a-7b1f-4ed7-a19e-c5d4392d6e56",
+              "52e3479c-a64e-4b60-a32e-79d907d868d6",
+              "b69a07dd-e79c-47d5-aed2-dcd5d4666e32",
+              "cc7e1cdc-58d7-459a-846d-4707165d36ce",
+              "93189677-985d-44c5-af26-efc7596eede0",
+              "2dca7ab3-2cd3-464d-8dd7-072507c83664",
+              "1c064585-6ce1-4c96-8cb2-a09e3487e8de",
+              "88bc189a-41fe-452b-9961-8eec2a852c95",
+              "73e7c80c-9bc2-4b15-b363-46ebb76ff433",
+              "1698d6ad-6223-419d-98fd-e0ea0139a997",
+              "e175e730-63e8-4225-a513-62f31d2e4fb5",
+              "457964de-1284-47aa-a6ef-76204a614eef",
+              "bf28dfb3-6f9b-480c-bb82-e031c69bd132",
+              "43e2d6f9-c713-4542-8861-d482e6008be6",
+              "0354cc31-12ff-47e4-9768-77984c109ba6",
+              "4ef48528-9278-4ebb-b2bc-e4d43c4b1418"
+            ]
+          }
+        },
+        "chunks": [
+          {
+            "from": 0,
+            "to": 2,
+            "meaningLines": "99c4113b",
+            "meaning": {
+              "promptDe": "Wohin möchte Ana? Wählen Sie die Bedeutung.",
+              "promptEn": "Where does Ana want to go? Choose the meaning.",
+              "options": [
+                "To the station.",
+                "To the town hall.",
+                "To the library."
+              ],
+              "optionsDe": [
+                "Zum Bahnhof.",
+                "Zum Rathaus.",
+                "Zur Bibliothek."
+              ],
+              "answer": "To the town hall."
+            },
+            "say": {
+              "line": 0
+            }
+          },
+          {
+            "from": 2,
+            "to": 4,
+            "meaningLines": "c138f23d",
+            "meaning": {
+              "promptDe": "Wo geht Ana links? Wählen Sie die Bedeutung.",
+              "promptEn": "Where does Ana turn left? Choose the meaning.",
+              "options": [
+                "At the corner.",
+                "At the bridge.",
+                "At the station."
+              ],
+              "optionsDe": [
+                "An der Ecke.",
+                "An der Brücke.",
+                "Am Bahnhof."
+              ],
+              "answer": "At the corner."
+            },
+            "say": {
+              "line": 2
+            }
+          },
+          {
+            "from": 4,
+            "to": 6,
+            "meaningLines": "e27abc38",
+            "meaning": {
+              "promptDe": "Was ist dort? Wählen Sie die Bedeutung.",
+              "promptEn": "What is there? Choose the meaning.",
+              "options": [
+                "A pharmacy and a bank.",
+                "A station and a hotel.",
+                "Only a church."
+              ],
+              "optionsDe": [
+                "Eine Apotheke und eine Bank.",
+                "Ein Bahnhof und ein Hotel.",
+                "Nur eine Kirche."
+              ],
+              "answer": "A pharmacy and a bank."
+            },
+            "say": {
+              "line": 4
+            }
+          },
+          {
+            "from": 6,
+            "to": 8,
+            "meaningLines": "17476a28",
+            "meaning": {
+              "promptDe": "Wo ist die Haltestelle? Wählen Sie die Bedeutung.",
+              "promptEn": "Where is the stop? Choose the meaning.",
+              "options": [
+                "At the square.",
+                "At the pharmacy.",
+                "At the station."
+              ],
+              "optionsDe": [
+                "Am Platz.",
+                "An der Apotheke.",
+                "Am Bahnhof."
+              ],
+              "answer": "At the square."
+            },
+            "say": {
+              "line": 6
+            }
+          },
+          {
+            "from": 8,
+            "to": 10,
+            "meaningLines": "0d1e75c6",
+            "meaning": {
+              "promptDe": "Was sagt Frau Fischer über Bremen? Wählen Sie die Bedeutung.",
+              "promptEn": "What does Frau Fischer say about Bremen? Choose the meaning.",
+              "options": [
+                "There is no tram.",
+                "There is no metro.",
+                "There is no town hall."
+              ],
+              "optionsDe": [
+                "Es gibt keine Straßenbahn.",
+                "Es gibt keine U-Bahn.",
+                "Es gibt kein Rathaus."
+              ],
+              "answer": "There is no metro."
+            },
+            "say": {
+              "line": 8
+            }
+          }
+        ],
+        "read": {
+          "titleDe": "Eine Nachricht von Frau Fischer",
+          "titleEn": "A message from Frau Fischer",
+          "instructionDe": "Lesen Sie die Nachricht. Frau Fischer beschreibt einen anderen Weg zum Rathaus. Beantworten Sie die zwei Fragen.",
+          "instructionEn": "Read the message. Frau Fischer describes another route to the town hall. Answer the two questions.",
+          "text": "Guten Tag, Ana! Ich bin heute in der Stadt. Die Haltestelle ist an der Ecke. Gehen Sie zuerst geradeaus bis zur Kirche und dann rechts. Das Rathaus ist rechts, die Bank ist links. Am Platz ist die Brücke. Mit der Straßenbahn kommen Sie ins Zentrum. In Bremen gibt es keine U-Bahn. Bis gleich! Frau Fischer",
+          "questions": [
+            {
+              "promptDe": "Wo ist die Haltestelle? Wählen Sie die Antwort.",
+              "promptEn": "Where is the stop? Choose the answer.",
+              "options": [
+                "At the corner.",
+                "At the pharmacy.",
+                "At the bridge."
+              ],
+              "optionsDe": [
+                "An der Ecke.",
+                "An der Apotheke.",
+                "An der Brücke."
+              ],
+              "answer": "At the corner.",
+              "explanationDe": "Frau Fischer schreibt: Die Haltestelle ist an der Ecke.",
+              "explanationEn": "Frau Fischer writes: the stop is at the corner."
+            },
+            {
+              "promptDe": "Wohin gehen Sie nach der Kirche? Wählen Sie die Antwort.",
+              "promptEn": "Which way do you go after the church? Choose the answer.",
+              "options": [
+                "To the left.",
+                "To the right.",
+                "Straight ahead."
+              ],
+              "optionsDe": [
+                "Nach links.",
+                "Nach rechts.",
+                "Geradeaus."
+              ],
+              "answer": "To the right.",
+              "explanationDe": "In der Nachricht steht: Gehen Sie zuerst geradeaus bis zur Kirche und dann rechts.",
+              "explanationEn": "The message says: go straight ahead to the church first and then right."
+            }
+          ]
+        },
+        "check": {
+          "partner": "Frau Fischer",
+          "open": {
+            "de": "Gestern waren Sie mit Ana auf dem Fest. Heute suchen Sie selbst den Weg. Fragen und antworten Sie Frau Fischer mit eigenen Worten. Nehmen Sie sich Zeit.",
+            "en": "Yesterday you were at the party with Ana. Today you find your own way. Ask and answer Frau Fischer in your own words. Take your time."
+          },
+          "passed": {
+            "de": "Sie haben nach dem Weg gefragt, Richtungen verstanden und selbst einen Weg erklärt. Ana hat das Rathaus gefunden. Jetzt geht es weiter zur Wohnungssuche.",
+            "en": "You asked the way, understood directions and explained a route yourself. Ana has found the town hall. Next comes the search for a flat."
+          },
+          "shown": [
+            null,
+            {
+              "de": "Ich kann links, rechts und geradeaus in kurzen gehörten Wegbeschreibungen erkennen.",
+              "en": "I can recognise left, right and straight ahead in short spoken directions."
+            },
+            {
+              "de": "Ich kann mit vorgegebenen Angaben sagen, wo die Haltestelle ist.",
+              "en": "I can use given facts to say where the stop is."
+            },
+            null
+          ],
+          "turns": [
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Guten Tag. Wohin möchten Sie?",
+                "en": "Hello. Where would you like to go?"
+              },
+              "taskDe": "Fragen Sie Frau Fischer höflich nach dem Weg zum Rathaus.",
+              "taskEn": "Politely ask Frau Fischer the way to the town hall.",
+              "accepted": [
+                "Wie komme ich zum Rathaus?",
+                "Wo ist das Rathaus?"
+              ],
+              "slot": "destination",
+              "meaning": {
+                "domain": "route",
+                "act": "askWay",
+                "target": "Rathaus"
+              },
+              "example": "Wie komme ich zum Rathaus?",
+              "variants": [
+                {},
+                {
+                  "taskDe": "Fragen Sie Frau Fischer höflich nach dem Weg zur Apotheke.",
+                  "taskEn": "Politely ask Frau Fischer the way to the pharmacy.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "askWay",
+                    "target": "Apotheke"
+                  },
+                  "accepted": [
+                    "Wie komme ich zur Apotheke?",
+                    "Wo ist die Apotheke?"
+                  ],
+                  "example": "Wie komme ich zur Apotheke?"
+                },
+                {
+                  "taskDe": "Fragen Sie Frau Fischer höflich nach dem Weg zur Kirche.",
+                  "taskEn": "Politely ask Frau Fischer the way to the church.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "askWay",
+                    "target": "Kirche"
+                  },
+                  "accepted": [
+                    "Wie komme ich zur Kirche?",
+                    "Wo ist die Kirche?"
+                  ],
+                  "example": "Wie komme ich zur Kirche?"
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "taskDe": "Hören Sie. Wohin gehen Sie zuerst? Antworten Sie auf Deutsch.",
+              "taskEn": "Listen. Which way do you go first? Answer in German.",
+              "accepted": [
+                "Geradeaus.",
+                "Ich gehe …"
+              ],
+              "slot": "direction",
+              "meaning": {
+                "domain": "route",
+                "act": "direction",
+                "steps": [
+                  "geradeaus"
+                ],
+                "heardSteps": [
+                  "geradeaus",
+                  "links"
+                ],
+                "focus": 0
+              },
+              "listen": "Gehen Sie zuerst geradeaus. Dann gehen Sie links.",
+              "example": "Geradeaus.",
+              "variants": [
+                {},
+                {
+                  "taskDe": "Hören Sie. Wohin gehen Sie zuerst? Antworten Sie auf Deutsch.",
+                  "taskEn": "Listen. Which way do you go first? Answer in German.",
+                  "listen": "Gehen Sie zuerst links. Dann gehen Sie geradeaus.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "direction",
+                    "steps": [
+                      "links"
+                    ],
+                    "heardSteps": [
+                      "links",
+                      "geradeaus"
+                    ],
+                    "focus": 0
+                  },
+                  "accepted": [
+                    "Links.",
+                    "Ich gehe …"
+                  ],
+                  "example": "Links."
+                },
+                {
+                  "taskDe": "Hören Sie. Wohin gehen Sie zuerst? Antworten Sie auf Deutsch.",
+                  "taskEn": "Listen. Which way do you go first? Answer in German.",
+                  "listen": "Gehen Sie zuerst rechts. Dann gehen Sie links.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "direction",
+                    "steps": [
+                      "rechts"
+                    ],
+                    "heardSteps": [
+                      "rechts",
+                      "links"
+                    ],
+                    "focus": 0
+                  },
+                  "accepted": [
+                    "Rechts.",
+                    "Ich gehe …"
+                  ],
+                  "example": "Rechts."
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "taskDe": "Hören Sie. Wohin gehen Sie dann? Antworten Sie auf Deutsch.",
+              "taskEn": "Listen. Which way do you go next? Answer in German.",
+              "accepted": [
+                "Links.",
+                "Dann gehe ich …"
+              ],
+              "slot": "direction",
+              "meaning": {
+                "domain": "route",
+                "act": "direction",
+                "steps": [
+                  "links"
+                ],
+                "heardSteps": [
+                  "geradeaus",
+                  "links"
+                ],
+                "focus": 1
+              },
+              "listen": "Gehen Sie geradeaus. Dann gehen Sie links.",
+              "example": "Dann links.",
+              "variants": [
+                {},
+                {
+                  "taskDe": "Hören Sie. Wohin gehen Sie dann? Antworten Sie auf Deutsch.",
+                  "taskEn": "Listen. Which way do you go next? Answer in German.",
+                  "listen": "Gehen Sie geradeaus. Dann gehen Sie rechts.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "direction",
+                    "steps": [
+                      "rechts"
+                    ],
+                    "heardSteps": [
+                      "geradeaus",
+                      "rechts"
+                    ],
+                    "focus": 1
+                  },
+                  "accepted": [
+                    "Rechts.",
+                    "Ich gehe …"
+                  ],
+                  "example": "Rechts."
+                },
+                {
+                  "taskDe": "Hören Sie. Wohin gehen Sie dann? Antworten Sie auf Deutsch.",
+                  "taskEn": "Listen. Which way do you go next? Answer in German.",
+                  "listen": "Gehen Sie links. Dann gehen Sie geradeaus.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "direction",
+                    "steps": [
+                      "geradeaus"
+                    ],
+                    "heardSteps": [
+                      "links",
+                      "geradeaus"
+                    ],
+                    "focus": 1
+                  },
+                  "accepted": [
+                    "Geradeaus.",
+                    "Ich gehe …"
+                  ],
+                  "example": "Geradeaus."
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "taskDe": "Hören Sie. Wohin gehen Sie an der Ecke? Antworten Sie auf Deutsch.",
+              "taskEn": "Listen. Which way do you go at the corner? Answer in German.",
+              "accepted": [
+                "Rechts.",
+                "Ich gehe …"
+              ],
+              "slot": "direction",
+              "meaning": {
+                "domain": "route",
+                "act": "direction",
+                "steps": [
+                  "rechts"
+                ],
+                "heardSteps": [
+                  "rechts"
+                ],
+                "focus": 0
+              },
+              "listen": "Gehen Sie an der Ecke rechts.",
+              "example": "Rechts.",
+              "variants": [
+                {},
+                {
+                  "taskDe": "Hören Sie. Wohin gehen Sie an der Ecke? Antworten Sie auf Deutsch.",
+                  "taskEn": "Listen. Which way do you go at the corner? Answer in German.",
+                  "listen": "Gehen Sie an der Ecke geradeaus.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "direction",
+                    "steps": [
+                      "geradeaus"
+                    ],
+                    "heardSteps": [
+                      "geradeaus"
+                    ],
+                    "focus": 0
+                  },
+                  "accepted": [
+                    "Geradeaus.",
+                    "Ich gehe …"
+                  ],
+                  "example": "Geradeaus."
+                },
+                {
+                  "taskDe": "Hören Sie. Wohin gehen Sie an der Ecke? Antworten Sie auf Deutsch.",
+                  "taskEn": "Listen. Which way do you go at the corner? Answer in German.",
+                  "listen": "Gehen Sie an der Ecke links.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "direction",
+                    "steps": [
+                      "links"
+                    ],
+                    "heardSteps": [
+                      "links"
+                    ],
+                    "focus": 0
+                  },
+                  "accepted": [
+                    "Links.",
+                    "Ich gehe …"
+                  ],
+                  "example": "Links."
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Entschuldigung, wo ist die Haltestelle?",
+                "en": "Excuse me, where is the stop?"
+              },
+              "taskDe": "Haltestelle: am Platz. Sagen Sie Frau Fischer in einem Satz, wo die Haltestelle ist.",
+              "taskEn": "The stop is at the square. Tell Frau Fischer where the stop is, in one sentence.",
+              "accepted": [
+                "Die Haltestelle ist …",
+                "… ist die Haltestelle."
+              ],
+              "slot": "location",
+              "meaning": {
+                "domain": "route",
+                "act": "stop",
+                "place": {
+                  "prep": "an",
+                  "noun": "Platz"
+                }
+              },
+              "example": "Die Haltestelle ist am Platz.",
+              "variants": [
+                {},
+                {
+                  "taskDe": "Haltestelle: an der Ecke. Sagen Sie Frau Fischer in einem Satz, wo die Haltestelle ist.",
+                  "taskEn": "The stop is at the corner. Tell Frau Fischer where the stop is, in one sentence.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "stop",
+                    "place": {
+                      "prep": "an",
+                      "noun": "Ecke"
+                    }
+                  },
+                  "example": "Die Haltestelle ist an der Ecke."
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Und wo hält die Straßenbahn?",
+                "en": "And where does the tram stop?"
+              },
+              "taskDe": "Haltestelle: an der Ecke. Sagen Sie in einem Satz, wo die Straßenbahn hält.",
+              "taskEn": "The stop is at the corner. Say where the tram stops, in one sentence.",
+              "accepted": [
+                "Die Haltestelle ist …",
+                "… hält die Straßenbahn."
+              ],
+              "slot": "location",
+              "meaning": {
+                "domain": "route",
+                "act": "stop",
+                "place": {
+                  "prep": "an",
+                  "noun": "Ecke"
+                }
+              },
+              "example": "Die Haltestelle ist an der Ecke.",
+              "variants": [
+                {},
+                {
+                  "taskDe": "Haltestelle: am Platz. Sagen Sie in einem Satz, wo die Straßenbahn hält.",
+                  "taskEn": "The stop is at the square. Say where the tram stops, in one sentence.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "stop",
+                    "place": {
+                      "prep": "an",
+                      "noun": "Platz"
+                    }
+                  },
+                  "example": "Die Haltestelle ist am Platz."
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Jetzt frage ich Sie: Wie komme ich zum Rathaus?",
+                "en": "Now I ask you: how do I get to the town hall?"
+              },
+              "taskDe": "Zum Rathaus: zuerst geradeaus, dann links. Erklären Sie Frau Fischer den Weg in einem Satz mit Sie.",
+              "taskEn": "To the town hall: straight ahead first, then left. Explain the route to Frau Fischer in one sentence using Sie.",
+              "accepted": [
+                "Gehen Sie …",
+                "Zuerst gehen Sie …"
+              ],
+              "slot": "route",
+              "meaning": {
+                "domain": "route",
+                "act": "route",
+                "target": "Rathaus",
+                "steps": [
+                  "geradeaus",
+                  "links"
+                ],
+                "oneSentence": true
+              },
+              "example": "Gehen Sie zuerst geradeaus und dann links.",
+              "variants": [
+                {},
+                {
+                  "taskDe": "Zum Rathaus: zuerst geradeaus, dann rechts. Erklären Sie Frau Fischer den Weg in einem Satz mit Sie.",
+                  "taskEn": "To the town hall: straight ahead first, then right. Explain the route to Frau Fischer in one sentence using Sie.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "route",
+                    "target": "Rathaus",
+                    "steps": [
+                      "geradeaus",
+                      "rechts"
+                    ],
+                    "oneSentence": true
+                  },
+                  "example": "Gehen Sie zuerst geradeaus und dann rechts."
+                },
+                {
+                  "taskDe": "Zum Rathaus: zuerst links, dann geradeaus. Erklären Sie Frau Fischer den Weg in einem Satz mit Sie.",
+                  "taskEn": "To the town hall: left first, then straight ahead. Explain the route to Frau Fischer in one sentence using Sie.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "route",
+                    "target": "Rathaus",
+                    "steps": [
+                      "links",
+                      "geradeaus"
+                    ],
+                    "oneSentence": true
+                  },
+                  "example": "Gehen Sie zuerst links und dann geradeaus."
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Und mit der Straßenbahn?",
+                "en": "And by tram?"
+              },
+              "taskDe": "Zum Rathaus mit der Straßenbahn: Geben Sie Frau Fischer die Anweisung in einem Satz mit Sie. Benutzen Sie nehmen.",
+              "taskEn": "To the town hall by tram: give Frau Fischer the instruction in one sentence using Sie. Use nehmen.",
+              "accepted": [
+                "Nehmen Sie …",
+                "Zum Rathaus nehmen Sie …"
+              ],
+              "slot": "transport",
+              "meaning": {
+                "domain": "route",
+                "act": "transport",
+                "target": "Rathaus",
+                "vehicle": "Straßenbahn",
+                "oneSentence": true
+              },
+              "example": "Nehmen Sie die Straßenbahn zum Rathaus.",
+              "variants": [
+                {},
+                {
+                  "cue": {
+                    "de": "Und zur Kirche? Mit der Straßenbahn?",
+                    "en": "And to the church? By tram?"
+                  },
+                  "taskDe": "Zur Kirche mit der Straßenbahn: Geben Sie Frau Fischer die Anweisung in einem Satz mit Sie. Benutzen Sie nehmen.",
+                  "taskEn": "To the church by tram: give Frau Fischer the instruction in one sentence using Sie. Use nehmen.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "transport",
+                    "target": "Kirche",
+                    "vehicle": "Straßenbahn",
+                    "oneSentence": true
+                  },
+                  "accepted": [
+                    "Nehmen Sie …",
+                    "Zur Kirche nehmen Sie …"
+                  ],
+                  "example": "Nehmen Sie die Straßenbahn zur Kirche."
+                }
+              ]
+            }
+          ],
+          "repeat": [
+            [
+              {
+                "de": "Teil 1: die Szene",
+                "en": "Part 1: the scene"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: die Szene",
+                "en": "Part 1: the scene"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: die Nachricht",
+                "en": "Part 1: the message"
+              }
+            ],
+            [
+              {
+                "de": "Teil 2: der Satz",
+                "en": "Part 2: the sentence"
+              }
+            ]
+          ]
+        }
+      },
+      nextHook: {
+        "de": "Ana hat den Weg gefunden. In Lektion 2 liest sie eine Wohnungsanzeige. Passt die Wohnung zu ihr?",
+        "en": "Ana has found her way. In Lektion 2 she reads a flat advertisement. Is the flat right for her?"
+      },
       slug: 'wie-komme-ich-zum-rathaus',
       title: 'Wie komme ich zum Rathaus?',
       situation: 'Wegbeschreibung: nach dem Weg fragen und ihn verstehen',
@@ -165,6 +862,7 @@ export const CURRICULUM_A12 = {
       primarySlug: 'basic-sentence-structure',
       minutes: 15,
       wortfeld: [
+        { de: 'Nehmen Sie', word: 'Nehmen Sie', article: null, plural: null, en: 'take … (formal request)', wordId: null },
         { de: 'der Weg', word: 'Weg', article: 'der', plural: 'Wege', en: 'way, path', wordId: 'ba975b9a-7b1f-4ed7-a19e-c5d4392d6e56' },
         { de: 'geradeaus', word: 'geradeaus', article: null, plural: null, en: 'straight ahead', wordId: '52e3479c-a64e-4b60-a32e-79d907d868d6' },
         { de: 'links', word: 'links', article: null, plural: null, en: 'left, on the left', wordId: 'b69a07dd-e79c-47d5-aed2-dcd5d4666e32' },
@@ -184,7 +882,8 @@ export const CURRICULUM_A12 = {
       ],
       dialog: {
         title: 'Am Platz vor der Kirche',
-        setting: 'Ana sucht das Rathaus. Frau Fischer wohnt in der Stadt.',
+        setting: 'Nach dem Fest sucht Ana das Rathaus. Frau Fischer hilft ihr.',
+        settingEn: 'After the party, Ana is looking for the town hall. Frau Fischer helps her.',
         lines: [
           { speaker: 'Ana', de: 'Entschuldigung, ich wohne nicht hier. Wie komme ich zum Rathaus?', en: 'Excuse me, I do not live here. How do I get to the town hall?' },
           { speaker: 'Frau Fischer', de: 'Zuerst gehen Sie geradeaus bis zur Kirche.', en: 'First you go straight ahead as far as the church.' },
@@ -192,10 +891,10 @@ export const CURRICULUM_A12 = {
           { speaker: 'Frau Fischer', de: 'Nein. Dann gehen Sie an der Ecke links.', en: 'No. Then you go left at the corner.' },
           { speaker: 'Ana', de: 'Ist die Apotheke auch da?', en: 'Is the pharmacy there too?' },
           { speaker: 'Frau Fischer', de: 'Ja. Da ist die Apotheke und auch die Bank.', en: 'Yes. There is the pharmacy and the bank too.' },
-          { speaker: 'Ana', de: 'Wo ist die Haltestelle für die Straßenbahn in der Stadt?', en: 'Where is the tram stop in town?' },
+          { speaker: 'Ana', de: 'Wo ist hier in der Stadt die Haltestelle für die Straßenbahn?', en: 'Where is the tram stop here in town?' },
           { speaker: 'Frau Fischer', de: 'Am Platz. Da ist auch die Brücke.', en: 'At the square. The bridge is there too.' },
-          { speaker: 'Ana', de: 'Und die U-Bahn? Fährt sie ins Zentrum?', en: 'And the metro? Does it go to the centre?' },
-          { speaker: 'Frau Fischer', de: 'Ja. Rechts ist die Haltestelle. Die U-Bahn fährt ins Zentrum.', en: 'Yes. The stop is on the right. The metro goes to the centre.' },
+          { speaker: 'Ana', de: 'Zuerst geradeaus, dann links zum Rathaus. Die Haltestelle ist am Platz?', en: 'Straight ahead first, then left to the town hall. The stop is at the square?' },
+          { speaker: 'Frau Fischer', de: 'Ja. Nehmen Sie die Straßenbahn ins Zentrum. Bremen hat keine U-Bahn.', en: 'Yes. Take the tram to the centre. Bremen has no metro.' },
         ],
       },
       pretest: {
@@ -206,8 +905,9 @@ export const CURRICULUM_A12 = {
       },
       notice: {
         title: 'Der Satz: das Verb steht auf Position 2',
-        bodyDe: 'Im Aussagesatz steht das Verb an zweiter Stelle: Sie **gehen** geradeaus. Steht eine Angabe vorn, rutscht das Subjekt hinter das Verb: Dann **gehen** Sie links. Auch in der W-Frage steht das Verb auf Position 2: Wie **komme** ich zum Rathaus? Feste Wendungen für den Weg: **zum** Rathaus, **zur** Kirche, **an der** Ecke — die Regel kommt in Lektion 11.',
-        bodyEn: 'In a statement the verb comes second: Sie **gehen** geradeaus. If another phrase opens the sentence, the subject moves behind the verb: Dann **gehen** Sie links. In a question with a question word the verb is second too: Wie **komme** ich zum Rathaus? Learn the route phrases as fixed chunks for now: **zum** Rathaus, **zur** Kirche, **an der** Ecke — the rule comes in Lektion 11.',
+        bodyDe: "Im Aussagesatz steht das Verb auf Position 2: Sie **gehen** geradeaus. Beginnt Dann den Satz, folgt das Subjekt: Dann **gehen** Sie links. Auch in der W-Frage: Wie **komme** ich zum Rathaus? Bei Bitten: **Gehen Sie** …, **Nehmen Sie** … . Feste Wendungen: **zum** Rathaus, **zur** Kirche, **an der** Ecke. Die Präpositionsregel kommt in Lektion 11.",
+        bodyEn: "In a statement the verb is in position 2: Sie **gehen** geradeaus. If Dann starts the sentence, the subject follows the verb: Dann **gehen** Sie links. The same in a question with a question word: Wie **komme** ich zum Rathaus? For requests: **Gehen Sie** …, **Nehmen Sie** … . Fixed route phrases: **zum** Rathaus, **zur** Kirche, **an der** Ecke. The preposition rule comes in Lektion 11.",
+        bodyAr: "في الجملة الخبرية يأتي الفعل في الموقع الثاني: Sie gehen geradeaus. إذا بدأت الجملة بـ Dann، يأتي الفاعل بعد الفعل: Dann gehen Sie links. وكذلك في السؤال الذي يبدأ بأداة استفهام: Wie komme ich zum Rathaus? وفي الطلب الرسمي: Gehen Sie … و Nehmen Sie … . احفظوا عبارات الطريق كوحدات ثابتة: zum Rathaus، zur Kirche، an der Ecke. تأتي قاعدة حروف الجر في الدرس 11.",
         examples: ['Zuerst gehen Sie geradeaus bis zur Kirche.', 'Nein. Dann gehen Sie an der Ecke links.'],
         ruleSlug: 'basic-sentence-structure',
       },

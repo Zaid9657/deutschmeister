@@ -380,7 +380,7 @@ test('no owned lesson chrome file carries a banned German chrome literal outside
   for (const f of OWNED_CHROME_FILES) {
     const src = read(f);
     for (const lit of BANNED_CHROME_LITERALS) {
-      const forms = [`'${lit}'`, `"${lit}"`, `>${lit}<`, `\`${lit}`];
+      const forms = [`'${lit}'`, `"${lit}"`, `>${lit}<`, '`' + lit + '`'];
       for (const form of forms) if (src.includes(form)) offenders.push(`${f}: ${form}`);
     }
   }
@@ -829,4 +829,23 @@ test('all four checkpoint exchanges hand personal turns to the existing coach an
   assert.match(stage, /saveCourseContext\(context\)/u);
   assert.match(stage, /type="checkbox" checked=\{reflected\}/u);
   assert.match(stage, /checkpoint.exchange.honest/u);
+});
+
+test('flow migration is visible, carries Arabic help, and every live guided stage can coexist with a legacy neighbour', async () => {
+  const { CURRICULA } = await import('../src/data/curricula/index.js');
+  const { feedbackArabic } = await import('../src/lib/lesson/arabicHelp.js');
+  const { STRINGS } = await import('../src/lib/lesson/strings.js');
+  const player = read('src/pages/lesson/LessonPlayerPage.jsx');
+  assert.match(player, /migrateRun\(storedRun, current, previous, lektion.guided\?\.previousFlow\)/);
+  assert.match(player, /stageCounts: stageItemCounts\(stages\)/);
+  assert.match(player, /migrationAt ===/);
+  assert.match(player, /<FeedbackArabicHelp keys=\{\[`run.flow./);
+  for (const action of ['mapped', 'restart']) {
+    for (const lang of ['en', 'de']) assert.ok(STRINGS[lang]['run.flow.' + action]);
+    assert.match(feedbackArabic('run.flow.' + action), /[\u0600-\u06ff]/);
+  }
+  for (const c of Object.values(CURRICULA)) {
+    for (const l of c.lektionen.filter(l => l.flow === 'guided')) assert.ok(l.guided.check.turns.length, l.id);
+    for (const l of c.lektionen.filter(l => !l.flow)) assert.equal(l.guided, undefined, l.id);
+  }
 });

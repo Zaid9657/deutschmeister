@@ -30,11 +30,15 @@ const RESULTS = 'src/components/LevelTest/LevelTestResults.jsx';
 // 1. The course home reads the meta module and mounts the orientation pieces
 // ---------------------------------------------------------------------------
 
-test('CurriculumHomePage imports A11_META and CourseWelcome', () => {
+// Phase B: a level registry supplies orientation. Welcome copy remains a
+// separately authored surface, so registering A1.2 never borrows A1.1's offer copy.
+test('CurriculumHomePage reads per-curriculum metadata and authored welcome copy', () => {
   const src = read(HOME);
-  assert.match(src, /import \{ A11_META(, [A-Za-z]+)* \} from '\.\.\/data\/curricula\/a11\.meta\.js'/, 'the page must read the meta module');
+  assert.match(src, /import \{ courseMetaFor(, [A-Za-z]+)* \} from '\.\.\/data\/curricula\/meta\.js'/);
+  assert.match(src, /const meta = courseMetaFor\(level\)/);
+  assert.match(src, /const welcomeMeta = meta\?\.aboutEn \? meta : null/);
   assert.match(src, /import CourseWelcome from '\.\.\/components\/course\/CourseWelcome\.jsx'/);
-  assert.match(src, /<CourseWelcome curriculum=\{curriculum\} meta=\{meta\}/, 'CourseWelcome must be rendered with the curriculum and its meta');
+  assert.match(src, /<CourseWelcome curriculum=\{curriculum\} meta=\{welcomeMeta\}/);
 });
 
 test('the welcome shows while nothing is finished, and otherwise behind an aria-expanded toggle', () => {
@@ -62,7 +66,7 @@ test('no tour opens by itself: the welcome is the one orientation (Wave 1, 2026-
   const src = read(HOME);
   assert.doesNotMatch(src, /import FirstRunTour|<FirstRunTour|data-tour=/);
   assert.ok(!existsSync(join(ROOT, 'src/components/course/FirstRunTour.jsx')), 'the tour component is gone, not just unmounted');
-  assert.match(src, /meta && !fresh && \(\s*<button[\s\S]{0,200}onClick=\{\(\) => setShowWelcome\(\(v\) => !v\)\}/, 'one tap re-opens the welcome');
+  assert.match(src, /welcomeMeta && !fresh && \(\s*<button[\s\S]{0,200}onClick=\{\(\) => setShowWelcome\(\(v\) => !v\)\}/, 'one tap re-opens the welcome');
 });
 
 // ---------------------------------------------------------------------------

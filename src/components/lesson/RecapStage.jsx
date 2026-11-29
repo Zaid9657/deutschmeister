@@ -122,7 +122,8 @@ export default function RecapStage({ checkShown = null, stage, accuracy, status,
 
 
   // Completion records practice. Only an individual final-check result shows an ability.
-  const hasCheck = Boolean(lektion?.guided?.check);
+  // A completed legacy run may now have guided content, but still has no check evidence.
+  const hasCheck = Boolean(lektion?.guided?.check) && (!lektion.guided.previousFlow || Array.isArray(checkShown));
   const rows = recapCanDo(lektion, checkShown, lang);
   const canDo = rows.map((row) => row.line);
   const [canSpeak] = useState(() => Boolean(user) && checkSpeakingSupport().supported);

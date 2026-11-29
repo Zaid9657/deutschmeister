@@ -102,7 +102,9 @@ test('Phase 2b: every final-check turn and checkpoint task has complete optional
   const { readFileSync } = await import('node:fs');
   const pool = JSON.parse(readFileSync(new URL('../src/data/lessonPools/a11.json', import.meta.url), 'utf8'));
   const check = (en) => { assert.ok(en, 'English source task'); assert.match(taskArabic(en) || '', /[\u0600-\u06ff]/, en); };
-  for (const lesson of CURRICULUM_A11.lektionen) for (let round = 0; round < 6; round++) {
+  // Phase B: the check contract belongs to every live guided curriculum.
+  const { CURRICULA } = await import('../src/data/curricula/index.js');
+  for (const curriculum of Object.values(CURRICULA)) for (const lesson of curriculum.lektionen.filter(l => l.flow === 'guided')) for (let round = 0; round < 6; round++) {
     for (const turn of checkTurns(lesson.guided.check, round)) check(turn.taskEn);
   }
   for (const checkpoint of CURRICULUM_A11.checkpoints) for (let round = 0; round < 8; round++) {

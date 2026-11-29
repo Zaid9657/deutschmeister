@@ -15,6 +15,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import buildLesson from '../src/lib/lesson/buildLesson.js';
+import { CURRICULA } from '../src/data/curricula/index.js';
 import { CURRICULUM_A11 as c } from '../src/data/curricula/a11.js';
 import * as strings from '../src/lib/lesson/strings.js';
 import { SESSION_COUNT, sessionOf } from '../src/lib/lesson/sessions.js';
@@ -144,8 +145,10 @@ test('I1: every guided stage header shows its part of the Lektion and no legacy 
   assert.match(player, /t\('scene\.part', lang, \{ nr: lektion\.nr, part: sessionOf\(stage\), total: SESSION_COUNT \}\)/);
 
   const covered = new Set();
-  for (const l of c.lektionen) {
-    const built = buildLesson({ curriculum: c, lektion: l, pool, dueCards: [{ cardKey: 'due' }] }).stages;
+  // Phase B: render every guided curriculum, including a course with legacy neighbours.
+  for (const curriculum of Object.values(CURRICULA)) for (const l of curriculum.lektionen.filter(l => l.flow === 'guided')) {
+    const ownPool = JSON.parse(read('src/data/lessonPools/' + curriculum.level.replaceAll('.', '') + '.json'));
+    const built = buildLesson({ curriculum, lektion: l, pool: ownPool, dueCards: [{ cardKey: 'due' }] }).stages;
     const stages = built.map((s) => ({ ...s, part: sessionOf(s) })); // what the player renders
     for (const s of stages) {
       for (const lng of LANGS) {
@@ -463,4 +466,20 @@ test('every built stage of all twelve lessons mounts closed Arabic command help'
     }
   }
   assert.ok(covered.size >= 16);
+});
+
+test('a completed run with no personal check evidence still says practised after its lesson becomes guided', async () => {
+  const RecapStage = await component('RecapStage');
+  for (const curriculum of Object.values(CURRICULA)) for (const l of curriculum.lektionen.filter(l => l.flow === 'guided')) {
+    const ownPool = JSON.parse(read('src/data/lessonPools/' + curriculum.level.replaceAll('.', '') + '.json'));
+    const stage = buildLesson({ curriculum, lektion: l, pool: ownPool }).stages.find(s => s.kind === 'recap');
+    for (const lng of LANGS) {
+      lang = lng; fresh();
+      const tree = render(RecapStage, { stage, checkShown: null, level: curriculum.level, accuracy: 1, status: 'complete', skills: [], onNext: noop });
+      // Existing guided A1.1 keeps its exact no-result presentation; converted runs
+      // with historical flow counts identify old completion as practice.
+      assert.ok(text(tree).includes(t(l.guided.previousFlow ? 'recap.canDo.practised' : 'recap.canDo.notYet', lng)), l.id);
+      assert.ok(!text(tree).includes(t('recap.canDo.title', lng)), l.id);
+    }
+  }
 });

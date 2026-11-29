@@ -396,6 +396,8 @@ export const STRINGS = {
     'plan.reset': 'Reset',
 
     // ── player page ──────────────────────────────────────────────────────────
+    'run.flow.mapped': "This lesson has new steps. You continue at your saved section.",
+    'run.flow.restart': "This lesson has new steps, so your saved place no longer matches. Please start the lesson again.",
     'player.backToCourse': 'Back to the course',
     'player.lesson': 'Lesson {nr}',
     'player.progress': 'Progress in this lesson',
@@ -914,6 +916,8 @@ export const STRINGS = {
     'plan.reset': 'Zurücksetzen',
 
     // ── player page ──────────────────────────────────────────────────────────
+    'run.flow.mapped': "Diese Lektion hat neue Schritte. Sie machen bei Ihrem gespeicherten Abschnitt weiter.",
+    'run.flow.restart': "Diese Lektion hat neue Schritte. Ihr gespeicherter Stand passt deshalb nicht mehr. Bitte beginnen Sie die Lektion noch einmal.",
     'player.backToCourse': 'Zurück zum Kurs',
     'player.lesson': 'Lektion {nr}',
     'player.progress': 'Fortschritt in dieser Lektion',

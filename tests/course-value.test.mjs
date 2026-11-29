@@ -282,3 +282,30 @@ test('Phase 2b: checkpoint passes cannot manufacture or double-tick individual c
     assert.ok(canDoList(CURRICULUM_A11, done).filter((c) => done.has(c.lektionId)).every((c) => c.state === 'practise'));
   }
 });
+
+test('every curriculum uses its own English orientation and estimates; old completions have no new ability evidence', async () => {
+  const { CURRICULA } = await import('../src/data/curricula/index.js');
+  const { courseMetaFor, courseArtFor, lektionMinutesEstimate, courseMinutesEstimate } = await import('../src/data/curricula/meta.js');
+  const { canDoLines, canDoList, recapCanDo } = await import('../src/lib/course/canDo.js');
+  for (const c of Object.values(CURRICULA)) {
+    const meta = courseMetaFor(c.level.toUpperCase());
+    assert.ok(meta, c.level);
+    assert.deepEqual(meta.chapters.flatMap(x => x.lektionen), c.lektionen.map(l => l.nr));
+    assert.deepEqual(meta.howItWorksEn.minutesEstimate, courseMinutesEstimate(c));
+    for (const l of c.lektionen) {
+      assert.deepEqual(canDoLines(l), meta.lektionIntro[l.id].canDoEn);
+      assert.equal(canDoLines(l).length, l.canDo.length);
+      assert.deepEqual(canDoLines(l, 'de'), l.canDo);
+      assert.ok(lektionMinutesEstimate(l).hi > 0);
+      const speakers = new Set(l.dialog.lines.map(x => x.speaker));
+      assert.deepEqual(new Set(meta.characters.filter(x => x.appearsIn.includes(l.nr)).map(x => x.name)), speakers);
+      assert.ok(canDoList(c, new Set([l.id]), {}).filter(x => x.lektionId === l.id).every(x => x.state === 'practise'));
+      assert.ok(recapCanDo(l).every(x => !x.shown));
+    }
+  }
+  assert.equal(Object.values(courseMetaFor('a1.2').lektionIntro).flatMap(x => x.canDoEn).length, 48);
+  assert.equal(courseArtFor('a1.2').characters.Ana, courseArtFor('a1.1').characters.Ana);
+  assert.equal(courseArtFor('a1.2').characters['Frau Fischer'], undefined, 'new cast uses the existing neutral fallback');
+  assert.deepEqual(courseArtFor('a1.2').situations, {});
+  assert.equal(courseMetaFor('unregistered'), null);
+});

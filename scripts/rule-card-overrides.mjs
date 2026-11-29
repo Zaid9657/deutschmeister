@@ -567,15 +567,16 @@ const RULE_CARD_OVERRIDES = {
   'basic-sentence-structure': {
     titleDe: 'Der Satz: das Verb steht auf Position 2',
     content: [
-      'Im Aussagesatz steht das Verb an zweiter Stelle: Sie gehen geradeaus.',
+      'Im Aussagesatz steht das Verb auf Position 2: Sie gehen geradeaus.',
       'Steht eine Angabe vorn, rutscht das Subjekt hinter das Verb: Dann gehen Sie links.',
       'Auch in der W-Frage steht das Verb auf Position 2: Wie komme ich zum Rathaus?',
       'Beispiele: Zuerst gehen Sie geradeaus bis zur Kirche.',
-      'Da ist die Apotheke und auch die Bank. Rechts ist die Haltestelle.',
-      'Die U-Bahn fährt ins Zentrum. Da ist auch die Brücke.',
+      'Da ist die Apotheke und auch die Bank. Dann gehen Sie an der Ecke links.',
+      'Nehmen Sie die Straßenbahn ins Zentrum. Da ist auch die Brücke.',
+      'Bei Bitten: Gehen Sie …, Nehmen Sie ….',
       'Feste Wendungen für den Weg: zum Rathaus, zur Kirche, an der Ecke.',
       'Die Regel dahinter kommt in Lektion 11.',
-      'English: the verb is the second element — if anything else opens the sentence, the subject moves behind the verb.',
+      'English: statements and questions with a question word use verb-second order. Learn Gehen Sie … and Nehmen Sie … as fixed requests.',
     ].join('\n'),
     commonMistakes: [
       {
@@ -589,9 +590,9 @@ const RULE_CARD_OVERRIDES = {
         explanationDe: 'In der W-Frage steht das Verb auf Position 2.',
       },
       {
-        wrong: 'Die Haltestelle rechts ist.',
-        correct: 'Rechts ist die Haltestelle.',
-        explanationDe: 'Das Verb steht nicht am Satzende. Im Aussagesatz steht es auf Position 2.',
+        wrong: 'Zuerst Sie gehen geradeaus bis zur Kirche.',
+        correct: 'Zuerst gehen Sie geradeaus bis zur Kirche.',
+        explanationDe: 'Das Verb bleibt auf Position 2. Das Subjekt steht dahinter.',
       },
     ],
   },

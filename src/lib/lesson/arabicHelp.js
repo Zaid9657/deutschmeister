@@ -2,6 +2,30 @@ import { INSTRUCTION_AR } from './instructionArabic.js';
 import { WRITING_INSTRUCTIONS_AR, WRITING_POINTS_AR } from './writingArabic.js';
 // Optional task and recovery help. Native-reader review: takeover/arabic-for-native-reader.md.
 export const TASKS_AR = {
+  "Where does Ana want to go? Choose the meaning.": "إلى أين تريد Ana أن تذهب؟ اختاروا المعنى المناسب.",
+  "Where does Ana turn left? Choose the meaning.": "أين تنعطف Ana إلى اليسار؟ اختاروا المعنى المناسب.",
+  "What is there? Choose the meaning.": "ماذا يوجد هناك؟ اختاروا المعنى المناسب.",
+  "Where is the stop? Choose the meaning.": "أين تقع المحطة؟ اختاروا المعنى المناسب.",
+  "What does Frau Fischer say about Bremen? Choose the meaning.": "ماذا تقول Frau Fischer عن Bremen؟ اختاروا المعنى المناسب.",
+  "Read the message. Frau Fischer describes another route to the town hall. Answer the two questions.": "اقرؤوا الرسالة. تصف Frau Fischer طريقًا آخر إلى مبنى البلدية. أجيبوا عن السؤالين.",
+  "Where is the stop? Choose the answer.": "أين تقع المحطة؟ اختاروا الجواب المناسب.",
+  "Which way do you go after the church? Choose the answer.": "في أي اتجاه تذهبون بعد الكنيسة؟ اختاروا الجواب المناسب.",
+  "Politely ask Frau Fischer the way to the town hall.": "اسألوا Frau Fischer بأدب عن الطريق إلى مبنى البلدية.",
+  "Politely ask Frau Fischer the way to the pharmacy.": "اسألوا Frau Fischer بأدب عن الطريق إلى الصيدلية.",
+  "Politely ask Frau Fischer the way to the church.": "اسألوا Frau Fischer بأدب عن الطريق إلى الكنيسة.",
+  "Listen. Which way do you go first? Answer in German.": "استمعوا. في أي اتجاه تذهبون أولًا؟ أجيبوا بالألمانية.",
+  "Listen. Which way do you go next? Answer in German.": "استمعوا. في أي اتجاه تذهبون بعد ذلك؟ أجيبوا بالألمانية.",
+  "Listen. Which way do you go at the corner? Answer in German.": "استمعوا. في أي اتجاه تذهبون عند الزاوية؟ أجيبوا بالألمانية.",
+  "The stop is at the square. Tell Frau Fischer where the stop is, in one sentence.": "تقع المحطة عند الساحة. أخبروا Frau Fischer بمكان المحطة في جملة واحدة.",
+  "The stop is at the corner. Tell Frau Fischer where the stop is, in one sentence.": "تقع المحطة عند الزاوية. أخبروا Frau Fischer بمكان المحطة في جملة واحدة.",
+  "The stop is at the corner. Say where the tram stops, in one sentence.": "تقع المحطة عند الزاوية. قولوا أين يتوقّف الترام في جملة واحدة.",
+  "The stop is at the square. Say where the tram stops, in one sentence.": "تقع المحطة عند الساحة. قولوا أين يتوقّف الترام في جملة واحدة.",
+  "To the town hall: straight ahead first, then left. Explain the route to Frau Fischer in one sentence using Sie.": "الطريق إلى مبنى البلدية: إلى الأمام مباشرةً أولًا، ثم إلى اليسار. اشرحوا الطريق لـ Frau Fischer في جملة واحدة باستعمال صيغة المخاطبة الرسمية Sie.",
+  "To the town hall: straight ahead first, then right. Explain the route to Frau Fischer in one sentence using Sie.": "الطريق إلى مبنى البلدية: إلى الأمام مباشرةً أولًا، ثم إلى اليمين. اشرحوا الطريق لـ Frau Fischer في جملة واحدة باستعمال صيغة المخاطبة الرسمية Sie.",
+  "To the town hall: left first, then straight ahead. Explain the route to Frau Fischer in one sentence using Sie.": "الطريق إلى مبنى البلدية: إلى اليسار أولًا، ثم إلى الأمام مباشرةً. اشرحوا الطريق لـ Frau Fischer في جملة واحدة باستعمال صيغة المخاطبة الرسمية Sie.",
+  "To the town hall by tram: give Frau Fischer the instruction in one sentence using Sie. Use nehmen.": "الذهاب إلى مبنى البلدية بالترام: وجّهوا Frau Fischer في جملة واحدة باستعمال صيغة المخاطبة الرسمية Sie والفعل nehmen.",
+  "To the church by tram: give Frau Fischer the instruction in one sentence using Sie. Use nehmen.": "الذهاب إلى الكنيسة بالترام: وجّهوا Frau Fischer في جملة واحدة باستعمال صيغة المخاطبة الرسمية Sie والفعل nehmen.",
+  "Yesterday you were at the party with Ana. Today you find your own way. Ask and answer Frau Fischer in your own words. Take your time.": "كنتم أمس في الحفل مع Ana. اليوم تجدون الطريق بأنفسكم. اسألوا Frau Fischer وأجيبوا عنها بكلماتكم. خذوا وقتكم.",
   "Name one thing you buy, in one sentence.": "اذكر شيئًا واحدًا تشتريه في جملة واحدة.",
   "Name one thing you need in the office, in one sentence.": "اذكر شيئًا واحدًا تحتاجه في المكتب في جملة واحدة.",
   "Greet her back.": "ردّ التحية عليها.",
@@ -203,6 +227,8 @@ export const TASKS_AR = {
 };
 
 export const FEEDBACK_AR = {
+  'run.flow.mapped': 'أُضيفت خطوات جديدة إلى هذا الدرس. ستتابعون من القسم الذي توقّفتم عنده.',
+  'run.flow.restart': 'أُضيفت خطوات جديدة إلى هذا الدرس، فلم يعد موضع التوقّف المحفوظ مطابقًا. يرجى البدء بالدرس من جديد.',
   'practice.numberFormHint': 'راجعوا صيغة العدد: einund… بلا s، وsechzehn وsechzig، وsiebzehn وsiebzig، وdreißig. وتصحّ كتابة dreissig أيضًا.',
   'scene.hear': 'استمع إلى الحوار واقرأه.',
   'scene.meaning': 'اختر الإجابة التي تبيّن معنى الحوار.',

@@ -586,9 +586,10 @@ test('DaF review #4 MAJOR 6: every A1.2 dialogue question names the sentence tha
       ['Und dann?', 3, 'Dann gehen Sie an der Ecke links.', 'art', 'Wie gehe ich dann?'],
       ['Ist der Weg weit?', 3, 'Nein.', 'ja'],
       ['Ist die Apotheke auch da?', 5, 'Ja.', 'ja'],
-      ['Wo ist die Haltestelle für die Straßenbahn in der Stadt?', 7, 'Am Platz.', 'ort'],
-      ['Und die U-Bahn?', null, null, 'thema'],
-      ['Fährt sie ins Zentrum?', 9, 'Ja.', 'ja'],
+      // Phase B keeps the location question and replaces the non-existent Bremen metro
+      // with Ana checking the route. Every rewritten question still needs its real answer.
+      ['Wo ist hier in der Stadt die Haltestelle für die Straßenbahn?', 7, 'Am Platz.', 'ort'],
+      ['Die Haltestelle ist am Platz?', 9, 'Ja.', 'ja'],
     ],
     2: [
       ['Die Anzeige ist von Ihnen?', 1, 'Ja.', 'ja'],

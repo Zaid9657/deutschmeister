@@ -51,7 +51,7 @@ export const RULE_CARDS = {
   },
   "basic-sentence-structure": {
     "titleDe": "Der Satz: das Verb steht auf Position 2",
-    "content": "Im Aussagesatz steht das Verb an zweiter Stelle: Sie gehen geradeaus.\nSteht eine Angabe vorn, rutscht das Subjekt hinter das Verb: Dann gehen Sie links.\nAuch in der W-Frage steht das Verb auf Position 2: Wie komme ich zum Rathaus?\nBeispiele: Zuerst gehen Sie geradeaus bis zur Kirche.\nDa ist die Apotheke und auch die Bank. Rechts ist die Haltestelle.\nDie U-Bahn fährt ins Zentrum. Da ist auch die Brücke.\nFeste Wendungen für den Weg: zum Rathaus, zur Kirche, an der Ecke.\nDie Regel dahinter kommt in Lektion 11.\nEnglish: the verb is the second element — if anything else opens the sentence, the subject moves behind the verb.",
+    "content": "Im Aussagesatz steht das Verb auf Position 2: Sie gehen geradeaus.\nSteht eine Angabe vorn, rutscht das Subjekt hinter das Verb: Dann gehen Sie links.\nAuch in der W-Frage steht das Verb auf Position 2: Wie komme ich zum Rathaus?\nBeispiele: Zuerst gehen Sie geradeaus bis zur Kirche.\nDa ist die Apotheke und auch die Bank. Dann gehen Sie an der Ecke links.\nNehmen Sie die Straßenbahn ins Zentrum. Da ist auch die Brücke.\nBei Bitten: Gehen Sie …, Nehmen Sie ….\nFeste Wendungen für den Weg: zum Rathaus, zur Kirche, an der Ecke.\nDie Regel dahinter kommt in Lektion 11.\nEnglish: statements and questions with a question word use verb-second order. Learn Gehen Sie … and Nehmen Sie … as fixed requests.",
     "commonMistakes": [
       {
         "wrong": "Dann Sie gehen links.",
@@ -64,9 +64,9 @@ export const RULE_CARDS = {
         "explanationDe": "In der W-Frage steht das Verb auf Position 2."
       },
       {
-        "wrong": "Die Haltestelle rechts ist.",
-        "correct": "Rechts ist die Haltestelle.",
-        "explanationDe": "Das Verb steht nicht am Satzende. Im Aussagesatz steht es auf Position 2."
+        "wrong": "Zuerst Sie gehen geradeaus bis zur Kirche.",
+        "correct": "Zuerst gehen Sie geradeaus bis zur Kirche.",
+        "explanationDe": "Das Verb bleibt auf Position 2. Das Subjekt steht dahinter."
       }
     ]
   },
