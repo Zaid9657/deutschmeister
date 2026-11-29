@@ -39,6 +39,15 @@ export const COURSE_PAYMENT_REASSURANCE = 'Lemon Squeezy handles your payment. T
 export const COURSE_PAYMENT_REASSURANCE_DE = 'Lemon Squeezy wickelt Ihre Zahlung ab. Sie kaufen diesen Kurs einmalig, ohne Abonnement.';
 export const COURSE_PAYMENT_REASSURANCE_AR = 'تتولّى \u2066Lemon Squeezy\u2069 معالجة الدفع؛ شراء الدورة دفعة واحدة، دون اشتراك.';
 
+// A1.1 starts with greetings and introductions in a11.js / a11.meta.js.
+// This is beginner course copy, not the A1.2 prerequisite or its later situations.
+export const BEGINNER_COURSE_COPY = {
+  prerequisiteQuestion: 'Do I need any German before I start?',
+  prerequisiteAnswer: 'No. This course starts with greetings and introductions.',
+  outcomes: 'Start with greetings, introductions and simple questions.',
+  close: 'Start with a greeting and build your first conversations in German.',
+};
+
 // ---------------------------------------------------------------------------
 // Limits — these MUST match the server-side gates, which are the real
 // enforcement. The client cannot grant what the server refuses.

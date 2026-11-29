@@ -22,22 +22,22 @@ export const HERO_VARIANTS = {
       [{ t: 'to B2, one stop' }],
       [{ t: 'at a time.' }],
     ],
-    // `{proMonths}` is filled from pricing.js COURSE_PRO_MONTHS.
-    lead: 'Eight levels, laid out like a train line. The first stop is free, with no account. When you’re ready for the next, buy that level once and keep it — with {proMonths} months of AI speaking and writing practice on board.',
+    // `{proDays}` is filled from pricing.js COURSE_PRO_DAYS.
+    lead: 'Eight levels, laid out like a train line. The first stop is free, with no account. When you’re ready for the next, buy that level once and keep it — with {proDays} days of AI speaking and writing practice on board.',
   },
   // Mechanism first (sequential test E1 in measurement.md).
   mechanism: {
     id: 'mechanism',
     eyebrow: 'Deutsch, in Bewegung · A1.1 → B2.2',
     lines: [[{ t: 'German,' }], [{ t: 'one stop' }], [{ t: 'at a time.' }]],
-    lead: 'A course line from your first Guten Tag to B2. Ride the first stop free, with no account. Every next stop is one payment — yours to keep, with {proMonths} months of AI speaking and writing practice on board.',
+    lead: 'A course line from your first Guten Tag to B2. Ride the first stop free, with no account. Every next stop is one payment — yours to keep, with {proDays} days of AI speaking and writing practice on board.',
   },
   // Anti-guessing (sequential test E1, third arm).
   guess: {
     id: 'guess',
     eyebrow: 'Deutsch, in Bewegung · A1.1 → B2.2',
     lines: [[{ t: 'Stop guessing' }], [{ t: 'what to learn' }], [{ t: 'next.' }]],
-    lead: 'Eight levels on one line, each a guided plan with a final test. Start at the first stop free, or buy the stop you’re at — once, and it’s yours, with {proMonths} months of AI practice on board.',
+    lead: 'Eight levels on one line, each a guided plan with a final test. Start at the first stop free, or buy the stop you’re at — once, and it’s yours, with {proDays} days of AI practice on board.',
   },
 };
 

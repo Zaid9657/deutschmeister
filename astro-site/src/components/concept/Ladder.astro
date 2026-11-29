@@ -20,7 +20,7 @@ const pack = OFFER_PRODUCTS.a1_exam_pack;
   <article class="c4-offer" data-c4-reveal>
     {illustrated && <Scene name="offer-exam" alt="A learner preparing for the A1 exam" sizes="350px" />}
     <h2>{pack.name}</h2><p class="c4-price"><strong>{eur(pack.price)}</strong><span>pay once</span></p>
-    <p>A1 exam plan, short practice test, writing and speaking tasks. {pack.proMonths} months of AI Practice included.</p>
+    <p>A1 exam plan, short practice test, writing and speaking tasks. {pack.proDays} days of AI Practice included.</p>
     <ProductDoor productKey={pack.key} surface="ladder_exam" /><a href={`/courses/${pack.slug}/`} class="c4-text-link">Explore {pack.name} →</a>
   </article>
 </div>

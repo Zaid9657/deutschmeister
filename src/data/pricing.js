@@ -154,6 +154,16 @@ export const coursePriceLine = (level, now = Date.now(), language = 'en') => {
     ? `${money(currentPrice(level, now))} · Einführungspreis bis 31. Januar 2027 · danach ${money(regularPrice(level))} ab 1. Februar 2027 (${launchDiscountPercent(level)} % gespart)`
     : `${money(currentPrice(level, now))} · launch price until 31 January 2027 · then ${money(regularPrice(level))} from 1 February 2027 (save ${launchDiscountPercent(level)}%)`;
 };
+/** Durable no-JS label: the regular price and when it starts, derived from the launch cutoff. */
+export const coursePriceFallback = (level, language = 'en') => {
+  const startsAt = Date.parse(LAUNCH_ENDS_AT) + 1000;
+  if (language === 'ar') return coursePriceLine(level, startsAt, language);
+  const de = language === 'de';
+  const date = new Intl.DateTimeFormat(de ? 'de-DE' : 'en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin',
+  }).format(new Date(startsAt));
+  return `${(de ? deEur : eur)(regularPrice(level))} · ${de ? 'ab' : 'from'} ${date}`;
+};
 /** Gregorian launch dates in Berlin, Western digits and isolated left-to-right prices. */
 export const coursePriceLineAr = (level, now = Date.now()) => {
   const money = (price) => `\u2066${eur(price)}\u2069`;

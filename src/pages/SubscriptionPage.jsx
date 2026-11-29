@@ -17,7 +17,8 @@ import { planStatusCopy } from '../lib/planStatus.js';
 import { subscriptionHeadingCopy } from '../lib/subscriptionHeading.js';
 import { markCheckoutStarted, consumeCheckoutSuccess } from '../lib/funnelTracking';
 import { num, productKeyForLevel, isProductOnSale, currentPrice, isLaunchActive, PRICE_TAX_NOTE, PRICE_TAX_NOTE_DE } from '../data/pricing.js';
-import { LEVEL_COUNT, READING_LESSON_COUNT } from '../data/marketing.js';
+import { LEVEL_COUNT, READING_LESSON_COUNT, COURSE_PAYMENT_REASSURANCE } from '../data/marketing.js';
+import { purchaseStory } from '../lib/purchaseStory.js';
 import { curriculumFor } from '../data/curricula/index.js';
 import CoursePrice, { usePriceNow } from '../components/CoursePrice.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -54,7 +55,7 @@ const SubscriptionPage = () => {
     billingVerified,
     loading: subLoading,
   } = useSubscription();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const location = useLocation();
   const autoBuyRef = useRef(false);
   const [verifying, setVerifying] = useState(false);
@@ -64,6 +65,8 @@ const SubscriptionPage = () => {
   const pollRef = useRef(null);
   const isGerman = i18n.language === 'de';
   const priceNow = usePriceNow();
+  const checkout = purchaseStory(searchParams.get('buy'), priceNow);
+  const checkoutTarget = checkout && (LEMONSQUEEZY_CONFIG.levelCourses[checkout.key] || LEMONSQUEEZY_CONFIG.offerProducts[checkout.key]);
 
   const inTrial = isInFreeTrial();
   const daysLeft = getTrialDaysRemaining();
@@ -119,7 +122,7 @@ const SubscriptionPage = () => {
 
   // A validated coupon is bound to the selected product; null = none.
   const [coupon, setCoupon] = useState(null);
-  const [couponProduct, setCouponProduct] = useState('course_a1_1');
+  const [couponProduct, setCouponProduct] = useState(() => productKeyForLevel('a1.1'));
 
   // One-time course (docs/revenue-plan-2026-08-31.md Lane 2). The card renders
   // only when the LS product exists (variantId set) or the user already owns
@@ -140,7 +143,7 @@ const SubscriptionPage = () => {
   const canBuyLevel = levelCourses.some(
     (c) => c.variantId && !c.comingSoon && !ownsCheckoutProduct(c.key, purchases)
   );
-  const heading = subscriptionHeadingCopy({ isSubscribed, inTrial, daysLeft, canBuyLevel, paymentFailed }, isGerman);
+  const heading = subscriptionHeadingCopy({ isSubscribed, inTrial, daysLeft, canBuyLevel, paymentFailed, checkout }, isGerman);
 
   // The level a guard just refused (state.from): its course leads the offers
   // when it is on sale and not owned yet (ACC-13). Copy and order only.
@@ -194,18 +197,20 @@ const SubscriptionPage = () => {
   // key before sending the visitor to /signup, and every post-auth redirect
   // lands here with ?buy=<key>. Opens exactly once, after entitlements have
   // loaded (so an already-owned product never re-opens its checkout), then
-  // clears both the query and the stored intent. It waits for verified
+  // keeps the query so the chosen course stays visible behind payment. It waits for verified
   // billing: a failed read keeps the intent until a retry reads it (ACC-02).
   useEffect(() => {
     const key = searchParams.get('buy');
     if (!key || autoBuyRef.current || subLoading || !billingVerified || !user) return;
     autoBuyRef.current = true;
-    clearBuyIntent();
-    setSearchParams({}, { replace: true });
     if (!isProductOnSale(key)) return;
     const target = key === 'telc_b1_komplett' ? course : LEMONSQUEEZY_CONFIG.levelCourses[key] || LEMONSQUEEZY_CONFIG.offerProducts[key];
-    if (target?.comingSoon || ownsCheckoutProduct(key, purchases)) return;
-    if (target?.variantId && !hasProduct(key)) startPurchase(key, target.variantId, target.price);
+    if (target?.comingSoon) return;
+    if (ownsCheckoutProduct(key, purchases)) { clearBuyIntent(); return; }
+    if (target?.variantId && !hasProduct(key)) {
+      clearBuyIntent();
+      startPurchase(key, target.variantId, target.price);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, subLoading, billingVerified, user]);
 
@@ -237,7 +242,7 @@ const SubscriptionPage = () => {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-paper pt-24 pb-12 px-4 font-body">
-      <SEO title="Subscription" description="Manage your DeutschMeister subscription." path="/subscription" noindex />
+      <SEO title={checkout ? `Checkout: ${checkout.name}` : 'Courses and purchases'} description={checkout ? 'Continue to payment for your chosen course.' : 'Buy a course once or manage your purchases.'} path="/subscription" noindex />
       <Aurora />
       <div className="relative max-w-4xl mx-auto">
         {/* Header */}
@@ -252,7 +257,7 @@ const SubscriptionPage = () => {
             title={heading.title}
             lead={heading.lead}
           />
-          {gateFree > 0 && !hasFullCourse(blockedLevel) && (
+          {!checkout && gateFree > 0 && !hasFullCourse(blockedLevel) && (
             <p data-lektion-gate className="mt-4 text-[0.9375rem] font-bold text-ink">
               {isGerman
                 ? `Lektion ${gateFree} von ${blockedLevel.toUpperCase()} ist kostenlos. Mit dem Kauf dieses Kurses öffnen Sie: alle Lektionen, die Checkpoints und den Abschlusstest.`
@@ -260,6 +265,21 @@ const SubscriptionPage = () => {
             </p>
           )}
         </div>
+
+        {checkout && (
+          <Card className="mx-auto mb-8 max-w-xl p-6" data-course-checkout>
+            <h2 className="font-display text-xl text-ink">{checkout.name}</h2>
+            <p className="mt-3 text-base leading-relaxed text-ink">{checkout.priceLine}</p>
+            <p className="mt-2 text-xs text-graphite" data-price-tax-note>{PRICE_TAX_NOTE}</p>
+            <p className="mt-4 text-sm leading-relaxed text-graphite">{COURSE_PAYMENT_REASSURANCE}</p>
+            <p className="mt-2 text-sm text-graphite">{checkout.proDays} days of AI tools included.</p>
+            {ownsCheckoutProduct(checkout.key, purchases) ? (
+              <Button to={checkout.levels.length ? ownedLevelHref(checkout.levels[0], hasLevelAccess) : checkout.home} className="mt-5 w-full">Open your course</Button>
+            ) : checkoutTarget?.variantId ? (
+              <Button onClick={() => startPurchase(checkout.key, checkoutTarget.variantId, checkout.price)} disabled={subLoading || verifying || !billingVerified} className="mt-5 w-full">Continue to payment</Button>
+            ) : <p role="status" className="mt-4 text-sm text-graphite">Checkout is unavailable right now. Please try again later.</p>}
+          </Card>
+        )}
 
         {/* Payment verification */}
         {verifying && (
@@ -281,7 +301,7 @@ const SubscriptionPage = () => {
         )}
 
         {/* Status Card — success = limette, attention = aprikose (playbook §1) */}
-        {(inTrial || isSubscribed) && (
+        {!checkout && (inTrial || isSubscribed) && (
           <Card tone={isSubscribed ? 'limette' : 'aprikose'} className="mb-8 p-4 animate-pop-in">
             <div className="flex items-center gap-3">
               {isSubscribed ? (
@@ -360,7 +380,7 @@ const SubscriptionPage = () => {
 
         {/* A failed renewal: the fix is a new card in the portal, not a new
             plan, and certainly not "Trial expired" (ACC-04). */}
-        {!inTrial && !isSubscribed && paymentFailed && (
+        {!checkout && !inTrial && !isSubscribed && paymentFailed && (
           <Card tone="himbeer" className="mb-8 p-4 animate-pop-in">
             <div className="flex items-center gap-3">
               <AlertCircle className="w-5 h-5 text-accent-himbeer-ink flex-shrink-0" aria-hidden="true" />
@@ -388,7 +408,7 @@ const SubscriptionPage = () => {
           </Card>
         )}
 
-        {!inTrial && !isSubscribed && billingVerified && !paymentFailed && (
+        {!checkout && !inTrial && !isSubscribed && billingVerified && !paymentFailed && (
           <TrialReturnCard key={user?.id} />
         )}
 
@@ -396,7 +416,7 @@ const SubscriptionPage = () => {
 
         {/* Already paid? Verify button — not for a failed renewal: that row is
             already found, and its fix is the card above. */}
-        {!isSubscribed && !verifying && !paymentFailed && (
+        {!checkout && !isSubscribed && !verifying && !paymentFailed && (
           <div className="mb-8 text-center">
             <button
               type="button"
@@ -424,29 +444,29 @@ const SubscriptionPage = () => {
         {/* Level courses — own a level (v4 "Die Linie": the product comes first,
             AI Practice second). Rendered only when the LS products exist (variant
             configured) or the buyer already owns one. */}
-        <section className="mb-12" aria-label="Course and exam bundles">
+        {!checkout && <section className="mb-12" aria-label="Course and exam bundles">
           <p className="mb-3 text-[0.8125rem] text-graphite" data-price-tax-note>{isGerman ? PRICE_TAX_NOTE_DE : PRICE_TAX_NOTE}</p>
           <div className="grid gap-4 sm:grid-cols-3">
             {Object.values(LEMONSQUEEZY_CONFIG.offerProducts).filter((p) => !blockedLevel && (p.variantId || ownsCheckoutProduct(p.key, purchases))).map((p) => <Card key={p.key} className="p-5" edge="paper">
               <h2 className="font-display text-xl">{p.name}</h2>
               <p className="my-3 text-xl">€{num(p.price)} · pay once</p>
               <p>A1 exam plan, short practice test, writing and speaking tasks.</p>
-              <p className="my-3">{p.proMonths} months of AI Practice included. Nothing renews automatically.</p>
+              <p className="my-3">{p.proDays} days of AI Practice included. Nothing renews automatically.</p>
               {ownsCheckoutProduct(p.key, purchases) ? <Button to={p.home} variant="secondary">Owned · open →</Button>
                 : p.variantId ? <Button onClick={() => startPurchase(p.key, p.variantId, p.price)} disabled={verifying || !billingVerified}>Buy {p.name}</Button>
                 : <p className="text-graphite">Not on sale yet</p>}
             </Card>)}
           </div>
-        </section>
-        {visibleLevelCourses.length > 0 && (
+        </section>}
+        {!checkout && visibleLevelCourses.length > 0 && (
           <Reveal className="mb-12">
             <SectionHeading
               level={2}
               align="center"
               title={isGerman ? 'Eine Stufe besitzen: einmal zahlen, behalten' : 'Own a level: pay once, keep it'}
               lead={isGerman
-                ? `Eine Teilstufe für immer, plus ${course.proMonths} Monate AI Practice (KI-Sprechen, Schreibkorrektur, Satz-Röntgen) inklusive. Danach bleibt die Stufe Ihre, und nichts verlängert sich.`
-                : `One sub-level for good, plus ${course.proMonths} months of AI Practice (AI speaking, writing feedback, Sentence X-Ray) included. After that the level stays yours, and nothing renews.`}
+                ? `Eine Teilstufe für immer, plus ${selectedCourse.proDays} Tage AI Practice (KI-Sprechen, Schreibkorrektur, Satz-Röntgen) inklusive. Danach bleibt die Stufe Ihre, und nichts verlängert sich.`
+                : `One sub-level for good, plus ${selectedCourse.proDays} days of AI Practice (AI speaking, writing feedback, Sentence X-Ray) included. After that the level stays yours, and nothing renews.`}
             />
             {/* The level the learner was just refused leads, with its card first. */}
             {leadCourse && (
@@ -512,12 +532,12 @@ const SubscriptionPage = () => {
           </Reveal>
         )}
 
-        {recurringBilling && billingAction?.href && <p className="mb-8 text-center"><a href={billingAction.href}>{billingAction?.label}</a></p>}
+        {!checkout && recurringBilling && billingAction?.href && <p className="mb-8 text-center"><a href={billingAction.href}>{billingAction?.label}</a></p>}
 
         {/* One-time course — rendered only when the buyer owns it (link to the
             course area) or the LS product exists (variantId configured), so an
             unset env var can never open a dead checkout. */}
-        {ownsCourse && (
+        {!checkout && ownsCourse && (
           <Reveal className="mb-12 max-w-2xl mx-auto">
             <Card raised className="p-6">
               <Chip tone="label" className="mb-3">
@@ -531,13 +551,13 @@ const SubscriptionPage = () => {
 
         {/* A code is for the few who have one: behind a disclosure, below the
             offers (ACC-13). The server validates it against the selected offer. */}
-        {user && !isLaunchActive(priceNow) ? (
+        {user && (!checkout || checkout.levels.length > 0) && !isLaunchActive(priceNow) ? (
           <details className="mb-12 text-center">
             <summary className="cursor-pointer text-sm font-bold text-siegel transition-colors hover:text-siegel-deep">
               {isGerman ? 'Haben Sie einen Gutscheincode?' : 'Have a code?'}
             </summary>
             <div className="mt-4 flex flex-col items-center gap-3">
-              <label className="flex flex-col gap-1 text-sm text-graphite">
+              {!checkout && <label className="flex flex-col gap-1 text-sm text-graphite">
                 {isGerman ? 'Gutschein für' : 'Coupon for'}
                 <select value={couponProduct} onChange={(event) => setCouponProduct(event.target.value)} className="rounded-clay border border-rule bg-white px-3 py-2 text-ink">
 
@@ -546,14 +566,14 @@ const SubscriptionPage = () => {
                   ))}
                   {course.variantId && !ownsCourse && <option value="telc_b1_komplett">{course.name}</option>}
                 </select>
-              </label>
-              <CouponField productKey={couponProduct} onApplied={setCoupon} isGerman={isGerman} />
+              </label>}
+              <CouponField productKey={checkout?.key || couponProduct} onApplied={setCoupon} isGerman={isGerman} />
             </div>
           </details>
         ) : null}
 
         {/* Features grid — reference cards, flat */}
-        <div className="text-center">
+        {!checkout && <div className="text-center">
           <Reveal as="h2" className="font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] text-ink mb-6">
             {isGerman ? 'Was Sie bekommen' : 'What You Get'}
           </Reveal>
@@ -603,7 +623,7 @@ const SubscriptionPage = () => {
               </Reveal>
             ))}
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   );

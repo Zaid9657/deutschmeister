@@ -132,7 +132,7 @@ test('published counts derive from scheduled programme items and all offer copy 
   assert.doesNotMatch(read('astro-site/src/pages/pricing.astro'), /pro-btn|proVariants/);
   const offers = read('astro-site/src/components/concept/Offers.astro');
   assert.match(offers, /<Ladder/); assert.doesNotMatch(offers, /PLANS|Add AI Practice/);
-  assert.match(read('src/pages/SubscriptionSuccessPage.jsx'), /courseBought\?\.proMonths \|\| COURSE_PRO_MONTHS/);
+  assert.match(read('src/pages/SubscriptionSuccessPage.jsx'), /courseBought\?\.proDays \|\| COURSE_PRO_DAYS/);
 });
 
 test('A1 mock writing instructions and prompts address the learner as Sie', () => {

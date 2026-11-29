@@ -111,7 +111,7 @@ test('signup pending purchase uses the current course price and launch label thr
       assert.equal(result.once, true);
     }
   }
-  assert.match(source, /Then your checkout for[\s\S]*?\{purchase\.priceLine\}/);
+  assert.match(source, /<PurchaseSummary purchase=\{purchase\}/);
   assert.match(source, /pendingPurchase\(priceNow\)/, 'an open signup page follows the same deadline clock as CoursePrice');
 });
 
@@ -262,7 +262,7 @@ test('trial AI access never opens a paid course; existing recurring plans retain
 test('static prices use a durable no-JS fallback and date-aware enhancement, without former-price claims', () => {
   const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
   const display = read('astro-site/src/components/CoursePrice.astro');
-  assert.match(display, /regularPrice\(level\)/);
+  assert.match(display, /coursePriceFallback\(level, language\)/);
   assert.match(display, /data-price-fallback/);
   assert.match(display, /<template data-build-price>/);
   const runtime = read('astro-site/src/lib/coursePriceDisplay.js');

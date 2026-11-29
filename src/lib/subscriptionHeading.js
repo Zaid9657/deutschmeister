@@ -37,7 +37,12 @@
  * @param {boolean} isGerman  the page's language switch
  * @returns {{ title: string, lead: string }}
  */
-export function subscriptionHeadingCopy({ isSubscribed, inTrial, daysLeft, canBuyLevel, paymentFailed = false }, isGerman) {
+export function subscriptionHeadingCopy({ isSubscribed, inTrial, daysLeft, canBuyLevel, paymentFailed = false, checkout = null }, isGerman) {
+  if (checkout) {
+    return isGerman
+      ? { title: `Kasse: ${checkout.nameDe || checkout.name}`, lead: 'Zur Zahlung für Ihren gewählten Kurs.' }
+      : { title: `Checkout: ${checkout.name}`, lead: 'Continue to payment for your chosen course.' };
+  }
   if (isSubscribed) {
     return isGerman
       ? {

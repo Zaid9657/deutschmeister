@@ -50,5 +50,5 @@ test('the local exam choice reaches completion even before the shared profile re
   assert.match(source, /await completeOnboarding\(exitPath, options\)/);
   assert.match(source, /goalAction\.label/);
   assert.match(source, /goalAction\.locked/);
-  assert.match(source, /Optional: Einstufungstest öffnen \(15–20 Minuten\)/);
+  assert.match(source, /copy\.placement/);
 });
