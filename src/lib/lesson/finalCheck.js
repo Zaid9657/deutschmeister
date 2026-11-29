@@ -3306,7 +3306,7 @@ function routeResult(turn, value) {
   const article = articleFaultIn(turn.lexicon, text);
   if (article) return { result: RESULT.WRONG, fault: 'article' };
   const healed = repairs(text, { fragments: true, isPlace: readingContext(turn.lexicon).isPlace })
-    .find(({ text: fixed }) => assess(fixed) === 'yes');
+    .find(({ text: fixed }) => ['yes', 'missing'].includes(assess(fixed)));
   return healed ? { result: RESULT.WRONG, fault: healed.fault } : unverified;
 }
 

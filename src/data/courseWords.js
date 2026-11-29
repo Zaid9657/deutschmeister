@@ -55,22 +55,22 @@ geschrieben geschwister gesicht gesichter gespraech gesprochen gestellt gestern 
 getanzt getraenk getraenke getrinkt getrunken gewesen gewitter gezahlt gezeigt geː gibt glaeser glas
 glatter gleich gleis gleise gluecklich goennen grad groe groesse groessen gross grosse grossem
 grossen grosses gruen gruesse gruessen gruesst grund gruppe gruppen gruss gut gute guten guter haar
-haare hab habe haben habt haelse haelt haende haette haeufig haeuser hal halb halbe hallo hals
-haltestelle haltestellen hand handy handynummer handynummern handys hast hat hatte haus hause
-haushalt heft hefte heimat heisse heissen heisst helfen hemd hemden herd herde herr herren herrn
-heute hier hilf hilfe hilfst hilft hin hinten hinter hinweis hinweises hobby hobbys hoe hoeflich
-hoefliche hoeflichen hoeflicher hoeflichkeitsform hoere hoeren hoerst hoert hol hole holen holst
-holt hose hosen hostel hotel hotels hun hundert hunderter hunger hungrig ich ie ieren ihn ihnen ihr
-ihre ihrem ihren ihrer ii im immer imperativ imperativs in infinitiv information informell ingenieur
-ingenieure ingenieurin ingenieurinnen ins inversion irak iran iss isst ist italien iː ja jacke
-jacken jahr jahre jahreszeit jahreszeiten januar jede jeden jeder jedes jemand jemandem jemanden
-jemen jensen jetzt job jonas jot jott juli jung juni kaese kaffee kaffees kalt kann kannst karte
-karten kartoffel kartoffeln kasse kassen kauf kaufe kaufen kaufhaeuser kaufhaus kaufst kauft kaya ke
-kei kein keine keinen keller kellner kellnerin kellnerinnen kennen kilo kind kinder kinderzimmer
-kino kinos kirche kirchen kissen klassenzimmer kleid kleider kleidung klein kleine klingt koche
-kochen kochst kocht koeln koelner koennen koennt koennte koepfe koerper koerperteile koffer kollege
-kollegen kollegin kolleginnen komm komme kommen kommst kommt konjugiert konjugierte konzert konzerte
-kopf kopfschmerzen korrektes kosten kostet krank krankenhaeuser krankenhaus krause krueger ku kuchen
+haare hab habe haben habt haelse haende haette haeufig haeuser hal halb halbe hallo hals haltestelle
+haltestellen hand handy handynummer handynummern handys hast hat hatte haus hause haushalt heft
+hefte heimat heisse heissen heisst helfen hemd hemden herd herde herr herren herrn heute hier hilf
+hilfe hilfst hilft hin hinten hinter hinweis hinweises hobby hobbys hoe hoeflich hoefliche
+hoeflichen hoeflicher hoeflichkeitsform hoere hoeren hoerst hoert hol hole holen holst holt hose
+hosen hostel hotel hotels hun hundert hunderter hunger hungrig ich ie ieren ihn ihnen ihr ihre ihrem
+ihren ihrer ii im immer imperativ imperativs in infinitiv information informell ingenieur ingenieure
+ingenieurin ingenieurinnen ins inversion irak iran iss isst ist italien iː ja jacke jacken jahr
+jahre jahreszeit jahreszeiten januar jede jeden jeder jedes jemand jemandem jemanden jemen jensen
+jetzt job jonas jot jott juli jung juni kaese kaffee kaffees kalt kann kannst karte karten kartoffel
+kartoffeln kasse kassen kauf kaufe kaufen kaufhaeuser kaufhaus kaufst kauft kaya ke kei kein keine
+keinen keller kellner kellnerin kellnerinnen kennen kilo kind kinder kinderzimmer kino kinos kirche
+kirchen kissen klassenzimmer kleid kleider kleidung klein kleine klingt koche kochen kochst kocht
+koeln koelner koennen koennt koennte koepfe koerper koerperteile koffer kollege kollegen kollegin
+kolleginnen komm komme kommen kommst kommt konjugiert konjugierte konzert konzerte kopf
+kopfschmerzen korrektes kosten kostet krank krankenhaeuser krankenhaus krause krueger ku kuchen
 kueche kuechen kuehlschraenke kuehlschrank kugelschreiber kurs kursmaterial kursraum kurz kurze
 kurzen kurzer kurzes kurzform lade laden laedt laender laesst laeufst lam lampe lampen land lang
 lange langer langes langsam laufen laut lautet le lebe leben lebensmittel lecker ledig lehnen lehrer

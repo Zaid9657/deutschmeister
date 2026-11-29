@@ -13,7 +13,8 @@ const subject = (c, who) => c.subj?.head === who;
 const formal = (c) => subject(c, 'sie') && c.subj.formal !== false && c.reading?.persons?.includes('sie');
 const direct = (c) => formal(c) && !c.wh && !c.modal && !c.perfect && !c.past;
 const to = (c, noun) => pps(c).some(e => e.prep === 'zu' && e.c === 'd' && e.np.head === fold(noun));
-const at = (c, place) => pps(c).some(e => e.prep === place.prep && e.c === 'd' && e.np.head === fold(place.noun));
+const atPlace = (p, place) => place && p.prep === place.prep && p.c === 'd' && p.np.head === fold(place.noun);
+const at = (c, place) => pps(c).some(p => atPlace(p, place));
 const direction = (c) => advs(c).filter(w => DIRECTIONS.has(w) || /^nach (links|rechts)$/u.test(w)).map(w => w.replace(/^nach /u, ''));
 const denied = (c) => c.neg || elements(c).some(e => e.neg || e.np?.neg || (e.kind === 'adv' && /^(nicht|nie|niemals)$/u.test(e.word)));
 const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
@@ -41,16 +42,19 @@ export function routeMeaning(turn, sentences) {
   if (['direction', 'route'].includes(q.act) && (!Array.isArray(q.steps) || !q.steps.length)) return null;
   if (q.act === 'direction' && q.heardSteps?.length > 1
     && (!Number.isInteger(q.focus) || q.focus < 0 || q.focus >= q.heardSteps.length || q.steps[0] !== q.heardSteps[q.focus])) return null;
-  if (q.act === 'stop' && (!q.place?.prep || !q.place?.noun)) return null;
+  if (['stop', 'place'].includes(q.act) && (!q.place?.prep || !q.place?.noun || (q.act === 'place' && !q.subject))) return null;
   const all = sentences.flatMap(s => s.clauses);
   if (!noUnknown(sentences)) return null;
   if (all.some(c => elements(c).some(e => e.head === 'du' || e.head === 'dir' || e.head === 'dich')
+    || (c.reading?.persons?.length === 1 && c.reading.persons[0] === 'du')
     || /^(entschuldige|entschuldige bitte|sag mal)$/u.test(c.around || ''))) return 'address';
   const clauses = all.filter(c => !c.around);
   if (!clauses.length) return 'task';
   if (clauses.some(denied)) return 'task';
   if (q.oneSentence && sentences.length !== 1) return 'task';
   if (q.act !== 'askWay' && sentences.some(s => s.stop === '?')) return 'task';
+  // Only a verified fragment gets the sentence prompt; a wrong fact keeps its fault.
+  const answer = result => result === 'yes' && q.oneSentence && clauses.every(c => c.frag) ? 'missing' : result;
   // Added content whose meaning is not part of this domain stays unverified.
   if (clauses.some(c => advs(c).some(w => !allowedAdverbs.has(w))
     || [c.subj, c.acc, c.dat, ...pps(c).map(p => p.np)].some(np => np?.adjs?.length))) return null;
@@ -63,44 +67,53 @@ export function routeMeaning(turn, sentences) {
       : c.wh?.word === 'wo' && ['sein', 'liegen', 'stehen'].includes(c.lemma) && !c.modal ? 'at'
         : c.wh?.word === 'wo' && c.lemma === 'gehen' && subject(c, 'es') && !c.modal ? 'to'
           : c.wh?.word === 'wo' && c.lemma === 'finden' && subject(c, 'ich') && (!c.modal || c.modal === 'können') ? 'find'
-            : ['sagen', 'zeigen', 'erklären'].includes(c.lemma) && formal(c) && c.dat?.head === 'mir'
+            : c.lemma === 'suchen' && subject(c, 'ich') && !c.wh && (!c.modal || ['möchten', 'müssen'].includes(c.modal)) ? 'find'
+              : ['sagen', 'zeigen', 'erklären'].includes(c.lemma) && formal(c) && c.dat?.head === 'mir'
               && c.acc?.head === 'weg' && (!c.modal || c.modal === 'können') ? 'to' : null;
     if (clauses.some(c => !type(c))) return null;
     const answers = c => type(c) === 'at' ? c.subj?.head === fold(q.target)
       : type(c) === 'find' ? c.acc?.head === fold(q.target) : to(c, q.target);
-    return clauses.every(answers) ? 'yes' : 'word';
+    return answer(clauses.every(answers) ? 'yes' : 'word');
   }
   if (q.act === 'direction' || q.act === 'route') {
-    if (q.act === 'route' && !clauses.some(c => !c.frag)) return 'missing';
     if (clauses.some(c => !c.frag && (c.lemma !== 'gehen' || c.perfect || c.past
       || (q.act === 'route' ? !direct(c) : (!(formal(c) || subject(c, 'ich')) || (c.modal && !['müssen', 'sollen', 'können'].includes(c.modal))))))) return null;
-    if (clauses.some(c => c.acc || c.dat || pps(c).some(p => p.prep !== 'zu' || p.np.head !== fold(q.target || '')))) return null;
+    if (clauses.some(c => c.acc || c.dat || pps(c).some(p => !atPlace(p, q.at)
+      && (p.prep !== 'zu' || p.np.head !== fold(q.target || ''))))) return null;
     const events = routeSequence(clauses);
     if (!events) return null;
     if (events.length === 1) {
       const event = events[0];
       if (q.act === 'direction' && q.heardSteps?.length > 1 && event.order !== null && event.order !== q.focus) return 'word';
-      return same([event.direction], q.steps) ? 'yes' : 'word';
+      return answer(same([event.direction], q.steps) ? 'yes' : 'word');
     }
     if (events.length === 2 && events.some(e => e.order !== null)) {
       const explicit = events.filter(e => e.order !== null);
       if (explicit.length === 2 && explicit[0].order === explicit[1].order) return 'word';
       const ordered = events.map((e, i) => ({ ...e, order: e.order ?? 1 - events[1 - i].order })).sort((a, b) => a.order - b.order);
       const said = ordered.map(e => e.direction);
-      return same(said, q.steps) || (q.heardSteps && same(said, q.heardSteps)) ? 'yes' : 'word';
+      return answer(same(said, q.steps) || (q.heardSteps && same(said, q.heardSteps)) ? 'yes' : 'word');
     }
     // Without sequencing language, "straight ahead and left" may describe a
     // diagonal or two steps. Do not pretend the order was verified.
     return events.length ? null : 'missing';
   }
-  if (q.act === 'stop') {
-    const stop = (c) => (STOP.has(c.subj?.head) || (subject(c, 'sie') && c.subj.formal !== true && c.reading?.persons?.includes('er')))
+  if (q.act === 'stop' || q.act === 'place') {
+    const genders = turn.lexicon?.genders?.get?.(fold(q.subject || ''));
+    const pronoun = genders?.length === 1 ? { der: 'er', die: 'sie', das: 'es' }[genders[0]] : null;
+    const stop = (c) => (q.act === 'place' ? (subject(c, fold(q.subject))
+      || (pronoun && subject(c, pronoun) && c.subj.formal !== true && c.reading?.persons?.includes('er')))
+      : STOP.has(c.subj?.head) || (subject(c, 'sie') && c.subj.formal !== true && c.reading?.persons?.includes('er')))
       && ['sein', 'liegen', 'stehen'].includes(c.lemma) && !c.question && !c.modal && !c.perfect && !c.past;
-    const tram = (c) => c.subj?.head === 'strassenbahn' && c.lemma === 'halten' && !c.question && !c.modal && !c.perfect && !c.past;
-    if (!clauses.every(c => stop(c) || tram(c))) return null;
+    const tram = (c) => q.act === 'stop' && c.subj?.head === 'strassenbahn' && c.lemma === 'halten' && !c.question && !c.modal && !c.perfect && !c.past;
+    const locationFragment = c => c.frag && elements(c).every(e => e.kind === 'pp' || (e.kind === 'adv' && e.word === 'bitte'));
+    if (!clauses.every(c => stop(c) || tram(c) || locationFragment(c))) return null;
     // An opposite or additional location cannot prove the requested fact.
     if (clauses.some(c => pps(c).length !== 1 || c.acc || c.dat)) return null;
-    return clauses.every(c => at(c, q.place)) ? 'yes' : 'word';
+    if (clauses.some(c => pps(c)[0].np.head !== fold(q.place.noun))) return 'word';
+    if (clauses.some(c => pps(c)[0].prep === q.place.prep && pps(c)[0].c !== 'd')) return 'article';
+    // A different local relation to the same place is not the supplied fact.
+    return clauses.every(c => at(c, q.place)) ? answer('yes') : null;
   }
   if (q.act === 'transport') {
     if (!q.vehicle || !q.target) return null;
@@ -108,8 +121,11 @@ export function routeMeaning(turn, sentences) {
     const vehicle = c => c.lemma === 'nehmen' ? c.acc?.head === fold(q.vehicle)
       : pps(c).some(p => p.prep === 'mit' && p.c === 'd' && p.np.head === fold(q.vehicle));
     if (clauses.some(c => !vehicle(c))) return 'word';
-    if (clauses.some(c => pps(c).length !== (c.lemma === 'nehmen' ? 1 : 2) || c.dat || (c.lemma === 'fahren' && c.acc))) return null;
-    return clauses.every(c => to(c, q.target)) ? 'yes' : 'word';
+    const destinations = c => pps(c).filter(p => !(c.lemma === 'fahren' && p.prep === 'mit'));
+    if (clauses.some(c => destinations(c).length > 1 || destinations(c).some(p => p.prep !== 'zu')
+      || (c.lemma === 'fahren' && pps(c).filter(p => p.prep === 'mit').length !== 1)
+      || c.dat || (c.lemma === 'fahren' && c.acc))) return null;
+    return answer(clauses.every(c => !destinations(c).length || to(c, q.target)) ? 'yes' : 'word');
   }
   return null;
 }

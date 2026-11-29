@@ -142,7 +142,7 @@ export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(c
           <OtterSays lektionId={lektion.id} className="mb-5">{lektion.guided?.opening?.[de ? 'de' : 'en']}</OtterSays>
           {chapter && !de && (
             <p className="-mt-2 mb-5 font-data text-[0.75rem] text-graphite">
-              {chapter.titleDe} · {chapter.storyEn}
+              {chapter.titleDe}{chapter.storyEn?.trim() ? ` · ${chapter.storyEn}` : ''}
             </p>
           )}
 

@@ -14,6 +14,8 @@ import { readFileSync } from 'node:fs';
 import * as lucideIcons from 'lucide-react';
 import { A11_META, LANDESKUNDE, outcomeLineEn, chapterGroups, charactersOf, weeklyEstimate, WORTFELD_ICONS, WORTFELD_ICON_FALLBACK } from '../src/data/curricula/a11.meta.js';
 import { CURRICULUM_A11 } from '../src/data/curricula/a11.js';
+import { CURRICULA } from '../src/data/curricula/index.js';
+import { CURRICULUM_META } from '../src/data/curricula/meta.js';
 import { OWN_ICONS, WORTFELD_ICON_COMPONENTS } from '../src/components/lesson/wortfeldIcons.js';
 import { curriculumPath } from '../src/data/curricula/index.js';
 import { SUSTAINABLE_PER_WEEK } from '../src/lib/course/plan.js';
@@ -22,6 +24,20 @@ import buildLesson from '../src/lib/lesson/buildLesson.js';
 
 const LEKTIONEN = CURRICULUM_A11.lektionen;
 const NRS = LEKTIONEN.map((l) => l.nr);
+
+test('every speaker in a curriculum with meta has an authored role in both languages', () => {
+  for (const [level, meta] of Object.entries(CURRICULUM_META)) {
+    const speakers = new Set(CURRICULA[level].lektionen.flatMap((l) => l.dialog.lines.map((line) => line.speaker.trim())).filter(Boolean));
+    assert.deepEqual(new Set(meta.characters.map((c) => c.name)), speakers, level);
+    for (const person of meta.characters) {
+      for (const field of ['roleEn', 'roleDe']) {
+        assert.ok(person[field]?.trim(), `${level} ${person.name}: ${field} is empty`);
+        assert.doesNotMatch(person[field], /^(?:Appears in Lektion \d+\.|Kommt in Lektion \d+ vor\.)$/, `${level} ${person.name}: author ${field}`);
+      }
+    }
+    for (const chapter of meta.chapters) assert.ok(chapter.storyEn?.trim(), `${level} chapter ${chapter.nr}: author storyEn`);
+  }
+});
 
 /** Every English string the meta file exposes, flattened, so the character ban covers all of it. */
 function englishStrings(meta) {

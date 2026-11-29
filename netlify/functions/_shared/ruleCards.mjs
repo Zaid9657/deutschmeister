@@ -51,7 +51,7 @@ export const RULE_CARDS = {
   },
   "basic-sentence-structure": {
     "titleDe": "Der Satz: das Verb steht auf Position 2",
-    "content": "Im Aussagesatz steht das Verb auf Position 2: Sie gehen geradeaus.\nSteht eine Angabe vorn, rutscht das Subjekt hinter das Verb: Dann gehen Sie links.\nAuch in der W-Frage steht das Verb auf Position 2: Wie komme ich zum Rathaus?\nBeispiele: Zuerst gehen Sie geradeaus bis zur Kirche.\nDa ist die Apotheke und auch die Bank. Dann gehen Sie an der Ecke links.\nNehmen Sie die Straßenbahn ins Zentrum. Da ist auch die Brücke.\nBei Bitten: Gehen Sie …, Nehmen Sie ….\nFeste Wendungen für den Weg: zum Rathaus, zur Kirche, an der Ecke.\nDie Regel dahinter kommt in Lektion 11.\nEnglish: statements and questions with a question word use verb-second order. Learn Gehen Sie … and Nehmen Sie … as fixed requests.",
+    "content": "Im Aussagesatz steht das Verb auf Position 2: Sie gehen geradeaus.\nSteht eine Angabe vorn, rutscht das Subjekt hinter das Verb: Dann gehen Sie links.\nAuch in der W-Frage steht das Verb auf Position 2: Wie komme ich zum Rathaus?\nBeispiele: Zuerst gehen Sie geradeaus bis zur Kirche.\nDa ist die Apotheke und auch die Bank. Dann gehen Sie an der Ecke links.\nNehmen Sie die Straßenbahn ins Zentrum. Da ist auch die Brücke.\nBei Bitten steht das Verb vorn: Gehen Sie geradeaus. Nehmen Sie die Straßenbahn.\nFeste Wendungen für den Weg: zum Rathaus, zur Kirche, an der Ecke.\nDie Regel dahinter kommt in Lektion 11.\nEnglish: statements and questions with a question word use verb-second order. Learn Gehen Sie … and Nehmen Sie … as fixed requests.",
     "commonMistakes": [
       {
         "wrong": "Dann Sie gehen links.",

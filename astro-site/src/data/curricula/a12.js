@@ -583,7 +583,11 @@ export const CURRICULUM_A12 = {
                 "heardSteps": [
                   "rechts"
                 ],
-                "focus": 0
+                "focus": 0,
+                "at": {
+                  "prep": "an",
+                  "noun": "Ecke"
+                }
               },
               "listen": "Gehen Sie an der Ecke rechts.",
               "example": "Rechts.",
@@ -602,7 +606,11 @@ export const CURRICULUM_A12 = {
                     "heardSteps": [
                       "geradeaus"
                     ],
-                    "focus": 0
+                    "focus": 0,
+                    "at": {
+                      "prep": "an",
+                      "noun": "Ecke"
+                    }
                   },
                   "accepted": [
                     "Geradeaus.",
@@ -623,7 +631,11 @@ export const CURRICULUM_A12 = {
                     "heardSteps": [
                       "links"
                     ],
-                    "focus": 0
+                    "focus": 0,
+                    "at": {
+                      "prep": "an",
+                      "noun": "Ecke"
+                    }
                   },
                   "accepted": [
                     "Links.",
@@ -652,7 +664,8 @@ export const CURRICULUM_A12 = {
                 "place": {
                   "prep": "an",
                   "noun": "Platz"
-                }
+                },
+                "oneSentence": true
               },
               "example": "Die Haltestelle ist am Platz.",
               "variants": [
@@ -666,7 +679,8 @@ export const CURRICULUM_A12 = {
                     "place": {
                       "prep": "an",
                       "noun": "Ecke"
-                    }
+                    },
+                    "oneSentence": true
                   },
                   "example": "Die Haltestelle ist an der Ecke."
                 }
@@ -675,47 +689,51 @@ export const CURRICULUM_A12 = {
             {
               "canDo": 2,
               "cue": {
-                "de": "Und wo hält die Straßenbahn?",
-                "en": "And where does the tram stop?"
+                "de": "Und wo ist die Apotheke?",
+                "en": "And where is the pharmacy?"
               },
-              "taskDe": "Haltestelle: an der Ecke. Sagen Sie in einem Satz, wo die Straßenbahn hält.",
-              "taskEn": "The stop is at the corner. Say where the tram stops, in one sentence.",
+              "taskDe": "Apotheke: an der Ecke. Sagen Sie in einem Satz, wo die Apotheke ist.",
+              "taskEn": "The pharmacy is at the corner. Say where the pharmacy is, in one sentence.",
               "accepted": [
-                "Die Haltestelle ist …",
-                "… hält die Straßenbahn."
+                "Die Apotheke ist …",
+                "… ist die Apotheke."
               ],
               "slot": "location",
               "meaning": {
                 "domain": "route",
-                "act": "stop",
+                "act": "place",
+                "subject": "Apotheke",
                 "place": {
                   "prep": "an",
                   "noun": "Ecke"
-                }
+                },
+                "oneSentence": true
               },
-              "example": "Die Haltestelle ist an der Ecke.",
+              "example": "Die Apotheke ist an der Ecke.",
               "variants": [
                 {},
                 {
-                  "taskDe": "Haltestelle: am Platz. Sagen Sie in einem Satz, wo die Straßenbahn hält.",
-                  "taskEn": "The stop is at the square. Say where the tram stops, in one sentence.",
+                  "taskDe": "Apotheke: am Platz. Sagen Sie in einem Satz, wo die Apotheke ist.",
+                  "taskEn": "The pharmacy is at the square. Say where the pharmacy is, in one sentence.",
                   "meaning": {
                     "domain": "route",
-                    "act": "stop",
+                    "act": "place",
+                    "subject": "Apotheke",
                     "place": {
                       "prep": "an",
                       "noun": "Platz"
-                    }
+                    },
+                    "oneSentence": true
                   },
-                  "example": "Die Haltestelle ist am Platz."
+                  "example": "Die Apotheke ist am Platz."
                 }
               ]
             },
             {
               "canDo": 3,
               "cue": {
-                "de": "Jetzt frage ich Sie: Wie komme ich zum Rathaus?",
-                "en": "Now I ask you: how do I get to the town hall?"
+                "de": "Ich frage Sie: Wie komme ich zum Rathaus?",
+                "en": "I ask you: how do I get to the town hall?"
               },
               "taskDe": "Zum Rathaus: zuerst geradeaus, dann links. Erklären Sie Frau Fischer den Weg in einem Satz mit Sie.",
               "taskEn": "To the town hall: straight ahead first, then left. Explain the route to Frau Fischer in one sentence using Sie.",
@@ -905,9 +923,9 @@ export const CURRICULUM_A12 = {
       },
       notice: {
         title: 'Der Satz: das Verb steht auf Position 2',
-        bodyDe: "Im Aussagesatz steht das Verb auf Position 2: Sie **gehen** geradeaus. Beginnt Dann den Satz, folgt das Subjekt: Dann **gehen** Sie links. Auch in der W-Frage: Wie **komme** ich zum Rathaus? Bei Bitten: **Gehen Sie** …, **Nehmen Sie** … . Feste Wendungen: **zum** Rathaus, **zur** Kirche, **an der** Ecke. Die Präpositionsregel kommt in Lektion 11.",
-        bodyEn: "In a statement the verb is in position 2: Sie **gehen** geradeaus. If Dann starts the sentence, the subject follows the verb: Dann **gehen** Sie links. The same in a question with a question word: Wie **komme** ich zum Rathaus? For requests: **Gehen Sie** …, **Nehmen Sie** … . Fixed route phrases: **zum** Rathaus, **zur** Kirche, **an der** Ecke. The preposition rule comes in Lektion 11.",
-        bodyAr: "في الجملة الخبرية يأتي الفعل في الموقع الثاني: Sie gehen geradeaus. إذا بدأت الجملة بـ Dann، يأتي الفاعل بعد الفعل: Dann gehen Sie links. وكذلك في السؤال الذي يبدأ بأداة استفهام: Wie komme ich zum Rathaus? وفي الطلب الرسمي: Gehen Sie … و Nehmen Sie … . احفظوا عبارات الطريق كوحدات ثابتة: zum Rathaus، zur Kirche، an der Ecke. تأتي قاعدة حروف الجر في الدرس 11.",
+        bodyDe: "Im Aussagesatz steht das Verb auf Position 2: Sie **gehen** geradeaus. Beginnt Dann den Satz, folgt das Subjekt: Dann **gehen** Sie links. Auch in der W-Frage: Wie **komme** ich zum Rathaus? Bei Bitten steht das Verb vorn: **Gehen Sie** geradeaus. **Nehmen Sie** die Straßenbahn. Feste Wendungen: **zum** Rathaus, **zur** Kirche, **an der** Ecke. Die Präpositionsregel kommt in Lektion 11.",
+        bodyEn: "In a statement the verb is in position 2: Sie **gehen** geradeaus. If Dann starts the sentence, the subject follows the verb: Dann **gehen** Sie links. The same in a question with a question word: Wie **komme** ich zum Rathaus? For requests the verb comes first: **Gehen Sie** geradeaus. **Nehmen Sie** die Straßenbahn. Fixed route phrases: **zum** Rathaus, **zur** Kirche, **an der** Ecke. The preposition rule comes in Lektion 11.",
+        bodyAr: "في الجملة الخبرية يأتي الفعل في الموقع الثاني: Sie gehen geradeaus. إذا بدأت الجملة بـ Dann، يأتي الفاعل بعد الفعل: Dann gehen Sie links. وكذلك في السؤال الذي يبدأ بأداة استفهام: Wie komme ich zum Rathaus? وفي الطلب الرسمي يأتي الفعل أولًا: Gehen Sie geradeaus. Nehmen Sie die Straßenbahn. احفظوا عبارات الطريق كوحدات ثابتة: zum Rathaus، zur Kirche، an der Ecke. تأتي قاعدة حروف الجر في الدرس 11.",
         examples: ['Zuerst gehen Sie geradeaus bis zur Kirche.', 'Nein. Dann gehen Sie an der Ecke links.'],
         ruleSlug: 'basic-sentence-structure',
       },

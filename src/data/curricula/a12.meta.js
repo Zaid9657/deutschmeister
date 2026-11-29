@@ -89,17 +89,38 @@ const INTRO = [
   ]
 ];
 const CHAPTERS = [
-  ['Unterwegs und zu Hause', 'Out and about and at home'],
-  ['Hotel, Pläne und Gesundheit', 'Hotels, plans and health'],
-  ['Menschen und Zusammenleben', 'People and living together'],
-  ['Kleidung, Wetter und Feste', 'Clothes, weather and celebrations'],
+  ['Unterwegs und zu Hause', 'Out and about and at home', 'Ana asks Frau Fischer the way to the town hall, calls a landlord about a flat and goes into town with Lena.'],
+  ['Hotel, Pläne und Gesundheit', 'Hotels, plans and health', 'Ana reports problems with her hotel room and visits Frau Berger at the surgery, while Tim and Lena plan a trip to Cologne.'],
+  ['Menschen und Zusammenleben', 'People and living together', 'Ana shows Lena family photos, Tim and Lena tidy the flat, and Herr Schmidt explains the rules at the station to Ana.'],
+  ['Kleidung, Wetter und Feste', 'Clothes, weather and celebrations', 'Ana and Lena buy clothes at the department store and talk about yesterday’s party, while Tim asks Ana about the weather in Morocco.'],
 ];
+
+// Roles repeat only dialogue and setting facts, including the returning cast's next steps.
+const CHARACTER_ROLES = {
+  Ana: 'The course follows her next steps in Bremen: asking the way, looking for a flat and running everyday errands.',
+  'Frau Fischer': 'Helps Ana find the town hall and the tram stop.',
+  'Herr Berg': 'The landlord Ana calls about a two-room flat.',
+  Lena: 'Goes into town with Ana, plans a trip with Tim and tidies the flat with him.',
+  'Frau Kaya': 'Works at the hotel reception and helps Ana with problems in her room.',
+  Tim: 'Plans a trip to Cologne with Lena, tidies the flat with her and asks Ana about the weather in Morocco.',
+  'Frau Berger': 'The doctor Ana visits when her throat, head and stomach hurt.',
+  'Herr Schmidt': 'Works at the station, where he explains cycling rules and the bus to the airport to Ana.',
+};
+const CHARACTER_ROLES_DE = {
+  Ana: 'Der Kurs begleitet ihre nächsten Schritte in Bremen: nach dem Weg fragen, eine Wohnung suchen und Besorgungen im Alltag machen.',
+  'Frau Fischer': 'Hilft Ana, das Rathaus und die Straßenbahnhaltestelle zu finden.',
+  'Herr Berg': 'Der Vermieter, den Ana wegen einer Zweizimmerwohnung anruft.',
+  Lena: 'Geht mit Ana in die Stadt, plant mit Tim einen Ausflug und räumt mit ihm die Wohnung auf.',
+  'Frau Kaya': 'Arbeitet an der Hotelrezeption und hilft Ana bei Problemen in ihrem Zimmer.',
+  Tim: 'Plant mit Lena einen Ausflug nach Köln, räumt mit ihr die Wohnung auf und fragt Ana nach dem Wetter in Marokko.',
+  'Frau Berger': 'Die Ärztin, die Ana besucht, weil ihr Hals, Kopf und Bauch wehtun.',
+  'Herr Schmidt': 'Arbeitet am Bahnhof und erklärt Ana dort die Regeln zum Fahrradfahren und den Bus zum Flughafen.',
+};
 export const A12_META = {
   level: CURRICULUM_A12.level,
   code: CURRICULUM_A12.code,
-  chapters: chapterGroups(CURRICULUM_A12).map((lektionen, i) => ({ nr: i + 1, lektionen, titleDe: CHAPTERS[i][0], titleEn: CHAPTERS[i][1] })),
-  // No biography is invented for the new cast. The dialogue decides who appears.
-  characters: charactersOf(CURRICULUM_A12, {}, {}),
+  chapters: chapterGroups(CURRICULUM_A12).map((lektionen, i) => ({ nr: i + 1, lektionen, titleDe: CHAPTERS[i][0], titleEn: CHAPTERS[i][1], storyEn: CHAPTERS[i][2] })),
+  characters: charactersOf(CURRICULUM_A12, CHARACTER_ROLES, CHARACTER_ROLES_DE),
   lektionIntro: Object.fromEntries(CURRICULUM_A12.lektionen.map((l, i) => [l.id, { situationEn: INTRO[i][0], canDoEn: INTRO[i].slice(1) }])),
   weeklyEstimate: (curriculum = CURRICULUM_A12, perWeek) => weeklyEstimate(curriculum, perWeek),
   howItWorksEn: { minutesPerLektion: weeklyEstimate(CURRICULUM_A12).minutesPerLektion, minutesEstimate: courseMinutesEstimate(CURRICULUM_A12) },

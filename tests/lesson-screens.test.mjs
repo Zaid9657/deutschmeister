@@ -16,6 +16,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import buildLesson from '../src/lib/lesson/buildLesson.js';
 import { CURRICULA } from '../src/data/curricula/index.js';
+import { CURRICULUM_META } from '../src/data/curricula/meta.js';
 import { CURRICULUM_A11 as c } from '../src/data/curricula/a11.js';
 import * as strings from '../src/lib/lesson/strings.js';
 import { SESSION_COUNT, sessionOf } from '../src/lib/lesson/sessions.js';
@@ -91,6 +92,22 @@ async function load(path) {
 }
 const modules = {};
 const component = async (name) => (modules[name] ||= (await load(`src/components/lesson/${name}.jsx`)).default);
+
+test('every curriculum with meta renders a chapter without a story as its title alone', async () => {
+  const IntroStage = await component('IntroStage');
+  lang = 'en';
+  for (const [level, meta] of Object.entries(CURRICULUM_META)) {
+    for (const chapter of meta.chapters) {
+      const lektion = CURRICULA[level].lektionen.find((l) => chapter.lektionen.includes(l.nr));
+      for (const storyEn of [chapter.storyEn, undefined, null, '', '   ']) {
+        fresh();
+        const tree = render(IntroStage, { curriculum: CURRICULA[level], lektion, meta: { ...meta, chapters: [{ ...chapter, storyEn }] }, onStart: noop });
+        const lines = elements(tree, (el) => el.type === 'p').map(text).filter((line) => line.startsWith(chapter.titleDe));
+        assert.deepEqual(lines, [chapter.titleDe + (storyEn?.trim() ? ` · ${storyEn}` : '')], `${level} chapter ${chapter.nr}: ${String(storyEn)}`);
+      }
+    }
+  }
+});
 
 // The real shell turns { eyebrow, part } into the header line.
 const { default: StageShell } = await loadJsxModule('src/components/lesson/StageShell.jsx', {

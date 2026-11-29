@@ -573,7 +573,7 @@ const RULE_CARD_OVERRIDES = {
       'Beispiele: Zuerst gehen Sie geradeaus bis zur Kirche.',
       'Da ist die Apotheke und auch die Bank. Dann gehen Sie an der Ecke links.',
       'Nehmen Sie die Straßenbahn ins Zentrum. Da ist auch die Brücke.',
-      'Bei Bitten: Gehen Sie …, Nehmen Sie ….',
+      'Bei Bitten steht das Verb vorn: Gehen Sie geradeaus. Nehmen Sie die Straßenbahn.',
       'Feste Wendungen für den Weg: zum Rathaus, zur Kirche, an der Ecke.',
       'Die Regel dahinter kommt in Lektion 11.',
       'English: statements and questions with a question word use verb-second order. Learn Gehen Sie … and Nehmen Sie … as fixed requests.',
