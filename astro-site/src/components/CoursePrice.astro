@@ -5,7 +5,7 @@ const { level, language = 'en' } = Astro.props;
 const fallback = (language === 'de' ? deEur : eur)(regularPrice(level));
 ---
 <span data-course-price-display={level} data-price-language={language} data-launch-ends-at={LAUNCH_ENDS_AT}>
-  <span data-price-fallback>{fallback} ? {language === 'de' ? 'ab 1. Februar 2027' : 'from 1 February 2027'}</span>
+  <span data-price-fallback>{language === 'ar' ? coursePriceLine(level, Date.parse(LAUNCH_ENDS_AT) + 1000, language) : <>{fallback} ? {language === 'de' ? 'ab 1. Februar 2027' : 'from 1 February 2027'}</>}</span>
   <template data-build-price>{coursePriceLine(level, Date.now(), language)}</template>
 </span>
 <script>

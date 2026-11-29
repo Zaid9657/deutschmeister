@@ -28,6 +28,7 @@
 
 ## Main URLs
 - Homepage: https://deutsch-meister.de/
+- Arabic start page (optional Arabic lesson help; lessons and site in German and English): https://deutsch-meister.de/ar/
 - A1.1 course (Lektion 1 free): https://deutsch-meister.de/course/a1.1
 - A1.1 course (one-time purchase): https://deutsch-meister.de/courses/a1-1/
 - A1.2 course (one-time purchase): https://deutsch-meister.de/courses/a1-2/

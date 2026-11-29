@@ -23,6 +23,7 @@ export function makeSitemapFilter(comingSoon = COMING_SOON_LEVELS) {
   return (page) =>
     !unlisted.has(page) &&
     (page === `${SITE}/` ||
+      page === `${SITE}/ar/` ||
       page === `${SITE}/pricing/` ||
       page.includes('/courses/') ||
       page.includes('/grammar/') ||

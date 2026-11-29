@@ -64,6 +64,7 @@ are pages, not channels.
 | `save-progress-recap` | "Save progress" on the same ask's recap card, after a signed-out learner finished a Lektion (`SaveProgressCard.jsx`, tagged 2026-10-06) | the level (`a1.1`) |
 | `level-lock` | "Sign Up Free" on the signed-out level lock (`LockedContentOverlay.jsx`, every level that is not free; `src/lib/lockDoor.js`, 2026-10-08) | the locked level (`b1.1`) |
 | `lesson-end-offer` | Buy on the recap of the last free Lektion (`CourseOfferCard.jsx`, shared `CourseBuyAction.jsx`; `src/lib/lockDoor.js`) | the course level (`a1.1`) |
+| `ar-home` | Free-account step on `/ar/` and its shared menu signup link (`astro-site/src/lib/onsiteLinks.js`) | `steps` or `nav` |
 
 The grammar and guide doors are built only with `onsiteHref()` in
 `astro-site/src/lib/onsiteLinks.js`; `tests/onsite-attribution.test.mjs` fails on a
@@ -73,6 +74,10 @@ bare door on those pages. The level-test door is `placementSignupHref()`, pinned
 `tests/lock-signup-door.test.mjs`. A visitor who follows a guide's level-test link and then
 signs up under the result is filed `level-test` in `acquisition_last_source` (last
 touch wins); the guide shows only if it was the first touch.
+
+The Arabic start page uses `onsiteHref('signup', 'ar-home', 'steps')`:
+`/signup?ref=ar-home&utm_medium=onsite&utm_content=steps`, as a plain href.
+`tests/arabic-start.test.mjs` and `tests/onsite-attribution.test.mjs` cover it.
 
 The recap purchase door is `lessonEndOfferSignupHref()` (`ref=lesson-end-offer`),
 also pinned by `tests/lock-signup-door.test.mjs`. Both purchase surfaces use
@@ -87,7 +92,7 @@ the first touch is a channel (say `google`), the channel stays in
 ```sql
 select acquisition_last_source, acquisition_content, count(*) from profiles
 where created_at > now() - interval '30 days'
-  and acquisition_last_source in ('grammar', 'leitfaden', 'xray', 'level-test', 'save-progress-first', 'save-progress-recap', 'level-lock', 'lesson-end-offer')
+  and acquisition_last_source in ('grammar', 'leitfaden', 'xray', 'level-test', 'save-progress-first', 'save-progress-recap', 'level-lock', 'lesson-end-offer', 'ar-home')
 group by 1, 2 order by 3 desc;
 ```
 
