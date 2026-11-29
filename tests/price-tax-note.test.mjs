@@ -3,13 +3,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PRICE_TAX_NOTE, PRICE_TAX_NOTE_DE } from '../src/data/pricing.js';
+import { PRICE_TAX_NOTE, PRICE_TAX_NOTE_DE, PRICE_TAX_NOTE_AR } from '../src/data/pricing.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
-test('the tax note states that prices include VAT, in both languages', () => {
+test('the tax note states that prices include VAT, in English, German and Arabic', () => {
   assert.equal(PRICE_TAX_NOTE, 'Prices include VAT.');
   assert.equal(PRICE_TAX_NOTE_DE, 'Alle Preise inkl. MwSt.');
+  assert.equal(PRICE_TAX_NOTE_AR, 'السعر يشمل ضريبة القيمة المضافة.');
+  assert.match(read('astro-site/src/pages/ar/index.astro'), /\{PRICE_TAX_NOTE_AR\}/);
 });
 
 test('every public price component renders the tax note from pricing.js', () => {

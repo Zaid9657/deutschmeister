@@ -6,6 +6,8 @@
 
 ## About
 
+Arabic start page: https://deutsch-meister.de/ar/ — how to start, with optional Arabic lesson help; lessons and the rest of the site are in German and English.
+
 DeutschMeister (https://deutsch-meister.de/) teaches German to English speakers and prepares learners for the
 telc, Goethe-Zertifikat and DTZ exams. Grammar is explained in English first, then shown in
 authentic German. The platform covers 84 grammar topics, a guided A1.1 course (Lektion 1 free),

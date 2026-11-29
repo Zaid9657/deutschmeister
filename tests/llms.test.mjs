@@ -19,6 +19,13 @@ import { LEVEL_COURSES, productKeyForLevel, eur } from '../src/data/pricing.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(ROOT, f), 'utf8');
 
+test('both catalogues list the Arabic start page without promising an Arabic interface', () => {
+  for (const render of [renderShort, renderFull]) {
+    assert.match(render(), /Arabic start page[^\n]*https:\/\/deutsch-meister\.de\/ar\//);
+    assert.match(render(), /lessons and (?:the rest of the )?site (?:are )?in German and English/);
+  }
+});
+
 test('committed llms files equal the generator output (run node scripts/build-llms.mjs)', () => {
   // The generator has two outputs, with the telc B1 sale switch off or on
   // (the owner opens the sale by regenerating with it set), so the committed

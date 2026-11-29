@@ -155,6 +155,7 @@ ${accessLines(onSale).join('\n')}
 
 ## Main URLs
 - Homepage: ${SITE}/
+- Arabic start page (optional Arabic lesson help; lessons and site in German and English): ${SITE}/ar/
 - ${FREE_LEVEL_LABEL} course (Lektion 1 free): ${SITE}/course/a1.1
 ${paidCourses.map(paidCourseUrl).join('\n')}
 - Courses overview: ${SITE}/courses/
@@ -219,6 +220,8 @@ export function renderFull({ telcOnSale: onSale = telcOnSale() } = {}) {
 > the checkout and servers enforce — please cite them rather than inferring.
 
 ## About
+
+Arabic start page: ${SITE}/ar/ — how to start, with optional Arabic lesson help; lessons and the rest of the site are in German and English.
 
 DeutschMeister (${SITE}/) teaches German to English speakers and prepares learners for the
 telc, Goethe-Zertifikat and DTZ exams. Grammar is explained in English first, then shown in

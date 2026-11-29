@@ -50,7 +50,7 @@ test('robots.txt disallows every parameter shape our own links emit', () => {
 
 test('robots.txt leaves every real page crawlable: no URL without a query string is blocked', () => {
   const pages = [
-    '/', '/analyze/', '/pricing/', '/courses/', '/courses/a1-1/', '/courses/a1-2/', '/grammar/',
+    '/', '/ar/', '/analyze/', '/pricing/', '/courses/', '/courses/a1-1/', '/courses/a1-2/', '/grammar/',
     '/grammar/a1.1/', '/grammar/b2.2/konjunktiv-ii/', '/leitfaden/telc-b1/', '/pruefung/dtz/',
     '/vergleich/', '/telc-b1-komplettvorbereitung/', '/level-test/', '/sitemap.xml', '/sitemap-0.xml',
     '/llms.txt', '/_astro/index.Bx1.css', '/favicon.svg', '/og-image.png',

@@ -1,4 +1,21 @@
 /* Concept 4: all colour and type values resolve through the shared tokens. */
+/* The body token falls back to system-ui / Segoe UI for Arabic glyphs. */
+[lang='ar'], html[lang='ar'] :is(h1, h2, h3, p, a, span, strong, em, bdi, li) {
+  font-family: theme('fontFamily.body');
+  letter-spacing: normal;
+  text-transform: none;
+  font-style: normal;
+}
+[lang='ar'] .c4-ar-start { max-width: 48rem; padding-block: 1.5rem; font-size: 1.125rem; }
+[lang='ar'] .c4-ar-start .c4-text-link { display: inline; font-size: 1.125rem; }
+[lang='ar'] .c4-ar-start .c4-promise-line { font-size: 1.2rem; }
+[lang='ar'] .c4-ar-start .c4-button { margin-block: .5rem; }
+[lang='ar'] .c4-ar-start .c4-small { font-size: .9rem; }
+[lang='ar'] .c4-ar-start h1 { line-height: 1.45; }
+[lang='ar'] .c4-ar-start p { line-height: 1.65; margin-block: .5rem; }
+[lang='ar'] .c4-ar-steps { list-style: decimal; padding-inline-start: 1.5rem; margin-block: 1rem; }
+[lang='ar'] .c4-ar-steps > li { padding-inline-start: .25rem; margin-block: 1.25rem; }
+[lang='ar'] .c4-ar-steps > li::marker { color: theme('colors.siegel.DEFAULT'); font-weight: 800; }
 .c4-wrap { width: min(100% - 5rem, 80rem); margin-inline: auto; }
 .c4-wrap h1, .c4-wrap h2, .c4-wrap h3, .c4-exercise h2 { font-family: theme('fontFamily.display'); font-weight: 650; letter-spacing: -.035em; line-height: 1.08; }
 .c4-wrap h1 { font-size: clamp(2.25rem, 3.6vw, 3.5rem); }
@@ -425,6 +442,7 @@ html:not(.js) .fs-form { display: none; }
 .c4-dropdown-panel > a { grid-column: 1 / -1; }
 .c4-dropdown-panel p { font-size: .75rem; text-transform: uppercase; font-weight: 800; color: theme('colors.siegel.DEFAULT'); margin-block: .25rem .6rem; }
 .c4-dropdown-panel a { display: flex; align-items: center; min-height: 40px; font-size: .85rem; }
+.c4-language-link { display: inline-flex; align-items: center; min-height: 44px; margin-inline-start: auto; font-size: .9rem; flex-shrink: 0; }
 .c4-nav-account { display: flex; align-items: center; gap: 1.5rem; }
 .c4-nav-account .c4-button { min-height: 40px; font-size: .85rem; padding: .6rem 1.4rem; }
 .c4-mobile-menu { display: none; }

@@ -37,6 +37,7 @@ import { MONTHLY_PRICE_EUR, YEARLY_PRICE_EUR, deEur, eur } from './pricing.js';
 // src/data/pricing.js LEVEL_COURSES. Verified against repository sources 2026-11-28.
 export const COURSE_PAYMENT_REASSURANCE = 'Lemon Squeezy handles your payment. This course is a one-time purchase, with no subscription.';
 export const COURSE_PAYMENT_REASSURANCE_DE = 'Lemon Squeezy wickelt Ihre Zahlung ab. Sie kaufen diesen Kurs einmalig, ohne Abonnement.';
+export const COURSE_PAYMENT_REASSURANCE_AR = 'تتولّى \u2066Lemon Squeezy\u2069 معالجة الدفع؛ شراء الدورة دفعة واحدة، دون اشتراك.';
 
 // ---------------------------------------------------------------------------
 // Limits — these MUST match the server-side gates, which are the real
@@ -271,3 +272,5 @@ export const PROMISE_LABEL = 'Our promise';
 export const PROMISE_LINE = 'The best online German courses. 10 times more efficient.';
 export const PROMISE_REASON =
   'In a group class you wait for your turn. Here every minute is yours: you write and speak, and each answer is checked in seconds.';
+// Short Arabic restatement of the promise and its reason above, without a new outcome claim.
+export const PROMISE_START_AR = 'وعدنا تعلّم أكثر كفاءة عبر الإنترنت، فكل دقيقة لك للكتابة والتحدّث مع التحقّق من كل إجابة خلال ثوانٍ.';

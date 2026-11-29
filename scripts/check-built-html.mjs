@@ -66,6 +66,7 @@ const SPA_ROUTES = ['speaking', 'level-test', 'analyze', 'podcasts', 'listening'
 const REQUIRED = [
   'app.html',
   'index.html',
+  'ar/index.html',
   'pricing/index.html',
   'courses/index.html',
   'courses/a1-exam-pack/index.html',
