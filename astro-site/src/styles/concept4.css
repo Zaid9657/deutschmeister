@@ -6,11 +6,15 @@
   text-transform: none;
   font-style: normal;
 }
-[lang='ar'] .c4-ar-start { max-width: 48rem; padding-block: 1.5rem; }
+[lang='ar'] .c4-ar-start { max-width: 48rem; padding-block: 1.5rem; font-size: 1.125rem; }
+[lang='ar'] .c4-ar-start .c4-text-link { display: inline; font-size: 1.125rem; }
+[lang='ar'] .c4-ar-start .c4-promise-line { font-size: 1.2rem; }
+[lang='ar'] .c4-ar-start .c4-button { margin-block: .5rem; }
+[lang='ar'] .c4-ar-start .c4-small { font-size: .9rem; }
 [lang='ar'] .c4-ar-start h1 { line-height: 1.45; }
 [lang='ar'] .c4-ar-start p { line-height: 1.65; margin-block: .5rem; }
 [lang='ar'] .c4-ar-steps { list-style: decimal; padding-inline-start: 1.5rem; margin-block: 1rem; }
-[lang='ar'] .c4-ar-steps > li { padding-inline-start: .25rem; margin-block: .75rem; }
+[lang='ar'] .c4-ar-steps > li { padding-inline-start: .25rem; margin-block: 1.25rem; }
 [lang='ar'] .c4-ar-steps > li::marker { color: theme('colors.siegel.DEFAULT'); font-weight: 800; }
 .c4-wrap { width: min(100% - 5rem, 80rem); margin-inline: auto; }
 .c4-wrap h1, .c4-wrap h2, .c4-wrap h3, .c4-exercise h2 { font-family: theme('fontFamily.display'); font-weight: 650; letter-spacing: -.035em; line-height: 1.08; }
