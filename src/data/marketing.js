@@ -33,6 +33,11 @@
 
 import { MONTHLY_PRICE_EUR, YEARLY_PRICE_EUR, deEur, eur } from './pricing.js';
 
+// Payment section, astro-site/src/pages/privacy.astro; one-time level products,
+// src/data/pricing.js LEVEL_COURSES. Verified against repository sources 2026-11-28.
+export const COURSE_PAYMENT_REASSURANCE = 'Lemon Squeezy handles your payment. This course is a one-time purchase, with no subscription.';
+export const COURSE_PAYMENT_REASSURANCE_DE = 'Lemon Squeezy wickelt Ihre Zahlung ab. Sie kaufen diesen Kurs einmalig, ohne Abonnement.';
+
 // ---------------------------------------------------------------------------
 // Limits — these MUST match the server-side gates, which are the real
 // enforcement. The client cannot grant what the server refuses.

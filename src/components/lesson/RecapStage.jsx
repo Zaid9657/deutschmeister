@@ -10,6 +10,9 @@ import { accuracyPercent } from '../../lib/lesson/mastery.js';
 import { fetchLektionReviewDueAt } from '../../services/reviewService.js';
 import { recapReviewSchedule } from '../../lib/review/recapSchedule.js';
 import { useAuth } from '../../contexts/AuthContext';
+import { useSubscription } from '../../contexts/SubscriptionContext';
+import { shouldShowLessonEndOffer } from '../../lib/course/lessonEndOffer.js';
+import CourseOfferCard from '../course/CourseOfferCard.jsx';
 import SaveProgressCard from '../course/SaveProgressCard.jsx';
 import { lessonDateFormat, t, useLessonLang } from '../../lib/lesson/strings.js';
 import { curriculumFor } from '../../data/curricula/index.js';
@@ -23,8 +26,11 @@ import { trackSocialClicked } from '../../lib/funnelTracking.js';
 
 /**
  * Stage 8 — Recap. OUTCOME FIRST (Wave 1, 2026-10-14): what the learner can do
- * now — the Lektion's own can-do lines — and when it comes back; then ONE call
- * to action, the next thing on the path. Everything that measures the run (the
+ * now — the Lektion's own can-do lines — and when it comes back; then one
+ * learning action, the next thing on the path. At the last free Lektion,
+ * learners without the course get one Buy action below the can-dos and a
+ * neutral way back to the course home. Owners keep the next-lesson action.
+ * Everything that measures the run (the
  * mastery label, first-try accuracy, the four skill lines, the words and the
  * grammar point) and the extras sit in one closed <details>, so the screen
  * reads as an ability, not a score sheet. No XP, no hearts, no league
@@ -32,9 +38,9 @@ import { trackSocialClicked } from '../../lib/funnelTracking.js';
  * review destination; the "add to my vocab deck" button that sent them to a
  * second, separate deck is gone.
  *
- * One exception to "one call to action": a SIGNED-OUT learner also gets the
+ * The save-card exception remains: a SIGNED-OUT learner also gets the
  * save-progress card (P4, "first lesson before sign-up"). It is not a wall —
- * the primary action below it still goes to the next Lektion — and it appears
+ * the primary action remains available — and it appears
  * only here, after the work is done, because that is the one moment the ask is
  * about something the learner already owns. The lesson is in localStorage by
  * the time this renders (LessonPlayerPage's recap effect).
@@ -46,8 +52,9 @@ function skillText(line, lang) {
   return t(`recap.skill.${line.skill}.${state}`, lang, { ...line, pct });
 }
 
-export default function RecapStage({ checkShown = null, stage, accuracy, status, skills = [], sync = null, onRetrySync, nextLabel, onNext, level }) {
-  const { user } = useAuth();
+export default function RecapStage({ checkShown = null, stage, accuracy, status, skills = [], sync = null, onRetrySync, nextLabel, onNext, onCourseHome, level }) {
+  const { user, loading: authLoading } = useAuth();
+  const { hasFullCourse, loading: subscriptionLoading } = useSubscription();
   const [lang] = useLessonLang();
   const pct = accuracyPercent(accuracy);
   const [reviewDueAt, setReviewDueAt] = useState(null);
@@ -64,6 +71,10 @@ export default function RecapStage({ checkShown = null, stage, accuracy, status,
     () => curriculum?.lektionen?.find((l) => l.wortfeld === stage.wortfeld) || null,
     [curriculum, stage.wortfeld],
   );
+  const ownsCourse = user ? hasFullCourse(level) : false;
+  const showOffer = shouldShowLessonEndOffer({ level, lektion, hasFullCourse: ownsCourse, authLoading, subscriptionLoading });
+  // Keep the next-lesson handoff closed while access is still being resolved.
+  const courseHomePrimary = shouldShowLessonEndOffer({ level, lektion, hasFullCourse: ownsCourse, authLoading: false, subscriptionLoading: false });
 
   useEffect(() => {
     setReviewDueAt(null);
@@ -139,8 +150,8 @@ export default function RecapStage({ checkShown = null, stage, accuracy, status,
       eyebrow={t('stage.recap.eyebrow', lang)}
       part={stage.part}
       title={t('stage.recap.title', lang)}
-      primaryLabel={nextLabel || t('action.next', lang)}
-      onPrimary={onNext}
+      primaryLabel={courseHomePrimary ? t('action.backToCourse', lang) : nextLabel || t('action.next', lang)}
+      onPrimary={courseHomePrimary ? onCourseHome : onNext}
     >
       <Card raised edge={status === 'gold' ? 'siegel' : 'paper'} className="p-6">
         <GuideOtter lektionId={lektion?.id} pose="satisfied" size={112} className="mx-auto mb-3 h-28 w-28" />
@@ -177,6 +188,8 @@ export default function RecapStage({ checkShown = null, stage, accuracy, status,
           )}
         </p>
       </Card>
+
+      {showOffer && <CourseOfferCard level={level} lektion={lektion} lang={lang} />}
 
       {/* The first and latest recording, kept only on this device (voiceKeep.js, founder 2026-11-18). */}
       {voices.first && voices.latest && (
@@ -292,8 +305,8 @@ export default function RecapStage({ checkShown = null, stage, accuracy, status,
             </p>
           )}
 
-          {/* Follow the channels: signed-in learners only. A signed-out learner's one extra ask is
-              the save-progress card above; sending them off-site before they have an account
+          {/* Follow the channels: signed-in learners only. Signed-out learners have
+              the save-progress card and, at the free boundary, the course offer above; sending them off-site before they have an account
               loses the signup. */}
           {user && (
             <div className="mt-5 border-t border-rule pt-4">

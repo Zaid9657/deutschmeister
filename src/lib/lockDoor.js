@@ -21,11 +21,15 @@ import { LEVEL_ORDER } from '../config/levels.js';
 
 /** What a signup from the level lock shows in profiles.acquisition_last_source. */
 export const LEVEL_LOCK_REF = 'level-lock';
+export const LESSON_END_OFFER_REF = 'lesson-end-offer';
 
 /** The lock's signup href for the locked `level` ('b1.1'); an unknown level is left out of the tag. */
-export function levelLockSignupHref(level) {
-  const params = new URLSearchParams({ ref: LEVEL_LOCK_REF, utm_medium: 'onsite' });
+function courseSignupHref(level, ref) {
+  const params = new URLSearchParams({ ref, utm_medium: 'onsite' });
   const lv = String(level ?? '').trim().toLowerCase();
   if (LEVEL_ORDER.includes(lv.toUpperCase())) params.set('utm_content', lv);
   return `/signup?${params}`;
 }
+
+export const levelLockSignupHref = (level) => courseSignupHref(level, LEVEL_LOCK_REF);
+export const lessonEndOfferSignupHref = (level) => courseSignupHref(level, LESSON_END_OFFER_REF);

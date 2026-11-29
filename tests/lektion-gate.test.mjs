@@ -111,7 +111,8 @@ test('the lock sells exactly its course and never a subscription or trial unlock
   const lock = read('src/components/LockedContentOverlay.jsx');
   assert.match(lock, /courseForLevel\(level\)/);
   assert.match(lock, /<CoursePrice level=\{level\}/);
-  assert.match(lock, /setBuyIntent\(course.key\)/);
+  assert.match(lock, /<CourseBuyAction level=\{level\}/);
+  assert.match(read('src/lib/course/buyDestination.js'), /setBuyIntent\(course.key\)/);
   assert.doesNotMatch(lock, /handleSubscribe|PLANS|try every level|need a subscription/);
 });
 

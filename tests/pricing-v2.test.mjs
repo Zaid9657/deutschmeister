@@ -65,6 +65,23 @@ test('no screen sells subscriptions or claims they open a course', () => {
   assert.deepEqual(found, []);
 });
 
+test('every level-course Buy surface uses the current shared price and never a typed euro amount', () => {
+  const failures = [];
+  for (const file of screenSources().filter((path) => path.startsWith('src/') && path.endsWith('.jsx'))) {
+    const source = withoutComments(readScreen(file));
+    // The shared button has no independent placement: every caller must print the price.
+    const delegatesBuy = /<CourseBuyAction\b/.test(source);
+    const sharedControl = /courseBuyDestination\(/.test(source);
+    const buysLevel = /courseForLevel\(|LEVEL_COURSES|levelCourses|course\.key/.test(source)
+      && /<Button\b/.test(source) && /\bBuy\b|kaufen/.test(source);
+    if (!delegatesBuy && !buysLevel && !sharedControl) continue;
+    if (!sharedControl && !/<CoursePrice\b|coursePriceLine\(/.test(source)) failures.push(`${file}: missing canonical price`);
+    if (/(?:€\s*\d|\d[\d.,]*\s*(?:€|EUR\b))/.test(source)) failures.push(`${file}: typed euro amount`);
+  }
+  assert.deepEqual(failures, []);
+  assert.match(readScreen('src/components/course/CourseOfferCard.jsx'), /<CoursePrice\b/);
+});
+
 test('course access copy guard rejects both languages and preserves explicit subscriber management', () => {
   for (const text of [
     'From Lektion 2 on you need a subscription.', 'Ab Lektion 2 brauchen Sie ein Abo.',
