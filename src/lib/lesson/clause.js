@@ -235,6 +235,7 @@ export function reader(text, ctx) {
     let adjs = [];
     for (let j = k; j < T.length && adjs.length < 3; j += 1) {
       const t = T[j];
+      if (t.kind === 'ord') { adjs = [...adjs, { stem: '#' + parseInt(t.f, 10), ending: '*' }]; out.push([j + 1, adjs]); continue; }
       if (t.kind === 'p' && t.f === ',' && adjs.length && T[j + 1]?.kind === 'w' && adjectiveForm(T[j + 1].f).some((a) => a.ending)) continue;
       if (t.kind !== 'w') break;
       if (!adjs.length && j > 0 && isNumber(t.f) && t.f !== 'ein' && determinerOf(f(j - 1) || '')) { adjs = [{ stem: t.f, ending: '*' }]; out.push([j + 1, adjs]); continue; }
@@ -279,7 +280,7 @@ export function reader(text, ctx) {
       const combos = adjSlots(adjs, n.readings).filter((c) => c.c !== 'd' || c.g !== 'pl' || /[ns]$/u.test(n.f));
       if (!combos.length) continue;
       const g = new Set(combos.map((c) => c.g));
-      out.push({ end: k + 1, combos, agr: g.size === 1 && g.has('pl') ? 'sie' : plural ? 'er|sie' : 'er', head: n.f, kind: 'np', bare: true, bareOk: (plural && (n.readings.every((x) => x === 'pl') || (g.size === 1 && g.has('pl')))) || stuff || (mass && !adjs.length), stuff, job, adjs: adjs.map((a) => a.stem), small: n.small, infinitive: n.infinitive });
+      out.push({ end: k + 1, combos, agr: g.size === 1 && g.has('pl') ? 'sie' : plural ? 'er|sie' : 'er', head: n.f, kind: 'np', bare: true, bareOk: (plural && (n.readings.every((x) => x === 'pl') || (g.size === 1 && g.has('pl')))) || stuff || (mass && !adjs.length) || ctx.isInventoryNoun?.(n.f), stuff, job, adjs: adjs.map((a) => a.stem), small: n.small, infinitive: n.infinitive });
     }
     return out;
   }
@@ -361,7 +362,7 @@ export function reader(text, ctx) {
         if (n.readings && !n.readings.some((g) => genders.includes(g))) continue;
         if (n.readings && !n.readings.some((g) => genders.includes(g) && g !== 'pl')) continue;
         if (!adjs.every((a) => a.ending === 'en' || (c === 'a' && a.ending === 'e') || a.ending === '*')) continue;
-        out.push({ kind: 'pp', prep, word: w, c, end: k + 1, np: { head: n.f, kind: n.unknown ? 'own' : 'np', combos: [{ c }] }, unknown: n.unknown ? [T[k].raw] : [], small: n.small });
+        out.push({ kind: 'pp', prep, word: w, c, end: k + 1, np: { head: n.f, kind: n.unknown ? 'own' : 'np', combos: [{ c }], ...(adjs.length ? { adjs: adjs.map(a => a.stem) } : {}) }, unknown: n.unknown ? [T[k].raw] : [], small: n.small });
         if (n.readings && /^(?:haus|fuss)$/u.test(n.f)) continue;
         // „beim Doktor Kaya“, „zum Friseur Ali“ are rare; two words of a place („im Café Central“).
         if (T[k + 1]?.cap && T[k + 1].kind === 'w' && !ctx.readings(T[k + 1].raw) && !first.has(k + 1)) out.push({ kind: 'pp', prep, word: w, c, end: k + 2, np: { head: n.f, kind: 'np', combos: [{ c }] }, unknown: [] });
@@ -502,7 +503,7 @@ export function reader(text, ctx) {
     }
     if (w === 'im' || w === 'in') {
       if (w === 'im' && (MONTHS.includes(f(i + 1)) || SEASONS.includes(f(i + 1)))) { push({ end: i + 2, month: f(i + 1), prep: 'im', small: small(i + 1) }); }
-      if (w === 'im' && ['monat', 'moment', 'jahr', 'sommer', 'urlaub'].includes(f(i + 1))) { push({ end: i + 2, prep: 'im', month: MONTHS.includes(f(i + 2)) ? f(i + 2) : undefined }); if (f(i + 1) === 'monat' && MONTHS.includes(f(i + 2))) push({ end: i + 3, month: f(i + 2), prep: 'im' }); if (f(i + 1) === 'jahr' && T[i + 2]?.kind === 'n') push({ end: i + 3, year: true, prep: 'im' }); }
+      if (w === 'im' && ['monat', 'moment', 'jahr', 'sommer', 'urlaub'].includes(f(i + 1))) { push({ end: i + 2, period: f(i + 1), prep: 'im', month: MONTHS.includes(f(i + 2)) ? f(i + 2) : undefined }); if (f(i + 1) === 'monat' && MONTHS.includes(f(i + 2))) push({ end: i + 3, month: f(i + 2), prep: 'im' }); if (f(i + 1) === 'jahr' && T[i + 2]?.kind === 'n') push({ end: i + 3, year: true, prep: 'im' }); }
       if (w === 'in' && f(i + 1) === 'der' && ['nacht', 'früh', 'woche', 'pause', 'mittagspause', 'freizeit'].includes(f(i + 2))) push({ end: i + 3, part: f(i + 2), prep: 'in' });
       if (w === 'in' && ['dieser', 'der', 'nächster'].includes(f(i + 1)) && f(i + 2) === 'woche') push({ end: i + 3, prep: 'in' });
     }

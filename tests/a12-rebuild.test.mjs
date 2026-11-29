@@ -516,6 +516,7 @@ test('DaF review #3 MAJOR 5: the L8 imperative rule produces every du-imperative
 
 // What a W-question asks for, and the form its answer takes (DaF reviews #3 and #4, MAJOR 6).
 const W_ANSWER_FORMS = [
+  ['in welchem stock(?:werk)?', 'ort', /\b(im|in|auf)\b/i],
   ['wie oft', 'frequenz', /\b(jede[nrs]?|immer|oft|manchmal|nie|selten|[a-zäöü]*mal|täglich)\b/i],
   ['wie lange', 'dauer', /\b(\d+|ein|eine|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|zwanzig|dreißig|halbe?)\s+(minuten?|stunden?|tage?|wochen?|monate?|jahre?)\b|\bbis\b/i],
   ['wie viele', 'menge', /\b(\d+|eins|ein|eine|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|[a-zäöüß]+zig|hundert|kein\w*)\b/i],
@@ -592,13 +593,13 @@ test('DaF review #4 MAJOR 6: every A1.2 dialogue question names the sentence tha
       ['Die Haltestelle ist am Platz?', 9, 'Ja.', 'ja'],
     ],
     2: [
-      ['Die Anzeige ist von Ihnen?', 1, 'Ja.', 'ja'],
-      ['Was kostet die Wohnung?', 3, 'Die Miete ist vierhundertachtzig Euro.', 'menge'],
-      ['Wie ist die Miete?', 3, 'Die Miete ist vierhundertachtzig Euro.', 'art'],
-      ['Und die Wohnung?', null, null, 'thema'],
-      ['Wie viele Zimmer hat sie?', 5, 'Zwei: Wohnzimmer und Schlafzimmer.', 'menge'],
-      ['Hat die Wohnung auch einen Balkon?', 7, 'Ja, der Balkon ist da.', 'ja'],
-      ['Ist die Treppe da?', 9, 'Ja, die Treppe ist da.', 'ja'],
+      ['Ist die Wohnung aus der Anzeige noch frei?', 1, 'Ja.', 'ja'],
+      ['Was kostet die Wohnung?', 3, 'Die Miete ist vierhundertachtzig Euro im Monat.', 'menge'],
+      ['Und der Keller?', 3, 'Der Keller kostet zwanzig Euro.', 'menge', 'Was kostet der Keller?'],
+      ['Wie viele Zimmer hat die Wohnung?', 5, 'Zwei: Wohnzimmer und Schlafzimmer.', 'menge'],
+      ['Hat die Wohnung einen Balkon?', 7, 'Ja.', 'ja'],
+      ['In welchem Stockwerk ist sie?', 7, 'Im dritten Stock.', 'ort'],
+      ['Wann kann ich kommen?', 9, 'Am Montag.', 'zeit'],
     ],
     3: [
       ['Ana, was machst du heute in der Stadt?', 1, 'Ich brauche einen Supermarkt und einen Markt.', 'sache'],
@@ -677,6 +678,7 @@ test('DaF review #4 MAJOR 6: every A1.2 dialogue question names the sentence tha
   const core = (q) => q.replace(/^(?:(?:und|aber)\s+|entschuldigung,\s*|(?:ana|lena|tim),\s*)+/i, '');
   const VERBLESS = /^(?:(?:der|die|das|den|dem|mein\w*|dein\w*|ihr\w*|sein\w*|im|am)\s+)?[\wäöüßÄÖÜ-]+(?:\s+da)?\?$/i;
   const W_FUNCTION = [
+    [/^in welchem stock(?:werk)?\b/i, 'ort'],
     [/^wie oft\b/i, 'frequenz'], [/^wie lange\b/i, 'dauer'], [/^(?:wie viele?|was kostet)\b/i, 'menge'],
     [/^(?:um wie viel uhr|wann)\b/i, 'zeit'], [/^wohin\b/i, 'richtung'], [/^woher\b/i, 'herkunft'], [/^wo\b/i, 'ort'],
     [/^wer\b/i, 'person'], [/^warum\b/i, 'grund'], [/^was\b/i, 'sache'], [/^welche\w*\b/i, 'auswahl'], [/^wie\b/i, 'art'],
@@ -741,7 +743,7 @@ test('DaF review #3 MAJOR 1: every model text meets its own task — each Leitpu
   const { writingTaskByKey } = await import('../src/data/writingTasks.js');
   const { countWords } = await import('../src/lib/lesson/writing.js');
   const ANSWERED_BY = {
-    2: { 'Warum Sie schreiben': 'ich möchte die Wohnung besichtigen', 'Wann Sie kommen möchten': 'Geht es am Montag um 17 Uhr?', 'Ihre Frage zur Miete': 'Und wie ist die Miete?' },
+    2: { 'Warum Sie schreiben': 'ich möchte die Wohnung gern besichtigen', 'Wann Sie kommen möchten': 'Geht es am Montag um 17 Uhr?', 'Ihre Frage zur Miete': 'Was kostet die Wohnung?' },
     4: { 'Ihre Zimmernummer und der Tag': 'ich bin bis Freitag in Zimmer 12', 'Was im Zimmer nicht funktioniert': 'Die Steckdose funktioniert nicht.', 'Ihre Frage zur Toilette im Flur': 'Ist die Toilette im Flur frei?' },
     6: { 'Warum Sie schreiben': 'ich bin krank', 'Was Ihnen wehtut': 'Mein Hals tut weh', 'Ihre Frage nach einem neuen Termin': 'Wann ist ein Termin frei?' },
     8: { 'Was in der Küche zu tun ist': 'Mach bitte in der Küche den Herd aus.', 'Wohin der Teppich soll': 'Bring bitte den Teppich ins Kinderzimmer.', 'Wann Sie nach Hause kommen': 'Ich komme um sechs Uhr nach Hause.' },

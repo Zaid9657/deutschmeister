@@ -168,7 +168,7 @@ test('Batch 1: room count, cancellation model and residence translation match th
   assert.ok(rooms);
   assert.match(rooms.de, /Wohnzimmer und Schlafzimmer/);
   assert.doesNotMatch(rooms.de, /Vier: Küche/);
-  assert.match(rooms.en, /Two(?: rooms)?: living room and bedroom/);
+  assert.equal(rooms.en, 'Two: a living room and a bedroom. There is also a kitchen and a bathroom.');
   assert.match(a12.lektionen[5].schreiben.sample, /Ich komme heute nicht\./);
   assert.ok(A11_META.lektionIntro['a1.1-l02'].canDoEn.some((line) => /where I live/.test(line)));
 });

@@ -110,8 +110,14 @@ test('help an A0 learner can read: L1 translations start open, every sound focus
   const legacyL2 = buildLesson({ curriculum: CURRICULUM_A11, lektion: { ...CURRICULUM_A11.lektionen[1], flow: undefined }, pool });
   assert.equal(legacyL2.stages.find((s) => s.kind === 'dialog').glossOpen, false, 'a synthetic later legacy Lektion still starts with German only; the toggle stays');
   const { CURRICULUM_A12 } = await import('../src/data/curricula/a12.js');
-  const a12 = buildLesson({ curriculum: CURRICULUM_A12, lektion: CURRICULUM_A12.lektionen[1], pool: JSON.parse(readFileSync(new URL('../src/data/lessonPools/a12.json', import.meta.url), 'utf8')) });
-  assert.equal(a12.stages.find((s) => s.kind === 'dialog').glossOpen, false, 'a real later A1.2 Lektion keeps the same legacy translation default');
+  const a12Pool = JSON.parse(readFileSync(new URL('../src/data/lessonPools/a12.json', import.meta.url), 'utf8'));
+  const guidedL2 = CURRICULUM_A12.lektionen.find((l) => l.id === 'a1.2-l02');
+  const a12 = buildLesson({ curriculum: CURRICULUM_A12, lektion: guidedL2, pool: a12Pool });
+  assert.equal(a12.stages.find((s) => s.kind === 'scene').glossOpen, true, 'rebuilt A1.2 L2 opens its guided scene with translations');
+  const legacy = CURRICULUM_A12.lektionen.find((l) => l.flow !== 'guided' && l.dialog?.lines?.length);
+  assert.ok(legacy, 'a real A1.2 legacy dialogue still exercises the closed default');
+  const a12Legacy = buildLesson({ curriculum: CURRICULUM_A12, lektion: legacy, pool: a12Pool });
+  assert.equal(a12Legacy.stages.find((s) => s.kind === 'dialog').glossOpen, false, 'a real later A1.2 Lektion keeps the same legacy translation default');
   const stage = readFileSync(new URL('../src/components/lesson/DialogStage.jsx', import.meta.url), 'utf8');
   assert.match(stage, /useState\(\(\) => \(\{ en: stage\.glossOpen === true, de: false \}\)\)/);
   for (const l of CURRICULUM_A11.lektionen) assert.ok(l.phonetik.focusEn && l.phonetik.focusEn.length > 8, `L${l.nr} has an English sound focus`);

@@ -235,17 +235,17 @@ export const RULE_CARDS = {
   },
   "numbers-counting": {
     "titleDe": "Zahlen ab 20 und die Ordnungszahlen",
-    "content": "Zahlen über 20 liest man von hinten nach vorn:\n21 ist einundzwanzig, 48 ist achtundvierzig.\nDie zwei Zahlen stehen mit und in einem Wort: achtundvierzig, einundzwanzig.\nDer Hunderter steht vorn: 480 ist vierhundertachtzig.\nDie Ordnungszahl bekommt bis 19 die Endung -te: das dritte Stockwerk, die erste Wohnung.\nAb 20 heißt die Endung -ste: der zwanzigste Mai.\nIn der Anzeige: Die Miete ist vierhundertachtzig Euro. Der Keller kostet zwanzig Euro.\nDas dritte Stockwerk ist frei. Die Nachbarin hat die erste Wohnung.\nEnglish: numbers above twenty are read back to front — einundzwanzig is one-and-twenty.",
+    "content": "Zahlen über 20 liest man von hinten nach vorn:\nDie zwei Zahlen stehen mit und in einem Wort: einundzwanzig.\nDer Hunderter steht vorn.\nDie Wohnung hat die Nummer einundzwanzig. Das Haus hat einen Garten.\nOrdnungszahl: meist -te bis 19, ab 20 -ste: zwanzigste. Unregelmäßig: erste, dritte.\nOrt: im ersten Stock, im dritten Stock; Erdgeschoss unten, erster Stock darüber.\nGröße: 54 Quadratmeter. Räume: Es gibt eine Küche.\nDie Miete ist vierhundertachtzig Euro im Monat. Der Keller kostet zwanzig Euro.\nJa. Im dritten Stock. Die Treppe ist rechts.\nMiete: Was kostet die Wohnung? Wie viel kostet sie? Wie hoch ist die Miete?\nEnglish: numbers above twenty are read back to front — einundzwanzig is one-and-twenty.",
     "commonMistakes": [
       {
-        "wrong": "Die Miete ist achtvierzig Euro.",
-        "correct": "Die Miete ist achtundvierzig Euro.",
-        "explanationDe": "Die zwei Zahlen stehen mit und in einem Wort: achtundvierzig, einundzwanzig."
+        "wrong": "Die Wohnung hat die Nummer zwanzigeins.",
+        "correct": "Die Wohnung hat die Nummer einundzwanzig.",
+        "explanationDe": "Die zwei Zahlen stehen mit und in einem Wort: einundzwanzig."
       },
       {
-        "wrong": "Das drei Stockwerk ist frei.",
-        "correct": "Das dritte Stockwerk ist frei.",
-        "explanationDe": "Die Ordnungszahl bekommt die Endung -te: das dritte Stockwerk, die erste Wohnung."
+        "wrong": "Ich wohne im dritte Stock.",
+        "correct": "Ich wohne im dritten Stock.",
+        "explanationDe": "Lernen Sie die feste Ortsangabe: im dritten Stock."
       },
       {
         "wrong": "der zwanzigte Mai",

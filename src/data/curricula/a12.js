@@ -111,6 +111,8 @@ import { LESEN_A12 } from './a12.lesen.js';
  */
 export const FUNCTION_WORDS = [
   ...FUNCTION_WORDS_A11,
+  // The dative question determiner in the fixed floor question (L2).
+  'welchem',
   // Modalverben — finite Formen, bis L9 als Wendung benutzt
   'kann', 'kannst', 'können', 'könnt', 'muss', 'musst', 'müssen', 'müsst',
   'darf', 'darfst', 'dürfen', 'dürft', 'will', 'willst', 'wollen', 'wollt',
@@ -959,6 +961,585 @@ export const CURRICULUM_A12 = {
     {
       nr: 2,
       id: 'a1.2-l02',
+      flow: "guided",
+      guided: {
+        "previousFlow": {
+          "flow": "legacy",
+          "stageCounts": {
+            "pretest": 1,
+            "dialog": 10,
+            "wortfeld": 17,
+            "notice": 1,
+            "phonetik": 3,
+            "practice": 7,
+            "derived": 3,
+            "dictation": 2,
+            "speaking": 3,
+            "writing": 1,
+            "requeue": null,
+            "recap": null
+          },
+          "items": {
+            "wortfeld": [
+              "die Anzeige",
+              "8e26fe11-dd8b-459c-8a66-72adb820b1d4",
+              "996c3f03-04ad-4d68-8987-edf5b13fb254",
+              "3d647194-b864-43ec-9964-243fd7d3b31d",
+              "2f38f72f-b9c2-4508-97e6-150ae81ad7e2",
+              "55609a80-dda1-4f19-81b1-fa5fc7e07229",
+              "8de2953e-6d0e-42ba-b873-2f1df61e705f",
+              "a6a76ec8-dcba-4777-934a-ad5bd4abf4d2",
+              "d8a4170e-a7c9-47c3-9819-54ddc644ae91",
+              "9e3614a0-7ea8-4b4c-9c5b-0c8b826c9c6b",
+              "8b05b898-ee1e-49a3-a0c7-5eb0d6db36ea",
+              "582d88d5-aadf-446a-b39d-89f16591d0e3",
+              "467e1cf5-1284-447e-9073-c582edf604ce",
+              "abf29b90-6d9b-4a82-92a0-ee32101f5d31",
+              "92b88dbd-471d-46f8-91c5-b328d6e2b592",
+              "464e78df-75ee-4ecf-89a8-f661a9c9f8f1",
+              "die Zahlen 20–100"
+            ]
+          }
+        },
+        "chunks": [
+          {
+            "from": 0,
+            "to": 2,
+            "meaningLines": "1a7fd7e5",
+            "meaning": {
+              "promptDe": "Ist die Wohnung noch frei? Wählen Sie die Bedeutung.",
+              "promptEn": "Is the flat still available? Choose the meaning.",
+              "options": [
+                "Yes.",
+                "No.",
+                "Only the garden."
+              ],
+              "optionsDe": [
+                "Ja.",
+                "Nein.",
+                "Nur der Garten."
+              ],
+              "answer": "Yes."
+            },
+            "say": {
+              "line": 0
+            }
+          },
+          {
+            "from": 2,
+            "to": 4,
+            "meaningLines": "1c1486c0",
+            "meaning": {
+              "promptDe": "Was kostet die Wohnung im Monat? Wählen Sie die Bedeutung.",
+              "promptEn": "What does the flat cost per month? Choose the meaning.",
+              "options": [
+                "480 euros.",
+                "20 euros.",
+                "21 euros."
+              ],
+              "optionsDe": [
+                "480 Euro.",
+                "20 Euro.",
+                "21 Euro."
+              ],
+              "answer": "480 euros."
+            },
+            "say": {
+              "line": 2
+            }
+          },
+          {
+            "from": 4,
+            "to": 6,
+            "meaningLines": "909b3429",
+            "meaning": {
+              "promptDe": "Welche zwei Zimmer hat die Wohnung? Wählen Sie die Bedeutung.",
+              "promptEn": "Which two rooms does the flat have? Choose the meaning.",
+              "options": [
+                "A living room and a bedroom.",
+                "Two bedrooms.",
+                "A kitchen and a cellar."
+              ],
+              "optionsDe": [
+                "Wohnzimmer und Schlafzimmer.",
+                "Zwei Schlafzimmer.",
+                "Küche und Keller."
+              ],
+              "answer": "A living room and a bedroom."
+            },
+            "say": {
+              "line": 4
+            }
+          },
+          {
+            "from": 6,
+            "to": 8,
+            "meaningLines": "0d8cd745",
+            "meaning": {
+              "promptDe": "In welchem Stock ist die Wohnung? Wählen Sie die Bedeutung.",
+              "promptEn": "What floor is the flat on? Choose the meaning.",
+              "options": [
+                "On the third floor.",
+                "On the first floor.",
+                "On the ground floor."
+              ],
+              "optionsDe": [
+                "Im dritten Stock.",
+                "Im ersten Stock.",
+                "Im Erdgeschoss."
+              ],
+              "answer": "On the third floor."
+            },
+            "say": {
+              "line": 6
+            }
+          },
+          {
+            "from": 8,
+            "to": 10,
+            "meaningLines": "8b83873d",
+            "meaning": {
+              "promptDe": "Wo wohnt Ana jetzt? Wählen Sie die Bedeutung.",
+              "promptEn": "Where does Ana live now? Choose the meaning.",
+              "options": [
+                "On the ground floor.",
+                "On the first floor.",
+                "On the third floor."
+              ],
+              "optionsDe": [
+                "Im Erdgeschoss.",
+                "Im ersten Stock.",
+                "Im dritten Stock."
+              ],
+              "answer": "On the ground floor."
+            },
+            "say": {
+              "line": 8
+            }
+          }
+        ],
+        "read": {
+          "titleDe": "Eine andere Wohnung in Bremen",
+          "titleEn": "Another flat in Bremen",
+          "instructionDe": "Lesen Sie die neue Anzeige. Beantworten Sie die zwei Fragen.",
+          "instructionEn": "Read the new advertisement. Answer the two questions.",
+          "text": "Wohnung in Bremen: 2 Zimmer, 54 Quadratmeter. Wohnzimmer, Schlafzimmer, Küche und Badezimmer. Im ersten Stock, mit Balkon. Miete: 650 Euro im Monat. Mit Keller und Garten. Die Wohnung ist ab Montag frei. Vermieter: Herr Berg.",
+          "questions": [
+            {
+              "promptDe": "Wie groß ist die Wohnung? Wählen Sie die Antwort.",
+              "promptEn": "How big is the flat? Choose the answer.",
+              "options": [
+                "54 square metres.",
+                "65 square metres.",
+                "21 square metres."
+              ],
+              "optionsDe": [
+                "54 Quadratmeter.",
+                "65 Quadratmeter.",
+                "21 Quadratmeter."
+              ],
+              "answer": "54 square metres.",
+              "explanationDe": "In der Anzeige steht: 54 Quadratmeter. Das ist die Größe der Wohnung.",
+              "explanationEn": "The advertisement says 54 square metres. That is the size of the flat."
+            },
+            {
+              "promptDe": "Welche Angaben passen zur Anzeige? Wählen Sie die Antwort.",
+              "promptEn": "Which facts match the advertisement? Choose the answer.",
+              "options": [
+                "650 euros; first floor.",
+                "480 euros; third floor.",
+                "650 euros; ground floor."
+              ],
+              "optionsDe": [
+                "650 Euro; erster Stock.",
+                "480 Euro; dritter Stock.",
+                "650 Euro; Erdgeschoss."
+              ],
+              "answer": "650 euros; first floor.",
+              "explanationDe": "Die Miete ist 650 Euro im Monat. Die Wohnung ist im ersten Stock.",
+              "explanationEn": "The rent is 650 euros a month. The flat is on the first floor."
+            }
+          ]
+        },
+        "check": {
+          "partner": "Herr Berg",
+          "open": {
+            "de": "Sie rufen Herrn Berg an. Lesen Sie die Angaben bei jeder Aufgabe. Fragen und antworten Sie mit eigenen Worten. Sie können sprechen oder tippen.",
+            "en": "You call Mr Berg. Read the facts for each task. Ask and answer in your own words. You can speak or type."
+          },
+          "passed": {
+            "de": "Sie haben Angaben aus einer Anzeige verstanden, nach der Miete gefragt, Räume genannt und Ihren Stock und den Stock einer Nachbarin angegeben.",
+            "en": "You understood facts in an advertisement, asked about rent, named rooms and gave your floor and a neighbour’s floor."
+          },
+          "shown": [
+            {
+              "de": "Ich kann Miete, Zimmerzahl und Größe in einer kurzen Anzeige verstehen.",
+              "en": "I can understand rent, room count and size in a short advertisement."
+            },
+            null,
+            {
+              "de": "Ich kann mit vorgegebenen Angaben nennen, welche Räume ich brauche.",
+              "en": "I can use given facts to name the rooms I need."
+            },
+            {
+              "de": "Ich kann mit vorgegebenen Angaben meinen Stock und den Stock einer Nachbarin nennen.",
+              "en": "I can use given facts to state my floor and confirm a neighbour’s floor."
+            }
+          ],
+          "turns": [
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Guten Tag. Ich habe zwei Wohnungen. Was kostet die Wohnung in Ihrer Anzeige?",
+                "en": "Hello. I have two flats. What does the flat in your advertisement cost?"
+              },
+              "taskDe": "Anzeige A: 2 Zimmer · 54 Quadratmeter · 650 Euro im Monat. Antworten Sie Herrn Berg auf Deutsch.",
+              "taskEn": "Advertisement A: 2 Zimmer · 54 Quadratmeter · 650 Euro im Monat. Answer Mr Berg in German.",
+              "meaning": {
+                "domain": "housing",
+                "act": "number",
+                "subject": "Wohnung",
+                "measure": "rent",
+                "value": 650
+              },
+              "accepted": [
+                "650 Euro."
+              ],
+              "slot": "number",
+              "example": "650 Euro.",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Guten Tag. Ich habe zwei Wohnungen. Was kostet die Wohnung in Ihrer Anzeige?",
+                    "en": "Hello. I have two flats. What does the flat in your advertisement cost?"
+                  },
+                  "taskDe": "Anzeige B: 3 Zimmer · 68 Quadratmeter · 720 Euro im Monat. Antworten Sie Herrn Berg auf Deutsch.",
+                  "taskEn": "Advertisement B: 3 Zimmer · 68 Quadratmeter · 720 Euro im Monat. Answer Mr Berg in German.",
+                  "meaning": {
+                    "domain": "housing",
+                    "act": "number",
+                    "subject": "Wohnung",
+                    "measure": "rent",
+                    "value": 720
+                  },
+                  "accepted": [
+                    "720 Euro."
+                  ],
+                  "slot": "number",
+                  "example": "720 Euro."
+                }
+              ]
+            },
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Und wie viele Zimmer hat sie?",
+                "en": "And how many rooms does it have?"
+              },
+              "taskDe": "Anzeige A: 2 Zimmer · 54 Quadratmeter · 650 Euro im Monat. Antworten Sie Herrn Berg auf Deutsch.",
+              "taskEn": "Advertisement A: 2 Zimmer · 54 Quadratmeter · 650 Euro im Monat. Answer Mr Berg in German.",
+              "meaning": {
+                "domain": "housing",
+                "act": "number",
+                "subject": "Wohnung",
+                "measure": "rooms",
+                "value": 2
+              },
+              "accepted": [
+                "Zwei Zimmer."
+              ],
+              "slot": "number",
+              "example": "Zwei Zimmer.",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Und wie viele Zimmer hat sie?",
+                    "en": "And how many rooms does it have?"
+                  },
+                  "taskDe": "Anzeige B: 3 Zimmer · 68 Quadratmeter · 720 Euro im Monat. Antworten Sie Herrn Berg auf Deutsch.",
+                  "taskEn": "Advertisement B: 3 Zimmer · 68 Quadratmeter · 720 Euro im Monat. Answer Mr Berg in German.",
+                  "meaning": {
+                    "domain": "housing",
+                    "act": "number",
+                    "subject": "Wohnung",
+                    "measure": "rooms",
+                    "value": 3
+                  },
+                  "accepted": [
+                    "Drei Zimmer."
+                  ],
+                  "slot": "number",
+                  "example": "Drei Zimmer."
+                }
+              ]
+            },
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Wie groß ist die Wohnung?",
+                "en": "How big is the flat?"
+              },
+              "taskDe": "Anzeige A: 2 Zimmer · 54 Quadratmeter · 650 Euro im Monat. Antworten Sie Herrn Berg auf Deutsch.",
+              "taskEn": "Advertisement A: 2 Zimmer · 54 Quadratmeter · 650 Euro im Monat. Answer Mr Berg in German.",
+              "meaning": {
+                "domain": "housing",
+                "act": "number",
+                "subject": "Wohnung",
+                "measure": "size",
+                "value": 54
+              },
+              "accepted": [
+                "54 Quadratmeter."
+              ],
+              "slot": "number",
+              "example": "54 Quadratmeter.",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Wie groß ist die Wohnung?",
+                    "en": "How big is the flat?"
+                  },
+                  "taskDe": "Anzeige B: 3 Zimmer · 68 Quadratmeter · 720 Euro im Monat. Antworten Sie Herrn Berg auf Deutsch.",
+                  "taskEn": "Advertisement B: 3 Zimmer · 68 Quadratmeter · 720 Euro im Monat. Answer Mr Berg in German.",
+                  "meaning": {
+                    "domain": "housing",
+                    "act": "number",
+                    "subject": "Wohnung",
+                    "measure": "size",
+                    "value": 68
+                  },
+                  "accepted": [
+                    "68 Quadratmeter."
+                  ],
+                  "slot": "number",
+                  "example": "68 Quadratmeter."
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "cue": {
+                "de": "Ich habe noch eine Wohnung.",
+                "en": "I have another flat."
+              },
+              "taskDe": "Fragen Sie Herrn Berg nach der Miete für die andere Wohnung.",
+              "taskEn": "Ask Mr Berg about the rent for the other flat.",
+              "meaning": {
+                "domain": "housing",
+                "act": "askRent",
+                "subject": "Wohnung"
+              },
+              "accepted": [
+                "Was kostet die Wohnung?",
+                "Wie hoch ist die Miete?"
+              ],
+              "slot": "askRent",
+              "example": "Was kostet die Wohnung?",
+              "variants": [
+                {},
+                {
+                  "canDo": 1,
+                  "cue": {
+                    "de": "Ich habe auch ein Haus.",
+                    "en": "I also have a house."
+                  },
+                  "taskDe": "Sie suchen ein Haus. Fragen Sie Herrn Berg nach der Miete für das Haus.",
+                  "taskEn": "You are looking for a house. Ask Mr Berg about the rent for the house.",
+                  "meaning": {
+                    "domain": "housing",
+                    "act": "askRent",
+                    "subject": "Haus"
+                  },
+                  "accepted": [
+                    "Was kostet das Haus?",
+                    "Wie hoch ist die Miete?"
+                  ],
+                  "slot": "askRent",
+                  "example": "Was kostet das Haus?"
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Die Miete ist 480 Euro im Monat. Was brauchen Sie?",
+                "en": "The rent is 480 euros per month. What do you need?"
+              },
+              "taskDe": "Sie brauchen: Küche, Badezimmer, Wohnzimmer, Schlafzimmer. Nennen Sie die Räume.",
+              "taskEn": "You need: kitchen, bathroom, living room, bedroom. Name the rooms.",
+              "meaning": {
+                "domain": "housing",
+                "act": "rooms",
+                "subject": "Wohnung",
+                "rooms": [
+                  "Küche",
+                  "Badezimmer",
+                  "Wohnzimmer",
+                  "Schlafzimmer"
+                ]
+              },
+              "accepted": [
+                "Küche, Badezimmer, Wohnzimmer und Schlafzimmer."
+              ],
+              "slot": "rooms",
+              "example": "Küche, Badezimmer, Wohnzimmer und Schlafzimmer.",
+              "variants": [
+                {},
+                {
+                  "canDo": 2,
+                  "cue": {
+                    "de": "Die Miete ist 900 Euro im Monat. Was brauchen Sie?",
+                    "en": "The rent is 900 euros per month. What do you need?"
+                  },
+                  "taskDe": "Sie brauchen: Küche, Badezimmer, Schlafzimmer. Nennen Sie die Räume.",
+                  "taskEn": "You need: kitchen, bathroom, bedroom. Name the rooms.",
+                  "meaning": {
+                    "domain": "housing",
+                    "act": "rooms",
+                    "subject": "Wohnung",
+                    "rooms": [
+                      "Küche",
+                      "Badezimmer",
+                      "Schlafzimmer"
+                    ]
+                  },
+                  "accepted": [
+                    "Küche, Badezimmer und Schlafzimmer."
+                  ],
+                  "slot": "rooms",
+                  "example": "Küche, Badezimmer und Schlafzimmer."
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Die Wohnung ist im dritten Stock. In welchem Stock wohnen Sie?",
+                "en": "The flat is on the third floor. What floor do you live on?"
+              },
+              "taskDe": "Ihre Angabe: Erdgeschoss. Antworten Sie in einem Satz.",
+              "taskEn": "Your fact: ground floor. Answer in one sentence.",
+              "meaning": {
+                "domain": "housing",
+                "act": "floor",
+                "subject": "ich",
+                "floor": 0,
+                "oneSentence": true
+              },
+              "accepted": [
+                "Ich wohne im Erdgeschoss."
+              ],
+              "slot": "floor",
+              "example": "Ich wohne im Erdgeschoss.",
+              "variants": [
+                {},
+                {
+                  "canDo": 3,
+                  "cue": {
+                    "de": "Das Haus hat eine Treppe. In welchem Stock wohnen Sie?",
+                    "en": "The house has stairs. What floor do you live on?"
+                  },
+                  "taskDe": "Ihre Angabe: 1. Stock. Antworten Sie in einem Satz.",
+                  "taskEn": "Your fact: first floor. Answer in one sentence.",
+                  "meaning": {
+                    "domain": "housing",
+                    "act": "floor",
+                    "subject": "ich",
+                    "floor": 1,
+                    "oneSentence": true
+                  },
+                  "accepted": [
+                    "Ich wohne im ersten Stock."
+                  ],
+                  "slot": "floor",
+                  "example": "Ich wohne im ersten Stock."
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Sie können am Montag zu meiner Nachbarin kommen. Sie wohnt im ersten Stock.",
+                "en": "You can visit my neighbour on Monday. She lives on the first floor."
+              },
+              "taskDe": "Nachbarin: 1. Stock. Sagen Sie, wo sie wohnt.",
+              "taskEn": "Neighbour: first floor. Say where she lives.",
+              "meaning": {
+                "domain": "housing",
+                "act": "floor",
+                "subject": "sie",
+                "resident": "Nachbarin",
+                "floor": 1
+              },
+              "accepted": [
+                "Im ersten Stock."
+              ],
+              "slot": "floor",
+              "example": "Im ersten Stock.",
+              "variants": [
+                {},
+                {
+                  "canDo": 3,
+                  "cue": {
+                    "de": "Sie können am Montag zu meiner Nachbarin kommen. Sie wohnt im Erdgeschoss.",
+                    "en": "You can visit my neighbour on Monday. She lives on the ground floor."
+                  },
+                  "taskDe": "Nachbarin: Erdgeschoss. Sagen Sie, wo sie wohnt.",
+                  "taskEn": "Neighbour: ground floor. Say where she lives.",
+                  "meaning": {
+                    "domain": "housing",
+                    "act": "floor",
+                    "subject": "sie",
+                    "resident": "Nachbarin",
+                    "floor": 0
+                  },
+                  "accepted": [
+                    "Im Erdgeschoss."
+                  ],
+                  "slot": "floor",
+                  "example": "Im Erdgeschoss."
+                }
+              ]
+            }
+          ],
+          "repeat": [
+            [
+              {
+                "de": "Teil 1: die Anzeige",
+                "en": "Part 1: the advertisement"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: der Anruf",
+                "en": "Part 1: the phone call"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: die Räume",
+                "en": "Part 1: the rooms"
+              }
+            ],
+            [
+              {
+                "de": "Teil 2: die Ordnungszahlen",
+                "en": "Part 2: ordinal numbers"
+              }
+            ]
+          ]
+        }
+      },
+      nextHook: {
+        "de": "In Lektion 3 geht Ana mit Lena in die Stadt: Wo bekommt sie Brot und eine Quittung?",
+        "en": "In Lektion 3 Ana goes into town with Lena: where can she get bread and a receipt?"
+      },
       slug: 'die-wohnungsanzeige',
       title: 'Die Wohnungsanzeige',
       situation: 'Wohnen und Wohnungsanzeigen lesen',
@@ -974,6 +1555,9 @@ export const CURRICULUM_A12 = {
       primarySlug: 'numbers-counting',
       minutes: 15,
       wortfeld: [
+        { de: 'der Stock', word: 'Stock', article: 'der', plural: 'Stockwerke', en: 'floor, storey', wordId: null },
+        { de: 'das Erdgeschoss', word: 'Erdgeschoss', article: 'das', plural: 'Erdgeschosse', en: 'ground floor', wordId: null },
+        { de: 'der Quadratmeter', word: 'Quadratmeter', article: 'der', plural: 'Quadratmeter', en: 'square metre', wordId: null },
         { de: 'die Anzeige', word: 'Anzeige', article: 'die', plural: 'Anzeigen', en: 'advertisement, listing', wordId: null },
         { de: 'das Haus', word: 'Haus', article: 'das', plural: 'Häuser', en: 'house', wordId: '8e26fe11-dd8b-459c-8a66-72adb820b1d4' },
         { de: 'die Küche', word: 'Küche', article: 'die', plural: 'Küchen', en: 'kitchen', wordId: '996c3f03-04ad-4d68-8987-edf5b13fb254' },
@@ -984,7 +1568,7 @@ export const CURRICULUM_A12 = {
         { de: 'der Keller', word: 'Keller', article: 'der', plural: 'Keller', en: 'basement', wordId: 'a6a76ec8-dcba-4777-934a-ad5bd4abf4d2' },
         { de: 'der Garten', word: 'Garten', article: 'der', plural: 'Gärten', en: 'garden', wordId: 'd8a4170e-a7c9-47c3-9819-54ddc644ae91' },
         { de: 'das Stockwerk', word: 'Stockwerk', article: 'das', plural: 'Stockwerke', en: 'floor, storey', wordId: '9e3614a0-7ea8-4b4c-9c5b-0c8b826c9c6b' },
-        { de: 'die Treppe', word: 'Treppe', article: 'die', plural: 'Treppen', en: 'stairs', wordId: '8b05b898-ee1e-49a3-a0c7-5eb0d6db36ea' },
+        { de: 'die Treppe', word: 'Treppe', exampleDe: 'Die Treppe ist rechts.', article: 'die', plural: 'Treppen', en: 'stairs', wordId: '8b05b898-ee1e-49a3-a0c7-5eb0d6db36ea' },
         { de: 'die Miete', word: 'Miete', article: 'die', plural: '—', en: 'rent', wordId: '582d88d5-aadf-446a-b39d-89f16591d0e3' },
         { de: 'der Vermieter', word: 'Vermieter', article: 'der', plural: 'Vermieter', en: 'landlord', wordId: '467e1cf5-1284-447e-9073-c582edf604ce' },
         { de: 'die Nachbarin', word: 'Nachbarin', article: 'die', plural: 'Nachbarinnen', en: 'neighbour (f)', wordId: 'abf29b90-6d9b-4a82-92a0-ee32101f5d31' },
@@ -997,18 +1581,59 @@ export const CURRICULUM_A12 = {
       dialog: {
         title: 'Ein Anruf beim Vermieter',
         setting: 'Ana ruft den Vermieter Herrn Berg an.',
+        settingEn: 'Ana calls the landlord, Mr Berg.',
         lines: [
-          { speaker: 'Ana', de: 'Guten Tag, Herr Berg. Die Anzeige ist von Ihnen?', en: 'Good day, Mr Berg. The listing is yours?' },
-          { speaker: 'Herr Berg', de: 'Ja. Das Haus hat einundzwanzig Wohnungen und einen Garten.', en: 'Yes. The house has twenty-one flats and a garden.' },
-          { speaker: 'Ana', de: 'Was kostet die Wohnung? Wie ist die Miete?', en: 'What does the flat cost? What is the rent?' },
-          { speaker: 'Herr Berg', de: 'Die Miete ist vierhundertachtzig Euro. Der Keller kostet zwanzig Euro.', en: 'The rent is four hundred and eighty euros. The basement costs twenty euros.' },
-          { speaker: 'Ana', de: 'Und die Wohnung? Ich brauche zwei Zimmer. Wie viele Zimmer hat sie?', en: 'And the flat? I need two rooms. How many rooms does it have?' },
-          { speaker: 'Herr Berg', de: 'Zwei: Wohnzimmer und Schlafzimmer. Küche und Badezimmer sind auch da.', en: 'Two: living room and bedroom. There is also a kitchen and a bathroom.' },
-          { speaker: 'Ana', de: 'Hat die Wohnung auch einen Balkon?', en: 'Does the flat also have a balcony?' },
-          { speaker: 'Herr Berg', de: 'Ja, der Balkon ist da. Das dritte Stockwerk ist frei.', en: 'Yes, the balcony is there. The third floor is free.' },
-          { speaker: 'Ana', de: 'Ist die Treppe da? Ich habe viele Bücher.', en: 'Are the stairs there? I have a lot of books.' },
-          { speaker: 'Herr Berg', de: 'Ja, die Treppe ist da. Die Nachbarin hat die erste Wohnung.', en: 'Yes, there are stairs. The neighbour has the first flat.' },
-        ],
+        {
+          "speaker": "Ana",
+          "de": "Guten Tag, Herr Berg. Ist die Wohnung aus der Anzeige noch frei?",
+          "en": "Hello, Mr Berg. Is the flat in the advertisement still available?"
+        },
+        {
+          "speaker": "Herr Berg",
+          "de": "Ja. Die Wohnung hat die Nummer einundzwanzig. Das Haus hat einen Garten.",
+          "en": "Yes. The flat is number twenty-one. The building has a garden."
+        },
+        {
+          "speaker": "Ana",
+          "de": "Was kostet die Wohnung? Und der Keller?",
+          "en": "What does the flat cost? And the cellar?"
+        },
+        {
+          "speaker": "Herr Berg",
+          "de": "Die Miete ist vierhundertachtzig Euro im Monat. Der Keller kostet zwanzig Euro.",
+          "en": "The rent is four hundred and eighty euros a month. The cellar costs twenty euros."
+        },
+        {
+          "speaker": "Ana",
+          "de": "Wie viele Zimmer hat die Wohnung? Ich brauche zwei Zimmer.",
+          "en": "How many rooms does the flat have? I need two rooms."
+        },
+        {
+          "speaker": "Herr Berg",
+          "de": "Zwei: Wohnzimmer und Schlafzimmer. Küche und Badezimmer sind auch da.",
+          "en": "Two: a living room and a bedroom. There is also a kitchen and a bathroom."
+        },
+        {
+          "speaker": "Ana",
+          "de": "Hat die Wohnung einen Balkon? In welchem Stockwerk ist sie?",
+          "en": "Does the flat have a balcony? What floor is it on?"
+        },
+        {
+          "speaker": "Herr Berg",
+          "de": "Ja. Im dritten Stock. Die Treppe ist rechts.",
+          "en": "Yes. On the third floor. The stairs are on the right."
+        },
+        {
+          "speaker": "Ana",
+          "de": "Ich wohne im Erdgeschoss. Wann kann ich kommen?",
+          "en": "I live on the ground floor. When can I come?"
+        },
+        {
+          "speaker": "Herr Berg",
+          "de": "Am Montag. Meine Nachbarin im ersten Stock zeigt Ihnen die Wohnung.",
+          "en": "On Monday. My neighbour on the first floor will show you the flat."
+        }
+      ],
       },
       pretest: {
         promptDe: 'Sagen Sie, wie viele Zimmer Ihre Wohnung hat.',
@@ -1027,9 +1652,10 @@ export const CURRICULUM_A12 = {
           explanationDe: 'Die Miete ist 480 Euro. Der Keller kostet 20 Euro. Eine Anzeige nennt die Wohnung und die Preise kurz.',
           explanationEn: 'The rent is 480 euros. The cellar costs 20 euros. A listing gives a short description and prices.',
         },
-        bodyDe: 'Zahlen über 20 liest man von hinten nach vorn: 21 ist **einundzwanzig**, 48 ist achtundvierzig. Der Hunderter steht vorn: 480 ist **vierhundertachtzig**. Die Ordnungszahl bekommt bis 19 die Endung -te: das **dritte** Stockwerk, die **erste** Wohnung. Ab 20 heißt die Endung -ste: der zwanzigste Mai.',
-        bodyEn: 'German reads numbers over 20 from the back: 21 is **einundzwanzig** (one-and-twenty), 48 is achtundvierzig. Hundreds come first: 480 is **vierhundertachtzig**. Ordinal numbers up to 19 take -te: das **dritte** Stockwerk (the third floor), die **erste** Wohnung (the first flat). From 20 on the ending is -ste: der zwanzigste Mai.',
-        examples: ['Die Miete ist vierhundertachtzig Euro. Der Keller kostet zwanzig Euro.', 'Ja, der Balkon ist da. Das dritte Stockwerk ist frei.'],
+        bodyDe: "21 heißt **einundzwanzig**: Einer + und + Zehner. 480 heißt **vierhundertachtzig**: Hunderter zuerst. Ordnungszahl: meist -te bis 19, ab 20 -ste: zwanzigste. Unregelmäßig: erste, dritte. Ort: im **ersten** Stock, im **dritten** Stock; Erdgeschoss unten, erster Stock darüber. Größe: 54 Quadratmeter. Räume: Es gibt eine Küche. Miete: Was kostet die Wohnung? Wie viel kostet sie? Wie hoch ist die Miete?",
+        bodyEn: "21 is **einundzwanzig**: units + und + tens. 480 is **vierhundertachtzig**: hundreds come first. Ordinals mostly end in -te up to 19 and -ste from 20: zwanzigste. Irregular here: erste, dritte. Fixed locations: im **ersten** Stock, im **dritten** Stock. The ground floor is below the first floor. Size: 54 Quadratmeter. Rooms: Es gibt eine Küche. Ask about rent: Was kostet die Wohnung? Wie viel kostet sie? Wie hoch ist die Miete?",
+        bodyAr: "21 تُكتب einundzwanzig: الآحاد ثم und ثم العشرات. و480 تُكتب vierhundertachtzig: المئات أولًا. تنتهي الأعداد الترتيبية غالبًا بـ -te حتى 19، وبـ -ste ابتداءً من 20: zwanzigste. من الأشكال غير المنتظمة هنا: erste وdritte. عبارات مكان ثابتة: im ersten Stock وim dritten Stock. الطابق الأرضي أسفل الطابق الأول. المساحة: 54 مترًا مربعًا. الغرف: Es gibt eine Küche. للسؤال عن الإيجار: Was kostet die Wohnung? وWie viel kostet sie? وWie hoch ist die Miete?",
+        examples: ["Die Miete ist vierhundertachtzig Euro im Monat. Der Keller kostet zwanzig Euro.","Ja. Im dritten Stock. Die Treppe ist rechts."],
         ruleSlug: 'numbers-counting',
       },
       phonetik: { focus: 'Wortakzent bei zusammengesetzten Zahlen', items: ['EIN-und-zwan-zig', 'VIER-hun-dert', 'das DRIT-te'] },
@@ -1056,7 +1682,7 @@ export const CURRICULUM_A12 = {
         leitpunkte: ['Warum Sie schreiben', 'Wann Sie kommen möchten', 'Ihre Frage zur Miete'],
         minWords: 25,
         maxWords: 45,
-        sample: 'Sehr geehrter Herr Berg, ich möchte die Wohnung besichtigen. Geht es am Montag um 17 Uhr? Und wie ist die Miete? Viele Grüße, Ana Chakiri',
+        sample: 'Sehr geehrter Herr Berg, ich möchte die Wohnung gern besichtigen. Geht es am Montag um 17 Uhr? Was kostet die Wohnung? Viele Grüße, Ana Chakiri',
       },
       links: { listeningExercise: 5, readingOrder: 10 },
       practiceRule: { topics: ['numbers-counting', 'basic-sentence-structure'], typedMin: 3 },

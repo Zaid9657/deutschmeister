@@ -341,6 +341,13 @@ const determinacyRepaired = [];
 function repairDeterminacy(item) {
   const q = String(item.questionDe || '');
   const key = String(item.answer || '').trim();
+  // A negation about an earlier thing does not select the answer to this gap.
+  if (item.type === 'fill_blank' && /^(?:nicht|kein\w*)$/iu.test(key) && q.includes(' — ') && !/nein|vernein|negativ/iu.test(q)
+    && !/nicht|kein|vernein|nein|negativ/iu.test(q.slice(q.lastIndexOf(' — ')))) {
+    item.questionDe += ' (nicht/kein)';
+    item.questionEn = `${item.questionEn || ''} Use the negative form.`.trim();
+    determinacyRepaired.push(`${item.id}:negative-gap`);
+  }
   if (/^Sie ___/.test(q) && SIE_CUE_RE.test(q) && /t$/.test(key)) {
     item.questionDe = q.replace(SIE_CUE_RE, '($1, sie = eine Frau)');
     determinacyRepaired.push(`${item.id}:sie`);

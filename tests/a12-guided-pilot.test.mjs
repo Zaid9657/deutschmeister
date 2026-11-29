@@ -17,13 +17,14 @@ const pool = JSON.parse(read('src/data/lessonPools/a12.json'));
 const pilot = c.lektionen[0];
 const build = (l = pilot, attempt = 1) => buildLesson({ curriculum: c, lektion: l, pool, attempt });
 
-test('the pilot covers every line, word and can-do while eleven legacy lessons stay beside it', () => {
+test('every guided Lektion covers its scene and can-dos while Lektionen 3–12 stay legacy', () => {
   assert.equal(pilot.flow, 'guided');
   assert.equal(pilot.guided.chunks.length, 5);
   assert.equal(pilot.guided.read.questions.length, 2);
   assert.equal(pilot.guided.check.turns.length, 8);
   assert.equal(pilot.wortfeld.length, 17, 'Nehmen Sie is the one added chunk for the tram instruction');
-  for (const l of c.lektionen.slice(1)) assert.equal(l.flow, undefined);
+  assert.equal(c.lektionen[1].flow, 'guided');
+  for (const l of c.lektionen.slice(2)) assert.equal(l.flow, undefined);
   for (const curriculum of Object.values(CURRICULA)) {
     assert.deepEqual(guidedFindings(curriculum), []);
     for (const l of curriculum.lektionen.filter(l => l.flow === 'guided')) {
@@ -44,21 +45,41 @@ test('the pilot covers every line, word and can-do while eleven legacy lessons s
   assert.match(pilot.dialog.lines.at(-1).de, /keine U-Bahn/);
 });
 
-test('all pilot stage commands, reading questions and check variants have source-linked Arabic', () => {
-  for (const attempt of [1, 2, 3]) for (const stage of build(pilot, attempt).stages) {
+test('all guided A1.2 stage commands, reading questions and check variants have source-linked Arabic', () => {
+ for (const lesson of c.lektionen.filter(l => l.flow === 'guided')) {
+  for (const attempt of [1, 2, 3]) for (const stage of build(lesson, attempt).stages) {
     for (const { source, arabic } of stageInstructionEntries(stage)) assert.match(arabic || '', /[\u0600-\u06ff]/, stage.kind + ': ' + source);
   }
-  assert.match(pilot.notice.bodyAr, /[\u0600-\u06ff]/);
-  assert.match(taskArabic(pilot.guided.check.open.en), /[\u0600-\u06ff]/);
-  for (const round of [0, 1, 2, 3, 4, 5]) for (const turn of checkTurns(pilot.guided.check, round)) assert.match(taskArabic(turn.taskEn) || '', /[\u0600-\u06ff]/, turn.taskEn);
+  assert.match(lesson.notice.bodyAr, /[\u0600-\u06ff]/);
+  assert.match(taskArabic(lesson.guided.check.open.en), /[\u0600-\u06ff]/);
+  for (const round of [0, 1, 2, 3, 4, 5]) for (const turn of checkTurns(lesson.guided.check, round)) assert.match(taskArabic(turn.taskEn) || '', /[\u0600-\u06ff]/, turn.taskEn);
+ }
 });
 
-test('a retake changes every pilot task where the fact can change, while keeping all four can-dos', () => {
-  const check = { ...pilot.guided.check, lexicon: courseLexicon(c) };
+test('a retake changes every guided A1.2 task fact while keeping all four can-dos', () => {
+ for (const lesson of c.lektionen.filter(l => l.flow === 'guided')) {
+  const check = { ...lesson.guided.check, lexicon: courseLexicon(c) };
   const first = checkTurns(check, 0), second = checkTurns(check, 1);
-  assert.equal(first.length, 8);
+  assert.equal(first.length, lesson.guided.check.turns.length);
+  assert.ok(first.length >= 6 && first.length <= 8, lesson.id);
   first.forEach((t, i) => assert.notDeepEqual([t.meaning, t.listen], [second[i].meaning, second[i].listen]));
   assert.deepEqual([...new Set(second.map(t => t.canDo))], [0, 1, 2, 3]);
+ }
+});
+
+test('the real builder keeps the same guided stages in every draw and historical migration data', () => {
+ const guided = c.lektionen.filter(l => l.flow === 'guided');
+ for (const lesson of guided) for (const attempt of [1, 2, 3]) {
+   assert.deepEqual(build(lesson, attempt).stages.map(s => s.kind), build(pilot, attempt).stages.map(s => s.kind), lesson.id);
+   assert.equal(lesson.guided.previousFlow.flow, 'legacy');
+   assert.ok(lesson.guided.previousFlow.items.wortfeld.length > 0);
+   const turns=checkTurns(lesson.guided.check, attempt-1);
+   for (const t of turns) if (/in einem Satz/u.test(t.taskDe)) assert.equal(t.meaning.oneSentence,true,t.taskDe);
+ }
+ for (const lesson of c.lektionen.filter(l => l.flow !== 'guided')) for (const attempt of [1,2,3]) {
+   assert.ok(build(lesson,attempt).stages.some(s => s.kind === 'dialog'));
+   assert.ok(!build(lesson,attempt).stages.some(s => s.kind === 'scene'));
+ }
 });
 
 test('listening only earns a tick after real playback; a legacy completion remains completed and practised', () => {

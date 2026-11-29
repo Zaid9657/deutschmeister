@@ -19,17 +19,19 @@
 //   example    a complete answer to show after a miss where the answer is the learner's own.
 //   nounFor    the family nouns that may stand where a pronoun stands („Meine Mutter" for „Sie").
 // Arabic-Indic and Persian digits are digits everywhere in the course (`westernDigits`, check.js).
+import { housingText, housingFloorRepairs, roomNoun } from './housingMeaning.js';
 import { LETTER } from './guidedRead.js';
 import { RESULT, checkAnswer, levenshtein, numberWordsToDigits, westernDigits } from './check.js';
 import { READALOUD_PASS_PCT } from './readaloud.js';
 import { COURSE_WORDS } from '../../data/courseWords.js';
+import { CURRICULUM_A11 } from '../../data/curricula/a11.js';
 import { OWN_MASS_NOUNS, ALSO_GERMAN, CITIES, COUNTRIES, DRINKS, ENGLISH_NOUNS, ENGLISH_PLACES, ENGLISH_SMALL, FOODS, JOBS, LANGUAGES, NOUN_GENDERS } from './ownWords.js';
 import { certainFault, nearestFrame, pronounSwap } from './certainFault.js';
 import { nounPhraseFault, phraseFault, subjectNumberFault } from './nounPhrase.js';
 import { COUNTRY_STEMS } from './countries.js';
 import { reader } from './clause.js';
 import { clockMinutes, relativeClock, invalidClock } from './clockTime.js';
-import { routeTask, routeMeaning, requiresVerbFirst, asked, meaning, senseless, valencyFault, agreementEllipsis } from './taskMeaning.js';
+import { routeTask, routeMeaning, housingTask, housingMeaning, requiresVerbFirst, asked, meaning, senseless, valencyFault, agreementEllipsis } from './taskMeaning.js';
 import { certainlyNot, inOrder } from './clauseOrder.js';
 import { ADVERBS as GERMAN_ADVERBS, adjectiveForm, determinerOf, verbReadings } from './germanForms.js';
 import { repairs, smallWordsKnown } from './oneRepair.js';
@@ -2609,7 +2611,7 @@ function taskFault(turn, text) {
  * kind, task, sentence, german.
  */
 export function wrongReason(turn, value) {
-  if (routeTask(turn)) return routeResult(turn, value).fault;
+  if (routeTask(turn) || housingTask(turn)) return domainResult(turn, value).fault;
   if (turn?.meaning?.domain) return null;
   if (turn.parts) return typedResult(turn, value) === RESULT.WRONG ? 'message' : null;
   if (secondReading(turn, value).denied) return 'task';
@@ -3266,7 +3268,7 @@ function insideSlip(a, b) {
  * names and the nouns written large is right (Claude score of c6918f2d, MINOR 10). The screen then says what the slip is.
  */
 export function capitalsOnly(turn, value) {
-  if (routeTask(turn)) return routeResult(turn, value).result === RESULT.TYPO;
+  if (routeTask(turn) || housingTask(turn)) return domainResult(turn, value).result === RESULT.TYPO;
   const text = String(value ?? '');
   if (!turn?.lexicon || turn.spell || turn.listen || typedResult(turn, value) !== RESULT.TYPO) return false;
   const lexicon = turn.lexicon;
@@ -3277,41 +3279,71 @@ export function capitalsOnly(turn, value) {
 // A new situation uses the same grammar reader, order rules and one-repair
 // diagnostics as A1.1, with explicit communicative facts from its turn.
 // No frame is an authority over German here; unsupported readings stay BEYOND.
-function routeResult(turn, value) {
+function domainResult(turn, value) {
+  const housing = housingTask(turn);
   const text = spelledOut(westernDigits(value), turn.lexicon).trim();
   const unverified = { result: BEYOND, fault: null };
   if (!text || !turn.lexicon) return unverified;
   if (/(?<!\p{L})(?:du|dir|dich|dein(?:e|en|em|er|es|s)?)(?!\p{L})/iu.test(text)) return { result: RESULT.WRONG, fault: 'address' };
-  const parse = (v) => reader(v, { ...readingContext(turn.lexicon), partner: turn.partner }).read();
+  const context = readingContext(turn.lexicon);
+  if (housing) {
+    const local = context.readings, inherited = courseLexicon(CURRICULUM_A11);
+    context.readings = noun => {
+      const current = local(noun), prior = readingsIn(inherited, noun);
+      return current || prior ? [...new Set([...(current || []), ...(prior || [])])] : null;
+    };
+  }
+  const parse = (v) => reader(housing ? housingText(v) : v, { ...context, partner: turn.partner,
+    ...(housing?.act === 'rooms' ? { isInventoryNoun: roomNoun } : {}) }).read();
   const assess = (v) => {
     const sentences = parse(v);
     if (!sentences) return null;
-    if (!inOrder(sentences, () => false)) return 'order';
-    return routeMeaning(turn, sentences);
+    if (!inOrder(sentences, () => false)) {
+      const fact = housing ? housingMeaning(turn, sentences, context.readings) : 'yes';
+      return fact === 'yes' ? 'order' : fact;
+    }
+    return housing ? housingMeaning(turn, sentences, context.readings) : routeMeaning(turn, sentences);
   };
+  const numericFragment = housing?.act === 'number' && parse(text)?.every(s => s.clauses.every(c => c.frag || c.around));
   const large = text.replace(/\p{L}+/gu, (w, at) => {
-    const noun = turn.lexicon.genders?.has?.(fold(w));
-    const sentenceStart = at === 0 || /[.!?]\s*$/u.test(text.slice(0, at));
-    const address = w === 'sie' && ['askWay', 'route', 'transport'].includes(routeTask(turn).act);
+    const noun = turn.lexicon.genders?.has?.(fold(w)) || (housing && context.readings(w)?.length);
+    const sentenceStart = (at === 0 || /[.!?]\s*$/u.test(text.slice(0, at)))
+      && !(numericFragment && /^\d+$/u.test(numberWordsToDigits(w)));
+    const address = w === 'sie' && ['askWay', 'route', 'transport'].includes(routeTask(turn)?.act);
     return noun || sentenceStart || address ? w.charAt(0).toLocaleUpperCase('de') + w.slice(1) : w;
   });
   const said = assess(text);
   if (large !== text && assess(large) === 'yes') return { result: RESULT.TYPO, fault: null };
   if (said === 'yes') return { result: RESULT.CORRECT, fault: null };
   if (said) return { result: RESULT.WRONG, fault: said };
+  if (housing?.act === 'floor') for (const fixed of housingFloorRepairs(text)) {
+    const fact=assess(fixed);
+    if (['yes','missing','word'].includes(fact)) return { result: RESULT.WRONG, fault: fact==='word' ? 'word' : 'article' };
+  }
+  const withoutDenial = housingText(text).replace(/(?<!\p{L})kein(?:e|en|em|er|es)?\s+(?=\d)/giu, '');
+  if (housing && withoutDenial !== housingText(text) && ['yes', 'missing'].includes(assess(withoutDenial))) return { result: RESULT.WRONG, fault: 'task' };
+  if (housing) {
+    // A lexical spelling slip may still have an unknown-noun parse.
+    for (const word of text.match(/\p{L}{4,}/gu) || []) for (const known of near1(asciiUmlauts(word.toLocaleLowerCase('de')))) {
+      if ((context.readings(known)?.length || checkAnswer(word, [known]).result === RESULT.TYPO)
+        && assess(text.replace(word, known)) === 'yes') return { result: RESULT.TYPO, fault: null };
+    }
+  }
   // A grammatical reading with an unsupported meaning is not a broken sentence
   // to repair into our model (for example an extra manner word).
-  if (parse(text)) return unverified;
+  const parsed = parse(text);
+  if (parsed && (!housing || inOrder(parsed, () => false))) return unverified;
   // A case/ending is named only if the grammar knows the noun's gender.
   const article = articleFaultIn(turn.lexicon, text);
   if (article) return { result: RESULT.WRONG, fault: 'article' };
   const healed = repairs(text, { fragments: true, isPlace: readingContext(turn.lexicon).isPlace })
     .find(({ text: fixed }) => ['yes', 'missing'].includes(assess(fixed)));
-  return healed ? { result: RESULT.WRONG, fault: healed.fault } : unverified;
+  if (healed) return { result: RESULT.WRONG, fault: housing && healed.fault === 'ending' ? 'article' : healed.fault };
+  return unverified;
 }
 
 export function typedResult(turn, value) {
-  if (routeTask(turn)) return routeResult(turn, value).result;
+  if (routeTask(turn) || housingTask(turn)) return domainResult(turn, value).result;
   if (turn?.meaning?.domain) return BEYOND; // An unregistered situation has no semantic verifier.
   const result = gradeTyped(turn, value);
   if (result === RESULT.TYPO || (result === RESULT.CORRECT && frontedPartCase(value))) return RESULT.TYPO;
@@ -4150,7 +4182,7 @@ const OWN_WORD_KINDS = new Set(['place', 'job', 'language', 'hobby', 'thing', 'o
  * „correct“ never claims more than was checked (the own-word policy, 2026-11-20). Names are no such word.
  */
 export function uncheckedWords(turn, value) {
-  if (routeTask(turn)) return []; // Domains confirm only complete readings with no unknown words.
+  if (routeTask(turn) || housingTask(turn)) return []; // Domains confirm only complete readings with no unknown words.
   return uncheckedIn(turn, slipFixed(turn, value) ?? value);
 }
 function uncheckedIn(turn, value) {

@@ -1014,7 +1014,7 @@ export const LEVELS = {
       // DRAFT nobody may rebuild. The number is a work order for whoever resumes the level.
       // RESUMED 2026-10-15 (owner: "start now"): the pool rebuilt with every repair since September,
       // the level-scoped draw, the construction horizon and DaF review #3's fixes — re-measured.
-      untaughtItemTokens: 24, // Pass 2: explicit können/müssen input closes two previously deferred pairs.
+      untaughtItemTokens: 22, // L2 restores the ordinal input required by its hand-written items.
       // RULE 11b measures the same tokens where the learner MEETS them (see drawnLexis): 18 → 3
       // („fliegen“/„fliege“ in L2, taught in L7; „Onkel“ in L3) — re-measured after the round-8
       // A1.1 engine changes. A1.2 is PAUSED by owner decision (2026-09-13); the number is a
