@@ -34,10 +34,13 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { createHmac } from 'node:crypto';
 import vm from 'node:vm';
+import { coursePriceLine, LAUNCH_ENDS_AT } from '../src/data/pricing.js';
+import { COURSE_PAYMENT_REASSURANCE } from '../src/data/marketing.js';
 
 // The mailers read their secrets at import time and fail closed without them.
 process.env.UNSUB_SECRET = 'test-only-unsub-secret';
 delete process.env.SUPABASE_SERVICE_ROLE_KEY; // no live client in tests
+delete process.env.LIFECYCLE_LATE_TRIAL_ENABLED;
 const trial = await import('../netlify/functions/trial-lifecycle.mjs');
 const activation = await import('../netlify/functions/activation-lifecycle.mjs');
 const { EMAIL_LABEL, tagEmailLink } = await import('../netlify/functions/_shared/emailLinks.mjs');
@@ -58,7 +61,7 @@ const { verifyContinue } = await import('../netlify/functions/continue.mjs');
 // continue link, and the page it opens is the link's signed destination.
 const EXPECTED = {
   trial_day3: { render: trial.renderHtml, campaign: 'trial-day3', next: true, links: { cta: '/course/a1.1/l/1', footer: '/' } },
-  trial_day6: { render: trial.renderHtml, campaign: 'trial-day6', links: { footer: '/' } },
+  trial_day6: { render: trial.renderHtml, campaign: 'trial-day6', links: { cta: '/subscription', footer: '/' } },
   trial_ended: { render: trial.renderHtml, campaign: 'trial-ended', next: true, links: { cta: '/course/a1.1/l/1', footer: '/' } },
   activation_d1: { render: activation.renderHtml, campaign: 'activation-d1', links: { cta: '/course/a1.1/l/1', 'level-test': '/level-test/', footer: '/' } },
   activation_d4: { render: activation.renderHtml, campaign: 'activation-d4', next: true, links: { cta: '/course/a1.1/l/1', footer: '/' } },
@@ -127,8 +130,7 @@ test('every link opens its page: prerendered routes with their slash, the course
 });
 
 test('the next-step buttons are signed continue links to the learner’s own step; the others are not', () => {
-  for (const [kind, { render, next, links }] of Object.entries(EXPECTED)) {
-    if (!links.cta) { assert.equal(kind, 'trial_day6'); continue; }
+  for (const [kind, { render, next }] of Object.entries(EXPECTED)) {
     const cta = new URL(hrefs(render(kind, USER_ID, { nextPath: '/course/a1.2/checkpoint/2', now: NOW })).find((h) => new URL(h).searchParams.get('utm_content') === 'cta'));
     if (!next) {
       assert.notEqual(cta.pathname, CONTINUE, `${kind}: its button was not part of the change`);
@@ -143,6 +145,84 @@ test('the next-step buttons are signed continue links to the learner’s own ste
     assert.ok(!verifyContinue({ ...p, dest: '/course/a1.2/l/1' }, { now: NOW }), `${kind}: the destination is signed`);
   }
   assert.deepEqual([...trial.NEXT_STEP_KINDS, ...activation.NEXT_STEP_KINDS].sort(), Object.keys(EXPECTED).filter((k) => EXPECTED[k].next).sort());
+});
+
+test('every trial mail has one working, tagged button and no retired sales pitch', () => {
+  for (const kind of trial.TRIAL_KINDS) {
+    const html = trial.renderHtml(kind, USER_ID, { now: NOW });
+    const visible = html.replace(/<[^>]+>/g, ' ');
+    assert.doesNotMatch(html, /\bpro\b|\/month|restore access/i, kind);
+    assert.doesNotMatch(visible, /\bsubscription\b/i, kind);
+    const buttons = [...html.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
+      .filter((m) => new URL(m[1]).searchParams.get('utm_content') === 'cta');
+    assert.equal(buttons.length, 1, `${kind}: the button must be a real anchor`);
+    const url = new URL(buttons[0][1]);
+    assert.equal(url.origin, SITE, kind);
+    assert.equal(url.searchParams.get('utm_source'), 'email', kind);
+    assert.equal(url.searchParams.get('utm_medium'), 'lifecycle', kind);
+    assert.equal(url.searchParams.get('utm_campaign'), kind.replaceAll('_', '-'), kind);
+    if (kind === 'trial_day6') {
+      assert.equal(url.pathname, '/subscription');
+      assert.equal(url.searchParams.get('buy'), 'course_a1_1');
+      assert.equal(buttons[0][2], 'Buy the A1.1 course →');
+    } else {
+      assert.equal(url.searchParams.get('dest'), FIRST_LESSON_HREF);
+      assert.equal(buttons[0][2], 'Open your next course step →');
+      assert.match(visible, /later lessons may ask you to buy the course/i);
+    }
+    const body = html.split('<td style="padding:36px 32px 28px;">')[1].split('<table cellpadding=')[0];
+    assert.ok([...body.matchAll(/<p\b/g)].length <= 3, `${kind}: at most three short paragraphs`);
+  }
+});
+
+test('trial prices come from pricing.js at send time, across the launch deadline', () => {
+  const source = read('netlify/functions/trial-lifecycle.mjs');
+  const templates = source.slice(source.indexOf('const TEMPLATES ='), source.indexOf('// Every link'));
+  assert.doesNotMatch(templates, /[€$]\s*\d|\d[\d.,]*\s*(?:€|\bEUR\b)|\b\d+[.,]\d{2}\b|\b(?:eur|deEur|num|deNum)\(\s*\d|\b\d+(?:[.,]\d+)?\s*%|\b\d{4}-\d{2}-\d{2}\b/, 'no typed prices, discounts or dates');
+  // This is the same purchase model as the canonical reassurance, in shorter words.
+  assert.match(COURSE_PAYMENT_REASSURANCE, /one-time purchase, with no subscription/);
+  for (const now of [Date.parse(LAUNCH_ENDS_AT) - 1, Date.parse(LAUNCH_ENDS_AT) + 1000]) {
+    for (const kind of trial.TRIAL_KINDS) {
+      const item = trial.mailItem(kind, { id: USER_ID, email: 'learner@example.test' }, { now });
+      const prices = item.html.match(/€\d+\.\d{2}/g) || [];
+      assert.deepEqual(prices, kind === 'trial_day6' ? coursePriceLine('a1.1', now).match(/€\d+\.\d{2}/g) : [], kind);
+      if (kind === 'trial_day6') {
+        assert.ok(item.html.includes(coursePriceLine('a1.1', now)), 'the entire canonical price line is shown');
+        assert.match(item.html, /It is a one-time purchase\./);
+      }
+    }
+  }
+});
+
+test('the late-trial ended branch speaks Sie and keeps only Lektion 1 free', () => {
+  const priorEnabled = process.env.LIFECYCLE_LATE_TRIAL_ENABLED;
+  const priorCohort = process.env.LIFECYCLE_LATE_TRIAL_COHORT_START;
+  try {
+    process.env.LIFECYCLE_LATE_TRIAL_ENABLED = 'true';
+    process.env.LIFECYCLE_LATE_TRIAL_COHORT_START = '2026-11-01T00:00:00Z';
+    const item = trial.mailItem('trial_ended', { id: USER_ID, email: 'learner@example.test', nextPath: '/course/a1.1/l/2' }, { now: NOW });
+    assert.equal(item.subject, 'Ihr Lernfortschritt bleibt gespeichert');
+    assert.ok(item.html.includes(`<title>${item.subject}</title>`));
+    assert.match(item.html, /lang="de"/);
+    assert.match(item.html, /Lektion 1 von A1\.1 bleibt kostenlos\./);
+    assert.match(item.html, /für spätere Lektionen kann ein Kurskauf nötig sein/);
+    assert.match(item.html, />Nächsten Kursschritt öffnen →<\/a>/);
+    assert.doesNotMatch(item.html, /kostenlosen Einstiegskurs|\bdu\b|\bdein\w*\b|\bpro\b|\/month|restore access/i);
+    const cta = new URL(hrefs(item.html).find((h) => new URL(h).searchParams.get('utm_content') === 'cta'));
+    assert.equal(cta.searchParams.get('dest'), '/course/a1.1/l/2');
+    assert.equal(cta.searchParams.get('utm_source'), 'email');
+    assert.equal(cta.searchParams.get('utm_medium'), 'lifecycle');
+    assert.equal(cta.searchParams.get('utm_campaign'), 'trial-ended');
+    assert.ok(verifyContinue(Object.fromEntries(cta.searchParams), { now: NOW }));
+    for (const kind of ['trial_day3', 'trial_day6']) {
+      assert.match(trial.renderHtml(kind, USER_ID, { now: NOW }), /lang="en"/);
+    }
+  } finally {
+    if (priorEnabled === undefined) delete process.env.LIFECYCLE_LATE_TRIAL_ENABLED;
+    else process.env.LIFECYCLE_LATE_TRIAL_ENABLED = priorEnabled;
+    if (priorCohort === undefined) delete process.env.LIFECYCLE_LATE_TRIAL_COHORT_START;
+    else process.env.LIFECYCLE_LATE_TRIAL_COHORT_START = priorCohort;
+  }
 });
 
 test('activation_d1 opens Lektion 1 where the SPA first run opens it (review 2026-10-25)', () => {
