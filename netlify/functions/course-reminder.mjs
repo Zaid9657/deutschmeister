@@ -1,3 +1,4 @@
+import { senderFooterLine } from './_shared/senderFooter.mjs';
 // Course reminder — the daily "your next Lektion is waiting" nudge.
 //
 // WHO IT REACHES. Learners who are IN a rebuilt course and paused mid-stride:
@@ -374,7 +375,7 @@ const SHELL = ({ heading, body, ctaHref, ctaLabel, unsubUrl }) => `<!DOCTYPE htm
         <tr>
           <td style="padding:20px 32px;border-top:1px solid ${BRAND.rule};text-align:center;">
             <p style="margin:0;font-size:12px;color:${BRAND.graphite};line-height:1.6;">
-              DeutschMeister · <a href="${FOOTER_HREF}" style="color:${BRAND.graphite};">deutsch-meister.de</a>${socialFooterLine(BRAND.graphite, 'de')}<br>
+              DeutschMeister · <a href="${FOOTER_HREF}" style="color:${BRAND.graphite};">deutsch-meister.de</a>${socialFooterLine(BRAND.graphite, 'de')}${senderFooterLine()}<br>
               <a href="${unsubUrl}" style="color:${BRAND.graphite};">E-Mails von DeutschMeister abbestellen</a>
             </p>
           </td>

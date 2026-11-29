@@ -1,11 +1,12 @@
 ---
+import LegalUnavailable from '../components/LegalUnavailable.astro';
 import Layout from '../layouts/Layout.astro';
 import '../styles/global.css';
 import { LEGAL, isPrivacyReleaseReady } from '../data/legal.js';
 
 const LINK = 'font-bold text-siegel underline decoration-siegel/40 underline-offset-2 transition-colors hover:text-siegel-deep';
 const H2 = 'mb-2 font-display text-[1.25rem] font-semibold leading-snug text-ink';
-const fact = (value, placeholder) => value || `[${placeholder}]`;
+// DRAFT: all legal bases, retention decisions and transfers require lawyer review.
 const controllerAddress = [
   LEGAL.operator.street,
   [LEGAL.operator.postalCode, LEGAL.operator.city].filter(Boolean).join(' '),
@@ -22,28 +23,20 @@ const controllerAddress = [
 >
   <div class="bg-paper text-ink">
     <div class="mx-auto max-w-prose px-5 py-12 sm:py-16">
-      {!isPrivacyReleaseReady && (
-        <p class="mb-8 rounded-clay border border-accent-aprikose-edge bg-accent-aprikose-wash px-4 py-3 text-sm leading-relaxed text-accent-aprikose-ink">
-          <strong>Draft — not legally approved:</strong> this page describes the data
-          flows visible in the product and repository. The controller details,
-          production-service inventory, retention decisions, and legal review still
-          require operator evidence. The page remains excluded from search until then.
-        </p>
-      )}
-
       <header class="reveal mb-8">
         <h1 class="font-display text-[2.125rem] font-semibold leading-tight tracking-[-0.018em] text-ink sm:text-[2.5rem]">Privacy Policy</h1>
         <p class="mt-3 font-data text-[0.8125rem] text-graphite">
-          Last updated: 14 September 2026 · Applies to deutsch-meister.de
+          Applies to deutsch-meister.de
         </p>
       </header>
 
-      <div class="space-y-8 text-[0.9375rem] leading-relaxed text-graphite sm:text-base">
+      {isPrivacyReleaseReady ? (
+      <div data-legal-content class="space-y-8 text-[0.9375rem] leading-relaxed text-graphite sm:text-base">
         <section>
           <h2 class={H2}>1. Controller and contact</h2>
           <p>
-            Controller: {fact(LEGAL.operator.name, 'full legal name of the controller')}<br />
-            Address: {fact(controllerAddress, 'street, postal code, city, country')}<br />
+            Controller: {LEGAL.operator.name}<br />
+            Address: {controllerAddress}<br />
             Privacy email: <a href={`mailto:${LEGAL.operator.email}`} class={LINK}>{LEGAL.operator.email}</a>
           </p>
           <p class="mt-3">
@@ -58,12 +51,12 @@ const controllerAddress = [
             <article class="rounded-clay border border-rule bg-white p-4">
               <h3 class="font-semibold text-ink">Account and learning</h3>
               <p class="mt-1 text-sm">Email, authentication identifiers, progress, answers, and saved learning state to provide the service.</p>
-              <p class="mt-2 text-sm"><strong class="text-ink">Proposed basis:</strong> contract or requested pre-contract steps; operator confirmation required.</p>
+              <p class="mt-2 text-sm"><strong class="text-ink">Basis:</strong> {LEGAL.privacy.accountBasis}</p>
             </article>
             <article class="rounded-clay border border-rule bg-white p-4">
               <h3 class="font-semibold text-ink">AI learning tools</h3>
               <p class="mt-1 text-sm">Sentences, transcripts, and task context to return analysis, speaking, writing, or answer feedback.</p>
-              <p class="mt-2 text-sm"><strong class="text-ink">Proposed basis:</strong> providing the requested feature; operator confirmation required.</p>
+              <p class="mt-2 text-sm"><strong class="text-ink">Basis:</strong> {LEGAL.privacy.aiBasis}</p>
             </article>
             <article class="rounded-clay border border-rule bg-white p-4">
               <h3 class="font-semibold text-ink">Analytics</h3>
@@ -73,12 +66,12 @@ const controllerAddress = [
             <article class="rounded-clay border border-rule bg-white p-4">
               <h3 class="font-semibold text-ink">Payments</h3>
               <p class="mt-1 text-sm">Order, customer, and entitlement metadata to process purchases and unlock access.</p>
-              <p class="mt-2 text-sm"><strong class="text-ink">Proposed basis:</strong> contract and accounting obligations; final review required.</p>
+              <p class="mt-2 text-sm"><strong class="text-ink">Basis:</strong> {LEGAL.privacy.paymentBasis}</p>
             </article>
             <article class="rounded-clay border border-rule bg-white p-4 sm:col-span-2">
               <h3 class="font-semibold text-ink">Emails</h3>
               <p class="mt-1 text-sm">Email address and delivery events for account messages and opted-in learning emails.</p>
-              <p class="mt-2 text-sm"><strong class="text-ink">Proposed basis:</strong> service delivery or consent, depending on the message.</p>
+              <p class="mt-2 text-sm"><strong class="text-ink">Basis:</strong> {LEGAL.privacy.emailBasis}</p>
             </article>
           </div>
         </section>
@@ -89,8 +82,7 @@ const controllerAddress = [
             The website and server functions are delivered through Netlify. Hosting
             providers necessarily process technical request data such as IP address,
             time, requested URL, browser information, and error/security logs so the
-            site can be delivered and protected. The exact production log retention
-            and transfer settings still require verification in the operator account.
+            site can be delivered and protected. {LEGAL.privacy.hostingRetention}
           </p>
         </section>
 
@@ -117,9 +109,7 @@ const controllerAddress = [
             product is designed to keep the transcript and evaluation, not the audio file.
           </p>
           <p class="mt-3">
-            Do not enter sensitive personal information into learning prompts. Provider
-            account settings, retention, and international-transfer safeguards must be
-            verified before this draft is approved.
+            Do not enter sensitive personal information into learning prompts. {LEGAL.privacy.aiRetention}
           </p>
         </section>
 
@@ -166,22 +156,14 @@ const controllerAddress = [
           <p>
             The service is designed to send the named providers only the information needed for
             their role. Some providers operate from or use infrastructure outside the
-            European Economic Area. The operator must verify each production account’s
-            processing region, data-processing agreement, subprocessors, and applicable
-            transfer safeguards before legal approval. The repository contains no
-            feature for selling personal data; the operator must confirm that statement.
+            European Economic Area. {LEGAL.privacy.internationalTransfers}
           </p>
         </section>
 
         <section>
           <h2 class={H2}>10. Retention and deletion</h2>
           <p>
-            Account and learning information is kept while it is needed to provide the
-            account and is deleted or anonymized after a valid deletion request, unless
-            a legal obligation requires specific records to be retained. Purchase and
-            accounting records may need to be retained for statutory periods. Analytics
-            and provider-specific retention settings still require operator verification;
-            no exact period is claimed in this draft until that evidence is recorded.
+            {LEGAL.privacy.accountRetention} {LEGAL.privacy.paymentRetention} {LEGAL.privacy.analyticsRetention}
           </p>
         </section>
 
@@ -198,8 +180,7 @@ const controllerAddress = [
           </p>
           <p class="mt-3">
             You also have the right to complain to a competent data-protection
-            supervisory authority. The locally competent authority depends on the
-            controller address that is still missing from this draft.
+            supervisory authority. {LEGAL.privacy.supervisoryAuthority}
           </p>
         </section>
 
@@ -207,12 +188,11 @@ const controllerAddress = [
           <h2 class={H2}>12. Changes to this notice</h2>
           <p>
             This notice will be updated when data uses, providers, or legal requirements
-            change. Material changes will be communicated in an appropriate way. The
-            effective date will be recorded when the controller facts and legal review
-            are complete.
+            change. Material changes will be communicated in an appropriate way. Last reviewed: {LEGAL.verification.legalReviewCompletedAt}.
           </p>
         </section>
       </div>
+      ) : <LegalUnavailable english />}
     </div>
   </div>
 

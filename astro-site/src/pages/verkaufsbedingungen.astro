@@ -1,0 +1,37 @@
+---
+// ENTWURF — NICHT FREIGEGEBEN. Every sentence needs owner/lawyer review.
+// Evidence: docs/monetization-2026-09-03.md including later addenda, pricing.js,
+// offers.js, CourseCheckout.astro, SubscriptionPage.jsx, lemonsqueezy-webhook.mjs.
+import LegalPage from '../components/LegalPage.astro';
+import { LEGAL } from '../data/legal.js';
+import { PRICE_TAX_NOTE_DE } from '../data/pricing.js';
+const H2 = 'mb-2 font-display text-[1.25rem] font-semibold leading-snug text-ink';
+const LINK = 'font-bold text-siegel underline underline-offset-2';
+---
+<LegalPage title="Verkaufsbedingungen" description="Bedingungen für einmalige digitale Kurskäufe bei DeutschMeister über den Wiederverkäufer Lemon Squeezy." path="/verkaufsbedingungen/">
+  <section>
+    <h2 class={H2}>Anbieter und Verkäufer</h2>
+    <p>DeutschMeister wird von {LEGAL.operator.name}{LEGAL.operator.legalForm && `, ${LEGAL.operator.legalForm}`} betrieben, erreichbar unter {LEGAL.operator.street}, {LEGAL.operator.postalCode} {LEGAL.operator.city}, {LEGAL.operator.country}, <a class={LINK} href={`mailto:${LEGAL.operator.email}`}>{LEGAL.operator.email}</a>.</p>
+    <p class="mt-3">Die Zahlung für einmalige Kurskäufe wird über Lemon Squeezy als Wiederverkäufer und Merchant of Record abgewickelt.</p>
+    <p class="mt-3">Verkäufer im Checkout ist {LEGAL.reseller.name}, {LEGAL.reseller.address}; dessen <a class={LINK} href={LEGAL.reseller.termsUrl}>Verkaufsbedingungen</a> sind dort zu beachten.</p>
+  </section>
+  <section>
+    <h2 class={H2}>Einmaliger Kauf und Leistungsumfang</h2>
+    <p>Diese Informationen betreffen einmalige Käufe digitaler Kursinhalte; das gesonderte KI-Abonnement ist davon zu unterscheiden.</p>
+    <p class="mt-3">Inhalte, enthaltene Funktionen und die jeweilige Zugangsdauer ergeben sich aus der Beschreibung des ausgewählten Produkts und der Bestellübersicht.</p>
+    <p class="mt-3">Die Preise finden Sie auf der <a class={LINK} href="/pricing/">Preisseite</a> und im Checkout.</p>
+    <p class="mt-3">{PRICE_TAX_NOTE_DE}</p>
+  </section>
+  <section>
+    <h2 class={H2}>Bestellung, Zahlung und Zugang</h2>
+    <p>Melden Sie sich vor dem Kauf in Ihrem DeutschMeister-Konto an; der Checkout wird diesem Konto zugeordnet.</p>
+    <p class="mt-3">Die Zahlungsdaten geben Sie bei Lemon Squeezy ein.</p>
+    <p class="mt-3">DeutschMeister verarbeitet die Bestellbestätigung von Lemon Squeezy und ordnet den gekauften Zugang dem Konto zu.</p>
+    <p class="mt-3">Bei einer gemeldeten Rückerstattung wird der Zugang aus dem betroffenen Kauf entzogen.</p>
+  </section>
+  <section>
+    <h2 class={H2}>Widerruf und Rückfragen</h2>
+    <p>Hinweise zum gesetzlichen Widerruf finden Sie in der <a class={LINK} href="/widerruf/">Widerrufsbelehrung</a>.</p>
+    <p class="mt-3">Bei Fragen zum Kurszugang erreichen Sie den Betreiber unter <a class={LINK} href={`mailto:${LEGAL.operator.email}`}>{LEGAL.operator.email}</a>.</p>
+  </section>
+</LegalPage>

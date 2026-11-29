@@ -41,6 +41,7 @@ import {
 import { PLACEMENT_PREVIEW } from '../src/data/placementPreview.js';
 import { SEO_ROUTES, fullTitle } from '../src/data/seoRoutes.js';
 import { ORG_REF, ORGANIZATION_FULL } from '../src/data/organization.js';
+import { peopleBlockHtml } from '../src/lib/peopleBlock.js';
 import { FAQ_CATEGORIES, faqPageJsonLd } from '../src/data/faqContent.js';
 
 const head = (route) => {
@@ -625,14 +626,7 @@ ${faqSection(PODCAST_FAQS)}
     <div class="${CARD_FLAT} p-5"><dt class="font-data text-2xl">${LEVEL_COUNT}</dt><dd>Practice levels, with guided courses built in order</dd></div>
     <div class="${CARD_FLAT} p-5"><dt class="font-data text-2xl">${FREE_LEVEL_LABEL}</dt><dd>${FREE_LEKTION_LABEL} free · no account needed</dd></div>
   </dl>
-  <section class="border-y border-rule bg-white py-20"><div class="mx-auto max-w-2xl px-4 sm:px-6">
-    <h2 class="${H_SECTION}">Who is behind DeutschMeister</h2>
-    <div class="mt-6 flex flex-col gap-4 ${BODY}">
-      <p>The learning path begins with A1.1, and its first Lektion is free. A1.2 is the next guided course; later courses follow level by level.</p>
-      <p>Inspect a real task before creating an account. Course demonstrations show their source and distinguish automatic form checks from AI feedback.</p>
-      <p class="font-bold text-ink">DeutschMeister brings that learning path to everyday conversations, work and exams.</p>
-    </div>
-  </div></section>
+${peopleBlockHtml()}
   <section class="bg-paper-sunk py-20"><div class="mx-auto max-w-2xl px-4 sm:px-6">
     <h2 class="${H_SECTION}">How we handle factual claims</h2>
     <div class="mt-6 flex flex-col gap-4 ${BODY}">

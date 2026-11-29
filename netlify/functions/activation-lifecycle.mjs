@@ -1,3 +1,4 @@
+import { senderFooterLine } from './_shared/senderFooter.mjs';
 // Activation lifecycle — the behavioural half of the funnel's missing middle.
 //
 // The trial sequence (trial-lifecycle.mjs) is clock-based: it fires on days
@@ -124,7 +125,7 @@ const SHELL = ({ heading, body, ctaHref, ctaLabel, footerHref, unsubUrl }) => `<
         <tr>
           <td style="padding:20px 32px;border-top:1px solid ${BRAND.rule};text-align:center;">
             <p style="margin:0;font-size:12px;color:${BRAND.graphite};line-height:1.6;">
-              DeutschMeister · <a href="${footerHref}" style="color:${BRAND.graphite};">deutsch-meister.de</a>${socialFooterLine(BRAND.graphite)}<br>
+              DeutschMeister · <a href="${footerHref}" style="color:${BRAND.graphite};">deutsch-meister.de</a>${socialFooterLine(BRAND.graphite)}${senderFooterLine()}<br>
               <a href="${unsubUrl}" style="color:${BRAND.graphite};">Unsubscribe from DeutschMeister emails</a>
             </p>
           </td>

@@ -1,20 +1,22 @@
 import {
   missingLegalFacts,
   missingPrivacyFacts,
-} from '../astro-site/src/data/legal.js';
+  legalReleaseStatus,
+} from '../src/data/legal.js';
 
 const legalMissing = missingLegalFacts();
 const privacyMissing = missingPrivacyFacts();
 
-if (legalMissing.length === 0 && privacyMissing.length === 0) {
-  console.log('Legal release gate passed: operator, privacy, and review evidence are recorded.');
+if (legalReleaseStatus().released) {
+  console.log('Legal release gate passed: operator, reseller, privacy, review evidence and owner approval are recorded.');
   process.exit(0);
 }
 
-console.error('Legal release gate is blocked. Supply verified facts in astro-site/src/data/legal.js:');
+console.error('Legal release gate is blocked. Supply verified facts in src/data/legal.js (declared Astro/functions twins):');
 for (const key of [...new Set([...legalMissing, ...privacyMissing])]) {
   console.error(`- ${key}`);
 }
-console.error('Keep the legal pages marked draft/noindex until this check passes.');
+if (!legalReleaseStatus().ownerReleased) console.error('- ownerReleased: explicit owner approval is required');
+console.error('Keep legal bodies unavailable/noindex until this check passes.');
 process.exit(1);
 

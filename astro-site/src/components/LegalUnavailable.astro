@@ -1,0 +1,10 @@
+---
+const { english = false } = Astro.props;
+---
+<div data-legal-unavailable class="border border-rule bg-paper-sunk p-5 text-graphite">
+  <p class="font-semibold text-ink">{english ? 'This legal notice is not yet available.' : 'Diese rechtlichen Angaben sind noch nicht verfügbar.'}</p>
+  <p class="mt-3 leading-relaxed">{english
+    ? 'The operator has not yet approved the required information. An approved legal notice is currently unavailable at this address.'
+    : 'Die erforderlichen Angaben wurden vom Betreiber noch nicht freigegeben. Unter dieser Adresse ist derzeit keine freigegebene rechtliche Information verfügbar.'}</p>
+  <a href="/support" class="mt-3 inline-block font-bold text-siegel underline underline-offset-2">{english ? 'Contact support' : 'Kontakt aufnehmen'}</a>
+</div>

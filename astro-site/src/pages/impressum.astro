@@ -1,16 +1,16 @@
 ---
+import LegalUnavailable from '../components/LegalUnavailable.astro';
 import Layout from '../layouts/Layout.astro';
 import '../styles/global.css';
 import { LEGAL, isLegalReleaseReady } from '../data/legal.js';
 
 // DRAFT Impressum — §5 DDG requires the operator's full name and a
 // ladungsfähige Anschrift (street address). The owner must fill in the
-// placeholders below before removing the noindex flag.
+// facts and approve all final legal texts before the shared gate can open.
 //
 // Prose page on the Playful Depth system: flat, calm, token typography.
 const LINK = 'font-bold text-siegel underline decoration-siegel/40 underline-offset-2 transition-colors hover:text-siegel-deep';
 const H2 = 'mb-2 font-display text-[1.25rem] font-semibold leading-snug text-ink';
-const fact = (value, placeholder) => value || `[${placeholder}]`;
 const operatorAddress = [
   LEGAL.operator.street,
   [LEGAL.operator.postalCode, LEGAL.operator.city].filter(Boolean).join(' '),
@@ -27,26 +27,21 @@ const operatorAddress = [
 >
   <div class="bg-paper text-ink">
     <div class="mx-auto max-w-prose px-5 py-12 sm:py-16">
-      <p class="mb-8 rounded-clay border border-accent-aprikose-edge bg-accent-aprikose-wash px-4 py-3 text-sm leading-relaxed text-accent-aprikose-ink">
-        <strong>Entwurf — nicht freigegeben:</strong> Die mit [&nbsp;] markierten
-        Angaben müssen aus den Unterlagen des Betreibers ergänzt und rechtlich
-        geprüft werden. Diese Seite bleibt bis dahin von Suchmaschinen ausgeschlossen.
-      </p>
-
       <header class="reveal mb-8">
         <h1 class="font-display text-[2.125rem] font-semibold leading-tight tracking-[-0.018em] text-ink sm:text-[2.5rem]">Impressum</h1>
       </header>
 
-      <div class="space-y-8 text-[0.9375rem] leading-relaxed text-graphite sm:text-base">
+      {isLegalReleaseReady ? (
+      <div data-legal-content class="space-y-8 text-[0.9375rem] leading-relaxed text-graphite sm:text-base">
         <section>
           <h2 class={H2}>Angaben gemäß § 5 DDG</h2>
           <p>
-            {fact(LEGAL.operator.name, 'Vollständiger Name des Betreibers')}
+            {LEGAL.operator.name}
             {LEGAL.operator.legalForm && `, ${LEGAL.operator.legalForm}`}<br />
             {LEGAL.operator.representative && <>Vertreten durch: {LEGAL.operator.representative}<br /></>}
-            {fact(LEGAL.operator.street, 'Straße und Hausnummer')}<br />
-            {fact([LEGAL.operator.postalCode, LEGAL.operator.city].filter(Boolean).join(' '), 'PLZ und Ort')}<br />
-            {fact(LEGAL.operator.country, 'Land')}
+            {LEGAL.operator.street}<br />
+            {[LEGAL.operator.postalCode, LEGAL.operator.city].join(' ')}<br />
+            {LEGAL.operator.country}
           </p>
         </section>
 
@@ -88,33 +83,21 @@ const operatorAddress = [
           </section>
         )}
 
-        <section>
-          <h2 class={H2}>Redaktionell verantwortlich</h2>
-          {LEGAL.editorial.applies === false ? (
-            <p>Für dieses Angebot wurde nach Prüfung keine gesonderte redaktionelle Verantwortlichkeit angegeben.</p>
-          ) : (
+        {LEGAL.editorial.applies === true && (
+          <section>
+            <h2 class={H2}>Redaktionell verantwortlich</h2>
             <p>
-              {fact(LEGAL.editorial.responsibleName, 'Anwendbarkeit prüfen und verantwortliche Person eintragen')}<br />
-              {LEGAL.editorial.sameAddressAsOperator
-                ? fact(operatorAddress, 'Anschrift wie oben')
-                : fact(LEGAL.editorial.address, 'Anschrift der verantwortlichen Person')}
+              {LEGAL.editorial.responsibleName}<br />
+              {LEGAL.editorial.sameAddressAsOperator ? operatorAddress : LEGAL.editorial.address}
             </p>
-          )}
-        </section>
-
+          </section>
+        )}
         <section>
           <h2 class={H2}>Verbraucherstreitbeilegung</h2>
-          <p>
-            Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor
-            einer Verbraucherschlichtungsstelle teilzunehmen.
-          </p>
-          {!LEGAL.disputeResolution.employeeCountVerifiedAt && (
-            <p class="mt-2 text-sm text-accent-aprikose-ink">
-              [Die Voraussetzungen und die Beschäftigtenzahl zum Vorjahresende müssen vom Betreiber bestätigt werden.]
-            </p>
-          )}
+          <p>{LEGAL.disputeResolution.statement}</p>
         </section>
       </div>
+      ) : <LegalUnavailable />}
     </div>
   </div>
 </Layout>
