@@ -4,9 +4,11 @@ const { level, language = 'en', stacked = false } = Astro.props;
 // The durable, no-JS fallback never publishes an expired promotion.
 const fallback = coursePriceFallback(level, language);
 const [fallbackAmount, ...fallbackTerms] = fallback.split(' · ');
+// Split in the frontmatter: the Astro compiler misreads nested arrow + ternary markup.
+const termParts = fallbackTerms.map((term) => term.split(/(\d+ \p{L}+ \d{4})/u).map((text, index) => ({ text, isDate: index % 2 === 1 })));
 ---
 <span data-course-price-display={level} data-price-language={language} data-price-layout={stacked ? 'stacked' : undefined} data-launch-ends-at={LAUNCH_ENDS_AT}>
-  <span data-price-fallback>{stacked ? <><strong data-price-amount>{fallbackAmount}</strong>{fallbackTerms.map((term) => <span data-price-terms> · {term.split(/(\d+ \p{L}+ \d{4})/u).map((text, index) => index % 2 ? <span data-price-date>{text}</span> : text)}</span>)}</> : fallback}</span>
+  <span data-price-fallback>{stacked ? (<Fragment><strong data-price-amount>{fallbackAmount}</strong>{termParts.map((parts) => (<span data-price-terms> · {parts.map((part) => (part.isDate ? (<span data-price-date>{part.text}</span>) : part.text))}</span>))}</Fragment>) : fallback}</span>
   <template data-build-price>{coursePriceLine(level, Date.now(), language)}</template>
 </span>
 <script>
