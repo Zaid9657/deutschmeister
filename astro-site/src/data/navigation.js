@@ -21,6 +21,7 @@
 //   auth  — 'any' | 'authed' | 'anon' — who sees the link.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { isLegalReleaseReady, SALE_LEGAL_LINKS } from './legal.js';
 import { subscriptionManagementLabel } from '../lib/billingPortal.js';
 
 export const NAV_GROUPS = [
@@ -191,6 +192,7 @@ export const SUPPORT_LINK = {
 };
 
 export const LEGAL_LINKS = [
+  ...(isLegalReleaseReady ? SALE_LEGAL_LINKS : []),
   { labelEn: 'Privacy Policy', labelDe: 'Datenschutz', href: '/privacy/', kind: 'static' },
   { labelEn: 'Impressum', labelDe: 'Impressum', href: '/impressum/', kind: 'static' },
 ];

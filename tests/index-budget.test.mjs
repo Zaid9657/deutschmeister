@@ -77,7 +77,11 @@ test('the sitemap lists a course page exactly when its level is not in COMING_SO
   for (const url of ['/', '/pricing/', '/courses/', '/grammar/a1.1/articles/', '/leitfaden/dtz/', '/pruefung/telc-b1/', '/vergleich/']) {
     assert.equal(sitemapFilter(`${SITE}${url}`), true, url);
   }
-  for (const url of ['/404/', '/impressum/', '/datenschutz/']) assert.equal(sitemapFilter(`${SITE}${url}`), false, url);
+  for (const url of ['/404/', '/datenschutz/']) assert.equal(sitemapFilter(`${SITE}${url}`), false, url);
+  for (const url of ['/impressum/', '/privacy/', '/widerruf/', '/verkaufsbedingungen/']) {
+    assert.equal(makeSitemapFilter(COMING_SOON_LEVELS, false)(`${SITE}${url}`), false, url);
+    assert.equal(makeSitemapFilter(COMING_SOON_LEVELS, true)(`${SITE}${url}`), true, url);
+  }
   assert.match(read('astro-site/astro.config.mjs'), /filter:\s*sitemapFilter\b/);
 });
 

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { ArrowRight, Stethoscope, Target, ShieldCheck, Mic, ScanSearch, Heart, BookOpen, Briefcase } from 'lucide-react';
+import PeopleBlock from '../components/PeopleBlock.jsx';
 import SEO from '../components/SEO';
 import { trackAboutViewed } from '../lib/funnelTracking';
 import { seoProps } from '../data/seoRoutes.js';
@@ -94,23 +95,7 @@ const UeberUnsPage = () => {
         </dl>
       </div>
 
-      {/* FOUNDER */}
-      <section className="py-12 bg-white border-y border-rule">
-        <div className="max-w-2xl mx-auto px-4 sm:px-6">
-          <SectionHeading title="Who is behind DeutschMeister" className="mb-6" />
-          <div className="text-[0.9375rem] leading-relaxed text-graphite space-y-4 sm:text-base">
-            <Reveal as="p" delay={80}>
-              The learning path begins with A1.1, and its first Lektion is free. A1.2 is the next guided course; later courses follow level by level.
-            </Reveal>
-            <Reveal as="p" delay={160}>
-              Inspect a real task before creating an account. Course demonstrations show their source and distinguish automatic form checks from AI feedback.
-            </Reveal>
-            <Reveal as="p" delay={400} className="font-medium text-ink">
-              DeutschMeister brings that learning path to everyday conversations, work and exams.
-            </Reveal>
-          </div>
-        </div>
-      </section>
+      <PeopleBlock />
 
       {/* FACT DISCIPLINE — the "How" of E-E-A-T, and it happens to be true:
           provenance renders on every guide, counts are measured, and there

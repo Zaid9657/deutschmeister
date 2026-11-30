@@ -20,6 +20,8 @@
 //
 // Usage: node scripts/check-built-html.mjs [dist] [--spa-only]
 
+import { LEGAL_PAGE_PATHS, checkLegalHtml } from './legal-built-checks.mjs';
+import { legalReleaseStatus } from '../src/data/legal.js';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkCrawlability } from './crawl-guard.mjs';
@@ -64,6 +66,7 @@ const SPA_ROUTES = ['speaking', 'level-test', 'analyze', 'podcasts', 'listening'
 // mode, so a missing build step still fails loudly — the property the old
 // hand-list had and the reason it is kept alongside discovery.
 const REQUIRED = [
+  ...LEGAL_PAGE_PATHS,
   'app.html',
   'index.html',
   'ar/index.html',
@@ -236,6 +239,7 @@ for (const entry of MANIFEST) {
 
   const html = readFileSync(file, 'utf8');
   checked += 1;
+  for (const message of checkLegalHtml(page, html, legalReleaseStatus().released)) note(fail, page, message);
   // Structural checks run on the page proper: no comments, no crawler block.
   const structural = stripNoscript(stripComments(html));
 

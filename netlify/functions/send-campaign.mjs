@@ -1,3 +1,4 @@
+import { senderFooterLine } from './_shared/senderFooter.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { unsubscribeSecret, unsubscribeUrl, unsubscribeHeaders } from './_shared/unsubscribe.mjs';
 
@@ -27,7 +28,7 @@ function unsubscribeFooter(unsubUrl) {
   return `
 <p style="margin:24px 0 0;font-size:12px;color:#94a3b8;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
   You're receiving this because you signed up at <a href="${BASE_URL}" style="color:#94a3b8;">deutsch-meister.de</a>.<br>
-  <a href="${unsubUrl}" style="color:#94a3b8;">Unsubscribe from DeutschMeister emails</a>
+  <a href="${unsubUrl}" style="color:#94a3b8;">Unsubscribe from DeutschMeister emails</a>${senderFooterLine()}
 </p>`;
 }
 

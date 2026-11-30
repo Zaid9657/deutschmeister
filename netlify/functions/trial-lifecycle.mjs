@@ -1,3 +1,4 @@
+import { senderFooterLine } from './_shared/senderFooter.mjs';
 // Trial lifecycle emails — the missing middle of the funnel.
 //
 // Until now the only emails a signed-up learner ever received were the welcome
@@ -73,7 +74,7 @@ const SHELL = ({ heading, body, ctaHref, ctaLabel, footerHref, unsubUrl, lang = 
         <tr>
           <td style="padding:20px 32px;border-top:1px solid #f1f5f9;text-align:center;">
             <p style="margin:0;font-size:12px;color:#94a3b8;line-height:1.6;">
-              DeutschMeister · <a href="${footerHref}" style="color:#94a3b8;">deutsch-meister.de</a>${socialFooterLine('#94a3b8')}<br>
+              DeutschMeister · <a href="${footerHref}" style="color:#94a3b8;">deutsch-meister.de</a>${socialFooterLine('#94a3b8')}${senderFooterLine()}<br>
               <a href="${unsubUrl}" style="color:#94a3b8;">Unsubscribe from DeutschMeister emails</a>
             </p>
           </td>

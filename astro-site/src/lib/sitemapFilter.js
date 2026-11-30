@@ -9,6 +9,7 @@
 // pages/courses/[level].astro. Both follow COMING_SOON_LEVELS in pricing.js, so
 // a level that leaves that list is listed and indexable again on the next build.
 
+import { legalReleaseStatus } from '../data/legal.js';
 import { COMING_SOON_LEVELS } from '../data/pricing.js';
 import { levelToSlug } from '../data/courseContents.js';
 
@@ -18,11 +19,12 @@ export const SITE = 'https://deutsch-meister.de';
 export const courseUrls = (levels) => levels.map((level) => `${SITE}/courses/${levelToSlug(level)}/`);
 
 /** A sitemap filter for @astrojs/sitemap; `comingSoon` defaults to the live list. */
-export function makeSitemapFilter(comingSoon = COMING_SOON_LEVELS) {
+export function makeSitemapFilter(comingSoon = COMING_SOON_LEVELS, legalReleased = legalReleaseStatus().released) {
   const unlisted = new Set([...courseUrls(comingSoon), `${SITE}/courses/a1-complete/`, `${SITE}/courses/all-access/`]);
+  const legalPages = new Set(['impressum', 'privacy', 'widerruf', 'verkaufsbedingungen'].map((path) => `${SITE}/${path}/`));
   return (page) =>
     !unlisted.has(page) &&
-    (page === `${SITE}/` ||
+    ((legalReleased && legalPages.has(page)) || page === `${SITE}/` ||
       page === `${SITE}/ar/` ||
       page === `${SITE}/pricing/` ||
       page.includes('/courses/') ||

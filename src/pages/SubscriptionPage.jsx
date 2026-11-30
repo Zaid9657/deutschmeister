@@ -5,6 +5,7 @@ import { Crown, Clock, Shield, Loader2, RefreshCw, AlertCircle } from 'lucide-re
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { LEMONSQUEEZY_CONFIG } from '../config/lemonsqueezy';
+import SaleLegalLinks from '../components/SaleLegalLinks.jsx';
 import SEO from '../components/SEO';
 import { openCheckout } from '../utils/openCheckout';
 import { clearBuyIntent } from '../lib/buyIntent';
@@ -260,6 +261,8 @@ const SubscriptionPage = () => {
             </p>
           )}
         </div>
+
+        <SaleLegalLinks />
 
         {/* Payment verification */}
         {verifying && (

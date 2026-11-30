@@ -1,0 +1,43 @@
+---
+// ENTWURF — NICHT FREIGEGEBEN. Every sentence below needs owner/lawyer review.
+// Review the digital-content classification, reseller recipient and live checkout.
+// Sources checked 2026-11-29: BGB §§ 355, 356, 356a, 357, 312f and EGBGB Annexes 1/2.
+// https://www.gesetze-im-internet.de/bgb/__356.html
+// https://www.gesetze-im-internet.de/bgb/__356a.html
+import LegalPage from '../components/LegalPage.astro';
+import { LEGAL } from '../data/legal.js';
+const H2 = 'mb-2 font-display text-[1.25rem] font-semibold leading-snug text-ink';
+const LINK = 'font-bold text-siegel underline underline-offset-2';
+---
+<LegalPage title="Widerrufsbelehrung" description="Informationen zum Widerruf beim einmaligen Kauf digitaler Kursinhalte über Lemon Squeezy." path="/widerruf/">
+  <section>
+    <h2 class={H2}>Widerrufsrecht</h2>
+    <p>Als Verbraucher können Sie Ihre Vertragserklärung zum Kauf digitaler Kursinhalte innerhalb von vierzehn Tagen ohne Begründung widerrufen.</p>
+    <p class="mt-3">Die Frist beginnt mit dem Vertragsschluss, jedoch nicht vor der vorgeschriebenen Belehrung über Ihr Widerrufsrecht.</p>
+    <p class="mt-3">Richten Sie Ihren Widerruf als eindeutige Erklärung, etwa per E-Mail oder Brief, an den im Checkout genannten Verkäufer: {LEGAL.reseller.name}, {LEGAL.reseller.address}, E-Mail: <a class={LINK} href={`mailto:${LEGAL.reseller.withdrawalEmail}`}>{LEGAL.reseller.withdrawalEmail}</a>.</p>
+    <p class="mt-3">Für die Fristwahrung genügt es, die Erklärung vor Fristablauf abzusenden.</p>
+    <p class="mt-3">Das folgende Formular ist eine mögliche Vorlage; seine Verwendung ist freiwillig.</p>
+    <p class="mt-3">Die elektronische Widerrufsfunktion des Verkäufers erreichen Sie hier: <a class={LINK} href={LEGAL.reseller.withdrawalUrl}>Vertrag widerrufen</a>.</p>
+  </section>
+  <section>
+    <h2 class={H2}>Folgen des Widerrufs</h2>
+    <p>Bei einem wirksamen Widerruf erstattet der Verkäufer die erhaltenen Zahlungen unverzüglich, spätestens binnen vierzehn Tagen nach Eingang Ihrer Erklärung.</p>
+    <p class="mt-3">Die Erstattung erfolgt über das ursprüngliche Zahlungsmittel, sofern Sie keiner anderen kostenfreien Rückzahlung ausdrücklich zugestimmt haben.</p>
+    <p class="mt-3">Nach dem Widerruf dürfen Sie die betroffenen digitalen Inhalte nicht weiter nutzen oder Dritten bereitstellen.</p>
+  </section>
+  <section>
+    <h2 class={H2}>Vorzeitiges Erlöschen bei digitalen Inhalten</h2>
+    <p>Bei kostenpflichtigen digitalen Inhalten ohne körperlichen Datenträger kann Ihr Widerrufsrecht vorzeitig erlöschen, wenn der Verkäufer mit der Bereitstellung begonnen hat, nachdem Sie dem Beginn vor Ablauf der Widerrufsfrist ausdrücklich zugestimmt und bestätigt haben, dass Sie dadurch mit Beginn der Vertragserfüllung Ihr Widerrufsrecht verlieren, und Ihnen die Vertragsbestätigung nach § 312f BGB zur Verfügung gestellt wurde.</p>
+    <p class="mt-3">Ein Kauf oder ein erster Login allein ersetzt diese Voraussetzungen nicht.</p>
+  </section>
+  <section>
+    <h2 class={H2}>Muster-Widerrufsformular</h2>
+    <p>Wenn Sie widerrufen möchten, können Sie folgende Angaben an {LEGAL.reseller.name}, {LEGAL.reseller.address}, {LEGAL.reseller.withdrawalEmail} senden:</p>
+    <ul class="mt-3 list-disc space-y-2 pl-5">
+      <li>Hiermit widerrufe ich den von mir abgeschlossenen Vertrag über den Kauf folgender digitaler Inhalte: …</li>
+      <li>Bestellt am: … / Bestellnummer (falls vorhanden): …</li>
+      <li>Name und Anschrift des Verbrauchers: …</li>
+      <li>Datum: … / Unterschrift (nur bei einer Mitteilung auf Papier): …</li>
+    </ul>
+  </section>
+</LegalPage>

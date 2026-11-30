@@ -1,0 +1,18 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LegalUnavailable from './LegalUnavailable.astro';
+import { legalReleaseStatus } from '../data/legal.js';
+import '../styles/global.css';
+const { title, description, path } = Astro.props;
+const { released } = legalReleaseStatus();
+---
+<Layout title={`${title} — DeutschMeister`} description={description} canonical={`https://deutsch-meister.de${path}`} noindex={!released} lang="de">
+  <div class="bg-paper text-ink">
+    <div class="mx-auto max-w-prose px-5 py-12 sm:py-16">
+      <header class="mb-8">
+        <h1 class="font-display text-[2.125rem] font-semibold leading-tight tracking-[-0.018em] text-ink sm:text-[2.5rem]">{title}</h1>
+      </header>
+      {released ? <div data-legal-content class="space-y-8 text-[0.9375rem] leading-relaxed text-graphite sm:text-base"><slot /></div> : <LegalUnavailable />}
+    </div>
+  </div>
+</Layout>

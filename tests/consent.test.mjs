@@ -26,8 +26,8 @@ test('legal pages stay noindex until verified evidence is present', () => {
   const privacy = read('astro-site/src/pages/privacy.astro');
   const impressum = read('astro-site/src/pages/impressum.astro');
 
-  assert.match(legal, /isLegalReleaseReady = missingLegalFacts\(\)\.length === 0/);
-  assert.match(legal, /isPrivacyReleaseReady = missingPrivacyFacts\(\)\.length === 0/);
+  assert.match(legal, /isLegalReleaseReady = legalReleaseStatus\(\)\.released/);
+  assert.match(legal, /released: complete && ownerReleased/);
   assert.match(impressum, /noindex=\{!isLegalReleaseReady\}/);
   assert.match(privacy, /noindex=\{!isPrivacyReleaseReady\}/);
 });

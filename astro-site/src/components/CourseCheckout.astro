@@ -15,6 +15,7 @@
 // (tests/course-door-rule.test.mjs).
 ---
 <script>
+  import { isLegalReleaseReady, SALE_LEGAL_LINKS } from '../data/legal.js';
   import { track } from '../lib/track.js';
   import { LEVEL_COURSES, currentPrice, launchDiscountCode, isProductOnSale } from '../data/pricing.js';
 
@@ -151,6 +152,19 @@
     }
     const buys = [...document.querySelectorAll('[data-course-variant]')];
     buys.forEach((btn) => {
+      if (isLegalReleaseReady) {
+        const legalLinks = document.createElement('nav');
+        legalLinks.setAttribute('aria-label', 'Purchase information');
+        legalLinks.className = 'my-3 flex flex-wrap gap-4 text-sm';
+        SALE_LEGAL_LINKS.forEach((item) => {
+          const link = document.createElement('a');
+          link.href = item.href;
+          link.textContent = item.labelEn;
+          link.className = 'font-bold text-siegel underline underline-offset-2';
+          legalLinks.appendChild(link);
+        });
+        btn.insertAdjacentElement('afterend', legalLinks);
+      }
       btn.addEventListener('click', () =>
         open(
           btn.getAttribute('data-course-variant'),
