@@ -324,7 +324,7 @@ test('a static page left open across midnight updates both displayed price and e
   const schema = { dataset: { courseSchema: 'a1.1' }, textContent: JSON.stringify({ '@type': 'Course', name: 'German A1.1 Course' }) };
   const timers = [];
   const source = readFileSync(new URL('../astro-site/src/lib/coursePriceDisplay.js', import.meta.url), 'utf8')
-    .replace(/^import .*;\r?\n/gm, '').replace('export function', 'function');
+    .replace(/^import .*;\r?\n/gm, '').replace(/^export function /gm, 'function ');
   vm.runInNewContext(`${source}\nenhanceCoursePrices();`, {
     ...pricing, Date: { now: () => clock, parse: Date.parse }, JSON,
     document: { querySelectorAll: (selector) => selector === '[data-course-price-display]' ? [price] : [schema], addEventListener() {} },

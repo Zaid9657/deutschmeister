@@ -106,7 +106,16 @@ test('Arabic prices use Western digits and expire at the same boundary as checko
   const after = coursePriceLine('a1.1', deadline + 1000, 'ar');
   assert.equal(after, 'السعر العادي: \u2066' + eur(regularPrice('a1.1')) + '\u2069.');
   assert.doesNotMatch(after, /الإطلاق|حتى/);
-  assert.match(read('astro-site/src/components/CoursePrice.astro'), /language === 'ar' \? coursePriceLine/);
+  const component = read('astro-site/src/components/CoursePrice.astro');
+  assert.match(component, /const fallback = coursePriceFallback\(level, language\);/);
+  assert.match(component, /data-price-language=\{language\}/);
+  const buildPrice = component.match(/<template data-build-price>\{([^}]+)\}<\/template>/);
+  assert.ok(buildPrice, 'the build price comes from the canonical localized formatter');
+  for (const now of [deadline, deadline + 1000]) {
+    assert.equal(vm.runInNewContext(buildPrice[1], {
+      coursePriceLine, level: 'a1.1', language: 'ar', Date: { now: () => now },
+    }), coursePriceLine('a1.1', now, 'ar'));
+  }
   assert.match(read('astro-site/src/lib/coursePriceDisplay.js'), /coursePriceLine\(node.dataset.coursePriceDisplay, Date.now\(\), node.dataset.priceLanguage\)/);
 });
 

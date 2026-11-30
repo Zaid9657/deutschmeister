@@ -9,7 +9,7 @@
 //
 // Two things are pinned besides the path: only a same-origin path is honoured
 // (state.from is a destination), and the fallback stays `|| postAuthPath()`
-// byte for byte, so a pending checkout still beats the dashboard when no door
+// byte for byte outside a focused purchase, so checkout still beats the dashboard when no door
 // handed over a page (the supervisor's rule-6 ruling on #55's line, 10-03).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -88,15 +88,33 @@ test('whatever returnPath accepts resolves to this origin in a URL parser', () =
   }
 });
 
-test('LoginPage reads the door through returnPath, then ?next=, and keeps the postAuthPath() fallback byte for byte', () => {
+test('LoginPage resumes a focused purchase, otherwise keeps the door, next and postAuthPath precedence', () => {
   const src = read('src/pages/LoginPage.jsx');
   assert.match(src, /^import \{ returnPath, nextPath, needsFullLoad[^}]*\} from '\.\.\/lib\/loginReturn';$/m);
   // state.from (an app door) beats ?next= (a static door), and both beat
   // postAuthPath() (a pending checkout, then the dashboard).
   assert.equal(
-    (src.match(/^ {2}const from = returnPath\(location\.state\?\.from\) \|\| nextPath\(searchParams\.get\('next'\)\) \|\| postAuthPath\(\);$/gm) || []).length,
+    (src.match(/^ {2}const from = purchase \? postAuthPath\(\) : returnPath\(location\.state\?\.from\) \|\| nextPath\(searchParams\.get\('next'\)\) \|\| postAuthPath\(\);$/gm) || []).length,
     1,
   );
+  const declaration = src.match(/^ {2}const from = .*;$/m)[0];
+  const door = { pathname: '/speaking/', search: '?level=a1.1&mission=3', hash: '#task' };
+  const next = '/grammar/a1.1/articles/?tab=rules#examples';
+  const pending = '/subscription?buy=course_a1_2';
+  for (const [purchase, stateFrom, nextValue, fallback, expected] of [
+    [null, door, next, pending, '/speaking/?level=a1.1&mission=3#task'],
+    [null, null, next, pending, next],
+    [null, null, null, pending, pending],
+    [null, null, null, '/dashboard', '/dashboard'],
+    [null, { pathname: '//evil.example' }, '//evil.example', pending, pending],
+    [{ key: 'course_a1_2' }, door, next, pending, pending],
+  ]) {
+    assert.equal(vm.runInNewContext(declaration + '\nfrom;', {
+      purchase, location: { state: { from: stateFrom } },
+      searchParams: new URLSearchParams(nextValue ? { next: nextValue } : {}),
+      returnPath, nextPath, postAuthPath: () => fallback,
+    }), expected);
+  }
   assert.ok(!/from\?\.pathname/.test(src), 'no second reading of from.pathname alone');
   // Both ways out of /login (already signed in, and a successful login) use it.
   assert.equal((src.match(/navigate\(from, \{ replace: true \}\)/g) || []).length, 2);

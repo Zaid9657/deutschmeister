@@ -165,7 +165,11 @@ test('admin coupons reject non-string actions before capability checks and mutat
 
 test('coupon form binds the code to its course, with no recurring checkout and no competing launch claim', () => {
   const page = readFileSync(new URL('../src/pages/SubscriptionPage.jsx', import.meta.url), 'utf8');
-  assert.match(page, /<CouponField\b[^>]*productKey=\{couponProduct\}/);
+  const binding = page.match(/<CouponField\b[^>]*productKey=\{([^}]+)\}/);
+  assert.ok(binding, 'the field must bind a product');
+  const fieldProduct = new Function('checkout', 'couponProduct', 'return ' + binding[1]);
+  assert.equal(fieldProduct(null, 'course_a1_1'), 'course_a1_1', 'general purchases use the selected course');
+  assert.equal(fieldProduct({ key: 'course_a1_2' }, 'course_a1_1'), 'course_a1_2', 'focused checkout validates its own course');
   assert.match(page, /<select\b[^>]*value=\{couponProduct\}/);
   assert.match(page, /!isLaunchActive\(priceNow\)/);
   const blocks = [...page.matchAll(/const checkoutUrl = LEMONSQUEEZY_CONFIG\.getCheckoutUrl\([\s\S]*?\n {4}\);/g)];

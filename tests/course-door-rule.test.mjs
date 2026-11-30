@@ -152,7 +152,8 @@ test('an unanswerable lookup sends the click to the app\'s resume, which checks 
     assert.equal(page.location.href, 'https://deutsch-meister.de/subscription?buy=course_a1_2');
   }
   // That resume applies ownsCheckoutProduct before opening anything (tests/checkout-access.test.mjs).
-  assert.match(read('src/pages/SubscriptionPage.jsx'), /if \(target\?\.comingSoon \|\| ownsCheckoutProduct\(key, purchases\)\) return;/);
+  const resume = read('src/pages/SubscriptionPage.jsx');
+  assert.match(resume, /if \(target\?\.comingSoon\) return;\s*if \(ownsCheckoutProduct\(key, purchases\)\) \{ clearBuyIntent\(\); return; \}\s*if \(target\?\.variantId && !hasProduct\(key\)\) \{\s*clearBuyIntent\(\);\s*startPurchase\(key, target\.variantId, target\.price\);/, 'ownership is checked before clearing and opening an executable checkout');
 });
 
 // Cross-check follow-up: Buy waits for the lookup, and the auth, profile and

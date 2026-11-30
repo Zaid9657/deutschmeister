@@ -180,7 +180,7 @@ test('both hrefs are ?buy= keys that buyIntent and SubscriptionPage honour', () 
   const sub = read('src/pages/SubscriptionPage.jsx');
   assert.ok(sub.includes("searchParams.get('buy')"), 'SubscriptionPage no longer resumes ?buy=');
   assert.ok(sub.includes('LEMONSQUEEZY_CONFIG.levelCourses[key]'), 'SubscriptionPage no longer resolves level-course keys');
-  assert.ok(/if \(target\?\.variantId && !hasProduct\(key\)\) startPurchase/.test(sub), 'the resume must still refuse an unset checkout id');
+  assert.ok(/if \(target\?\.variantId && !hasProduct\(key\)\) \{\s*clearBuyIntent\(\);\s*startPurchase\(key, target\.variantId, target\.price\);/.test(sub), 'the resume must still refuse an unset checkout id');
 });
 
 // ---------------------------------------------------------------------------

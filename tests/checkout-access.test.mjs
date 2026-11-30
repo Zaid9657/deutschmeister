@@ -254,7 +254,8 @@ test('ACC-02: the Buy and Subscribe controls are disabled until billing is read,
   assert.match(page, /onClick=\{reloadBilling\}/);
   assert.match(page, /await refreshSubscription\(\);/);
   // "Trial expired" is a claim about verified billing only.
-  assert.match(page, /\{!inTrial && !isSubscribed && billingVerified && !paymentFailed && \(/);
+  assert.match(page, /\{!checkout && !inTrial && !isSubscribed && billingVerified && !paymentFailed && \(/);
+  assert.match(page, /onClick=\{\(\) => startPurchase\(checkout\.key, checkoutTarget\.variantId, checkout\.price\)\} disabled=\{subLoading \|\| verifying \|\| !billingVerified\}/, 'focused checkout also waits for verified billing');
 });
 
 test('ACC-12: lemon.js loads only where a checkout can open (/subscription), not on /dashboard or /profile', () => {

@@ -116,7 +116,7 @@ test('/subscription reads its billing action defensively and never navigates to 
   assert.match(page, /const billingAction = subscriptionPortalAction\(recurringBilling, subscription, isGerman\);/);
   // Existing subscribers' manage/cancel link reads the action defensively and renders only with an href.
   assert.match(page, /billingAction\?\.label/, 'manage/cancel reads billingAction?.label');
-  assert.match(page, /\{recurringBilling && billingAction\?\.href && [^\n]*<a href=\{billingAction\.href\}/, 'a missing href cannot render a link');
+  assert.match(page, /\{!checkout && recurringBilling && billingAction\?\.href && [^\n]*<a href=\{billingAction\.href\}/, 'a missing href cannot render a link');
   // Every plain read sits behind a check of the action itself (the failed-payment card
   // keeps {billingAction.label}: tests/subscription-heading.test.mjs ACC-04).
   for (const m of page.matchAll(/billingAction\.(?:label|href|hint)/g)) {
