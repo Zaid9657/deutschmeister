@@ -33,11 +33,11 @@ const FAQS = [
   },
   {
     q: 'Was ist der Unterschied zwischen AI Practice und dem Kurs?',
-    a: `AI Practice umfasst KI-Werkzeuge mit den jeweiligen Nutzungslimits. Der Kurs ordnet Übungen in ${days.length} Trainingseinheiten und enthält ${course.proMonths} Monate KI-Werkzeuge. Der kostenlose AI Practice-Test enthält den Kursplan nicht.`,
+    a: `AI Practice umfasst KI-Werkzeuge mit den jeweiligen Nutzungslimits. Der Kurs ordnet Übungen in ${days.length} Trainingseinheiten und enthält ${course.proDays} Tage KI-Werkzeuge. Der kostenlose AI Practice-Test enthält den Kursplan nicht.`,
   },
   {
     q: 'Wie lange bleibt der Kurs zugänglich?',
-    a: `Nach einem Kauf bleiben Ihnen der Kursbereich, Ihr Plan und Ihr Fortschritt dauerhaft erhalten. Die enthaltenen KI-Werkzeuge laufen ${course.proMonths} Monate ab Kauf mit den bezahlten Nutzungslimits. Danach gilt für die KI-Werkzeuge wieder das kostenlose Kontingent. Nichts verlängert sich automatisch.`,
+    a: `Nach einem Kauf bleiben Ihnen der Kursbereich, Ihr Plan und Ihr Fortschritt dauerhaft erhalten. Die enthaltenen KI-Werkzeuge laufen ${course.proDays} Tage ab Kauf mit den bezahlten Nutzungslimits. Danach gilt für die KI-Werkzeuge wieder das kostenlose Kontingent. Nichts verlängert sich automatisch.`,
   },
   {
     q: 'Bekomme ich Rückmeldung von einer Lehrkraft?',
@@ -93,7 +93,7 @@ const jsonLd = variantId ? [productSchema, faqSchema] : [faqSchema];
         </div>
         <p class="mt-4 text-sm leading-relaxed text-nacht-muted">
           {variantId
-            ? `Einmalzahlung · ${course.proMonths} Monate AI Practice inklusive`
+            ? `Einmalzahlung · ${course.proDays} Tage AI Practice inklusive`
             : 'Keine Kreditkarte · keine automatische Abbuchung. Der Kursplan ist nicht im AI Practice-Test enthalten.'}
         </p>
       </div>
@@ -116,7 +116,7 @@ const jsonLd = variantId ? [productSchema, faqSchema] : [faqSchema];
             <p class="mt-4 leading-relaxed text-graphite">Der Kurs verbindet {count('writing')} Briefe mit je einer Überarbeitung, {count('speaking')} Sprechproben und {count('exam')} Kurztests. Hinzu kommen gezielte Übungen zu Ihren Lücken und Satz-Röntgen.</p>
             {variantId ? (
               <div class="mt-6 border-t border-rule pt-5">
-                <p class="mt-2 text-sm text-graphite">Einmalig · {course.proMonths} Monate AI Practice inklusive</p>
+                <p class="mt-2 text-sm text-graphite">Einmalig · {course.proDays} Tage AI Practice inklusive</p>
                 <button type="button" class="dm-key dm-key-siegel mt-4" data-course-variant={variantId} data-course-key={course.key} data-course-price={course.price} data-track-surface="telc_page_card">Kurs buchen — {deEur(course.price)}</button>
               </div>
             ) : (

@@ -111,7 +111,7 @@ test('signup pending purchase uses the current course price and launch label thr
       assert.equal(result.once, true);
     }
   }
-  assert.match(source, /Then your checkout for[\s\S]*?\{purchase\.priceLine\}/);
+  assert.match(source, /<PurchaseSummary purchase=\{purchase\}/);
   assert.match(source, /pendingPurchase\(priceNow\)/, 'an open signup page follows the same deadline clock as CoursePrice');
 });
 
@@ -262,7 +262,7 @@ test('trial AI access never opens a paid course; existing recurring plans retain
 test('static prices use a durable no-JS fallback and date-aware enhancement, without former-price claims', () => {
   const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
   const display = read('astro-site/src/components/CoursePrice.astro');
-  assert.match(display, /regularPrice\(level\)/);
+  assert.match(display, /coursePriceFallback\(level, language\)/);
   assert.match(display, /data-price-fallback/);
   assert.match(display, /<template data-build-price>/);
   const runtime = read('astro-site/src/lib/coursePriceDisplay.js');
@@ -324,7 +324,7 @@ test('a static page left open across midnight updates both displayed price and e
   const schema = { dataset: { courseSchema: 'a1.1' }, textContent: JSON.stringify({ '@type': 'Course', name: 'German A1.1 Course' }) };
   const timers = [];
   const source = readFileSync(new URL('../astro-site/src/lib/coursePriceDisplay.js', import.meta.url), 'utf8')
-    .replace(/^import .*;\r?\n/gm, '').replace('export function', 'function');
+    .replace(/^import .*;\r?\n/gm, '').replace(/^export function /gm, 'function ');
   vm.runInNewContext(`${source}\nenhanceCoursePrices();`, {
     ...pricing, Date: { now: () => clock, parse: Date.parse }, JSON,
     document: { querySelectorAll: (selector) => selector === '[data-course-price-display]' ? [price] : [schema], addEventListener() {} },

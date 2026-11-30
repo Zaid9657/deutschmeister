@@ -2,6 +2,8 @@ import { AUTH_CONTINUITY_ENABLED } from '../../lib/authContinuityFlag.js';
 import { peekReturnPath, clearReturnPath } from '../../lib/returnPath.js';
 import { confirmationDestinationLabel } from '../../lib/confirmationContinuity.js';
 import { useEffect, useCallback, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { introCopy } from '../../lib/introCopy.js';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Rocket, ChevronLeft, ChevronRight, Bug, GraduationCap } from 'lucide-react';
 import { useOnboarding } from '../../hooks/useOnboarding';
@@ -10,7 +12,6 @@ import { useSubscription } from '../../contexts/SubscriptionContext';
 import { supabase } from '../../utils/supabase';
 import { withTimeout } from '../../utils/withTimeout';
 import { EXAM_TRACKS } from '../../data/examTracks';
-import { FREE_COURSE_LEVEL } from '../../lib/courseEntry.js';
 import { STARTING_POINT_KEY, STARTING_POINTS, onboardingGoalAction } from '../../lib/firstRun.js';
 import {
   trackOnboardingStarted,
@@ -26,15 +27,15 @@ import Aurora from '../ui/Aurora.jsx';
 const SLIDES = [
   {
     icon: Sparkles,
-    headline: "Glad you're here.",
-    body: 'Here you learn German like a person, not like a toy. In 30 seconds we\'ll show you what to do next.',
+    headline: 'welcomeTitle',
+    body: 'welcomeBody',
   },
   {
     // The exam-first question. The answer (profiles.exam_track) shapes the
     // dashboard: exam goal header, countdown, exam tools. Skippable — 'none'
     // gets the library-first layout.
     icon: GraduationCap,
-    headline: 'Are you preparing for an exam?',
+    headline: 'examTitle',
     isExamPicker: true,
   },
   // The "first day checklist" slide that stood here is gone (work order #6):
@@ -43,10 +44,8 @@ const SLIDES = [
   // one question that decides the first action (src/lib/firstRun.js).
   {
     icon: Rocket,
-    headline: 'How much German do you know?',
-    // Honest time: the test's own landing page says 15–20 minutes.
-    body:
-      `New to German? Lektion 1 of the ${FREE_COURSE_LEVEL.toUpperCase()} course is free and starts with the first „Hallo“, one short step at a time. Already know some? The placement test (15–20 min) finds your exact level.`,
+    headline: 'finalTitle',
+    body: 'finalBody',
     isFinal: true,
   },
 ];
@@ -61,6 +60,9 @@ const slideVariants = {
 const ARROW = 'h-10 w-10 !p-0 rounded-pill';
 
 export default function IntroSlides({ onComplete }) {
+  const { i18n } = useTranslation();
+  const language = i18n.resolvedLanguage || i18n.language;
+  const copy = introCopy(language);
   const { currentStep, setCurrentStep, completeOnboarding: completeStandaloneOnboarding, needsOnboarding } = useOnboarding();
   const completeOnboarding = onComplete || completeStandaloneOnboarding;
   const { user } = useAuth();
@@ -134,13 +136,14 @@ export default function IntroSlides({ onComplete }) {
 
   const slide = SLIDES[currentStep];
   const goalPreferences = {
+    language,
     examTrack: examTrack ?? profile?.exam_track,
     currentLevel: profile?.current_level,
     startingPoint: user?.user_metadata?.[STARTING_POINT_KEY],
     hasLevelAccess,
   };
   const resumePath = AUTH_CONTINUITY_ENABLED && examTrack === null ? peekReturnPath() : null;
-  const resumeLabel = confirmationDestinationLabel(resumePath);
+  const resumeLabel = confirmationDestinationLabel(resumePath, language);
   const goalAction = resumePath && resumeLabel
     ? { href: resumePath, label: resumeLabel, locked: false }
     : onboardingGoalAction(goalPreferences);
@@ -175,11 +178,11 @@ export default function IntroSlides({ onComplete }) {
               </div>
 
               <h2 className="font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] text-ink mb-4">
-                {slide.isFinal && goalAction ? 'Ihr nächster Schritt' : slide.headline}
+                {slide.isFinal && goalAction ? copy.nextTitle : copy[slide.headline]}
               </h2>
 
               {slide.body && (
-                <p className="text-[0.9375rem] leading-relaxed text-graphite sm:text-base mb-6">{slide.isFinal && goalAction ? goalAction.href === '/level-test/' ? 'Der Einstufungstest hilft Ihnen, einen passenden Einstieg zu finden.' : 'Öffnen Sie Ihre Aufgabe direkt. Den Einstufungstest können Sie bei Bedarf später machen.' : slide.body}</p>
+                <p className="text-[0.9375rem] leading-relaxed text-graphite sm:text-base mb-6">{slide.isFinal && goalAction ? goalAction.href === '/level-test/' ? copy.placementBody : copy.taskBody : copy[slide.body]}</p>
               )}
 
               {slide.isExamPicker && (
@@ -203,7 +206,7 @@ export default function IntroSlides({ onComplete }) {
                     onClick={() => chooseExam('none')}
                     className="mt-1 text-sm font-bold text-siegel transition-colors hover:text-siegel-deep"
                   >
-                    I'm just learning German — no exam →
+                    {copy.noExam}
                   </button>
                 </div>
               )}
@@ -217,23 +220,23 @@ export default function IntroSlides({ onComplete }) {
                         : () => finish('exam-task', goalPreferences)} shimmer size="lg" className="w-full">
                         {goalAction.label}
                       </Button>
-                      {goalAction.locked && <p className="text-sm text-graphite">Diese Aufgabe benötigt einen passenden Zugang. Beim Öffnen sehen Sie die Zugangssperre.</p>}
+                      {goalAction.locked && <p className="text-sm text-graphite">{copy.locked}</p>}
                     </>
                   ) : (
                     <Button onClick={() => chooseStart(STARTING_POINTS.NEW)} shimmer size="lg" className="w-full">
-                      A1.1 Lektion 1 öffnen – ich beginne mit Deutsch
+                      {copy.beginner}
                     </Button>
                   )}
                   {goalAction?.href !== '/level-test/' && (
                     <Button onClick={() => chooseStart(STARTING_POINTS.SOME)} variant="secondary" size="lg" className="w-full">
-                      Optional: Einstufungstest öffnen (15–20 Minuten)
+                      {copy.placement}
                     </Button>
                   )}
                   <button
                     onClick={handleSkip}
                     className="text-sm font-bold text-graphite transition-colors hover:text-siegel-deep"
                   >
-                    Dashboard öffnen →
+                    {copy.dashboard}
                   </button>
                 </div>
               )}
@@ -246,6 +249,7 @@ export default function IntroSlides({ onComplete }) {
           <Button
             variant="secondary"
             onClick={goPrev}
+            aria-label={copy.previous}
             disabled={currentStep === 0}
             className={`${ARROW} disabled:opacity-0 disabled:pointer-events-none`}
           >
@@ -268,7 +272,7 @@ export default function IntroSlides({ onComplete }) {
           </div>
 
           {currentStep < SLIDES.length - 1 ? (
-            <Button variant="secondary" onClick={goNext} className={ARROW}>
+            <Button variant="secondary" onClick={goNext} className={ARROW} aria-label={copy.next}>
               <ChevronRight className="w-5 h-5" />
             </Button>
           ) : (

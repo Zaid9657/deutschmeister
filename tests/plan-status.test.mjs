@@ -117,8 +117,8 @@ test('/subscription renders that decision and types no plan label of its own', (
   assert.doesNotMatch(page, /'(?:Monthly Plan|Yearly Plan|Monatsplan|Jahresplan|Active Subscription|Aktives Abonnement)'/, '/subscription types a plan label of its own');
 });
 
-test('copy only: the card still shows on the paid-access answer the page already had', () => {
+test('outside focused checkout, the card still shows on the existing trial or paid-access answer', () => {
   const page = code(read(PAGE));
   assert.match(page, /const isSubscribed = hasActiveSubscription\(\);/);
-  assert.match(page, /\{\(inTrial \|\| isSubscribed\) && \(/, 'the status card shows for a trial or paid access, as before');
+  assert.match(page, /\{!checkout && \(inTrial \|\| isSubscribed\) && \(/, 'the status card shows for a trial or paid access, as before');
 });

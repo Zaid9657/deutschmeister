@@ -24,7 +24,18 @@ export const setBuyIntent = (productKey) => {
   if (VALID.test(productKey || '') && isProductOnSale(productKey)) safeSet(KEY, productKey);
 };
 
-export const peekBuyIntent = () => {
+export const buyIntentFromSearch = (search = '') => {
+  const values = new URLSearchParams(search).getAll('buy');
+  const key = values.length === 1 ? values[0] : null;
+  return key && VALID.test(key) && isProductOnSale(key) ? key : null;
+};
+
+export const peekBuyIntent = (search = typeof window !== 'undefined' ? window.location?.search || '' : '') => {
+  const requested = search ? buyIntentFromSearch(search) : null;
+  if (requested) {
+    setBuyIntent(requested);
+    return requested;
+  }
   const v = safeGet(KEY);
   return v && VALID.test(v) && isProductOnSale(v) ? v : null;
 };
@@ -33,9 +44,9 @@ export const clearBuyIntent = () => safeRemove(KEY);
 
 /** Where to send a user once they are authenticated: the pending checkout, else the course step they left, else the dashboard. */
 export const postAuthPath = () => {
-  const carried = typeof window !== 'undefined' ? confirmationReturnFromSearch(window.location?.search || '') : null;
-  if (carried) return carried;
   const key = peekBuyIntent();
   if (key) return `/subscription?buy=${encodeURIComponent(key)}`;
+  const carried = typeof window !== 'undefined' ? confirmationReturnFromSearch(window.location?.search || '') : null;
+  if (carried) return carried;
   return peekReturnPath() || '/dashboard';
 };

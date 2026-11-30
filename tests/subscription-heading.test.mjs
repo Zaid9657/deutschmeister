@@ -313,11 +313,11 @@ test('ACC-04: /subscription shows the portal card instead of "Trial expired" and
   const src = code(read(PAGE));
   assert.match(src, /import \{[^}]*\bhasFailedPayment\b[^}]*\} from '\.\.\/lib\/checkoutAccess\.js';/);
   assert.match(src, /const paymentFailed = billingVerified && hasFailedPayment\(subscription\);/);
-  const failedCard = src.match(/\{!inTrial && !isSubscribed && paymentFailed && \(([\s\S]*?)\n {8}\)\}/);
+  const failedCard = src.match(/\{!checkout && !inTrial && !isSubscribed && paymentFailed && \(([\s\S]*?)\r?\n {8}\)\}/);
   assert.ok(failedCard, 'the failed-payment card renders on its own condition');
   assert.match(failedCard[1], /href=\{billingAction\.href\}/, 'the card links the portal through the decision module');
   assert.match(failedCard[1], /\{billingAction\.label\}/);
   assert.match(failedCard[1], /Aktualisieren Sie Ihre Karte/);
-  assert.match(src, /\{!inTrial && !isSubscribed && billingVerified && !paymentFailed && \(/, '"Trial expired" is not shown to a failed payment');
-  assert.match(src, /\{!isSubscribed && !verifying && !paymentFailed && \(/, 'no "Already paid? Verify" for a row that is already found');
+  assert.match(src, /\{!checkout && !inTrial && !isSubscribed && billingVerified && !paymentFailed && \(/, '"Trial expired" is not shown to a failed payment');
+  assert.match(src, /\{!checkout && !isSubscribed && !verifying && !paymentFailed && \(/, 'no "Already paid? Verify" for a row that is already found');
 });

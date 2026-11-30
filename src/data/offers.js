@@ -17,7 +17,7 @@
 // (courseVariants.js on the static site, lemonsqueezy.js in the app). A ticket
 // whose id is unset renders without a Buy button — never a dead checkout.
 import {
-  ALL_LEVELS, COMING_SOON_LEVELS, COURSE_PRO_MONTHS, LEVEL_COURSES, MONTHLY_PRICE_EUR, PLANS,
+  ALL_LEVELS, COMING_SOON_LEVELS, COURSE_PRO_DAYS, LEVEL_COURSES, MONTHLY_PRICE_EUR, PLANS,
   COURSES as EXAM_COURSES, eur, productKeyForLevel, currentPrice, coursePriceLine,
 } from './pricing.js';
 import {
@@ -102,14 +102,14 @@ export const ticketLines = (level) => {
     },
     {
       key: 'pro',
-      title: `${COURSE_PRO_MONTHS} months of AI Practice on board`,
+      title: `${COURSE_PRO_DAYS} days of AI Practice on board`,
       body: `AI speaking practice, ${PRO_WRITING_EVALUATIONS_PER_MONTH} writing feedbacks a month and ${PRO_DAILY_LIMIT} Sentence X-Ray analyses a day.`,
       removes: 'practising speaking and writing with no one to correct you.',
     },
     {
       key: 'terms',
       title: 'One payment. No subscription.',
-      body: `Nothing renews and nothing is charged again. When the ${COURSE_PRO_MONTHS} months end, ${s.code} stays yours and the AI tools return to the free allowance.`,
+      body: `Nothing renews and nothing is charged again. When the ${COURSE_PRO_DAYS} days end, ${s.code} stays yours and the AI tools return to the free allowance.`,
       removes: 'paying every month for a level you finish once.',
     },
     {
@@ -217,19 +217,19 @@ export const OFFER_FAQ = [
   },
   {
     q: 'What does buying a level give me, exactly?',
-    a: `That level for good, with its guided plan, exercises, reading, listening, vocabulary and final test, plus ${COURSE_PRO_MONTHS} months of AI Practice. One payment, nothing renews.`,
+    a: `That level for good, with its guided plan, exercises, reading, listening, vocabulary and final test, plus ${COURSE_PRO_DAYS} days of AI Practice. One payment, nothing renews.`,
   },
   {
-    q: `What happens when the ${COURSE_PRO_MONTHS} months of AI Practice end?`,
+    q: `What happens when the ${COURSE_PRO_DAYS} days of AI Practice end?`,
     a: `The level you bought stays open. The AI tools go back to the free allowance (Sentence X-Ray: ${FREE_DAILY_LIMIT} a day). Nothing renews automatically.`,
   },
   {
     q: 'Does one purchase open other courses?',
-    a: `Each course purchase opens that course only, including its lessons, checkpoints, final test, review and certificate. It includes ${COURSE_PRO_MONTHS} months of AI tools. Existing subscriptions and older purchases keep their current access.`,
+    a: `Each course purchase opens that course only, including its lessons, checkpoints, final test, review and certificate. It includes ${COURSE_PRO_DAYS} days of AI tools. Existing subscriptions and older purchases keep their current access.`,
   },
   {
     q: 'How much AI practice do I get?',
-    a: `The AI tools are metered so they stay fast: on AI Practice, and during a ticket’s ${COURSE_PRO_MONTHS} months, AI speaking practice, ${PRO_WRITING_EVALUATIONS_PER_MONTH} writing feedbacks a month and ${PRO_DAILY_LIMIT} Sentence X-Ray analyses a day.`,
+    a: `The AI tools are metered so they stay fast: on AI Practice, and during a ticket’s ${COURSE_PRO_DAYS} days, AI speaking practice, ${PRO_WRITING_EVALUATIONS_PER_MONTH} writing feedbacks a month and ${PRO_DAILY_LIMIT} Sentence X-Ray analyses a day.`,
   },
   {
     q: 'I’m nervous about speaking.',

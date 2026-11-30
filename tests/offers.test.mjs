@@ -18,7 +18,7 @@ import { dirname, join } from 'node:path';
 import {
   STATIONS, TICKET_STATIONS, FIT_CHOICES, FREE_COURSE_HREF, stationFor, ticketLines, planLine, OFFER_FAQ, minutesPerDay,
 } from '../src/data/offers.js';
-import { COMING_SOON_LEVELS, COURSE_PRO_MONTHS, ALL_LEVELS, currentPrice, coursePriceLine, productKeyForLevel } from '../src/data/pricing.js';
+import { COMING_SOON_LEVELS, COURSE_PRO_DAYS, ALL_LEVELS, currentPrice, coursePriceLine, productKeyForLevel } from '../src/data/pricing.js';
 import { PRO_WRITING_EVALUATIONS_PER_MONTH, PRO_DAILY_LIMIT } from '../src/data/marketing.js';
 import { GUIDED_PLANS, COURSE_CONTENTS, LEVEL_OUTCOME_EN } from '../src/data/courseContents.js';
 import { COURSES as GUIDED_COURSES } from '../src/data/courses/index.js';
@@ -63,7 +63,7 @@ test('every ticket line states derived figures, never typed ones', () => {
     assert.equal(lines.length, 4);
     const text = lines.map((l) => `${l.title} ${l.body}`).join(' ');
     const c = COURSE_CONTENTS[s.level];
-    for (const fact of [COURSE_PRO_MONTHS, PRO_WRITING_EVALUATIONS_PER_MONTH, PRO_DAILY_LIMIT, c.words, c.missions, c.listeningQuestions]) {
+    for (const fact of [COURSE_PRO_DAYS, PRO_WRITING_EVALUATIONS_PER_MONTH, PRO_DAILY_LIMIT, c.words, c.missions, c.listeningQuestions]) {
       assert.ok(text.includes(String(fact)), `${s.code}: the ticket states ${fact}`);
     }
     assert.match(text, /No subscription/);
