@@ -6,6 +6,7 @@
 
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { isLegalReleaseReady, SALE_LEGAL_LINKS } from '../../astro-site/src/data/legal.js';
 import { courseAccessReason } from '../../src/lib/levelEntitlement.js';
 import { levelsForProduct, ownsProduct, OFFER_PRODUCTS, LEVEL_COURSES, currentPrice, launchDiscountCode, isProductOnSale } from '../../astro-site/src/data/pricing.js';
 
@@ -14,7 +15,7 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), '
 /** levelAccess.js with its imports bound to a fake Supabase client and the Astro pricing copy. */
 export function loadLevelAccess(supabase = {}) {
   const source = read('astro-site/src/lib/levelAccess.js')
-    .replace(/^import .*;\n/gm, '')
+    .replace(/^import .*;\r?\n/gm, '')
     .replace(/^export (const|async function|function) /gm, '$1 ');
   return vm.runInNewContext(
     `${source}\n({ GUIDED_LEVELS, levelHref, loadEntitlementSnapshot, levelOpen, ownedProductHome, getLevelAccess });`,
@@ -88,6 +89,13 @@ export class FakeElement {
       this.children.push(node);
     }
   }
+  appendChild(node) { this.append(node); return node; }
+  insertAdjacentElement(position, element) {
+    if (position !== 'afterend' || !this.parent) throw new Error(`unsupported insertion ${position}`);
+    element.parent = this.parent;
+    this.parent.children.splice(this.parent.children.indexOf(this) + 1, 0, element);
+    return element;
+  }
 }
 
 /** A Buy button as the static pages render it. */
@@ -109,8 +117,9 @@ export const door = (level, children, attrs = {}) =>
  *   account: it gets the account signed in when the read started. A signed-in
  *   snapshot without a userId answers for that account.
  * @param {Promise} [options.gate]  resolves before the snapshot does (to click before it lands)
+ * @param {boolean} [options.legalReleased]  legal publication state; defaults to the shipped registry
  */
-export function runCourseCheckout({ body, signedIn = true, user = 'learner', snapshot = null, gate = Promise.resolve() }) {
+export function runCourseCheckout({ body, signedIn = true, user = 'learner', snapshot = null, gate = Promise.resolve(), legalReleased = isLegalReleaseReady }) {
   const script = read('astro-site/src/components/CourseCheckout.astro').match(/<script>([\s\S]*?)<\/script>/)[1];
   const real = loadLevelAccess({});
   let viewer = signedIn ? user : null;
@@ -150,6 +159,7 @@ export function runCourseCheckout({ body, signedIn = true, user = 'learner', sna
   };
   const context = {
     document, localStorage, LEVEL_COURSES, currentPrice, launchDiscountCode, isProductOnSale,
+    isLegalReleaseReady: legalReleased, SALE_LEGAL_LINKS,
     sessionStorage: { setItem: (k, v) => stored.set(`session:${k}`, v) },
     window: { location, LemonSqueezy: { Url: { Open: (url) => opened.push(url) } } },
     track: (event, props) => tracked.push({ event, props }),

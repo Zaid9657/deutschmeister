@@ -24,7 +24,7 @@ export function checkLegalHtml(path, html, released) {
       fail.push('public legal HTML contains unfinished draft copy or operator placeholders');
     }
   }
-  if (!released && /href=["'](?:https:\/\/deutsch-meister\.de)?\/(?:widerruf|verkaufsbedingungen)\/?(?:[?#][^"']*)?["']/i.test(html)) {
+  if (!released && /<a\b[^>]*\bhref\s*=\s*["'](?:https:\/\/deutsch-meister\.de)?\/(?:widerruf|verkaufsbedingungen)\/?(?:[?#][^"']*)?["']/i.test(html)) {
     fail.push('sale legal links must stay hidden until owner release');
   }
   return fail;

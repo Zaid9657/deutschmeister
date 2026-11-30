@@ -782,7 +782,15 @@ test('/ueber-uns/ names only exams with a track, and its crawlable copy says wha
   assert.ok(roadmap.length >= 3, 'the ROADMAP list was not read');
   assert.deepEqual(mirrored, roadmap, 'the crawlable "What comes next" list must be the page\'s ROADMAP, item for item');
   const htmlTexts = [...html.matchAll(/>([^<>]+)</g)].map((m) => norm(m[1])).filter(Boolean);
-  const paragraphs = [...jsx.matchAll(/<Reveal as="p"[^>]*>\s*([\s\S]*?)\s*<\/Reveal>/g)].map((m) => norm(m[1]));
+  // Read plain hero paragraphs too: the former biography now uses PeopleBlock.
+  // Mapped card/roadmap paragraphs are checked through their arrays below.
+  const paragraphs = [...jsx.matchAll(/<(Reveal|p)\b([^>]*)>\s*([\s\S]*?)\s*<\/\1>/g)]
+    .filter((m) => m[1] === 'p' || /\bas="p"/.test(m[2]))
+    .map((m) => norm(m[3]).replace('{FOUNDER_LINE_EN}', '${FOUNDER_LINE_EN}'))
+    .filter((text) => !['{card.body}', '{item.text}'].includes(text));
+  assert.match(jsx, /<PeopleBlock \/>/);
+  assert.ok(html.includes('${peopleBlockHtml()}'), 'the crawlable people block uses the same renderer');
+  assert.match(read('src/components/PeopleBlock.jsx'), /peopleBlockHtml\(undefined, i18n.language\)/);
   assert.ok(paragraphs.length >= 6, 'the page\'s paragraphs were not read');
   for (const text of [...array('BADGES'), ...array('DIFFERENTIATORS'), ...paragraphs]) {
     assert.ok(htmlTexts.includes(norm(text)), `the prerendered /ueber-uns/ does not say what the page says: "${text.slice(0, 100)}"`);

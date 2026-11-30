@@ -8,6 +8,7 @@ import { peopleBlockHtml } from '../src/lib/peopleBlock.js';
 import { checkLegalHtml, LEGAL_PAGE_PATHS } from '../scripts/legal-built-checks.mjs';
 import { makeSitemapFilter, SITE } from '../astro-site/src/lib/sitemapFilter.js';
 import { SHARED_FILES } from '../scripts/shared-files.mjs';
+import { FakeElement, buyButton, runCourseCheckout } from './helpers/courseCheckoutHarness.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -185,6 +186,28 @@ test('built-output guards reject leaked drafts and premature links, and require 
   }
   assert.ok(checkLegalHtml('index.html', '<a href="/widerruf/">policy</a>', false).length > 0);
   assert.ok(checkLegalHtml('index.html', '<a href="/verkaufsbedingungen/">policy</a>', false).length > 0);
+  for (const item of SALE_LEGAL_LINKS) {
+    for (const href of [item.href, `https://deutsch-meister.de${item.href}?from=checkout#policy`]) {
+      const html = `<A class="policy" HREF = '${href}'>policy</A>`;
+      assert.deepEqual(checkLegalHtml('index.html', html, false), ['sale legal links must stay hidden until owner release']);
+      assert.deepEqual(checkLegalHtml('index.html', html, true), []);
+    }
+  }
+});
+
+test('static checkout inserts the registry links beside Buy only after legal release', () => {
+  for (const legalReleased of [false, true]) {
+    const buy = buyButton('test-product');
+    const body = new FakeElement('body', {}, [buy]);
+    runCourseCheckout({ body, signedIn: false, legalReleased });
+    const navs = body.querySelectorAll('[aria-label="Purchase information"]');
+    assert.equal(navs.length, legalReleased ? 1 : 0);
+    if (legalReleased) {
+      assert.equal(body.children[1], navs[0], 'purchase information follows its Buy button');
+      assert.deepEqual(navs[0].children.map((link) => ({ href: link.href, label: link.textContent })),
+        SALE_LEGAL_LINKS.map((item) => ({ href: item.href, label: item.labelEn })));
+    }
+  }
 });
 
 test('sitemaps exclude every unreleased legal page and include them only after release', () => {
