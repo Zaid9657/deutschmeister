@@ -38,8 +38,7 @@ export const ledgerLacksWelcome = (error) => error?.code === '23514';
 // instead of untracked or a webmail host. Fixed strings: no id, address or date.
 //
 // The button opens Lektion 1 of the free A1.1 course (2026-10-25; it opened
-// Sentence X-Ray before). The mail arrives with, often before, the confirmation
-// mail, and a first lesson row is the activation event: Lektion 1 works with no
+// Sentence X-Ray before). The welcome follows confirmation. A first lesson row is the activation event: Lektion 1 works with no
 // account, and its save-progress ask leads back to the account. An SPA route, so
 // no trailing slash (src/lib/firstRun.js FIRST_LESSON_HREF; tests/welcome-links
 // pins the two together). X-Ray stays as a text link.
@@ -97,7 +96,7 @@ const WELCOME_HTML = (_email) => `<!DOCTYPE html>
               </table>
 
               <p style="margin:0 0 16px;font-size:16px;color:#475569;line-height:1.6;">
-                Confirm your address with the other email to save progress.
+                Your address is confirmed. Sign in to save your progress.
               </p>
 
               <p style="margin:0 0 16px;font-size:16px;color:#475569;line-height:1.6;">

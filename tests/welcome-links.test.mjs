@@ -54,14 +54,14 @@ const MAILS = {
   'confirm-nudge': { html: () => nudge.bodyHtml(CONTINUE), campaign: 'confirm-nudge', links: { footer: '/' } },
 };
 
-test('the welcome button opens Lektion 1 where the SPA first run does, and asks for the confirmation (review 2026-10-25)', () => {
+test('the welcome button opens Lektion 1 where the SPA first run does, after the address has been confirmed', () => {
   assert.equal(MAILS.welcome.links.cta, FIRST_LESSON_HREF);
   assert.equal(new URL(welcome.WELCOME_CTA_HREF).pathname, FIRST_LESSON_HREF);
   const html = welcome.welcomeHtml(ADDRESS);
   assert.match(html, /Start Lektion 1 →/);
   assert.doesNotMatch(html, /Try Sentence X-Ray/, 'X-Ray is a text link now, not the button');
-  // The mail arrives with the confirmation mail; progress is saved to a confirmed account.
-  assert.match(html, /Confirm your address with the other email to save progress\./);
+  // Both welcome send paths require a confirmed address before sending.
+  assert.match(html, /Your address is confirmed\. Sign in to save your progress\./);
 });
 
 function attribution() {

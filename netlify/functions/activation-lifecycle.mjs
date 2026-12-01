@@ -1,13 +1,15 @@
 // Activation lifecycle — the behavioural half of the funnel's missing middle.
 //
 // The trial sequence (trial-lifecycle.mjs) is clock-based: it fires on days
-// 3, 6 and 8 whatever the user did. This one is behaviour-based: it reaches
+// 3, 6 and 8 whatever the user did. The original activation branches reach
 // ONLY users who signed up and then never opened a single lesson — the
 // audit's diagnosed cliff, where ~85% of ~170 monthly signups stall. Two
 // messages, once each, per user:
 //
 //   activation_d1 — day 1–2 after signup, zero lessons: Lektion 1 of the free course
 //   activation_d4 — day 4–5, still zero lessons: the one feature worth seeing
+//   lektion1_done — completed free Lektion 1, 2–48 h ago, no whole-course access
+//                   (independent LIFECYCLE_LEKTION1_DONE_ENABLED flag, default OFF)
 //
 // The windows are chosen to be DISJOINT from the trial sequence's (days 3–4,
 // 6–7 and 7–8 from signup for a 7-day trial), so no user gets two lifecycle
@@ -52,6 +54,7 @@ import { unsubscribeSecret, unsubscribeUrl, unsubscribeHeaders } from './_shared
 import { utcDayStart } from './trial-lifecycle.mjs';
 import { continueUrl } from './continue.mjs';
 import { resolveNextPaths, FIRST_STEP_PATH } from './course-reminder.mjs';
+import { LEKTION1_KIND, lektion1Enabled, lektion1Template, runLektion1Done } from './_shared/lektion1Done.mjs';
 
 const supabaseUrl = process.env.SUPABASE_URL || 'https://omqyueddktqeyrrqvnyq.supabase.co';
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -183,7 +186,7 @@ export const TEMPLATES = {
 // link to `nextPath`, tagged the same way; `now` fixes its expiry for tests.
 // Exported for tests/lifecycle-links.test.mjs.
 export function renderHtml(kind, userId, { nextPath = FIRST_STEP_PATH, now = Date.now() } = {}) {
-  const tpl = TEMPLATES[kind];
+  const tpl = kind === LEKTION1_KIND ? lektion1Template(now) : TEMPLATES[kind];
   const tags = { medium: 'lifecycle', campaign: kind.replaceAll('_', '-') };
   return SHELL({
     heading: tpl.subject,
@@ -203,7 +206,7 @@ export function mailItem(kind, recipient, { now = Date.now() } = {}) {
     from: FROM_ADDRESS,
     to: [recipient.email],
     reply_to: 'zaid@deutsch-meister.de',
-    subject: TEMPLATES[kind].subject,
+    subject: kind === LEKTION1_KIND ? lektion1Template(now).subject : TEMPLATES[kind].subject,
     html: renderHtml(kind, recipient.id, { nextPath: recipient.nextPath || FIRST_STEP_PATH, now }),
     headers: unsubscribeHeaders(unsubscribeUrl(recipient.id)),
   };
@@ -363,8 +366,8 @@ async function sendKind(resendKey, kind, { dry, canary }) {
 
 const innerHandler = async (event) => {
   // The master switch. Absent or anything but the exact string 'true' → no-op.
-  if (process.env.LIFECYCLE_ACTIVATION_ENABLED !== 'true') {
-    console.log('[activation-lifecycle] LIFECYCLE_ACTIVATION_ENABLED is not "true" — doing nothing.');
+  if (process.env.LIFECYCLE_ACTIVATION_ENABLED !== 'true' && !lektion1Enabled()) {
+    console.log('[activation-lifecycle] activation and Lektion 1 flags are off — doing nothing.');
     return { statusCode: 200, body: JSON.stringify({ enabled: false, sent: 0 }) };
   }
 
@@ -395,13 +398,21 @@ const innerHandler = async (event) => {
   if (canary.size > 0) console.log(`[activation-lifecycle] canary mode: ${canary.size} allowlisted address(es)`);
 
   const results = [];
-  for (const kind of Object.keys(WINDOWS)) {
+  for (const kind of process.env.LIFECYCLE_ACTIVATION_ENABLED === 'true' ? Object.keys(WINDOWS) : []) {
     try {
       results.push(await sendKind(resendKey, kind, { dry, canary }));
     } catch (err) {
       console.error(`[activation-lifecycle] ${kind} failed:`, err.message);
       results.push({ kind, sent: 0, failed: 0, error: err.message });
     }
+  }
+
+  try {
+    results.push(await runLektion1Done({ client: supabase, resendKey, dry, canary,
+      makeItem: (recipient, options) => mailItem(LEKTION1_KIND, recipient, options) }));
+  } catch (err) {
+    console.error('[activation-lifecycle] lektion1_done failed:', err.message);
+    results.push({ kind: LEKTION1_KIND, sent: 0, failed: 0, error: err.message });
   }
 
   console.log('[activation-lifecycle]', JSON.stringify(results));

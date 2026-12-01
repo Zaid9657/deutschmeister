@@ -47,6 +47,7 @@ export const SHARED_FILES = [
   // Lektionen. The SPA side is still being authored — run
   // scripts/sync-shared.mjs after every change to it, or this fails.
   ['src/data/curricula/a11.js', 'astro-site/src/data/curricula/a11.js'],
+  ['src/data/curricula/a11.firstSteps.js', 'netlify/functions/_shared/a11.firstSteps.mjs'],
   ['src/data/curricula/a11.answers.js', 'astro-site/src/data/curricula/a11.answers.js'],
   ['src/data/curricula/a11.optionsDe.js', 'astro-site/src/data/curricula/a11.optionsDe.js'],
   ['src/data/curricula/a11.hoeren.js', 'astro-site/src/data/curricula/a11.hoeren.js'],
