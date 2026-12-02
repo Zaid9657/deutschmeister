@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { CURRICULUM_A12 as curriculum } from '../src/data/curricula/a12.js';
 import { anyCurriculumFor, curriculumPath } from '../src/data/curricula/index.js';
+import { courseMetaFor, checkpointMinutesEstimate, lektionMinutesEstimate } from '../src/data/curricula/meta.js';
 import { courseTestDescription } from '../src/data/courseTests/index.js';
 import { buildLesson, planPractice } from '../src/lib/lesson/buildLesson.js';
 import * as checkpoint from '../src/lib/checkpoint/buildCheckpoint.js';
@@ -220,7 +221,8 @@ test('the A1.2 home renders its path and completion in the selected language', a
     stubs['../contexts/AuthContext'] = { useAuth: () => ({ user: null }) };
     stubs['../contexts/SubscriptionContext'] = { useSubscription: () => ({}) };
     stubs['react-router-dom'] = { Link: 'Link', useSearchParams: () => [new URLSearchParams()] };
-    stubs['../data/curricula/a11.meta.js'] = { A11_META: { level: 'a1.1' }, checkpointMinutesEstimate: () => ({ lo: 10, hi: 30 }), lektionMinutesEstimate: () => ({ lo: 20, hi: 30 }) };
+    // Phase B resolves orientation by level; use the real A1.2 provider in the rendered home.
+    stubs['../data/curricula/meta.js'] = { courseMetaFor, checkpointMinutesEstimate, lektionMinutesEstimate };
     stubs['../data/curricula/index.js'] = { curriculumPath };
     stubs['../config/levels.js'] = { LEVEL_ORDER: ['A1.1', 'A1.2', 'A2.1'] };
     stubs['../config/freeTier.js'] = { isLevelFree: () => false, freeLektionen: () => 0 };

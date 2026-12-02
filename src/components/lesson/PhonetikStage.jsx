@@ -59,7 +59,7 @@ export default function PhonetikStage({ stage, lektionId, onBack, onDone }) {
   });
 
   return (
-    <StageShell
+    <StageShell stage={stage}
       variant="input"
       eyebrow={t('stage.phonetik.eyebrow', lang)}
       part={stage.part}

@@ -90,7 +90,7 @@ export function guidedFeedback(item, checked, retryUsed, lang) {
   // A filler hint ("Once more.") adds nothing beside the otter's "You have one more try".
   const hint = hintOnly ? hintFor(item) : null;
   return { ...checked, hintOnly, showAnswer: retryUsed,
-    ...(hintOnly ? { hint: NEUTRAL.includes(hint) ? '' : hint[lang === 'de' ? 'de' : 'en'] } : {}) };
+    ...(hintOnly ? { hint: checked.reason === 'number-form' ? checked.hint : NEUTRAL.includes(hint) ? '' : hint[lang === 'de' ? 'de' : 'en'] } : {}) };
 }
 
 /**

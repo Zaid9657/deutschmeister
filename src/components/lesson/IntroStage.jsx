@@ -5,8 +5,8 @@ import OtterSays from '../illustrations/OtterSays.jsx';
 import CharacterAvatar from '../illustrations/CharacterAvatar.jsx';
 import SituationScene from '../illustrations/SituationScene.jsx';
 import { useLessonLang } from '../../lib/lesson/strings.js';
-import { A11_META, lektionMinutesEstimate, lektionPartEstimate } from '../../data/curricula/a11.meta.js';
-import { A11_ART } from '../../data/curricula/a11.art.js';
+import { courseMetaFor, courseArtFor, lektionMinutesEstimate, lektionPartEstimate } from '../../data/curricula/meta.js';
+export { courseMetaFor } from '../../data/curricula/meta.js';
 import { courseHome } from '../../lib/courseFlow.js';
 
 // The Lektion intro screen (Wave 1, 2026-09-19): the one screen a first-time
@@ -17,12 +17,12 @@ import { courseHome } from '../../lib/courseFlow.js';
 // and every validator that reads the stage list stay exactly as they were.
 //
 // What it shows, and where each line comes from:
-//   * the chapter (A11_META.chapters, grouped off the checkpoints) — orientation;
+//   * the chapter (curriculum meta.chapters, grouped off the checkpoints) — orientation;
 //   * "Lektion N · <title>" and the situation (lektionIntro.situationEn, or the
 //     German `lektion.situation` in Deutsch-Modus);
 //   * "By the end you can …" — lektionIntro.canDoEn, parallel to lektion.canDo
 //     (tests/course-meta.test.mjs pins same length, same order);
-//   * the people who speak in this Lektion — A11_META.characters filtered by
+//   * the people who speak in this Lektion — curriculum meta.characters filtered by
 //     `appearsIn`, initial circles carrying `data-avatar-slot` for the Wave 2 art;
 //   * the estimated time (a11.meta.js `lektionMinutesEstimate`, labelled as an estimate);
 //   * ONE primary action, Start.
@@ -85,8 +85,7 @@ const ti = (key, lang, vars) => {
   return vars ? s.replace(/\{(\w+)\}/g, (m, name) => (vars[name] == null ? m : String(vars[name]))) : s;
 };
 
-/** The orientation module for a level, when one exists (A1.1 only today). */
-export const courseMetaFor = (level) => (String(level).toLowerCase() === A11_META.level ? A11_META : null);
+/** The orientation module for a level, when one exists (registered by level). */
 
 /** Cast of one Lektion: from the meta module when there is one, else read off the dialogue. */
 export function castFor(lektion, meta) {
@@ -130,9 +129,9 @@ export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(c
         </div>
 
         {/* An illustrated scene gets room for its characters; the flat placeholder keeps its strip. */}
-        <SituationScene lektionId={lektion.id} className={`mb-4 w-full rounded-clay border border-rule object-cover ${A11_ART.situations[lektion.id]?.src ? 'h-48 sm:h-64' : 'h-32 sm:h-40'}`} />
+        <SituationScene lektionId={lektion.id} className={`mb-4 w-full rounded-clay border border-rule object-cover ${courseArtFor(curriculum?.level)?.situations?.[lektion.id]?.src ? 'h-48 sm:h-64' : 'h-32 sm:h-40'}`} />
 
-        <StageShell
+        <StageShell stage={{ kind: 'intro' }}
           eyebrow={chapter ? ti('intro.chapter', lang, { nr: chapter.nr, title: chapterTitle }) : ti('intro.eyebrow', lang)}
           title={ti('intro.lektion', lang, { nr: lektion.nr, title: lektion.title })}
           lead={situation}
@@ -143,7 +142,7 @@ export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(c
           <OtterSays lektionId={lektion.id} className="mb-5">{lektion.guided?.opening?.[de ? 'de' : 'en']}</OtterSays>
           {chapter && !de && (
             <p className="-mt-2 mb-5 font-data text-[0.75rem] text-graphite">
-              {chapter.titleDe} · {chapter.storyEn}
+              {chapter.titleDe}{chapter.storyEn?.trim() ? ` · ${chapter.storyEn}` : ''}
             </p>
           )}
 

@@ -1,3 +1,4 @@
+import { FeedbackArabicHelp } from './ArabicHelp.jsx';
 import CommandHelp from './CommandHelp.jsx';
 import { guidedFeedback, feedbackReason, tipFor } from '../../lib/lesson/guidedFeedback.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -84,7 +85,7 @@ export default function PracticeItem({ item, index, total, onResult, onNext, lev
     const accepted = item.accepted && item.accepted.length ? item.accepted : [item.answer];
     const { result, expected, reason } = checkAnswer(answer, accepted, checkOpts);
     const correct = result !== RESULT.WRONG;
-    const feedback = { result, expected: expected || item.answer, hint: reason === 'case' ? caseHint(lang) : null };
+    const feedback = { result, reason, expected: expected || item.answer, hint: reason === 'case' ? caseHint(lang) : reason === 'number-form' ? t('practice.numberFormHint', lang) : null };
     setState(hintFirst ? guidedFeedback(item, feedback, retried, lang) : feedback);
     if (!recorded.current) onResult(item, {
       result,
@@ -119,7 +120,8 @@ export default function PracticeItem({ item, index, total, onResult, onNext, lev
 
   return (
     <div className={state ? 'pb-36 sm:pb-0' : ''}>
-      <CommandHelp />
+      <CommandHelp stage={{ kind: 'practice', items: [item] }} />
+      <FeedbackArabicHelp keys={state?.reason === 'number-form' ? ['practice.numberFormHint'] : []} />
       <h2 className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel-deep">
         {partEyebrow(part, t(eyebrowKey, lang, { n: index + 1, total }), lang)}
       </h2>

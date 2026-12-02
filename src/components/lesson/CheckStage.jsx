@@ -17,7 +17,7 @@ import { t, useLessonLang } from '../../lib/lesson/strings.js';
 const SPOKEN_TRIES = 2;
 
 /** One turn: the partner's line (the check's `partner`), the task, then a spoken or typed answer with one more try. */
-function CheckTurn({ turn, n, total, part, lektion, partner, opening, canSpeak, onBack, onOutcome }) {
+function CheckTurn({ turn, n, total, part, lektion, partner, opening, openingEn, canSpeak, onBack, onOutcome }) {
   const [lang] = useLessonLang();
   const de = lang === 'de';
   const [mode, setMode] = useState(canSpeak && !writtenOnly(turn) ? 'speak' : 'type');
@@ -72,6 +72,7 @@ function CheckTurn({ turn, n, total, part, lektion, partner, opening, canSpeak, 
       onPrimary={() => onOutcome({ outcome, revealed: showLetters, listened: listening && heard && outcome === 'shown' }, answer)}
     >
       {n === 1 && <OtterSays lektionId={lektion.id} className="mb-5">{opening}</OtterSays>}
+      {n === 1 && openingEn && <TaskArabicHelp taskEn={openingEn} />}
       <TaskArabicHelp taskEn={turn.taskEn} />
       {turn.cue && (
         <Card tone="wash" className="mb-4 p-5">
@@ -200,7 +201,7 @@ export default function CheckStage({ stage, lektion, onBack, onDone, resume = nu
   if (outcomes.length < turns.length) {
     const n = outcomes.length + 1;
     return <CheckTurn key={`${retake}-${n}`} turn={turns[n - 1]} n={n} total={turns.length} part={stage.part} lektion={lektion} canSpeak={canSpeak}
-      partner={stage.check.partner} opening={stage.check.open?.[de ? 'de' : 'en']}
+      partner={stage.check.partner} opening={stage.check.open?.[de ? 'de' : 'en']} openingEn={stage.check.open?.en}
       onBack={n === 1 ? onBack : back} onOutcome={(o, a) => { setOutcomes([...outcomes, o]); setAnswers([...answers, a || '']); }} />;
   }
 

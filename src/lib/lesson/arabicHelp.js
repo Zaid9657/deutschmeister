@@ -1,6 +1,58 @@
+import { INSTRUCTION_AR } from './instructionArabic.js';
 import { WRITING_INSTRUCTIONS_AR, WRITING_POINTS_AR } from './writingArabic.js';
 // Optional task and recovery help. Native-reader review: takeover/arabic-for-native-reader.md.
 export const TASKS_AR = {
+  "You call Mr Berg. Read the facts for each task. Ask and answer in your own words. You can speak or type.": "تتصلون بالسيد بيرغ. اقرؤوا المعلومات في كل مهمة. اسألوا وأجيبوا بكلماتكم. يمكنكم التحدث أو الكتابة.",
+  "Ask Mr Berg about the rent for the other flat.": "اسألوا السيد بيرغ عن إيجار الشقة الأخرى.",
+  "You need: kitchen, bathroom, living room, bedroom. Name the rooms.": "تحتاجون إلى: مطبخ وحمّام وغرفة معيشة وغرفة نوم. اذكروا الغرف.",
+  "You need: kitchen, bathroom, bedroom. Name the rooms.": "تحتاجون إلى: مطبخ وحمّام وغرفة نوم. اذكروا الغرف.",
+  "Neighbour: first floor. Say where she lives.": "الجارة: الطابق الأول. قولوا أين تسكن.",
+  "Neighbour: ground floor. Say where she lives.": "الجارة: الطابق الأرضي. قولوا أين تسكن.",
+  "Is the flat still available? Choose the meaning.": "هل لا تزال الشقة متاحة؟ اختاروا المعنى المناسب.",
+  "What does the flat cost per month? Choose the meaning.": "كم تبلغ تكلفة الشقة شهريًا؟ اختاروا المعنى المناسب.",
+  "Which two rooms does the flat have? Choose the meaning.": "ما الغرفتان الموجودتان في الشقة؟ اختاروا المعنى المناسب.",
+  "What floor is the flat on? Choose the meaning.": "في أي طابق تقع الشقة؟ اختاروا المعنى المناسب.",
+  "Where does Ana live now? Choose the meaning.": "أين تسكن Ana الآن؟ اختاروا المعنى المناسب.",
+  "Read the new advertisement. Answer the two questions.": "اقرؤوا الإعلان الجديد. أجيبوا عن السؤالين.",
+  "How big is the flat? Choose the answer.": "ما مساحة الشقة؟ اختاروا الجواب المناسب.",
+  "Which facts match the advertisement? Choose the answer.": "أي المعلومات تطابق الإعلان؟ اختاروا الجواب المناسب.",
+  "Advertisement A: 2 Zimmer · 54 Quadratmeter · 650 Euro im Monat. Answer Mr Berg in German.": "الإعلان A: غرفتان، 54 مترًا مربعًا، 650 يورو شهريًا. أجيبوا السيد Berg بالألمانية.",
+  "Advertisement B: 3 Zimmer · 68 Quadratmeter · 720 Euro im Monat. Answer Mr Berg in German.": "الإعلان B: ثلاث غرف، 68 مترًا مربعًا، 720 يورو شهريًا. أجيبوا السيد Berg بالألمانية.",
+  "Ask Mr Berg about the rent for the flat.": "اسألوا السيد Berg عن إيجار الشقة.",
+  "You are looking for a house. Ask Mr Berg about the rent for the house.": "تبحثون عن منزل. اسألوا السيد Berg عن إيجار المنزل.",
+  "Flat A: kitchen, bathroom, living room, bedroom. Name the rooms.": "الشقة A: مطبخ وحمّام وغرفة معيشة وغرفة نوم. اذكروا الغرف.",
+  "Flat B: kitchen, bathroom, bedroom. Name the rooms.": "الشقة B: مطبخ وحمّام وغرفة نوم. اذكروا الغرف.",
+  "Flat C: kitchen and living room. Name the rooms.": "الشقة C: مطبخ وغرفة معيشة. اذكروا الغرف.",
+  "Flat D: bathroom and bedroom. Name the rooms.": "الشقة D: حمّام وغرفة نوم. اذكروا الغرف.",
+  "Your fact: ground floor. Answer in one sentence.": "المعلومة المطلوبة: الطابق الأرضي. أجيبوا في جملة واحدة.",
+  "Your fact: first floor. Answer in one sentence.": "المعلومة المطلوبة: الطابق الأول. أجيبوا في جملة واحدة.",
+  "Your fact: first floor. Answer.": "المعلومة المطلوبة: الطابق الأول. أجيبوا.",
+  "Your fact: ground floor. Answer.": "المعلومة المطلوبة: الطابق الأرضي. أجيبوا.",
+  "You are on the phone with Mr Berg. Read the facts for each task. Ask and answer in your own words. You can speak or type.": "تتحدثون هاتفيًا مع السيد Berg. اقرؤوا المعلومات في كل مهمة. اسألوا وأجيبوا بكلماتكم. يمكنكم التحدث أو الكتابة.",
+  "Where does Ana want to go? Choose the meaning.": "إلى أين تريد Ana أن تذهب؟ اختاروا المعنى المناسب.",
+  "Where does Ana turn left? Choose the meaning.": "أين تنعطف Ana إلى اليسار؟ اختاروا المعنى المناسب.",
+  "What is there? Choose the meaning.": "ماذا يوجد هناك؟ اختاروا المعنى المناسب.",
+  "Where is the stop? Choose the meaning.": "أين تقع المحطة؟ اختاروا المعنى المناسب.",
+  "What does Frau Fischer say about Bremen? Choose the meaning.": "ماذا تقول Frau Fischer عن Bremen؟ اختاروا المعنى المناسب.",
+  "Read the message. Frau Fischer describes another route to the town hall. Answer the two questions.": "اقرؤوا الرسالة. تصف Frau Fischer طريقًا آخر إلى مبنى البلدية. أجيبوا عن السؤالين.",
+  "Where is the stop? Choose the answer.": "أين تقع المحطة؟ اختاروا الجواب المناسب.",
+  "Which way do you go after the church? Choose the answer.": "في أي اتجاه تذهبون بعد الكنيسة؟ اختاروا الجواب المناسب.",
+  "Politely ask Frau Fischer the way to the town hall.": "اسألوا Frau Fischer بأدب عن الطريق إلى مبنى البلدية.",
+  "Politely ask Frau Fischer the way to the pharmacy.": "اسألوا Frau Fischer بأدب عن الطريق إلى الصيدلية.",
+  "Politely ask Frau Fischer the way to the church.": "اسألوا Frau Fischer بأدب عن الطريق إلى الكنيسة.",
+  "Listen. Which way do you go first? Answer in German.": "استمعوا. في أي اتجاه تذهبون أولًا؟ أجيبوا بالألمانية.",
+  "Listen. Which way do you go next? Answer in German.": "استمعوا. في أي اتجاه تذهبون بعد ذلك؟ أجيبوا بالألمانية.",
+  "Listen. Which way do you go at the corner? Answer in German.": "استمعوا. في أي اتجاه تذهبون عند الزاوية؟ أجيبوا بالألمانية.",
+  "The stop is at the square. Tell Frau Fischer where the stop is, in one sentence.": "تقع المحطة عند الساحة. أخبروا Frau Fischer بمكان المحطة في جملة واحدة.",
+  "The stop is at the corner. Tell Frau Fischer where the stop is, in one sentence.": "تقع المحطة عند الزاوية. أخبروا Frau Fischer بمكان المحطة في جملة واحدة.",
+  "The pharmacy is at the corner. Say where the pharmacy is, in one sentence.": "تقع الصيدلية عند الزاوية. قولوا أين تقع الصيدلية في جملة واحدة.",
+  "The pharmacy is at the square. Say where the pharmacy is, in one sentence.": "تقع الصيدلية عند الساحة. قولوا أين تقع الصيدلية في جملة واحدة.",
+  "To the town hall: straight ahead first, then left. Explain the route to Frau Fischer in one sentence using Sie.": "الطريق إلى مبنى البلدية: إلى الأمام مباشرةً أولًا، ثم إلى اليسار. اشرحوا الطريق لـ Frau Fischer في جملة واحدة باستعمال صيغة المخاطبة الرسمية Sie.",
+  "To the town hall: straight ahead first, then right. Explain the route to Frau Fischer in one sentence using Sie.": "الطريق إلى مبنى البلدية: إلى الأمام مباشرةً أولًا، ثم إلى اليمين. اشرحوا الطريق لـ Frau Fischer في جملة واحدة باستعمال صيغة المخاطبة الرسمية Sie.",
+  "To the town hall: left first, then straight ahead. Explain the route to Frau Fischer in one sentence using Sie.": "الطريق إلى مبنى البلدية: إلى اليسار أولًا، ثم إلى الأمام مباشرةً. اشرحوا الطريق لـ Frau Fischer في جملة واحدة باستعمال صيغة المخاطبة الرسمية Sie.",
+  "To the town hall by tram: give Frau Fischer the instruction in one sentence using Sie. Use nehmen.": "الذهاب إلى مبنى البلدية بالترام: وجّهوا Frau Fischer في جملة واحدة باستعمال صيغة المخاطبة الرسمية Sie والفعل nehmen.",
+  "To the church by tram: give Frau Fischer the instruction in one sentence using Sie. Use nehmen.": "الذهاب إلى الكنيسة بالترام: وجّهوا Frau Fischer في جملة واحدة باستعمال صيغة المخاطبة الرسمية Sie والفعل nehmen.",
+  "Yesterday you were at the party with Ana. Today you find your own way. Ask and answer Frau Fischer in your own words. Take your time.": "كنتم أمس في الحفل مع Ana. اليوم تجدون الطريق بأنفسكم. اسألوا Frau Fischer وأجيبوا عنها بكلماتكم. خذوا وقتكم.",
   "Name one thing you buy, in one sentence.": "اذكر شيئًا واحدًا تشتريه في جملة واحدة.",
   "Name one thing you need in the office, in one sentence.": "اذكر شيئًا واحدًا تحتاجه في المكتب في جملة واحدة.",
   "Greet her back.": "ردّ التحية عليها.",
@@ -202,6 +254,9 @@ export const TASKS_AR = {
 };
 
 export const FEEDBACK_AR = {
+  'run.flow.mapped': 'أُضيفت خطوات جديدة إلى هذا الدرس. ستتابعون من القسم الذي توقّفتم عنده.',
+  'run.flow.restart': 'أُضيفت خطوات جديدة إلى هذا الدرس، فلم يعد موضع التوقّف المحفوظ مطابقًا. يرجى البدء بالدرس من جديد.',
+  'practice.numberFormHint': 'راجعوا صيغة العدد: einund… بلا s، وsechzehn وsechzig، وsiebzehn وsiebzig، وdreißig. وتصحّ كتابة dreissig أيضًا.',
   'scene.hear': 'استمع إلى الحوار واقرأه.',
   'scene.meaning': 'اختر الإجابة التي تبيّن معنى الحوار.',
   'scene.say': 'قل الجملة بصوتك. يمكنك سماع النموذج أولًا.',
@@ -250,7 +305,9 @@ export const FEEDBACK_AR = {
 
 /** Optional Arabic help keyed by the complete English task, not a third interface language. */
 export function taskArabic(taskEn = '') {
-  if (TASKS_AR[taskEn]) return TASKS_AR[taskEn];
+  if (TASKS_AR[taskEn] || INSTRUCTION_AR[taskEn]) return TASKS_AR[taskEn] || INSTRUCTION_AR[taskEn];
+  const generated = generatedTaskArabic(taskEn);
+  if (generated) return generated;
   let m = taskEn.match(/^Fill the gap with the right form of “(.+)”\.$/u);
   if (m) return `أكمل الفراغ بالصيغة المناسبة للفعل ${m[1]}.`;
   m = taskEn.match(/^Fill the gap with the word that goes with “(.+)”\.$/u);
@@ -259,6 +316,64 @@ export function taskArabic(taskEn = '') {
   if (m) return `رتّب الكلمات لتكوين ${m[1] === 'question' ? 'سؤال' : 'جملة'}. ابدأ بـ ${m[2]}.`;
   return null;
 }
+/** Translate complete generated commands by grammar, including every appended constraint. */
+function generatedTaskArabic(source) {
+  let text = source;
+  const suffixes = [
+    [' Write the complete sentence, not just the missing word.', 'اكتبوا الجملة كاملة، وليس الكلمة الناقصة فقط.'],
+    [' Use one word in the gap.', 'استعملوا كلمة واحدة في الفراغ.'],
+    [' Use the present tense (Präsens).', 'استعملوا زمن الحاضر Präsens.'],
+    [' Use Perfekt.', 'استعملوا زمن الماضي Perfekt.'],
+  ];
+  const tail = [];
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const [en, ar] of suffixes) if (text.endsWith(en)) {
+      text = text.slice(0, -en.length); tail.unshift(ar); changed = true; break;
+    }
+  }
+  let translated = INSTRUCTION_AR[text] || TASKS_AR[text];
+  let m;
+  if (!translated && (m = text.match(/^Build the sentence in the (present|perfect|imperative) tense \(([^)]+)\)\. Start with “([^”]+)”\. Begin with “\3”\.(?: Put “([^”]+)” before “([^”]+)”\.)?$/u))) {
+    translated = `كوّنوا الجملة باستعمال ${m[2]}، وابدؤوا بـ ${m[3]}.${m[4] ? ` ضعوا ${m[4]} قبل ${m[5]}.` : ''}`;
+  }
+  if (!translated && (m = text.match(/^Write (\d+) as one German number word\.$/u))) translated = `اكتبوا العدد ${m[1]} بكلمة ألمانية واحدة.`;
+  if (!translated && (m = text.match(/^Complete the (definite|indefinite) article for (.+?)( as the subject)?\.$/u))) translated = `أكملوا ${m[1] === 'definite' ? 'أداة التعريف' : 'أداة التنكير'} للاسم ${m[2]}${m[3] ? ' عندما يكون فاعلًا' : ''}.`;
+  if (!translated && (m = text.match(/^Complete the definite article after (.+)\.$/u))) translated = `أكملوا أداة التعريف بعد ${m[1]}.`;
+  if (!translated && (m = text.match(/^Complete (.+) in the present tense\.$/u))) translated = `أكملوا تصريف الفعل ${m[1]} في الحاضر Präsens.`;
+  if (!translated && (m = text.match(/^Complete the perfect participle of (.+)\.$/u))) translated = `أكملوا صيغة Partizip II للفعل ${m[1]}.`;
+  if (!translated && (m = text.match(/^Complete (.+) as the perfect auxiliary\.$/u))) translated = `أكملوا تصريف ${m[1]} بوصفه الفعل المساعد في Perfekt.`;
+  if (!translated && (m = text.match(/^Use the formal Sie imperative of (.+?)(; Sie is already printed)?\.$/u))) translated = `استعملوا فعل الأمر من ${m[1]} بصيغة المخاطبة الرسمية Sie.${m[2] ? ' الضمير Sie مكتوب بالفعل.' : ''}`;
+  const negations = {
+    'the statement about the computer': 'الجملة عن الحاسوب',
+    'the need for a pillow': 'الحاجة إلى وسادة',
+    'the statement that this is a bathroom': 'الجملة التي تقول إن هذا حمّام',
+    'the location of the mirror': 'المكان المذكور للمرآة',
+    'having a discount': 'الحصول على تخفيض',
+    'the colour of the curtain': 'اللون المذكور للستارة',
+    'having a mirror in the room': 'وجود مرآة في الغرفة',
+    'the location of the entrance': 'المكان المذكور للمدخل',
+    'the price of the lamp': 'الثمن المذكور للمصباح',
+    'having time on Tuesday': 'وجود وقت يوم الثلاثاء',
+    'the arrival of the bus': 'وصول الحافلة',
+    'having a car': 'امتلاك سيارة',
+    'the statement that the cupboard is new': 'الجملة التي تقول إن الخزانة جديدة',
+    'the need for a bill': 'الحاجة إلى فاتورة',
+    'the statement that the coffee is cold': 'الجملة التي تقول إن القهوة باردة',
+    'having a balcony': 'وجود شرفة',
+  };
+  if (!translated && (m = text.match(/^Negate (.+)\.$/u)) && negations[m[1]]) translated = `انفوا ${negations[m[1]]}.`;
+  const questions = {
+    'the time of the excursion': 'موعد الرحلة', 'the location of the film on Friday': 'مكان عرض الفيلم يوم الجمعة',
+    'the destination of the bus': 'وجهة الحافلة', 'which person is coming': 'الشخص الذي سيأتي',
+    'the reason': 'السبب', 'the direction': 'الاتجاه', frequency: 'عدد مرات حدوث الشيء', duration: 'المدة',
+  };
+  if (!translated && (m = text.match(/^Ask about (.+)\.$/u)) && questions[m[1]]) translated = `اسألوا عن ${questions[m[1]]}.`;
+  if (!translated && text === 'Ask which person is coming.') translated = 'اسألوا من سيأتي.';
+  return translated ? [translated, ...tail].join(' ') : null;
+}
+
 export function feedbackArabic(key, values = {}) {
   return (FEEDBACK_AR[key] || '').replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
 }

@@ -22,7 +22,7 @@ import { checkpointFeedback, defersFeedback, sectionComplete } from '../../lib/c
 import GradedWriting from '../../components/lesson/GradedWriting.jsx';
 import ReadAloudLine from '../../components/lesson/ReadAloudLine.jsx';
 import CommandHelp from '../../components/lesson/CommandHelp.jsx';
-import { TaskArabicHelp } from '../../components/lesson/ArabicHelp.jsx';
+import { TaskArabicHelp, FeedbackArabicHelp } from '../../components/lesson/ArabicHelp.jsx';
 import { PersonalExchange } from '../../components/lesson/SpeakingStage.jsx';
 import { checkpointExchange, checkpointSpeakingContext } from '../../lib/checkpoint/speaking.js';
 import PlayButton from '../../components/lesson/PlayButton.jsx';
@@ -325,6 +325,7 @@ export function PracticeItem({ item, onAnswer = null, onReadInstead = () => {}, 
         </div>
       )}
 
+      {feedback?.reason === 'number-form' && <FeedbackArabicHelp keys={['practice.numberFormHint']} />}
       {feedback && (
         <div className="mt-5 border-t border-rule pt-4">
           <p ref={verdictRef} tabIndex={-1} className={`flex items-center gap-2 text-sm font-bold outline-none ${!released ? 'text-ink' : feedback.correct ? 'text-accent-limette-ink' : 'text-accent-himbeer-ink'}`}>
@@ -732,7 +733,7 @@ function CheckpointRun() {
           <LangToggle className="ml-auto" />
         </div>
 
-        <CommandHelp />
+        <CommandHelp stage={{ kind: 'checkpoint' }} />
         {curriculum.level === 'a1.1' && (phase === 'intro' || phase === 'result') && (
           <PersonalExchange
             key={`${checkpoint.id}-${round}`}
@@ -797,6 +798,7 @@ function CheckpointRun() {
                       {t(feedback.correct ? 'feedback.correct' : 'checkpoint.wrong', lang)}
                     </p>
                     <p className="mt-1 text-sm">{t('feedback.correctIs', lang)} <strong lang="de">{feedback.key}</strong></p>
+                    {feedback.reason === 'number-form' && <FeedbackArabicHelp keys={['practice.numberFormHint']} />}
                     {(feedback.explanationEn || feedback.explanationDe) && <p className="mt-1 text-sm text-graphite">{inline(lang !== 'de' && feedback.explanationEn ? feedback.explanationEn : feedback.explanationDe)}</p>}
                   </li>
                 );

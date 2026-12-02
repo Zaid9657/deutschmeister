@@ -67,7 +67,9 @@ test('M15-2 includes other taught present/perfect verbs and distinguishes fixed 
 
 test('M15-2 scans every servable pool item, both practice draws and checkpoint rounds 0–3', () => {
   const audit = auditTenses(pool);
-  assert.equal(audit.servable, 414, '282 existing + 128 reserved + four modal items now explicitly taught');
+  // Measured after the L2 input and explicit negative-gap cues are regenerated.
+  // All tense selectors and wrong-answer guards below remain required.
+  assert.equal(audit.servable, 416, 'the rebuilt pool has 416 servable items');
   assert.equal(audit.served, 481, 'selectors change task-shape diversity in the two practice draws; all 16 papers remain covered');
   assert.deepEqual(audit.findings, []);
   console.log(`M15-2 audit: ${audit.servable} servable pool items; ${audit.served} served items; ${audit.findings.length} missing tense selectors`);

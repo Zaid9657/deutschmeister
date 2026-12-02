@@ -15,6 +15,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import buildLesson from '../src/lib/lesson/buildLesson.js';
+import { CURRICULA } from '../src/data/curricula/index.js';
+import { CURRICULUM_META } from '../src/data/curricula/meta.js';
 import { CURRICULUM_A11 as c } from '../src/data/curricula/a11.js';
 import * as strings from '../src/lib/lesson/strings.js';
 import { SESSION_COUNT, sessionOf } from '../src/lib/lesson/sessions.js';
@@ -92,6 +94,22 @@ async function load(path) {
 const modules = {};
 const component = async (name) => (modules[name] ||= (await load(`src/components/lesson/${name}.jsx`)).default);
 
+test('every curriculum with meta renders a chapter without a story as its title alone', async () => {
+  const IntroStage = await component('IntroStage');
+  lang = 'en';
+  for (const [level, meta] of Object.entries(CURRICULUM_META)) {
+    for (const chapter of meta.chapters) {
+      const lektion = CURRICULA[level].lektionen.find((l) => chapter.lektionen.includes(l.nr));
+      for (const storyEn of [chapter.storyEn, undefined, null, '', '   ']) {
+        fresh();
+        const tree = render(IntroStage, { curriculum: CURRICULA[level], lektion, meta: { ...meta, chapters: [{ ...chapter, storyEn }] }, onStart: noop });
+        const lines = elements(tree, (el) => el.type === 'p').map(text).filter((line) => line.startsWith(chapter.titleDe));
+        assert.deepEqual(lines, [chapter.titleDe + (storyEn?.trim() ? ` · ${storyEn}` : '')], `${level} chapter ${chapter.nr}: ${String(storyEn)}`);
+      }
+    }
+  }
+});
+
 // The real shell turns { eyebrow, part } into the header line.
 const { default: StageShell } = await loadJsxModule('src/components/lesson/StageShell.jsx', {
   'lucide-react': {}, '../ui/Button.jsx': { default: 'Button' },
@@ -145,8 +163,10 @@ test('I1: every guided stage header shows its part of the Lektion and no legacy 
   assert.match(player, /t\('scene\.part', lang, \{ nr: lektion\.nr, part: sessionOf\(stage\), total: SESSION_COUNT \}\)/);
 
   const covered = new Set();
-  for (const l of c.lektionen) {
-    const built = buildLesson({ curriculum: c, lektion: l, pool, dueCards: [{ cardKey: 'due' }] }).stages;
+  // Phase B: render every guided curriculum, including a course with legacy neighbours.
+  for (const curriculum of Object.values(CURRICULA)) for (const l of curriculum.lektionen.filter(l => l.flow === 'guided')) {
+    const ownPool = JSON.parse(read('src/data/lessonPools/' + curriculum.level.replaceAll('.', '') + '.json'));
+    const built = buildLesson({ curriculum, lektion: l, pool: ownPool, dueCards: [{ cardKey: 'due' }] }).stages;
     const stages = built.map((s) => ({ ...s, part: sessionOf(s) })); // what the player renders
     for (const s of stages) {
       for (const lng of LANGS) {
@@ -287,7 +307,8 @@ test('I4: the final check reads every can-do state aloud, and a graded answer st
     assert.deepEqual(headings(checkShown).filter((h3) => [now, notYet].includes(h3)), [now, notYet], lng);
     assert.deepEqual(headings(checkShown.map(() => false)).filter((h3) => [now, notYet].includes(h3)), [notYet], `${lng}: nothing shown`);
     assert.deepEqual(headings(checkShown.map(() => true)).filter((h3) => [now, notYet].includes(h3)), [now], `${lng}: all shown`);
-    assert.deepEqual(headings(null).filter((h3) => [now, notYet].includes(h3)), [now], `${lng}: no check`);
+    // An absent check result proves no ability; the old [now] expectation praised missing evidence.
+    assert.deepEqual(headings(null).filter((h3) => [now, notYet].includes(h3)), [notYet], `${lng}: no check evidence`);
     fresh();
     const screen = text(recap(checkShown));
     for (const key of ['recap.canDo.inCheck.written', 'recap.canDo.notInCheck']) assert.ok(screen.includes(t(key, lng)), `${lng}: ${key} (a guest writes every turn)`);
@@ -463,4 +484,20 @@ test('every built stage of all twelve lessons mounts closed Arabic command help'
     }
   }
   assert.ok(covered.size >= 16);
+});
+
+test('a completed run with no personal check evidence still says practised after its lesson becomes guided', async () => {
+  const RecapStage = await component('RecapStage');
+  for (const curriculum of Object.values(CURRICULA)) for (const l of curriculum.lektionen.filter(l => l.flow === 'guided')) {
+    const ownPool = JSON.parse(read('src/data/lessonPools/' + curriculum.level.replaceAll('.', '') + '.json'));
+    const stage = buildLesson({ curriculum, lektion: l, pool: ownPool }).stages.find(s => s.kind === 'recap');
+    for (const lng of LANGS) {
+      lang = lng; fresh();
+      const tree = render(RecapStage, { stage, checkShown: null, level: curriculum.level, accuracy: 1, status: 'complete', skills: [], onNext: noop });
+      // Existing guided A1.1 keeps its exact no-result presentation; converted runs
+      // with historical flow counts identify old completion as practice.
+      assert.ok(text(tree).includes(t(l.guided.previousFlow ? 'recap.canDo.practised' : 'recap.canDo.notYet', lng)), l.id);
+      assert.ok(!text(tree).includes(t('recap.canDo.title', lng)), l.id);
+    }
+  }
 });

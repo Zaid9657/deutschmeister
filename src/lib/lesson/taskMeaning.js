@@ -3,6 +3,8 @@
 // an origin told with „aus“, a date given after „Geburtstag“. What the turn asks is read off its own accepted answers, so a new Lektion
 // needs no entry. The result: 'yes' the answer says it; 'task' it is read in full and says something else the course teaches; 'word'
 // the thing named is another one; 'pronoun', 'address' a fault between its sentences or of its form of address; null undecided.
+export { routeTask, routeMeaning } from './routeMeaning.js';
+export { housingTask, housingMeaning } from './housingMeaning.js';
 import { COLOURS, DAYS, determinerOf, fold, verbReadings } from './germanForms.js';
 
 const set = (s) => new Set(s.trim().split(/\s+/).map(fold));

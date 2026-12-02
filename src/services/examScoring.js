@@ -1,3 +1,6 @@
+import { CURRICULA } from '../data/curricula/index.js';
+import { COURSE_TESTS } from '../data/courseTests/index.js';
+
 // Pure scoring for mock-exam attempts — no React, no Supabase, unit-tested
 // (tests/exams.test.mjs). The answers object is keyed the way the runner
 // stores it:
@@ -7,6 +10,17 @@
 //   listening item: answers[`listening:${part.key}:${question.id}`] = value
 //                   (listening keys are scored by the runner against the DB
 //                   questions and passed in via listeningResults)
+
+// The curricula's testSlug identifies course finals; paid mocks and other course tests keep their rule.
+export const needsListeningEvidence = (mock) => Object.values(CURRICULA).some((curriculum) =>
+  COURSE_TESTS.some((test) => test.slug === curriculum.testSlug && test.key === mock?.examKey));
+export const LISTENING_EVIDENCE_VERSION = 1;
+export const requiresListeningPlayback = (mock, answers = {}) => needsListeningEvidence(mock)
+  && answers._listeningEvidenceVersion === LISTENING_EVIDENCE_VERSION;
+/** Seed at creation only. Unmarked attempts retain the scoring rule they started with. */
+export const listeningAttemptAnswers = (mock, answers = {}) => needsListeningEvidence(mock)
+  ? { ...answers, _listeningEvidenceVersion: LISTENING_EVIDENCE_VERSION } : answers;
+export const listeningNotAssessed = (attempt) => Number(attempt?.section_scores?.hoeren?.unassessed) || 0;
 
 /** Score the statically-keyed sections of a mock against an answers map. */
 export function scoreObjectiveSections(mock, answers) {
@@ -56,15 +70,19 @@ export function scoreObjectiveSections(mock, answers) {
 export function scoreListeningAnswers(mock, keysByPart = {}, answers = {}) {
   const parts = (mock.sections || []).flatMap((s) => s.parts || []).filter((p) => p.type === 'listening');
   const missing = parts.filter((p) => !Array.isArray(keysByPart[p.key]) || !keysByPart[p.key].length).map((p) => p.key);
+  const evidenceRequired = requiresListeningPlayback(mock, answers);
+  let unassessed = 0;
   let score = 0;
   let max = 0;
   for (const p of parts) {
     for (const item of keysByPart[p.key] || []) {
+      // _plays is saved only after the part's audio.play() promise succeeds, like onPlayed in lessons.
+      if (evidenceRequired && !(answers._plays?.[p.key] > 0)) { unassessed += 1; continue; }
       max += 1;
       if (answers[`listening:${p.key}:${item.id}`] === item.correct) score += 1;
     }
   }
-  return { complete: missing.length === 0, missing, score, max };
+  return { complete: missing.length === 0, missing, score, max, ...(evidenceRequired ? { unassessed } : {}) };
 }
 
 /**
@@ -90,13 +108,13 @@ export function openAnswers(section, answers = {}, keysByPart = {}) {
  * Kept separate so the pure part stays testable without DB fixtures.
  */
 export function mergeListeningResult(objective, listening) {
-  if (!listening || !listening.max) return objective;
+  if (!listening || (!listening.max && !listening.unassessed)) return objective;
   return {
     score: objective.score + listening.score,
     maxScore: objective.maxScore + listening.max,
     sectionScores: {
       ...objective.sectionScores,
-      hoeren: { score: listening.score, max: listening.max },
+      hoeren: { score: listening.score, max: listening.max, ...(listening.unassessed ? { unassessed: listening.unassessed } : {}) },
     },
   };
 }
@@ -107,6 +125,7 @@ export function mergeListeningResult(objective, listening) {
  */
 export function costliestSection(sectionScores = {}) {
   return Object.entries(sectionScores || {})
+    .filter(([, s]) => !s?.unassessed)
     .map(([key, s]) => ({ key, max: Number(s?.max) || 0, lost: Math.max(0, (Number(s?.max) || 0) - (Number(s?.score) || 0)) }))
     .filter((s) => s.lost > 0)
     // Equally many points: the shorter section, where they weigh more.
@@ -156,7 +175,7 @@ export function sectionPassMarks(mock) {
 /** The sections of a saved attempt below their own mark (`sectionPassMarks`), with the learner's points. */
 export function guessedSections(attempt, mock) {
   const scores = attempt.section_scores || {};
-  return sectionPassMarks(mock).filter((m) => scores[m.key] && scores[m.key].score < m.need)
+  return sectionPassMarks(mock).filter((m) => scores[m.key] && !scores[m.key].unassessed && scores[m.key].score < m.need)
     .map((m) => ({ ...m, score: scores[m.key].score, max: scores[m.key].max }));
 }
 
@@ -167,6 +186,7 @@ export function guessedSections(attempt, mock) {
  * final tests. An attempt saved without section scores is judged by its percent alone.
  */
 export function attemptVerdict(attempt, mock) {
+  if (listeningNotAssessed(attempt)) return null;
   const verdict = verdictFor(Math.round((attempt.score / attempt.max_score) * 100), mock.passPercent);
   if (verdict === 'nicht-bereit') return verdict;
   return guessedSections(attempt, mock).length ? 'nicht-bereit' : verdict;

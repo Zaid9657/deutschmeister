@@ -32,6 +32,7 @@ const VARIANTS = {
  * numbering on every stage header (partEyebrow in strings.js).
  */
 export default function StageShell({
+  stage = null,
   eyebrow: name,
   part = null,
   title,
@@ -59,7 +60,7 @@ export default function StageShell({
           </h1>
         )}
         {lead && <p className="mt-2 text-[0.9375rem] leading-relaxed text-graphite">{lead}</p>}
-        <CommandHelp />
+        <CommandHelp stage={stage} />
       </header>
 
       <div className="flex-1">{children}</div>

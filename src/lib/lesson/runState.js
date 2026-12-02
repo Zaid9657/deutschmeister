@@ -30,6 +30,7 @@
 // stage is found by its key, so a stage list that did shift still lands on
 // the right screen. Fail-soft like the rest of the engine: storage that throws
 // or a malformed snapshot means a fresh run, never a broken screen.
+import { groupWords } from './wortfeldPacing.js';
 import { safeGetJSON, safeRemove, safeSetJSON } from '../../utils/safeStorage.js';
 
 export const RUN_KEY_PREFIX = 'dm_lesson_run:';
@@ -87,9 +88,10 @@ function asCheck(v) {
 }
 
 /** The serialisable snapshot of a run. `now` is a seam for tests. */
-export function packRun({ flow = 'legacy', sceneReadAloud = {}, soundReadAloud = {}, fluencyReadAloud = {}, runId = '', stageKey, stageIndex = 0, itemIndex = 0, attempt = 1, attempts = [], misses = [], requeued = [], combo = 0, dueCards = [], skills = {}, readAloud = {}, check = null } = {}, now = Date.now()) {
+export function packRun({ flow = 'legacy', stageCounts = null, sceneReadAloud = {}, soundReadAloud = {}, fluencyReadAloud = {}, runId = '', stageKey, stageIndex = 0, itemIndex = 0, attempt = 1, attempts = [], misses = [], requeued = [], combo = 0, dueCards = [], skills = {}, readAloud = {}, check = null } = {}, now = Date.now()) {
   return {
     flow: flow === 'guided' ? 'guided' : 'legacy',
+    ...(stageCounts && typeof stageCounts === 'object' && !Array.isArray(stageCounts) ? { stageCounts: Object.fromEntries(Object.entries(stageCounts).filter(([k, n]) => /^[a-z]+$/.test(k) && (n === null || (Number.isInteger(n) && n >= 0)))) } : {}),
     sceneReadAloud: asReadAloud(sceneReadAloud),
     soundReadAloud: asReadAloud(soundReadAloud),
     fluencyReadAloud: asReadAloud(fluencyReadAloud),
@@ -118,12 +120,13 @@ export function packRun({ flow = 'legacy', sceneReadAloud = {}, soundReadAloud =
 
 /** A stored snapshot, shape-checked and aged; null when it should not be resumed. */
 export function unpackRun(raw, now = Date.now(), flow = null) {
-  if (flow && (raw?.flow || 'legacy') !== flow) return null;
+
   if (!raw || typeof raw !== 'object' || raw.v !== RUN_VERSION) return null;
   if (typeof raw.stageKey !== 'string' || !raw.stageKey || raw.stageKey === 'recap') return null;
   const savedAt = Number(raw.savedAt);
   if (!Number.isFinite(savedAt) || now - savedAt > RUN_MAX_AGE_MS || savedAt - now > 60 * 1000) return null;
-  return packRun(raw, savedAt);
+  const run = packRun(raw, savedAt);
+  return flow && run.flow !== flow ? { ...run, flowChanged: true, targetFlow: flow } : run;
 }
 
 /**
@@ -139,6 +142,50 @@ export function resumeStageIndex(stages, run) {
   if (at && at.key === run.stageKey) return run.stageIndex;
   const found = list.findIndex((s) => s && s.key === run.stageKey);
   return found > 0 ? found : 0;
+}
+
+
+/** Counts of content items, not answer text. Null means mapping is unsafe. */
+export function stageItemCounts(stages) {
+  return Object.fromEntries(asList(stages).map(s => [s.key,
+    s.kind === 'requeue' || s.kind === 'recap' ? null
+      : s.kind === 'warmup' ? s.cards.length
+        : s.kind === 'scene' ? s.chunks.length * 3
+        : s.kind === 'fluency' ? s.lines.length
+          : s.kind === 'check' ? s.check.turns.length
+        : s.kind === 'wortfeld' ? s.words.length
+          : s.kind === 'dialog' ? s.dialog.lines.length
+            : s.kind === 'phonetik' ? s.phonetik.items.length
+              : s.kind === 'speaking' ? s.readAloud.length + (s.open ? 1 : 0)
+          : Array.isArray(s.items) ? s.items.length
+            : s.kind === 'dictation' ? s.lines.length : 1]));
+}
+
+/** Preserve a stage only when its key AND position count survive the flow change.
+ * Older snapshots use the conversion's historical counts where content changed;
+ * otherwise the caller rebuilds the original flow with the saved draw/cards.
+ * This never writes progress or supplies missing final-check evidence. */
+export function migrateRun(run, stages, previousStages = [], previousFlow = null) {
+  if (!run?.flowChanged) return { run, status: null };
+  const historical = previousFlow?.flow === run.flow ? previousFlow.stageCounts : null;
+  const before = run.stageCounts || { ...stageItemCounts(previousStages), ...(historical || {}) };
+  const after = stageItemCounts(stages);
+  const index = stages.findIndex(s => s.key === run.stageKey);
+  const count = after[run.stageKey];
+  const stage = stages[index];
+  // Equal card counts can still conceal a changed word or a different grouping.
+  const oldWords = previousFlow?.flow === run.flow ? previousFlow.items?.wortfeld : null;
+  if (stage?.kind === 'wortfeld' && oldWords
+    && JSON.stringify(oldWords) !== JSON.stringify(stage.words.map(w => w.wordId || w.de))) return { run: null, status: 'restart' };
+  const positions = stage?.kind === 'wortfeld' ? groupWords(stage.words).length
+    : stage?.kind === 'read' ? stage.items.length + 1
+      : ['pretest', 'dialog', 'notice', 'phonetik', 'speaking', 'writing'].includes(stage?.kind) ? 1 : count;
+  if (index >= 0 && Number.isInteger(count) && count > 0
+    && before[run.stageKey] === count && run.itemIndex < positions) {
+    const { flowChanged: _changed, ...kept } = run;
+    return { run: { ...kept, flow: run.targetFlow, stageIndex: index, check: null }, status: 'mapped' };
+  }
+  return { run: null, status: 'restart' };
 }
 
 export const saveRun = (level, lektionId, run, owner = null) => safeSetJSON(runKey(level, lektionId, owner), run);

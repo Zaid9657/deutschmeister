@@ -4,7 +4,7 @@ import { BookOpen, ClipboardCheck, Trophy, Check, Lock, ChevronDown, Compass } f
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { LEVEL_ORDER } from '../config/levels.js';
-import { A11_META, checkpointMinutesEstimate, lektionMinutesEstimate } from '../data/curricula/a11.meta.js';
+import { courseMetaFor, checkpointMinutesEstimate, lektionMinutesEstimate } from '../data/curricula/meta.js';
 import { courseTestDescription } from '../data/courseTests/index.js';
 import { getProgramProgress } from '../services/programProgress';
 import { loadDashboardStats } from '../services/dashboardStats';
@@ -79,7 +79,6 @@ import { setReturnPath } from '../lib/returnPath.js';
 //     the in-order rule simply stops applying.
 
 /** The orientation module for a level, when one exists (A1.1 only today). */
-const courseMetaFor = (level) => (String(level).toLowerCase() === A11_META.level ? A11_META : null);
 
 /** Is `placed` (profiles.current_level, either case) strictly above `level` on the ladder? */
 export const placedAbove = (placed, level) => {
@@ -130,6 +129,8 @@ export default function CurriculumHomePage({ curriculum }) {
   const buyable = course && !course.comingSoon && LEMONSQUEEZY_CONFIG.levelCourses[course.key]?.variantId;
   const nextLesson = `/course/${level}/l/${freeNr + 1}`;
   const meta = courseMetaFor(level);
+  // Welcome copy is a separate authored surface; an orientation-only module supplies the path.
+  const welcomeMeta = meta?.aboutEn ? meta : null;
   const programKey = programKeyFor(level);
   const KIND_LABEL = kindLabelFor(level, lang);
   // A Lektion's situation in the chrome language; English exists for the level with a meta module.
@@ -250,7 +251,7 @@ export default function CurriculumHomePage({ curriculum }) {
           <div className="relative px-2 py-4">
             <Reveal className="flex flex-wrap items-center justify-between gap-2">
               <Chip tone="label">{curriculum.code} · {de ? 'Kurs' : 'Course'}</Chip>
-              {meta && !fresh && (
+              {welcomeMeta && !fresh && (
                 <button
                   type="button"
                   onClick={() => setShowWelcome((v) => !v)}
@@ -268,7 +269,7 @@ export default function CurriculumHomePage({ curriculum }) {
             <Reveal as="p" delay={100} className="mt-2 text-[0.9375rem] text-graphite sm:text-base">
               {de ? `${curriculum.lektionen.length} Lektionen · ${curriculum.checkpoints.length} Checkpoints · ${wordsTotal} Wörter` : `${curriculum.lektionen.length} Lektionen · ${curriculum.checkpoints.length} checkpoints · ${wordsTotal} words`}
               {/* The open welcome ends with the same description: said once on a screen. */}
-              {!(meta && welcomeOpen) && <> · {courseTestDescription(curriculum.testSlug, lang)}</>}
+              {!(welcomeMeta && welcomeOpen) && <> · {courseTestDescription(curriculum.testSlug, lang)}</>}
             </Reveal>
 
             {payNotice && (
@@ -354,9 +355,9 @@ export default function CurriculumHomePage({ curriculum }) {
           </div>
         </header>
 
-        {meta && welcomeOpen && (
+        {welcomeMeta && welcomeOpen && (
           <div id="dm-course-welcome-panel" className="mb-10">
-            <CourseWelcome curriculum={curriculum} meta={meta} className="!px-0" />
+            <CourseWelcome curriculum={curriculum} meta={welcomeMeta} className="!px-0" />
             <hr className="mt-10 border-rule" />
           </div>
         )}

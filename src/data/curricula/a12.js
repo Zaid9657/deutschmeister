@@ -111,6 +111,8 @@ import { LESEN_A12 } from './a12.lesen.js';
  */
 export const FUNCTION_WORDS = [
   ...FUNCTION_WORDS_A11,
+  // The dative question determiner in the fixed floor question (L2).
+  'welchem',
   // Modalverben — finite Formen, bis L9 als Wendung benutzt
   'kann', 'kannst', 'können', 'könnt', 'muss', 'musst', 'müssen', 'müsst',
   'darf', 'darfst', 'dürfen', 'dürft', 'will', 'willst', 'wollen', 'wollt',
@@ -150,6 +152,721 @@ export const CURRICULUM_A12 = {
     {
       nr: 1,
       id: 'a1.2-l01',
+      flow: "guided",
+      guided: {
+        "previousFlow": {
+          "flow": "legacy",
+          "stageCounts": {
+            "pretest": 1,
+            "dialog": 10,
+            "wortfeld": 16,
+            "notice": 1,
+            "phonetik": 3,
+            "practice": 7,
+            "derived": 3,
+            "dictation": 2,
+            "speaking": 3,
+            "writing": 1,
+            "requeue": null,
+            "recap": null
+          },
+          "items": {
+            "wortfeld": [
+              "ba975b9a-7b1f-4ed7-a19e-c5d4392d6e56",
+              "52e3479c-a64e-4b60-a32e-79d907d868d6",
+              "b69a07dd-e79c-47d5-aed2-dcd5d4666e32",
+              "cc7e1cdc-58d7-459a-846d-4707165d36ce",
+              "93189677-985d-44c5-af26-efc7596eede0",
+              "2dca7ab3-2cd3-464d-8dd7-072507c83664",
+              "1c064585-6ce1-4c96-8cb2-a09e3487e8de",
+              "88bc189a-41fe-452b-9961-8eec2a852c95",
+              "73e7c80c-9bc2-4b15-b363-46ebb76ff433",
+              "1698d6ad-6223-419d-98fd-e0ea0139a997",
+              "e175e730-63e8-4225-a513-62f31d2e4fb5",
+              "457964de-1284-47aa-a6ef-76204a614eef",
+              "bf28dfb3-6f9b-480c-bb82-e031c69bd132",
+              "43e2d6f9-c713-4542-8861-d482e6008be6",
+              "0354cc31-12ff-47e4-9768-77984c109ba6",
+              "4ef48528-9278-4ebb-b2bc-e4d43c4b1418"
+            ]
+          }
+        },
+        "chunks": [
+          {
+            "from": 0,
+            "to": 2,
+            "meaningLines": "99c4113b",
+            "meaning": {
+              "promptDe": "Wohin möchte Ana? Wählen Sie die Bedeutung.",
+              "promptEn": "Where does Ana want to go? Choose the meaning.",
+              "options": [
+                "To the station.",
+                "To the town hall.",
+                "To the library."
+              ],
+              "optionsDe": [
+                "Zum Bahnhof.",
+                "Zum Rathaus.",
+                "Zur Bibliothek."
+              ],
+              "answer": "To the town hall."
+            },
+            "say": {
+              "line": 0
+            }
+          },
+          {
+            "from": 2,
+            "to": 4,
+            "meaningLines": "c138f23d",
+            "meaning": {
+              "promptDe": "Wo geht Ana links? Wählen Sie die Bedeutung.",
+              "promptEn": "Where does Ana turn left? Choose the meaning.",
+              "options": [
+                "At the corner.",
+                "At the bridge.",
+                "At the station."
+              ],
+              "optionsDe": [
+                "An der Ecke.",
+                "An der Brücke.",
+                "Am Bahnhof."
+              ],
+              "answer": "At the corner."
+            },
+            "say": {
+              "line": 2
+            }
+          },
+          {
+            "from": 4,
+            "to": 6,
+            "meaningLines": "e27abc38",
+            "meaning": {
+              "promptDe": "Was ist dort? Wählen Sie die Bedeutung.",
+              "promptEn": "What is there? Choose the meaning.",
+              "options": [
+                "A pharmacy and a bank.",
+                "A station and a hotel.",
+                "Only a church."
+              ],
+              "optionsDe": [
+                "Eine Apotheke und eine Bank.",
+                "Ein Bahnhof und ein Hotel.",
+                "Nur eine Kirche."
+              ],
+              "answer": "A pharmacy and a bank."
+            },
+            "say": {
+              "line": 4
+            }
+          },
+          {
+            "from": 6,
+            "to": 8,
+            "meaningLines": "17476a28",
+            "meaning": {
+              "promptDe": "Wo ist die Haltestelle? Wählen Sie die Bedeutung.",
+              "promptEn": "Where is the stop? Choose the meaning.",
+              "options": [
+                "At the square.",
+                "At the pharmacy.",
+                "At the station."
+              ],
+              "optionsDe": [
+                "Am Platz.",
+                "An der Apotheke.",
+                "Am Bahnhof."
+              ],
+              "answer": "At the square."
+            },
+            "say": {
+              "line": 6
+            }
+          },
+          {
+            "from": 8,
+            "to": 10,
+            "meaningLines": "0d1e75c6",
+            "meaning": {
+              "promptDe": "Was sagt Frau Fischer über Bremen? Wählen Sie die Bedeutung.",
+              "promptEn": "What does Frau Fischer say about Bremen? Choose the meaning.",
+              "options": [
+                "There is no tram.",
+                "There is no metro.",
+                "There is no town hall."
+              ],
+              "optionsDe": [
+                "Es gibt keine Straßenbahn.",
+                "Es gibt keine U-Bahn.",
+                "Es gibt kein Rathaus."
+              ],
+              "answer": "There is no metro."
+            },
+            "say": {
+              "line": 8
+            }
+          }
+        ],
+        "read": {
+          "titleDe": "Eine Nachricht von Frau Fischer",
+          "titleEn": "A message from Frau Fischer",
+          "instructionDe": "Lesen Sie die Nachricht. Frau Fischer beschreibt einen anderen Weg zum Rathaus. Beantworten Sie die zwei Fragen.",
+          "instructionEn": "Read the message. Frau Fischer describes another route to the town hall. Answer the two questions.",
+          "text": "Guten Tag, Ana! Ich bin heute in der Stadt. Die Haltestelle ist an der Ecke. Gehen Sie zuerst geradeaus bis zur Kirche und dann rechts. Das Rathaus ist rechts, die Bank ist links. Am Platz ist die Brücke. Mit der Straßenbahn kommen Sie ins Zentrum. In Bremen gibt es keine U-Bahn. Bis gleich! Frau Fischer",
+          "questions": [
+            {
+              "promptDe": "Wo ist die Haltestelle? Wählen Sie die Antwort.",
+              "promptEn": "Where is the stop? Choose the answer.",
+              "options": [
+                "At the corner.",
+                "At the pharmacy.",
+                "At the bridge."
+              ],
+              "optionsDe": [
+                "An der Ecke.",
+                "An der Apotheke.",
+                "An der Brücke."
+              ],
+              "answer": "At the corner.",
+              "explanationDe": "Frau Fischer schreibt: Die Haltestelle ist an der Ecke.",
+              "explanationEn": "Frau Fischer writes: the stop is at the corner."
+            },
+            {
+              "promptDe": "Wohin gehen Sie nach der Kirche? Wählen Sie die Antwort.",
+              "promptEn": "Which way do you go after the church? Choose the answer.",
+              "options": [
+                "To the left.",
+                "To the right.",
+                "Straight ahead."
+              ],
+              "optionsDe": [
+                "Nach links.",
+                "Nach rechts.",
+                "Geradeaus."
+              ],
+              "answer": "To the right.",
+              "explanationDe": "In der Nachricht steht: Gehen Sie zuerst geradeaus bis zur Kirche und dann rechts.",
+              "explanationEn": "The message says: go straight ahead to the church first and then right."
+            }
+          ]
+        },
+        "check": {
+          "partner": "Frau Fischer",
+          "open": {
+            "de": "Gestern waren Sie mit Ana auf dem Fest. Heute suchen Sie selbst den Weg. Fragen und antworten Sie Frau Fischer mit eigenen Worten. Nehmen Sie sich Zeit.",
+            "en": "Yesterday you were at the party with Ana. Today you find your own way. Ask and answer Frau Fischer in your own words. Take your time."
+          },
+          "passed": {
+            "de": "Sie haben nach dem Weg gefragt, Richtungen verstanden und selbst einen Weg erklärt. Ana hat das Rathaus gefunden. Jetzt geht es weiter zur Wohnungssuche.",
+            "en": "You asked the way, understood directions and explained a route yourself. Ana has found the town hall. Next comes the search for a flat."
+          },
+          "shown": [
+            null,
+            {
+              "de": "Ich kann links, rechts und geradeaus in kurzen gehörten Wegbeschreibungen erkennen.",
+              "en": "I can recognise left, right and straight ahead in short spoken directions."
+            },
+            {
+              "de": "Ich kann mit vorgegebenen Angaben sagen, wo die Haltestelle ist.",
+              "en": "I can use given facts to say where the stop is."
+            },
+            null
+          ],
+          "turns": [
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Guten Tag. Wohin möchten Sie?",
+                "en": "Hello. Where would you like to go?"
+              },
+              "taskDe": "Fragen Sie Frau Fischer höflich nach dem Weg zum Rathaus.",
+              "taskEn": "Politely ask Frau Fischer the way to the town hall.",
+              "accepted": [
+                "Wie komme ich zum Rathaus?",
+                "Wo ist das Rathaus?"
+              ],
+              "slot": "destination",
+              "meaning": {
+                "domain": "route",
+                "act": "askWay",
+                "target": "Rathaus"
+              },
+              "example": "Wie komme ich zum Rathaus?",
+              "variants": [
+                {},
+                {
+                  "taskDe": "Fragen Sie Frau Fischer höflich nach dem Weg zur Apotheke.",
+                  "taskEn": "Politely ask Frau Fischer the way to the pharmacy.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "askWay",
+                    "target": "Apotheke"
+                  },
+                  "accepted": [
+                    "Wie komme ich zur Apotheke?",
+                    "Wo ist die Apotheke?"
+                  ],
+                  "example": "Wie komme ich zur Apotheke?"
+                },
+                {
+                  "taskDe": "Fragen Sie Frau Fischer höflich nach dem Weg zur Kirche.",
+                  "taskEn": "Politely ask Frau Fischer the way to the church.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "askWay",
+                    "target": "Kirche"
+                  },
+                  "accepted": [
+                    "Wie komme ich zur Kirche?",
+                    "Wo ist die Kirche?"
+                  ],
+                  "example": "Wie komme ich zur Kirche?"
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "taskDe": "Hören Sie. Wohin gehen Sie zuerst? Antworten Sie auf Deutsch.",
+              "taskEn": "Listen. Which way do you go first? Answer in German.",
+              "accepted": [
+                "Geradeaus.",
+                "Ich gehe …"
+              ],
+              "slot": "direction",
+              "meaning": {
+                "domain": "route",
+                "act": "direction",
+                "steps": [
+                  "geradeaus"
+                ],
+                "heardSteps": [
+                  "geradeaus",
+                  "links"
+                ],
+                "focus": 0
+              },
+              "listen": "Gehen Sie zuerst geradeaus. Dann gehen Sie links.",
+              "example": "Geradeaus.",
+              "variants": [
+                {},
+                {
+                  "taskDe": "Hören Sie. Wohin gehen Sie zuerst? Antworten Sie auf Deutsch.",
+                  "taskEn": "Listen. Which way do you go first? Answer in German.",
+                  "listen": "Gehen Sie zuerst links. Dann gehen Sie geradeaus.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "direction",
+                    "steps": [
+                      "links"
+                    ],
+                    "heardSteps": [
+                      "links",
+                      "geradeaus"
+                    ],
+                    "focus": 0
+                  },
+                  "accepted": [
+                    "Links.",
+                    "Ich gehe …"
+                  ],
+                  "example": "Links."
+                },
+                {
+                  "taskDe": "Hören Sie. Wohin gehen Sie zuerst? Antworten Sie auf Deutsch.",
+                  "taskEn": "Listen. Which way do you go first? Answer in German.",
+                  "listen": "Gehen Sie zuerst rechts. Dann gehen Sie links.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "direction",
+                    "steps": [
+                      "rechts"
+                    ],
+                    "heardSteps": [
+                      "rechts",
+                      "links"
+                    ],
+                    "focus": 0
+                  },
+                  "accepted": [
+                    "Rechts.",
+                    "Ich gehe …"
+                  ],
+                  "example": "Rechts."
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "taskDe": "Hören Sie. Wohin gehen Sie dann? Antworten Sie auf Deutsch.",
+              "taskEn": "Listen. Which way do you go next? Answer in German.",
+              "accepted": [
+                "Links.",
+                "Dann gehe ich …"
+              ],
+              "slot": "direction",
+              "meaning": {
+                "domain": "route",
+                "act": "direction",
+                "steps": [
+                  "links"
+                ],
+                "heardSteps": [
+                  "geradeaus",
+                  "links"
+                ],
+                "focus": 1
+              },
+              "listen": "Gehen Sie geradeaus. Dann gehen Sie links.",
+              "example": "Dann links.",
+              "variants": [
+                {},
+                {
+                  "taskDe": "Hören Sie. Wohin gehen Sie dann? Antworten Sie auf Deutsch.",
+                  "taskEn": "Listen. Which way do you go next? Answer in German.",
+                  "listen": "Gehen Sie geradeaus. Dann gehen Sie rechts.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "direction",
+                    "steps": [
+                      "rechts"
+                    ],
+                    "heardSteps": [
+                      "geradeaus",
+                      "rechts"
+                    ],
+                    "focus": 1
+                  },
+                  "accepted": [
+                    "Rechts.",
+                    "Ich gehe …"
+                  ],
+                  "example": "Rechts."
+                },
+                {
+                  "taskDe": "Hören Sie. Wohin gehen Sie dann? Antworten Sie auf Deutsch.",
+                  "taskEn": "Listen. Which way do you go next? Answer in German.",
+                  "listen": "Gehen Sie links. Dann gehen Sie geradeaus.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "direction",
+                    "steps": [
+                      "geradeaus"
+                    ],
+                    "heardSteps": [
+                      "links",
+                      "geradeaus"
+                    ],
+                    "focus": 1
+                  },
+                  "accepted": [
+                    "Geradeaus.",
+                    "Ich gehe …"
+                  ],
+                  "example": "Geradeaus."
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "taskDe": "Hören Sie. Wohin gehen Sie an der Ecke? Antworten Sie auf Deutsch.",
+              "taskEn": "Listen. Which way do you go at the corner? Answer in German.",
+              "accepted": [
+                "Rechts.",
+                "Ich gehe …"
+              ],
+              "slot": "direction",
+              "meaning": {
+                "domain": "route",
+                "act": "direction",
+                "steps": [
+                  "rechts"
+                ],
+                "heardSteps": [
+                  "rechts"
+                ],
+                "focus": 0,
+                "at": {
+                  "prep": "an",
+                  "noun": "Ecke"
+                }
+              },
+              "listen": "Gehen Sie an der Ecke rechts.",
+              "example": "Rechts.",
+              "variants": [
+                {},
+                {
+                  "taskDe": "Hören Sie. Wohin gehen Sie an der Ecke? Antworten Sie auf Deutsch.",
+                  "taskEn": "Listen. Which way do you go at the corner? Answer in German.",
+                  "listen": "Gehen Sie an der Ecke geradeaus.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "direction",
+                    "steps": [
+                      "geradeaus"
+                    ],
+                    "heardSteps": [
+                      "geradeaus"
+                    ],
+                    "focus": 0,
+                    "at": {
+                      "prep": "an",
+                      "noun": "Ecke"
+                    }
+                  },
+                  "accepted": [
+                    "Geradeaus.",
+                    "Ich gehe …"
+                  ],
+                  "example": "Geradeaus."
+                },
+                {
+                  "taskDe": "Hören Sie. Wohin gehen Sie an der Ecke? Antworten Sie auf Deutsch.",
+                  "taskEn": "Listen. Which way do you go at the corner? Answer in German.",
+                  "listen": "Gehen Sie an der Ecke links.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "direction",
+                    "steps": [
+                      "links"
+                    ],
+                    "heardSteps": [
+                      "links"
+                    ],
+                    "focus": 0,
+                    "at": {
+                      "prep": "an",
+                      "noun": "Ecke"
+                    }
+                  },
+                  "accepted": [
+                    "Links.",
+                    "Ich gehe …"
+                  ],
+                  "example": "Links."
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Entschuldigung, wo ist die Haltestelle?",
+                "en": "Excuse me, where is the stop?"
+              },
+              "taskDe": "Haltestelle: am Platz. Sagen Sie Frau Fischer in einem Satz, wo die Haltestelle ist.",
+              "taskEn": "The stop is at the square. Tell Frau Fischer where the stop is, in one sentence.",
+              "accepted": [
+                "Die Haltestelle ist …",
+                "… ist die Haltestelle."
+              ],
+              "slot": "location",
+              "meaning": {
+                "domain": "route",
+                "act": "stop",
+                "place": {
+                  "prep": "an",
+                  "noun": "Platz"
+                },
+                "oneSentence": true
+              },
+              "example": "Die Haltestelle ist am Platz.",
+              "variants": [
+                {},
+                {
+                  "taskDe": "Haltestelle: an der Ecke. Sagen Sie Frau Fischer in einem Satz, wo die Haltestelle ist.",
+                  "taskEn": "The stop is at the corner. Tell Frau Fischer where the stop is, in one sentence.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "stop",
+                    "place": {
+                      "prep": "an",
+                      "noun": "Ecke"
+                    },
+                    "oneSentence": true
+                  },
+                  "example": "Die Haltestelle ist an der Ecke."
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Und wo ist die Apotheke?",
+                "en": "And where is the pharmacy?"
+              },
+              "taskDe": "Apotheke: an der Ecke. Sagen Sie in einem Satz, wo die Apotheke ist.",
+              "taskEn": "The pharmacy is at the corner. Say where the pharmacy is, in one sentence.",
+              "accepted": [
+                "Die Apotheke ist …",
+                "… ist die Apotheke."
+              ],
+              "slot": "location",
+              "meaning": {
+                "domain": "route",
+                "act": "place",
+                "subject": "Apotheke",
+                "place": {
+                  "prep": "an",
+                  "noun": "Ecke"
+                },
+                "oneSentence": true
+              },
+              "example": "Die Apotheke ist an der Ecke.",
+              "variants": [
+                {},
+                {
+                  "taskDe": "Apotheke: am Platz. Sagen Sie in einem Satz, wo die Apotheke ist.",
+                  "taskEn": "The pharmacy is at the square. Say where the pharmacy is, in one sentence.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "place",
+                    "subject": "Apotheke",
+                    "place": {
+                      "prep": "an",
+                      "noun": "Platz"
+                    },
+                    "oneSentence": true
+                  },
+                  "example": "Die Apotheke ist am Platz."
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Ich frage Sie: Wie komme ich zum Rathaus?",
+                "en": "I ask you: how do I get to the town hall?"
+              },
+              "taskDe": "Zum Rathaus: zuerst geradeaus, dann links. Erklären Sie Frau Fischer den Weg in einem Satz mit Sie.",
+              "taskEn": "To the town hall: straight ahead first, then left. Explain the route to Frau Fischer in one sentence using Sie.",
+              "accepted": [
+                "Gehen Sie …",
+                "Zuerst gehen Sie …"
+              ],
+              "slot": "route",
+              "meaning": {
+                "domain": "route",
+                "act": "route",
+                "target": "Rathaus",
+                "steps": [
+                  "geradeaus",
+                  "links"
+                ],
+                "oneSentence": true
+              },
+              "example": "Gehen Sie zuerst geradeaus und dann links.",
+              "variants": [
+                {},
+                {
+                  "taskDe": "Zum Rathaus: zuerst geradeaus, dann rechts. Erklären Sie Frau Fischer den Weg in einem Satz mit Sie.",
+                  "taskEn": "To the town hall: straight ahead first, then right. Explain the route to Frau Fischer in one sentence using Sie.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "route",
+                    "target": "Rathaus",
+                    "steps": [
+                      "geradeaus",
+                      "rechts"
+                    ],
+                    "oneSentence": true
+                  },
+                  "example": "Gehen Sie zuerst geradeaus und dann rechts."
+                },
+                {
+                  "taskDe": "Zum Rathaus: zuerst links, dann geradeaus. Erklären Sie Frau Fischer den Weg in einem Satz mit Sie.",
+                  "taskEn": "To the town hall: left first, then straight ahead. Explain the route to Frau Fischer in one sentence using Sie.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "route",
+                    "target": "Rathaus",
+                    "steps": [
+                      "links",
+                      "geradeaus"
+                    ],
+                    "oneSentence": true
+                  },
+                  "example": "Gehen Sie zuerst links und dann geradeaus."
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Und mit der Straßenbahn?",
+                "en": "And by tram?"
+              },
+              "taskDe": "Zum Rathaus mit der Straßenbahn: Geben Sie Frau Fischer die Anweisung in einem Satz mit Sie. Benutzen Sie nehmen.",
+              "taskEn": "To the town hall by tram: give Frau Fischer the instruction in one sentence using Sie. Use nehmen.",
+              "accepted": [
+                "Nehmen Sie …",
+                "Zum Rathaus nehmen Sie …"
+              ],
+              "slot": "transport",
+              "meaning": {
+                "domain": "route",
+                "act": "transport",
+                "target": "Rathaus",
+                "vehicle": "Straßenbahn",
+                "oneSentence": true
+              },
+              "example": "Nehmen Sie die Straßenbahn zum Rathaus.",
+              "variants": [
+                {},
+                {
+                  "cue": {
+                    "de": "Und zur Kirche? Mit der Straßenbahn?",
+                    "en": "And to the church? By tram?"
+                  },
+                  "taskDe": "Zur Kirche mit der Straßenbahn: Geben Sie Frau Fischer die Anweisung in einem Satz mit Sie. Benutzen Sie nehmen.",
+                  "taskEn": "To the church by tram: give Frau Fischer the instruction in one sentence using Sie. Use nehmen.",
+                  "meaning": {
+                    "domain": "route",
+                    "act": "transport",
+                    "target": "Kirche",
+                    "vehicle": "Straßenbahn",
+                    "oneSentence": true
+                  },
+                  "accepted": [
+                    "Nehmen Sie …",
+                    "Zur Kirche nehmen Sie …"
+                  ],
+                  "example": "Nehmen Sie die Straßenbahn zur Kirche."
+                }
+              ]
+            }
+          ],
+          "repeat": [
+            [
+              {
+                "de": "Teil 1: die Szene",
+                "en": "Part 1: the scene"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: die Szene",
+                "en": "Part 1: the scene"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: die Nachricht",
+                "en": "Part 1: the message"
+              }
+            ],
+            [
+              {
+                "de": "Teil 2: der Satz",
+                "en": "Part 2: the sentence"
+              }
+            ]
+          ]
+        }
+      },
+      nextHook: {
+        "de": "Ana hat den Weg gefunden. In Lektion 2 liest sie eine Wohnungsanzeige. Passt die Wohnung zu ihr?",
+        "en": "Ana has found her way. In Lektion 2 she reads a flat advertisement. Is the flat right for her?"
+      },
       slug: 'wie-komme-ich-zum-rathaus',
       title: 'Wie komme ich zum Rathaus?',
       situation: 'Wegbeschreibung: nach dem Weg fragen und ihn verstehen',
@@ -165,6 +882,7 @@ export const CURRICULUM_A12 = {
       primarySlug: 'basic-sentence-structure',
       minutes: 15,
       wortfeld: [
+        { de: 'Nehmen Sie', word: 'Nehmen Sie', article: null, plural: null, en: 'take … (formal request)', wordId: null },
         { de: 'der Weg', word: 'Weg', article: 'der', plural: 'Wege', en: 'way, path', wordId: 'ba975b9a-7b1f-4ed7-a19e-c5d4392d6e56' },
         { de: 'geradeaus', word: 'geradeaus', article: null, plural: null, en: 'straight ahead', wordId: '52e3479c-a64e-4b60-a32e-79d907d868d6' },
         { de: 'links', word: 'links', article: null, plural: null, en: 'left, on the left', wordId: 'b69a07dd-e79c-47d5-aed2-dcd5d4666e32' },
@@ -184,7 +902,8 @@ export const CURRICULUM_A12 = {
       ],
       dialog: {
         title: 'Am Platz vor der Kirche',
-        setting: 'Ana sucht das Rathaus. Frau Fischer wohnt in der Stadt.',
+        setting: 'Nach dem Fest sucht Ana das Rathaus. Frau Fischer hilft ihr.',
+        settingEn: 'After the party, Ana is looking for the town hall. Frau Fischer helps her.',
         lines: [
           { speaker: 'Ana', de: 'Entschuldigung, ich wohne nicht hier. Wie komme ich zum Rathaus?', en: 'Excuse me, I do not live here. How do I get to the town hall?' },
           { speaker: 'Frau Fischer', de: 'Zuerst gehen Sie geradeaus bis zur Kirche.', en: 'First you go straight ahead as far as the church.' },
@@ -192,10 +911,10 @@ export const CURRICULUM_A12 = {
           { speaker: 'Frau Fischer', de: 'Nein. Dann gehen Sie an der Ecke links.', en: 'No. Then you go left at the corner.' },
           { speaker: 'Ana', de: 'Ist die Apotheke auch da?', en: 'Is the pharmacy there too?' },
           { speaker: 'Frau Fischer', de: 'Ja. Da ist die Apotheke und auch die Bank.', en: 'Yes. There is the pharmacy and the bank too.' },
-          { speaker: 'Ana', de: 'Wo ist die Haltestelle für die Straßenbahn in der Stadt?', en: 'Where is the tram stop in town?' },
+          { speaker: 'Ana', de: 'Wo ist hier in der Stadt die Haltestelle für die Straßenbahn?', en: 'Where is the tram stop here in town?' },
           { speaker: 'Frau Fischer', de: 'Am Platz. Da ist auch die Brücke.', en: 'At the square. The bridge is there too.' },
-          { speaker: 'Ana', de: 'Und die U-Bahn? Fährt sie ins Zentrum?', en: 'And the metro? Does it go to the centre?' },
-          { speaker: 'Frau Fischer', de: 'Ja. Rechts ist die Haltestelle. Die U-Bahn fährt ins Zentrum.', en: 'Yes. The stop is on the right. The metro goes to the centre.' },
+          { speaker: 'Ana', de: 'Zuerst geradeaus, dann links zum Rathaus. Die Haltestelle ist am Platz?', en: 'Straight ahead first, then left to the town hall. The stop is at the square?' },
+          { speaker: 'Frau Fischer', de: 'Ja. Nehmen Sie die Straßenbahn ins Zentrum. Bremen hat keine U-Bahn.', en: 'Yes. Take the tram to the centre. Bremen has no metro.' },
         ],
       },
       pretest: {
@@ -206,8 +925,9 @@ export const CURRICULUM_A12 = {
       },
       notice: {
         title: 'Der Satz: das Verb steht auf Position 2',
-        bodyDe: 'Im Aussagesatz steht das Verb an zweiter Stelle: Sie **gehen** geradeaus. Steht eine Angabe vorn, rutscht das Subjekt hinter das Verb: Dann **gehen** Sie links. Auch in der W-Frage steht das Verb auf Position 2: Wie **komme** ich zum Rathaus? Feste Wendungen für den Weg: **zum** Rathaus, **zur** Kirche, **an der** Ecke — die Regel kommt in Lektion 11.',
-        bodyEn: 'In a statement the verb comes second: Sie **gehen** geradeaus. If another phrase opens the sentence, the subject moves behind the verb: Dann **gehen** Sie links. In a question with a question word the verb is second too: Wie **komme** ich zum Rathaus? Learn the route phrases as fixed chunks for now: **zum** Rathaus, **zur** Kirche, **an der** Ecke — the rule comes in Lektion 11.',
+        bodyDe: "Im Aussagesatz steht das Verb auf Position 2: Sie **gehen** geradeaus. Beginnt Dann den Satz, folgt das Subjekt: Dann **gehen** Sie links. Auch in der W-Frage: Wie **komme** ich zum Rathaus? Bei Bitten steht das Verb vorn: **Gehen Sie** geradeaus. **Nehmen Sie** die Straßenbahn. Feste Wendungen: **zum** Rathaus, **zur** Kirche, **an der** Ecke. Die Präpositionsregel kommt in Lektion 11.",
+        bodyEn: "In a statement the verb is in position 2: Sie **gehen** geradeaus. If Dann starts the sentence, the subject follows the verb: Dann **gehen** Sie links. The same in a question with a question word: Wie **komme** ich zum Rathaus? For requests the verb comes first: **Gehen Sie** geradeaus. **Nehmen Sie** die Straßenbahn. Fixed route phrases: **zum** Rathaus, **zur** Kirche, **an der** Ecke. The preposition rule comes in Lektion 11.",
+        bodyAr: "في الجملة الخبرية يأتي الفعل في الموقع الثاني: Sie gehen geradeaus. إذا بدأت الجملة بـ Dann، يأتي الفاعل بعد الفعل: Dann gehen Sie links. وكذلك في السؤال الذي يبدأ بأداة استفهام: Wie komme ich zum Rathaus? وفي الطلب الرسمي يأتي الفعل أولًا: Gehen Sie geradeaus. Nehmen Sie die Straßenbahn. احفظوا عبارات الطريق كوحدات ثابتة: zum Rathaus، zur Kirche، an der Ecke. تأتي قاعدة حروف الجر في الدرس 11.",
         examples: ['Zuerst gehen Sie geradeaus bis zur Kirche.', 'Nein. Dann gehen Sie an der Ecke links.'],
         ruleSlug: 'basic-sentence-structure',
       },
@@ -241,6 +961,585 @@ export const CURRICULUM_A12 = {
     {
       nr: 2,
       id: 'a1.2-l02',
+      flow: "guided",
+      guided: {
+        "previousFlow": {
+          "flow": "legacy",
+          "stageCounts": {
+            "pretest": 1,
+            "dialog": 10,
+            "wortfeld": 17,
+            "notice": 1,
+            "phonetik": 3,
+            "practice": 7,
+            "derived": 3,
+            "dictation": 2,
+            "speaking": 3,
+            "writing": 1,
+            "requeue": null,
+            "recap": null
+          },
+          "items": {
+            "wortfeld": [
+              "die Anzeige",
+              "8e26fe11-dd8b-459c-8a66-72adb820b1d4",
+              "996c3f03-04ad-4d68-8987-edf5b13fb254",
+              "3d647194-b864-43ec-9964-243fd7d3b31d",
+              "2f38f72f-b9c2-4508-97e6-150ae81ad7e2",
+              "55609a80-dda1-4f19-81b1-fa5fc7e07229",
+              "8de2953e-6d0e-42ba-b873-2f1df61e705f",
+              "a6a76ec8-dcba-4777-934a-ad5bd4abf4d2",
+              "d8a4170e-a7c9-47c3-9819-54ddc644ae91",
+              "9e3614a0-7ea8-4b4c-9c5b-0c8b826c9c6b",
+              "8b05b898-ee1e-49a3-a0c7-5eb0d6db36ea",
+              "582d88d5-aadf-446a-b39d-89f16591d0e3",
+              "467e1cf5-1284-447e-9073-c582edf604ce",
+              "abf29b90-6d9b-4a82-92a0-ee32101f5d31",
+              "92b88dbd-471d-46f8-91c5-b328d6e2b592",
+              "464e78df-75ee-4ecf-89a8-f661a9c9f8f1",
+              "die Zahlen 20–100"
+            ]
+          }
+        },
+        "chunks": [
+          {
+            "from": 0,
+            "to": 2,
+            "meaningLines": "1a7fd7e5",
+            "meaning": {
+              "promptDe": "Ist die Wohnung noch frei? Wählen Sie die Bedeutung.",
+              "promptEn": "Is the flat still available? Choose the meaning.",
+              "options": [
+                "Yes.",
+                "No.",
+                "Only the garden."
+              ],
+              "optionsDe": [
+                "Ja.",
+                "Nein.",
+                "Nur der Garten."
+              ],
+              "answer": "Yes."
+            },
+            "say": {
+              "line": 0
+            }
+          },
+          {
+            "from": 2,
+            "to": 4,
+            "meaningLines": "1c1486c0",
+            "meaning": {
+              "promptDe": "Was kostet die Wohnung im Monat? Wählen Sie die Bedeutung.",
+              "promptEn": "What does the flat cost per month? Choose the meaning.",
+              "options": [
+                "480 euros.",
+                "20 euros.",
+                "21 euros."
+              ],
+              "optionsDe": [
+                "480 Euro.",
+                "20 Euro.",
+                "21 Euro."
+              ],
+              "answer": "480 euros."
+            },
+            "say": {
+              "line": 2
+            }
+          },
+          {
+            "from": 4,
+            "to": 6,
+            "meaningLines": "909b3429",
+            "meaning": {
+              "promptDe": "Welche zwei Zimmer hat die Wohnung? Wählen Sie die Bedeutung.",
+              "promptEn": "Which two rooms does the flat have? Choose the meaning.",
+              "options": [
+                "A living room and a bedroom.",
+                "Two bedrooms.",
+                "A kitchen and a cellar."
+              ],
+              "optionsDe": [
+                "Wohnzimmer und Schlafzimmer.",
+                "Zwei Schlafzimmer.",
+                "Küche und Keller."
+              ],
+              "answer": "A living room and a bedroom."
+            },
+            "say": {
+              "line": 4
+            }
+          },
+          {
+            "from": 6,
+            "to": 8,
+            "meaningLines": "0d8cd745",
+            "meaning": {
+              "promptDe": "In welchem Stock ist die Wohnung? Wählen Sie die Bedeutung.",
+              "promptEn": "What floor is the flat on? Choose the meaning.",
+              "options": [
+                "On the third floor.",
+                "On the first floor.",
+                "On the ground floor."
+              ],
+              "optionsDe": [
+                "Im dritten Stock.",
+                "Im ersten Stock.",
+                "Im Erdgeschoss."
+              ],
+              "answer": "On the third floor."
+            },
+            "say": {
+              "line": 6
+            }
+          },
+          {
+            "from": 8,
+            "to": 10,
+            "meaningLines": "8b83873d",
+            "meaning": {
+              "promptDe": "Wo wohnt Ana jetzt? Wählen Sie die Bedeutung.",
+              "promptEn": "Where does Ana live now? Choose the meaning.",
+              "options": [
+                "On the ground floor.",
+                "On the first floor.",
+                "On the third floor."
+              ],
+              "optionsDe": [
+                "Im Erdgeschoss.",
+                "Im ersten Stock.",
+                "Im dritten Stock."
+              ],
+              "answer": "On the ground floor."
+            },
+            "say": {
+              "line": 8
+            }
+          }
+        ],
+        "read": {
+          "titleDe": "Eine andere Wohnung in Bremen",
+          "titleEn": "Another flat in Bremen",
+          "instructionDe": "Lesen Sie die neue Anzeige. Beantworten Sie die zwei Fragen.",
+          "instructionEn": "Read the new advertisement. Answer the two questions.",
+          "text": "Wohnung in Bremen: 2 Zimmer, 54 Quadratmeter. Wohnzimmer, Schlafzimmer, Küche und Badezimmer. Im ersten Stock, mit Balkon. Miete: 650 Euro im Monat. Mit Keller und Garten. Die Wohnung ist ab Montag frei. Vermieter: Herr Berg.",
+          "questions": [
+            {
+              "promptDe": "Wie groß ist die Wohnung? Wählen Sie die Antwort.",
+              "promptEn": "How big is the flat? Choose the answer.",
+              "options": [
+                "54 square metres.",
+                "65 square metres.",
+                "21 square metres."
+              ],
+              "optionsDe": [
+                "54 Quadratmeter.",
+                "65 Quadratmeter.",
+                "21 Quadratmeter."
+              ],
+              "answer": "54 square metres.",
+              "explanationDe": "In der Anzeige steht: 54 Quadratmeter. Das ist die Größe der Wohnung.",
+              "explanationEn": "The advertisement says 54 square metres. That is the size of the flat."
+            },
+            {
+              "promptDe": "Welche Angaben passen zur Anzeige? Wählen Sie die Antwort.",
+              "promptEn": "Which facts match the advertisement? Choose the answer.",
+              "options": [
+                "650 euros; first floor.",
+                "480 euros; third floor.",
+                "650 euros; ground floor."
+              ],
+              "optionsDe": [
+                "650 Euro; erster Stock.",
+                "480 Euro; dritter Stock.",
+                "650 Euro; Erdgeschoss."
+              ],
+              "answer": "650 euros; first floor.",
+              "explanationDe": "Die Miete ist 650 Euro im Monat. Die Wohnung ist im ersten Stock.",
+              "explanationEn": "The rent is 650 euros a month. The flat is on the first floor."
+            }
+          ]
+        },
+        "check": {
+          "partner": "Herr Berg",
+          "open": {
+            "de": "Sie rufen Herrn Berg an. Lesen Sie die Angaben bei jeder Aufgabe. Fragen und antworten Sie mit eigenen Worten. Sie können sprechen oder tippen.",
+            "en": "You call Mr Berg. Read the facts for each task. Ask and answer in your own words. You can speak or type."
+          },
+          "passed": {
+            "de": "Sie haben Angaben aus einer Anzeige verstanden, nach der Miete gefragt, Räume genannt und Ihren Stock und den Stock einer Nachbarin angegeben.",
+            "en": "You understood facts in an advertisement, asked about rent, named rooms and gave your floor and a neighbour’s floor."
+          },
+          "shown": [
+            {
+              "de": "Ich kann Miete, Zimmerzahl und Größe in einer kurzen Anzeige verstehen.",
+              "en": "I can understand rent, room count and size in a short advertisement."
+            },
+            null,
+            {
+              "de": "Ich kann mit vorgegebenen Angaben nennen, welche Räume ich brauche.",
+              "en": "I can use given facts to name the rooms I need."
+            },
+            {
+              "de": "Ich kann mit vorgegebenen Angaben meinen Stock und den Stock einer Nachbarin nennen.",
+              "en": "I can use given facts to state my floor and confirm a neighbour’s floor."
+            }
+          ],
+          "turns": [
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Guten Tag. Ich habe zwei Wohnungen. Was kostet die Wohnung in Ihrer Anzeige?",
+                "en": "Hello. I have two flats. What does the flat in your advertisement cost?"
+              },
+              "taskDe": "Anzeige A: 2 Zimmer · 54 Quadratmeter · 650 Euro im Monat. Antworten Sie Herrn Berg auf Deutsch.",
+              "taskEn": "Advertisement A: 2 Zimmer · 54 Quadratmeter · 650 Euro im Monat. Answer Mr Berg in German.",
+              "meaning": {
+                "domain": "housing",
+                "act": "number",
+                "subject": "Wohnung",
+                "measure": "rent",
+                "value": 650
+              },
+              "accepted": [
+                "650 Euro."
+              ],
+              "slot": "number",
+              "example": "650 Euro.",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Guten Tag. Ich habe zwei Wohnungen. Was kostet die Wohnung in Ihrer Anzeige?",
+                    "en": "Hello. I have two flats. What does the flat in your advertisement cost?"
+                  },
+                  "taskDe": "Anzeige B: 3 Zimmer · 68 Quadratmeter · 720 Euro im Monat. Antworten Sie Herrn Berg auf Deutsch.",
+                  "taskEn": "Advertisement B: 3 Zimmer · 68 Quadratmeter · 720 Euro im Monat. Answer Mr Berg in German.",
+                  "meaning": {
+                    "domain": "housing",
+                    "act": "number",
+                    "subject": "Wohnung",
+                    "measure": "rent",
+                    "value": 720
+                  },
+                  "accepted": [
+                    "720 Euro."
+                  ],
+                  "slot": "number",
+                  "example": "720 Euro."
+                }
+              ]
+            },
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Und wie viele Zimmer hat sie?",
+                "en": "And how many rooms does it have?"
+              },
+              "taskDe": "Anzeige A: 2 Zimmer · 54 Quadratmeter · 650 Euro im Monat. Antworten Sie Herrn Berg auf Deutsch.",
+              "taskEn": "Advertisement A: 2 Zimmer · 54 Quadratmeter · 650 Euro im Monat. Answer Mr Berg in German.",
+              "meaning": {
+                "domain": "housing",
+                "act": "number",
+                "subject": "Wohnung",
+                "measure": "rooms",
+                "value": 2
+              },
+              "accepted": [
+                "Zwei Zimmer."
+              ],
+              "slot": "number",
+              "example": "Zwei Zimmer.",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Und wie viele Zimmer hat sie?",
+                    "en": "And how many rooms does it have?"
+                  },
+                  "taskDe": "Anzeige B: 3 Zimmer · 68 Quadratmeter · 720 Euro im Monat. Antworten Sie Herrn Berg auf Deutsch.",
+                  "taskEn": "Advertisement B: 3 Zimmer · 68 Quadratmeter · 720 Euro im Monat. Answer Mr Berg in German.",
+                  "meaning": {
+                    "domain": "housing",
+                    "act": "number",
+                    "subject": "Wohnung",
+                    "measure": "rooms",
+                    "value": 3
+                  },
+                  "accepted": [
+                    "Drei Zimmer."
+                  ],
+                  "slot": "number",
+                  "example": "Drei Zimmer."
+                }
+              ]
+            },
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Wie groß ist die Wohnung?",
+                "en": "How big is the flat?"
+              },
+              "taskDe": "Anzeige A: 2 Zimmer · 54 Quadratmeter · 650 Euro im Monat. Antworten Sie Herrn Berg auf Deutsch.",
+              "taskEn": "Advertisement A: 2 Zimmer · 54 Quadratmeter · 650 Euro im Monat. Answer Mr Berg in German.",
+              "meaning": {
+                "domain": "housing",
+                "act": "number",
+                "subject": "Wohnung",
+                "measure": "size",
+                "value": 54
+              },
+              "accepted": [
+                "54 Quadratmeter."
+              ],
+              "slot": "number",
+              "example": "54 Quadratmeter.",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Wie groß ist die Wohnung?",
+                    "en": "How big is the flat?"
+                  },
+                  "taskDe": "Anzeige B: 3 Zimmer · 68 Quadratmeter · 720 Euro im Monat. Antworten Sie Herrn Berg auf Deutsch.",
+                  "taskEn": "Advertisement B: 3 Zimmer · 68 Quadratmeter · 720 Euro im Monat. Answer Mr Berg in German.",
+                  "meaning": {
+                    "domain": "housing",
+                    "act": "number",
+                    "subject": "Wohnung",
+                    "measure": "size",
+                    "value": 68
+                  },
+                  "accepted": [
+                    "68 Quadratmeter."
+                  ],
+                  "slot": "number",
+                  "example": "68 Quadratmeter."
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "cue": {
+                "de": "Ich habe noch eine Wohnung.",
+                "en": "I have another flat."
+              },
+              "taskDe": "Fragen Sie Herrn Berg nach der Miete für die andere Wohnung.",
+              "taskEn": "Ask Mr Berg about the rent for the other flat.",
+              "meaning": {
+                "domain": "housing",
+                "act": "askRent",
+                "subject": "Wohnung"
+              },
+              "accepted": [
+                "Was kostet die Wohnung?",
+                "Wie hoch ist die Miete?"
+              ],
+              "slot": "askRent",
+              "example": "Was kostet die Wohnung?",
+              "variants": [
+                {},
+                {
+                  "canDo": 1,
+                  "cue": {
+                    "de": "Ich habe auch ein Haus.",
+                    "en": "I also have a house."
+                  },
+                  "taskDe": "Sie suchen ein Haus. Fragen Sie Herrn Berg nach der Miete für das Haus.",
+                  "taskEn": "You are looking for a house. Ask Mr Berg about the rent for the house.",
+                  "meaning": {
+                    "domain": "housing",
+                    "act": "askRent",
+                    "subject": "Haus"
+                  },
+                  "accepted": [
+                    "Was kostet das Haus?",
+                    "Wie hoch ist die Miete?"
+                  ],
+                  "slot": "askRent",
+                  "example": "Was kostet das Haus?"
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Die Miete ist 480 Euro im Monat. Was brauchen Sie?",
+                "en": "The rent is 480 euros per month. What do you need?"
+              },
+              "taskDe": "Sie brauchen: Küche, Badezimmer, Wohnzimmer, Schlafzimmer. Nennen Sie die Räume.",
+              "taskEn": "You need: kitchen, bathroom, living room, bedroom. Name the rooms.",
+              "meaning": {
+                "domain": "housing",
+                "act": "rooms",
+                "subject": "Wohnung",
+                "rooms": [
+                  "Küche",
+                  "Badezimmer",
+                  "Wohnzimmer",
+                  "Schlafzimmer"
+                ]
+              },
+              "accepted": [
+                "Küche, Badezimmer, Wohnzimmer und Schlafzimmer."
+              ],
+              "slot": "rooms",
+              "example": "Küche, Badezimmer, Wohnzimmer und Schlafzimmer.",
+              "variants": [
+                {},
+                {
+                  "canDo": 2,
+                  "cue": {
+                    "de": "Die Miete ist 900 Euro im Monat. Was brauchen Sie?",
+                    "en": "The rent is 900 euros per month. What do you need?"
+                  },
+                  "taskDe": "Sie brauchen: Küche, Badezimmer, Schlafzimmer. Nennen Sie die Räume.",
+                  "taskEn": "You need: kitchen, bathroom, bedroom. Name the rooms.",
+                  "meaning": {
+                    "domain": "housing",
+                    "act": "rooms",
+                    "subject": "Wohnung",
+                    "rooms": [
+                      "Küche",
+                      "Badezimmer",
+                      "Schlafzimmer"
+                    ]
+                  },
+                  "accepted": [
+                    "Küche, Badezimmer und Schlafzimmer."
+                  ],
+                  "slot": "rooms",
+                  "example": "Küche, Badezimmer und Schlafzimmer."
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Die Wohnung ist im dritten Stock. In welchem Stock wohnen Sie?",
+                "en": "The flat is on the third floor. What floor do you live on?"
+              },
+              "taskDe": "Ihre Angabe: Erdgeschoss. Antworten Sie in einem Satz.",
+              "taskEn": "Your fact: ground floor. Answer in one sentence.",
+              "meaning": {
+                "domain": "housing",
+                "act": "floor",
+                "subject": "ich",
+                "floor": 0,
+                "oneSentence": true
+              },
+              "accepted": [
+                "Ich wohne im Erdgeschoss."
+              ],
+              "slot": "floor",
+              "example": "Ich wohne im Erdgeschoss.",
+              "variants": [
+                {},
+                {
+                  "canDo": 3,
+                  "cue": {
+                    "de": "Das Haus hat eine Treppe. In welchem Stock wohnen Sie?",
+                    "en": "The house has stairs. What floor do you live on?"
+                  },
+                  "taskDe": "Ihre Angabe: 1. Stock. Antworten Sie in einem Satz.",
+                  "taskEn": "Your fact: first floor. Answer in one sentence.",
+                  "meaning": {
+                    "domain": "housing",
+                    "act": "floor",
+                    "subject": "ich",
+                    "floor": 1,
+                    "oneSentence": true
+                  },
+                  "accepted": [
+                    "Ich wohne im ersten Stock."
+                  ],
+                  "slot": "floor",
+                  "example": "Ich wohne im ersten Stock."
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Sie können am Montag zu meiner Nachbarin kommen. Sie wohnt im ersten Stock.",
+                "en": "You can visit my neighbour on Monday. She lives on the first floor."
+              },
+              "taskDe": "Nachbarin: 1. Stock. Sagen Sie, wo sie wohnt.",
+              "taskEn": "Neighbour: first floor. Say where she lives.",
+              "meaning": {
+                "domain": "housing",
+                "act": "floor",
+                "subject": "sie",
+                "resident": "Nachbarin",
+                "floor": 1
+              },
+              "accepted": [
+                "Im ersten Stock."
+              ],
+              "slot": "floor",
+              "example": "Im ersten Stock.",
+              "variants": [
+                {},
+                {
+                  "canDo": 3,
+                  "cue": {
+                    "de": "Sie können am Montag zu meiner Nachbarin kommen. Sie wohnt im Erdgeschoss.",
+                    "en": "You can visit my neighbour on Monday. She lives on the ground floor."
+                  },
+                  "taskDe": "Nachbarin: Erdgeschoss. Sagen Sie, wo sie wohnt.",
+                  "taskEn": "Neighbour: ground floor. Say where she lives.",
+                  "meaning": {
+                    "domain": "housing",
+                    "act": "floor",
+                    "subject": "sie",
+                    "resident": "Nachbarin",
+                    "floor": 0
+                  },
+                  "accepted": [
+                    "Im Erdgeschoss."
+                  ],
+                  "slot": "floor",
+                  "example": "Im Erdgeschoss."
+                }
+              ]
+            }
+          ],
+          "repeat": [
+            [
+              {
+                "de": "Teil 1: die Anzeige",
+                "en": "Part 1: the advertisement"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: der Anruf",
+                "en": "Part 1: the phone call"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: die Räume",
+                "en": "Part 1: the rooms"
+              }
+            ],
+            [
+              {
+                "de": "Teil 2: die Ordnungszahlen",
+                "en": "Part 2: ordinal numbers"
+              }
+            ]
+          ]
+        }
+      },
+      nextHook: {
+        "de": "In Lektion 3 geht Ana mit Lena in die Stadt: Wo bekommt sie Brot und eine Quittung?",
+        "en": "In Lektion 3 Ana goes into town with Lena: where can she get bread and a receipt?"
+      },
       slug: 'die-wohnungsanzeige',
       title: 'Die Wohnungsanzeige',
       situation: 'Wohnen und Wohnungsanzeigen lesen',
@@ -256,6 +1555,9 @@ export const CURRICULUM_A12 = {
       primarySlug: 'numbers-counting',
       minutes: 15,
       wortfeld: [
+        { de: 'der Stock', word: 'Stock', article: 'der', plural: 'Stockwerke', en: 'floor, storey', wordId: null },
+        { de: 'das Erdgeschoss', word: 'Erdgeschoss', article: 'das', plural: 'Erdgeschosse', en: 'ground floor', wordId: null },
+        { de: 'der Quadratmeter', word: 'Quadratmeter', article: 'der', plural: 'Quadratmeter', en: 'square metre', wordId: null },
         { de: 'die Anzeige', word: 'Anzeige', article: 'die', plural: 'Anzeigen', en: 'advertisement, listing', wordId: null },
         { de: 'das Haus', word: 'Haus', article: 'das', plural: 'Häuser', en: 'house', wordId: '8e26fe11-dd8b-459c-8a66-72adb820b1d4' },
         { de: 'die Küche', word: 'Küche', article: 'die', plural: 'Küchen', en: 'kitchen', wordId: '996c3f03-04ad-4d68-8987-edf5b13fb254' },
@@ -266,7 +1568,7 @@ export const CURRICULUM_A12 = {
         { de: 'der Keller', word: 'Keller', article: 'der', plural: 'Keller', en: 'basement', wordId: 'a6a76ec8-dcba-4777-934a-ad5bd4abf4d2' },
         { de: 'der Garten', word: 'Garten', article: 'der', plural: 'Gärten', en: 'garden', wordId: 'd8a4170e-a7c9-47c3-9819-54ddc644ae91' },
         { de: 'das Stockwerk', word: 'Stockwerk', article: 'das', plural: 'Stockwerke', en: 'floor, storey', wordId: '9e3614a0-7ea8-4b4c-9c5b-0c8b826c9c6b' },
-        { de: 'die Treppe', word: 'Treppe', article: 'die', plural: 'Treppen', en: 'stairs', wordId: '8b05b898-ee1e-49a3-a0c7-5eb0d6db36ea' },
+        { de: 'die Treppe', word: 'Treppe', exampleDe: 'Die Treppe ist rechts.', article: 'die', plural: 'Treppen', en: 'stairs', wordId: '8b05b898-ee1e-49a3-a0c7-5eb0d6db36ea' },
         { de: 'die Miete', word: 'Miete', article: 'die', plural: '—', en: 'rent', wordId: '582d88d5-aadf-446a-b39d-89f16591d0e3' },
         { de: 'der Vermieter', word: 'Vermieter', article: 'der', plural: 'Vermieter', en: 'landlord', wordId: '467e1cf5-1284-447e-9073-c582edf604ce' },
         { de: 'die Nachbarin', word: 'Nachbarin', article: 'die', plural: 'Nachbarinnen', en: 'neighbour (f)', wordId: 'abf29b90-6d9b-4a82-92a0-ee32101f5d31' },
@@ -279,18 +1581,59 @@ export const CURRICULUM_A12 = {
       dialog: {
         title: 'Ein Anruf beim Vermieter',
         setting: 'Ana ruft den Vermieter Herrn Berg an.',
+        settingEn: 'Ana calls the landlord, Mr Berg.',
         lines: [
-          { speaker: 'Ana', de: 'Guten Tag, Herr Berg. Die Anzeige ist von Ihnen?', en: 'Good day, Mr Berg. The listing is yours?' },
-          { speaker: 'Herr Berg', de: 'Ja. Das Haus hat einundzwanzig Wohnungen und einen Garten.', en: 'Yes. The house has twenty-one flats and a garden.' },
-          { speaker: 'Ana', de: 'Was kostet die Wohnung? Wie ist die Miete?', en: 'What does the flat cost? What is the rent?' },
-          { speaker: 'Herr Berg', de: 'Die Miete ist vierhundertachtzig Euro. Der Keller kostet zwanzig Euro.', en: 'The rent is four hundred and eighty euros. The basement costs twenty euros.' },
-          { speaker: 'Ana', de: 'Und die Wohnung? Ich brauche zwei Zimmer. Wie viele Zimmer hat sie?', en: 'And the flat? I need two rooms. How many rooms does it have?' },
-          { speaker: 'Herr Berg', de: 'Zwei: Wohnzimmer und Schlafzimmer. Küche und Badezimmer sind auch da.', en: 'Two: living room and bedroom. There is also a kitchen and a bathroom.' },
-          { speaker: 'Ana', de: 'Hat die Wohnung auch einen Balkon?', en: 'Does the flat also have a balcony?' },
-          { speaker: 'Herr Berg', de: 'Ja, der Balkon ist da. Das dritte Stockwerk ist frei.', en: 'Yes, the balcony is there. The third floor is free.' },
-          { speaker: 'Ana', de: 'Ist die Treppe da? Ich habe viele Bücher.', en: 'Are the stairs there? I have a lot of books.' },
-          { speaker: 'Herr Berg', de: 'Ja, die Treppe ist da. Die Nachbarin hat die erste Wohnung.', en: 'Yes, there are stairs. The neighbour has the first flat.' },
-        ],
+        {
+          "speaker": "Ana",
+          "de": "Guten Tag, Herr Berg. Ist die Wohnung aus der Anzeige noch frei?",
+          "en": "Hello, Mr Berg. Is the flat in the advertisement still available?"
+        },
+        {
+          "speaker": "Herr Berg",
+          "de": "Ja. Die Wohnung hat die Nummer einundzwanzig. Das Haus hat einen Garten.",
+          "en": "Yes. The flat is number twenty-one. The building has a garden."
+        },
+        {
+          "speaker": "Ana",
+          "de": "Was kostet die Wohnung? Und der Keller?",
+          "en": "What does the flat cost? And the cellar?"
+        },
+        {
+          "speaker": "Herr Berg",
+          "de": "Die Miete ist vierhundertachtzig Euro im Monat. Der Keller kostet zwanzig Euro.",
+          "en": "The rent is four hundred and eighty euros a month. The cellar costs twenty euros."
+        },
+        {
+          "speaker": "Ana",
+          "de": "Wie viele Zimmer hat die Wohnung? Ich brauche zwei Zimmer.",
+          "en": "How many rooms does the flat have? I need two rooms."
+        },
+        {
+          "speaker": "Herr Berg",
+          "de": "Zwei: Wohnzimmer und Schlafzimmer. Küche und Badezimmer sind auch da.",
+          "en": "Two: a living room and a bedroom. There is also a kitchen and a bathroom."
+        },
+        {
+          "speaker": "Ana",
+          "de": "Hat die Wohnung einen Balkon? In welchem Stockwerk ist sie?",
+          "en": "Does the flat have a balcony? What floor is it on?"
+        },
+        {
+          "speaker": "Herr Berg",
+          "de": "Ja. Im dritten Stock. Die Treppe ist rechts.",
+          "en": "Yes. On the third floor. The stairs are on the right."
+        },
+        {
+          "speaker": "Ana",
+          "de": "Ich wohne im Erdgeschoss. Wann kann ich kommen?",
+          "en": "I live on the ground floor. When can I come?"
+        },
+        {
+          "speaker": "Herr Berg",
+          "de": "Am Montag. Meine Nachbarin im ersten Stock zeigt Ihnen die Wohnung.",
+          "en": "On Monday. My neighbour on the first floor will show you the flat."
+        }
+      ],
       },
       pretest: {
         promptDe: 'Sagen Sie, wie viele Zimmer Ihre Wohnung hat.',
@@ -309,9 +1652,10 @@ export const CURRICULUM_A12 = {
           explanationDe: 'Die Miete ist 480 Euro. Der Keller kostet 20 Euro. Eine Anzeige nennt die Wohnung und die Preise kurz.',
           explanationEn: 'The rent is 480 euros. The cellar costs 20 euros. A listing gives a short description and prices.',
         },
-        bodyDe: 'Zahlen über 20 liest man von hinten nach vorn: 21 ist **einundzwanzig**, 48 ist achtundvierzig. Der Hunderter steht vorn: 480 ist **vierhundertachtzig**. Die Ordnungszahl bekommt bis 19 die Endung -te: das **dritte** Stockwerk, die **erste** Wohnung. Ab 20 heißt die Endung -ste: der zwanzigste Mai.',
-        bodyEn: 'German reads numbers over 20 from the back: 21 is **einundzwanzig** (one-and-twenty), 48 is achtundvierzig. Hundreds come first: 480 is **vierhundertachtzig**. Ordinal numbers up to 19 take -te: das **dritte** Stockwerk (the third floor), die **erste** Wohnung (the first flat). From 20 on the ending is -ste: der zwanzigste Mai.',
-        examples: ['Die Miete ist vierhundertachtzig Euro. Der Keller kostet zwanzig Euro.', 'Ja, der Balkon ist da. Das dritte Stockwerk ist frei.'],
+        bodyDe: "21 heißt **einundzwanzig**: Einer + und + Zehner. 480 heißt **vierhundertachtzig**: Hunderter zuerst. Ordnungszahl: meist -te bis 19, ab 20 -ste: zwanzigste. Unregelmäßig: erste, dritte. Ort: im **ersten** Stock, im **dritten** Stock; Erdgeschoss unten, erster Stock darüber. Größe: 54 Quadratmeter. Räume: Es gibt eine Küche. Miete: Was kostet die Wohnung? Wie viel kostet sie? Wie hoch ist die Miete?",
+        bodyEn: "21 is **einundzwanzig**: units + und + tens. 480 is **vierhundertachtzig**: hundreds come first. Ordinals mostly end in -te up to 19 and -ste from 20: zwanzigste. Irregular here: erste, dritte. Fixed locations: im **ersten** Stock, im **dritten** Stock. The ground floor is below the first floor. Size: 54 Quadratmeter. Rooms: Es gibt eine Küche. Ask about rent: Was kostet die Wohnung? Wie viel kostet sie? Wie hoch ist die Miete?",
+        bodyAr: "21 تُكتب einundzwanzig: الآحاد ثم und ثم العشرات. و480 تُكتب vierhundertachtzig: المئات أولًا. تنتهي الأعداد الترتيبية غالبًا بـ -te حتى 19، وبـ -ste ابتداءً من 20: zwanzigste. من الأشكال غير المنتظمة هنا: erste وdritte. عبارات مكان ثابتة: im ersten Stock وim dritten Stock. الطابق الأرضي أسفل الطابق الأول. المساحة: 54 مترًا مربعًا. الغرف: Es gibt eine Küche. للسؤال عن الإيجار: Was kostet die Wohnung? وWie viel kostet sie? وWie hoch ist die Miete?",
+        examples: ["Die Miete ist vierhundertachtzig Euro im Monat. Der Keller kostet zwanzig Euro.","Ja. Im dritten Stock. Die Treppe ist rechts."],
         ruleSlug: 'numbers-counting',
       },
       phonetik: { focus: 'Wortakzent bei zusammengesetzten Zahlen', items: ['EIN-und-zwan-zig', 'VIER-hun-dert', 'das DRIT-te'] },
@@ -338,7 +1682,7 @@ export const CURRICULUM_A12 = {
         leitpunkte: ['Warum Sie schreiben', 'Wann Sie kommen möchten', 'Ihre Frage zur Miete'],
         minWords: 25,
         maxWords: 45,
-        sample: 'Sehr geehrter Herr Berg, ich möchte die Wohnung besichtigen. Geht es am Montag um 17 Uhr? Und wie ist die Miete? Viele Grüße, Ana Chakiri',
+        sample: 'Sehr geehrter Herr Berg, ich möchte die Wohnung gern besichtigen. Geht es am Montag um 17 Uhr? Was kostet die Wohnung? Viele Grüße, Ana Chakiri',
       },
       links: { listeningExercise: 5, readingOrder: 10 },
       practiceRule: { topics: ['numbers-counting', 'basic-sentence-structure'], typedMin: 3 },

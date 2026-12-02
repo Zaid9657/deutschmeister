@@ -51,7 +51,7 @@ export const RULE_CARDS = {
   },
   "basic-sentence-structure": {
     "titleDe": "Der Satz: das Verb steht auf Position 2",
-    "content": "Im Aussagesatz steht das Verb an zweiter Stelle: Sie gehen geradeaus.\nSteht eine Angabe vorn, rutscht das Subjekt hinter das Verb: Dann gehen Sie links.\nAuch in der W-Frage steht das Verb auf Position 2: Wie komme ich zum Rathaus?\nBeispiele: Zuerst gehen Sie geradeaus bis zur Kirche.\nDa ist die Apotheke und auch die Bank. Rechts ist die Haltestelle.\nDie U-Bahn fährt ins Zentrum. Da ist auch die Brücke.\nFeste Wendungen für den Weg: zum Rathaus, zur Kirche, an der Ecke.\nDie Regel dahinter kommt in Lektion 11.\nEnglish: the verb is the second element — if anything else opens the sentence, the subject moves behind the verb.",
+    "content": "Im Aussagesatz steht das Verb auf Position 2: Sie gehen geradeaus.\nSteht eine Angabe vorn, rutscht das Subjekt hinter das Verb: Dann gehen Sie links.\nAuch in der W-Frage steht das Verb auf Position 2: Wie komme ich zum Rathaus?\nBeispiele: Zuerst gehen Sie geradeaus bis zur Kirche.\nDa ist die Apotheke und auch die Bank. Dann gehen Sie an der Ecke links.\nNehmen Sie die Straßenbahn ins Zentrum. Da ist auch die Brücke.\nBei Bitten steht das Verb vorn: Gehen Sie geradeaus. Nehmen Sie die Straßenbahn.\nFeste Wendungen für den Weg: zum Rathaus, zur Kirche, an der Ecke.\nDie Regel dahinter kommt in Lektion 11.\nEnglish: statements and questions with a question word use verb-second order. Learn Gehen Sie … and Nehmen Sie … as fixed requests.",
     "commonMistakes": [
       {
         "wrong": "Dann Sie gehen links.",
@@ -64,9 +64,9 @@ export const RULE_CARDS = {
         "explanationDe": "In der W-Frage steht das Verb auf Position 2."
       },
       {
-        "wrong": "Die Haltestelle rechts ist.",
-        "correct": "Rechts ist die Haltestelle.",
-        "explanationDe": "Das Verb steht nicht am Satzende. Im Aussagesatz steht es auf Position 2."
+        "wrong": "Zuerst Sie gehen geradeaus bis zur Kirche.",
+        "correct": "Zuerst gehen Sie geradeaus bis zur Kirche.",
+        "explanationDe": "Das Verb bleibt auf Position 2. Das Subjekt steht dahinter."
       }
     ]
   },
@@ -235,17 +235,17 @@ export const RULE_CARDS = {
   },
   "numbers-counting": {
     "titleDe": "Zahlen ab 20 und die Ordnungszahlen",
-    "content": "Zahlen über 20 liest man von hinten nach vorn:\n21 ist einundzwanzig, 48 ist achtundvierzig.\nDie zwei Zahlen stehen mit und in einem Wort: achtundvierzig, einundzwanzig.\nDer Hunderter steht vorn: 480 ist vierhundertachtzig.\nDie Ordnungszahl bekommt bis 19 die Endung -te: das dritte Stockwerk, die erste Wohnung.\nAb 20 heißt die Endung -ste: der zwanzigste Mai.\nIn der Anzeige: Die Miete ist vierhundertachtzig Euro. Der Keller kostet zwanzig Euro.\nDas dritte Stockwerk ist frei. Die Nachbarin hat die erste Wohnung.\nEnglish: numbers above twenty are read back to front — einundzwanzig is one-and-twenty.",
+    "content": "Zahlen über 20 liest man von hinten nach vorn:\nDie zwei Zahlen stehen mit und in einem Wort: einundzwanzig.\nDer Hunderter steht vorn.\nDie Wohnung hat die Nummer einundzwanzig. Das Haus hat einen Garten.\nOrdnungszahl: meist -te bis 19, ab 20 -ste: zwanzigste. Unregelmäßig: erste, dritte.\nOrt: im ersten Stock, im dritten Stock; Erdgeschoss unten, erster Stock darüber.\nGröße: 54 Quadratmeter. Räume: Es gibt eine Küche.\nDie Miete ist vierhundertachtzig Euro im Monat. Der Keller kostet zwanzig Euro.\nJa. Im dritten Stock. Die Treppe ist rechts.\nMiete: Was kostet die Wohnung? Wie viel kostet sie? Wie hoch ist die Miete?\nEnglish: numbers above twenty are read back to front — einundzwanzig is one-and-twenty.",
     "commonMistakes": [
       {
-        "wrong": "Die Miete ist achtvierzig Euro.",
-        "correct": "Die Miete ist achtundvierzig Euro.",
-        "explanationDe": "Die zwei Zahlen stehen mit und in einem Wort: achtundvierzig, einundzwanzig."
+        "wrong": "Die Wohnung hat die Nummer zwanzigeins.",
+        "correct": "Die Wohnung hat die Nummer einundzwanzig.",
+        "explanationDe": "Die zwei Zahlen stehen mit und in einem Wort: einundzwanzig."
       },
       {
-        "wrong": "Das drei Stockwerk ist frei.",
-        "correct": "Das dritte Stockwerk ist frei.",
-        "explanationDe": "Die Ordnungszahl bekommt die Endung -te: das dritte Stockwerk, die erste Wohnung."
+        "wrong": "Ich wohne im dritte Stock.",
+        "correct": "Ich wohne im dritten Stock.",
+        "explanationDe": "Lernen Sie die feste Ortsangabe: im dritten Stock."
       },
       {
         "wrong": "der zwanzigte Mai",

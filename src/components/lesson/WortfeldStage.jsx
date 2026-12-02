@@ -7,8 +7,8 @@ import SituationScene from '../illustrations/SituationScene.jsx';
 import GuideOtter from '../illustrations/GuideOtter.jsx';
 import { playWord } from '../../lib/lesson/speech.js';
 import { t, useLessonLang } from '../../lib/lesson/strings.js';
-import { WORTFELD_ICONS, WORTFELD_ICON_FALLBACK } from '../../data/curricula/a11.meta.js';
-import { CURRICULUM_A11 } from '../../data/curricula/a11.js';
+import { WORTFELD_ICONS, WORTFELD_ICON_FALLBACK } from '../../data/curricula/meta.js';
+import { CURRICULA } from '../../data/curricula/index.js';
 import { WORTFELD_ICON_COMPONENTS } from './wortfeldIcons.js';
 import { groupWords, lineFor } from '../../lib/lesson/wortfeldPacing.js';
 
@@ -54,7 +54,7 @@ import { groupWords, lineFor } from '../../lib/lesson/wortfeldPacing.js';
 function lektionIdFromWords(words) {
   const first = words && words[0] && (words[0].de || words[0].word);
   if (!first) return null;
-  const found = CURRICULUM_A11.lektionen.find((l) => {
+  const found = Object.values(CURRICULA).flatMap(c => c.lektionen).find((l) => {
     const w0 = l.wortfeld && l.wortfeld[0];
     return w0 && (w0.de || w0.word) === first;
   });
@@ -215,7 +215,7 @@ export default function WortfeldStage({ stage, lektionId, group: savedGroup = 0,
   };
 
   return (
-    <StageShell
+    <StageShell stage={stage}
       eyebrow={t('stage.wortfeld.eyebrow', lang)}
       part={stage.part}
       title={stage.titleEn ? (lang === 'de' ? stage.title : stage.titleEn) : t('stage.wortfeld.title', lang, { n: words.length })}

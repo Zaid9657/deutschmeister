@@ -1,7 +1,7 @@
 {
  "level": "a1.2",
  "builtFrom": "2026-08-24",
- "count": 425,
+ "count": 426,
  "items": [
   {
    "id": "61b02e29-d65b-4d7b-8138-c50e5fcf9366",
@@ -296,7 +296,7 @@
    "difficulty": 1,
    "order": 14,
    "questionDe": "Korrigieren Sie nur den Fehler: „Ich gehe gerner in das Museum.“ (Wort gerner) (Beginnen Sie mit „Ich“)",
-   "questionEn": "Correct only the mistake: „Ich gehe gerner in das Museum.“ Begin with “Ich”. Write the whole sentence; change only the error. Write the whole sentence; change only the word “gerner”.",
+   "questionEn": "Correct only the mistake: „Ich gehe gerner in das Museum.“ Begin with “Ich”. Write the whole sentence; change only the error. Change only the word “gerner”.",
    "options": null,
    "answer": "Ich gehe lieber in das Museum.",
    "accepted": [
@@ -2441,7 +2441,6 @@
    "answer": "komm",
    "accepted": [
     "komm",
-    "Komm",
     "komme",
     "komm du",
     "Komm du",
@@ -3028,7 +3027,7 @@
    "explanationDe": "Sie-Imperativ von nehmen: Nehmen Sie, Verb zuerst.",
    "explanationEn": "Sie-imperative of nehmen: Nehmen Sie, verb first.",
    "hint": null,
-   "minLektion": 6
+   "minLektion": 1
   },
   {
    "id": "extra-a12-l08-assessment-3-2-7",
@@ -3309,7 +3308,7 @@
    "difficulty": 1,
    "order": 12,
    "questionDe": "Korrigieren Sie nur den Fehler: „Das Taxi fährt von sieben zu zehn Uhr.“ (Wort zu)",
-   "questionEn": "Correct the sentence: The taxi runs from seven to ten o'clock. Write the whole sentence; change only the error. Write the whole sentence; change only the word “zu”.",
+   "questionEn": "Correct the sentence: The taxi runs from seven to ten o'clock. Write the whole sentence; change only the error. Change only the word “zu”.",
    "options": null,
    "answer": "Das Taxi fährt von sieben bis zehn Uhr.",
    "accepted": [
@@ -3839,7 +3838,7 @@
    ],
    "explanationDe": "Maskulin im Akkusativ: keinen Rabatt.",
    "hint": null,
-   "minLektion": null,
+   "minLektion": 4,
    "explanationEn": "**es gibt** takes the accusative. Rabatt is masculine, so **einen** becomes **keinen**: Es gibt **keinen Rabatt**."
   },
   {
@@ -3944,8 +3943,8 @@
    "stage": 4,
    "difficulty": 1,
    "order": 9,
-   "questionDe": "Es gibt keinen Rabatt. Und das Angebot? — Das Angebot ist ___ gut.",
-   "questionEn": "There is no discount. And the offer?",
+   "questionDe": "Es gibt keinen Rabatt. Und das Angebot? — Das Angebot ist ___ gut. (nicht/kein)",
+   "questionEn": "There is no discount. And the offer? Use the negative form.",
    "options": null,
    "answer": "nicht",
    "accepted": [
@@ -3953,7 +3952,7 @@
    ],
    "explanationDe": "Vor dem Adjektiv gut steht nicht.",
    "hint": null,
-   "minLektion": null,
+   "minLektion": 4,
    "explanationEn": "**nicht** goes in front of the adjective it negates: Das Angebot ist **nicht gut**."
   },
   {
@@ -4129,7 +4128,7 @@
     "section": "bausteine",
     "source": "earlier"
    },
-   "minLektion": 4
+   "minLektion": 1
   },
   {
    "id": "extra-a12-l04-assessment-4-2-6",
@@ -4383,7 +4382,7 @@
    "difficulty": 2,
    "order": 10,
    "questionDe": "Korrigieren Sie nur den Fehler: „Im Zimmer ist nicht Kissen.“ (Wort nicht) (Beginnen Sie mit „Im Zimmer“)",
-   "questionEn": "Fix the negation. Begin with “Im Zimmer”. Write the whole sentence; change only the error. Write the whole sentence; change only the word “nicht”.",
+   "questionEn": "Fix the negation. Begin with “Im Zimmer”. Write the whole sentence; change only the error. Change only the word “nicht”.",
    "options": null,
    "answer": "Im Zimmer ist kein Kissen.",
    "accepted": [
@@ -4405,7 +4404,7 @@
    "difficulty": 2,
    "order": 11,
    "questionDe": "Korrigieren Sie nur den Fehler: „Der Vorhang ist kein am Fenster.“ (Wort kein) (Beginnen Sie mit „Der Vorhang“)",
-   "questionEn": "Fix the negation. Begin with “Der Vorhang”. Write the whole sentence; change only the error. Write the whole sentence; change only the word “kein”.",
+   "questionEn": "Fix the negation. Begin with “Der Vorhang”. Write the whole sentence; change only the error. Change only the word “kein”.",
    "options": null,
    "answer": "Der Vorhang ist nicht am Fenster.",
    "accepted": [
@@ -4495,7 +4494,7 @@
    "explanationDe": "Präsens: Zeit ist feminin, deshalb wird kein zu keine.",
    "explanationEn": "Requested present tense (Präsens): Zeit is feminine, so kein becomes keine.",
    "hint": null,
-   "minLektion": 4
+   "minLektion": 1
   },
   {
    "id": "1b0e08fd-2629-52c8-881a-287913fb41a7",
@@ -4803,7 +4802,7 @@
    "difficulty": 1,
    "order": 13,
    "questionDe": "Korrigieren Sie nur den Fehler: „Gestern ist mein Onkel glücklich.“ (Verb) (Beginnen Sie mit „Gestern“)",
-   "questionEn": "Correct the sentence: Yesterday my uncle was happy. Begin with “Gestern”. Write the whole sentence; change only the error. Write the whole sentence; change only the verb.",
+   "questionEn": "Correct the sentence: Yesterday my uncle was happy. Begin with “Gestern”. Write the whole sentence; change only the error. Change only the verb.",
    "options": null,
    "answer": "Gestern war mein Onkel glücklich.",
    "accepted": [
@@ -5264,7 +5263,7 @@
    "explanationDe": "Einer zuerst!",
    "explanationEn": "Ones first! ein + und + zwanzig.",
    "hint": null,
-   "minLektion": 2
+   "minLektion": 1
   },
   {
    "id": "extra-a12-l02-01",
@@ -5278,8 +5277,7 @@
    "options": null,
    "answer": "vierhundertachtzig",
    "accepted": [
-    "vierhundertachtzig",
-    "Vierhundertachtzig"
+    "vierhundertachtzig"
    ],
    "explanationDe": "Der Hunderter steht vorn: vierhundertachtzig.",
    "hint": null,
@@ -5320,8 +5318,7 @@
    "options": null,
    "answer": "zwanzig",
    "accepted": [
-    "zwanzig",
-    "Zwanzig"
+    "zwanzig"
    ],
    "explanationDe": "Die 20 heißt zwanzig.",
    "hint": null,
@@ -5362,13 +5359,34 @@
    "options": null,
    "answer": "einundzwanzig",
    "accepted": [
-    "einundzwanzig",
-    "Einundzwanzig"
+    "einundzwanzig"
    ],
    "explanationDe": "Erst die Eins, dann und, dann zwanzig.",
    "hint": null,
    "minLektion": 2,
    "explanationEn": "German says the ones first: 21 is **einundzwanzig** (one-and-twenty)."
+  },
+  {
+   "id": "e5359cb4-aff0-4b82-a087-bdcd701d74f3",
+   "topic": "numbers-counting",
+   "type": "multiple_choice",
+   "stage": 4,
+   "difficulty": 1,
+   "order": 4,
+   "questionDe": "Wie sagt man 45?",
+   "questionEn": "How do you say 45?",
+   "options": [
+    "fünfvierzig",
+    "fünfundvierzig",
+    "vierzigfünf",
+    "vierfünfzig"
+   ],
+   "answer": "fünfundvierzig",
+   "accepted": [],
+   "explanationDe": "5 + und + 40.",
+   "explanationEn": "5 + und + 40 = fünfundvierzig.",
+   "hint": null,
+   "minLektion": 1
   },
   {
    "id": "extra-a12-l02-04",
@@ -5382,8 +5400,7 @@
    "options": null,
    "answer": "achtundvierzig",
    "accepted": [
-    "achtundvierzig",
-    "Achtundvierzig"
+    "achtundvierzig"
    ],
    "explanationDe": "Man liest von hinten nach vorn: achtundvierzig.",
    "hint": null,
@@ -5424,8 +5441,7 @@
    "options": null,
    "answer": "fünfzig",
    "accepted": [
-    "fünfzig",
-    "Fünfzig"
+    "fünfzig"
    ],
    "explanationDe": "Die 50 heißt fünfzig.",
    "hint": null,
@@ -5444,13 +5460,34 @@
    "options": null,
    "answer": "neunzig",
    "accepted": [
-    "neunzig",
-    "Neunzig"
+    "neunzig"
    ],
    "explanationDe": "Die 90 heißt neunzig.",
    "hint": null,
    "minLektion": 2,
    "explanationEn": "90 is **neunzig**."
+  },
+  {
+   "id": "6f49e8ce-680f-4ecf-9115-3d8f4e1ce08b",
+   "topic": "numbers-counting",
+   "type": "multiple_choice",
+   "stage": 4,
+   "difficulty": 1,
+   "order": 7,
+   "questionDe": "Wie sagt man 73?",
+   "questionEn": "How do you say 73?",
+   "options": [
+    "siebunddreißig",
+    "dreiundsiebzig",
+    "siebzigdrei",
+    "dreiundsiebzehn"
+   ],
+   "answer": "dreiundsiebzig",
+   "accepted": [],
+   "explanationDe": "73 = drei + und + siebzig.",
+   "explanationEn": "73 = drei (3) + und + siebzig (70).",
+   "hint": null,
+   "minLektion": 1
   },
   {
    "id": "extra-a12-l02-07",
@@ -5464,8 +5501,7 @@
    "options": null,
    "answer": "dreißig",
    "accepted": [
-    "dreißig",
-    "Dreißig"
+    "dreißig"
    ],
    "explanationDe": "Die 30 heißt dreißig.",
    "hint": null,
@@ -5563,8 +5599,7 @@
    "options": null,
    "answer": "drei",
    "accepted": [
-    "drei",
-    "Drei"
+    "drei"
    ],
    "explanationDe": "Die 3 heißt drei: Das Haus hat drei Stockwerke.",
    "explanationEn": "The number 3 is drei: the house has three floors.",
@@ -6113,6 +6148,25 @@
    "minLektion": 1
   },
   {
+   "id": "ef8d932c-7251-50db-83e5-152d01584919",
+   "topic": "numbers-counting",
+   "type": "fill_blank",
+   "stage": 5,
+   "difficulty": 2,
+   "order": 16,
+   "questionDe": "Ich wohne im ___ Stock. (1.)",
+   "questionEn": "I live on the first floor. (ordinal, im + -en ending)",
+   "options": null,
+   "answer": "ersten",
+   "accepted": [
+    "ersten"
+   ],
+   "explanationDe": "1. ist unregelmäßig: erste, und nach im bekommt es die Endung -en.",
+   "explanationEn": "1. is irregular: erste, and after im it takes the -en ending.",
+   "hint": null,
+   "minLektion": null
+  },
+  {
    "id": "77a23cd0-dddf-5704-bd01-d105a130e676",
    "topic": "numbers-counting",
    "type": "fill_blank",
@@ -6573,7 +6627,7 @@
    "difficulty": 1,
    "order": 17,
    "questionDe": "Korrigieren Sie nur den Fehler: „Der Fisch war lecker, aber Tim hat früh gegangen.“ (Verb)",
-   "questionEn": "Correct the sentence: The fish was delicious, but Tim left early. Write the whole sentence; change only the error. Write the whole sentence; change only the verb.",
+   "questionEn": "Correct the sentence: The fish was delicious, but Tim left early. Write the whole sentence; change only the error. Change only the verb.",
    "options": null,
    "answer": "Der Fisch war lecker, aber Tim ist früh gegangen.",
    "accepted": [
@@ -6593,7 +6647,7 @@
    "difficulty": 1,
    "order": 18,
    "questionDe": "Korrigieren Sie nur den Fehler: „Ich habe die Getränke gebezahlt.“ (Verb) (Beginnen Sie mit „Ich“)",
-   "questionEn": "Correct the sentence: I paid for the drinks. Begin with “Ich”. Write the whole sentence; change only the error. Write the whole sentence; change only the verb.",
+   "questionEn": "Correct the sentence: I paid for the drinks. Begin with “Ich”. Write the whole sentence; change only the error. Change only the verb.",
    "options": null,
    "answer": "Ich habe die Getränke bezahlt.",
    "accepted": [
@@ -6954,7 +7008,7 @@
    "difficulty": 2,
    "order": 10,
    "questionDe": "Korrigieren Sie nur den Fehler: „Ana hat Milch getrinkt.“ (Verb) (Beginnen Sie mit „Ana“)",
-   "questionEn": "Fix the participle. Begin with “Ana”. Write the whole sentence; change only the error. Write the whole sentence; change only the verb.",
+   "questionEn": "Fix the participle. Begin with “Ana”. Write the whole sentence; change only the error. Change only the verb.",
    "options": null,
    "answer": "Ana hat Milch getrunken.",
    "accepted": [
@@ -6996,7 +7050,7 @@
    "difficulty": 2,
    "order": 11,
    "questionDe": "Korrigieren Sie nur den Fehler: „Wir haben das Fleisch kaufen.“ (Verb) (Beginnen Sie mit „Wir“)",
-   "questionEn": "Fix the participle. Begin with “Wir”. Write the whole sentence; change only the error. Write the whole sentence; change only the verb.",
+   "questionEn": "Fix the participle. Begin with “Wir”. Write the whole sentence; change only the error. Change only the verb.",
    "options": null,
    "answer": "Wir haben das Fleisch gekauft.",
    "accepted": [
@@ -7361,7 +7415,7 @@
    "difficulty": 1,
    "order": 13,
    "questionDe": "Korrigieren Sie nur den Fehler: „Die Hose gefällt mich.“ (Wort mich)",
-   "questionEn": "Correct the sentence: I like the trousers. Write the whole sentence; change only the error. Write the whole sentence; change only the word “mich”.",
+   "questionEn": "Correct the sentence: I like the trousers. Write the whole sentence; change only the error. Change only the word “mich”.",
    "options": null,
    "answer": "Die Hose gefällt mir.",
    "accepted": [
@@ -8111,7 +8165,7 @@
    "difficulty": 1,
    "order": 11,
    "questionDe": "Korrigieren Sie nur den Fehler: „Ich würde gern einen Ausflug mache.“ (Verb) (Beginnen Sie mit „Ich“)",
-   "questionEn": "Correct the sentence: I would like to go on a trip. Begin with “Ich”. Write the whole sentence; change only the error. Write the whole sentence; change only the verb.",
+   "questionEn": "Correct the sentence: I would like to go on a trip. Begin with “Ich”. Write the whole sentence; change only the error. Change only the verb.",
    "options": null,
    "answer": "Ich würde gern einen Ausflug machen.",
    "accepted": [
@@ -8259,9 +8313,7 @@
    "answer": "Wann kommt der Bus zum Konzert?",
    "accepted": [
     "Wann kommt der Bus zum Konzert?",
-    "Wann kommt der Bus zum Konzert",
-    "Wann kommt zum Konzert der Bus?",
-    "Wann kommt zum Konzert der Bus"
+    "Wann kommt der Bus zum Konzert"
    ],
    "explanationDe": "Präsens: Das Fragewort steht vorn, das Verb dahinter.",
    "hint": null,
@@ -8731,26 +8783,6 @@
    "explanationEn": "The man-form is the same as the er-form: man **nimmt**."
   },
   {
-   "id": "ad02aa51-5ef8-5df9-9de2-7923b402110c",
-   "topic": "stem-changing-verbs",
-   "type": "fill_blank",
-   "stage": 4,
-   "difficulty": 1,
-   "order": 7,
-   "questionDe": "___ du gern Bücher? (lesen, du)",
-   "questionEn": "Do you like reading books? (verb: lesen, subject: du)",
-   "options": null,
-   "answer": "Liest",
-   "accepted": [
-    "Liest",
-    "liest"
-   ],
-   "explanationDe": "lesen wechselt e→ie bei du: liest.",
-   "explanationEn": "lesen changes e→ie for du: liest.",
-   "hint": null,
-   "minLektion": 2
-  },
-  {
    "id": "extra-a12-l06-07",
    "topic": "stem-changing-verbs",
    "type": "fill_blank",
@@ -9117,27 +9149,6 @@
    "minLektion": 1
   },
   {
-   "id": "a68c2007-8c6d-5e15-906c-7cb300ed9fee",
-   "topic": "stem-changing-verbs",
-   "type": "sentence_building",
-   "stage": 5,
-   "difficulty": 2,
-   "order": 5,
-   "questionDe": "Schreiben Sie den Satz (Beginnen Sie mit „Du“): [du / gern / Bücher / lesen]",
-   "questionEn": "Write the sentence: You like reading books. (subject: du) Begin with “Du”.",
-   "options": null,
-   "answer": "Du liest gern Bücher.",
-   "accepted": [
-    "Du liest gern Bücher",
-    "Du liest Bücher gern.",
-    "Du liest Bücher gern"
-   ],
-   "explanationDe": "lesen wechselt e→ie bei du: liest.",
-   "explanationEn": "lesen changes e→ie for du: liest.",
-   "hint": null,
-   "minLektion": 2
-  },
-  {
    "id": "9ffacea3-144f-5ec1-8d5a-4a89c5e0aec9",
    "topic": "stem-changing-verbs",
    "type": "sentence_building",
@@ -9184,7 +9195,7 @@
    "difficulty": 2,
    "order": 8,
    "questionDe": "Korrigieren Sie nur den Fehler: „Mein Mann schlaft nicht gut, sein Rücken tut weh.“ (Verb)",
-   "questionEn": "Fix the verb form. Write the whole sentence; change only the error. Write the whole sentence; change only the verb.",
+   "questionEn": "Fix the verb form. Write the whole sentence; change only the error. Change only the verb.",
    "options": null,
    "answer": "Mein Mann schläft nicht gut, sein Rücken tut weh.",
    "accepted": [
@@ -9224,7 +9235,7 @@
    "difficulty": 2,
    "order": 9,
    "questionDe": "Korrigieren Sie nur den Fehler: „Die Tablette helft gegen Fieber.“ (Verb) (Beginnen Sie mit „Die Tablette“)",
-   "questionEn": "Fix the verb form. Begin with “Die Tablette”. Write the whole sentence; change only the error. Write the whole sentence; change only the verb.",
+   "questionEn": "Fix the verb form. Begin with “Die Tablette”. Write the whole sentence; change only the error. Change only the verb.",
    "options": null,
    "answer": "Die Tablette hilft gegen Fieber.",
    "accepted": [
@@ -9324,7 +9335,7 @@
   "a1.2-l01#6": 1,
   "a1.2-l01#7": 0,
   "a1.2-l01#8": 0,
-  "a1.2-l01#9": 0,
+  "a1.2-l01#9": 8,
   "a1.2-l02#0": 11,
   "a1.2-l02#1": 3,
   "a1.2-l02#2": 0,
@@ -9332,9 +9343,9 @@
   "a1.2-l02#4": 0,
   "a1.2-l02#5": 0,
   "a1.2-l02#6": 3,
-  "a1.2-l02#7": 0,
-  "a1.2-l02#8": 0,
-  "a1.2-l02#9": 0,
+  "a1.2-l02#7": null,
+  "a1.2-l02#8": 9,
+  "a1.2-l02#9": null,
   "a1.2-l03#0": 1,
   "a1.2-l03#1": 3,
   "a1.2-l03#2": 0,

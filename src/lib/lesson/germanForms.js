@@ -105,6 +105,7 @@ function register(inf, takes, { er, part, sein = false, du, ihr, modal = false, 
 }
 for (const e of words(WEAK)) { const [inf, takes] = e.split(':'); if (!BASE.has(inf) && inf !== 'mögen' && inf !== 'nennen' && inf !== 'gießen') register(inf, takes); }
 const PASTS = { kommen: 'kam', gehen: 'ging', fahren: 'fuhr', geben: 'gab', finden: 'fand', sehen: 'sah', schlafen: 'schlief', bleiben: 'blieb' };
+register('betragen', 'm', { er: 'beträgt', part: 'betragen' });
 for (const e of words(STRONG)) {
   const [inf, takes, er, part, s] = e.split(':');
   if (['sein', 'haben', 'werden'].includes(inf)) continue;
