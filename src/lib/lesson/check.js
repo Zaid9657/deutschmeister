@@ -441,15 +441,19 @@ const accentsFolded = (s) => s.normalize('NFD').replace(/\p{M}/gu, '');
  * with the key, so a real slip elsewhere still gets its usual retry. ß/ss is folded already;
  * zwei/zwo and the correct sech-/sieb- stems are untouched.
  */
+export function repairedNumberWord(word) {
+  return word
+  .replace(/einsund(?=zwanzig|dreissig|vierzig|fuenfzig|sechzig|siebzig|achtzig|neunzig)/g, 'einund')
+  .replace(/sechs(?=zehn|zig)/g, 'sech')
+  .replace(/sieben(?=zehn|zig)/g, 'sieb')
+  .replace(/drei(?:s|z|sz|ssz)ig/g, 'dreissig');
+}
+
 function numberFormMistake(input, accepted) {
   const words = (value) => normalizeAnswer(String(value)).match(/\p{L}+/gu) || [];
   const keys = new Set(accepted.flatMap(words));
   for (const word of words(input)) {
-    const repaired = word
-      .replace(/einsund(?=zwanzig|dreissig|vierzig|fuenfzig|sechzig|siebzig|achtzig|neunzig)/g, 'einund')
-      .replace(/sechs(?=zehn|zig)/g, 'sech')
-      .replace(/sieben(?=zehn|zig)/g, 'sieb')
-      .replace(/drei(?:s|z|sz|ssz)ig/g, 'dreissig');
+    const repaired = repairedNumberWord(word);
     if (word !== repaired && keys.has(repaired)) return { given: word, expected: repaired };
   }
   return null;

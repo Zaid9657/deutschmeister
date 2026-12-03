@@ -1,8 +1,14 @@
 import { cleanToken } from './gloss.js';
+import { formsOf, isBaseVerb } from './germanForms.js';
 
 /** Unlike a dictionary headword, a phrase may include its question mark. */
 export function readLexicon(words) {
-  return words.map((entry) => ({ entry, tokens: (entry.word || entry.de).split(/\s+/).map(cleanToken) }))
+  // A headword also glosses its finite forms, including short and irregular verbs.
+  return words.flatMap((entry) => {
+    const tokens = (entry.word || entry.de).split(/\s+/).map(cleanToken);
+    const forms = !entry.article && tokens.length === 1 && isBaseVerb(tokens[0]) ? formsOf(tokens[0]).map(([form]) => form) : [];
+    return [...new Set([tokens.join(' '), ...forms])].map(surface => ({ entry, tokens: surface.split(/\s+/) }));
+  })
     .sort((a, b) => b.tokens.length - a.tokens.length);
 }
 

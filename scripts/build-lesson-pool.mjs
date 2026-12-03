@@ -217,7 +217,9 @@ function repairArticleCue(item) {
   const sentenceKind = missingSentenceArticle(item);
   const kind = sentenceKind || articleAnswerKind(item);
   if (!kind) return null;
-  const cue = sentenceKind ? SENTENCE_ARTICLE_CUE[kind] : ARTICLE_CUE[kind];
+  const choice = Array.isArray(item.options) && item.options.length > 0;
+  const cue = sentenceKind ? SENTENCE_ARTICLE_CUE[kind] : choice ? (kind === 'indefinite' ? '(ein)' : '(der/die/das)') : ARTICLE_CUE[kind];
+  if (choice && item.questionEn) item.questionEn = item.questionEn.trim() + (kind === 'indefinite' ? ' (use ein)' : ' (use der/die/das)');
   const before = item.questionDe;
   item.questionDe = `${String(item.questionDe).trim()} ${cue}`;
   return { id: item.id, topic: item.topic, kind, shape: sentenceKind ? 'sentence' : 'gap', before, after: item.questionDe };

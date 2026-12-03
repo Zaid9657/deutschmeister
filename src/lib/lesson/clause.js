@@ -748,7 +748,9 @@ export function reader(text, ctx) {
     // „Kaffee von Milch“: what goes with it stands after „mit“.
     if (acc && (acc.stuff || acc.measure || ctx.isFood?.(acc.head) || /^(?:glas|tasse|stück|flasche|portion|teller|dose)$/u.test(acc.head)) && elems.some((e) => e.kind === 'pp' && e.prep === 'von' && e.np.stuff)) return null;
     if (lemma === 'heißen' && !pred && !wh) return null;
-    if (lemma === 'geben' && !dat && !(subj?.head === 'es' && acc) && takes === 'ad') return null;
+    // In a monetary transfer the recipient may be understood: „Ich gebe zwanzig Euro.“
+    if (lemma === 'geben' && !dat && !(subj?.head === 'es' && acc)
+      && !(acc?.money || acc?.head === 'geld') && takes === 'ad') return null;
     // „Das ist meine Tasche“, „Das sind meine Schlüssel“: what it is and the verb are one number.
     if (pred && ['das', 'was', 'wer', 'dies'].includes(subj?.head) && subj.kind === 'pron' && pred.agr && !(pred.kind === 'pron' && pred.head === 'das') && !agreesNumber(pred, persons)) return null;
     if (acc?.kind === 'pron' && ['mich', 'dich', 'euch'].includes(acc.head) && takes.startsWith('ad') && !dat) return null;

@@ -1,4 +1,5 @@
 import CommandHelp from './CommandHelp.jsx';
+import { TaskArabicHelp } from './ArabicHelp.jsx';
 import { guidedFeedback, feedbackReason } from '../../lib/lesson/guidedFeedback.js';
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
@@ -84,6 +85,7 @@ export default function WordOrderItem({ item, index, total, onResult, onNext, ey
       </h2>
       <Card className="mt-4 p-5 sm:p-6">
         <p className="text-[0.9375rem] text-graphite">{(lang === 'de' ? item.promptDe : item.promptEn) || t('wordOrder.instructions', lang)}</p>
+        <TaskArabicHelp taskEn={item.promptEn} />
 
         <div>
           <p className="mt-5 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">

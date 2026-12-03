@@ -581,6 +581,12 @@ test('DaF review #4 MAJOR 6: every A1.2 dialogue question names the sentence tha
   // Quittung?") carries the question it stands for, or opens a topic that the next question in its
   // own turn asks about („Und die Wohnung? Wie viele Zimmer hat sie?"). A question without an
   // annotation fails, and so does an annotation whose question is gone.
+  const l3 = CURRICULUM_A12.lektionen.find(l => l.id === 'a1.2-l03');
+  const l3Reply = meaning => {
+    const chunk = l3.guided.chunks.find(chunk => chunk.meaning.answer === meaning);
+    assert.ok(chunk, meaning);
+    return chunk.say.line;
+  };
   const ANSWERS = {
     1: [
       ['Wie komme ich zum Rathaus?', 1, 'Zuerst gehen Sie geradeaus bis zur Kirche.', 'art'],
@@ -602,13 +608,12 @@ test('DaF review #4 MAJOR 6: every A1.2 dialogue question names the sentence tha
       ['Wann kann ich kommen?', 9, 'Am Montag.', 'zeit'],
     ],
     3: [
-      ['Ana, was machst du heute in der Stadt?', 1, 'Ich brauche einen Supermarkt und einen Markt.', 'sache'],
-      ['Gehst du?', 3, 'Ja.', 'ja'],
-      ['Und die Kasse?', null, null, 'thema'],
-      ['Bezahlst du ein Kilo Brot?', 5, 'Ja.', 'ja'],
-      ['Und danach?', null, null, 'thema'],
-      ['Gehst du lieber in das Museum oder das Restaurant?', 7, 'Lieber das Museum.', 'auswahl'],
-      ['Und die Quittung?', 9, 'Die Quittung ist hier.', 'ort', 'Wo ist die Quittung?'],
+      ["Ana, was machst du heute in der Stadt?", l3Reply("A supermarket and a market."), "Ich brauche einen Supermarkt und einen Markt.", "sache"],
+      ["Was brauchst du?", l3Reply("A kilo of bread and three pieces of cake."), "Ein Kilo Brot und drei Stück Kuchen.", "sache"],
+      ["Bezahlst du?", l3Reply("Ana."), "Ja.", "ja"],
+      ["Und danach?", null, null, "thema"],
+      ["Gehst du lieber in das Museum oder das Restaurant?", l3Reply("To the museum."), "Lieber das Museum.", "auswahl"],
+      ["Brauchst du sie?", l3Reply("The receipt."), "Ja.", "ja"],
     ],
     4: [
       ['Und das Kissen?', null, null, 'thema'],

@@ -69,6 +69,8 @@ export function itemInstructionEntries(item) {
   const en = item.questionEn || item.promptEn || '';
   const exact = taskArabic(en);
   if (exact) entries.push({ source: en, arabic: exact });
+  for (const match of en.matchAll(/\bUse an? (definite|indefinite) article\b/giu)) entries.push({ source: match[0], arabic: match[1].toLowerCase()==='definite' ? 'استعملوا أداة التعريف.' : 'استعملوا أداة التنكير.' });
+  for (const match of en.matchAll(/\buse [“„"']?(ein|eine|einen|einem|einer|eines)[”"']?(?=[).,;\s]|$)/giu)) entries.push({ source: match[0], arabic: 'استعملوا أداة التنكير ' + match[1] + ' بالصيغة المناسبة.' });
   let m = en.match(/Begin with “([^”]+)”/u);
   if (m) entries.push({ source: m[0], arabic: 'ابدؤوا بـ ' + m[1] + '.' });
   if (/Write the (?:whole|complete) sentence/u.test(en)) entries.push({ source: 'Write the whole sentence.', arabic: 'اكتبوا الجملة كاملة، وليس الكلمة الناقصة فقط.' });

@@ -1688,98 +1688,917 @@ export const CURRICULUM_A12 = {
       practiceRule: { topics: ['numbers-counting', 'basic-sentence-structure'], typedMin: 3 },
     },
     {
-      nr: 3,
-      id: 'a1.2-l03',
-      slug: 'in-der-stadt-unterwegs',
-      title: 'In der Stadt unterwegs',
-      situation: 'In der Stadt: Wege erledigen und einkaufen',
-      handlungsfeld: 'Einkaufen und Dienstleistungen: Erledigungen in der Stadt machen',
-      canDo: [
-        'Ich kann sagen, was ich in der Stadt brauche.',
-        'Ich kann an der Kasse bezahlen und nach der Quittung fragen.',
-        'Ich kann nennen, welche Geschäfte es in der Stadt gibt.',
-        'Ich kann eine Menge angeben: ein Kilo, ein Stück.',
+      "nr": 3,
+      "id": "a1.2-l03",
+      "slug": "in-der-stadt-unterwegs",
+      "title": "In der Stadt unterwegs",
+      "situation": "In der Stadt: Wege erledigen und einkaufen",
+      "handlungsfeld": "Einkaufen und Dienstleistungen: Erledigungen in der Stadt machen",
+      "canDo": [
+        "Ich kann sagen, was ich in der Stadt brauche.",
+        "Ich kann an der Kasse bezahlen und nach der Quittung fragen.",
+        "Ich kann nennen, welche Geschäfte es in der Stadt gibt.",
+        "Ich kann eine Menge angeben: ein Kilo, ein Stück."
       ],
-      examTeile: ['Lesen Teil 3', 'Sprechen Teil 2', 'Schreiben Teil 1'],
-      grammarSlugs: ['accusative-intro', 'basic-sentence-structure'],
-      primarySlug: 'accusative-intro',
-      minutes: 15,
-      wortfeld: [
-        { de: 'der Supermarkt', word: 'Supermarkt', article: 'der', plural: 'Supermärkte', en: 'supermarket', wordId: '0e507c5f-9057-4202-b753-a266af2c0845' },
-        { de: 'das Kaufhaus', word: 'Kaufhaus', exampleDe: 'Das Kaufhaus ist am Markt.', article: 'das', plural: 'Kaufhäuser', en: 'department store', wordId: 'fc1826c4-09d4-48b0-8973-34eea007a845' },
-        { de: 'das Geschäft', word: 'Geschäft', exampleDe: 'Das Geschäft ist neben der Bank.', article: 'das', plural: 'Geschäfte', en: 'shop, store', wordId: 'ee7de14f-c44a-48b3-9a3a-df80dc49094e' },
-        { de: 'der Markt', word: 'Markt', article: 'der', plural: 'Märkte', en: 'market', wordId: 'e9e7158e-da91-4113-9fc0-0a6d835bfeec' },
-        { de: 'die Bibliothek', word: 'Bibliothek', exampleDe: 'Die Bibliothek ist neben der Schule.', article: 'die', plural: 'Bibliotheken', en: 'library', wordId: 'a902212b-82bb-44f3-beca-1013d6001d13' },
-        { de: 'das Museum', word: 'Museum', article: 'das', plural: 'Museen', en: 'museum', wordId: '2a9d1fd1-7930-4010-954d-108c77e4005c' },
-        { de: 'der Park', word: 'Park', article: 'der', plural: 'Parks', en: 'park', wordId: '98c38429-2843-41c4-952a-5a13a8ca5cad' },
-        { de: 'das Restaurant', word: 'Restaurant', article: 'das', plural: 'Restaurants', en: 'restaurant', wordId: '52e90e80-5aaa-4e64-a587-451295dfe8a4' },
-        { de: 'das Krankenhaus', word: 'Krankenhaus', article: 'das', plural: 'Krankenhäuser', en: 'hospital', wordId: 'b7c2b223-9854-4b28-b09d-496dca4d8415' },
-        { de: 'die Schule', word: 'Schule', article: 'die', plural: 'Schulen', en: 'school', wordId: '60094c99-4e45-4c20-84e9-d512865c3d59' },
-        { de: 'die Kasse', word: 'Kasse', article: 'die', plural: 'Kassen', en: 'checkout, cash desk', wordId: '7dc7fef3-0e10-4ee0-8b2d-7b1494839873' },
-        { de: 'die Quittung', word: 'Quittung', article: 'die', plural: 'Quittungen', en: 'receipt', wordId: '346be142-ee35-4acc-afb0-385aa8e7ff5e' },
-        { de: 'bezahlen', word: 'bezahlen', article: null, plural: null, en: 'to pay', wordId: 'e98a75ce-591d-4672-a789-2851e2989a5b' },
-        { de: 'das Geld', word: 'Geld', article: 'das', plural: '—', en: 'money', wordId: 'a2a37658-f0f4-4778-8ea0-68344661d168' },
-        { de: 'das Kilo', word: 'Kilo', article: 'das', plural: 'Kilo', en: 'kilo(gram)', wordId: '6969abbd-5859-4552-83c2-140cf5ebb7a5' },
-        { de: 'das Stück', word: 'Stück', article: 'das', plural: 'Stück', en: 'piece', wordId: '0cc9de6f-ba21-49b0-948e-1ce70e45ae02' },
-        // M7 (2026-10-16): the comparatives the Goethe A1 word list carries as words of their own.
-        { de: 'lieber', word: 'lieber', article: null, plural: null, en: 'rather (gern → lieber)' },
-        { de: 'besser', word: 'besser', article: null, plural: null, en: 'better (gut → besser)' },
+      "examTeile": [
+        "Lesen Teil 3",
+        "Sprechen Teil 2",
+        "Schreiben Teil 1"
       ],
-      dialog: {
-        title: 'Erledigungen am Nachmittag',
-        setting: 'Lena und Ana gehen zusammen in die Stadt.',
-        lines: [
-          { speaker: 'Lena', de: 'Ana, was machst du heute in der Stadt?', en: 'Ana, what are you doing in town today?' },
-          { speaker: 'Ana', de: 'Ich brauche einen Supermarkt und einen Markt.', en: 'I need a supermarket and a market.' },
-          { speaker: 'Lena', de: 'Der Markt am Park hat auch Brot. Gehst du?', en: 'The market by the park has bread too. Are you going?' },
-          { speaker: 'Ana', de: 'Ja. Danach brauche ich zehn Euro für das Museum.', en: 'Yes. After that I need ten euros for the museum.' },
-          { speaker: 'Lena', de: 'Und die Kasse? Bezahlst du ein Kilo Brot?', en: 'And the till? Are you paying for a kilo of bread?' },
-          { speaker: 'Ana', de: 'Ja. Ich bezahle zwölf Euro für das Brot und den Kuchen.', en: 'Yes. I pay twelve euros for the bread and the cake.' },
-          { speaker: 'Lena', de: 'Und danach? Gehst du lieber in das Museum oder das Restaurant?', en: 'And then? Would you rather go to the museum or the restaurant?' },
-          { speaker: 'Ana', de: 'Lieber das Museum. Das Restaurant ist am Abend besser.', en: 'The museum. The restaurant is better in the evening.' },
-          { speaker: 'Lena', de: 'Meine Schule ist hier, das Krankenhaus auch. Und die Quittung?', en: 'My school is here, the hospital too. And the receipt?' },
-          { speaker: 'Ana', de: 'Die Quittung ist hier. Ich habe drei Stück Kuchen.', en: 'The receipt is here. I have three pieces of cake.' },
-        ],
-      },
-      pretest: {
-        promptDe: 'Sagen Sie, was Sie heute in der Stadt brauchen.',
-        promptEn: 'Say what you need in town today.',
-        model: 'Ich brauche einen Supermarkt.',
-        accepted: ['Ich brauche', 'Ich kaufe', 'Ich gehe'],
-      },
-      notice: {
-        title: 'Der Akkusativ: den und einen',
-        bodyDe: 'Viele Verben verlangen ein Objekt im Akkusativ: brauchen, kaufen, bezahlen. Nur das Maskulinum ändert die Form: der Kuchen → **den** Kuchen, ein Supermarkt → **einen** Supermarkt. Feminin, Neutrum und Plural bleiben gleich: die Quittung, das Geld, das Museum. Die Form keinen kommt in Lektion 4 dazu. Vorlieben: gern → **lieber**, gut → **besser**.',
-        bodyEn: 'Many verbs take an object in the accusative: brauchen (need), kaufen (buy), bezahlen (pay for). Only masculine nouns change: der Kuchen → **den** Kuchen, ein Supermarkt → **einen** Supermarkt. Feminine, neuter and plural stay the same: die Quittung, das Geld, das Museum. The form keinen follows in Lektion 4. Preferences: gern → **lieber** (rather), gut → **besser** (better).',
-        examples: ['Ich brauche einen Supermarkt und einen Markt.', 'Ja. Ich bezahle zwölf Euro für das Brot und den Kuchen.'],
-        ruleSlug: 'accusative-intro',
-      },
-      phonetik: { focus: 'Die Endung -en klingt kurz: einen, den', items: ['ei-nen MARKT', 'den KU-chen', 'den SU-per-markt'] },
-      hoeren: { kind: 'dictation', lines: [1, 5] },
-      sprechen: {
-        readAloud: [4, 7],
-        open: {
-          teil: 'Sprechen Teil 2',
-          promptDe: 'Sagen Sie im Kaufhaus, was Sie brauchen, und fragen Sie nach dem Geschäft.',
-          promptEn: 'In the department store, say what you need and ask for the shop.',
-          hintWords: ['das Kaufhaus', 'das Geschäft', 'brauchen'],
-          // Sie — der Gegenüber ist Verkaufspersonal (Mission 3, „helpful supermarket employee“).
-          anrede: 'Sie',
-          missionOrder: 3,
+      "grammarSlugs": [
+        "accusative-intro",
+        "basic-sentence-structure"
+      ],
+      "primarySlug": "accusative-intro",
+      "minutes": 15,
+      "wortfeld": [
+        {
+          "de": "der Supermarkt",
+          "word": "Supermarkt",
+          "article": "der",
+          "plural": "Supermärkte",
+          "en": "supermarket",
+          "wordId": "0e507c5f-9057-4202-b753-a266af2c0845"
         },
+        {
+          "de": "das Kaufhaus",
+          "word": "Kaufhaus",
+          "exampleDe": "Das Kaufhaus ist am Markt.",
+          "article": "das",
+          "plural": "Kaufhäuser",
+          "en": "department store",
+          "wordId": "fc1826c4-09d4-48b0-8973-34eea007a845"
+        },
+        {
+          "de": "das Geschäft",
+          "word": "Geschäft",
+          "exampleDe": "Das Geschäft ist neben der Bank.",
+          "article": "das",
+          "plural": "Geschäfte",
+          "en": "shop, store",
+          "wordId": "ee7de14f-c44a-48b3-9a3a-df80dc49094e"
+        },
+        {
+          "de": "der Markt",
+          "word": "Markt",
+          "article": "der",
+          "plural": "Märkte",
+          "en": "market",
+          "wordId": "e9e7158e-da91-4113-9fc0-0a6d835bfeec"
+        },
+        {
+          "de": "die Bibliothek",
+          "word": "Bibliothek",
+          "exampleDe": "Die Bibliothek ist neben der Schule.",
+          "article": "die",
+          "plural": "Bibliotheken",
+          "en": "library",
+          "wordId": "a902212b-82bb-44f3-beca-1013d6001d13"
+        },
+        {
+          "de": "das Museum",
+          "word": "Museum",
+          "article": "das",
+          "plural": "Museen",
+          "en": "museum",
+          "wordId": "2a9d1fd1-7930-4010-954d-108c77e4005c"
+        },
+        {
+          "de": "der Park",
+          "word": "Park",
+          "article": "der",
+          "plural": "Parks",
+          "en": "park",
+          "wordId": "98c38429-2843-41c4-952a-5a13a8ca5cad"
+        },
+        {
+          "de": "das Restaurant",
+          "word": "Restaurant",
+          "article": "das",
+          "plural": "Restaurants",
+          "en": "restaurant",
+          "wordId": "52e90e80-5aaa-4e64-a587-451295dfe8a4"
+        },
+        {
+          "de": "das Krankenhaus",
+          "word": "Krankenhaus",
+          "article": "das",
+          "plural": "Krankenhäuser",
+          "en": "hospital",
+          "wordId": "b7c2b223-9854-4b28-b09d-496dca4d8415",
+          "exampleDe": "Das Krankenhaus ist neben der Schule."
+        },
+        {
+          "de": "die Schule",
+          "word": "Schule",
+          "article": "die",
+          "plural": "Schulen",
+          "en": "school",
+          "wordId": "60094c99-4e45-4c20-84e9-d512865c3d59",
+          "exampleDe": "Die Schule ist neben dem Krankenhaus."
+        },
+        {
+          "de": "die Kasse",
+          "word": "Kasse",
+          "article": "die",
+          "plural": "Kassen",
+          "en": "checkout, cash desk",
+          "wordId": "7dc7fef3-0e10-4ee0-8b2d-7b1494839873"
+        },
+        {
+          "de": "die Quittung",
+          "word": "Quittung",
+          "article": "die",
+          "plural": "Quittungen",
+          "en": "receipt",
+          "wordId": "346be142-ee35-4acc-afb0-385aa8e7ff5e"
+        },
+        {
+          "de": "bezahlen",
+          "word": "bezahlen",
+          "article": null,
+          "plural": null,
+          "en": "to pay",
+          "wordId": "e98a75ce-591d-4672-a789-2851e2989a5b"
+        },
+        {
+          "de": "das Geld",
+          "word": "Geld",
+          "article": "das",
+          "plural": "—",
+          "en": "money",
+          "wordId": "a2a37658-f0f4-4778-8ea0-68344661d168",
+          "exampleDe": "Hier ist das Geld."
+        },
+        {
+          "de": "geben", "word": "geben", "article": null, "plural": null,
+          "en": "to give", "wordId": null,
+          "exampleDe": "Ich gebe Ihnen zwanzig Euro.",
+          "exampleEn": "I give you twenty euros."
+        },
+        {
+          "de": "bekommen", "word": "bekommen", "article": null, "plural": null,
+          "en": "to receive", "wordId": null,
+          "exampleDe": "Sie bekommen acht Euro zurück.",
+          "exampleEn": "You receive eight euros in change."
+        },
+        {
+          "de": "zurück", "word": "zurück", "article": null, "plural": null,
+          "en": "back", "wordId": null,
+          "exampleDe": "Das kostet zwölf Euro. Ich gebe Ihnen zwanzig Euro. Ich bekomme acht Euro zurück.",
+          "exampleEn": "That costs twelve euros. I give you twenty euros. I receive eight euros in change."
+        },
+        {
+          "de": "das Kilo",
+          "word": "Kilo",
+          "article": "das",
+          "plural": "Kilo",
+          "en": "kilo(gram)",
+          "wordId": "6969abbd-5859-4552-83c2-140cf5ebb7a5"
+        },
+        {
+          "de": "das Stück",
+          "word": "Stück",
+          "article": "das",
+          "plural": "Stück",
+          "en": "piece",
+          "wordId": "0cc9de6f-ba21-49b0-948e-1ce70e45ae02"
+        },
+        {
+          "de": "lieber",
+          "word": "lieber",
+          "article": null,
+          "plural": null,
+          "en": "rather (gern → lieber)"
+        },
+        {
+          "de": "besser",
+          "word": "besser",
+          "article": null,
+          "plural": null,
+          "en": "better (gut → besser)"
+        }
+      ],
+      "dialog": {
+        "title": "Erledigungen am Nachmittag",
+        "setting": "Lena und Ana gehen zusammen zum Markt. Ana bezahlt Brot und Kuchen; Lena nimmt die Quittung mit.",
+        "lines": [
+          {
+            "speaker": "Lena",
+            "de": "Ana, was machst du heute in der Stadt?",
+            "en": "Ana, what are you doing in town today?"
+          },
+          {
+            "speaker": "Ana",
+            "de": "Ich brauche einen Supermarkt und einen Markt.",
+            "en": "I need a supermarket and a market."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Der Markt am Park hat auch Brot. Was brauchst du?",
+            "en": "The market by the park has bread too. What do you need?"
+          },
+          {
+            "speaker": "Ana",
+            "de": "Ein Kilo Brot und drei Stück Kuchen.",
+            "en": "One kilo of bread and three pieces of cake."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Hier ist die Kasse. Bezahlst du?",
+            "en": "Here is the till. Are you paying?"
+          },
+          {
+            "speaker": "Ana",
+            "de": "Ja. Ich bezahle zwölf Euro für das Brot und den Kuchen.",
+            "en": "Yes. I pay twelve euros for the bread and the cake."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Und danach? Gehst du lieber in das Museum oder das Restaurant?",
+            "en": "And then? Would you rather go to the museum or the restaurant?"
+          },
+          {
+            "speaker": "Ana",
+            "de": "Lieber das Museum. Das Restaurant ist am Abend besser.",
+            "en": "The museum. The restaurant is better in the evening."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Die Quittung ist hier. Brauchst du sie?",
+            "en": "The receipt is here. Do you need it?"
+          },
+          {
+            "speaker": "Ana",
+            "de": "Ja. Ich brauche die Quittung, bitte.",
+            "en": "Yes. I need the receipt, please."
+          }
+        ]
       },
-      schreiben: {
-        kind: 'formular',
-        taskKey: 'a12-l03',
-        taskDe: 'Ana Chakiri wohnt in Bremen und hat am Donnerstag Kurs. Sie möchte Bücher lesen und geht in die Bibliothek. Füllen Sie die Anmeldung für die Bibliothek aus.',
-        taskEn: 'Ana Chakiri lives in Bremen and has her course on Thursday. She wants to read books and goes to the library. Fill in the library registration form.',
-        fields: ['Familienname', 'Vorname', 'Stadt', 'Tag', 'Unterschrift'],
-        minWords: 5,
-        maxWords: 40,
-        sample: 'Familienname: Chakiri / Vorname: Ana / Stadt: Bremen / Tag: Donnerstag / Unterschrift: A. Chakiri',
+      "pretest": {
+        "promptDe": "Sagen Sie, was Sie heute in der Stadt brauchen.",
+        "promptEn": "Say what you need in town today.",
+        "model": "Ich brauche einen Supermarkt.",
+        "accepted": [
+          "Ich brauche",
+          "Ich kaufe",
+          "Ich gehe"
+        ]
       },
-      links: { listeningExercise: null, readingOrder: 8 },
-      practiceRule: { topics: ['accusative-intro'], typedMin: 4 },
+      "notice": {
+        "title": "Der Akkusativ: den und einen",
+        "bodyDe": "Nach brauchen, kaufen und bezahlen steht das Objekt im Akkusativ. Maskulin: der Kuchen → **den** Kuchen, ein Supermarkt → **einen** Supermarkt. Feminin, Neutrum und Plural bleiben gleich. Mengen: ein Kilo Brot, drei Stück Kuchen. An der Kasse: „Kann ich bitte die Quittung haben?“ Vorlieben: gern → **lieber**, gut → **besser**.",
+        "bodyEn": "After brauchen (need), kaufen (buy) and bezahlen (pay for), the object is accusative. Masculine: der Kuchen → **den** Kuchen, ein Supermarkt → **einen** Supermarkt. Feminine, neuter and plural stay the same. Quantities: ein Kilo Brot, drei Stück Kuchen. At the till: “Kann ich bitte die Quittung haben?” Preferences: gern → **lieber** (rather), gut → **besser** (better).",
+        "examples": [
+          "Ich brauche einen Supermarkt und einen Markt.",
+          "Ja. Ich bezahle zwölf Euro für das Brot und den Kuchen."
+        ],
+        "ruleSlug": "accusative-intro",
+        "bodyAr": "بعد الأفعال brauchen (يحتاج) وkaufen (يشتري) وbezahlen (يدفع ثمن) يأتي المفعول به في حالة النصب. في المذكر: der Kuchen تصبح **den** Kuchen، وein Supermarkt تصبح **einen** Supermarkt. لا تتغير صيغة المؤنث والمحايد والجمع. للكميات: ein Kilo Brot (كيلو من الخبز)، drei Stück Kuchen (ثلاث قطع من الكعك). عند الدفع: «Kann ich bitte die Quittung haben?» (هل يمكنني الحصول على الإيصال من فضلك؟). للتفضيل: gern تصبح **lieber**، وgut تصبح **besser**."
+      },
+      "phonetik": {
+        "focus": "Die Endung -en klingt kurz: einen, den",
+        "items": [
+          "einen MARKT",
+          "den KU-chen",
+          "den SU-per-markt"
+        ]
+      },
+      "hoeren": {
+        "kind": "dictation",
+        "lines": [
+          1,
+          5
+        ]
+      },
+      "sprechen": {
+        "readAloud": [
+          4,
+          7
+        ],
+        "open": {
+          "teil": "Sprechen Teil 2",
+          "promptDe": "Sagen Sie im Kaufhaus, was Sie brauchen, und fragen Sie nach dem Geschäft.",
+          "promptEn": "In the department store, say what you need and ask for the shop.",
+          "hintWords": [
+            "das Kaufhaus",
+            "das Geschäft",
+            "brauchen"
+          ],
+          "anrede": "Sie",
+          "missionOrder": 3
+        }
+      },
+      "schreiben": {
+        "kind": "formular",
+        "taskKey": "a12-l03",
+        "taskDe": "Ana Chakiri wohnt in Bremen und möchte Bücher lesen. Sie geht am Donnerstag in die Bibliothek. Füllen Sie die Anmeldung für die Bibliothek aus.",
+        "taskEn": "Ana Chakiri lives in Bremen and wants to read books. She is going to the library on Thursday. Fill in the library registration form.",
+        "fields": [
+          "Familienname",
+          "Vorname",
+          "Stadt",
+          "Tag",
+          "Unterschrift"
+        ],
+        "minWords": 5,
+        "maxWords": 40,
+        "sample": "Familienname: Chakiri / Vorname: Ana / Stadt: Bremen / Tag: Donnerstag / Unterschrift: A. Chakiri"
+      },
+      "links": {
+        "listeningExercise": null,
+        "readingOrder": 8
+      },
+      "practiceRule": {
+        "topics": [
+          "accusative-intro"
+        ],
+        "typedMin": 4
+      },
+      "flow": "guided",
+      "guided": {
+        "previousFlow": {
+          "flow": "legacy",
+          "stageCounts": {
+            "pretest": 1,
+            "dialog": 10,
+            "wortfeld": 18,
+            "notice": 1,
+            "phonetik": 3,
+            "practice": 7,
+            "derived": 3,
+            "dictation": 2,
+            "speaking": 3,
+            "writing": 1,
+            "requeue": null,
+            "recap": null
+          },
+          "items": {
+            "wortfeld": [
+              "0e507c5f-9057-4202-b753-a266af2c0845",
+              "fc1826c4-09d4-48b0-8973-34eea007a845",
+              "ee7de14f-c44a-48b3-9a3a-df80dc49094e",
+              "e9e7158e-da91-4113-9fc0-0a6d835bfeec",
+              "a902212b-82bb-44f3-beca-1013d6001d13",
+              "2a9d1fd1-7930-4010-954d-108c77e4005c",
+              "98c38429-2843-41c4-952a-5a13a8ca5cad",
+              "52e90e80-5aaa-4e64-a587-451295dfe8a4",
+              "b7c2b223-9854-4b28-b09d-496dca4d8415",
+              "60094c99-4e45-4c20-84e9-d512865c3d59",
+              "7dc7fef3-0e10-4ee0-8b2d-7b1494839873",
+              "346be142-ee35-4acc-afb0-385aa8e7ff5e",
+              "e98a75ce-591d-4672-a789-2851e2989a5b",
+              "a2a37658-f0f4-4778-8ea0-68344661d168",
+              "6969abbd-5859-4552-83c2-140cf5ebb7a5",
+              "0cc9de6f-ba21-49b0-948e-1ce70e45ae02",
+              "lieber",
+              "besser"
+            ]
+          }
+        },
+        "chunks": [
+          {
+            "from": 0,
+            "to": 2,
+            "meaningLines": "ee7d40e4",
+            "meaning": {
+              "promptDe": "Was braucht Ana in der Stadt? Wählen Sie die Bedeutung.",
+              "promptEn": "What does Ana need in town? Choose the meaning.",
+              "options": [
+                "A supermarket and a market.",
+                "A hotel and a bank.",
+                "A school and a hospital."
+              ],
+              "optionsDe": [
+                "Einen Supermarkt und einen Markt.",
+                "Ein Hotel und eine Bank.",
+                "Eine Schule und ein Krankenhaus."
+              ],
+              "answer": "A supermarket and a market."
+            },
+            "say": {
+              "line": 1
+            }
+          },
+          {
+            "from": 2,
+            "to": 4,
+            "meaningLines": "e28e471f",
+            "meaning": {
+              "promptDe": "Was möchte Ana kaufen? Wählen Sie die Bedeutung.",
+              "promptEn": "What does Ana want to buy? Choose the meaning.",
+              "options": [
+                "A kilo of bread and three pieces of cake.",
+                "Three kilos of bread and one piece of cake.",
+                "Only a kilo of bread."
+              ],
+              "optionsDe": [
+                "Ein Kilo Brot und drei Stück Kuchen.",
+                "Drei Kilo Brot und ein Stück Kuchen.",
+                "Nur ein Kilo Brot."
+              ],
+              "answer": "A kilo of bread and three pieces of cake."
+            },
+            "say": {
+              "line": 3
+            }
+          },
+          {
+            "from": 4,
+            "to": 6,
+            "meaningLines": "3bd6d6cc",
+            "meaning": {
+              "promptDe": "Wer bezahlt das Brot und den Kuchen? Wählen Sie die Bedeutung.",
+              "promptEn": "Who pays for the bread and cake? Choose the meaning.",
+              "options": [
+                "Ana.",
+                "Lena.",
+                "Both pay six euros."
+              ],
+              "optionsDe": [
+                "Ana.",
+                "Lena.",
+                "Beide bezahlen sechs Euro."
+              ],
+              "answer": "Ana."
+            },
+            "say": {
+              "line": 5
+            }
+          },
+          {
+            "from": 6,
+            "to": 8,
+            "meaningLines": "94914659",
+            "meaning": {
+              "promptDe": "Wohin möchte Ana zuerst? Wählen Sie die Bedeutung.",
+              "promptEn": "Where does Ana want to go first? Choose the meaning.",
+              "options": [
+                "To the museum.",
+                "To the restaurant.",
+                "To the hospital."
+              ],
+              "optionsDe": [
+                "Ins Museum.",
+                "Ins Restaurant.",
+                "Ins Krankenhaus."
+              ],
+              "answer": "To the museum."
+            },
+            "say": {
+              "line": 7
+            }
+          },
+          {
+            "from": 8,
+            "to": 10,
+            "meaningLines": "5becaee9",
+            "meaning": {
+              "promptDe": "Was möchte Ana von Lena haben? Wählen Sie die Bedeutung.",
+              "promptEn": "What does Ana want from Lena? Choose the meaning.",
+              "options": [
+                "The receipt.",
+                "The money.",
+                "The bread."
+              ],
+              "optionsDe": [
+                "Die Quittung.",
+                "Das Geld.",
+                "Das Brot."
+              ],
+              "answer": "The receipt."
+            },
+            "say": {
+              "line": 9
+            }
+          }
+        ],
+        "read": {
+          "titleDe": "Lenas Nachricht vor dem Einkauf",
+          "titleEn": "Lena’s message before shopping",
+          "instructionDe": "Lesen Sie die neue Nachricht von Lena. Beantworten Sie die zwei Fragen.",
+          "instructionEn": "Read the new message from Lena. Answer the two questions.",
+          "text": "Hallo Ana! Heute brauche ich zwei Kilo Brot und ein Stück Kuchen. In der Stadt gibt es einen Supermarkt und ein Kaufhaus. Am Park ist auch ein Geschäft. Die Bibliothek ist neben der Schule, das Krankenhaus am Markt. Hier ist das Geld: zwanzig Euro. An der Kasse geht es so: Verkäuferin: „Das kostet zwölf Euro.“ Lena: „Ich gebe Ihnen zwanzig Euro.“ Verkäuferin: „Sie bekommen acht Euro zurück.“ Dann: „Kann ich bitte eine Quittung für das Brot haben?“ Bis gleich! Lena",
+          "questions": [
+            {
+              "promptDe": "Wie viel Brot braucht Lena? Wählen Sie die Antwort.",
+              "promptEn": "How much bread does Lena need? Choose the answer.",
+              "options": [
+                "Two kilos.",
+                "One kilo.",
+                "Three pieces."
+              ],
+              "optionsDe": [
+                "Zwei Kilo.",
+                "Ein Kilo.",
+                "Drei Stück."
+              ],
+              "answer": "Two kilos.",
+              "explanationDe": "Lena schreibt: Heute brauche ich zwei Kilo Brot und ein Stück Kuchen.",
+              "explanationEn": "Lena writes that she needs two kilos of bread and one piece of cake."
+            },
+            {
+              "promptDe": "Welche Geschäfte gibt es in der Stadt? Wählen Sie die Antwort.",
+              "promptEn": "What shops are there in town? Choose the answer.",
+              "options": [
+                "A supermarket and a department store.",
+                "A school and a hospital.",
+                "A museum and a library."
+              ],
+              "optionsDe": [
+                "Ein Supermarkt und ein Kaufhaus.",
+                "Eine Schule und ein Krankenhaus.",
+                "Ein Museum und eine Bibliothek."
+              ],
+              "answer": "A supermarket and a department store.",
+              "explanationDe": "In der Nachricht steht: In der Stadt gibt es einen Supermarkt und ein Kaufhaus.",
+              "explanationEn": "The message says there is a supermarket and a department store in town."
+            }
+          ]
+        },
+        "check": {
+          "partner": "An der Kasse",
+          "open": {
+            "de": "Sie kaufen am Markt Brot und Kuchen. Lesen Sie Ihre Angaben. Antworten und fragen Sie mit eigenen Worten. Sie können sprechen oder tippen.",
+            "en": "You buy bread and cake at the market. Read your facts. Answer and ask in your own words. You can speak or type."
+          },
+          "passed": {
+            "de": "Sie haben einen Einkauf besprochen, Mengen angegeben, Geld gegeben, nach einer Quittung gefragt und Geschäfte genannt.",
+            "en": "You discussed a purchase, gave quantities, offered money, asked for a receipt and named shops."
+          },
+          "shown": [
+            {
+              "de": "Ich kann mit vorgegebenen Angaben sagen, was ich einkaufen möchte.",
+              "en": "I can use given facts to say what I want to buy."
+            },
+            {
+              "de": "Ich kann mit einem vorgegebenen Betrag bezahlen und nach einer Quittung fragen.",
+              "en": "I can offer a given amount in payment and ask for a receipt."
+            },
+            {
+              "de": "Ich kann mit vorgegebenen Angaben nennen, welche Geschäfte es gibt.",
+              "en": "I can name the shops using supplied facts."
+            },
+            {
+              "de": "Ich kann vorgegebene Mengen mit Kilo und Stück angeben.",
+              "en": "I can give supplied quantities in kilos and pieces."
+            }
+          ],
+          "turns": [
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Guten Tag! Was brauchen Sie?",
+                "en": "Hello! What do you need?"
+              },
+              "taskDe": "Ihr Einkauf: Brot. Antworten Sie in einem Satz.",
+              "taskEn": "Your purchase: bread. Answer in one sentence.",
+              "meaning": {
+                "domain": "shopping",
+                "act": "need",
+                "goods": [
+                  "Brot"
+                ],
+                "oneSentence": true
+              },
+              "accepted": [
+                "Ich brauche Brot."
+              ],
+              "slot": "need",
+              "example": "Ich brauche Brot.",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Guten Tag! Was brauchen Sie?",
+                    "en": "Hello! What do you need?"
+                  },
+                  "taskDe": "Ihr Einkauf: Kuchen. Antworten Sie in einem Satz.",
+                  "taskEn": "Your purchase: cake. Answer in one sentence.",
+                  "meaning": {
+                    "domain": "shopping",
+                    "act": "need",
+                    "goods": [
+                      "Kuchen"
+                    ],
+                    "oneSentence": true
+                  },
+                  "accepted": [
+                    "Ich brauche Kuchen."
+                  ],
+                  "slot": "need",
+                  "example": "Ich brauche Kuchen."
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Wie viel Brot möchten Sie?",
+                "en": "How much bread would you like?"
+              },
+              "taskDe": "Ihre Menge: 1 Kilo Brot. Antworten Sie.",
+              "taskEn": "Your quantity: 1 kilo of bread. Answer.",
+              "meaning": {
+                "domain": "shopping",
+                "act": "quantity",
+                "goods": "Brot",
+                "unit": "Kilo",
+                "value": 1
+              },
+              "accepted": [
+                "Ein Kilo Brot."
+              ],
+              "slot": "quantity",
+              "example": "Ein Kilo Brot.",
+              "variants": [
+                {},
+                {
+                  "canDo": 3,
+                  "cue": {
+                    "de": "Wie viel Kuchen möchten Sie?",
+                    "en": "How much cake would you like?"
+                  },
+                  "taskDe": "Ihre Menge: 2 Stück Kuchen. Antworten Sie.",
+                  "taskEn": "Your quantity: 2 pieces of cake. Answer.",
+                  "meaning": {
+                    "domain": "shopping",
+                    "act": "quantity",
+                    "goods": "Kuchen",
+                    "unit": "Stück",
+                    "value": 2
+                  },
+                  "accepted": [
+                    "Zwei Stück Kuchen."
+                  ],
+                  "slot": "quantity",
+                  "example": "Zwei Stück Kuchen."
+                }
+              ]
+            },
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Und möchten Sie auch Kuchen?",
+                "en": "And would you like some cake too?"
+              },
+              "taskDe": "Ihr Einkauf: auch Kuchen. Antworten Sie in einem Satz.",
+              "taskEn": "Your purchase: cake too. Answer in one sentence.",
+              "meaning": {
+                "domain": "shopping",
+                "act": "need",
+                "goods": [
+                  "Kuchen"
+                ],
+                "oneSentence": true
+              },
+              "accepted": [
+                "Ich möchte auch Kuchen."
+              ],
+              "slot": "need",
+              "example": "Ich möchte auch Kuchen.",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Und möchten Sie auch Brot?",
+                    "en": "And would you like some bread too?"
+                  },
+                  "taskDe": "Ihr Einkauf: auch Brot. Antworten Sie in einem Satz.",
+                  "taskEn": "Your purchase: bread too. Answer in one sentence.",
+                  "meaning": {
+                    "domain": "shopping",
+                    "act": "need",
+                    "goods": [
+                      "Brot"
+                    ],
+                    "oneSentence": true
+                  },
+                  "accepted": [
+                    "Ich möchte auch Brot."
+                  ],
+                  "slot": "need",
+                  "example": "Ich möchte auch Brot."
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Wie viel Kuchen möchten Sie?",
+                "en": "How much cake would you like?"
+              },
+              "taskDe": "Ihre Menge: 3 Stück Kuchen. Antworten Sie.",
+              "taskEn": "Your quantity: 3 pieces of cake. Answer.",
+              "meaning": {
+                "domain": "shopping",
+                "act": "quantity",
+                "goods": "Kuchen",
+                "unit": "Stück",
+                "value": 3
+              },
+              "accepted": [
+                "Drei Stück Kuchen."
+              ],
+              "slot": "quantity",
+              "example": "Drei Stück Kuchen.",
+              "variants": [
+                {},
+                {
+                  "canDo": 3,
+                  "cue": {
+                    "de": "Wie viel Brot möchten Sie?",
+                    "en": "How much bread would you like?"
+                  },
+                  "taskDe": "Ihre Menge: 1 Kilo Brot. Antworten Sie.",
+                  "taskEn": "Your quantity: 1 kilo of bread. Answer.",
+                  "meaning": {
+                    "domain": "shopping",
+                    "act": "quantity",
+                    "goods": "Brot",
+                    "unit": "Kilo",
+                    "value": 1
+                  },
+                  "accepted": [
+                    "Ein Kilo Brot."
+                  ],
+                  "slot": "quantity",
+                  "example": "Ein Kilo Brot."
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "cue": {
+                "de": "Das macht zwölf Euro.",
+                "en": "That is twelve euros."
+              },
+              "taskDe": "Ihr Geld: 20 Euro. Sagen Sie, wie viel Sie geben.",
+              "taskEn": "Your money: 20 euros. Say how much you give.",
+              "meaning": {
+                "domain": "shopping",
+                "act": "payment",
+                "value": 20
+              },
+              "accepted": [
+                "Hier sind zwanzig Euro."
+              ],
+              "slot": "payment",
+              "example": "Hier sind zwanzig Euro.",
+              "variants": [
+                {},
+                {
+                  "canDo": 1,
+                  "cue": {
+                    "de": "Das macht neun Euro.",
+                    "en": "That is nine euros."
+                  },
+                  "taskDe": "Ihr Geld: 10 Euro. Sagen Sie, wie viel Sie geben.",
+                  "taskEn": "Your money: 10 euros. Say how much you give.",
+                  "meaning": {
+                    "domain": "shopping",
+                    "act": "payment",
+                    "value": 10
+                  },
+                  "accepted": [
+                    "Hier sind zehn Euro."
+                  ],
+                  "slot": "payment",
+                  "example": "Hier sind zehn Euro."
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "cue": {
+                "de": "Danke. Hier sind acht Euro.",
+                "en": "Thank you. Here are eight euros."
+              },
+              "taskDe": "Sie brauchen eine Quittung für das Brot. Fragen Sie danach.",
+              "taskEn": "You need a receipt for the bread. Ask for it.",
+              "meaning": {
+                "domain": "shopping",
+                "act": "receipt",
+                "goods": [
+                  "Brot"
+                ],
+                "subject": "Quittung"
+              },
+              "accepted": [
+                "Kann ich bitte eine Quittung für das Brot haben?"
+              ],
+              "slot": "receipt",
+              "example": "Kann ich bitte eine Quittung für das Brot haben?",
+              "variants": [
+                {},
+                {
+                  "canDo": 1,
+                  "cue": {
+                    "de": "Danke. Hier ist ein Euro.",
+                    "en": "Thank you. Here is one euro."
+                  },
+                  "taskDe": "Sie brauchen eine Quittung für den Kuchen. Fragen Sie danach.",
+                  "taskEn": "You need a receipt for the cake. Ask for it.",
+                  "meaning": {
+                    "domain": "shopping",
+                    "act": "receipt",
+                    "goods": [
+                      "Kuchen"
+                    ],
+                    "subject": "Quittung"
+                  },
+                  "accepted": [
+                    "Kann ich bitte eine Quittung für den Kuchen haben?"
+                  ],
+                  "slot": "receipt",
+                  "example": "Kann ich bitte eine Quittung für den Kuchen haben?"
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Ja. Ich bin neu hier. Welche Geschäfte gibt es hier?",
+                "en": "Yes. I am new here. What shops are there here?"
+              },
+              "taskDe": "Hier: Supermarkt, Kaufhaus. Nennen Sie beide Geschäfte.",
+              "taskEn": "Here: supermarket, department store. Name both shops.",
+              "meaning": {
+                "domain": "shopping",
+                "act": "inventory",
+                "members": [
+                  "Supermarkt",
+                  "Kaufhaus"
+                ],
+                "subject": "Stadt"
+              },
+              "accepted": [
+                "Es gibt einen Supermarkt und ein Kaufhaus."
+              ],
+              "slot": "inventory",
+              "example": "Es gibt einen Supermarkt und ein Kaufhaus.",
+              "variants": [
+                {},
+                {
+                  "canDo": 2,
+                  "cue": {
+                    "de": "Ja. Ich bin neu hier. Welche Geschäfte gibt es hier?",
+                    "en": "Yes. I am new here. What shops are there here?"
+                  },
+                  "taskDe": "Hier: Supermarkt, Geschäft. Nennen Sie beide Geschäfte.",
+                  "taskEn": "Here: supermarket, shop. Name both shops.",
+                  "meaning": {
+                    "domain": "shopping",
+                    "act": "inventory",
+                    "members": [
+                      "Supermarkt",
+                      "Geschäft"
+                    ],
+                    "subject": "Stadt"
+                  },
+                  "accepted": [
+                    "Es gibt einen Supermarkt und ein Geschäft."
+                  ],
+                  "slot": "inventory",
+                  "example": "Es gibt einen Supermarkt und ein Geschäft."
+                }
+              ]
+            }
+          ],
+          "repeat": [
+            [
+              {
+                "de": "Teil 1: der Einkauf",
+                "en": "Part 1: the purchase"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: die Kasse und die Quittung",
+                "en": "Part 1: the till and the receipt"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: die Nachricht",
+                "en": "Part 1: the message"
+              }
+            ],
+            [
+              {
+                "de": "Teil 2: die Mengen",
+                "en": "Part 2: quantities"
+              }
+            ]
+          ]
+        }
+      },
+      "nextHook": {
+        "de": "In Lektion 4 übernachtet Ana vor dem Umzug im Hotel: Was sagt sie, wenn die Steckdose nicht funktioniert?",
+        "en": "In Lesson 4 Ana stays at a hotel before moving: what does she say when the socket does not work?"
+      }
     },
     {
       nr: 4,

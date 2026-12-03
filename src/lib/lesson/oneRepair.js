@@ -47,7 +47,7 @@ export function smallWordsKnown(text, known) {
 /** [{ text, fault }]: the text after each single change, the surest kinds first. */
 const SET_NOUNS = new Set(['beruf', 'apparat', 'telefon', 'wochenende', 'geburtstag', 'hause', 'uhr', 'nacht', 'morgen', 'abend', 'mittag', 'vormittag', 'nachmittag', 'moment', 'viertel', 'halb', 'party', 'fest']);
 const SETTLED = (t, isPlace) => Boolean(t) && (t.kind !== 'w' || DAYS.some((d) => t.f.startsWith(d)) || MONTHS.includes(t.f) || NUMBER_WORDS.includes(t.f) || SET_NOUNS.has(t.f) || (t.cap && isPlace(t.raw)));
-export function repairs(text, { fragments = false, isPlace = () => false, isThing = () => false } = {}) {
+export function repairs(text, { fragments = false, isPlace = () => false, isThing = () => false, finiteForms = formsOf } = {}) {
   const T = tokenize(text);
   if (T.length > 18 || T.length < 2) return [];
   const out = [];
@@ -103,7 +103,7 @@ export function repairs(text, { fragments = false, isPlace = () => false, isThin
         const person = SEIN_PERSON[t.f];
         for (const r of person ? or.filter((x) => x.mood === 'inf') : []) {
           const lemma = r.sep ? r.lemma.slice(r.sep.length) : r.lemma;
-          const form = formsOf(lemma).find(([, persons]) => persons.includes(person))?.[0];
+          const form = finiteForms(lemma).find(([, persons]) => persons.includes(person))?.[0];
           if (!form) continue;
           const list = T.map((x, k) => (k === i ? { ...x, raw: starts[i] ? cap(form) : form, f: fold(form) } : x)).filter((_, k) => k !== o.i);
           const end = b - (o.i <= b ? 1 : 0);
@@ -138,7 +138,7 @@ export function repairs(text, { fragments = false, isPlace = () => false, isThin
       put([...others.slice(0, p), inside(t, i), ...others.slice(p)], 'order');
     }
     // Another person of it.
-    for (const r of readings.filter((x) => ['fin', 'inf', 'imp'].includes(x.mood) && !x.sep)) for (const [form] of formsOf(r.lemma)) if (fold(form) !== t.f) replace(i, form, 'agreement');
+    for (const r of readings.filter((x) => ['fin', 'inf', 'imp'].includes(x.mood) && !x.sep)) for (const [form] of finiteForms(r.lemma)) if (fold(form) !== t.f) replace(i, form, 'agreement');
     // haben for sein, a participle for an infinitive.
     if (AUXILIARY[t.f]) replace(i, AUXILIARY[t.f], 'auxiliary');
     for (const r of readings) {

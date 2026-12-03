@@ -1,7 +1,7 @@
 {
  "level": "a1.2",
  "builtFrom": "2026-08-24",
- "count": 426,
+ "count": 427,
  "items": [
   {
    "id": "61b02e29-d65b-4d7b-8138-c50e5fcf9366",
@@ -233,8 +233,8 @@
    "stage": 4,
    "difficulty": 1,
    "order": 8,
-   "questionDe": "Er braucht ___ Computer.",
-   "questionEn": "He needs ___ computer.",
+   "questionDe": "Er braucht ___ Computer. (ein)",
+   "questionEn": "He needs ___ computer. (use ein)",
    "options": [
     "der",
     "den",
@@ -2934,6 +2934,28 @@
    "hint": null,
    "minLektion": 8,
    "explanationEn": "An imperative drops the pronoun du, and a separable prefix goes to the end: **Mach den Fernseher aus!**"
+  },
+  {
+   "id": "1d8ab49e-a2bf-51ca-9af8-e7234d04967d",
+   "topic": "imperative",
+   "type": "multiple_choice",
+   "stage": 5,
+   "difficulty": 2,
+   "order": 9,
+   "questionDe": "Wie lautet der Sie-Imperativ von 'geben'?",
+   "questionEn": "What is the Sie-imperative of 'geben'? (formal command)",
+   "options": [
+    "Gebt!",
+    "Gib!",
+    "Gebe Sie!",
+    "Geben Sie!"
+   ],
+   "answer": "Geben Sie!",
+   "accepted": [],
+   "explanationDe": "Sie-Imperativ = Infinitiv + Sie, Verb zuerst.",
+   "explanationEn": "Sie-imperative = infinitive + Sie, verb first.",
+   "hint": null,
+   "minLektion": 8
   },
   {
    "id": "extra-a12-l08-09",

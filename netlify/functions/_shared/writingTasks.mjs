@@ -702,7 +702,7 @@ export const WRITING_TASKS = [
     minWords: 5,
     maxWords: 40,
     task:
-      'Ana Chakiri wohnt in Bremen und hat am Donnerstag Kurs. Sie möchte Bücher lesen und geht in die Bibliothek. ' +
+      'Ana Chakiri wohnt in Bremen und möchte Bücher lesen. Sie geht am Donnerstag in die Bibliothek. ' +
       'Füllen Sie die Anmeldung für die Bibliothek aus.',
     leitpunkte: [
       'Familienname',

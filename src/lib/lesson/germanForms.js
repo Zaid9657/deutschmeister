@@ -167,7 +167,11 @@ export const separableOf = (baseLemma) => SEP.get(baseLemma) || [];
 /** The verb readings of a word, folded. */
 export const verbReadings = (w) => FORMS.get(fold(w)) || [];
 /** The finite forms of a verb by person, for a verb in the wrong person. */
+// Derived polite lemmas (möchten from mögen) also have finite person forms.
 export const formsOf = (lemma) => (BASE.get(lemma)?.forms || []);
+// A full meaning verifier can also confirm repairs using derived finite readings.
+export const finiteFormsOf = (lemma) => (BASE.get(lemma)?.forms || [...FORMS].flatMap(([form, readings]) =>
+  readings.filter(r => r.lemma === lemma && r.mood === 'fin').map(r => [form, r.persons])));
 export const participleFor = (lemma) => BASE.get(lemma)?.part || null;
 export const isBaseVerb = (lemma) => BASE.has(lemma);
 export const PERSON_LIST = PERSONS;

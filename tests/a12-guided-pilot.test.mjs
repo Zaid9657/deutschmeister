@@ -17,14 +17,15 @@ const pool = JSON.parse(read('src/data/lessonPools/a12.json'));
 const pilot = c.lektionen[0];
 const build = (l = pilot, attempt = 1) => buildLesson({ curriculum: c, lektion: l, pool, attempt });
 
-test('every guided Lektion covers its scene and can-dos while Lektionen 3–12 stay legacy', () => {
+test('every guided Lektion covers its scene and can-dos while Lektionen 4–12 stay legacy', () => {
   assert.equal(pilot.flow, 'guided');
   assert.equal(pilot.guided.chunks.length, 5);
   assert.equal(pilot.guided.read.questions.length, 2);
   assert.equal(pilot.guided.check.turns.length, 8);
   assert.equal(pilot.wortfeld.length, 17, 'Nehmen Sie is the one added chunk for the tram instruction');
   assert.equal(c.lektionen[1].flow, 'guided');
-  for (const l of c.lektionen.slice(2)) assert.equal(l.flow, undefined);
+  assert.equal(c.lektionen[2].flow, 'guided');
+  for (const l of c.lektionen.slice(3)) assert.equal(l.flow, undefined);
   for (const curriculum of Object.values(CURRICULA)) {
     assert.deepEqual(guidedFindings(curriculum), []);
     for (const l of curriculum.lektionen.filter(l => l.flow === 'guided')) {
@@ -63,7 +64,7 @@ test('a retake changes every guided A1.2 task fact while keeping all four can-do
   assert.equal(first.length, lesson.guided.check.turns.length);
   assert.ok(first.length >= 6 && first.length <= 8, lesson.id);
   first.forEach((t, i) => assert.notDeepEqual([t.meaning, t.listen], [second[i].meaning, second[i].listen]));
-  assert.deepEqual([...new Set(second.map(t => t.canDo))], [0, 1, 2, 3]);
+  assert.deepEqual([...new Set(second.map(t => t.canDo))].sort(), [0, 1, 2, 3]);
  }
 });
 

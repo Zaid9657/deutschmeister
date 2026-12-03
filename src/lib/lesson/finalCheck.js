@@ -19,9 +19,9 @@
 //   example    a complete answer to show after a miss where the answer is the learner's own.
 //   nounFor    the family nouns that may stand where a pronoun stands („Meine Mutter" for „Sie").
 // Arabic-Indic and Persian digits are digits everywhere in the course (`westernDigits`, check.js).
-import { housingText, housingFloorRepairs, roomNoun } from './housingMeaning.js';
+import { housingText, housingFloorRepairs, shoppingNumberRepairs, roomNoun, shoppingNoun } from './housingMeaning.js';
 import { LETTER } from './guidedRead.js';
-import { RESULT, checkAnswer, levenshtein, numberWordsToDigits, westernDigits } from './check.js';
+import { RESULT, checkAnswer, levenshtein, numberWordsToDigits, repairedNumberWord, westernDigits } from './check.js';
 import { READALOUD_PASS_PCT } from './readaloud.js';
 import { COURSE_WORDS } from '../../data/courseWords.js';
 import { CURRICULUM_A11 } from '../../data/curricula/a11.js';
@@ -33,7 +33,7 @@ import { reader } from './clause.js';
 import { clockMinutes, relativeClock, invalidClock } from './clockTime.js';
 import { routeTask, routeMeaning, housingTask, housingMeaning, requiresVerbFirst, asked, meaning, senseless, valencyFault, agreementEllipsis } from './taskMeaning.js';
 import { certainlyNot, inOrder } from './clauseOrder.js';
-import { ADVERBS as GERMAN_ADVERBS, adjectiveForm, determinerOf, verbReadings } from './germanForms.js';
+import { ADVERBS as GERMAN_ADVERBS, adjectiveForm, determinerOf, verbReadings, finiteFormsOf } from './germanForms.js';
 import { repairs, smallWordsKnown } from './oneRepair.js';
 import { asCostQuestion, asHaveQuestion, asTimeQuestion, withoutAndYou, asWell, nounForPronoun, withoutAttribute, withoutDegree, withoutOccasion, withoutParty } from './answerRewrites.js';
 import { addressFault, counterQuestion, registerOf, courtesyOnly, withoutAsking, withoutCourtesy, withoutDemonstrative, withoutSmallWord } from './answerShapes.js';
@@ -3286,47 +3286,94 @@ function domainResult(turn, value) {
   if (!text || !turn.lexicon) return unverified;
   if (/(?<!\p{L})(?:du|dir|dich|dein(?:e|en|em|er|es|s)?)(?!\p{L})/iu.test(text)) return { result: RESULT.WRONG, fault: 'address' };
   const context = readingContext(turn.lexicon);
+  const inherited = housing ? courseLexicon(CURRICULUM_A11) : null;
   if (housing) {
-    const local = context.readings, inherited = courseLexicon(CURRICULUM_A11);
+    const local = context.readings;
     context.readings = noun => {
-      const current = local(noun), prior = readingsIn(inherited, noun);
-      return current || prior ? [...new Set([...(current || []), ...(prior || [])])] : null;
+      const current = local(noun), prior = readingsIn(inherited, noun), extra = housing.domain==='shopping' ? shoppingNoun(noun) : null;
+      return current || prior || extra ? [...new Set([...(current || []), ...(prior || []), ...(extra || [])])] : null;
     };
   }
-  const parse = (v) => reader(housing ? housingText(v) : v, { ...context, partner: turn.partner,
-    ...(housing?.act === 'rooms' ? { isInventoryNoun: roomNoun } : {}) }).read();
+  const isPluralOf = (plural, noun) => turn.lexicon.plurals?.get(noun) === plural || inherited?.plurals.get(noun) === plural;
+  const parse = (v) => reader(housing ? housingText(v,housing,context.readings) : v, { ...context, partner: turn.partner,
+    ...(housing?.act === 'rooms' ? { isInventoryNoun: roomNoun } : {}),
+    ...(housing?.act === 'inventory' ? { isInventoryNoun: n => housing.members.map(fold).includes(n) } : {}) }).read();
   const assess = (v) => {
     const sentences = parse(v);
     if (!sentences) return null;
     if (!inOrder(sentences, () => false)) {
-      const fact = housing ? housingMeaning(turn, sentences, context.readings) : 'yes';
+      const fact = housing ? housingMeaning(turn, sentences, context.readings, isPluralOf) : 'yes';
       return fact === 'yes' ? 'order' : fact;
     }
-    return housing ? housingMeaning(turn, sentences, context.readings) : routeMeaning(turn, sentences);
+    return housing ? housingMeaning(turn, sentences, context.readings, isPluralOf) : routeMeaning(turn, sentences);
   };
-  const numericFragment = housing?.act === 'number' && parse(text)?.every(s => s.clauses.every(c => c.frag || c.around));
+  const numericFragment = (['number','quantity','payment'].includes(housing?.act) || (housing?.domain==='shopping' && housing.act==='inventory')) && parse(text)?.every(s => s.clauses.every(c => c.frag || c.around));
   const large = text.replace(/\p{L}+/gu, (w, at) => {
     const noun = turn.lexicon.genders?.has?.(fold(w)) || (housing && context.readings(w)?.length);
     const sentenceStart = (at === 0 || /[.!?]\s*$/u.test(text.slice(0, at)))
-      && !(numericFragment && /^\d+$/u.test(numberWordsToDigits(w)));
+      && !(numericFragment && (/^\d+$/u.test(numberWordsToDigits(w)) || (housing?.domain==='shopping' && determinerOf(w)?.stem==='ein')));
     const address = w === 'sie' && ['askWay', 'route', 'transport'].includes(routeTask(turn)?.act);
     return noun || sentenceStart || address ? w.charAt(0).toLocaleUpperCase('de') + w.slice(1) : w;
   });
   const said = assess(text);
+  if (housing?.domain==='shopping') {
+    for (const fixed of shoppingNumberRepairs(text)) {
+      const fact=assess(fixed.text);
+      if (['yes','missing','word'].includes(fact)) return {result:RESULT.WRONG,fault:fact==='word'?'word':fixed.fault};
+    }
+  }
+  // A sign must survive tokenisation for every shopping count or amount.
+  if (housing?.domain==='shopping' && /[-−<>≤≥]\s*\d/u.test(text)) {
+    return ['yes','word','missing'].includes(said) ? { result: RESULT.WRONG, fault: 'word' } : unverified;
+  }
+  if (housing?.domain==='shopping') {
+    // A single formal-address capital is a case-only retry when the full fact reading confirms it.
+    for (const token of text.matchAll(/(?<!\p{L})(?:sie|ihnen)(?!\p{L})/gu)) {
+      const fixed=text.slice(0,token.index)+token[0][0].toUpperCase()+token[0].slice(1)+text.slice(token.index+token[0].length);
+      if (assess(fixed)==='yes') return { result: RESULT.TYPO, fault: null };
+    }
+  }
+  if (housing?.domain==='shopping') {
+    // Lexical slips can have a guessed noun-gender reading (for example -ung).
+    // Repair only unknown words, never another real noun or a verified wrong fact.
+    for (const word of text.match(/\p{L}{4,}/gu) || []) {
+      if (['quantity','payment'].includes(housing.act)) {
+        const folded=asciiUmlauts(fold(word));
+        const repaired=repairedNumberWord(folded).replace(/(zwanz|dreiss|vierz|fuenfz|sechz|siebz|achtz|neunz)(?:ich|isch)$/u,'$1ig');
+        if (repaired!==folded && /^\d+$/u.test(numberWordsToDigits(repaired))
+          && ['yes','missing','word'].includes(assess(text.replace(word,repaired)))) return { result: RESULT.WRONG, fault: 'word' };
+      }
+      if (turn.lexicon.has?.(fold(word)) || COURSE_WORDS.has(fold(word)) || OWN_NOUNS.has(fold(word))) continue;
+      for (const known of near1(asciiUmlauts(word.toLocaleLowerCase('de')))) {
+        if (context.readings(known)?.length && assess(text.replace(word,known))==='yes') return { result: RESULT.TYPO, fault: null };
+      }
+    }
+  }
   if (large !== text && assess(large) === 'yes') return { result: RESULT.TYPO, fault: null };
   if (said === 'yes') return { result: RESULT.CORRECT, fault: null };
   if (said) return { result: RESULT.WRONG, fault: said };
+  if (housing?.domain==='shopping') {
+    // Propose a single copula agreement repair; the complete fact reading must confirm it.
+    for (const [from,to] of [['ist','sind'],['sind','ist']]) {
+      const fixed=text.replace(new RegExp('(?<!\\p{L})'+from+'(?!\\p{L})','u'),to);
+      if (fixed!==text && assess(fixed)==='yes') return { result: RESULT.WRONG, fault: 'agreement' };
+    }
+  }
   if (housing?.act === 'floor') for (const fixed of housingFloorRepairs(text)) {
     const fact=assess(fixed);
     if (['yes','missing','word'].includes(fact)) return { result: RESULT.WRONG, fault: fact==='word' ? 'word' : 'article' };
   }
-  const withoutDenial = housingText(text).replace(/(?<!\p{L})kein(?:e|en|em|er|es)?\s+(?=\d)/giu, '');
-  if (housing && withoutDenial !== housingText(text) && ['yes', 'missing'].includes(assess(withoutDenial))) return { result: RESULT.WRONG, fault: 'task' };
+  const withoutDenial = housingText(text,housing,context.readings).replace(/(?<!\p{L})kein(?:e|en|em|er|es)?\s+(?=\d)/giu, '');
+  if (housing && withoutDenial !== housingText(text,housing,context.readings) && ['yes', 'missing'].includes(assess(withoutDenial))) return { result: RESULT.WRONG, fault: 'task' };
   if (housing) {
     // A lexical spelling slip may still have an unknown-noun parse.
     for (const word of text.match(/\p{L}{4,}/gu) || []) for (const known of near1(asciiUmlauts(word.toLocaleLowerCase('de')))) {
       if ((context.readings(known)?.length || checkAnswer(word, [known]).result === RESULT.TYPO)
-        && assess(text.replace(word, known)) === 'yes') return { result: RESULT.TYPO, fault: null };
+        && assess(text.replace(word, known)) === 'yes') {
+          // Invented cardinal spellings are number faults, rather than lexical slips.
+          if (housing.domain==='shopping' && /^\d+$/u.test(numberWordsToDigits(known))) return { result: RESULT.WRONG, fault: 'word' };
+          return { result: RESULT.TYPO, fault: null };
+        }
     }
   }
   // A grammatical reading with an unsupported meaning is not a broken sentence
@@ -3336,7 +3383,8 @@ function domainResult(turn, value) {
   // A case/ending is named only if the grammar knows the noun's gender.
   const article = articleFaultIn(turn.lexicon, text);
   if (article) return { result: RESULT.WRONG, fault: 'article' };
-  const healed = repairs(text, { fragments: true, isPlace: readingContext(turn.lexicon).isPlace })
+  const repairText=housing?.domain==='shopping' ? housingText(text,housing,context.readings) : text;
+  const healed = repairs(repairText, { fragments: true, isPlace: readingContext(turn.lexicon).isPlace, finiteForms: finiteFormsOf })
     .find(({ text: fixed }) => ['yes', 'missing'].includes(assess(fixed)));
   if (healed) return { result: RESULT.WRONG, fault: housing && healed.fault === 'ending' ? 'article' : healed.fault };
   return unverified;

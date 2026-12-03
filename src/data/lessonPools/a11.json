@@ -2164,7 +2164,7 @@
    "stage": 4,
    "difficulty": 1,
    "order": 1,
-   "questionDe": "Das ist ___ Stuhl.",
+   "questionDe": "Das ist ___ Stuhl. (ein)",
    "questionEn": "That is a chair.",
    "options": [
     "ein",
@@ -2210,7 +2210,7 @@
    "stage": 4,
    "difficulty": 1,
    "order": 3,
-   "questionDe": "Das ist ___ Bild.",
+   "questionDe": "Das ist ___ Bild. (ein)",
    "questionEn": "That is a picture.",
    "options": [
     "ein",

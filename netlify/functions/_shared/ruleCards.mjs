@@ -9,21 +9,21 @@
 export const RULE_CARDS = {
   "accusative-intro": {
     "titleDe": "Der Akkusativ: den und einen",
-    "content": "Viele Verben verlangen ein Objekt im Akkusativ: brauchen, kaufen, bezahlen.\nNur das Maskulinum ändert die Form:\nder Kuchen → den Kuchen, ein Supermarkt → einen Supermarkt.\nFeminin, Neutrum und Plural bleiben gleich: die Quittung, das Geld, das Museum.\nBeispiele: Ich brauche einen Supermarkt und einen Markt.\nIch bezahle zwölf Euro für das Brot und den Kuchen. Der Markt am Park hat auch Brot.\nDie Form keinen kommt in Lektion 4.\nVorlieben: gern → lieber, gut → besser. Das Restaurant ist am Abend besser.\nEnglish: only masculine words change in the accusative — der becomes den, ein becomes einen.",
+    "content": "Nach brauchen, kaufen und bezahlen steht das Objekt im Akkusativ.\nNur das Maskulinum ändert die Form:\nder Kuchen → den Kuchen, ein Supermarkt → einen Supermarkt.\nFeminin, Neutrum und Plural bleiben gleich: die Quittung, das Geld, das Museum.\nBeispiele: Ich brauche einen Supermarkt und einen Markt.\nJa. Ich bezahle zwölf Euro für das Brot und den Kuchen.\nDie Form keinen kommt in Lektion 4.\nVorlieben: gern → lieber, gut → besser.\nLieber das Museum. Das Restaurant ist am Abend besser.\nEnglish: only masculine words change in the accusative — der becomes den, ein becomes einen.",
     "commonMistakes": [
       {
-        "wrong": "Ich brauche ein Supermarkt.",
-        "correct": "Ich brauche einen Supermarkt.",
+        "wrong": "Ich brauche ein Supermarkt und einen Markt.",
+        "correct": "Ich brauche einen Supermarkt und einen Markt.",
         "explanationDe": "Nach brauchen steht der Akkusativ. Maskulin wird ein zu einen."
       },
       {
-        "wrong": "Ich bezahle der Kuchen.",
-        "correct": "Ich bezahle den Kuchen.",
-        "explanationDe": "bezahlen verlangt den Akkusativ: der Kuchen wird den Kuchen."
+        "wrong": "Ja. Ich bezahle zwölf Euro für das Brot und der Kuchen.",
+        "correct": "Ja. Ich bezahle zwölf Euro für das Brot und den Kuchen.",
+        "explanationDe": "Nach für steht der Akkusativ: der Kuchen wird den Kuchen."
       },
       {
-        "wrong": "Ich bezahle den Quittung.",
-        "correct": "Ich bezahle die Quittung.",
+        "wrong": "Ja. Ich brauche den Quittung, bitte.",
+        "correct": "Ja. Ich brauche die Quittung, bitte.",
         "explanationDe": "Feminin bleibt gleich: die Quittung ist auch im Akkusativ die Quittung."
       }
     ]
