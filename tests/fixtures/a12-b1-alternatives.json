@@ -1007,8 +1007,8 @@
   {
    "id": "extra-a12-l05-03",
    "answer": "Wann",
-   "verdict": "accept",
-   "why": "Auch eine allgemeine Zeitfrage kann mit dem regelmäßigen Fahrplan beantwortet werden."
+   "verdict": "exclude",
+   "why": "Die Aufgabe fragt ausdrücklich nach der Häufigkeit. Wann fragt nach dem Zeitpunkt."
   },
   {
    "id": "extra-a12-l05-03",

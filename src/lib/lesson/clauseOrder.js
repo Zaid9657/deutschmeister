@@ -35,11 +35,11 @@ const isPron = (e) => e.kind === 'pron';
 const isNp = (e) => ['np', 'name', 'own', 'place', 'language', 'list'].includes(e.kind);
 
 /** Is every sentence in order? */
-export function inOrder(sentences, isFare, allowLocativeSubject = false) {
+export function inOrder(sentences, isFare, allowLocativeSubject = false, allowClockSubject = () => false, allowFinalConfirmation = false) {
   return sentences.every((s, n) => {
     const said = s.clauses.filter((c) => !c.around);
-    return said.every((c, i) => (c.frag ? caseFits(said, i, s, sentences[n + 1]) : !verbFirstLater(said, i, s)) && (c.frag ? fragmentInOrder(c, isFare) : clauseInOrder(c, allowLocativeSubject) && !(s.stop === '?' && !c.wh && !c.question && !c.sub && (c.before || 0) > 0 && c.elems[0] !== c.subj && c.elems[0].kind === 'adv' && said.length === 1)) && (!c.dependent || !c.sub || asksBefore(said[i - 1])) && joins(said[i - 1], c, s))
-      && s.clauses.every((c, i) => courtesyInOrder(s.clauses, c, i));
+    return said.every((c, i) => (c.frag ? caseFits(said, i, s, sentences[n + 1]) : !verbFirstLater(said, i, s)) && (c.frag ? fragmentInOrder(c, isFare) : clauseInOrder(c, allowLocativeSubject, allowClockSubject) && !(s.stop === '?' && !c.wh && !c.question && !c.sub && (c.before || 0) > 0 && c.elems[0] !== c.subj && c.elems[0].kind === 'adv' && said.length === 1)) && (!c.dependent || !c.sub || asksBefore(said[i - 1])) && joins(said[i - 1], c, s))
+      && s.clauses.every((c, i) => courtesyInOrder(s.clauses, c, i, allowFinalConfirmation));
   });
 }
 
@@ -102,9 +102,10 @@ const timeKind = (e) => (e.h !== undefined ? 'clock' : e.day ? 'day' : e.date ? 
 /** „Ich möchte einen bitte, Kaffee.“: an article without its noun, and the noun behind a comma. */
 const strandedArticle = (prev, c) => !prev.frag && prev.acc && isPron(prev.acc) && OWNING.has(prev.acc.head) && c.elems.some((e) => e.kind === 'np' && e.bare);
 /** „Ja, gern“, never „gern, ja“; „danke schön“, never „nein schön“; nothing stands before a „ja“ or „nein“ but thanks and an address. */
-function courtesyInOrder(list, c, i) {
+function courtesyInOrder(list, c, i, allowFinalConfirmation) {
   if (!c.around) return true;
   const prev = list[i - 1];
+  if (allowFinalConfirmation && c.around === 'ja' && prev?.frag && i === list.length - 1) return true;
   if (/^(?:ja|nein)$/u.test(c.around) && prev) {
     if (prev.frag || (prev.around && /^(?:gern|gerne|bitte|sehr gern|sehr gerne)$/u.test(prev.around))) return false;
   }
@@ -117,7 +118,7 @@ function asksBefore(prev) {
   return prev.imperative || !['was', 'woher', 'welch'].includes(prev.wh?.word) || ASKS.has(prev.lemma);
 }
 
-function clauseInOrder(c, allowLocativeSubject) {
+function clauseInOrder(c, allowLocativeSubject, allowClockSubject) {
   if (!middleFieldInOrder(c, allowLocativeSubject)) return false;
   const all = c.elems || [];
   if (!all.every(listOfOne)) return false;
@@ -153,7 +154,7 @@ function clauseInOrder(c, allowLocativeSubject) {
   // „Bruder bin ich frei“, „müde bin ich frei“: one thing is said of somebody at a time; „sieben bin ich frei“ lacks its „um“.
   const state = all.filter((e) => e.kind === 'adj' || (e.kind === 'adv' && e.word === 'frei')).length;
   if (c.lemma === 'sein' && (state > 1 || (state && c.pred && c.pred !== subj && !c.wh && c.pred.det !== 'num' && ['np', 'name', 'own', 'num'].includes(c.pred.kind)))) return false;
-  if (c.lemma === 'sein' && c.subj?.head !== 'es' && all.some((e) => e.bareClock)) return false;
+  if (c.lemma === 'sein' && c.subj?.head !== 'es' && all.some((e) => e.bareClock) && !allowClockSubject(c)) return false;
   // „noch nicht alt“, „nicht so gut“: what makes an adjective less stands in this order.
   if (all.some((e) => e.kind === 'adj' && degreeOutOfOrder(e.degree || []))) return false;
   // „Es ist die halb neun“: a clock time has no article.

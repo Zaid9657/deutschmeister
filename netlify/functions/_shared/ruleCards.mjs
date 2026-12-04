@@ -371,7 +371,7 @@ export const RULE_CARDS = {
   },
   "question-words": {
     "titleDe": "W-Fragen: das Fragewort steht vorn",
-    "content": "In der W-Frage steht das Fragewort auf Position 1 und das Verb direkt dahinter:\nWann fährt der Zug? Wie oft kommt der Bus?\nWer fragt nach der Person, was nach der Sache, wo nach dem Ort,\nwohin nach der Richtung, warum nach dem Grund, wie viel nach der Menge\nund wie lange nach der Dauer.\nHöflich: Ich würde gern mitkommen.\nAus dem Dialog: Wann fährt der Zug? Um wie viel Uhr?\nWarum so früh? Wer kommt mit? Wohin fahren wir im Urlaub?\nEnglish: the question word comes first and the verb second — Wann fährt der Zug?",
+    "content": "In der W-Frage steht das Fragewort auf Position 1 und das Verb direkt dahinter:\nWann fährt der Zug ab? Wie oft fährt der Bus?\nWer fragt nach der Person, was nach der Sache, wo nach dem Ort,\nwohin nach der Richtung, warum nach dem Grund, wie viel nach der Menge\nund wie lange nach der Dauer.\nHöflich: Ich würde gern mitkommen.\nAus dem Dialog: Ich würde gern mitkommen. Wann fährt der Zug ab?\nIch fahre oft so früh. Wie oft fährt der Bus?\nEnglish: the question word comes first and the verb second — Wann fährt der Zug ab?",
     "commonMistakes": [
       {
         "wrong": "Wann der Zug fährt?",

@@ -901,7 +901,7 @@
       "stage": 4,
       "difficulty": 1,
       "order": 3,
-      "questionDe": "___ fährt der Bus? — Jede Stunde.",
+      "questionDe": "Häufigkeit. Ergänzen Sie: ___ fährt der Bus? — Jede Stunde.",
       "questionEn": "Ask about frequency.",
       "options": null,
       "answer": "Wie oft",
@@ -909,9 +909,7 @@
         "Wie oft",
         "wie oft",
         "Wie häufig",
-        "wie häufig",
-        "Wann",
-        "wann"
+        "wie häufig"
       ],
       "explanationDe": "Nach der Zahl der Fahrten fragt wie oft.",
       "hint": null

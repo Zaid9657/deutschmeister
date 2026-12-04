@@ -704,14 +704,14 @@ const RULE_CARD_OVERRIDES = {
     titleDe: 'W-Fragen: das Fragewort steht vorn',
     content: [
       'In der W-Frage steht das Fragewort auf Position 1 und das Verb direkt dahinter:',
-      'Wann fährt der Zug? Wie oft kommt der Bus?',
+      'Wann fährt der Zug ab? Wie oft fährt der Bus?',
       'Wer fragt nach der Person, was nach der Sache, wo nach dem Ort,',
       'wohin nach der Richtung, warum nach dem Grund, wie viel nach der Menge',
       'und wie lange nach der Dauer.',
       'Höflich: Ich würde gern mitkommen.',
-      'Aus dem Dialog: Wann fährt der Zug? Um wie viel Uhr?',
-      'Warum so früh? Wer kommt mit? Wohin fahren wir im Urlaub?',
-      'English: the question word comes first and the verb second — Wann fährt der Zug?',
+      'Aus dem Dialog: Ich würde gern mitkommen. Wann fährt der Zug ab?',
+      'Ich fahre oft so früh. Wie oft fährt der Bus?',
+      'English: the question word comes first and the verb second — Wann fährt der Zug ab?',
     ].join('\n'),
     commonMistakes: [
       {

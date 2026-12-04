@@ -175,7 +175,8 @@ export function reader(text, ctx) {
         if (!t.cap || first.has(i)) out.push({ end: i + 1, combos: cases.map((c) => ({ c })), agr: 'er|sie', head: 'sie', kind: 'pron', formal: first.has(i) ? 'maybe' : false });
         if (t.cap) out.push({ end: i + 1, combos: cases.map((c) => ({ c })), agr: 'sie', head: 'sie', kind: 'pron', formal: true });
       } else if (!(t.f === 'ihr' && t.cap && !first.has(i))) { // („Ihr“ inside a sentence is a determiner.)
-        out.push({ end: i + 1, combos: cases.map((c) => ({ c })), agr, head: t.f, kind: 'pron', formal });
+        const both = ctx.allowInclusiveBoth && t.f==='wir' && f(i + 1)==='beide' && !T[i + 1].cap;
+        out.push({ end: i + (both ? 2 : 1), combos: cases.map((c) => ({ c })), agr, head: t.f, kind: 'pron', formal });
       }
     }
     if (t.kind !== 'w' && t.kind !== 'n') return out;
@@ -264,7 +265,7 @@ export function reader(text, ctx) {
       if (t.kind !== 'w') break;
       if (!adjs.length && j > 0 && isNumber(t.f) && t.f !== 'ein' && determinerOf(f(j - 1) || '')) { adjs = [{ stem: t.f, ending: '*' }]; out.push([j + 1, adjs]); continue; }
       if (!adjs.length && DEGREE.has(t.f) && adjectiveForm(T[j + 1]?.f || '').some((a) => a.ending)) continue;
-      const forms = adjectiveForm(t.f).filter((a) => a.ending);
+      const forms = adjectiveForm(t.f, ctx.additionalAttributiveAdjective).filter((a) => a.ending);
       const part = !forms.length && !t.cap ? verbReadings(t.f.replace(/(?:er|en|em|es|e)$/u, '')).some((v) => v.mood === 'part') : false;
       if (!forms.length && !part) break;
       const a = forms.length ? forms : [{ stem: t.f.replace(/(?:er|en|em|es|e)$/u, ''), ending: (t.f.match(/(?:er|en|em|es|e)$/u) || [''])[0] }];
@@ -455,7 +456,11 @@ export function reader(text, ctx) {
       }
     }
     if (n !== null && n <= 24) {
-      if (f(i + 1) === 'uhr') { const m = num(i + 2); out.push({ end: i + 2, h: n, m: 0, exact: true }); if (m !== null && m < 60) out.push({ end: i + 3, h: n, m, exact: true }); } else if (bare) out.push({ end: i + 1, h: n, m: 0 });
+      if (f(i + 1) === 'uhr') { const m = num(i + 2); out.push({ end: i + 2, h: n, m: 0, exact: true }); if (m !== null && m < 60) out.push({ end: i + 3, h: n, m, exact: true }); } else if (bare) {
+        out.push({ end: i + 1, h: n, m: 0 });
+        const m = ctx.allowShortClock ? num(i + 1) : null;
+        if (n < 24 && m !== null && m < 60) out.push({ end: i + 2, h: n, m, exact: true });
+      }
     }
     return out;
   }
@@ -680,7 +685,20 @@ export function reader(text, ctx) {
   /** Everything from i to the end of the clause: [{ end, elems, bracket }]. `stopAt` ends early where a verb closes the clause. */
   function middle(i, reading, elems, acc, depth) {
     if (acc.length > 60 || depth > 10 || !budget()) return;
-    for (const b of bracket(i, reading)) if (boundary(b.end)) acc.push({ end: b.end, elems, bracket: b });
+    for (const b of bracket(i, reading)) {
+      if (boundary(b.end)) acc.push({ end: b.end, elems, bracket: b });
+      // The short destination can stand after the prefix: „Kommen Sie mit ins Konzert?“
+      else if (b.kind === 'prefix' && (
+        ctx.allowTravelPostfield && ['mitkommen','mitgehen','mitfahren'].includes(b.sep.lemma)
+        || ctx.allowDeparturePostfield && ['losgehen','losfahren','abfahren'].includes(b.sep.lemma)
+      )) {
+        for (const e of elements(b.end)) {
+          if (e.kind==='pp' && (['zu','nach'].includes(e.prep) || ['in','auf','an'].includes(e.prep) && e.c==='a') && boundary(e.end)) {
+            acc.push({ end:e.end, elems:[...elems,e], bracket:b });
+          }
+        }
+      }
+    }
     for (const e of elements(i)) {
       if (e.end <= i) continue;
       middle(e.end, reading, [...elems, e], acc, depth + 1);
@@ -734,6 +752,7 @@ export function reader(text, ctx) {
     if (n.bareOk) return false;
     if (role === 'predicate' && (n.job || PEOPLE.test(n.head) || /(?:er|in|e)$/u.test(n.head))) return false;
     if (role === 'object' && lemma === 'haben' && BARE.has(n.head)) return false;
+    if (role === 'object' && lemma === 'fahren' && ctx.bareTravelVehicle && ['bahn','ice','regionalzug'].includes(n.head)) return false;
     return true;
   }
   function roles(rest, { takes, lemma, subj, isRefl, elems, wh, persons = [], passive = false }) {
@@ -795,14 +814,14 @@ export function reader(text, ctx) {
     if (takes.includes('a') && !takes.includes('p') && adj.some((a) => ['müde', 'krank', 'rot', 'hungrig', 'durstig', 'verheiratet', 'jung'].includes(a.word))) return null;
     if (acc?.infinitive && lemma === 'spielen') return null;
     if (acc && PLAYED.has(acc.head) && !PLAYING.has(lemma)) return null;
-    if (!placesFit(elems, lemma, takes)) return null;
+    if (!placesFit(elems, lemma, takes, acc)) return null;
     // „nicht Hunger“: a noun without an article is negated with „kein“.
     if (acc?.bare && !acc.infinitive) { const i = elems.indexOf(acc); if (elems[i - 1]?.kind === 'adv' && elems[i - 1].word === 'nicht' && ['haben', 'brauchen', 'möchten', 'nehmen', 'kaufen', 'essen', 'trinken'].includes(lemma)) return null; }
     return { pred, acc, dat, refl, adj };
   }
 
   // in, an, auf … with the accusative say where to: only beside a verb of going or putting, or one that takes it („freue mich auf“).
-  function placesFit(elems, lemma, takes) {
+  function placesFit(elems, lemma, takes, object) {
     for (const e of elems) {
       if (e.kind === 'pp' && e.prep === 'bei' && VEHICLES.has(e.np.head) && ['fahren', 'kommen', 'reisen', 'gehen', 'abfahren', 'hinfahren'].includes(lemma)) return false;
       // „auf Ihnen“, „in mir“: a person stands after these only where the verb asks for it.
@@ -811,7 +830,9 @@ export function reader(text, ctx) {
       if (e.np.kind === 'place' && !['in', 'vor', 'hinter', 'über'].includes(e.prep)) return false;
       const acc = e.c === 'a';
       if (lemma === 'gehen' && e.c === 'd' && e.prep === 'in' && WHERE_TO.has(e.np.head)) return false;
-      if (acc && !(takes.includes('w') || TAKES_ACC.has(`${e.prep}|${lemma}`))) return false;
+      const invitationGoal = ctx.allowTravelPostfield && ['mitkommen','mitgehen','mitfahren'].includes(lemma);
+      const interest = ctx.allowTravelPostfield && lemma==='haben' && object?.head==='lust' && e.prep==='auf';
+      if (acc && !(takes.includes('w') || invitationGoal || interest || TAKES_ACC.has(`${e.prep}|${lemma}`))) return false;
       if (e.c === 'd' && ['auf|freuen', 'über|freuen', 'auf|warten', 'an|denken', 'über|sprechen'].includes(`${e.prep}|${lemma}`)) return false;
     }
     return true;
@@ -1016,7 +1037,7 @@ export function reader(text, ctx) {
     for (const v of verbsAt(i, ['inf'])) acc.push({ end: i + 1, elems: [{ kind: 'inf', end: i + 1, verb: v.lemma }] });
     // („Wissen Sie“, „ich am Dienstag“ are no fragments: a person that could be the subject stands there with „auch“ at most.)
     const person = (e) => e.kind === 'pron' && ['ich', 'du', 'er', 'sie', 'es', 'wir', 'ihr'].includes(e.head);
-    return acc.filter((m) => m.end > i && boundary(m.end) && m.elems.length && !(m.elems.some(person) && m.elems.some((e) => !person(e) && e.kind !== 'adv')) && !m.elems.some((e) => e.kind === 'pp' && e.c === 'a' && TWO_WAY_PREP.has(e.prep) && e.prep !== 'über' && e.np.kind !== 'date')).map((m) => ({ end: m.end, elems: m.elems, frag: true, adj: m.elems.filter((e) => e.kind === 'adj'), neg: m.elems.some((e) => e.neg || (e.kind === 'adv' && e.word === 'nicht')) }));
+    return acc.filter((m) => m.end > i && boundary(m.end) && m.elems.length && !(m.elems.some(person) && m.elems.some((e) => !person(e) && e.kind !== 'adv')) && !m.elems.some((e) => e.kind === 'pp' && e.c === 'a' && TWO_WAY_PREP.has(e.prep) && e.prep !== 'über' && e.np.kind !== 'date' && !ctx.allowDirectionalQuestion?.(e, T[m.end]?.f))).map((m) => ({ end: m.end, elems: m.elems, frag: true, adj: m.elems.filter((e) => e.kind === 'adj'), neg: m.elems.some((e) => e.neg || (e.kind === 'adv' && e.word === 'nicht')) }));
   }
 
   /** A whole sentence from i to its stop: lists of clauses, or null. */

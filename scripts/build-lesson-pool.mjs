@@ -1395,7 +1395,11 @@ const out = { level, builtFrom: cache.dumpedAt, count: items.length, items };
 // DaF review #3 (A1.2) BLOCKER 2: the checkpoint's dictation and read-aloud pickers read this map, so
 // no checkpoint makes the learner type or say a dialogue line built on grammar taught later.
 const lineHorizon = lineHorizons(level);
-if (lineHorizon) out.lineHorizon = lineHorizon;
+if (lineHorizon) {
+  out.lineHorizon = lineHorizon;
+  out.wordHorizon = Object.fromEntries(lexSpec.curriculum.lektionen.flatMap(l =>
+    l.wortfeld.map(w => [w.de, horizonOf({ answer: w.de })])));
+}
 const target = new URL(`../src/data/lessonPools/${level.replace('.', '')}.json`, import.meta.url);
 writeFileSync(target, JSON.stringify(out, null, 1) + '\n');
 

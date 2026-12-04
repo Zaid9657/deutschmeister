@@ -3426,104 +3426,827 @@ export const CURRICULUM_A12 = {
       }
     },
     {
-      nr: 5,
-      id: 'a1.2-l05',
-      slug: 'plaene-fuer-das-wochenende',
-      title: 'Pläne für das Wochenende',
-      situation: 'Pläne und Wünsche: einen Ausflug verabreden',
-      handlungsfeld: 'Freizeit: Verabredungen treffen und Pläne machen',
-      canDo: [
-        'Ich kann mit W-Fragen nach der Abfahrt fragen.',
-        'Ich kann sagen, wann ein Zug oder ein Bus fährt.',
-        'Ich kann sagen, wie oft ich etwas mache.',
-        'Ich kann einen Ausflug oder ein Konzert verabreden.',
+      "nr": 5,
+      "id": "a1.2-l05",
+      "slug": "plaene-fuer-das-wochenende",
+      "title": "Pläne für das Wochenende",
+      "situation": "Pläne und Wünsche: einen Ausflug verabreden",
+      "handlungsfeld": "Freizeit: Verabredungen treffen und Pläne machen",
+      "canDo": [
+        "Ich kann mit W-Fragen nach der Abfahrt fragen.",
+        "Ich kann sagen, wann ein Zug oder ein Bus fährt.",
+        "Ich kann sagen, wie oft ich etwas mache.",
+        "Ich kann einen Ausflug oder ein Konzert verabreden."
       ],
-      examTeile: ['Hören Teil 1', 'Sprechen Teil 2', 'Schreiben Teil 1'],
-      grammarSlugs: ['question-words', 'basic-sentence-structure'],
-      primarySlug: 'question-words',
-      minutes: 15,
-      wortfeld: [
-        { de: 'jetzt', word: 'jetzt', article: null, plural: null, en: 'now', wordId: 'f83cc466-8786-4551-9503-76694340a72c' },
-        // M7 (2026-10-16): the polite wish as a fixed chunk — the Goethe A1 inventory lists the
-        // Konjunktiv II of werden („Ich würde gerne ins Kino gehen.") to be learnt as a lexical unit.
-        { de: 'ich würde gern', word: 'würde', article: null, plural: null, en: 'I would like to (polite wish)' },
-        { de: 'bald', word: 'bald', article: null, plural: null, en: 'soon', wordId: 'c4e66eae-5ae1-4e92-94fe-7dba0a1c6269' },
-        { de: 'oft', word: 'oft', article: null, plural: null, en: 'often', wordId: '4416d7a3-6e8f-47c2-b5f0-28a377bd507f' },
-        { de: 'manchmal', word: 'manchmal', article: null, plural: null, en: 'sometimes', wordId: 'f53ef92d-3fb0-4776-ad6e-f5596eb510a0' },
-        { de: 'nie', word: 'nie', article: null, plural: null, en: 'never', wordId: '654ab276-e58b-4ef1-a4fc-fa7d716a8039' },
-        { de: 'wieder', word: 'wieder', article: null, plural: null, en: 'again', wordId: 'd7e01d71-6baf-425e-9b6c-8c9f0071dfc2' },
-        { de: 'früh', word: 'früh', article: null, plural: null, en: 'early', wordId: '925e1016-9fb3-42f6-99b5-2e1b82c771c9' },
-        { de: 'spät', word: 'spät', article: null, plural: null, en: 'late', wordId: 'b36c2b8c-7a0e-4542-8df9-8be83aab3195' },
-        { de: 'die Stunde', word: 'Stunde', article: 'die', plural: 'Stunden', en: 'hour', wordId: 'ad917256-a010-4a24-9fe2-8854985fb7eb' },
-        { de: 'die Minute', word: 'Minute', article: 'die', plural: 'Minuten', en: 'minute', wordId: 'e3333a7e-6372-4006-a260-05f356b95ed0' },
-        { de: 'der Fahrplan', word: 'Fahrplan', article: 'der', plural: 'Fahrpläne', en: 'timetable', wordId: '345bd31e-1077-4cdf-8845-c1ecaab2de03' },
-        { de: 'der Ausflug', word: 'Ausflug', article: 'der', plural: 'Ausflüge', en: 'outing, excursion', wordId: '3f6463b5-cb47-4ed2-882b-50eb2c80bdd9' },
-        { de: 'das Konzert', word: 'Konzert', article: 'das', plural: 'Konzerte', en: 'concert', wordId: '95721d1b-ebbc-48a5-982c-254c78293732' },
-        { de: 'der Urlaub', word: 'Urlaub', article: 'der', plural: '—', en: 'holiday, vacation', wordId: '52f2ad78-3002-412f-ac0d-42616c8c573f' },
-        { de: 'die Ferien', word: 'Ferien', article: 'die', plural: '—', en: 'school holidays (pl.)', wordId: '9510b1b9-49cd-4235-9c0e-9c49e6cb7fd2' },
-        { de: 'der Film', word: 'Film', article: 'der', plural: 'Filme', en: 'film, movie', wordId: '1689cbe4-dc7d-4a43-9cd3-b19c5a1874be' },
+      "examTeile": [
+        "Hören Teil 1",
+        "Sprechen Teil 2",
+        "Schreiben Teil 1"
       ],
-      dialog: {
-        title: 'Zwei Pläne und ein Fahrplan',
-        setting: 'Tim und Lena planen das Wochenende.',
-        lines: [
-          { speaker: 'Lena', de: 'Tim, was machst du am Wochenende? Gehst du ins Konzert?', en: 'Tim, what are you doing at the weekend? Are you going to the concert?' },
-          { speaker: 'Tim', de: 'Ja. Der Ausflug geht nach Köln. Ich habe den Fahrplan.', en: 'Yes. The trip goes to Cologne. I have the timetable.' },
-          { speaker: 'Lena', de: 'Wann fährt der Zug? Um wie viel Uhr?', en: 'When does the train leave? At what time?' },
-          { speaker: 'Tim', de: 'Um acht Uhr. Wer kommt mit? Ich stehe um sechs auf.', en: 'At eight o\'clock. Who is coming along? I get up at six.' },
-          { speaker: 'Lena', de: 'Ich würde gern mitkommen. Warum so früh? Ich stehe nie früh auf.', en: 'I would like to come along. Why so early? I never get up early.' },
-          { speaker: 'Tim', de: 'Der Weg ist weit. Wie oft fährt der Bus?', en: 'The way is long. How often does the bus run?' },
-          { speaker: 'Lena', de: 'Jede Stunde. Aber wo ist die Haltestelle?', en: 'Every hour. But where is the stop?' },
-          { speaker: 'Tim', de: 'Am Bahnhof. Ich bin manchmal zehn Minuten zu spät.', en: 'At the station. I am sometimes ten minutes late.' },
-          { speaker: 'Lena', de: 'Und die Ferien? Wohin fahren wir im Urlaub?', en: 'And the school holidays? Where are we going on holiday?' },
-          { speaker: 'Tim', de: 'Bald nach Italien. Und jetzt kommt der Film wieder ins Kino!', en: 'To Italy soon. And now the film is back in the cinema!' },
-        ],
-      },
-      pretest: {
-        promptDe: 'Fragen Sie nach der Abfahrt des Zuges.',
-        promptEn: 'Ask when the train leaves.',
-        model: 'Wann fährt der Zug?',
-        accepted: ['Wann', 'Um wie viel', 'Wie'],
-      },
-      notice: {
-        title: 'W-Fragen: das Fragewort steht vorn',
-        bodyDe: 'In der W-Frage steht das Fragewort auf Position 1 und das Verb direkt dahinter: **Wann** fährt der Zug? **Wie oft** kommt der Bus? **Wer** fragt nach der Person, **was** nach der Sache, **wo** nach dem Ort, **wohin** nach der Richtung, **warum** nach dem Grund, **wie viel** nach der Menge und wie lange nach der Dauer. Höflich: **Ich würde gern** mitkommen.',
-        bodyEn: 'The question word comes first and the verb right after it: **Wann** fährt der Zug? **Wie oft** kommt der Bus? **Wer** asks for a person, **was** for a thing, **wo** for a place, **wohin** for a direction, **warum** for a reason, **wie viel** for an amount and wie lange for a duration. Politely: **Ich würde gern** mitkommen (I would like to come along).',
-        examples: ['Wann fährt der Zug? Um wie viel Uhr?', 'Der Weg ist weit. Wie oft fährt der Bus?'],
-        ruleSlug: 'question-words',
-      },
-      phonetik: { focus: 'Die W-Frage endet fallend', items: ['WANN fährt der Zug', 'WO-hin fahren wir', 'WIE oft kommt der Bus'] },
-      hoeren: { kind: 'dictation', lines: [2, 5] },
-      sprechen: {
-        // [1] und [4] statt [0] und [8]: die alten Zeilen trugen „am Wochenende“ und „im Urlaub“,
-        // also Dativpräpositionen sechs Lektionen vor ihrer Regel — in einer Produktionszeile.
-        readAloud: [1, 4],
-        open: {
-          teil: 'Sprechen Teil 2',
-          promptDe: 'Fragen Sie am Schalter nach dem Zug: Wann? Wohin? Wie lange?',
-          promptEn: 'Ask at the ticket desk about the train: when? where to? how long?',
-          hintWords: ['wann', 'wohin', 'der Fahrplan'],
-          // Sie — Teil 2 spielt mit einem Prüfungspartner, die Prüfungsanrede bleibt Sie.
-          anrede: 'Sie',
-          // Mission 11 trägt „W-Fragen: Wo, Wie viele, Wann, Wie oft“ — die Zielstruktur dieser
-          // Lektion. Vorher hing hier Mission 4 (Zahlen), die zu L2 gehört.
-          missionOrder: 11,
+      "grammarSlugs": [
+        "question-words",
+        "basic-sentence-structure"
+      ],
+      "primarySlug": "question-words",
+      "minutes": 15,
+      "wortfeld": [
+        {
+          "de": "jetzt",
+          "word": "jetzt",
+          "article": null,
+          "plural": null,
+          "en": "now",
+          "wordId": "f83cc466-8786-4551-9503-76694340a72c"
         },
+        {
+          "de": "ich würde gern",
+          "word": "würde",
+          "article": null,
+          "plural": null,
+          "en": "I would like to (polite wish)"
+        },
+        {
+          "de": "bald",
+          "word": "bald",
+          "article": null,
+          "plural": null,
+          "en": "soon",
+          "wordId": "c4e66eae-5ae1-4e92-94fe-7dba0a1c6269"
+        },
+        {
+          "de": "oft",
+          "word": "oft",
+          "article": null,
+          "plural": null,
+          "en": "often",
+          "wordId": "4416d7a3-6e8f-47c2-b5f0-28a377bd507f"
+        },
+        {
+          "de": "manchmal",
+          "word": "manchmal",
+          "article": null,
+          "plural": null,
+          "en": "sometimes",
+          "wordId": "f53ef92d-3fb0-4776-ad6e-f5596eb510a0"
+        },
+        {
+          "de": "nie",
+          "word": "nie",
+          "article": null,
+          "plural": null,
+          "en": "never",
+          "wordId": "654ab276-e58b-4ef1-a4fc-fa7d716a8039"
+        },
+        {
+          "de": "wieder",
+          "word": "wieder",
+          "article": null,
+          "plural": null,
+          "en": "again",
+          "wordId": "d7e01d71-6baf-425e-9b6c-8c9f0071dfc2"
+        },
+        {
+          "de": "früh",
+          "word": "früh",
+          "article": null,
+          "plural": null,
+          "en": "early",
+          "wordId": "925e1016-9fb3-42f6-99b5-2e1b82c771c9"
+        },
+        {
+          "de": "spät",
+          "word": "spät",
+          "article": null,
+          "plural": null,
+          "en": "late",
+          "wordId": "b36c2b8c-7a0e-4542-8df9-8be83aab3195"
+        },
+        {
+          "de": "die Stunde",
+          "word": "Stunde",
+          "article": "die",
+          "plural": "Stunden",
+          "en": "hour",
+          "wordId": "ad917256-a010-4a24-9fe2-8854985fb7eb"
+        },
+        {
+          "de": "die Minute",
+          "word": "Minute",
+          "article": "die",
+          "plural": "Minuten",
+          "en": "minute",
+          "wordId": "e3333a7e-6372-4006-a260-05f356b95ed0"
+        },
+        {
+          "de": "der Fahrplan",
+          "word": "Fahrplan",
+          "article": "der",
+          "plural": "Fahrpläne",
+          "en": "timetable",
+          "wordId": "345bd31e-1077-4cdf-8845-c1ecaab2de03"
+        },
+        {
+          "de": "der Ausflug",
+          "word": "Ausflug",
+          "article": "der",
+          "plural": "Ausflüge",
+          "en": "outing, excursion",
+          "wordId": "3f6463b5-cb47-4ed2-882b-50eb2c80bdd9"
+        },
+        {
+          "de": "das Konzert",
+          "word": "Konzert",
+          "article": "das",
+          "plural": "Konzerte",
+          "en": "concert",
+          "wordId": "95721d1b-ebbc-48a5-982c-254c78293732"
+        },
+        {
+          "de": "der Urlaub",
+          "word": "Urlaub",
+          "article": "der",
+          "plural": "—",
+          "en": "holiday, vacation",
+          "wordId": "52f2ad78-3002-412f-ac0d-42616c8c573f"
+        },
+        {
+          "de": "die Ferien",
+          "word": "Ferien",
+          "article": "die",
+          "plural": "—",
+          "en": "school holidays (pl.)",
+          "wordId": "9510b1b9-49cd-4235-9c0e-9c49e6cb7fd2"
+        },
+        {
+          "de": "der Film",
+          "word": "Film",
+          "article": "der",
+          "plural": "Filme",
+          "en": "film, movie",
+          "wordId": "1689cbe4-dc7d-4a43-9cd3-b19c5a1874be"
+        }
+      ],
+      "dialog": {
+        "title": "Zwei Pläne und ein Fahrplan",
+        "setting": "Tim und Lena sehen sich einen Fahrplan für ihren Ausflug nach Köln an.",
+        "settingEn": "Tim and Lena are looking at a timetable for their trip to Cologne.",
+        "lines": [
+          {
+            "speaker": "Lena",
+            "de": "Tim, was machst du am Wochenende? Gehst du ins Konzert?",
+            "en": "Tim, what are you doing this weekend? Are you going to the concert?"
+          },
+          {
+            "speaker": "Tim",
+            "de": "Ja. Samstag fahre ich nach Köln. Jetzt habe ich den Fahrplan.",
+            "en": "Yes. I am going to Cologne on Saturday. Now I have the timetable."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Ich würde gern mitkommen. Wann fährt der Zug ab?",
+            "en": "I would like to come along. When does the train leave?"
+          },
+          {
+            "speaker": "Tim",
+            "de": "Die Abfahrt ist um acht Uhr.",
+            "en": "The train leaves at eight."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Acht Uhr ist früh! Ich stehe nie früh auf.",
+            "en": "Eight is early! I never get up early."
+          },
+          {
+            "speaker": "Tim",
+            "de": "Ich fahre oft so früh. Wie oft fährt der Bus?",
+            "en": "I often travel that early. How often does the bus run?"
+          },
+          {
+            "speaker": "Lena",
+            "de": "Jede Stunde. Jetzt die Abfahrt: Der Bus fährt um halb acht.",
+            "en": "Every hour. Now the departure time: the bus leaves at half past seven."
+          },
+          {
+            "speaker": "Tim",
+            "de": "Der Bus braucht zehn Minuten. Ich bin manchmal zehn Minuten zu spät.",
+            "en": "The bus takes ten minutes. Sometimes I am ten minutes late."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Dann sind wir früh am Bahnhof. Wohin fahren wir in den Ferien?",
+            "en": "Then we’ll be at the station early. Where are we going in the holidays?"
+          },
+          {
+            "speaker": "Tim",
+            "de": "Bald nach Italien. Ich fahre im Urlaub wieder mit dem Zug.",
+            "en": "To Italy soon. I’m taking the train again on holiday."
+          }
+        ]
       },
-      schreiben: {
-        kind: 'formular',
-        taskKey: 'a12-l05',
-        // KEIN erfundenes „Formular für den Ausflug“ (es stand zweimal im Kurs): Schreiben Teil 1
-        // von SD1 ist eine Anmeldung mit echten Formularfeldern und Unterschrift.
-        taskDe: 'Tim Berger fährt am Samstag zum Konzert nach Köln. Der Zug fährt um 8 Uhr. Er bleibt zwei Tage. Füllen Sie die Anmeldung für die Fahrt zum Konzert aus.',
-        taskEn: 'Tim Berger is going to a concert in Cologne on Saturday. The train leaves at 8 and he is staying two days. Fill in the registration form for the trip to the concert.',
-        fields: ['Familienname', 'Vorname', 'Tag', 'Uhrzeit', 'Unterschrift'],
-        minWords: 5,
-        maxWords: 40,
-        sample: 'Familienname: Berger / Vorname: Tim / Tag: Samstag / Uhrzeit: 8 Uhr / Unterschrift: T. Berger',
+      "pretest": {
+        "promptDe": "Fragen Sie nach der Abfahrt des Zuges.",
+        "promptEn": "Ask when the train leaves.",
+        "model": "Wann fährt der Zug ab?",
+        "accepted": [
+          "Wann",
+          "Um wie viel Uhr"
+        ]
       },
-      links: { listeningExercise: 4, readingOrder: 6 },
-      practiceRule: { topics: ['question-words', 'basic-sentence-structure'], typedMin: 3 },
+      "notice": {
+        "title": "W-Fragen: das Fragewort steht vorn",
+        "bodyDe": "W-Frage: Das Fragewort steht vorn. Das Verb folgt direkt: **Wann** fährt der Zug ab? Wer fragt nach der Person, **was** nach der Sache, wo nach dem Ort, **wohin** nach der Richtung, warum nach dem Grund, wie viel nach der Menge, wie lange nach der Dauer. **Wie oft** fragt nach der Häufigkeit. Höflich: **Ich würde gern** mitkommen.",
+        "bodyEn": "In a W-question, the question word comes first and the verb follows: **Wann** fährt der Zug ab? Wer asks about a person, **was** about a thing, wo about a place, **wohin** about a direction, warum about a reason, wie viel about a quantity and wie lange about duration. **Wie oft** asks about frequency. Politely: **Ich würde gern** mitkommen (I would like to come along).",
+        "examples": [
+          "Ich würde gern mitkommen. Wann fährt der Zug ab?",
+          "Ich fahre oft so früh. Wie oft fährt der Bus?"
+        ],
+        "ruleSlug": "question-words",
+        "bodyAr": "تأتي أداة الاستفهام في أول الجملة، ثم يأتي الفعل مباشرةً: Wann fährt der Zug ab? نسأل عن الشخص بـ wer، وعن الشيء بـ was، وعن المكان بـ wo، وعن الاتجاه بـ wohin، وعن السبب بـ warum، وعن الكمية بـ wie viel، وعن المدة بـ wie lange، وعن التكرار بـ wie oft. وللتعبير عن رغبة بأدب: Ich würde gern mitkommen، أي أود أن أرافقكم."
+      },
+      "phonetik": {
+        "focus": "Fallende Melodie in diesen W-Fragen",
+        "items": [
+          "WANN fährt der Zug ab?↘",
+          "Um wie viel UHR fährt der Zug?↘",
+          "Wie OFT fährt der Bus?↘"
+        ]
+      },
+      "hoeren": {
+        "kind": "dictation",
+        "lines": [
+          2,
+          5
+        ]
+      },
+      "sprechen": {
+        "readAloud": [
+          1,
+          4
+        ],
+        "open": {
+          "teil": "Sprechen Teil 2",
+          "promptDe": "Fragen Sie am Schalter nach dem Zug: Wann? Wohin? Wie lange?",
+          "promptEn": "Ask at the ticket desk about the train: when? where to? how long?",
+          "hintWords": [
+            "wann",
+            "wohin",
+            "der Fahrplan"
+          ],
+          "anrede": "Sie",
+          "missionOrder": 11
+        }
+      },
+      "schreiben": {
+        "kind": "formular",
+        "taskKey": "a12-l05",
+        "taskDe": "Tim Berger fährt am Samstag zum Konzert nach Köln. Der Zug fährt um 8 Uhr. Er bleibt zwei Tage. Füllen Sie die Anmeldung für die Fahrt zum Konzert aus.",
+        "taskEn": "Tim Berger is going to a concert in Cologne on Saturday. The train leaves at 8 and he is staying two days. Fill in the registration form for the trip to the concert.",
+        "fields": [
+          "Familienname",
+          "Vorname",
+          "Tag",
+          "Uhrzeit",
+          "Unterschrift"
+        ],
+        "minWords": 5,
+        "maxWords": 40,
+        "sample": "Familienname: Berger / Vorname: Tim / Tag: Samstag / Uhrzeit: 8 Uhr / Unterschrift: T. Berger"
+      },
+      "links": {
+        "listeningExercise": 4,
+        "readingOrder": 6
+      },
+      "practiceRule": {
+        "topics": [
+          "question-words",
+          "basic-sentence-structure"
+        ],
+        "typedMin": 3
+      },
+      "flow": "guided",
+      "guided": {
+        "previousFlow": {
+          "flow": "legacy",
+          "stageCounts": {
+            "pretest": 1,
+            "dialog": 10,
+            "wortfeld": 17,
+            "notice": 1,
+            "phonetik": 3,
+            "practice": 7,
+            "derived": 3,
+            "dictation": 2,
+            "speaking": 3,
+            "writing": 1,
+            "requeue": null,
+            "recap": null
+          },
+          "items": {
+            "wortfeld": [
+              "f83cc466-8786-4551-9503-76694340a72c",
+              "ich würde gern",
+              "c4e66eae-5ae1-4e92-94fe-7dba0a1c6269",
+              "4416d7a3-6e8f-47c2-b5f0-28a377bd507f",
+              "f53ef92d-3fb0-4776-ad6e-f5596eb510a0",
+              "654ab276-e58b-4ef1-a4fc-fa7d716a8039",
+              "d7e01d71-6baf-425e-9b6c-8c9f0071dfc2",
+              "925e1016-9fb3-42f6-99b5-2e1b82c771c9",
+              "b36c2b8c-7a0e-4542-8df9-8be83aab3195",
+              "ad917256-a010-4a24-9fe2-8854985fb7eb",
+              "e3333a7e-6372-4006-a260-05f356b95ed0",
+              "345bd31e-1077-4cdf-8845-c1ecaab2de03",
+              "3f6463b5-cb47-4ed2-882b-50eb2c80bdd9",
+              "95721d1b-ebbc-48a5-982c-254c78293732",
+              "52f2ad78-3002-412f-ac0d-42616c8c573f",
+              "9510b1b9-49cd-4235-9c0e-9c49e6cb7fd2",
+              "1689cbe4-dc7d-4a43-9cd3-b19c5a1874be"
+            ]
+          }
+        },
+        "chunks": [
+          {
+            "from": 0,
+            "to": 2,
+            "meaningLines": "5f448337",
+            "meaning": {
+              "promptDe": "Wohin möchte Tim am Samstag? Wählen Sie die Bedeutung.",
+              "promptEn": "Where does Tim want to go on Saturday? Choose the meaning.",
+              "options": [
+                "To the concert in Cologne.",
+                "To the cinema in Bremen.",
+                "To the station in Bremen."
+              ],
+              "optionsDe": [
+                "Zum Konzert nach Köln.",
+                "Ins Kino nach Bremen.",
+                "Zum Bahnhof in Bremen."
+              ],
+              "answer": "To the concert in Cologne."
+            },
+            "say": {
+              "line": 1
+            }
+          },
+          {
+            "from": 2,
+            "to": 4,
+            "meaningLines": "9869ab2e",
+            "meaning": {
+              "promptDe": "Wann fährt der Zug ab? Wählen Sie die Bedeutung.",
+              "promptEn": "When does the train leave? Choose the meaning.",
+              "options": [
+                "At seven.",
+                "At eight.",
+                "At ten."
+              ],
+              "optionsDe": [
+                "Um sieben Uhr.",
+                "Um acht Uhr.",
+                "Um zehn Uhr."
+              ],
+              "answer": "At eight."
+            },
+            "say": {
+              "line": 3
+            }
+          },
+          {
+            "from": 4,
+            "to": 6,
+            "meaningLines": "db1104f6",
+            "meaning": {
+              "promptDe": "Wie oft steht Lena früh auf? Wählen Sie die Bedeutung.",
+              "promptEn": "How often does Lena get up early? Choose the meaning.",
+              "options": [
+                "Every day.",
+                "Often.",
+                "Never."
+              ],
+              "optionsDe": [
+                "Jeden Tag.",
+                "Oft.",
+                "Nie."
+              ],
+              "answer": "Never."
+            },
+            "say": {
+              "line": 4
+            }
+          },
+          {
+            "from": 6,
+            "to": 8,
+            "meaningLines": "942f011e",
+            "meaning": {
+              "promptDe": "Wie lange braucht der Bus? Wählen Sie die Bedeutung.",
+              "promptEn": "How long does the bus take? Choose the meaning.",
+              "options": [
+                "Ten minutes.",
+                "An hour.",
+                "Two days."
+              ],
+              "optionsDe": [
+                "Zehn Minuten.",
+                "Eine Stunde.",
+                "Zwei Tage."
+              ],
+              "answer": "Ten minutes."
+            },
+            "say": {
+              "line": 7
+            }
+          },
+          {
+            "from": 8,
+            "to": 10,
+            "meaningLines": "a141b237",
+            "meaning": {
+              "promptDe": "Wohin fahren sie in den Ferien? Wählen Sie die Bedeutung.",
+              "promptEn": "Where are they going in the holidays? Choose the meaning.",
+              "options": [
+                "To Italy.",
+                "To Cologne.",
+                "To Bremen."
+              ],
+              "optionsDe": [
+                "Nach Italien.",
+                "Nach Köln.",
+                "Nach Bremen."
+              ],
+              "answer": "To Italy."
+            },
+            "say": {
+              "line": 8
+            }
+          }
+        ],
+        "read": {
+          "titleDe": "Lenas Nachricht an Tim",
+          "titleEn": "Lena’s message to Tim",
+          "instructionDe": "Lesen Sie Lenas Nachricht. Beantworten Sie die zwei Fragen.",
+          "instructionEn": "Read Lena's message. Answer the two questions.",
+          "text": "Hallo Tim! Bald sind Ferien. Ich habe jetzt Urlaub. In den Ferien mache ich wieder einen Ausflug nach Köln. Am Sonntag gehe ich ins Kino. Der Bus fährt um vier Uhr. Der Film ist um fünf Uhr. Ich fahre manchmal mit dem Zug. Am Sonntag fahre ich mit dem Bus. Möchtest du mitkommen? Lena",
+          "questions": [
+            {
+              "promptDe": "Wann fährt der Bus in Lenas Nachricht? Wählen Sie die Antwort.",
+              "promptEn": "When does the bus leave in Lena’s message? Choose the answer.",
+              "options": [
+                "At five.",
+                "At four.",
+                "At seven."
+              ],
+              "optionsDe": [
+                "Um fünf Uhr.",
+                "Um vier Uhr.",
+                "Um sieben Uhr."
+              ],
+              "answer": "At four.",
+              "explanationDe": "Lena schreibt: Der Bus fährt um vier Uhr. Der Film ist um fünf Uhr.",
+              "explanationEn": "Lena writes that the bus leaves at four. The film is at five."
+            },
+            {
+              "promptDe": "Wie fährt Lena manchmal? Wählen Sie die Antwort.",
+              "promptEn": "How does Lena sometimes travel? Choose the answer.",
+              "options": [
+                "By train.",
+                "By bus.",
+                "On foot."
+              ],
+              "optionsDe": [
+                "Mit dem Zug.",
+                "Mit dem Bus.",
+                "Zu Fuß."
+              ],
+              "answer": "By train.",
+              "explanationDe": "In der Nachricht steht: Ich fahre manchmal mit dem Zug.",
+              "explanationEn": "Lena writes that she sometimes goes by train."
+            }
+          ]
+        },
+        "check": {
+          "partner": "Frau Fischer",
+          "open": {
+            "de": "Sie planen mit Frau Fischer einen Ausflug. Lesen Sie Ihre Angaben und antworten Sie mit eigenen Worten.",
+            "en": "You are planning an outing with Ms Fischer. Read your facts and answer in your own words."
+          },
+          "passed": {
+            "de": "Sie haben nach der Abfahrt gefragt, die Uhrzeiten genannt, über Ihre Gewohnheiten gesprochen und einen Vorschlag für beide gemacht.",
+            "en": "You asked about departures, gave the times, described your travel habits and made a suggestion for both of you."
+          },
+          "shown": [
+            {
+              "de": "Ich kann mit einer W-Frage nach der Abfahrt fragen.",
+              "en": "I can use a W-question to ask when a service leaves."
+            },
+            {
+              "de": "Ich kann mit einer vorgegebenen Uhrzeit sagen, wann ein Zug oder ein Bus fährt.",
+              "en": "I can use a given time to say when a train or bus leaves."
+            },
+            {
+              "de": "Ich kann sagen, wie oft ich mit einem Verkehrsmittel fahre.",
+              "en": "I can say how often I use a means of transport."
+            },
+            {
+              "de": "Ich kann einen Vorschlag für eine gemeinsame Unternehmung an einem bestimmten Tag machen.",
+              "en": "I can suggest an activity to do together on a given day."
+            }
+          ],
+          "repeat": [
+            [
+              {
+                "de": "Teil 1: Wann und um wie viel Uhr",
+                "en": "Part 1: when and at what time"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: die Abfahrt und die Uhrzeit",
+                "en": "Part 1: departures and times"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: wie oft, oft und nie",
+                "en": "Part 1: how often, often and never"
+              }
+            ],
+            [
+              {
+                "de": "Teil 2: einen Vorschlag machen",
+                "en": "Part 2: making a suggestion"
+              }
+            ]
+          ],
+          "turns": [
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Guten Tag! Wir fahren mit dem Zug nach Köln. Ich habe den Fahrplan.",
+                "en": "Good day. We are taking the train to Cologne. I have the timetable."
+              },
+              "taskDe": "Fragen Sie mit einem Fragewort nach der Abfahrt. Zug nach Köln.",
+              "taskEn": "Use a W-question to ask when the train to Cologne leaves.",
+              "meaning": {
+                "domain": "weekend",
+                "act": "askDeparture",
+                "vehicle": "Zug",
+                "destination": "Köln",
+                "prep": "nach"
+              },
+              "accepted": [
+                "Wann fährt der Zug nach Köln ab?"
+              ],
+              "example": "Wann fährt der Zug nach Köln ab?",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Guten Tag! Wir fahren mit dem Zug nach Bremen. Ich habe den Fahrplan.",
+                    "en": "Good day. We are taking the train to Bremen. I have the timetable."
+                  },
+                  "taskDe": "Fragen Sie mit einem Fragewort nach der Abfahrt. Zug nach Bremen.",
+                  "taskEn": "Use a W-question to ask when the train to Bremen leaves.",
+                  "meaning": {
+                    "domain": "weekend",
+                    "act": "askDeparture",
+                    "vehicle": "Zug",
+                    "destination": "Bremen",
+                    "prep": "nach"
+                  },
+                  "accepted": [
+                    "Um wie viel Uhr fährt der Zug nach Bremen?"
+                  ],
+                  "example": "Um wie viel Uhr fährt der Zug nach Bremen?"
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "cue": {
+                "de": "Hier steht die Abfahrt. Wann fährt der Zug?",
+                "en": "Here is the departure time. When does the train leave?"
+              },
+              "taskDe": "Ihre Angabe: Zug nach Köln, 08:00 Uhr. Antworten Sie in einem Satz.",
+              "taskEn": "Your fact: train to Cologne, 08:00. Answer in one sentence.",
+              "meaning": {
+                "domain": "weekend",
+                "act": "departure",
+                "vehicle": "Zug",
+                "destination": "Köln",
+                "prep": "nach",
+                "minutes": 480,
+                "oneSentence": true
+              },
+              "accepted": [
+                "Der Zug fährt um acht Uhr ab."
+              ],
+              "example": "Der Zug fährt um acht Uhr ab.",
+              "variants": [
+                {},
+                {
+                  "canDo": 1,
+                  "cue": {
+                    "de": "Hier steht die Abfahrt. Wann fährt der Zug?",
+                    "en": "Here is the departure time. When does the train leave?"
+                  },
+                  "taskDe": "Ihre Angabe: Zug nach Bremen, 10:00 Uhr. Antworten Sie in einem Satz.",
+                  "taskEn": "Your fact: train to Bremen, 10:00. Answer in one sentence.",
+                  "meaning": {
+                    "domain": "weekend",
+                    "act": "departure",
+                    "vehicle": "Zug",
+                    "destination": "Bremen",
+                    "prep": "nach",
+                    "minutes": 600,
+                    "oneSentence": true
+                  },
+                  "accepted": [
+                    "Der Zug fährt um zehn Uhr."
+                  ],
+                  "example": "Der Zug fährt um zehn Uhr."
+                }
+              ]
+            },
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Wir fahren mit dem Bus zum Bahnhof. Die Abfahrt steht auch hier.",
+                "en": "We take the bus to the station. Its departure time is here as well."
+              },
+              "taskDe": "Fragen Sie mit einem Fragewort nach der Abfahrt. Bus zum Bahnhof.",
+              "taskEn": "Use a W-question to ask when the bus to the station leaves.",
+              "meaning": {
+                "domain": "weekend",
+                "act": "askDeparture",
+                "vehicle": "Bus",
+                "destination": "Bahnhof",
+                "prep": "zu"
+              },
+              "accepted": [
+                "Wann fährt der Bus zum Bahnhof?"
+              ],
+              "example": "Wann fährt der Bus zum Bahnhof?",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Wir fahren mit dem Bus zum Museum. Die Abfahrt steht auch hier.",
+                    "en": "We take the bus to the museum. Its departure time is here as well."
+                  },
+                  "taskDe": "Fragen Sie mit einem Fragewort nach der Abfahrt. Bus zum Museum.",
+                  "taskEn": "Use a W-question to ask when the bus to the museum leaves.",
+                  "meaning": {
+                    "domain": "weekend",
+                    "act": "askDeparture",
+                    "vehicle": "Bus",
+                    "destination": "Museum",
+                    "prep": "zu"
+                  },
+                  "accepted": [
+                    "Um wie viel Uhr fährt der Bus zum Museum?"
+                  ],
+                  "example": "Um wie viel Uhr fährt der Bus zum Museum?"
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "cue": {
+                "de": "Hier ist die Abfahrt. Wann fährt der Bus?",
+                "en": "Here is the departure time. When does the bus leave?"
+              },
+              "taskDe": "Ihre Angabe: Bus zum Bahnhof, 07:30 Uhr. Antworten Sie in einem Satz.",
+              "taskEn": "Your fact: bus to the station, 07:30. Answer in one sentence.",
+              "meaning": {
+                "domain": "weekend",
+                "act": "departure",
+                "vehicle": "Bus",
+                "destination": "Bahnhof",
+                "prep": "zu",
+                "minutes": 450,
+                "oneSentence": true
+              },
+              "accepted": [
+                "Der Bus fährt um halb acht."
+              ],
+              "example": "Der Bus fährt um halb acht.",
+              "variants": [
+                {},
+                {
+                  "canDo": 1,
+                  "cue": {
+                    "de": "Hier ist die Abfahrt. Wann fährt der Bus?",
+                    "en": "Here is the departure time. When does the bus leave?"
+                  },
+                  "taskDe": "Ihre Angabe: Bus zum Museum, 11:00 Uhr. Antworten Sie in einem Satz.",
+                  "taskEn": "Your fact: bus to the museum, 11:00. Answer in one sentence.",
+                  "meaning": {
+                    "domain": "weekend",
+                    "act": "departure",
+                    "vehicle": "Bus",
+                    "destination": "Museum",
+                    "prep": "zu",
+                    "minutes": 660,
+                    "oneSentence": true
+                  },
+                  "accepted": [
+                    "Der Bus fährt um elf Uhr."
+                  ],
+                  "example": "Der Bus fährt um elf Uhr."
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Wie oft fahren Sie mit dem Zug?",
+                "en": "How often do you take the train?"
+              },
+              "taskDe": "Ihre Angabe: Zug, oft. Sagen Sie, wie oft Sie mit dem Zug fahren.",
+              "taskEn": "Your fact: train, often. Say how often you take the train.",
+              "meaning": {
+                "domain": "weekend",
+                "act": "habit",
+                "vehicle": "Zug",
+                "frequency": "oft"
+              },
+              "accepted": [
+                "Ich fahre oft mit dem Zug."
+              ],
+              "example": "Ich fahre oft mit dem Zug.",
+              "variants": [
+                {},
+                {
+                  "canDo": 2,
+                  "cue": {
+                    "de": "Wie oft fahren Sie mit dem Bus?",
+                    "en": "How often do you take the bus?"
+                  },
+                  "taskDe": "Ihre Angabe: Bus, manchmal. Sagen Sie, wie oft Sie mit dem Bus fahren.",
+                  "taskEn": "Your fact: bus, sometimes. Say how often you take the bus.",
+                  "meaning": {
+                    "domain": "weekend",
+                    "act": "habit",
+                    "vehicle": "Bus",
+                    "frequency": "manchmal"
+                  },
+                  "accepted": [
+                    "Manchmal fahre ich mit dem Bus."
+                  ],
+                  "example": "Manchmal fahre ich mit dem Bus."
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Gut, jetzt haben wir die Zeiten. Was machen wir am Samstag?",
+                "en": "Good, now we have the times. What shall we do on Saturday?"
+              },
+              "taskDe": "Machen Sie einen Vorschlag für Sie beide. Ihre Angaben: Samstag, Konzert.",
+              "taskEn": "Make a suggestion for both of you. Your facts: Saturday, concert.",
+              "meaning": {
+                "domain": "weekend",
+                "act": "propose",
+                "day": "Samstag",
+                "activity": "Konzert"
+              },
+              "accepted": [
+                "Gehen wir am Samstag zusammen zum Konzert?"
+              ],
+              "example": "Gehen wir am Samstag zusammen zum Konzert?",
+              "variants": [
+                {},
+                {
+                  "canDo": 3,
+                  "cue": {
+                    "de": "Gut, jetzt haben wir die Zeiten. Was machen wir am Sonntag?",
+                    "en": "Good, now we have the times. What shall we do on Sunday?"
+                  },
+                  "taskDe": "Machen Sie einen Vorschlag für Sie beide. Ihre Angaben: Sonntag, Ausflug.",
+                  "taskEn": "Make a suggestion for both of you. Your facts: Sunday, outing.",
+                  "meaning": {
+                    "domain": "weekend",
+                    "act": "propose",
+                    "day": "Sonntag",
+                    "activity": "Ausflug"
+                  },
+                  "accepted": [
+                    "Wollen wir am Sonntag zusammen einen Ausflug machen?"
+                  ],
+                  "example": "Wollen wir am Sonntag zusammen einen Ausflug machen?"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "nextHook": {
+        "de": "In Lektion 6 geht Ana in die Praxis. Ihr Hals tut weh.",
+        "en": "In Lektion 6, Ana goes to the doctor. Her throat hurts."
+      }
     },
     {
       nr: 6,

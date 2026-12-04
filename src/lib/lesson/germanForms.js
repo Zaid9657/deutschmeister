@@ -194,14 +194,14 @@ const COMPARED = new Map(Object.entries({ älter: 'alt', ältest: 'alt', jünger
 const UNINFLECTED = wordSet('rosa lila pink orange beige türkis super prima klasse okay ok cool gratis bio');
 export const COLOURS = wordSet('rot blau gelb grün schwarz weiß grau braun bunt orange rosa lila pink türkis violett beige gold golden silber silbern hellblau dunkelblau hellgrün dunkelgrün hellrot dunkelrot hellgrau dunkelgrau hellbraun dunkelbraun gestreift gepunktet kariert transparent durchsichtig');
 /** An adjective as typed: its stem and its ending ('' undeclined), or null. */
-export function adjectiveForm(w) {
+export function adjectiveForm(w, additionalStem) {
   const f = fold(w);
   const out = [];
   if (ADJ.has(f) || COMPARED.has(f) || COLOURS.has(f)) out.push({ stem: f, ending: '' });
   for (const ending of ['er', 'en', 'em', 'es', 'e']) {
     if (!f.endsWith(ending) || f.length <= ending.length + 1) continue;
     const s = f.slice(0, -ending.length);
-    for (const stem of [s, `${s}e`, s === 'teur' ? 'teuer' : s === 'dunkl' ? 'dunkel' : s === 'hoh' ? 'hoch' : s]) if ((ADJ.has(stem) || COMPARED.has(stem) || COLOURS.has(stem)) && !UNINFLECTED.has(stem) && !out.some((x) => x.ending === ending)) out.push({ stem, ending });
+    for (const stem of [s, `${s}e`, s === 'teur' ? 'teuer' : s === 'dunkl' ? 'dunkel' : s === 'hoh' ? 'hoch' : s]) if ((ADJ.has(stem) || COMPARED.has(stem) || COLOURS.has(stem) || stem===additionalStem) && !UNINFLECTED.has(stem) && !out.some((x) => x.ending === ending)) out.push({ stem, ending });
   }
   if (UNINFLECTED.has(f)) out.push({ stem: f, ending: '*' });
   return out;

@@ -264,6 +264,9 @@ test('DaF review #3 BLOCKER 2: no item is served before the Lektion that teaches
   // Every item a learner is served, both attempts and four seeds of every checkpoint:
   const pool = JSON.parse(read('src/data/lessonPools/a12.json'));
   assert.deepEqual(pool.lineHorizon, v.lineHorizons('a1.2'), 'the pool carries the line stamp the build computes');
+  for (const lesson of CURRICULUM_A12.lektionen) for (const word of lesson.wortfeld) {
+    assert.equal(pool.wordHorizon[word.de], horizon({ answer: word.de }), word.de);
+  }
   const late = [];
   for (const attempt of [1, 2]) {
     for (const [nr, items] of planPractice(CURRICULUM_A12, POOL_A12, attempt)) {
@@ -275,6 +278,10 @@ test('DaF review #3 BLOCKER 2: no item is served before the Lektion that teaches
       const items = buildCheckpoint({ curriculum: CURRICULUM_A12, checkpoint, pool, seed });
       assert.equal(items.length, 20, `${checkpoint.id} seed ${seed}: a full paper`);
       for (const it of items) {
+        if (it.kind === 'wordChoice') for (const option of it.options) {
+          const h = pool.wordHorizon[option];
+          assert.ok(h !== null && h <= checkpoint.afterLektion, `${checkpoint.id}/${seed}: ${option}`);
+        }
         if (!it.answer) continue;
         const h = horizon({ questionDe: it.questionDe || '', answer: it.audioText || it.answer });
         if (h === null || h > checkpoint.afterLektion) late.push(`${checkpoint.id}/${seed} ${it.id}`);
@@ -533,7 +540,8 @@ test('DaF review #3 MAJOR 6: an answer answers its question — the type a W-wor
   const { CURRICULUM_A11 } = await import('../src/data/curricula/a11.js');
   const TYPES = W_ANSWER_FORMS.map(([w, , form]) => [w, form]);
   const typeOf = (question) => {
-    const q = question.replace(/^(?:und|aber|entschuldigung,?)\s+/i, '');
+    const q = question.replace(/^Häufigkeit\. Ergänzen Sie:\s*/i, '')
+      .replace(/^(?:und|aber|entschuldigung,?)\s+/i, '');
     return TYPES.find(([w]) => new RegExp(`^${w}\\b`, 'i').test(q)) || null;
   };
   const isNegativeYesNo = (q) => /\b(nicht|kein\w*)\b/i.test(q) && !/^(?:und\s+|aber\s+)?(wer|was|wo|wohin|woher|wann|wie|warum|welche\w*)\b/i.test(q);
@@ -622,16 +630,11 @@ test('DaF review #4 MAJOR 6: every A1.2 dialogue question names the sentence tha
       ['Bekomme ich bitte eine neue Rechnung?', 9, 'Ja.', 'ja'],
     ],
     5: [
-      ['Tim, was machst du am Wochenende?', 1, 'Der Ausflug geht nach Köln.', 'sache'],
+      ['Tim, was machst du am Wochenende?', 1, 'Samstag fahre ich nach Köln.', 'sache'],
       ['Gehst du ins Konzert?', 1, 'Ja.', 'ja'],
-      ['Wann fährt der Zug?', 3, 'Um acht Uhr.', 'zeit'],
-      ['Um wie viel Uhr?', 3, 'Um acht Uhr.', 'zeit'],
-      ['Wer kommt mit?', 4, 'Ich würde gern mitkommen.', 'person'],
-      ['Warum so früh?', 5, 'Der Weg ist weit.', 'grund'],
+      ['Wann fährt der Zug ab?', 3, 'Die Abfahrt ist um acht Uhr.', 'zeit'],
       ['Wie oft fährt der Bus?', 6, 'Jede Stunde.', 'frequenz'],
-      ['Aber wo ist die Haltestelle?', 7, 'Am Bahnhof.', 'ort'],
-      ['Und die Ferien?', null, null, 'thema'],
-      ['Wohin fahren wir im Urlaub?', 9, 'Bald nach Italien.', 'richtung'],
+      ['Wohin fahren wir in den Ferien?', 9, 'Bald nach Italien.', 'richtung'],
     ],
     6: [
       ['Was tut Ihnen weh?', 1, 'Mein Hals tut weh, der Kopf und der Bauch auch.', 'sache'],

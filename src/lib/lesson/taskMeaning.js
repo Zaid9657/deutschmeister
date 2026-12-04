@@ -5,6 +5,7 @@
 // the thing named is another one; 'pronoun', 'address' a fault between its sentences or of its form of address; null undecided.
 export { routeTask, routeMeaning } from './routeMeaning.js';
 export { housingTask, housingMeaning } from './housingMeaning.js';
+export { weekendTask, weekendMeaning } from './weekendMeaning.js';
 import { COLOURS, DAYS, determinerOf, fold, verbReadings } from './germanForms.js';
 
 const set = (s) => new Set(s.trim().split(/\s+/).map(fold));
