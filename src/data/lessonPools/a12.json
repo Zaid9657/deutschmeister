@@ -4409,9 +4409,7 @@
    "answer": "Im Zimmer ist kein Kissen.",
    "accepted": [
     "Im Zimmer ist kein Kissen.",
-    "Im Zimmer ist kein Kissen",
-    "Im Zimmer ist nicht ein Kissen.",
-    "Im Zimmer ist nicht ein Kissen"
+    "Im Zimmer ist kein Kissen"
    ],
    "explanationDe": "Ein Nomen ohne Artikel verneint kein.",
    "hint": null,
@@ -9381,12 +9379,12 @@
   "a1.2-l04#0": 0,
   "a1.2-l04#1": 0,
   "a1.2-l04#2": 0,
-  "a1.2-l04#3": 0,
-  "a1.2-l04#4": 0,
+  "a1.2-l04#3": 1,
+  "a1.2-l04#4": 4,
   "a1.2-l04#5": 0,
   "a1.2-l04#6": 0,
-  "a1.2-l04#7": 0,
-  "a1.2-l04#8": 4,
+  "a1.2-l04#7": 3,
+  "a1.2-l04#8": null,
   "a1.2-l04#9": 0,
   "a1.2-l05#0": 0,
   "a1.2-l05#1": 3,

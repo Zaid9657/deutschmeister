@@ -46,6 +46,8 @@ test('natural answers the scores saw refused or sent beyond are verified', () =>
   assert.equal(typedResult(at(4, 2), 'Waskostet die Uhr?'), RESULT.TYPO);
   // A noun written small is the slip it is everywhere, in a gap too.
   for (const [nr, t, answer] of [[2, 1, 'Ich komme aus syrien.'], [3, 1, 'Das ist meine mutter.'], [10, 1, 'Ich fahre nach berlin.'], [11, 5, 'Ich arbeite am montag.']]) assert.equal(typedResult(at(nr, t), answer), RESULT.TYPO, answer);
+  assert.equal(typedResult(at(8, 5), 'Perfekt, also Freitag um zehn Uhr.'), RESULT.CORRECT);
+  assert.equal(typedResult(at(8, 5), 'Perfekt, also Freitag um neun Uhr.'), RESULT.WRONG);
 });
 
 test('a thing is no first name, a word said twice is no name, and a made-up activity is not praised', () => {

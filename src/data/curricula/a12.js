@@ -2601,100 +2601,829 @@ export const CURRICULUM_A12 = {
       }
     },
     {
-      nr: 4,
-      id: 'a1.2-l04',
-      slug: 'im-hotel-reklamieren',
-      title: 'Im Hotel reklamieren',
-      situation: 'Hotel, Termine und Reklamation',
-      handlungsfeld: 'Dienstleistungen: eine Reklamation vorbringen',
-      canDo: [
-        'Ich kann sagen, dass etwas nicht funktioniert.',
-        'Ich kann sagen, dass etwas im Zimmer nicht da ist.',
-        'Ich kann höflich nach einer neuen Rechnung fragen.',
-        'Ich kann mit kein und nicht verneinen.',
+      "nr": 4,
+      "id": "a1.2-l04",
+      "slug": "im-hotel-reklamieren",
+      "title": "Im Hotel reklamieren",
+      "situation": "Hotel, Termine und Reklamation",
+      "handlungsfeld": "Dienstleistungen: eine Reklamation vorbringen",
+      "canDo": [
+        "Ich kann sagen, dass etwas nicht funktioniert.",
+        "Ich kann sagen, dass etwas im Zimmer nicht da ist.",
+        "Ich kann höflich nach einer neuen Rechnung fragen.",
+        "Ich kann mit kein und nicht verneinen."
       ],
-      examTeile: ['Lesen Teil 1', 'Schreiben Teil 2', 'Sprechen Teil 3'],
-      grammarSlugs: ['negation', 'accusative-intro'],
-      primarySlug: 'negation',
-      minutes: 15,
-      wortfeld: [
-        { de: 'das Hotel', word: 'Hotel', article: 'das', plural: 'Hotels', en: 'hotel', wordId: 'dcd12df5-ed28-48cf-ac98-c9dc6f9b6e45' },
-        { de: 'der Eingang', word: 'Eingang', article: 'der', plural: 'Eingänge', en: 'entrance', wordId: '2ae922cc-8b4c-4488-b51a-656fa22275a0' },
-        { de: 'der Flur', word: 'Flur', article: 'der', plural: 'Flure', en: 'hallway', wordId: '38d7c958-c092-480e-932d-9b0d5dd6d48b' },
-        { de: 'die Toilette', word: 'Toilette', article: 'die', plural: 'Toiletten', en: 'toilet', wordId: 'db86c2ed-1690-4272-bdbe-bfdaa219c362' },
-        { de: 'die Bettdecke', word: 'Bettdecke', article: 'die', plural: 'Bettdecken', en: 'duvet, blanket', wordId: 'dff15507-4d53-4e47-9457-2f74677920a0' },
-        { de: 'das Kissen', word: 'Kissen', article: 'das', plural: 'Kissen', en: 'pillow', wordId: '8164a329-85a2-4db4-98d0-cc3b81242485' },
-        { de: 'die Steckdose', word: 'Steckdose', article: 'die', plural: 'Steckdosen', en: 'power socket', wordId: '660e96a4-476f-4220-85cd-fd13afa16933' },
-        { de: 'der Spiegel', word: 'Spiegel', article: 'der', plural: 'Spiegel', en: 'mirror', wordId: '81e1ed22-daee-4c9b-913e-19aa19b01e62' },
-        { de: 'der Vorhang', word: 'Vorhang', article: 'der', plural: 'Vorhänge', en: 'curtain', wordId: '65781e6c-dba2-4557-a894-4b84ace840d2' },
-        { de: 'die Wand', word: 'Wand', article: 'die', plural: 'Wände', en: 'wall', wordId: '35a36571-e600-4077-9591-50d97a266bd5' },
-        { de: 'die Decke', word: 'Decke', article: 'die', plural: 'Decken', en: 'ceiling', wordId: 'c55f9792-c0e3-47e7-8a5e-2fc32ab39a9c' },
-        { de: 'der Boden', word: 'Boden', article: 'der', plural: 'Böden', en: 'floor', wordId: '4e639868-e973-4960-b3db-27577296d3bb' },
-        { de: 'die Rechnung', word: 'Rechnung', article: 'die', plural: 'Rechnungen', en: 'bill, invoice', wordId: '9964166d-1c8d-46ca-b25d-ee064c6ebf36' },
-        { de: 'der Rabatt', word: 'Rabatt', article: 'der', plural: 'Rabatte', en: 'discount', wordId: 'd1f454c9-742f-4da4-8a5d-9899c4d7d5d7' },
-        { de: 'das Angebot', word: 'Angebot', article: 'das', plural: 'Angebote', en: 'offer, deal', wordId: '5ef9ab3c-a1bd-42b5-8feb-75de1a60860a' },
-        { de: 'wechseln', word: 'wechseln', article: null, plural: null, en: 'to change, to swap', wordId: '6fa716be-64cf-4015-8e62-a9c22afe81b5' },
-        { de: 'funktionieren', word: 'funktionieren', article: null, plural: null, en: 'to work, to function', wordId: null },
+      "examTeile": [
+        "Lesen Teil 1",
+        "Schreiben Teil 2",
+        "Sprechen Teil 3"
       ],
-      dialog: {
-        title: 'An der Rezeption, am Abend',
-        setting: 'Ana übernachtet vor dem Umzug im Hotel. Frau Kaya arbeitet an der Rezeption.',
-        lines: [
-          { speaker: 'Ana', de: 'Guten Abend, Frau Kaya. Im Zimmer ist keine Bettdecke.', en: 'Good evening, Mrs Kaya. There is no duvet in the room.' },
-          { speaker: 'Frau Kaya', de: 'Entschuldigung! Und das Kissen? Ist es da?', en: 'Sorry! And the pillow? Is it there?' },
-          { speaker: 'Ana', de: 'Ja, das Kissen ist da, aber die Steckdose funktioniert nicht.', en: 'Yes, the pillow is there, but the socket does not work.' },
-          { speaker: 'Frau Kaya', de: 'Wir wechseln das Zimmer. Der Flur hat keine Lampe?', en: 'We will change the room. Does the hallway have no lamp?' },
-          { speaker: 'Ana', de: 'Nein. Hier ist keine Lampe und kein Spiegel.', en: 'No. Here there is no lamp and no mirror.' },
-          { speaker: 'Frau Kaya', de: 'Und der Vorhang? Ist der Vorhang am Fenster?', en: 'And the curtain? Is the curtain at the window?' },
-          { speaker: 'Ana', de: 'Nein. Die Decke und die Wand sind nicht schön.', en: 'No. The ceiling and the wall are not nice.' },
-          { speaker: 'Frau Kaya', de: 'Ja, der Boden ist alt, der Eingang auch. Die Toilette ist neu.', en: 'Yes, the floor is old, the entrance too. The toilet is new.' },
-          { speaker: 'Ana', de: 'Und die Rechnung? Haben Sie keinen Rabatt?', en: 'And the bill? Do you have no discount?' },
-          { speaker: 'Frau Kaya', de: 'Doch. Das Angebot ist gut: Sie bezahlen die Nacht nicht.', en: 'Yes, we do. The offer is good: you do not pay for the night.' },
-        ],
-      },
-      pretest: {
-        promptDe: 'Sagen Sie, was im Zimmer nicht funktioniert.',
-        promptEn: 'Say what is not working in the room.',
-        model: 'Die Steckdose funktioniert nicht.',
-        // Die Präfixe tragen die Verneinung, nicht den Satzanfang: „Die Lampe ist schön.“ darf
-        // diesen Vortest nicht bestehen (PretestStage.jsx prüft mit startsWith).
-        accepted: ['Die Steckdose funktioniert nicht', 'Die Lampe ist nicht', 'Das ist nicht', 'Das ist kein'],
-      },
-      notice: {
-        title: 'nicht oder kein?',
-        bodyDe: '**kein** verneint Nomen mit unbestimmtem Artikel oder ohne Artikel: **keine** Lampe, **kein** Spiegel, Akkusativ **keinen** Rabatt. **nicht** verneint alles andere: funktioniert **nicht**, **nicht** schön. Satznegation steht meist spät, vor dem letzten Verbteil des Satzes (Vorsilbe/Infinitiv/Partizip): Ich kaufe heute nicht ein. Ohne Verbteil auch am Satzende. Wortnegation steht direkt vor dem Wort: nicht heute, sondern morgen.',
-        bodyEn: '**kein** negates nouns with ein/no article: **keine** Lampe, **kein** Spiegel, accusative **keinen** Rabatt. Otherwise use **nicht**: funktioniert **nicht**, **nicht** schön. Sentence negation usually comes late, before the final verb part (prefix/infinitive/participle): Ich kaufe heute nicht ein. Without a final verb part it can end the sentence. Contrastive word negation directly precedes the contrast: nicht heute, sondern morgen (not today, but tomorrow).',
-        examples: ['Nein. Hier ist keine Lampe und kein Spiegel.', 'Ja, das Kissen ist da, aber die Steckdose funktioniert nicht.'],
-        ruleSlug: 'negation',
-      },
-      phonetik: { focus: 'Die Verneinung wird betont', items: ['NICHT gut', 'KEIN Spiegel', 'KEI-ne Lam-pe'] },
-      hoeren: { kind: 'dictation', lines: [2, 6] },
-      sprechen: {
-        readAloud: [4, 8],
-        open: {
-          teil: 'Sprechen Teil 3',
-          promptDe: 'Reklamieren Sie höflich an der Rezeption: Im Zimmer fehlt etwas.',
-          promptEn: 'Make a polite complaint at reception: something is missing from your room.',
-          hintWords: ['nicht', 'kein', 'die Rechnung'],
-          // Sie — der Gegenüber ist die Rezeption; die höfliche Absage in Mission 6 siezt ebenso.
-          anrede: 'Sie',
-          // Mission 6 „Eine Einladung absagen“ trägt „negation with nicht / kein“ — die Zielstruktur
-          // dieser Lektion; höflich reklamieren und höflich absagen sind dieselbe Sprachhandlung.
-          missionOrder: 6,
+      "grammarSlugs": [
+        "negation",
+        "accusative-intro"
+      ],
+      "primarySlug": "negation",
+      "minutes": 15,
+      "wortfeld": [
+        {
+          "de": "das Hotel",
+          "word": "Hotel",
+          "article": "das",
+          "plural": "Hotels",
+          "en": "hotel",
+          "wordId": "dcd12df5-ed28-48cf-ac98-c9dc6f9b6e45"
         },
+        {
+          "de": "der Eingang",
+          "word": "Eingang",
+          "article": "der",
+          "plural": "Eingänge",
+          "en": "entrance",
+          "wordId": "2ae922cc-8b4c-4488-b51a-656fa22275a0"
+        },
+        {
+          "de": "der Flur",
+          "word": "Flur",
+          "article": "der",
+          "plural": "Flure",
+          "en": "hallway",
+          "wordId": "38d7c958-c092-480e-932d-9b0d5dd6d48b"
+        },
+        {
+          "de": "die Toilette",
+          "word": "Toilette",
+          "article": "die",
+          "plural": "Toiletten",
+          "en": "toilet",
+          "wordId": "db86c2ed-1690-4272-bdbe-bfdaa219c362"
+        },
+        {
+          "de": "die Bettdecke",
+          "word": "Bettdecke",
+          "article": "die",
+          "plural": "Bettdecken",
+          "en": "duvet, blanket",
+          "wordId": "dff15507-4d53-4e47-9457-2f74677920a0"
+        },
+        {
+          "de": "das Kissen",
+          "word": "Kissen",
+          "article": "das",
+          "plural": "Kissen",
+          "en": "pillow",
+          "wordId": "8164a329-85a2-4db4-98d0-cc3b81242485"
+        },
+        {
+          "de": "die Steckdose",
+          "word": "Steckdose",
+          "article": "die",
+          "plural": "Steckdosen",
+          "en": "power socket",
+          "wordId": "660e96a4-476f-4220-85cd-fd13afa16933"
+        },
+        {
+          "de": "der Spiegel",
+          "word": "Spiegel",
+          "article": "der",
+          "plural": "Spiegel",
+          "en": "mirror",
+          "wordId": "81e1ed22-daee-4c9b-913e-19aa19b01e62"
+        },
+        {
+          "de": "der Vorhang",
+          "word": "Vorhang",
+          "article": "der",
+          "plural": "Vorhänge",
+          "en": "curtain",
+          "wordId": "65781e6c-dba2-4557-a894-4b84ace840d2"
+        },
+        {
+          "de": "die Wand",
+          "word": "Wand",
+          "article": "die",
+          "plural": "Wände",
+          "en": "wall",
+          "wordId": "35a36571-e600-4077-9591-50d97a266bd5"
+        },
+        {
+          "de": "die Decke",
+          "word": "Decke",
+          "article": "die",
+          "plural": "Decken",
+          "en": "ceiling",
+          "wordId": "c55f9792-c0e3-47e7-8a5e-2fc32ab39a9c"
+        },
+        {
+          "de": "der Boden",
+          "word": "Boden",
+          "article": "der",
+          "plural": "Böden",
+          "en": "floor",
+          "wordId": "4e639868-e973-4960-b3db-27577296d3bb"
+        },
+        {
+          "de": "die Rechnung",
+          "word": "Rechnung",
+          "article": "die",
+          "plural": "Rechnungen",
+          "en": "bill, invoice",
+          "wordId": "9964166d-1c8d-46ca-b25d-ee064c6ebf36"
+        },
+        {
+          "de": "der Rabatt",
+          "word": "Rabatt",
+          "article": "der",
+          "plural": "Rabatte",
+          "en": "discount",
+          "wordId": "d1f454c9-742f-4da4-8a5d-9899c4d7d5d7"
+        },
+        {
+          "de": "das Angebot",
+          "word": "Angebot",
+          "article": "das",
+          "plural": "Angebote",
+          "en": "offer, deal",
+          "wordId": "5ef9ab3c-a1bd-42b5-8feb-75de1a60860a"
+        },
+        {
+          "de": "wechseln",
+          "word": "wechseln",
+          "article": null,
+          "plural": null,
+          "en": "to change, to swap",
+          "wordId": "6fa716be-64cf-4015-8e62-a9c22afe81b5"
+        },
+        {
+          "de": "funktionieren",
+          "word": "funktionieren",
+          "article": null,
+          "plural": null,
+          "en": "to work, to function",
+          "wordId": null
+        },
+        {
+          "de": "ruhig",
+          "word": "ruhig",
+          "article": null,
+          "plural": null,
+          "en": "quiet",
+          "wordId": null
+        },
+        {
+          "de": "eine neue Rechnung",
+          "word": "eine neue Rechnung",
+          "article": null,
+          "plural": null,
+          "en": "a new bill",
+          "wordId": null
+        }
+      ],
+      "dialog": {
+        "title": "An der Rezeption, am Abend",
+        "setting": "Ana übernachtet vor dem Umzug im Hotel. Frau Kaya arbeitet an der Rezeption.",
+        "settingEn": "Ana is staying at the hotel before moving. Ms Kaya works at reception.",
+        "lines": [
+          {
+            "speaker": "Ana",
+            "de": "Guten Abend. Ich bin in Zimmer zwölf. Im Zimmer ist keine Bettdecke.",
+            "en": "Good evening. I’m in room twelve. There is no duvet in the room."
+          },
+          {
+            "speaker": "Frau Kaya",
+            "de": "Entschuldigung! Ist das Kissen da?",
+            "en": "Sorry! Is the pillow there?"
+          },
+          {
+            "speaker": "Ana",
+            "de": "Ja, das Kissen ist da, aber die Steckdose funktioniert nicht.",
+            "en": "Yes, the pillow is there, but the socket doesn’t work."
+          },
+          {
+            "speaker": "Frau Kaya",
+            "de": "Funktioniert die Lampe an der Decke?",
+            "en": "Does the lamp on the ceiling work?"
+          },
+          {
+            "speaker": "Ana",
+            "de": "Ja, die Lampe funktioniert. Es gibt aber keinen Spiegel an der Wand.",
+            "en": "Yes, the lamp works. But there is no mirror on the wall."
+          },
+          {
+            "speaker": "Frau Kaya",
+            "de": "Wir wechseln das Zimmer. Zimmer fünfzehn ist frei.",
+            "en": "We'll move you to another room. Room fifteen is available."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Gut, danke. Ist die Toilette im Flur frei?",
+            "en": "Good, thank you. Is the toilet in the corridor free?"
+          },
+          {
+            "speaker": "Frau Kaya",
+            "de": "Ja. Sie bekommen auch einen Rabatt.",
+            "en": "Yes. You also get a discount."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Bekomme ich bitte eine neue Rechnung?",
+            "en": "May I have a new bill, please?"
+          },
+          {
+            "speaker": "Frau Kaya",
+            "de": "Ja. Sie bezahlen die erste Nacht nicht.",
+            "en": "Yes. You won't pay for the first night."
+          }
+        ]
       },
-      schreiben: {
-        kind: 'mitteilung',
-        taskKey: 'a12-l04',
-        taskDe: 'Sie wohnen im Hotel. Im Zimmer funktioniert etwas nicht. Schreiben Sie dem Hotel eine kurze Nachricht. Beginnen Sie mit einer Anrede und schließen Sie mit einem Gruß.',
-        taskEn: 'You are staying in a hotel and something in your room does not work. Write the hotel a short message. Open with a greeting and close with a sign-off. Cover three points: your room number and the day; what in the room does not work; your question about the toilet in the corridor.',
-        leitpunkte: ['Ihre Zimmernummer und der Tag', 'Was im Zimmer nicht funktioniert', 'Ihre Frage zur Toilette im Flur'],
-        minWords: 25,
-        maxWords: 45,
-        sample: 'Sehr geehrte Damen und Herren, ich bin bis Freitag in Zimmer 12. Die Steckdose funktioniert nicht. Ist die Toilette im Flur frei? Viele Grüße, Ana Chakiri',
+      "pretest": {
+        "promptDe": "Sagen Sie, was im Zimmer nicht funktioniert.",
+        "promptEn": "Say what is not working in the room.",
+        "model": "Die Steckdose funktioniert nicht.",
+        "accepted": [
+          "Die Steckdose funktioniert nicht",
+          "Die Lampe ist nicht",
+          "Das ist nicht",
+          "Das ist kein"
+        ]
       },
-      links: { listeningExercise: null, readingOrder: 9 },
-      practiceRule: { topics: ['negation', 'accusative-intro'], typedMin: 3 },
+      "notice": {
+        "title": "nicht oder kein?",
+        "bodyDe": "kein verneint Nomen mit unbestimmtem Artikel oder ohne Artikel: **keine** Bettdecke, Akkusativ **keinen** Spiegel. **nicht** verneint alles andere: funktioniert **nicht**, **nicht** ruhig. Satznegation steht meist spät, vor dem letzten Verbteil des Satzes (Vorsilbe/Infinitiv/Partizip): Ich kaufe heute nicht ein. Ohne Verbteil auch am Satzende. Wortnegation steht direkt vor dem Wort: nicht heute, sondern morgen.",
+        "bodyEn": "Use kein for nouns with an indefinite article or with no article: **keine** Bettdecke, accusative **keinen** Spiegel. Otherwise use **nicht**: funktioniert nicht, nicht ruhig. Sentence negation usually comes late, before the final verb part (prefix/infinitive/participle): Ich kaufe heute nicht ein. Without a final verb part it can end the sentence. Contrastive word negation precedes the contrast: nicht heute, sondern morgen (not today, but tomorrow).",
+        "bodyAr": "تُستعمل kein مع الاسم الذي تسبقه أداة تنكير أو لا تسبقه أداة: لا يوجد لحاف، أو لا توجد مرآة في حالة المفعول به. وتُستعمل nicht فيما عدا ذلك: لا يعمل، أو ليس هادئًا. لنفي الجملة، تقع nicht عادةً قبل الجزء الأخير من الفعل (السابقة المنفصلة أو المصدر أو صيغة التصريف الثالث للفعل): لن أتسوّق اليوم. وإذا لم يكن للفعل جزء أخير، يمكن أن تأتي في آخر الجملة. وعند المقابلة بين شيئين تأتي nicht قبل الكلمة المنفيّة مباشرةً: ليس اليوم، بل غدًا.",
+        "examples": [
+          "Guten Abend. Ich bin in Zimmer zwölf. Im Zimmer ist keine Bettdecke.",
+          "Ja, das Kissen ist da, aber die Steckdose funktioniert nicht."
+        ],
+        "ruleSlug": "negation"
+      },
+      "phonetik": {
+        "focus": "Betonung in Fragen und bei Zimmerwörtern",
+        "items": [
+          "Funktioniert die LAMPE?↗",
+          "keine BETT-de-cke",
+          "kein SPIE-gel"
+        ]
+      },
+      "hoeren": {
+        "kind": "dictation",
+        "lines": [
+          2,
+          6
+        ]
+      },
+      "sprechen": {
+        "readAloud": [
+          4,
+          9
+        ],
+        "open": {
+          "teil": "Sprechen Teil 3",
+          "promptDe": "Reklamieren Sie höflich an der Rezeption: Im Zimmer fehlt etwas.",
+          "promptEn": "Make a polite complaint at reception: something is missing from your room.",
+          "hintWords": [
+            "nicht",
+            "kein",
+            "die Rechnung"
+          ],
+          "anrede": "Sie",
+          "missionOrder": 6
+        }
+      },
+      "schreiben": {
+        "kind": "mitteilung",
+        "taskKey": "a12-l04",
+        "taskDe": "Sie wohnen im Hotel. Im Zimmer funktioniert etwas nicht. Schreiben Sie dem Hotel eine kurze Nachricht. Beginnen Sie mit einer Anrede und schließen Sie mit einem Gruß.",
+        "taskEn": "You are staying in a hotel and something in your room does not work. Write the hotel a short message. Open with a greeting and close with a sign-off. Cover three points: your room number and the day; what in the room does not work; your question about the toilet in the corridor.",
+        "leitpunkte": [
+          "Ihre Zimmernummer und der Tag",
+          "Was im Zimmer nicht funktioniert",
+          "Ihre Frage zur Toilette im Flur"
+        ],
+        "minWords": 25,
+        "maxWords": 45,
+        "sample": "Sehr geehrte Damen und Herren, ich bin bis Freitag in Zimmer 12. Die Steckdose funktioniert nicht. Ist die Toilette im Flur frei? Viele Grüße, Ana Chakiri"
+      },
+      "links": {
+        "listeningExercise": null,
+        "readingOrder": 9
+      },
+      "practiceRule": {
+        "topics": [
+          "negation",
+          "accusative-intro"
+        ],
+        "typedMin": 3
+      },
+      "flow": "guided",
+      "guided": {
+        "previousFlow": {
+          "flow": "legacy",
+          "stageCounts": {
+            "pretest": 1,
+            "dialog": 10,
+            "wortfeld": 17,
+            "notice": 1,
+            "phonetik": 3,
+            "practice": 7,
+            "derived": 3,
+            "dictation": 2,
+            "speaking": 3,
+            "writing": 1,
+            "requeue": null,
+            "recap": null
+          },
+          "items": {
+            "wortfeld": [
+              "dcd12df5-ed28-48cf-ac98-c9dc6f9b6e45",
+              "2ae922cc-8b4c-4488-b51a-656fa22275a0",
+              "38d7c958-c092-480e-932d-9b0d5dd6d48b",
+              "db86c2ed-1690-4272-bdbe-bfdaa219c362",
+              "dff15507-4d53-4e47-9457-2f74677920a0",
+              "8164a329-85a2-4db4-98d0-cc3b81242485",
+              "660e96a4-476f-4220-85cd-fd13afa16933",
+              "81e1ed22-daee-4c9b-913e-19aa19b01e62",
+              "65781e6c-dba2-4557-a894-4b84ace840d2",
+              "35a36571-e600-4077-9591-50d97a266bd5",
+              "c55f9792-c0e3-47e7-8a5e-2fc32ab39a9c",
+              "4e639868-e973-4960-b3db-27577296d3bb",
+              "9964166d-1c8d-46ca-b25d-ee064c6ebf36",
+              "d1f454c9-742f-4da4-8a5d-9899c4d7d5d7",
+              "5ef9ab3c-a1bd-42b5-8feb-75de1a60860a",
+              "6fa716be-64cf-4015-8e62-a9c22afe81b5",
+              "funktionieren"
+            ]
+          }
+        },
+        "chunks": [
+          {
+            "from": 0,
+            "to": 2,
+            "meaningLines": "41dacf2e",
+            "meaning": {
+              "promptDe": "Was fehlt im Zimmer? Wählen Sie die Bedeutung.",
+              "promptEn": "What is missing from the room? Choose the meaning.",
+              "options": [
+                "A duvet.",
+                "A mirror.",
+                "A pillow."
+              ],
+              "optionsDe": [
+                "Eine Bettdecke.",
+                "Ein Spiegel.",
+                "Ein Kissen."
+              ],
+              "answer": "A duvet."
+            },
+            "say": {
+              "line": 0
+            }
+          },
+          {
+            "from": 2,
+            "to": 4,
+            "meaningLines": "a017ccff",
+            "meaning": {
+              "promptDe": "Was funktioniert nicht? Wählen Sie die Bedeutung.",
+              "promptEn": "What does not work? Choose the meaning.",
+              "options": [
+                "The socket.",
+                "The lamp.",
+                "The door."
+              ],
+              "optionsDe": [
+                "Die Steckdose.",
+                "Die Lampe.",
+                "Die Tür."
+              ],
+              "answer": "The socket."
+            },
+            "say": {
+              "line": 2
+            }
+          },
+          {
+            "from": 4,
+            "to": 6,
+            "meaningLines": "1a3b2e51",
+            "meaning": {
+              "promptDe": "Was macht Frau Kaya? Wählen Sie die Bedeutung.",
+              "promptEn": "What does Ms Kaya do? Choose the meaning.",
+              "options": [
+                "She changes Ana’s room.",
+                "She checks the lamp.",
+                "She asks for a bill."
+              ],
+              "optionsDe": [
+                "Sie wechselt Anas Zimmer.",
+                "Sie prüft die Lampe.",
+                "Sie fragt nach einer Rechnung."
+              ],
+              "answer": "She changes Ana’s room."
+            },
+            "say": {
+              "line": 4
+            }
+          },
+          {
+            "from": 6,
+            "to": 8,
+            "meaningLines": "5b1fa602",
+            "meaning": {
+              "promptDe": "Was bekommt Ana? Wählen Sie die Bedeutung.",
+              "promptEn": "What does Ana get? Choose the meaning.",
+              "options": [
+                "A discount.",
+                "A new pillow.",
+                "A room key."
+              ],
+              "optionsDe": [
+                "Einen Rabatt.",
+                "Ein neues Kissen.",
+                "Einen Zimmerschlüssel."
+              ],
+              "answer": "A discount."
+            },
+            "say": {
+              "line": 6
+            }
+          },
+          {
+            "from": 8,
+            "to": 10,
+            "meaningLines": "9bcc118c",
+            "meaning": {
+              "promptDe": "Wonach fragt Ana? Wählen Sie die Bedeutung.",
+              "promptEn": "What does Ana ask for? Choose the meaning.",
+              "options": [
+                "A new bill.",
+                "A new duvet.",
+                "A new lamp."
+              ],
+              "optionsDe": [
+                "Eine neue Rechnung.",
+                "Eine neue Bettdecke.",
+                "Eine neue Lampe."
+              ],
+              "answer": "A new bill."
+            },
+            "say": {
+              "line": 8
+            }
+          }
+        ],
+        "read": {
+          "titleDe": "Anas Nachricht aus dem Hotel",
+          "titleEn": "Ana's message from the hotel",
+          "instructionDe": "Lesen Sie Anas Nachricht. Beantworten Sie die zwei Fragen.",
+          "instructionEn": "Read Ana's message. Answer the two questions.",
+          "text": "Hallo Lena! Ich bin im Hotel, in Zimmer fünfzehn. Im Hotel ist es ruhig. Die Steckdose funktioniert. Es gibt eine Bettdecke und einen Spiegel. Der Vorhang ist am Fenster. Die Wand ist weiß, die Decke auch. Der Boden am Eingang ist alt. Die Toilette im Flur ist neu. Das Angebot ist gut: Ich bezahle die erste Nacht nicht. Bis morgen! Ana",
+          "questions": [
+            {
+              "promptDe": "Was gibt es in Zimmer fünfzehn? Wählen Sie die Antwort.",
+              "promptEn": "What is in room fifteen? Choose the answer.",
+              "options": [
+                "A duvet and a mirror.",
+                "A lamp and a table.",
+                "A toilet and a chair."
+              ],
+              "optionsDe": [
+                "Eine Bettdecke und einen Spiegel.",
+                "Eine Lampe und einen Tisch.",
+                "Eine Toilette und einen Stuhl."
+              ],
+              "answer": "A duvet and a mirror.",
+              "explanationDe": "Ana schreibt: Es gibt eine Bettdecke und einen Spiegel.",
+              "explanationEn": "Ana writes that there is a duvet and a mirror."
+            },
+            {
+              "promptDe": "Bezahlt Ana die erste Nacht? Wählen Sie die Antwort.",
+              "promptEn": "Does Ana pay for the first night? Choose the answer.",
+              "options": [
+                "No, she doesn't pay for the first night.",
+                "Yes, she pays for the first night.",
+                "She doesn't say."
+              ],
+              "optionsDe": [
+                "Nein, sie bezahlt die erste Nacht nicht.",
+                "Ja, sie bezahlt die erste Nacht.",
+                "Das sagt sie nicht."
+              ],
+              "answer": "No, she doesn't pay for the first night.",
+              "explanationDe": "In der Nachricht steht: Ich bezahle die erste Nacht nicht.",
+              "explanationEn": "In her message Ana says she won't pay for the first night."
+            }
+          ]
+        },
+        "check": {
+          "partner": "Frau Kaya",
+          "open": {
+            "de": "Sie sind im Hotel. Sprechen Sie mit Frau Kaya an der Rezeption. Lesen Sie Ihre Angaben und antworten Sie mit eigenen Worten.",
+            "en": "You are at a hotel. Speak with Ms Kaya at reception. Read your facts and answer in your own words."
+          },
+          "passed": {
+            "de": "Sie haben ein Problem und fehlende Sachen beschrieben, mit kein und nicht verneint und nach einer neuen Rechnung gefragt.",
+            "en": "You described a problem and missing things, used kein and nicht, and asked for a new bill."
+          },
+          "shown": [
+            {
+              "de": "Ich kann sagen, was im Hotelzimmer nicht funktioniert.",
+              "en": "I can say what does not work in a hotel room."
+            },
+            {
+              "de": "Ich kann mit vorgegebenen Angaben sagen, was fehlt.",
+              "en": "I can use given facts to say what is missing."
+            },
+            {
+              "de": "Ich kann höflich nach einer neuen Rechnung fragen.",
+              "en": "I can politely ask for a new bill."
+            },
+            {
+              "de": "Ich kann mit kein und nicht verneinen.",
+              "en": "I can use kein and nicht to express a negative."
+            }
+          ],
+          "repeat": [
+            [
+              {
+                "de": "Teil 1: das Problem im Zimmer",
+                "en": "Part 1: the problem in the room"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: was im Zimmer fehlt",
+                "en": "Part 1: what is missing from the room"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: die neue Rechnung",
+                "en": "Part 1: the new bill"
+              }
+            ],
+            [
+              {
+                "de": "Teil 2: kein und nicht",
+                "en": "Part 2: kein and nicht"
+              }
+            ]
+          ],
+          "turns": [
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Guten Abend. Ist alles gut im Zimmer?",
+                "en": "Good evening. Is everything all right in your room?"
+              },
+              "taskDe": "Ihr Zimmer: Problem mit der Steckdose. Antworten Sie in einem Satz.",
+              "taskEn": "Your room: a problem with the socket. Answer in one sentence.",
+              "meaning": {
+                "domain": "hotel",
+                "act": "fault",
+                "subject": "Steckdose",
+                "oneSentence": true
+              },
+              "accepted": [
+                "Die Steckdose funktioniert nicht."
+              ],
+              "example": "Die Steckdose funktioniert nicht.",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Guten Abend. Ist alles gut im Zimmer?",
+                    "en": "Good evening. Is everything all right in your room?"
+                  },
+                  "taskDe": "Ihr Zimmer: Problem mit der Lampe. Antworten Sie in einem Satz.",
+                  "taskEn": "Your room: a problem with the lamp. Answer in one sentence.",
+                  "meaning": {
+                    "domain": "hotel",
+                    "act": "fault",
+                    "subject": "Lampe",
+                    "oneSentence": true
+                  },
+                  "accepted": [
+                    "Die Lampe funktioniert nicht."
+                  ],
+                  "example": "Die Lampe funktioniert nicht."
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "cue": {
+                "de": "Entschuldigung! Ist die Bettdecke da?",
+                "en": "Sorry! Is the duvet there?"
+              },
+              "taskDe": "Ihre Angabe: Bettdecke fehlt. Antworten Sie in einem Satz.",
+              "taskEn": "Your fact: the duvet is missing. Answer in one sentence.",
+              "meaning": {
+                "domain": "hotel",
+                "act": "absent",
+                "subject": "Bettdecke",
+                "replyToPresence": true,
+                "oneSentence": true
+              },
+              "accepted": [
+                "Im Zimmer ist keine Bettdecke."
+              ],
+              "example": "Im Zimmer ist keine Bettdecke.",
+              "variants": [
+                {},
+                {
+                  "canDo": 1,
+                  "cue": {
+                    "de": "Entschuldigung! Ist das Kissen da?",
+                    "en": "Sorry! Is the pillow there?"
+                  },
+                  "taskDe": "Ihre Angabe: Kissen fehlt. Antworten Sie in einem Satz.",
+                  "taskEn": "Your fact: the pillow is missing. Answer in one sentence.",
+                  "meaning": {
+                    "domain": "hotel",
+                    "act": "absent",
+                    "subject": "Kissen",
+                    "replyToPresence": true,
+                    "oneSentence": true
+                  },
+                  "accepted": [
+                    "Im Zimmer ist kein Kissen."
+                  ],
+                  "example": "Im Zimmer ist kein Kissen."
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Ich bringe Ihnen eine Bettdecke. Und der Spiegel?",
+                "en": "I’ll bring you a duvet. And the mirror?"
+              },
+              "taskDe": "Ihre Angabe: Spiegel fehlt. Verwenden Sie „kein“.",
+              "taskEn": "Your fact: the mirror is missing. Use “kein”.",
+              "meaning": {
+                "domain": "hotel",
+                "act": "absent",
+                "subject": "Spiegel",
+                "mustUseKein": true
+              },
+              "accepted": [
+                "Es gibt keinen Spiegel."
+              ],
+              "example": "Es gibt keinen Spiegel.",
+              "variants": [
+                {},
+                {
+                  "canDo": 3,
+                  "cue": {
+                    "de": "Ich bringe Ihnen ein Kissen. Und der Vorhang?",
+                    "en": "I’ll bring you a pillow. And the curtain?"
+                  },
+                  "taskDe": "Ihre Angabe: Vorhang fehlt. Verwenden Sie „kein“.",
+                  "taskEn": "Your fact: the curtain is missing. Use “kein”.",
+                  "meaning": {
+                    "domain": "hotel",
+                    "act": "absent",
+                    "subject": "Vorhang",
+                    "mustUseKein": true
+                  },
+                  "accepted": [
+                    "Es gibt keinen Vorhang."
+                  ],
+                  "example": "Es gibt keinen Vorhang."
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Ist es in Ihrem Zimmer ruhig?",
+                "en": "Is it quiet in your room?"
+              },
+              "taskDe": "Im Zimmer: laut. Verwenden Sie „nicht“.",
+              "taskEn": "In the room: noisy. Use “nicht”.",
+              "meaning": {
+                "domain": "hotel",
+                "act": "condition",
+                "subject": "Zimmer",
+                "location": "Zimmer",
+                "predicate": "ruhig"
+              },
+              "accepted": [
+                "Im Zimmer ist es nicht ruhig."
+              ],
+              "example": "Im Zimmer ist es nicht ruhig.",
+              "variants": [
+                {},
+                {
+                  "canDo": 3,
+                  "cue": {
+                    "de": "Ist es im Flur ruhig?",
+                    "en": "Is it quiet in the corridor?"
+                  },
+                  "taskDe": "Im Flur: laut. Verwenden Sie „nicht“.",
+                  "taskEn": "In the corridor: noisy. Use “nicht”.",
+                  "meaning": {
+                    "domain": "hotel",
+                    "act": "condition",
+                    "subject": "Flur",
+                    "location": "Flur",
+                    "predicate": "ruhig"
+                  },
+                  "accepted": [
+                    "Im Flur ist es nicht ruhig."
+                  ],
+                  "example": "Im Flur ist es nicht ruhig."
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Wir wechseln das Zimmer. Sie bekommen einen Rabatt.",
+                "en": "We’ll move you to another room. You’ll get a discount."
+              },
+              "taskDe": "Stellen Sie eine höfliche Frage nach einer neuen Rechnung.",
+              "taskEn": "Ask a polite question to get a new bill.",
+              "meaning": {
+                "domain": "hotel",
+                "act": "invoice"
+              },
+              "accepted": [
+                "Bekomme ich bitte eine neue Rechnung?"
+              ],
+              "example": "Bekomme ich bitte eine neue Rechnung?",
+              "variants": [
+                {},
+                {
+                  "canDo": 2,
+                  "cue": {
+                    "de": "Zimmer fünfzehn ist frei. Sie bekommen auch einen Rabatt.",
+                    "en": "Room fifteen is available. You’ll also get a discount."
+                  },
+                  "taskDe": "Fragen Sie höflich: eine neue Rechnung für das Zimmer.",
+                  "taskEn": "Ask politely for a new bill for the room.",
+                  "meaning": {
+                    "domain": "hotel",
+                    "act": "invoice",
+                    "billFor": "Zimmer",
+                    "billGiven": true,
+                    "billRoom": 15
+                  },
+                  "accepted": [
+                    "Bekomme ich bitte eine neue Rechnung für das Zimmer?"
+                  ],
+                  "example": "Bekomme ich bitte eine neue Rechnung für das Zimmer?"
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Gern. Brauchen Sie noch etwas für Ihr Zimmer?",
+                "en": "Of course. Do you need anything else for your room?"
+              },
+              "taskDe": "Kissen: im Zimmer schon da. Sagen Sie mit „kein“, was Sie nicht brauchen.",
+              "taskEn": "Pillow: already in your room. Use “kein” to say what you do not need.",
+              "meaning": {
+                "domain": "hotel",
+                "act": "decline",
+                "subject": "Kissen"
+              },
+              "accepted": [
+                "Ich brauche kein Kissen."
+              ],
+              "example": "Ich brauche kein Kissen.",
+              "variants": [
+                {},
+                {
+                  "canDo": 3,
+                  "cue": {
+                    "de": "Gern. Brauchen Sie noch etwas für Ihr Zimmer?",
+                    "en": "Of course. Do you need anything else for your room?"
+                  },
+                  "taskDe": "Bettdecke: im Zimmer schon da. Sagen Sie mit „kein“, was Sie nicht brauchen.",
+                  "taskEn": "Duvet: already in your room. Use “kein” to say what you do not need.",
+                  "meaning": {
+                    "domain": "hotel",
+                    "act": "decline",
+                    "subject": "Bettdecke"
+                  },
+                  "accepted": [
+                    "Ich brauche keine Bettdecke."
+                  ],
+                  "example": "Ich brauche keine Bettdecke."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "nextHook": {
+        "de": "Tim und Lena planen einen Ausflug nach Köln. In Lektion 5 suchen sie die Abfahrt im Fahrplan.",
+        "en": "Tim and Lena are planning a trip to Cologne. In Lesson 5 they look up the departure in the timetable."
+      }
     },
     {
       nr: 5,

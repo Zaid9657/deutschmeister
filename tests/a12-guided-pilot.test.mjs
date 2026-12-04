@@ -17,7 +17,7 @@ const pool = JSON.parse(read('src/data/lessonPools/a12.json'));
 const pilot = c.lektionen[0];
 const build = (l = pilot, attempt = 1) => buildLesson({ curriculum: c, lektion: l, pool, attempt });
 
-test('every guided Lektion covers its scene and can-dos while Lektionen 4–12 stay legacy', () => {
+test('every guided Lektion covers its scene and can-dos while Lektionen 5–12 stay legacy', () => {
   assert.equal(pilot.flow, 'guided');
   assert.equal(pilot.guided.chunks.length, 5);
   assert.equal(pilot.guided.read.questions.length, 2);
@@ -25,7 +25,8 @@ test('every guided Lektion covers its scene and can-dos while Lektionen 4–12 s
   assert.equal(pilot.wortfeld.length, 17, 'Nehmen Sie is the one added chunk for the tram instruction');
   assert.equal(c.lektionen[1].flow, 'guided');
   assert.equal(c.lektionen[2].flow, 'guided');
-  for (const l of c.lektionen.slice(3)) assert.equal(l.flow, undefined);
+  assert.equal(c.lektionen[3].flow, 'guided');
+  for (const l of c.lektionen.slice(4)) assert.equal(l.flow, undefined);
   for (const curriculum of Object.values(CURRICULA)) {
     assert.deepEqual(guidedFindings(curriculum), []);
     for (const l of curriculum.lektionen.filter(l => l.flow === 'guided')) {
@@ -55,6 +56,17 @@ test('all guided A1.2 stage commands, reading questions and check variants have 
   assert.match(taskArabic(lesson.guided.check.open.en), /[\u0600-\u06ff]/);
   for (const round of [0, 1, 2, 3, 4, 5]) for (const turn of checkTurns(lesson.guided.check, round)) assert.match(taskArabic(turn.taskEn) || '', /[\u0600-\u06ff]/, turn.taskEn);
  }
+});
+
+test('guided A1.2 recall cues give the situation in either interface language', () => {
+  for (const lesson of c.lektionen.filter(l => l.flow === 'guided')) {
+    const recall = build(lesson).stages.find(stage => stage.kind === 'fluency');
+    assert.ok(recall.lines.length, lesson.id);
+    for (const line of recall.lines) {
+      assert.ok(line.cue?.de?.trim(), lesson.id + ': German recall cue');
+      assert.ok(line.cue?.en?.trim(), lesson.id + ': English recall cue');
+    }
+  }
 });
 
 test('a retake changes every guided A1.2 task fact while keeping all four can-dos', () => {

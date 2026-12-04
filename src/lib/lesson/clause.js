@@ -138,8 +138,32 @@ export function reader(text, ctx) {
 
   // Nouns and their determiners. Returns [{ end, combos: [{ g, c }], agr, head, … }].
   function simpleNp(i) { return once('simpleNp', i, () => simpleNpAt(i)); }
+  function nounEllipsis(i) {
+    const ref=ctx.ellipticNoun;
+    const word=f(i);
+    if (!ref || !/^(?:k)?ein/u.test(word || '')) return [];
+    const pronounSlots = {
+      einer:[['der','n'],['die','d']], einen:[['der','a'],['pl','d']],
+      eine:[['die','n'],['die','a'],['pl','n'],['pl','a']],
+      eins:[['das','n'],['das','a']], eines:[['das','n'],['das','a']], einem:[['der','d'],['das','d']],
+    };
+    const det=determinerOf(word);
+    const neg=word.startsWith('kein');
+    const kind=neg ? 'kein' : 'ein';
+    return adjectivesFrom(i+1).flatMap(([end,adjs])=>{
+      if (nounAt(end)) return [];
+      const slots = adjs.length
+        ? det?.readings.filter(({g,c})=>adjs.every(a=>a.ending===adjectiveEnding(det,g,c)))
+        : pronounSlots[neg ? word.slice(1) : word]?.map(([g,c])=>({g,c}));
+      const combos = (slots || []).filter(({g})=>ref.genders.includes(g) && (neg || g!=='pl'));
+      if (!combos.length) return [];
+      const plural=combos.every(({g})=>g==='pl');
+      return [{end,combos,agr:plural?'sie':'er',head:ref.head,kind:'np',det:kind,detKind:kind,
+        adjs:adjs.map(a=>a.stem),neg,elliptic:true}];
+    });
+  }
   function simpleNpAt(i) {
-    const out = [];
+    const out = nounEllipsis(i);
     const t = T[i];
     if (!t) return out;
     if (t.kind === 'phone') return [{ end: i + 1, combos: [{ g: 'die', c: 'n' }, { g: 'die', c: 'a' }], agr: 'er', head: t.f, kind: 'phone' }];
@@ -332,6 +356,10 @@ export function reader(text, ctx) {
         frontier = next.slice(0, 12);
       }
     }
+    // „Die Leute nebenan“ occupies one position, like a noun with a place phrase.
+    if (ctx.causalNoise) for (const x of [...out]) {
+      if (x.kind==='np' && ['hier','dort','nebenan'].includes(f(x.end))) out.push({ ...x, end:x.end+1 });
+    }
     // „die Farbe meines Hefts“: a noun phrase in the genitive belongs to the noun before it.
     for (const x of [...out]) if (x.kind === 'np' && !x.list && determinerOf(f(x.end) || '')) for (const y of simpleNp(x.end)) if (y.det && y.combos.some((c) => c.c === 'g')) out.push({ ...x, end: y.end, of: y.head });
     // „das hier“, „der da“.
@@ -369,8 +397,9 @@ export function reader(text, ctx) {
       }
     }
     const two = TWO_WAY_PREP.has(w);
-    if (DATIVE_PREP.has(w) || ACCUSATIVE_PREP.has(w) || two) {
-      const cases = two ? ['a', 'd'] : DATIVE_PREP.has(w) ? ['d'] : ['a'];
+    const causal = ctx.causalNoise && w==='wegen';
+    if (DATIVE_PREP.has(w) || ACCUSATIVE_PREP.has(w) || two || causal) {
+      const cases = causal ? ['g','d'] : two ? ['a', 'd'] : DATIVE_PREP.has(w) ? ['d'] : ['a'];
       const k = w === 'bis' && ['nach', 'zu', 'in', 'zum', 'zur'].includes(f(i + 1)) ? -1 : i + 1;
       if (k < 0) return pp(i + 1).map((p) => ({ ...p, until: true }));
       for (const n of np(k)) {
@@ -560,7 +589,7 @@ export function reader(text, ctx) {
     const out = [];
     for (const p of ADV_PHRASES) if (p.every((x, k) => f(i + k) === x)) out.push({ kind: 'adv', end: i + p.length, word: p.join(' ') });
     const w = f(i);
-    if (w && ADVERBS.has(w) && (!T[i].cap || first.has(i) || T[i - 1]?.kind === 'p')) {
+    if (w && (ADVERBS.has(w) || ctx.isAdditionalAdverb?.(w)) && (!T[i].cap || first.has(i) || T[i - 1]?.kind === 'p')) {
       out.push({ kind: 'adv', end: i + 1, word: w });
       if (DEGREE.has(w) && f(i + 1) && ADVERBS.has(f(i + 1)) && !T[i + 1].cap) out.push({ kind: 'adv', end: i + 2, word: f(i + 1), degree: w });
     }
@@ -586,13 +615,16 @@ export function reader(text, ctx) {
         let j = e.end;
         if (T[j]?.f === ',' && f(j + 1) && ['aber', 'und', 'sondern'].includes(f(j + 1))) j += 1;
         if (!['und', 'aber', 'oder', 'sondern'].includes(f(j)) && T[e.end]?.f !== ',') break;
-        const contrast = f(j) === 'sondern';
+        const join = f(j);
+        const contrast = join === 'sondern';
         j += 1;
         let deniedNext = false;
         while (f(j) && DEGREE.has(f(j))) { if (f(j) === 'nicht') deniedNext = true; j += 1; }
         const b = f(j) ? adjectiveForm(f(j)).find((x) => x.ending === '') : null;
         if (!b) break;
-        e = { ...e, end: j + 1, words: [...e.words, b.stem], ...(contrast && !deniedNext ? { affirmed: true } : {}) };
+        e = { ...e, end: j + 1, words: [...e.words, b.stem],
+          linked: [...(e.linked || []), { join, word: b.stem, neg: deniedNext }],
+          ...(contrast && !deniedNext ? { affirmed: true } : {}) };
         out.push(e);
       }
     }
@@ -819,7 +851,7 @@ export function reader(text, ctx) {
     if (!vc) return [];
     const asks = question && !wh && stopAhead(b.end) !== '?';
     const list = assign({ elems, persons: reading.persons, inverted, mainVerb: vc.main, imperative, sharedSubject, before, wh });
-    return list.filter((r) => !asks || (r.subj?.kind === 'pron' && (['du', 'wir', 'ihr'].includes(r.subj.head) || (r.subj.head === 'sie' && r.subj.formal !== false)))).map((r) => ({ ...base, ...r, elems, before, lemma: vc.main.lemma, going: Boolean(vc.main.going), reading, perfect: Boolean(vc.perfect), state: vc.state?.lemma || null, passive: vc.passive?.lemma || null, modal: vc.modal || (vc.bareModal ? vc.main.lemma : null), polite: Boolean(reading.polite), past: reading.mood === 'past', also: b.also?.lemma || null, question: Boolean(question), wh: wh || null, imperative: Boolean(imperative) }));
+    return list.filter((r) => !asks || (r.subj?.kind === 'pron' && (['du', 'wir', 'ihr'].includes(r.subj.head) || (r.subj.head === 'sie' && r.subj.formal !== false)))).map((r) => ({ ...base, ...r, elems, before, lemma: vc.main.lemma, going: Boolean(vc.main.going), reading, perfect: Boolean(vc.perfect), state: vc.state?.lemma || null, passive: vc.passive?.lemma || null, modal: vc.modal || (vc.bareModal ? vc.main.lemma : null), ...(vc.zu ? { complement: vc.zu.lemma } : {}), polite: Boolean(reading.polite), past: reading.mood === 'past', also: b.also?.lemma || null, question: Boolean(question), wh: wh || null, imperative: Boolean(imperative) }));
   }
 
   /** W-phrases: [{ end, word, np, prep }]. */

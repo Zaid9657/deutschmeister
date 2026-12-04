@@ -172,12 +172,12 @@ export const RULE_CARDS = {
   },
   "negation": {
     "titleDe": "nicht oder kein?",
-    "content": "kein verneint ein Nomen mit unbestimmtem Artikel oder ohne Artikel:\neine Lampe → keine Lampe, ein Spiegel → kein Spiegel, im Akkusativ keinen Rabatt.\nnicht verneint alles andere: ein Verb, ein Adjektiv oder ein Nomen mit bestimmtem Artikel.\nSatznegation: nicht steht meist spät, vor dem letzten Verbteil (Vorsilbe/Infinitiv/Partizip): Ich kaufe heute nicht ein. Ohne Verbteil auch am Satzende.\nWortnegation: nicht steht direkt vor dem Wort: nicht heute, sondern morgen.\nIm Hotel: Hier ist keine Lampe und kein Spiegel.\nJa, das Kissen ist da, aber die Steckdose funktioniert nicht.\nDie Decke und die Wand sind nicht schön. Haben Sie keinen Rabatt?\nEnglish: kein replaces ein/no article; nicht ends clauses or precedes their final prefix/infinitive/participle; for contrast, nicht precedes the contrasted word.",
+    "content": "kein verneint ein Nomen mit unbestimmtem Artikel oder ohne Artikel:\neine Bettdecke → keine Bettdecke, ein Spiegel → kein Spiegel, im Akkusativ keinen Spiegel.\nnicht verneint alles andere: ein Verb, ein Adjektiv oder ein Nomen mit bestimmtem Artikel.\nSatznegation: nicht steht meist spät, vor dem letzten Verbteil (Vorsilbe/Infinitiv/Partizip): Ich kaufe heute nicht ein. Ohne Verbteil auch am Satzende.\nWortnegation: nicht steht direkt vor dem Wort: nicht heute, sondern morgen.\nIm Hotel: Im Zimmer ist keine Bettdecke.\nJa, das Kissen ist da, aber die Steckdose funktioniert nicht.\nJa, die Lampe funktioniert. Es gibt aber keinen Spiegel an der Wand.\nEnglish: kein replaces ein/no article; nicht ends clauses or precedes their final prefix/infinitive/participle; for contrast, nicht precedes the contrasted word.",
     "commonMistakes": [
       {
-        "wrong": "Im Flur ist nicht Lampe.",
-        "correct": "Im Flur ist keine Lampe.",
-        "explanationDe": "Ein Nomen ohne bestimmten Artikel verneint man mit kein: keine Lampe."
+        "wrong": "Im Zimmer ist nicht Bettdecke.",
+        "correct": "Im Zimmer ist keine Bettdecke.",
+        "explanationDe": "Ein Nomen ohne bestimmten Artikel verneint man mit kein: keine Bettdecke."
       },
       {
         "wrong": "Die Steckdose funktioniert kein.",
@@ -185,9 +185,9 @@ export const RULE_CARDS = {
         "explanationDe": "Ein Verb verneint man immer mit nicht."
       },
       {
-        "wrong": "Haben Sie kein Rabatt?",
-        "correct": "Haben Sie keinen Rabatt?",
-        "explanationDe": "Rabatt ist maskulin: Im Akkusativ heißt es keinen Rabatt."
+        "wrong": "Es gibt kein Spiegel.",
+        "correct": "Es gibt keinen Spiegel.",
+        "explanationDe": "Spiegel ist maskulin: Im Akkusativ heißt es keinen Spiegel."
       }
     ]
   },

@@ -3,7 +3,7 @@
 import { numberWordsToDigits } from './check.js';
 import { ADVERBS, fold } from './germanForms.js';
 
-export const housingTask = turn => ['housing','shopping'].includes(turn?.meaning?.domain) ? turn.meaning : null;
+export const housingTask = turn => ['housing','shopping','hotel'].includes(turn?.meaning?.domain) ? turn.meaning : null;
 const receiptNouns = new Map([
   ['quittung', ['die']], ['beleg', ['der']], ['kassenbon', ['der']], ['kassenzettel', ['der']], ['bon', ['der']],
 ]);
@@ -16,6 +16,9 @@ const euroNotes = new Map([
 ]);
 const noteValues = new Map([...euroNotes].map(([value,label])=>[fold(label),value]));
 export const shoppingNoun = noun => shoppingNouns.get(fold(noun)) ?? (noteValues.has(fold(noun)) ? ['der','pl'] : null);
+const hotelNouns = new Map([['defekt',['der']],['strom',['der']],['lärm',['der']],['krach',['der']],
+  ['aufenthalt',['der']],['problem',['das']],['probleme',['pl']],['schalter',['der','pl']]]);
+export const hotelNoun = noun => hotelNouns.get(fold(noun)) ?? null;
 export const roomNoun = noun => /^(?:küche|badezimmer|bad|wohnzimmer|schlafzimmer|zimmer|arbeitszimmer|kinderzimmer|esszimmer|flur)$/u.test(noun);
 const elements = c => c.elems || [];
 const pps = c => elements(c).filter(e => e.kind === 'pp' && !e.attr);
@@ -43,11 +46,17 @@ export function housingText(text, task, readings) {
     .replace(/(?<!\p{L})(?:kg|Kilogramm)(?!\p{L})/giu,'Kilo')
     .replace(/(?<!\p{L})(?:Stk|St)\.?(?!\p{L})/giu,'Stück') : text;
   const surface=String(source).normalize('NFC');
-  return surface.replace(/\p{L}+/gu,(word,at)=>{
+  const numbers = surface.replace(/\p{L}+/gu,(word,at)=>{
     const next=surface.slice(at+word.length).match(/^\s+(\p{L}+)/u)?.[1];
+    if (task?.domain==='hotel' && task.act==='decline' && /^eins$/iu.test(word)) return word;
     return task?.domain==='shopping' && /^eins$/iu.test(word) && next && !ADVERBS.has(fold(next))
       && readings?.(next)?.length ? word : numberWordsToDigits(word);
-  })
+  });
+  if (task?.domain==='hotel' && task.billRoom) {
+    return numbers.replace(/(?<!\p{L})für Zimmer\s+(\d+)(?![\p{L}\d])/giu,
+      (phrase,n)=>Number(n)===task.billRoom ? phrase.replace(/Zimmer\s+\d+/iu,'das Zimmer') : phrase);
+  }
+  return numbers
     .replace(/(?<!\p{L})(\d+)\s+(Stücke)(?!\p{L})/giu,(all,n,unit)=>task?.domain==='shopping' && Number(n)>1 ? n+' '+unit.slice(0,-1) : all)
     .replace(/€|\bEUR\b/giu,'Euro')
     .replace(/(\d+),(?:-|00)?(?=\s*Euro\b)/giu,'$1')
@@ -129,8 +138,8 @@ const receivingQuestion = c => ownQuestion(c) && (
 const goodsQuestion = c => receivingQuestion(c)
   || (ownQuestion(c) && permission(c) && ['kaufen','bestellen'].includes(c.lemma));
 const buyerDative = n => n?.kind === 'pron' && ['mir','uns'].includes(n.head);
-function sellerOrderRequest(c) {
-  if (!['geben','einpacken','verkaufen'].includes(c.lemma) || c.subj?.head !== 'sie' || c.subj.formal !== true || c.wh) return null;
+function sellerOrderRequest(c, verbs = ['geben','einpacken','verkaufen']) {
+  if (!verbs.includes(c.lemma) || c.subj?.head !== 'sie' || c.subj.formal !== true || c.wh) return null;
   // The reader parses the formal imperative's verb-first order as inversion.
   const first = elements(c)[0];
   const request = c.modal ? c.question && permission(c)
@@ -144,6 +153,340 @@ function sellerOrderRequest(c) {
 const paymentQuestion = c => ownQuestion(c) && permission(c) && ['geben','zahlen','bezahlen'].includes(c.lemma);
 const shoppingRequest = (c, questionRequest = false) => !c.perfect && !c.past && !c.passive
   && (!c.modal || ['möchten','wollen'].includes(c.modal) || questionRequest);
+
+const hotelGuest = c => ['ich','wir'].includes(c.subj?.head);
+const hotelNegation = e => e.kind === 'adv' && ['nicht','noch nicht','nicht mehr','gar nicht','nie'].includes(e.word);
+const hotelRoom = noun => ['zimmer','flur','hotel','bad','badezimmer','küche','rezeption'].includes(noun);
+const hotelDeliveryVerbs = ['geben','bringen','mitbringen','schicken','senden','holen','besorgen','reichen','aushändigen','zustellen'];
+const invoiceVerbs = [...hotelDeliveryVerbs,'schreiben','ausstellen','ausdrucken','drucken','machen'];
+const hotelItem = (np, noun, isPluralOf) => np && (np.head===noun || isPluralOf(np.head,noun));
+const hotelExtra = e => e.kind==='adv' && ['bitte','leider','hier','da','dort','noch','mehr','auch','überhaupt','schon','bereits','also','deshalb','deswegen'].includes(e.word)
+  && (!e.degree || (e.word==='noch' && e.degree==='auch'));
+const hotelNow = e => (e.kind==='adv' && !e.degree && ['jetzt','nun','gerade','momentan','zurzeit'].includes(e.word))
+  || (e.kind==='time' && e.rel==='heute' && !e.day && e.h===undefined);
+const hotelPlaces = c => elements(c).filter(p=>p.kind==='pp' && p.c==='d' && !p.np.adjs?.length
+  && (p.prep==='in' && hotelRoom(p.np.head) || p.prep==='auf' && p.np.head==='flur'));
+const roomFurniture = c => elements(c).filter(p=>p.kind==='pp' && p.c==='d'
+  && ['an','auf','in','neben','über','unter','vor','hinter'].includes(p.prep) && ['bett','fenster','schrank','tisch','wand'].includes(p.np.head));
+const forGuest = e => e.kind==='pp' && e.prep==='bei' && e.c==='d' && buyerDative(e.np);
+const hotelCourtesy = c => {
+  const [word,...rest] = elements(c);
+  return c.frag && (!c.joined || c.joined===',') && !rest.length
+    && word?.kind==='adv' && !word.degree && ['leider','bitte','danke'].includes(word.word);
+};
+
+function hotelDecline(q, clauses, turn, readings, isPluralOf) {
+  const noun = fold(q.subject);
+  const fragmentItem = c => c.frag && elements(c).find(e=>e.kind==='np' && hotelItem(e,noun,isPluralOf));
+  const delivery = c => {
+    if (c.subj?.head!=='sie' || c.subj.formal===false || (c.dat && !buyerDative(c.dat)) || c.wh) return false;
+    if (c.lemma==='brauchen' && !c.question && !c.modal) return hotelDeliveryVerbs.includes(c.complement);
+    return hotelDeliveryVerbs.includes(c.lemma) && (c.modal==='müssen' || (!c.modal
+      && (c.imperative || elements(c).some(e=>e.kind==='adv' && e.word==='bitte'))));
+  };
+  const decline = c => (!c.question || delivery(c)) && !c.perfect && !c.past && (
+    (hotelGuest(c) && ['brauchen','benötigen','möchten','wollen','nehmen'].includes(c.lemma)
+      && (!c.modal || c.modal===c.lemma))
+    || delivery(c)
+    || fragmentItem(c));
+  const replies = clauses.filter(decline);
+  const answer = replies.find(c=>(c.acc ?? fragmentItem(c))?.detKind==='kein') ?? replies[0];
+  if (!answer) return clauses.some(c=>['haben','geben'].includes(c.lemma)
+    && c.acc?.neg && hotelItem(c.acc,noun,isPluralOf)) ? 'task' : null;
+  const item = answer.acc ?? fragmentItem(answer);
+  if (!item || item.list || item.adjs?.some(adj=>!['weiter','zusätzlich','neu','zweit','ander'].includes(adj))) return null;
+  const purpose = purchasePurpose(answer).filter(p=>['mich','uns','zimmer'].includes(p.np.head)
+    || (noun==='bettdecke' && p.np.head==='bett'));
+  const blanket = noun==='bettdecke' && item.head==='decke' && purpose.some(p=>p.np.head==='bett');
+  if (!blanket && !hotelItem(item,noun,isPluralOf)) return 'word';
+  if (item.detKind!=='kein' || elements(answer).some(hotelNegation)) return 'task';
+  if (elements(answer).some(e=>![answer.subj,item,answer.dat,...purpose].includes(e) && !hotelExtra(e))) return null;
+  const details = clauses.flatMap(c=>['weil','da'].includes(c.before?.sub) ? [c.before,c] : [c]).filter(c=>c!==answer);
+  if (details.length>2) return null;
+  const pronoun = nounPronoun(noun,turn,readings);
+  const one = {er:['einen'],sie:['eine'],es:['eins','eines']}[pronoun] || [];
+  for (const detail of details) {
+    const room = hotelPlaces(detail).filter(p=>p.np.head==='zimmer');
+    const optional = [...room,...roomFurniture(detail),...elements(detail).filter(hotelExtra)];
+    const itemGiven = np => hotelItem(np,noun,isPluralOf) || (np?.kind==='pron' && one.includes(np.head))
+      || (np?.kind==='num' && Number(np.head)>0);
+    if (decline(detail) && itemGiven(detail.acc) && denied(detail)
+      && only(detail,[detail.subj,detail.acc,...optional,...elements(detail).filter(hotelNegation)])) continue;
+    if (detail.question || detail.past || detail.perfect || detail.modal || denied(detail)) return 'task';
+    const possession = detail.lemma==='haben' && hotelGuest(detail) && itemGiven(detail.acc)
+      && only(detail,[detail.subj,detail.acc,...optional]);
+    const demonstrative = detail.subj?.kind==='pron' && detail.subj.head==={er:'der',sie:'die',es:'das'}[pronoun];
+    const existential = detail.subj?.head==='es' && itemGiven(detail.pred);
+    const refersToItem = subject(detail,noun,turn,readings) || demonstrative || existential || itemGiven(detail.subj);
+    if (detail.lemma==='fehlen' && refersToItem) return 'task';
+    const here = elements(detail).filter(e=>e.kind==='adv' && ['da','hier','vorhanden'].includes(e.word));
+    if (here.some(e=>e.degree==='nicht')) return 'task';
+    if (here.some(e=>e.degree && !['schon','bereits','auch'].includes(e.degree))) return null;
+    const presentItem = ['sein','dasein','liegen'].includes(detail.lemma) && refersToItem
+      && (detail.lemma==='dasein' || here.length || room.length || roomFurniture(detail).length)
+      && only(detail,[detail.subj,detail.pred,...here,...optional]);
+    if (!possession && !presentItem) return null;
+  }
+  return 'yes';
+}
+
+function hotelInvoice(q, clauses, sentences) {
+  const [c,infinitive] = clauses;
+  const possibility = c.lemma==='sein' && c.question
+    ? c.adj?.find(e=>e.word==='möglich' && e.words?.length===1 && !e.neg) : null;
+  const followingRequest = possibility && c.subj?.head==='es' && infinitive?.zu
+    && [...receiveVerbs,'haben'].includes(infinitive.lemma);
+  if (clauses.length>2 || (infinitive && !followingRequest)) return null;
+  const sentence = sentences.find(s=>s.clauses.includes(c));
+  const marked = sentence?.stop==='?';
+  const politeFragment = c.frag && (marked || sentence?.clauses.some(part=>part.around==='bitte'
+    || elements(part).some(e=>e.kind==='adv' && e.word==='bitte' && !e.degree)));
+  const fragmentItem = politeFragment && elements(c).find(e=>e.kind==='np');
+  if (!fragmentItem && !marked && (!c.question || (!c.modal && invoiceVerbs.includes(c.lemma)))) return 'task';
+  const question = marked ? {...c,question:true} : c;
+  if (!shoppingRequest(question,true) || question.wh) return 'task';
+  const giving = sellerOrderRequest(question, invoiceVerbs);
+  const offers = c.lemma==='haben' && c.subj?.head==='sie' && c.subj.formal!==false;
+  const request = c.lemma==='bitten' && ownQuestion(question) && permission(question)
+    ? pps(c).filter(p=>p.prep==='um') : [];
+  if (request.length>1) return null;
+  if (!fragmentItem && !possibility && !giving && !offers && !request.length && !receivingQuestion(question)) return 'task';
+  const object = fragmentItem || (possibility ? (followingRequest ? infinitive.acc : c.subj) : giving ? giving.object : request[0]?.np ?? c.acc);
+  const to = giving ? giving.recipient : c.dat;
+  if (to && !buyerDative(to)) return 'word';
+  if (clauses.some(denied) || !object || object.list) return 'task';
+  const roomBill = object.head==='zimmerrechnung';
+  if (object.head!=='rechnung' && !roomBill) return 'word';
+  const upgradedRoom = clauses.flatMap(pps).filter(p=>p.prep==='für' && p.np.head==='zimmer'
+    && p.np.adjs?.length===1 && p.np.adjs[0]==='neu' && !p.np.neg);
+  const purpose = [...clauses.flatMap(purchasePurpose),...upgradedRoom];
+  const person = purpose.filter(p=>p.np.kind==='pron');
+  const item = purpose.filter(p=>p.np.kind==='np');
+  const personAsked = request.length && c.acc?.head==='sie' && c.acc.formal===true ? c.acc : null;
+  const phrase = clauses.flatMap(elements);
+  const again = phrase.find(e=>e.kind==='adv' && (e.word==='nochmal' || (e.word==='einmal' && e.degree==='noch')));
+  const newIssue = ['ausstellen','ausdrucken','drucken','machen','schreiben'].includes(c.lemma)
+    && phrase.find(e=>e.kind==='adj' && e.word==='neu' && e.words?.length===1 && !e.neg);
+  const discount = phrase.filter(e=>e.kind==='pp' && e.prep==='mit' && e.c==='d' && e.np.head==='rabatt' && !e.np.neg);
+  const allowed = [c.subj,object,to,personAsked,possibility,newIssue,again,...request,...purpose,...discount,...clauses.flatMap(hotelPlaces)];
+  if (person.length>1 || item.length>1 || object.amount
+    || phrase.some(e=>!allowed.includes(e) && !hotelExtra(e) && !forGuest(e))) return null;
+  const billingSubjects = [fold(q.billFor || 'Zimmer'),'übernachtung','aufenthalt'];
+  if (person.some(p=>!['mich','uns'].includes(p.np.head)) || item.some(p=>!billingSubjects.includes(p.np.head))) return 'word';
+  if (q.billFor && !q.billGiven && !roomBill && !item.length) return 'missing';
+  const newBill = object.adjs?.length===1 && object.adjs[0]==='neu';
+  return newBill || (!object.adjs?.length && (newIssue || (q.billFor && again && upgradedRoom.length))) ? 'yes' : 'missing';
+}
+
+function hotelNoiseReason(q, clauses) {
+  const statements = clauses.flatMap(c=>c.before?.sub==='weil' ? [c.before,c] : [c]);
+  if (statements.length!==2) return null;
+  const soundPredicate = c => elements(c).find(e=>['adv','adj'].includes(e.kind) && !e.linked?.length
+    && ['laut','ruhig','leise','still'].includes(e.word));
+  const scene = statements.find(c=>(c.frag || ['sein','sprechen','reden','telefonieren'].includes(c.lemma)) && soundPredicate(c));
+  if (!scene || scene.question || scene.past || scene.perfect) return null;
+  const reaction = statements.find(c=>c!==scene);
+  const place = statements.flatMap(hotelPlaces);
+  if (place.some(p=>p.np.head!==fold(q.location))) return 'word';
+  const nearby = elements(scene).filter(p=>p.kind==='pp' && p.prep==='in' && p.c==='d'
+    && p.np.head==='nachbarzimmer' && q.location==='Zimmer');
+  const nextDoor = elements(scene).filter(e=>e.kind==='adv' && e.word==='nebenan' && !e.degree);
+  if (!scene.frag && !['es',fold(q.subject),'leute','gäste','musik'].includes(scene.subj?.head)) return null;
+  const sound = soundPredicate(scene);
+  const negativeSound = sound.neg || sound.degree==='nicht' || elements(scene).some(hotelNegation);
+  if ((sound.word==='laut')===negativeSound) return 'task';
+  if (!elements(scene).every(e=>[scene.subj,sound,...place,...nearby,...nextDoor].includes(e) || hotelExtra(e) || hotelNegation(e))) return null;
+  if (reaction.question || reaction.past || reaction.perfect) return null;
+  const response = elements(reaction);
+  const reactionNegation = e => hotelNegation(e) || e.kind==='adv' && e.degree==='nicht';
+  const judgedBadly = reaction.lemma==='finden' && hotelGuest(reaction) && ['es','das'].includes(reaction.acc?.head)
+    && response.find(e=>['adv','adj'].includes(e.kind) && e.word==='gut' && (e.neg || e.degree==='nicht'));
+  const dislikes = reaction.lemma==='gefallen' && ['es','das'].includes(reaction.subj?.head) && buyerDative(reaction.dat);
+  const affected = (hotelGuest(reaction) || dislikes) && (!reaction.modal || ['können','wollen','möchten'].includes(reaction.modal))
+    && response.every(e=>[reaction.subj,reaction.acc,reaction.dat,judgedBadly,...place].includes(e) || hotelExtra(e) || reactionNegation(e));
+  const noiseSource = ['sprechen','reden','telefonieren','sein','dasein'].includes(reaction.lemma)
+    && ['leute','gäste','menschen','personen'].includes(reaction.subj?.head)
+    && only(reaction,[reaction.subj,...place,...elements(reaction).filter(hotelExtra)]);
+  if (negativeSound && noiseSource) return 'yes';
+  if (!affected) return null;
+  if (!negativeSound && !judgedBadly && response.filter(reactionNegation).length!==1) return 'task';
+  return 'yes';
+}
+
+function hotelMeaning(q, clauses, turn, readings, sentences, isPluralOf) {
+  if (q.oneSentence && sentences.filter(s=>s.clauses.some(c=>!c.around && !hotelCourtesy(c))).length!==1) return 'task';
+  if (q.act==='decline') return hotelDecline(q,clauses,turn,readings,isPluralOf);
+  if (q.act==='invoice') return hotelInvoice(q,clauses,sentences);
+  const [c] = clauses;
+  if (q.act==='condition' && (clauses.length!==1 || c.before?.sub==='weil')) {
+    if (clauses.some(clause=>clause.before===1 && hotelNegation(elements(clause)[0] || {}))) return 'order';
+    return hotelNoiseReason(q,clauses);
+  }
+  if (clauses.length!==1) {
+    const results = clauses.map(clause=>hotelMeaning({ ...q, oneSentence:false, mustUseKein:false },[clause],turn,readings,sentences,isPluralOf));
+    if (results.some(result=>result===null)) return null;
+    if (results.includes('yes') && results.includes('word')) return null;
+    if (results.some(result=>result!=='yes')) return 'task';
+    if (q.mustUseKein && !clauses.flatMap(elements).some(e=>e.detKind==='kein')) return 'task';
+    return 'yes';
+  }
+  const phrase = elements(c);
+  const place = hotelPlaces(c);
+  const negation = phrase.filter(hotelNegation);
+  const complete = allowed => phrase.every(e=>allowed.includes(e) || place.includes(e) || forGuest(e) || hotelExtra(e) || hotelNow(e));
+  const observation = ['finden','sehen'].includes(c.lemma) && hotelGuest(c);
+  const gotItem = q.act==='absent' && receiveVerbs.includes(c.lemma) && hotelGuest(c) && c.perfect && !c.past;
+  const canUse = q.act==='fault' && ['einschalten','benutzen'].includes(c.lemma)
+    && c.modal==='können' && hotelGuest(c) && !c.past && !c.perfect;
+  const canObserve = q.act==='absent' && observation && c.modal==='können' && !c.past && !c.perfect;
+  const wants = c.modal===c.lemma && ['mögen','möchten','wollen'].includes(c.lemma) && hotelGuest(c);
+  // Pick up a leading reply to the partner's presence question, even across a pause.
+  const all = q.replyToPresence ? sentences.flatMap(s=>s.clauses) : [];
+  const reply = all.slice(0,all.indexOf(c)).findLast(part=>['ja','nein'].includes(part.around));
+  const presenceDenied = q.act==='absent' && reply?.around==='nein';
+  const delivery = presenceDenied && c.question && sellerOrderRequest(c,hotelDeliveryVerbs);
+  if (delivery && shoppingRequest(c,true)) {
+    const { object,recipient } = delivery;
+    if (!object || object.list || denied(c)) return 'task';
+    if (!hotelItem(object,fold(q.subject),isPluralOf) || recipient && !buyerDative(recipient)) return 'word';
+    return complete([c.subj,object,recipient]) ? 'yes' : null;
+  }
+  const fromNoise = q.act==='condition' && pps(c).find(p=>p.prep==='wegen' && ['lärm','lärms','krach','krachs'].includes(p.np.head));
+  if (!present(c) && !gotItem && !canUse && !canObserve && !wants
+    && !(fromNoise && c.modal==='können' && !c.past && !c.perfect)) return null;
+  if (c.question || c.imperative) return 'task';
+  const unspecifiedPlaces = q.act==='absent' && q.mustUseKein ? ['zimmer','hotel','bad','badezimmer'] : ['zimmer','hotel'];
+  const locations = q.location ? [fold(q.location)] : unspecifiedPlaces;
+  if (place.some(p=>!locations.includes(p.np.head))) return 'word';
+  const target = fold(q.subject);
+  const component = ['lampe','steckdose'].includes(target) && ['licht','kabel','schalter','stecker','glühbirne'].includes(c.subj?.head);
+  const attachment = component ? phrase.filter(e=>e.kind==='pp' && e.attr && e.c==='d'
+    && ['an','von'].includes(e.prep) && e.np.head===target && !e.np.neg) : [];
+  const appliancePart = component && (c.subj.of===target || attachment.length===1);
+  // The prompt supplies the lamp, so an otherwise unqualified „das Licht“ can pick it up.
+  const contextualLight = target==='lampe' && c.subj?.head==='licht' && c.subj.det==='der'
+    && !c.subj.of && !c.subj.attr?.length && !place.length && !roomFurniture(c).length;
+  const matches = appliancePart || contextualLight || subject(c,q.subject,turn,readings) || hotelItem(c.subj,target,isPluralOf);
+  if (c.frag && q.act!=='condition') {
+    const item = phrase.find(e=>e.kind==='np' && hotelItem(e,target,isPluralOf));
+    const state = q.act==='fault' && phrase.find(e=>e.kind==='adj' && !e.neg
+      && e.words?.length===1 && ['kaputt','defekt'].includes(e.word));
+    const fixtures = q.act==='absent' ? roomFurniture(c) : [];
+    if (!item || !complete([item,state,...fixtures,...phrase.filter(e=>e.kind==='adv' && e.word==='nur')])) return null;
+    if (q.act==='fault') return q.oneSentence ? 'missing' : null;
+    if (q.act!=='absent') return null;
+    if (!item.neg) return 'task';
+    if (q.mustUseKein && item.detKind!=='kein') return 'task';
+    return q.oneSentence ? 'missing' : 'yes';
+  }
+
+  if (q.act === 'fault') {
+    const fixture = roomFurniture(c);
+    if (!matches && !canUse && ['bett','kissen','bettdecke','spiegel','vorhang','lampe','steckdose','fenster'].includes(c.subj?.head)) return 'word';
+    const selfSwitch = c.lemma==='einschalten' && c.acc?.head==='sich' && !c.modal;
+    if ((canUse || selfSwitch) && complete([c.subj,c.acc,...fixture,...negation])) {
+      if (!(selfSwitch ? matches : hotelItem(c.acc,target,isPluralOf))) return 'word';
+      return negation.length===1 ? 'yes' : 'task';
+    }
+    const problem = ['problem','probleme'].includes(c.acc?.head)
+      && ((c.lemma==='haben' && hotelGuest(c)) || (c.lemma==='geben' && c.subj?.head==='es'));
+    const inOrder = c.lemma==='sein' && phrase.find(e=>e.kind==='adv' && e.word==='in ordnung');
+    const notRight = c.subj?.head==='etwas' && Boolean(c.lemma==='stimmen' || inOrder);
+    if (problem || notRight) {
+      const withItem=pps(c).filter(p=>['mit','bei'].includes(p.prep) && p.c==='d');
+      if (withItem.length!==1 || !complete([c.subj,c.acc,inOrder,...withItem,...fixture,...negation])) return null;
+      if (!hotelItem(withItem[0].np,target,isPluralOf)) return 'word';
+      return (denied(c) || inOrder?.degree==='nicht')===notRight ? 'yes' : 'task';
+    }
+    if (c.lemma==='haben' && c.acc?.head==='defekt' && complete([c.subj,c.acc,...negation])) {
+      if (!matches) return 'word';
+      return denied(c) ? 'task' : 'yes';
+    }
+    const hasPower = c.lemma==='haben' && c.acc?.head==='strom';
+    const makesLight = target==='lampe' && c.lemma==='machen' && c.acc?.head==='licht';
+    if ((hasPower || makesLight) && complete([c.subj,c.acc,...fixture,...negation])) {
+      if (!matches) return 'word';
+      return Number(Boolean(c.acc.neg))+negation.length===1 ? 'yes' : 'task';
+    }
+    const noPower=pps(c).filter(p=>p.prep==='ohne' && p.np.head==='strom' && !p.np.neg);
+    if (c.lemma==='sein' && noPower.length===1 && complete([c.subj,...fixture,...noPower,...negation])) {
+      if (!matches) return 'word';
+      return negation.length ? 'task' : 'yes';
+    }
+    if (c.lemma==='haben' && hotelGuest(c) && c.acc?.adjs?.length===1 && ['kaputt','defekt'].includes(c.acc.adjs[0])
+      && complete([c.subj,c.acc,...fixture,...negation])) {
+      if (!hotelItem(c.acc,target,isPluralOf)) return 'word';
+      return denied(c) ? 'task' : 'yes';
+    }
+    const state=phrase.find(e=>e.kind==='adj' && e.words?.length===1
+      && (['kaputt','defekt'].includes(e.word) || (target==='lampe' && e.word==='dunkel' && (c.lemma==='bleiben' || e.degree?.includes('zu')))));
+    const working=phrase.find(e=>e.kind==='adv' && ['gut','richtig','in ordnung','einwandfrei','wunderbar','prima'].includes(e.word)
+      && (!e.degree || ['nicht','sehr','wieder','wirklich'].includes(e.degree)));
+    const restored=phrase.filter(e=>e.kind==='adv' && e.word==='wieder' && !e.degree);
+    if (!matches && c.lemma==='sein' && ['bett','stuhl','sessel'].includes(c.subj?.head)
+      && phrase.some(e=>e.kind==='adj' && e.word==='unbequem' && !e.neg)) return 'word';
+    if (c.subj?.head==='alles' && working && !working.degree && !denied(c)) return 'task';
+    if (c.lemma==='ausgehen' && fold(q.subject)==='lampe') {
+      const repeatedly = phrase.find(e=>e.kind==='adv' && e.word==='wieder' && e.degree==='immer');
+      if (matches && repeatedly && complete([c.subj,repeatedly,...attachment])) return 'yes';
+    }
+    if (!['funktionieren','gehen','angehen','aufgehen','sein','bleiben','leuchten','brennen'].includes(c.lemma)
+      || (['sein','bleiben'].includes(c.lemma) && !state && !working) || c.going) return null;
+    if (!matches) return 'word';
+    if (!complete([c.subj,state,working,...attachment,...fixture,...negation,...restored]) || negation.length>1) return null;
+    return (state ? !state.neg && !negation.length : negation.length+Number(working?.degree==='nicht')===1) ? 'yes' : 'task';
+  }
+
+  if (q.act === 'absent') {
+    if ((['brauchen','benötigen'].includes(c.lemma) || wants) && hotelGuest(c) && hotelItem(c.acc,target,isPluralOf)) {
+      if (!presenceDenied || wants || c.complement || denied(c) || c.acc.list) return 'task';
+      return complete([c.subj,c.acc]) ? 'yes' : null;
+    }
+    const has=(c.lemma==='geben' && c.subj?.head==='es') || (c.lemma==='haben' && (hotelGuest(c) || c.subj?.head==='zimmer'))
+      || observation || gotItem;
+    const hanging=['hängen','stehen','liegen'].includes(c.lemma) && ['spiegel','vorhang'].includes(target);
+    const lying=['liegen','stehen'].includes(c.lemma) && ['kissen','bettdecke'].includes(target);
+    if (!has && !hanging && !lying && !['sein','dasein','fehlen'].includes(c.lemma)) return null;
+    const existential=c.lemma==='sein' && c.subj?.head==='es' && c.pred;
+    const item=has ? c.acc : existential || c.subj;
+    if (!item || item.list || item.adjs?.length) return null;
+    if (!(hotelItem(item,fold(q.subject),isPluralOf) || (!has && !existential && matches))) return 'word';
+    if (c.lemma==='sein' && c.adj?.some(e=>['kaputt','defekt','sauber','schmutzig','nass','trocken','warm','kalt'].includes(e.word))) return 'task';
+    if (c.dat && (c.lemma!=='fehlen' || !buyerDative(c.dat))) return 'word';
+    const furniture=roomFurniture(c);
+    const deictic=phrase.filter(e=>e.kind==='adv' && ['da','hier','dort','vorhanden'].includes(e.word)
+      && (!e.degree || ['nicht','noch','schon','bereits','auch'].includes(e.degree)));
+    const openingEs = c.lemma==='fehlen' && c.before===1 && phrase[0]?.head==='es' && phrase[0]!==c.subj ? phrase[0] : null;
+    if (c.lemma==='sein' && !place.length && !furniture.length && !item.deictic && !deictic.length && !existential && !phrase.some(forGuest)) return null;
+    if (!complete([openingEs,c.subj,c.acc,c.dat,item,...furniture,...deictic,...negation])) return null;
+    if (q.mustUseKein && item.detKind!=='kein') return 'task';
+    const negatives=Number(Boolean(item.neg))+negation.length+Number(deictic.some(e=>e.degree==='nicht'));
+    const absent=c.lemma==='fehlen' ? negatives===0 : negatives===1;
+    return absent ? 'yes' : 'task';
+  }
+
+  if (q.act === 'condition') {
+    if (c.before===1 && negation.includes(phrase[0])) return 'order';
+    if (fromNoise && hotelGuest(c) && complete([c.subj,c.acc,c.refl,fromNoise,...negation])) return negation.length===1 ? 'yes' : 'task';
+    if (wants && c.lemma==='mögen' && hotelItem(c.acc,target,isPluralOf)) return 'task';
+    const opinion = c.lemma==='finden' && hotelGuest(c) && ['es',target].includes(c.acc?.head);
+    if (c.lemma!=='sein' && !opinion && !c.frag) return null;
+    const state=c.adj?.[0] ?? phrase.find(e=>e.kind==='adj' || (e.kind==='adv' && ['leise','laut'].includes(e.word)));
+    if (!state) return null;
+    if (!opinion && !matches && !c.frag && !(c.subj?.kind==='pron' && c.subj.head==='es')) return 'word';
+    const degree=phrase.filter(e=>e.kind==='adv' && e.word==='genug' && !e.degree);
+    const outsideDoor = place.length ? phrase.filter(e=>e.kind==='adv' && e.word==='draussen' && !e.degree) : [];
+    if (!complete([c.subj,c.acc,state,...degree,...outsideDoor,...negation])) return null;
+    const quiet = [fold(q.predicate),'leise','still'];
+    const predicates = [{ word:state.word, neg:Number(Boolean(state.neg || state.degree==='nicht'))+negation.length===1 },...(state.linked || [])];
+    if (predicates.some(p=>p.word!=='laut' && !quiet.includes(p.word))) return 'word';
+    if (predicates.some(p=>p.join==='oder') || !predicates.some(p=>p.neg)) return 'task';
+    if (!predicates.every(p=>p.word==='laut' ? !p.neg : p.neg)) return 'task';
+    return c.frag && q.oneSentence ? 'missing' : 'yes';
+  }
+
+  return null;
+}
 
 /** Shopping acts add payment and receipt requests to the existing fact reader. */
 function shoppingMeaning(q, clauses, turn, readings, sentences, isPluralOf) {
@@ -287,6 +630,10 @@ export function housingMeaning(turn, sentences, readings, isPluralOf) {
   if (sentences.some(s=>s.clauses.some(c=>c.reading?.persons?.length===1 && c.reading.persons[0]==='du'))) return 'address';
   const clauses=sentences.flatMap(s=>s.clauses).filter(c=>!c.around);
   if (!clauses.length) return 'missing';
+  if (q.domain==='hotel') {
+    const statements = clauses.filter(c=>!hotelCourtesy(c));
+    return statements.length ? hotelMeaning(q,statements,turn,readings,sentences,isPluralOf) : 'missing';
+  }
   if (clauses.some(denied)) return 'task';
   if (q.oneSentence && sentences.filter(s=>s.clauses.some(c=>!c.around)).length !== 1) return 'task';
   if (clauses.some(c=>c.subj?.adjs?.length)) return null;

@@ -616,13 +616,10 @@ test('DaF review #4 MAJOR 6: every A1.2 dialogue question names the sentence tha
       ["Brauchst du sie?", l3Reply("The receipt."), "Ja.", "ja"],
     ],
     4: [
-      ['Und das Kissen?', null, null, 'thema'],
-      ['Ist es da?', 2, 'Ja, das Kissen ist da, aber die Steckdose funktioniert nicht.', 'ja'],
-      ['Der Flur hat keine Lampe?', 4, 'Nein.', 'ja'],
-      ['Und der Vorhang?', null, null, 'thema'],
-      ['Ist der Vorhang am Fenster?', 6, 'Nein.', 'ja'],
-      ['Und die Rechnung?', null, null, 'thema'],
-      ['Haben Sie keinen Rabatt?', 9, 'Doch.', 'ja'],
+      ['Ist das Kissen da?', 2, 'Ja, das Kissen ist da, aber die Steckdose funktioniert nicht.', 'ja'],
+      ['Funktioniert die Lampe an der Decke?', 4, 'Ja, die Lampe funktioniert.', 'ja'],
+      ['Ist die Toilette im Flur frei?', 7, 'Ja.', 'ja'],
+      ['Bekomme ich bitte eine neue Rechnung?', 9, 'Ja.', 'ja'],
     ],
     5: [
       ['Tim, was machst du am Wochenende?', 1, 'Der Ausflug geht nach Köln.', 'sache'],

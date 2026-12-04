@@ -20,7 +20,7 @@ schmecken:Dp passen:D gratulieren:D fehlen:D glauben:ac hoffen:c meinen:c erreic
 ausruhen:r beeilen:r fühlen:rp kümmern:r bewegen:ar beschäftigen:ar erholen:r entspannen:ri verspäten:r melden:ar heiraten:a mieten:a putzen:a stören:a wecken:a
 reden:i diskutieren:i kontrollieren:a korrigieren:a markieren:a notieren:a ergänzen:a faxen:a mailen:ad drucken:a kopieren:a scannen:a surfen:i posten:a skypen:i
 parken:a tanken:a landen:il starten:i radeln:iw bauen:a pflanzen:a gießen:a kehren:a wischen:a saugen:a decken:a schneidern:a töpfern:a filmen:a blättern:i
-schaffen:a nutzen:a mögen:a verzichten:i gärtnern:i belegen:a versuchen:a stammen:il lauten:m zeigen:a reichen:D knurren:i verlangen:a boxen:i kegeln:i puzzeln:i musizieren:i jonglieren:i rudern:i segeln:i tauchen:i grillen:a würfeln:i stimmen:i
+schaffen:a nutzen:a mögen:a verzichten:i gärtnern:i belegen:a versuchen:a stammen:il lauten:m zeigen:a reichen:Da knurren:i verlangen:a boxen:i kegeln:i puzzeln:i musizieren:i jonglieren:i rudern:i segeln:i tauchen:i grillen:a würfeln:i stimmen:i funktionieren:i leuchten:i schalten:a
 bedeuten:a wechseln:a vermissen:a bemerken:a bearbeiten:a überlegen:arc verdienen:a entschuldigen:ar erwarten:a folgen:D blühen:i lächeln:i quatschen:i plaudern:i
 unterrichten:a betreuen:a operieren:a putzen:a servieren:ad kassieren:a programmieren:a übersetzen:a liefern:ad renovieren:a streicheln:a dekorieren:a begleiten:a
 tätigen:a teilen:a zählen:a wünschen:ad leisten:ad kuscheln:i jobben:i spenden:a rechnen:i klappen:i existieren:i landen:il stecken:lw hören:ac führen:a nennen:a`;
@@ -40,12 +40,12 @@ unterhalten:r:unterhält:unterhalten versprechen:ad:verspricht:versprochen vergl
 const MODALS = `können:kann:kannst:könnt müssen:muss:musst:müsst wollen:will:willst:wollt sollen:soll:sollst:sollt dürfen:darf:darfst:dürft mögen:mag:magst:mögt`;
 // Separable verbs, prefix|verb; what they take where it differs from the verb alone.
 const SEPARABLE = `ab|fahren:iw ab|holen:a ab|waschen:a an|fangen:ai an|kommen:il an|rufen:a an|ziehen:ar an|bieten:ad an|machen:a an|sehen:ar an|schauen:ar an|melden:ar an|nehmen:a auf|machen:a auf|räumen:a auf|stehen:i
-auf|wachen:i auf|hören:i auf|passen:i auf|hängen:a auf|schreiben:a auf|essen:a aus|gehen:i aus|sehen:p aus|machen:ad aus|ruhen:r aus|steigen:il aus|füllen:a aus|schlafen:i aus|probieren:a aus|ziehen:ari aus|packen:a aus|drucken:a
-ein|kaufen:a ein|laden:a ein|steigen:il ein|schlafen:i ein|packen:a ein|ziehen:iw ein|räumen:a ein|treten:i fern|sehen:i hin|legen:ar hin|gehen:i hin|fahren:i hin|stellen:a kennen|lernen:a los|fahren:i los|gehen:i los|laufen:i
+auf|wachen:i auf|hören:i auf|passen:i auf|hängen:a auf|schreiben:a auf|essen:a aus|gehen:i aus|sehen:p aus|machen:ad aus|ruhen:r aus|steigen:il aus|füllen:a aus|schlafen:i aus|probieren:a aus|ziehen:ari aus|packen:a aus|drucken:ad
+ein|kaufen:a ein|schalten:a ein|laden:a ein|steigen:il ein|schlafen:i ein|packen:a ein|ziehen:iw ein|räumen:a ein|treten:i fern|sehen:i hin|legen:ar hin|gehen:i hin|fahren:i hin|stellen:a kennen|lernen:a los|fahren:i los|gehen:i los|laufen:i
 mit|bringen:ad mit|kommen:i mit|machen:a mit|nehmen:a mit|fahren:i mit|spielen:i mit|feiern:i mit|gehen:i nach|denken:i nach|sehen:a nach|schauen:a nach|fragen:i statt|finden:i um|steigen:il um|ziehen:i vor|bereiten:ar vorbei|kommen:i
 vorbei|schauen:i vor|haben:a vor|lesen:ad vor|stellen:ar weg|gehen:i weg|fahren:i weg|bringen:a weiter|machen:i weiter|arbeiten:i weiter|fahren:i zu|machen:a zu|hören:D zu|sagen:i zu|schauen:D zurück|kommen:i zurück|fahren:iw zurück|rufen:a zurück|gehen:i
-zusammen|arbeiten:i zusammen|sitzen:i ab|sagen:ai ab|geben:a ab|reisen:i ab|nehmen:ai her|kommen:i dabei|haben:a dabei|sein:i da|sein:i frei|haben:i teil|nehmen:i spazieren|gehen:i ab|schließen:a ab|trocknen:a ab|stellen:a
-auf|setzen:a auf|bauen:a aus|suchen:a aus|geben:a aus|leihen:a bei|bringen:ad ein|richten:a ein|stellen:a fertig|machen:a her|bringen:a mit|helfen:i mit|singen:i nach|holen:a um|arbeiten:i vor|kochen:a vor|gehen:i vor|schlagen:ad weiter|lernen:i zu|bereiten:a zu|nehmen:i
+zusammen|arbeiten:i zusammen|sitzen:i ab|sagen:ai ab|geben:a ab|reisen:i ab|nehmen:ai her|kommen:i dabei|haben:a dabei|sein:i da|sein:i frei|haben:i teil|nehmen:i spazieren|gehen:i ab|schließen:a ab|trocknen:a ab|stellen:a an|gehen:i
+auf|setzen:a auf|gehen:i auf|bauen:a aus|suchen:a aus|geben:a aus|leihen:a aus|stellen:ad bei|bringen:ad ein|richten:a ein|stellen:a fertig|machen:a her|bringen:a mit|helfen:i mit|singen:i nach|holen:a um|arbeiten:i vor|kochen:a vor|gehen:i vor|schlagen:ad weiter|lernen:i zu|bereiten:a zu|nehmen:i
 zurück|geben:a zurück|bringen:a zusammen|kommen:i zusammen|leben:i zusammen|wohnen:i wieder|kommen:i wieder|sehen:a frei|nehmen:a hin|setzen:r um|sehen:r aus|üben:a ab|waschen:a auf|holen:a ein|nehmen:a weg|räumen:a sauber|machen:a`;
 const STEM_E = /(?:[dt]|chn|ffn|dm|tm|gn)$/u; // arbeitet, öffnet
 const SIBILANT = /(?:s|ss|ß|z|x)$/u; // du tanzt
@@ -179,13 +179,13 @@ export const PERSON_LIST = PERSONS;
 // ——— Adjectives ———
 const ADJ = wordSet(`rot blau gelb grün schwarz weiß grau braun bunt hell dunkel orange rosa lila pink türkis violett beige gold golden silber silbern hellblau dunkelblau hellgrün dunkelgrün
 hellrot dunkelrot hellgrau dunkelgrau neu alt groß klein jung schön hübsch gut schlecht warm kalt heiß lang kurz dick dünn schwer leicht teuer billig günstig frisch lecker süß still frei schnell langsam
-laut leise nett lieb krank gesund toll deutsch privat eigen ganz sauber leer voll kaputt praktisch modern wichtig richtig bequem weich hart rund breit schmal hoch nah weit früh spät halb müde
+laut leise nett lieb krank gesund toll deutsch privat eigen ganz sauber leer voll kaputt defekt weiter zusätzlich praktisch modern wichtig richtig bequem unbequem weich hart rund breit schmal hoch nah weit früh spät halb müde
 wach fit satt hungrig durstig froh glücklich zufrieden traurig nervös ruhig aktiv verheiratet ledig geschieden verwitwet verlobt berufstätig arbeitslos pensioniert selbstständig selbständig fleißig faul
 freundlich höflich lustig witzig interessant langweilig spannend wunderbar perfekt prima super klasse cool okay ok sympathisch intelligent klug stark schwach schlank blond dunkelhaarig sportlich
 musikalisch kreativ zuverlässig pünktlich bereit fertig allein zusammen beschäftigt gestresst erkältet verletzt möglich nötig einfach schwierig sicher gefährlich bekannt beliebt berühmt international
 arabisch türkisch kurdisch persisch russisch ukrainisch polnisch spanisch italienisch französisch englisch syrisch afghanisch indisch chinesisch vietnamesisch griechisch rumänisch marokkanisch
 vegetarisch vegan scharf salzig sauer bitter mild fett mager roh gekocht gebraten gemischt natürlich künstlich elektrisch digital elektronisch kabellos schnurlos stabil robust leicht nass trocken
-nächst letzt erst zweit dritt richtig falsch gleich anders verschieden offen geschlossen geöffnet verfügbar erreichbar erhältlich pünktlich direkt rechtzeitig kostenlos gratis umsonst reserviert besetzt
+nächst letzt erst zweit dritt ander richtig falsch gleich anders verschieden offen geschlossen geöffnet verfügbar erreichbar erhältlich pünktlich direkt rechtzeitig kostenlos gratis umsonst reserviert besetzt
 klar genau gerade normal besonder speziell typisch lokal regional bio frei herzlich schlimm schade doof dumm blöd nass nett elegant schick stilvoll gemütlich geräumig laktosefrei glutenfrei
 zuckerfrei alkoholfrei zufrieden sonnig windig neugierig gespannt dankbar stolz verliebt komisch seltsam fremd neu best liebst still warm ungesund unfreundlich unzufrieden unglücklich unpünktlich
 sechzehnjährig minderjährig erwachsen schwanger blind taub barfuß eng locker weit tief flach spitz stumpf scharf dreckig schmutzig staubig glatt rau schwanger wunderschön nüchtern ausgeruht ausgeschlafen eingeladen willkommen belegt ausgezeichnet hervorragend fantastisch tatsächlich werktags nun zwar eventuell wochentags feiertags jedenfalls anschließend übrigens möglicherweise gewiss freilich immerhin sozusagen beid eigen blau-weiß schwarz-weiß tätig geeignet gefüllt gesalzen gesüßt gestrichen gebraucht`);
@@ -209,16 +209,16 @@ export function adjectiveForm(w) {
 
 // ——— Small words ———
 // Adverbs and particles that may stand free in the middle field. What only opens a clause („deshalb“) is here too.
-export const ADVERBS = wordSet(`auch noch schon nur jetzt heute morgen gestern übermorgen vorgestern bald gleich später dann danach zuerst zuletzt immer oft manchmal nie niemals keineswegs keinesfalls meist meistens normalerweise gewöhnlich
-selten häufig regelmäßig täglich wöchentlich morgens vormittags mittags nachmittags abends nachts montags dienstags mittwochs donnerstags freitags samstags sonntags wochentags hier da dort dahin dorthin hin her
-draußen drinnen oben unten links rechts geradeaus hinten vorn vorne zuhause daheim überall irgendwo nirgends eigentlich leider natürlich vielleicht wahrscheinlich bestimmt sicher wirklich echt gern gerne lieber
+export const ADVERBS = wordSet(`auch noch schon bereits nur jetzt heute morgen gestern übermorgen vorgestern bald gleich später dann danach zuerst zuletzt immer oft manchmal nie niemals keineswegs keinesfalls meist meistens normalerweise gewöhnlich
+selten häufig regelmäßig täglich wöchentlich morgens vormittags mittags nachmittags abends nachts montags dienstags mittwochs donnerstags freitags samstags sonntags wochentags hier da dort nebenan dahin dorthin hin her
+draußen drinnen oben unten links rechts geradeaus hinten vorn vorne vorhanden zuhause daheim überall irgendwo nirgends eigentlich leider natürlich vielleicht wahrscheinlich bestimmt sicher wirklich echt gern gerne lieber
 sehr ganz ziemlich so etwas bisschen viel wenig mehr genug fast ungefähr circa etwa knapp genau endlich wieder mal einmal zweimal dreimal nochmal denn doch ja eben halt gerade nämlich übrigens zusammen allein
 alleine selbst selber unterwegs früh spät lange schnell langsam gut besser sonst trotzdem deshalb deswegen außerdem dazu dafür damit davor daneben darauf darüber darum daran davon zurzeit momentan derzeit
 ursprünglich beruflich privat telefonisch nicht bitte danke weg los fertig frei zufällig direkt besonders hauptsächlich überhaupt gar sofort noch einfach leise laut pünktlich herzlich kurz weit nah dabei zusätzlich
 ebenfalls genauso ebenso jederzeit irgendwann normal online persönlich hoffentlich inzwischen mittlerweile jahrelang stundenlang abwechselnd rechtzeitig unbedingt kaum teilweise tatsächlich werktags nun zwar eventuell wochentags feiertags jedenfalls anschließend möglicherweise gewiss freilich immerhin ausgezeichnet hervorragend fantastisch vorher nachher vorhin neulich
 extra wohl bloß lediglich super prima toll wunderbar perfekt schön okay richtig total voll wenigstens mindestens höchstens maximal erst zwischendurch nebenbei insgesamt ansonsten`);
 // Degree words before an adjective or adverb.
-export const DEGREE = wordSet('sehr ganz ziemlich zu so etwas echt wirklich richtig total besonders recht noch schon erst nur nicht auch gar sehr viel immer wunder super extrem fast leider einfach');
+export const DEGREE = wordSet('sehr ganz ziemlich zu so etwas echt wirklich richtig total besonders recht noch schon bereits erst nur nicht auch gar sehr viel immer wunder super extrem fast leider einfach');
 export const PARTICLE_LAST = wordSet('bitte danke gern gerne noch auch mal denn eigentlich');
 export const DATIVE_PREP = wordSet('mit bei von zu aus nach seit ab außer gegenüber');
 export const ACCUSATIVE_PREP = wordSet('für ohne gegen durch um bis');
@@ -260,7 +260,7 @@ export const PRONOUNS = {
   mir: [['d'], null], dir: [['d'], null], ihm: [['d'], null], ihnen: [['d'], null], sich: [['a', 'd'], null],
   das: [['n', 'a'], 'er|sie'], der: [['n'], 'er'], die: [['n', 'a'], 'er|sie'], den: [['a'], null], dem: [['d'], null], dies: [['n', 'a'], 'er'],
   beides: [['n', 'a'], 'er'], jemand: [['n', 'a'], 'er'], niemand: [['n', 'a'], 'er'], alle: [['n', 'a'], 'sie'], alles: [['n', 'a'], 'er'], etwas: [['n', 'a'], 'er'], nichts: [['n', 'a'], 'er'], viele: [['n', 'a'], 'sie'], beide: [['n', 'a'], 'sie'], welche: [['n', 'a'], 'er|sie'],
-  meins: [['n', 'a'], 'er'], deins: [['n', 'a'], 'er'], meiner: [['n'], 'er'], deiner: [['n'], 'er'], meine: [['n', 'a'], 'er|sie'], deine: [['n', 'a'], 'er|sie'], deinen: [['a'], null], eins: [['n', 'a'], 'er'], einen: [['a'], null], keinen: [['a'], null], keine: [['n', 'a'], 'er|sie'], keins: [['n', 'a'], 'er'], eine: [['n', 'a'], 'er'],
+  meins: [['n', 'a'], 'er'], deins: [['n', 'a'], 'er'], meiner: [['n'], 'er'], deiner: [['n'], 'er'], meine: [['n', 'a'], 'er|sie'], deine: [['n', 'a'], 'er|sie'], deinen: [['a'], null], eins: [['n', 'a'], 'er'], eines: [['n', 'a'], 'er'], einen: [['a'], null], keinen: [['a'], null], keine: [['n', 'a'], 'er|sie'], keins: [['n', 'a'], 'er'], eine: [['n', 'a'], 'er'],
 };
 export const W_WORDS = wordSet('wer was wann wo woher wohin wie warum welche welcher welches welchen welchem wen wem wozu womit weshalb wieso wessen worüber wofür');
 export const SUBORDINATORS = wordSet('weil dass ob wenn als damit bevor nachdem obwohl während da');

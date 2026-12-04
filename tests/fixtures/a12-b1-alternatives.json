@@ -341,8 +341,8 @@
   {
    "id": "extra-a12-l04-10",
    "answer": "Im Zimmer ist nicht ein Kissen.",
-   "verdict": "accept",
-   "why": "Mit betontem „ein“ bedeutet die Ergänzung, dass kein einziges Kissen vorhanden ist."
+   "verdict": "exclude",
+   "why": "Mit betontem „ein“ ist der Satz möglich. Hier soll nur das Wort „nicht“ ersetzt werden; „ein“ einzufügen erfüllt diesen Auftrag nicht."
   },
   {
    "id": "extra-a12-l04-10",

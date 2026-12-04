@@ -791,9 +791,7 @@
       "answer": "Im Zimmer ist kein Kissen.",
       "accepted": [
         "Im Zimmer ist kein Kissen.",
-        "Im Zimmer ist kein Kissen",
-        "Im Zimmer ist nicht ein Kissen.",
-        "Im Zimmer ist nicht ein Kissen"
+        "Im Zimmer ist kein Kissen"
       ],
       "explanationDe": "Ein Nomen ohne Artikel verneint kein.",
       "hint": null
