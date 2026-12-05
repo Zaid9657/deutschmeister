@@ -19,7 +19,7 @@ const VARIANTS = {
 /**
  * One stage = one screen (standard §4). The shell owns the three constants of
  * that screen: the eyebrow that says where you are, the content, and ONE
- * primary action pinned at the bottom. Back is always allowed — a locked-in
+ * primary action, normally at the bottom. Back is always allowed — a locked-in
  * exercise is a reason to close the tab. Its two fixed labels (Back, and the
  * default primary) come from the lesson string table in the chrome language.
  *
@@ -32,6 +32,7 @@ const VARIANTS = {
  * numbering on every stage header (partEyebrow in strings.js).
  */
 export default function StageShell({
+  stage = null,
   eyebrow: name,
   part = null,
   title,
@@ -40,6 +41,7 @@ export default function StageShell({
   primaryLabel = null,
   onPrimary,
   primaryDisabled = false,
+  primaryFirst = false,
   secondary = null,
   variant = null,
   children,
@@ -47,6 +49,30 @@ export default function StageShell({
   const [lang] = useLessonLang();
   const eyebrow = name && partEyebrow(part, name, lang);
   const wash = VARIANTS[variant] || '';
+  // Keep a single action in reading and keyboard order, even on long introductions.
+  const actions = (
+    <footer className={`${primaryFirst ? 'mb-5' : 'mt-8'} flex flex-col gap-3 border-t border-rule pt-4 sm:flex-row sm:items-center sm:justify-between`}>
+      {onBack ? (
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-1 self-start text-sm font-bold text-graphite hover:text-siegel-deep"
+        >
+          <ArrowLeft className="h-4 w-4" /> {t('shell.back', lang)}
+        </button>
+      ) : (
+        <span />
+      )}
+      <div className="flex items-center gap-3 sm:justify-end">
+        {secondary}
+        {onPrimary && (
+          <Button onClick={onPrimary} size="lg" disabled={primaryDisabled} className="w-full sm:w-auto">
+            {primaryLabel || t('action.next', lang)}
+          </Button>
+        )}
+      </div>
+    </footer>
+  );
   return (
     <section className={`flex min-h-[60vh] flex-col ${wash ? `-mx-4 rounded-clay px-4 pt-4 sm:-mx-6 sm:px-6 ${wash}` : ''}`}>
       <header className="mb-5">
@@ -59,32 +85,13 @@ export default function StageShell({
           </h1>
         )}
         {lead && <p className="mt-2 text-[0.9375rem] leading-relaxed text-graphite">{lead}</p>}
-        <CommandHelp />
+        <CommandHelp stage={stage} />
       </header>
 
+      {primaryFirst && actions}
       <div className="flex-1">{children}</div>
 
-      <footer className="mt-8 flex flex-col gap-3 border-t border-rule pt-4 sm:flex-row sm:items-center sm:justify-between">
-        {onBack ? (
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex items-center gap-1 self-start text-sm font-bold text-graphite hover:text-siegel-deep"
-          >
-            <ArrowLeft className="h-4 w-4" /> {t('shell.back', lang)}
-          </button>
-        ) : (
-          <span />
-        )}
-        <div className="flex items-center gap-3 sm:justify-end">
-          {secondary}
-          {onPrimary && (
-            <Button onClick={onPrimary} size="lg" disabled={primaryDisabled} className="w-full sm:w-auto">
-              {primaryLabel || t('action.next', lang)}
-            </Button>
-          )}
-        </div>
-      </footer>
+      {!primaryFirst && actions}
     </section>
   );
 }

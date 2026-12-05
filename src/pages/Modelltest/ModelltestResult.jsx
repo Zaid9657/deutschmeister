@@ -8,7 +8,7 @@ import { stationFor } from '../../data/offers.js';
 import { courseCertificate, courseHome } from '../../lib/courseFlow.js';
 import { resolveModelltest } from '../../data/modelltest';
 import { attemptMock } from '../../data/mockExams/forms.js';
-import { attemptVerdict, costliestSection, guessedSections } from '../../services/examScoring';
+import { attemptVerdict, costliestSection, guessedSections, listeningNotAssessed } from '../../services/examScoring';
 import { loadAttempt, listAttempts } from '../../services/examService';
 import { readinessFromAttempts } from '../../services/readiness';
 import { completeLevelTest } from '../../services/lessonService.js';
@@ -175,13 +175,13 @@ const ModelltestResult = () => {
     if (!attemptIsThisTest) return;
     const curriculum = curriculumForTestSlug(examSlug);
     if (!curriculum) return;
-    if (attemptVerdict(attempt, mock) === 'nicht-bereit') return;
+    if (!attemptVerdict(attempt, mock) || attemptVerdict(attempt, mock) === 'nicht-bereit') return;
     completeLevelTest(user.id, curriculum.level, levelTestNodeId(curriculum));
   }, [user, attempt, mock, examSlug, attemptIsThisTest]);
 
   // Readiness never contradicts this result: „Sie sind bereit" stands under a pass only, and a course test
   // has its own pass rule, so „noch nicht ganz: zwei Tests mit 70 %" is for the exam mocks alone.
-  const attemptPassed = Boolean(attempt?.max_score && mock) && attemptVerdict(attempt, mock) !== 'nicht-bereit';
+  const attemptPassed = Boolean(attempt?.max_score && mock && attemptVerdict(attempt, mock)) && attemptVerdict(attempt, mock) !== 'nicht-bereit';
   const showReady = Boolean(readiness?.ready) && attemptPassed;
   const showNotReady = Boolean(readiness) && !readiness.ready && readiness.lastTwo.length > 0 && resolved?.kind !== 'course';
 
@@ -212,11 +212,15 @@ const ModelltestResult = () => {
 
   const percent = Math.round((attempt.score / attempt.max_score) * 100);
   const verdict = attemptVerdict(attempt, mock);
-  const passed = verdict !== 'nicht-bereit';
+  const unassessed = listeningNotAssessed(attempt);
+  const passed = Boolean(verdict) && verdict !== 'nicht-bereit';
   // Over the percent line and still not passed: the reason is one section, never „unter der Grenze“
   // (independent score, 2026-11-24: 14 of 18 points, 78 %, was told it was under the 60 % line).
   const below = percent >= mock.passPercent ? guessedSections(attempt, mock) : [];
-  const copy = below.length ? sectionCopy(below, percent, mock.passPercent) : mock.verdictCopyDe?.[verdict] || VERDICT_COPY[verdict];
+  const copy = unassessed ? {
+    title: 'Hören noch nicht vollständig bewertet',
+    body: `${unassessed} Hörfragen wurden nicht bewertet, weil der Hörtext in diesem Versuch nicht erfolgreich abgespielt wurde. Das zählt weder als richtig noch als falsch. Deshalb gibt es noch kein Hörergebnis und kein Gesamturteil. Starten Sie einen neuen Versuch und spielen Sie die Hörtexte ab.`,
+  } : below.length ? sectionCopy(below, percent, mock.passPercent) : mock.verdictCopyDe?.[verdict] || VERDICT_COPY[verdict];
   const sections = attempt.section_scores || {};
   const SECTION_HINTS = sectionHints(resolved.gateLevel || undefined);
   const costliest = costliestSection(sections);
@@ -237,12 +241,12 @@ const ModelltestResult = () => {
         {/* Score — the one featured card; limette edge for a pass, siegel for a calm readout */}
         <Reveal delay={120} className="mt-6">
           <Card raised edge={passed ? 'limette' : 'siegel'} className="p-6 text-center">
-            <div className="flex items-end justify-center gap-1">
+            {!unassessed && <div className="flex items-end justify-center gap-1">
               <Stat value={percent} size="lg" />
               <span className="pb-1 font-display text-2xl text-graphite">%</span>
-            </div>
+            </div>}
             <p className="mt-2 font-data text-[0.8125rem] text-graphite">
-              {attempt.score} von {attempt.max_score} Punkten · automatisch ausgewertete Teile
+              {!unassessed && <>{attempt.score} von {attempt.max_score} Punkten · automatisch ausgewertete Teile</>}
             </p>
             <Chip tone={passed ? 'limette' : 'quiet'} className="mt-4">{copy.title}</Chip>
             <p className="mt-3 text-sm text-graphite leading-relaxed">{copy.body}</p>
@@ -260,13 +264,13 @@ const ModelltestResult = () => {
               const pct = s.max ? Math.round((s.score / s.max) * 100) : 0;
               return (
                 <div key={key} className="px-5 py-4 border-b border-rule last:border-b-0">
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className={s.unassessed ? 'mb-1.5 flex flex-col items-start gap-1' : 'flex items-center justify-between mb-1.5'}>
                     <span className="text-sm font-bold text-ink">{hint?.label || key}</span>
-                    <span className="font-data text-[0.8125rem] text-graphite">{s.score}/{s.max} · {pct} %</span>
+                    <span className="font-data text-[0.8125rem] text-graphite">{s.unassessed ? `${s.unassessed} Aufgaben nicht bewertet · Hörtext nicht abgespielt` : `${s.score}/${s.max} · ${pct} %`}</span>
                   </div>
-                  <div className="h-2 rounded-pill bg-paper-sunk overflow-hidden">
+                  {!s.unassessed && <div className="h-2 rounded-pill bg-paper-sunk overflow-hidden">
                     <div className="h-full rounded-pill bg-siegel" style={{ width: `${pct}%` }} />
-                  </div>
+                  </div>}
                 </div>
               );
             })}

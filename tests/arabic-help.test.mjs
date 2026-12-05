@@ -1,6 +1,7 @@
 // The "Explain in Arabic" help (notice.bodyAr, NoticeStage.jsx), 2026-11-19: Lektionen 1–3; 4–6 and 7–9 in the rollout batches.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { CURRICULA } from '../src/data/curricula/index.js';
 import { CURRICULUM_A11 } from '../src/data/curricula/a11.js';
 import { latinMatches, latinRuns } from '../src/lib/lesson/bidi.js';
 
@@ -10,12 +11,16 @@ test('every lesson and checkpoint writing instruction and content point has opti
   const { writingArabic } = await import('../src/lib/lesson/arabicHelp.js');
   const { buildCheckpoint, paperSeed } = await import('../src/lib/checkpoint/buildCheckpoint.js');
   const { readFileSync } = await import('node:fs');
-  const pool = JSON.parse(readFileSync(new URL('../src/data/lessonPools/a11.json', import.meta.url), 'utf8'));
-  const tasks = CURRICULUM_A11.lektionen.map((l) => l.schreiben);
-  for (const checkpoint of CURRICULUM_A11.checkpoints) for (let round = 0; round < 4; round++) {
-    tasks.push(...buildCheckpoint({ curriculum: CURRICULUM_A11, checkpoint, pool, seed: paperSeed(checkpoint, round) }).filter((i) => i.task).map((i) => i.task));
+  // The A1.1-only walk missed every A1.2 writing task; live registration is the coverage boundary.
+  const tasks = [];
+  for (const curriculum of Object.values(CURRICULA)) {
+    const pool = JSON.parse(readFileSync(new URL('../src/data/lessonPools/' + curriculum.level.replace('.', '') + '.json', import.meta.url), 'utf8'));
+    tasks.push(...curriculum.lektionen.map((l) => l.schreiben));
+    for (const checkpoint of curriculum.checkpoints) for (let round = 0; round < 4; round++) {
+      tasks.push(...buildCheckpoint({ curriculum, checkpoint, pool, seed: paperSeed(checkpoint, round) }).filter((i) => i.task).map((i) => i.task));
+    }
   }
-  assert.ok(tasks.length >= 28);
+  assert.ok(tasks.length >= 56);
   for (const task of tasks) {
     const lines = writingArabic(task);
     const points = task.kind === 'formular' ? task.fields : task.leitpunkte;
@@ -97,7 +102,9 @@ test('Phase 2b: every final-check turn and checkpoint task has complete optional
   const { readFileSync } = await import('node:fs');
   const pool = JSON.parse(readFileSync(new URL('../src/data/lessonPools/a11.json', import.meta.url), 'utf8'));
   const check = (en) => { assert.ok(en, 'English source task'); assert.match(taskArabic(en) || '', /[\u0600-\u06ff]/, en); };
-  for (const lesson of CURRICULUM_A11.lektionen) for (let round = 0; round < 6; round++) {
+  // Phase B: the check contract belongs to every live guided curriculum.
+  const { CURRICULA } = await import('../src/data/curricula/index.js');
+  for (const curriculum of Object.values(CURRICULA)) for (const lesson of curriculum.lektionen.filter(l => l.flow === 'guided')) for (let round = 0; round < 6; round++) {
     for (const turn of checkTurns(lesson.guided.check, round)) check(turn.taskEn);
   }
   for (const checkpoint of CURRICULUM_A11.checkpoints) for (let round = 0; round < 8; round++) {
@@ -125,5 +132,5 @@ test('Phase 2b: every visible final-check correction and recovery key has Arabic
 
 test('scene, name entry, self-confirmation and writing recovery instructions have Arabic lines', async () => {
   const { feedbackArabic } = await import('../src/lib/lesson/arabicHelp.js');
-  for (const key of ['scene.hear', 'scene.meaning', 'scene.say', 'scene.name', 'scene.surname', 'scene.enterName', 'speaking.model', 'speaking.record', 'speaking.stop', 'speaking.retry', 'speaking.iSaidIt', 'writing.editRetry']) assert.match(feedbackArabic(key) || '', /[\u0600-\u06ff]/, key);
+  for (const key of ['scene.hear', 'scene.meaning', 'scene.say', 'scene.name', 'scene.surname', 'scene.enterName', 'speaking.model', 'speaking.record', 'speaking.stop', 'speaking.retry', 'speaking.iSaidIt', 'writing.editRetry', 'practice.numberFormHint']) assert.match(feedbackArabic(key) || '', /[\u0600-\u06ff]/, key);
 });

@@ -112,6 +112,10 @@
 // (gleicher, steigender, ganze, plus) — plus four A1.2 draft lines (weitere,
 // beiden, Genauso, Fragewort).
 //
+import { CURRICULUM_A12 } from '../src/data/curricula/a12.js';
+
+const nominativeNotice = CURRICULUM_A12.lektionen.find(({ primarySlug }) => primarySlug === 'nominative-case').notice;
+
 const RULE_CARD_OVERRIDES = {
   // ── Lektion 1 · Hallo, ich bin … (Begrüßung, Vorstellen und das Alphabet)
   'alphabet-pronunciation': {
@@ -567,15 +571,16 @@ const RULE_CARD_OVERRIDES = {
   'basic-sentence-structure': {
     titleDe: 'Der Satz: das Verb steht auf Position 2',
     content: [
-      'Im Aussagesatz steht das Verb an zweiter Stelle: Sie gehen geradeaus.',
+      'Im Aussagesatz steht das Verb auf Position 2: Sie gehen geradeaus.',
       'Steht eine Angabe vorn, rutscht das Subjekt hinter das Verb: Dann gehen Sie links.',
       'Auch in der W-Frage steht das Verb auf Position 2: Wie komme ich zum Rathaus?',
       'Beispiele: Zuerst gehen Sie geradeaus bis zur Kirche.',
-      'Da ist die Apotheke und auch die Bank. Rechts ist die Haltestelle.',
-      'Die U-Bahn fährt ins Zentrum. Da ist auch die Brücke.',
+      'Da ist die Apotheke und auch die Bank. Dann gehen Sie an der Ecke links.',
+      'Nehmen Sie die Straßenbahn ins Zentrum. Da ist auch die Brücke.',
+      'Bei Bitten steht das Verb vorn: Gehen Sie geradeaus. Nehmen Sie die Straßenbahn.',
       'Feste Wendungen für den Weg: zum Rathaus, zur Kirche, an der Ecke.',
       'Die Regel dahinter kommt in Lektion 11.',
-      'English: the verb is the second element — if anything else opens the sentence, the subject moves behind the verb.',
+      'English: statements and questions with a question word use verb-second order. Learn Gehen Sie … and Nehmen Sie … as fixed requests.',
     ].join('\n'),
     commonMistakes: [
       {
@@ -589,9 +594,9 @@ const RULE_CARD_OVERRIDES = {
         explanationDe: 'In der W-Frage steht das Verb auf Position 2.',
       },
       {
-        wrong: 'Die Haltestelle rechts ist.',
-        correct: 'Rechts ist die Haltestelle.',
-        explanationDe: 'Das Verb steht nicht am Satzende. Im Aussagesatz steht es auf Position 2.',
+        wrong: 'Zuerst Sie gehen geradeaus bis zur Kirche.',
+        correct: 'Zuerst gehen Sie geradeaus bis zur Kirche.',
+        explanationDe: 'Das Verb bleibt auf Position 2. Das Subjekt steht dahinter.',
       },
     ],
   },
@@ -601,25 +606,27 @@ const RULE_CARD_OVERRIDES = {
     titleDe: 'Zahlen ab 20 und die Ordnungszahlen',
     content: [
       'Zahlen über 20 liest man von hinten nach vorn:',
-      '21 ist einundzwanzig, 48 ist achtundvierzig.',
-      'Die zwei Zahlen stehen mit und in einem Wort: achtundvierzig, einundzwanzig.',
-      'Der Hunderter steht vorn: 480 ist vierhundertachtzig.',
-      'Die Ordnungszahl bekommt bis 19 die Endung -te: das dritte Stockwerk, die erste Wohnung.',
-      'Ab 20 heißt die Endung -ste: der zwanzigste Mai.',
-      'In der Anzeige: Die Miete ist vierhundertachtzig Euro. Der Keller kostet zwanzig Euro.',
-      'Das dritte Stockwerk ist frei. Die Nachbarin hat die erste Wohnung.',
+      'Die zwei Zahlen stehen mit und in einem Wort: einundzwanzig.',
+      'Der Hunderter steht vorn.',
+      'Die Wohnung hat die Nummer einundzwanzig. Das Haus hat einen Garten.',
+      'Ordnungszahl: meist -te bis 19, ab 20 -ste: zwanzigste. Unregelmäßig: erste, dritte.',
+      'Ort: im ersten Stock, im dritten Stock; Erdgeschoss unten, erster Stock darüber.',
+      'Größe: 54 Quadratmeter. Räume: Es gibt eine Küche.',
+      'Die Miete ist vierhundertachtzig Euro im Monat. Der Keller kostet zwanzig Euro.',
+      'Ja. Im dritten Stock. Die Treppe ist rechts.',
+      'Miete: Was kostet die Wohnung? Wie viel kostet sie? Wie hoch ist die Miete?',
       'English: numbers above twenty are read back to front — einundzwanzig is one-and-twenty.',
     ].join('\n'),
     commonMistakes: [
       {
-        wrong: 'Die Miete ist achtvierzig Euro.',
-        correct: 'Die Miete ist achtundvierzig Euro.',
-        explanationDe: 'Die zwei Zahlen stehen mit und in einem Wort: achtundvierzig, einundzwanzig.',
+        wrong: 'Die Wohnung hat die Nummer zwanzigeins.',
+        correct: 'Die Wohnung hat die Nummer einundzwanzig.',
+        explanationDe: 'Die zwei Zahlen stehen mit und in einem Wort: einundzwanzig.',
       },
       {
-        wrong: 'Das drei Stockwerk ist frei.',
-        correct: 'Das dritte Stockwerk ist frei.',
-        explanationDe: 'Die Ordnungszahl bekommt die Endung -te: das dritte Stockwerk, die erste Wohnung.',
+        wrong: 'Ich wohne im dritte Stock.',
+        correct: 'Ich wohne im dritten Stock.',
+        explanationDe: 'Lernen Sie die feste Ortsangabe: im dritten Stock.',
       },
       {
         wrong: 'der zwanzigte Mai',
@@ -633,30 +640,31 @@ const RULE_CARD_OVERRIDES = {
   'accusative-intro': {
     titleDe: 'Der Akkusativ: den und einen',
     content: [
-      'Viele Verben verlangen ein Objekt im Akkusativ: brauchen, kaufen, bezahlen.',
+      'Nach brauchen, kaufen und bezahlen steht das Objekt im Akkusativ.',
       'Nur das Maskulinum ändert die Form:',
       'der Kuchen → den Kuchen, ein Supermarkt → einen Supermarkt.',
       'Feminin, Neutrum und Plural bleiben gleich: die Quittung, das Geld, das Museum.',
       'Beispiele: Ich brauche einen Supermarkt und einen Markt.',
-      'Ich bezahle zwölf Euro für das Brot und den Kuchen. Der Markt am Park hat auch Brot.',
+      'Ja. Ich bezahle zwölf Euro für das Brot und den Kuchen.',
       'Die Form keinen kommt in Lektion 4.',
-      'Vorlieben: gern → lieber, gut → besser. Das Restaurant ist am Abend besser.',
+      'Vorlieben: gern → lieber, gut → besser.',
+      'Lieber das Museum. Das Restaurant ist am Abend besser.',
       'English: only masculine words change in the accusative — der becomes den, ein becomes einen.',
     ].join('\n'),
     commonMistakes: [
       {
-        wrong: 'Ich brauche ein Supermarkt.',
-        correct: 'Ich brauche einen Supermarkt.',
+        wrong: 'Ich brauche ein Supermarkt und einen Markt.',
+        correct: 'Ich brauche einen Supermarkt und einen Markt.',
         explanationDe: 'Nach brauchen steht der Akkusativ. Maskulin wird ein zu einen.',
       },
       {
-        wrong: 'Ich bezahle der Kuchen.',
-        correct: 'Ich bezahle den Kuchen.',
-        explanationDe: 'bezahlen verlangt den Akkusativ: der Kuchen wird den Kuchen.',
+        wrong: 'Ja. Ich bezahle zwölf Euro für das Brot und der Kuchen.',
+        correct: 'Ja. Ich bezahle zwölf Euro für das Brot und den Kuchen.',
+        explanationDe: 'Nach für steht der Akkusativ: der Kuchen wird den Kuchen.',
       },
       {
-        wrong: 'Ich bezahle den Quittung.',
-        correct: 'Ich bezahle die Quittung.',
+        wrong: 'Ja. Ich brauche den Quittung, bitte.',
+        correct: 'Ja. Ich brauche die Quittung, bitte.',
         explanationDe: 'Feminin bleibt gleich: die Quittung ist auch im Akkusativ die Quittung.',
       },
     ],
@@ -667,20 +675,20 @@ const RULE_CARD_OVERRIDES = {
     titleDe: 'nicht oder kein?',
     content: [
       'kein verneint ein Nomen mit unbestimmtem Artikel oder ohne Artikel:',
-      'eine Lampe → keine Lampe, ein Spiegel → kein Spiegel, im Akkusativ keinen Rabatt.',
+      'eine Bettdecke → keine Bettdecke, ein Spiegel → kein Spiegel, im Akkusativ keinen Spiegel.',
       'nicht verneint alles andere: ein Verb, ein Adjektiv oder ein Nomen mit bestimmtem Artikel.',
       'Satznegation: nicht steht meist spät, vor dem letzten Verbteil (Vorsilbe/Infinitiv/Partizip): Ich kaufe heute nicht ein. Ohne Verbteil auch am Satzende.',
       'Wortnegation: nicht steht direkt vor dem Wort: nicht heute, sondern morgen.',
-      'Im Hotel: Hier ist keine Lampe und kein Spiegel.',
+      'Im Hotel: Im Zimmer ist keine Bettdecke.',
       'Ja, das Kissen ist da, aber die Steckdose funktioniert nicht.',
-      'Die Decke und die Wand sind nicht schön. Haben Sie keinen Rabatt?',
+      'Ja, die Lampe funktioniert. Es gibt aber keinen Spiegel an der Wand.',
       'English: kein replaces ein/no article; nicht ends clauses or precedes their final prefix/infinitive/participle; for contrast, nicht precedes the contrasted word.',
     ].join('\n'),
     commonMistakes: [
       {
-        wrong: 'Im Flur ist nicht Lampe.',
-        correct: 'Im Flur ist keine Lampe.',
-        explanationDe: 'Ein Nomen ohne bestimmten Artikel verneint man mit kein: keine Lampe.',
+        wrong: 'Im Zimmer ist nicht Bettdecke.',
+        correct: 'Im Zimmer ist keine Bettdecke.',
+        explanationDe: 'Ein Nomen ohne bestimmten Artikel verneint man mit kein: keine Bettdecke.',
       },
       {
         wrong: 'Die Steckdose funktioniert kein.',
@@ -688,9 +696,9 @@ const RULE_CARD_OVERRIDES = {
         explanationDe: 'Ein Verb verneint man immer mit nicht.',
       },
       {
-        wrong: 'Haben Sie kein Rabatt?',
-        correct: 'Haben Sie keinen Rabatt?',
-        explanationDe: 'Rabatt ist maskulin: Im Akkusativ heißt es keinen Rabatt.',
+        wrong: 'Es gibt kein Spiegel.',
+        correct: 'Es gibt keinen Spiegel.',
+        explanationDe: 'Spiegel ist maskulin: Im Akkusativ heißt es keinen Spiegel.',
       },
     ],
   },
@@ -700,14 +708,14 @@ const RULE_CARD_OVERRIDES = {
     titleDe: 'W-Fragen: das Fragewort steht vorn',
     content: [
       'In der W-Frage steht das Fragewort auf Position 1 und das Verb direkt dahinter:',
-      'Wann fährt der Zug? Wie oft kommt der Bus?',
+      'Wann fährt der Zug ab? Wie oft fährt der Bus?',
       'Wer fragt nach der Person, was nach der Sache, wo nach dem Ort,',
       'wohin nach der Richtung, warum nach dem Grund, wie viel nach der Menge',
       'und wie lange nach der Dauer.',
       'Höflich: Ich würde gern mitkommen.',
-      'Aus dem Dialog: Wann fährt der Zug? Um wie viel Uhr?',
-      'Warum so früh? Wer kommt mit? Wohin fahren wir im Urlaub?',
-      'English: the question word comes first and the verb second — Wann fährt der Zug?',
+      'Aus dem Dialog: Ich würde gern mitkommen. Wann fährt der Zug ab?',
+      'Ich fahre oft so früh. Wie oft fährt der Bus?',
+      'English: the question word comes first and the verb second — Wann fährt der Zug ab?',
     ].join('\n'),
     commonMistakes: [
       {
@@ -763,17 +771,12 @@ const RULE_CARD_OVERRIDES = {
 
   // ── Lektion 7 · Wer ist das? (Aussehen und Charakter)
   'nominative-case': {
-    titleDe: 'Der Nominativ: wer oder was?',
+    titleDe: nominativeNotice.title,
     content: [
-      'Lektion 3 hat das Objekt gezeigt: den Onkel.',
-      'Das Subjekt dagegen steht im Nominativ, und danach fragt man mit wer:',
-      'Wer ist das? — Mein Onkel ist groß.',
-      'Nach sein steht das zweite Nomen ebenfalls im Nominativ: Das ist mein Bruder.',
-      'Die Artikel im Nominativ: der Opa, die Oma.',
-      'Früher: ich/sie war, ich/sie hatte. Nein, sie war nur müde. Sie hatte keine Zeit.',
-      'Beispiele: Wer ist die Frau da? Ihr Haar ist lang.',
+      nominativeNotice.bodyDe.replaceAll('**', ''),
+      'Nein, sie war nur müde. Sie hatte keine Zeit.',
+      ...nominativeNotice.examples,
       'Das ist meine Tante. Ihr Gesicht ist schön.',
-      'Sein Bein und sein Arm sind lang.',
       'English: the subject stands in the nominative, and so does the noun after sein.',
     ].join('\n'),
     commonMistakes: [

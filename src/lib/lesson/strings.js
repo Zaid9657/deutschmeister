@@ -208,6 +208,7 @@ export const STRINGS = {
     'practice.wholeSentence': 'Whole sentence',
     'practice.tip': 'Tip: {hint}',
     'practice.caseHint': 'Watch the capitalisation.',
+    'practice.numberFormHint': "Check the number word: einund… (not einsund…), sechzehn/sechzig, siebzehn/siebzig, dreißig (also dreissig).",
 
     // ── derived exercises (match / word order / listen & choose) ────────────
     'match.instructions': 'Tap a German word, then its English translation.',
@@ -311,6 +312,8 @@ export const STRINGS = {
     // ── recap ────────────────────────────────────────────────────────────────
     'recap.firstTry': '{pct} % on the first try',
     'recap.canDo.title': 'What you can do now',
+    'recap.canDo.practised': 'What you practised in this lesson',
+    'recap.canDo.checkpoint': 'You have practised these goals. At the chapter checkpoint, you can try new tasks and see what you can do on your own.',
     'recap.canDo.inCheck.written': 'Shown in the final check, in writing.',
     'recap.canDo.inCheck.spoken': 'Shown in the final check, by speaking or in writing.',
     'recap.canDo.notInCheck': 'Not shown in the final check yet.',
@@ -400,6 +403,8 @@ export const STRINGS = {
     'plan.reset': 'Reset',
 
     // ── player page ──────────────────────────────────────────────────────────
+    'run.flow.mapped': "This lesson has new steps. You continue at your saved section.",
+    'run.flow.restart': "This lesson has new steps, so your saved place no longer matches. Please start the lesson again.",
     'player.backToCourse': 'Back to the course',
     'player.lesson': 'Lesson {nr}',
     'player.progress': 'Progress in this lesson',
@@ -551,6 +556,9 @@ export const STRINGS = {
     'check.fault.order': 'Check the order of the words.',
     'check.fault.missing': 'A word is missing.',
     'check.fault.extra': 'There is one word too many.',
+    'check.fault.actor': 'Who did it? Check the person in the task.',
+    'check.fault.food': 'Check the food or drink named in the task.',
+    'check.fault.bothFoods': 'Mention both items from the task.',
     'check.fault.word': 'One word does not fit here.',
     'check.fault.task': 'Read the task once more.',
     'check.fault.sentence': 'Answer in a whole sentence.',
@@ -733,6 +741,7 @@ export const STRINGS = {
     'practice.wholeSentence': 'Ganzer Satz',
     'practice.tip': 'Tipp: {hint}',
     'practice.caseHint': 'Achten Sie auf die Groß-/Kleinschreibung.',
+    'practice.numberFormHint': "Prüfen Sie das Zahlwort: einund… (ohne s), sechzehn/sechzig, siebzehn/siebzig, dreißig (auch dreissig).",
 
     // ── derived exercises (match / word order / listen & choose) ────────────
     'match.instructions': 'Tippen Sie ein deutsches Wort an, dann die englische Übersetzung.',
@@ -834,6 +843,8 @@ export const STRINGS = {
     // ── recap ────────────────────────────────────────────────────────────────
     'recap.firstTry': '{pct} % im ersten Versuch',
     'recap.canDo.title': 'Das können Sie jetzt',
+    'recap.canDo.practised': 'Das haben Sie in dieser Lektion geübt',
+    'recap.canDo.checkpoint': 'Am Kapitel-Checkpoint probieren Sie neue Aufgaben aus. Dort sehen Sie, was Ihnen schon selbstständig gelingt.',
     'recap.canDo.inCheck.written': 'Im Abschlusscheck schriftlich gezeigt.',
     'recap.canDo.inCheck.spoken': 'Im Abschlusscheck mündlich oder schriftlich gezeigt.',
     'recap.canDo.notInCheck': 'Im Abschlusscheck noch nicht gezeigt.',
@@ -922,6 +933,8 @@ export const STRINGS = {
     'plan.reset': 'Zurücksetzen',
 
     // ── player page ──────────────────────────────────────────────────────────
+    'run.flow.mapped': "Diese Lektion hat neue Schritte. Sie machen bei Ihrem gespeicherten Abschnitt weiter.",
+    'run.flow.restart': "Diese Lektion hat neue Schritte. Ihr gespeicherter Stand passt deshalb nicht mehr. Bitte beginnen Sie die Lektion noch einmal.",
     'player.backToCourse': 'Zurück zum Kurs',
     'player.lesson': 'Lektion {nr}',
     'player.progress': 'Fortschritt in dieser Lektion',
@@ -1066,6 +1079,9 @@ export const STRINGS = {
     'check.fault.order': 'Prüfen Sie die Reihenfolge der Wörter.',
     'check.fault.missing': 'Ein Wort fehlt.',
     'check.fault.extra': 'Ein Wort ist zu viel.',
+    'check.fault.actor': 'Wer hat das gemacht? Prüfen Sie die Person in der Aufgabe.',
+    'check.fault.food': 'Prüfen Sie, um welches Essen oder Getränk es in der Aufgabe geht.',
+    'check.fault.bothFoods': 'Nennen Sie beide Dinge aus der Aufgabe.',
     'check.fault.word': 'Ein Wort passt hier nicht.',
     'check.fault.task': 'Lesen Sie die Aufgabe noch einmal.',
     'check.fault.sentence': 'Antworten Sie in einem ganzen Satz.',

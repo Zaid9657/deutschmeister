@@ -1,3 +1,4 @@
+import { TaskArabicHelp } from './ArabicHelp.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Mic, SkipForward } from 'lucide-react';
 import Button from '../ui/Button.jsx';
@@ -100,7 +101,7 @@ export default function SpeakingStage({ stage, level, code, lektion, onBack, onD
   };
 
   return (
-    <StageShell
+    <StageShell stage={stage}
       eyebrow={t('stage.speaking.eyebrow', lang)}
       part={stage.part}
       title={t('stage.speaking.title', lang)}
@@ -153,6 +154,7 @@ export default function SpeakingStage({ stage, level, code, lektion, onBack, onD
           </div>
           <p className="mt-3 text-[1.0625rem] font-semibold text-ink" lang="de">{open.promptDe}</p>
           {lang !== 'de' && open.promptEn && <p className="mt-1 text-[0.9375rem] leading-relaxed text-graphite">{open.promptEn}</p>}
+          <TaskArabicHelp taskEn={open.promptEn} />
           <p className="mt-2 text-[0.875rem] text-graphite">
             {t('speaking.coachLead', lang)}
           </p>
@@ -187,6 +189,7 @@ export function PersonalExchange({ task, context, storageKey }) {
       <p className="mt-2 text-sm leading-relaxed text-graphite">{t('checkpoint.exchange.lead', lang)}</p>
       <p className="mt-3 font-semibold text-ink" lang="de">{task.promptDe}</p>
       {lang !== 'de' && <p className="mt-1 text-sm leading-relaxed text-graphite">{task.promptEn}</p>}
+      <TaskArabicHelp taskEn={task.promptEn} />
       <Button variant="secondary" className="mt-4" onClick={openCoach}><Mic className="h-4 w-4" aria-hidden="true" />{t('checkpoint.exchange.open', lang)}</Button>
       <p className="mt-2 text-sm text-graphite">{t('checkpoint.exchange.return', lang)}</p>
       <label className="mt-4 flex min-h-11 cursor-pointer items-start gap-3 text-sm text-ink">

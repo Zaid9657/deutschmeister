@@ -184,3 +184,43 @@ test('Phase 2b: required openings fold accents while the full answer retains its
   assert.ok(item);
   assert.equal(grade(item, 'Das Cafe hat auch Kuchen.'), RESULT.TYPO);
 });
+
+test('taught number formations are errors, while a slip elsewhere in a number sentence stays a slip', () => {
+  // The former TYPO expectation credited precisely the number formation the item teaches.
+  for (const [bad, good] of [
+    ['einsundzwanzig', 'einundzwanzig'], ['einsunddreißig', 'einunddreißig'],
+    ['sechszehn', 'sechzehn'], ['sechszig', 'sechzig'],
+    ['siebenzehn', 'siebzehn'], ['siebenzig', 'siebzig'],
+    ['dreisig', 'dreißig'], ['dreizig', 'dreißig'], ['dreiszig', 'dreißig'],
+    ['hundertsechszehn', 'hundertsechzehn'],
+  ]) {
+    for (const [answer, key] of [[bad, good], [`Das Haus hat ${bad} Fenster.`, `Das Haus hat ${good} Fenster.`]]) {
+      const result = checkAnswer(answer, [key]);
+      assert.equal(result.result, RESULT.WRONG, answer);
+      assert.equal(result.reason, 'number-form', answer);
+      assert.ok(result.numberForm.expected, 'the correction names the repaired form');
+      assert.equal(checkAnswer(key, [key]).result, RESULT.CORRECT, key);
+    }
+  }
+  assert.equal(checkAnswer('Das Hauss hat einundzwanzig Fenster.', ['Das Haus hat einundzwanzig Fenster.']).result, RESULT.TYPO);
+  assert.equal(checkAnswer('dreissig', ['dreißig']).result, RESULT.CORRECT, 'ss/ß remains equivalent');
+  assert.equal(checkAnswer('zwo', ['zwei']).result, RESULT.CORRECT, 'zwo is a valid number word for two');
+  assert.equal(checkAnswer('zwei', ['zwo']).result, RESULT.CORRECT);
+  assert.equal(checkAnswer('Das Haus hat zwo Fenster.', ['Das Haus hat zwei Fenster.']).result, RESULT.CORRECT);
+  assert.equal(checkAnswer('zwo', ['zwei'], { spelling: true }).result, RESULT.WRONG, 'spelled letters remain the task');
+  for (const key of ['zwei', 'zwo', 'sechzehn', 'sechzig', 'siebzehn', 'siebzig', 'sechsundzwanzig', 'siebenunddreißig']) {
+    assert.equal(checkAnswer(key, [key]).result, RESULT.CORRECT, key);
+  }
+});
+
+test('a taught number error keeps its specific correction in hint-first practice', async () => {
+  const { guidedFeedback } = await import('../src/lib/lesson/guidedFeedback.js');
+  const { t } = await import('../src/lib/lesson/strings.js');
+  const item = { type: 'fill_blank', questionDe: 'Schreiben Sie 21 in Worten.', answer: 'einundzwanzig' };
+  const checked = checkAnswer('einsundzwanzig', [item.answer]);
+  for (const lang of ['en', 'de']) {
+    const result = guidedFeedback(item, { ...checked, hint: t('practice.numberFormHint', lang) }, false, lang);
+    assert.equal(result.result, RESULT.WRONG);
+    assert.match(result.hint, /einund/);
+  }
+});

@@ -110,8 +110,13 @@ test('help an A0 learner can read: L1 translations start open, every sound focus
   const legacyL2 = buildLesson({ curriculum: CURRICULUM_A11, lektion: { ...CURRICULUM_A11.lektionen[1], flow: undefined }, pool });
   assert.equal(legacyL2.stages.find((s) => s.kind === 'dialog').glossOpen, false, 'a synthetic later legacy Lektion still starts with German only; the toggle stays');
   const { CURRICULUM_A12 } = await import('../src/data/curricula/a12.js');
-  const a12 = buildLesson({ curriculum: CURRICULUM_A12, lektion: CURRICULUM_A12.lektionen[1], pool: JSON.parse(readFileSync(new URL('../src/data/lessonPools/a12.json', import.meta.url), 'utf8')) });
-  assert.equal(a12.stages.find((s) => s.kind === 'dialog').glossOpen, false, 'a real later A1.2 Lektion keeps the same legacy translation default');
+  const a12Pool = JSON.parse(readFileSync(new URL('../src/data/lessonPools/a12.json', import.meta.url), 'utf8'));
+  const guidedL2 = CURRICULUM_A12.lektionen.find((l) => l.id === 'a1.2-l02');
+  const a12 = buildLesson({ curriculum: CURRICULUM_A12, lektion: guidedL2, pool: a12Pool });
+  assert.equal(a12.stages.find((s) => s.kind === 'scene').glossOpen, true, 'rebuilt A1.2 L2 opens its guided scene with translations');
+  // All live A1.2 lessons are guided. Use the same lesson data to exercise the legacy path explicitly.
+  const a12Legacy = buildLesson({ curriculum: CURRICULUM_A12, lektion: { ...guidedL2, flow: undefined }, pool: a12Pool });
+  assert.equal(a12Legacy.stages.find((s) => s.kind === 'dialog').glossOpen, false, 'a later A1.2 dialogue keeps the closed legacy translation default');
   const stage = readFileSync(new URL('../src/components/lesson/DialogStage.jsx', import.meta.url), 'utf8');
   assert.match(stage, /useState\(\(\) => \(\{ en: stage\.glossOpen === true, de: false \}\)\)/);
   for (const l of CURRICULUM_A11.lektionen) assert.ok(l.phonetik.focusEn && l.phonetik.focusEn.length > 8, `L${l.nr} has an English sound focus`);
@@ -281,4 +286,31 @@ test('Phase 2b: checkpoint passes cannot manufacture or double-tick individual c
     assert.deepEqual(canDoList(CURRICULUM_A11, done, evidence), before, 'the saved pass contains no per-skill evidence');
     assert.ok(canDoList(CURRICULUM_A11, done).filter((c) => done.has(c.lektionId)).every((c) => c.state === 'practise'));
   }
+});
+
+test('every curriculum uses its own English orientation and estimates; old completions have no new ability evidence', async () => {
+  const { CURRICULA } = await import('../src/data/curricula/index.js');
+  const { courseMetaFor, courseArtFor, lektionMinutesEstimate, courseMinutesEstimate } = await import('../src/data/curricula/meta.js');
+  const { canDoLines, canDoList, recapCanDo } = await import('../src/lib/course/canDo.js');
+  for (const c of Object.values(CURRICULA)) {
+    const meta = courseMetaFor(c.level.toUpperCase());
+    assert.ok(meta, c.level);
+    assert.deepEqual(meta.chapters.flatMap(x => x.lektionen), c.lektionen.map(l => l.nr));
+    assert.deepEqual(meta.howItWorksEn.minutesEstimate, courseMinutesEstimate(c));
+    for (const l of c.lektionen) {
+      assert.deepEqual(canDoLines(l), meta.lektionIntro[l.id].canDoEn);
+      assert.equal(canDoLines(l).length, l.canDo.length);
+      assert.deepEqual(canDoLines(l, 'de'), l.canDo);
+      assert.ok(lektionMinutesEstimate(l).hi > 0);
+      const speakers = new Set(l.dialog.lines.map(x => x.speaker));
+      assert.deepEqual(new Set(meta.characters.filter(x => x.appearsIn.includes(l.nr)).map(x => x.name)), speakers);
+      assert.ok(canDoList(c, new Set([l.id]), {}).filter(x => x.lektionId === l.id).every(x => x.state === 'practise'));
+      assert.ok(recapCanDo(l).every(x => !x.shown));
+    }
+  }
+  assert.equal(Object.values(courseMetaFor('a1.2').lektionIntro).flatMap(x => x.canDoEn).length, 48);
+  assert.equal(courseArtFor('a1.2').characters.Ana, courseArtFor('a1.1').characters.Ana);
+  assert.equal(courseArtFor('a1.2').characters['Frau Fischer'], undefined, 'new cast uses the existing neutral fallback');
+  assert.deepEqual(courseArtFor('a1.2').situations, {});
+  assert.equal(courseMetaFor('unregistered'), null);
 });

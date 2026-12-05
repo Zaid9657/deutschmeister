@@ -791,9 +791,7 @@
       "answer": "Im Zimmer ist kein Kissen.",
       "accepted": [
         "Im Zimmer ist kein Kissen.",
-        "Im Zimmer ist kein Kissen",
-        "Im Zimmer ist nicht ein Kissen.",
-        "Im Zimmer ist nicht ein Kissen"
+        "Im Zimmer ist kein Kissen"
       ],
       "explanationDe": "Ein Nomen ohne Artikel verneint kein.",
       "hint": null
@@ -903,7 +901,7 @@
       "stage": 4,
       "difficulty": 1,
       "order": 3,
-      "questionDe": "___ fährt der Bus? — Jede Stunde.",
+      "questionDe": "Häufigkeit. Ergänzen Sie: ___ fährt der Bus? — Jede Stunde.",
       "questionEn": "Ask about frequency.",
       "options": null,
       "answer": "Wie oft",
@@ -911,9 +909,7 @@
         "Wie oft",
         "wie oft",
         "Wie häufig",
-        "wie häufig",
-        "Wann",
-        "wann"
+        "wie häufig"
       ],
       "explanationDe": "Nach der Zahl der Fahrten fragt wie oft.",
       "hint": null
@@ -2125,8 +2121,8 @@
       "stage": 4,
       "difficulty": 1,
       "order": 10,
-      "questionDe": "Passt ___ der Mantel? (du)",
-      "questionEn": "Does the coat fit you?",
+      "questionDe": "Fragen Sie eine Freundin. Passt ___ der Mantel? (du)",
+      "questionEn": "Ask a friend. Does the coat fit you?",
       "options": null,
       "answer": "dir",
       "accepted": [

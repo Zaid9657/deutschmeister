@@ -35,7 +35,7 @@ const TAKES_ACC = new Set(['auf|warten', 'auf|freuen', 'über|freuen', 'an|denke
 const PRONOUN_SUBJECT = new Set(['ich', 'du', 'er', 'sie', 'es', 'wir', 'ihr', 'man']);
 const REFLEXIVE = { ich: ['mich', 'mir'], du: ['dich', 'dir'], er: ['sich'], sie: ['sich'], wir: ['uns'], ihr: ['euch'] };
 const ORDINAL = /^(?:ersten|zweiten|dritten|vierten|fünften|sechsten|siebten|siebenten|achten|neunten|zehnten|elften|zwölften|\p{L}+(?:zehnten|zigsten|ssigsten|ßigsten))$/u;
-const ADV_PHRASES = [['zu', 'hause'], ['nach', 'hause'], ['zu', 'fuss'], ['am', 'liebsten'], ['am', 'besten'], ['am', 'meisten'], ['ein', 'bisschen'], ['ein', 'wenig'], ['in', 'ordnung'], ['auf', 'jeden', 'fall'], ['vor', 'allem'], ['zum', 'beispiel'], ['im', 'moment'], ['zur', 'zeit'],
+const ADV_PHRASES = [['nach', 'links'], ['nach', 'rechts'], ['zu', 'hause'], ['nach', 'hause'], ['zu', 'fuss'], ['am', 'liebsten'], ['am', 'besten'], ['am', 'meisten'], ['ein', 'bisschen'], ['ein', 'wenig'], ['in', 'ordnung'], ['auf', 'jeden', 'fall'], ['vor', 'allem'], ['zum', 'beispiel'], ['im', 'moment'], ['zur', 'zeit'],
   ['zum', 'glück'], ['noch', 'nicht'], ['nicht', 'mehr'], ['noch', 'mal'], ['gar', 'nicht'], ['so', 'gern'], ['so', 'gerne'], ['wie', 'immer'], ['ab', 'und', 'zu'], ['hin', 'und', 'wieder'], ['zum', 'ersten', 'mal'], ['im', 'internet'], ['am', 'telefon'], ['unter', 'der', 'woche'], ['denn', 'nun'], ['und', 'zwar'], ['am', 'apparat'], ['von', 'beruf'], ['mit', 'nachnamen'], ['mit', 'vornamen'], ['bei', 'mir'], ['bei', 'uns'], ['bei', 'dir'], ['bei', 'ihnen'], ['zu', 'besuch'], ['zu', 'mittag'], ['zu', 'abend'], ['da', 'drüben'], ['dort', 'drüben'], ['hier', 'drüben'], ['da', 'vorn'], ['da', 'oben'], ['da', 'unten'], ['da', 'hinten']];
 
 // What stands around an answer and is none: greetings, thanks, yes and no. Phrases first, the longest one wins.
@@ -138,8 +138,32 @@ export function reader(text, ctx) {
 
   // Nouns and their determiners. Returns [{ end, combos: [{ g, c }], agr, head, … }].
   function simpleNp(i) { return once('simpleNp', i, () => simpleNpAt(i)); }
+  function nounEllipsis(i) {
+    const ref=ctx.ellipticNoun;
+    const word=f(i);
+    if (!ref || !/^(?:k)?ein/u.test(word || '')) return [];
+    const pronounSlots = {
+      einer:[['der','n'],['die','d']], einen:[['der','a'],['pl','d']],
+      eine:[['die','n'],['die','a'],['pl','n'],['pl','a']],
+      eins:[['das','n'],['das','a']], eines:[['das','n'],['das','a']], einem:[['der','d'],['das','d']],
+    };
+    const det=determinerOf(word);
+    const neg=word.startsWith('kein');
+    const kind=neg ? 'kein' : 'ein';
+    return adjectivesFrom(i+1).flatMap(([end,adjs])=>{
+      if (nounAt(end)) return [];
+      const slots = adjs.length
+        ? det?.readings.filter(({g,c})=>adjs.every(a=>a.ending===adjectiveEnding(det,g,c)))
+        : pronounSlots[neg ? word.slice(1) : word]?.map(([g,c])=>({g,c}));
+      const combos = (slots || []).filter(({g})=>ref.genders.includes(g) && (neg || g!=='pl'));
+      if (!combos.length) return [];
+      const plural=combos.every(({g})=>g==='pl');
+      return [{end,combos,agr:plural?'sie':'er',head:ref.head,kind:'np',det:kind,detKind:kind,
+        adjs:adjs.map(a=>a.stem),neg,elliptic:true}];
+    });
+  }
   function simpleNpAt(i) {
-    const out = [];
+    const out = nounEllipsis(i);
     const t = T[i];
     if (!t) return out;
     if (t.kind === 'phone') return [{ end: i + 1, combos: [{ g: 'die', c: 'n' }, { g: 'die', c: 'a' }], agr: 'er', head: t.f, kind: 'phone' }];
@@ -151,7 +175,8 @@ export function reader(text, ctx) {
         if (!t.cap || first.has(i)) out.push({ end: i + 1, combos: cases.map((c) => ({ c })), agr: 'er|sie', head: 'sie', kind: 'pron', formal: first.has(i) ? 'maybe' : false });
         if (t.cap) out.push({ end: i + 1, combos: cases.map((c) => ({ c })), agr: 'sie', head: 'sie', kind: 'pron', formal: true });
       } else if (!(t.f === 'ihr' && t.cap && !first.has(i))) { // („Ihr“ inside a sentence is a determiner.)
-        out.push({ end: i + 1, combos: cases.map((c) => ({ c })), agr, head: t.f, kind: 'pron', formal });
+        const both = ctx.allowInclusiveBoth && t.f==='wir' && f(i + 1)==='beide' && !T[i + 1].cap;
+        out.push({ end: i + (both ? 2 : 1), combos: cases.map((c) => ({ c })), agr, head: t.f, kind: 'pron', formal });
       }
     }
     if (t.kind !== 'w' && t.kind !== 'n') return out;
@@ -209,7 +234,8 @@ export function reader(text, ctx) {
         });
         if (!combos.length) continue;
         const g = new Set(combos.map((c) => c.g));
-        const base = { combos, agr: g.size === 1 && g.has('pl') ? 'sie' : g.has('pl') ? 'er|sie' : 'er', head: n.f, kind: 'np', det: det.stem, formalDet: det.stem === 'ihr' && t.cap && !first.has(i), detKind: det.kind, adjs: adjs.map((a) => a.stem), unknown: n.unknown ? [T[adjEnd].raw] : [], small: n.small, neg: det.kind === 'kein' };
+        const formalDet = det.stem === 'ihr' && t.cap && (!first.has(i) || ctx.formalPossessiveAtStart === true);
+        const base = { combos, agr: g.size === 1 && g.has('pl') ? 'sie' : g.has('pl') ? 'er|sie' : 'er', head: n.f, kind: 'np', det: det.stem, formalDet, detKind: det.kind, adjs: adjs.map((a) => a.stem), unknown: n.unknown ? [T[adjEnd].raw] : [], small: n.small, neg: det.kind === 'kein' };
         out.push({ ...base, end: adjEnd + 1 });
         if (/(?:straße|strasse|weg|platz|allee|gasse)$/u.test(n.f) && T[adjEnd + 1]?.kind === 'n') out.push({ ...base, end: adjEnd + 2 });
         if (/nummer$/u.test(n.f) && T[adjEnd + 1]?.kind === 'phone') out.push({ ...base, end: adjEnd + 2, number: T[adjEnd + 1].f });
@@ -235,11 +261,14 @@ export function reader(text, ctx) {
     let adjs = [];
     for (let j = k; j < T.length && adjs.length < 3; j += 1) {
       const t = T[j];
+      if (t.kind === 'ord') { adjs = [...adjs, { stem: '#' + parseInt(t.f, 10), ending: '*' }]; out.push([j + 1, adjs]); continue; }
       if (t.kind === 'p' && t.f === ',' && adjs.length && T[j + 1]?.kind === 'w' && adjectiveForm(T[j + 1].f).some((a) => a.ending)) continue;
+      if (ctx.coordinatedAttributives && t.f === 'und' && adjs.length && T[j + 1]?.kind === 'w'
+          && adjectiveForm(T[j + 1].f, ctx.additionalAttributiveAdjectives).some(a => a.ending)) continue;
       if (t.kind !== 'w') break;
       if (!adjs.length && j > 0 && isNumber(t.f) && t.f !== 'ein' && determinerOf(f(j - 1) || '')) { adjs = [{ stem: t.f, ending: '*' }]; out.push([j + 1, adjs]); continue; }
       if (!adjs.length && DEGREE.has(t.f) && adjectiveForm(T[j + 1]?.f || '').some((a) => a.ending)) continue;
-      const forms = adjectiveForm(t.f).filter((a) => a.ending);
+      const forms = adjectiveForm(t.f, ctx.additionalAttributiveAdjectives).filter((a) => a.ending);
       const part = !forms.length && !t.cap ? verbReadings(t.f.replace(/(?:er|en|em|es|e)$/u, '')).some((v) => v.mood === 'part') : false;
       if (!forms.length && !part) break;
       const a = forms.length ? forms : [{ stem: t.f.replace(/(?:er|en|em|es|e)$/u, ''), ending: (t.f.match(/(?:er|en|em|es|e)$/u) || [''])[0] }];
@@ -279,7 +308,7 @@ export function reader(text, ctx) {
       const combos = adjSlots(adjs, n.readings).filter((c) => c.c !== 'd' || c.g !== 'pl' || /[ns]$/u.test(n.f));
       if (!combos.length) continue;
       const g = new Set(combos.map((c) => c.g));
-      out.push({ end: k + 1, combos, agr: g.size === 1 && g.has('pl') ? 'sie' : plural ? 'er|sie' : 'er', head: n.f, kind: 'np', bare: true, bareOk: (plural && (n.readings.every((x) => x === 'pl') || (g.size === 1 && g.has('pl')))) || stuff || (mass && !adjs.length), stuff, job, adjs: adjs.map((a) => a.stem), small: n.small, infinitive: n.infinitive });
+      out.push({ end: k + 1, combos, agr: g.size === 1 && g.has('pl') ? 'sie' : plural ? 'er|sie' : 'er', head: n.f, kind: 'np', bare: true, bareOk: (plural && (n.readings.every((x) => x === 'pl') || (g.size === 1 && g.has('pl')))) || stuff || (mass && !adjs.length) || ctx.isInventoryNoun?.(n.f), stuff, job, adjs: adjs.map((a) => a.stem), small: n.small, infinitive: n.infinitive });
     }
     return out;
   }
@@ -331,8 +360,13 @@ export function reader(text, ctx) {
         frontier = next.slice(0, 12);
       }
     }
+    // „Die Leute nebenan“ occupies one position, like a noun with a place phrase.
+    if (ctx.causalNoise) for (const x of [...out]) {
+      if (x.kind==='np' && ['hier','dort','nebenan'].includes(f(x.end))) out.push({ ...x, end:x.end+1 });
+    }
     // „die Farbe meines Hefts“: a noun phrase in the genitive belongs to the noun before it.
-    for (const x of [...out]) if (x.kind === 'np' && !x.list && determinerOf(f(x.end) || '')) for (const y of simpleNp(x.end)) if (y.det && y.combos.some((c) => c.c === 'g')) out.push({ ...x, end: y.end, of: y.head });
+    const beginsSchedule = end => ctx.scheduleTimes && f(end) === 'jeden' && (f(end + 1)==='tag' || DAY_PARTS.includes(f(end + 1)));
+    for (const x of [...out]) if (x.kind === 'np' && !x.list && !beginsSchedule(x.end) && determinerOf(f(x.end) || '')) for (const y of simpleNp(x.end)) if (y.det && y.combos.some((c) => c.c === 'g')) out.push({ ...x, end: y.end, of: y.head, ofGenders: y.combos.filter(c=>c.c==='g').map(c=>c.g) });
     // „das hier“, „der da“.
     for (const x of [...out]) if ((f(x.end) === 'hier' || f(x.end) === 'da') && ((x.kind === 'pron' && ['das', 'der', 'die', 'den', 'dies'].includes(x.head)) || x.kind === 'np')) out.push({ ...x, end: x.end + 1, deictic: true });
     if (group) {
@@ -361,15 +395,16 @@ export function reader(text, ctx) {
         if (n.readings && !n.readings.some((g) => genders.includes(g))) continue;
         if (n.readings && !n.readings.some((g) => genders.includes(g) && g !== 'pl')) continue;
         if (!adjs.every((a) => a.ending === 'en' || (c === 'a' && a.ending === 'e') || a.ending === '*')) continue;
-        out.push({ kind: 'pp', prep, word: w, c, end: k + 1, np: { head: n.f, kind: n.unknown ? 'own' : 'np', combos: [{ c }] }, unknown: n.unknown ? [T[k].raw] : [], small: n.small });
+        out.push({ kind: 'pp', prep, word: w, c, end: k + 1, np: { head: n.f, kind: n.unknown ? 'own' : 'np', combos: [{ c }], ...(adjs.length ? { adjs: adjs.map(a => a.stem) } : {}) }, unknown: n.unknown ? [T[k].raw] : [], small: n.small });
         if (n.readings && /^(?:haus|fuss)$/u.test(n.f)) continue;
         // „beim Doktor Kaya“, „zum Friseur Ali“ are rare; two words of a place („im Café Central“).
         if (T[k + 1]?.cap && T[k + 1].kind === 'w' && !ctx.readings(T[k + 1].raw) && !first.has(k + 1)) out.push({ kind: 'pp', prep, word: w, c, end: k + 2, np: { head: n.f, kind: 'np', combos: [{ c }] }, unknown: [] });
       }
     }
     const two = TWO_WAY_PREP.has(w);
-    if (DATIVE_PREP.has(w) || ACCUSATIVE_PREP.has(w) || two) {
-      const cases = two ? ['a', 'd'] : DATIVE_PREP.has(w) ? ['d'] : ['a'];
+    const causal = ctx.causalNoise && w==='wegen';
+    if (DATIVE_PREP.has(w) || ACCUSATIVE_PREP.has(w) || two || causal) {
+      const cases = causal ? ['g','d'] : two ? ['a', 'd'] : DATIVE_PREP.has(w) ? ['d'] : ['a'];
       const k = w === 'bis' && ['nach', 'zu', 'in', 'zum', 'zur'].includes(f(i + 1)) ? -1 : i + 1;
       if (k < 0) return pp(i + 1).map((p) => ({ ...p, until: true }));
       for (const n of np(k)) {
@@ -378,7 +413,7 @@ export function reader(text, ctx) {
         if (n.kind === 'pron' && ['ich', 'du', 'er', 'sie'].includes(n.head) && !n.combos.some((x) => cases.includes(x.c))) continue;
         if (n.kind === 'pron' && n.head === 'man') continue;
         // A count noun without its article („zu Kino“); a place, a name, a plural, stuff and a set phrase may stand bare.
-        if (n.bare && !(n.bareOk || ['name', 'place', 'own', 'language'].includes(n.kind) || ['ohne', 'von', 'mit', 'für', 'als'].includes(w) && (n.stuff || n.job || ((w === 'mit' || w === 'ohne') && ctx.isFood?.(n.head))))) continue;
+        if (n.bare && !(n.bareOk || ctx.clothesBareWithout && w==='ohne' || ['name', 'place', 'own', 'language'].includes(n.kind) || ['ohne', 'von', 'mit', 'für', 'als'].includes(w) && (n.stuff || n.job || ((w === 'mit' || w === 'ohne') && ctx.isFood?.(n.head))))) continue;
         if (n.bare && n.kind === 'np' && BARE.has(n.head) && !MASSES.has(n.head) && !n.list && ['in', 'zu', 'an', 'auf', 'bei', 'vor', 'nach', 'um', 'durch', 'gegen'].includes(w) && !n.adjs?.length && !BARE_AFTER.has(`${w} ${n.head}`)) continue;
         if (n.kind === 'language' && w === 'aus') continue;
         if (n.kind === 'place' && !['in', 'aus', 'nach', 'bei', 'von', 'bis', 'über', 'durch', 'für', 'um', 'vor', 'hinter', 'ab', 'gegen'].includes(w)) continue;
@@ -391,7 +426,12 @@ export function reader(text, ctx) {
       if (w === 'zu' && f(i + 1) === 'hause') out.push({ kind: 'pp', prep: w, c: 'd', end: i + 2, np: { head: 'hause', kind: 'np', combos: [] }, unknown: [], home: true });
       for (const x of ['hier', 'dort', 'da']) if (['von', 'nach', 'in', 'bis'].includes(w) && f(i + 1) === x) out.push({ kind: 'pp', prep: w, c: '', end: i + 2, np: { head: x, kind: 'adv', combos: [] }, unknown: [] });
     }
-    if (w === 'als' || (w === 'wie' && i > 0 && !first.has(i))) for (const n of np(i + 1)) if (n.combos.some((c) => c.c === 'n') && (w === 'als' || n.head !== 'es')) out.push({ kind: 'pp', prep: w, c: 'n', end: n.end, np: n, unknown: n.unknown || [] });
+    if (w === 'als' || (w === 'wie' && i > 0 && !first.has(i))) {
+      const cases=w==='als' && ctx.clothesObjectComparative ? ['n','a'] : ['n'];
+      for (const n of np(i + 1)) for (const c of cases) {
+        if (n.combos.some(form=>form.c===c) && (w==='als' || n.head!=='es')) out.push({ kind:'pp', prep:w, c, end:n.end, np:n, unknown:n.unknown || [] });
+      }
+    }
     return uniq(out, (p) => `${p.end}|${p.prep}|${p.c}|${p.np.kind}|${p.np.head}`);
   }
 
@@ -425,7 +465,11 @@ export function reader(text, ctx) {
       }
     }
     if (n !== null && n <= 24) {
-      if (f(i + 1) === 'uhr') { const m = num(i + 2); out.push({ end: i + 2, h: n, m: 0, exact: true }); if (m !== null && m < 60) out.push({ end: i + 3, h: n, m, exact: true }); } else if (bare) out.push({ end: i + 1, h: n, m: 0 });
+      if (f(i + 1) === 'uhr') { const m = num(i + 2); out.push({ end: i + 2, h: n, m: 0, exact: true }); if (m !== null && m < 60) out.push({ end: i + 3, h: n, m, exact: true }); } else if (bare) {
+        out.push({ end: i + 1, h: n, m: 0 });
+        const m = ctx.allowShortClock ? num(i + 1) : null;
+        if (n < 24 && m !== null && m < 60) out.push({ end: i + 2, h: n, m, exact: true });
+      }
     }
     return out;
   }
@@ -470,6 +514,14 @@ export function reader(text, ctx) {
     const w = f(i);
     const push = (x) => out.push({ kind: 'time', ...x });
     const small = (k) => Boolean(T[k]) && T[k].kind === 'w' && !T[k].cap;
+    if (ctx.scheduleTimes && w==='jeden' && f(i+1)==='tag' && f(i+2)==='am' && DAY_PARTS.includes(f(i+3)) && f(i+3)!=='nacht') {
+      push({ end:i+4, part:f(i+3), prep:w, small:small(i+3) });
+      return out;
+    }
+    if (ctx.practicePainTiming && w==='seit' && ['gestern','heute'].includes(f(i+1)) && DAY_PARTS.includes(f(i+2))) {
+      push({ end:i+3, rel:f(i+1), part:f(i+2), prep:w, small:small(i+2) });
+      return out;
+    }
     if (['um', 'gegen', 'ab', 'bis', 'seit', 'vor', 'nach', 'so', 'kurz'].includes(w)) {
       const k = w === 'so' && ['um', 'gegen'].includes(f(i + 1)) ? i + 2 : w === 'kurz' && ['vor', 'nach'].includes(f(i + 1)) ? i + 2 : i + 1;
       if (!(w === 'so' && k === i + 1) && !(w === 'kurz' && k === i + 1)) {
@@ -480,12 +532,15 @@ export function reader(text, ctx) {
         if (w === 'bis' && ['nächste', 'kommende'].includes(f(i + 1)) && f(i + 2) === 'woche') push({ end: i + 3, prep: w, part: 'woche' });
         if (w === 'bis' && ['nächsten', 'kommenden', 'zum'].includes(f(i + 1)) && dayName(f(i + 2))) push({ end: i + 3, prep: w, ...dayName(f(i + 2)) });
       }
-      if ((w === 'ab' || w === 'bis' || w === 'seit')) { const d = dayName(f(i + 1)); if (d) push({ end: i + 2, ...d, prep: w, small: small(i + 1) }); if (MONTHS.includes(f(i + 1))) push({ end: i + 2, month: f(i + 1), prep: w }); if (['morgen', 'heute', 'bald', 'später', 'dann', 'gleich', 'abends', 'jetzt', 'gestern'].includes(f(i + 1))) push({ end: i + 2, prep: w }); if (T[i + 1]?.kind === 'n' && /^(?:19|20)\d\d$/.test(T[i + 1].f)) push({ end: i + 2, prep: w, year: true }); }
+      if ((w === 'ab' || w === 'bis' || w === 'seit')) { const d = dayName(f(i + 1)); if (d) push({ end: i + 2, ...d, prep: w, small: small(i + 1) }); if (MONTHS.includes(f(i + 1))) push({ end: i + 2, month: f(i + 1), prep: w }); if (['morgen', 'heute', 'bald', 'später', 'dann', 'gleich', 'abends', 'jetzt', 'gestern'].includes(f(i + 1))) {
+        const rel = ctx.practicePainTiming && w==='seit' ? f(i + 1) : undefined;
+        push({ end: i + 2, prep: w, ...(rel ? { rel } : {}) });
+      } if (T[i + 1]?.kind === 'n' && /^(?:19|20)\d\d$/.test(T[i + 1].f)) push({ end: i + 2, prep: w, year: true }); }
       if (w === 'bis' && f(i + 1) === 'um') for (const c of clock(i + 2, { bare: true })) push({ end: c.end, h: c.h, m: c.m, prep: w, clock: true });
     }
-    if (w === 'von') for (const a of clock(i + 1, { bare: true })) if (f(a.end) === 'bis') for (const b of clock(a.end + 1, { bare: true })) push({ end: b.end, h: a.h, m: a.m, range: true, clock: true });
+    if (w === 'von') for (const a of clock(i + 1, { bare: true })) if (f(a.end) === 'bis') for (const b of clock(a.end + 1, { bare: true })) push({ end: b.end, h: a.h, m: a.m, untilH:b.h, untilM:b.m, range: true, clock: true });
     if (w === 'von' && dayName(f(i + 1)) && f(i + 2) === 'bis' && dayName(f(i + 3))) push({ end: i + 4, day: dayName(f(i + 1)).day, range: true });
-    if (w === 'zwischen') for (const a of clock(i + 1, { bare: true })) if (f(a.end) === 'und') for (const b of clock(a.end + 1, { bare: true })) push({ end: b.end, h: a.h, m: a.m, range: true, clock: true });
+    if (w === 'zwischen') for (const a of clock(i + 1, { bare: true })) if (f(a.end) === 'und') for (const b of clock(a.end + 1, { bare: true })) push({ end: b.end, h: a.h, m: a.m, untilH:b.h, untilM:b.m, range: true, clock: true });
     if (w === 'am' || w === 'an' || w === 'diesen' || w === 'jeden' || w === 'nächsten' || w === 'letzten' || w === 'kommenden' || w === 'den' || w === 'vom') {
       const k = f(i + 1) === 'nächsten' || f(i + 1) === 'letzten' || f(i + 1) === 'kommenden' || f(i + 1) === 'frühen' || f(i + 1) === 'späten' || f(i + 1) === 'ganzen' || f(i + 1) === 'diesem' ? i + 2 : i + 1;
       if (w === 'an' && f(i + 1) !== 'diesem' && !DAYS.some((d) => f(i + 1) === `${d}en`) && !['wochentagen', 'arbeitstagen', 'feiertagen', 'sonntagen', 'wochenenden', 'jedem', 'manchen'].includes(f(i + 1))) { /* „an“ with a date is no time */ } else {
@@ -502,13 +557,17 @@ export function reader(text, ctx) {
     }
     if (w === 'im' || w === 'in') {
       if (w === 'im' && (MONTHS.includes(f(i + 1)) || SEASONS.includes(f(i + 1)))) { push({ end: i + 2, month: f(i + 1), prep: 'im', small: small(i + 1) }); }
-      if (w === 'im' && ['monat', 'moment', 'jahr', 'sommer', 'urlaub'].includes(f(i + 1))) { push({ end: i + 2, prep: 'im', month: MONTHS.includes(f(i + 2)) ? f(i + 2) : undefined }); if (f(i + 1) === 'monat' && MONTHS.includes(f(i + 2))) push({ end: i + 3, month: f(i + 2), prep: 'im' }); if (f(i + 1) === 'jahr' && T[i + 2]?.kind === 'n') push({ end: i + 3, year: true, prep: 'im' }); }
+      if (w === 'im' && ['monat', 'moment', 'jahr', 'sommer', 'urlaub'].includes(f(i + 1))) { push({ end: i + 2, period: f(i + 1), prep: 'im', month: MONTHS.includes(f(i + 2)) ? f(i + 2) : undefined }); if (f(i + 1) === 'monat' && MONTHS.includes(f(i + 2))) push({ end: i + 3, month: f(i + 2), prep: 'im' }); if (f(i + 1) === 'jahr' && T[i + 2]?.kind === 'n') push({ end: i + 3, year: true, prep: 'im' }); }
       if (w === 'in' && f(i + 1) === 'der' && ['nacht', 'früh', 'woche', 'pause', 'mittagspause', 'freizeit'].includes(f(i + 2))) push({ end: i + 3, part: f(i + 2), prep: 'in' });
       if (w === 'in' && ['dieser', 'der', 'nächster'].includes(f(i + 1)) && f(i + 2) === 'woche') push({ end: i + 3, prep: 'in' });
     }
+    if (ctx.practiceAppointment && ['für','mit'].includes(w)) {
+      for (const date of time(i + 1)) if (date.rel || date.day) push({ ...date, prep: w });
+    }
     if (['heute', 'morgen', 'gestern', 'übermorgen', 'vorgestern'].includes(w) && T[i].f) {
-      push({ end: i + 1, rel: w });
-      if (DAY_PARTS.includes(f(i + 1)) || f(i + 1) === 'früh') push({ end: i + 2, rel: w, part: f(i + 1), small: small(i + 1) && f(i + 1) !== 'früh' });
+      const hasPart = DAY_PARTS.includes(f(i + 1)) || f(i + 1) === 'früh';
+      if (!ctx.practicePainTiming || !hasPart) push({ end: i + 1, rel: w });
+      if (hasPart) push({ end: i + 2, rel: w, part: f(i + 1), small: small(i + 1) && f(i + 1) !== 'früh' });
     }
     if (/^(?:morgens|vormittags|mittags|nachmittags|abends|nachts)$/u.test(w || '')) push({ end: i + 1, part: w.replace(/s$/u, '') });
     const dayly = (k) => (/^(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)s$/u.test(f(k) || '') ? f(k).replace(/s$/u, '') : null);
@@ -546,6 +605,19 @@ export function reader(text, ctx) {
         for (const c of time(b.end)) out.push({ ...merged, ...Object.fromEntries(Object.entries(c).filter(([, v]) => v !== undefined && v !== null)), kind: 'time', end: c.end, parts: [a, b, c], prep: a.prep });
       }
     }
+    if (ctx.scheduleTimes) {
+      for (const a of time(i)) if (a.part && ['und','oder','sowie'].includes(f(a.end))) {
+        const second=a.end + 1;
+        const following=time(second);
+        const part=f(second);
+        if (a.prep==='jeden' && T[second]?.cap && DAY_PARTS.includes(part) && part!=='nacht') {
+          following.push({ kind:'time', end:second + 1, part, prep:'jeden' });
+        }
+        for (const b of following) if (b.part) {
+          out.push({ ...a, end: b.end, parts: [a,b], alternative: f(a.end)==='oder' });
+        }
+      }
+    }
     // „Freitag, 10 Uhr“
     for (const a of [...out]) if (T[a.end]?.f === ',' ) for (const c of clock(a.end + 1)) out.push({ ...a, h: c.h, m: c.m, clock: true, end: c.end });
     // „am Montag und am Dienstag“: two days, one time.
@@ -559,11 +631,15 @@ export function reader(text, ctx) {
     const out = [];
     for (const p of ADV_PHRASES) if (p.every((x, k) => f(i + k) === x)) out.push({ kind: 'adv', end: i + p.length, word: p.join(' ') });
     const w = f(i);
-    if (w && ADVERBS.has(w) && (!T[i].cap || first.has(i) || T[i - 1]?.kind === 'p')) {
+    if (w && (ADVERBS.has(w) || ctx.isAdditionalAdverb?.(w)) && (!T[i].cap || first.has(i) || T[i - 1]?.kind === 'p')) {
       out.push({ kind: 'adv', end: i + 1, word: w });
       if (DEGREE.has(w) && f(i + 1) && ADVERBS.has(f(i + 1)) && !T[i + 1].cap) out.push({ kind: 'adv', end: i + 2, word: f(i + 1), degree: w });
     }
     return out;
+  }
+  function predicativeAdjective(word) {
+    if (ctx.additionalPredicativeAdjectives?.includes(word)) return { stem: word };
+    return adjectiveForm(word).find(form=>form.ending==='');
   }
   function adjective(i) { return once('adjective', i, () => adjectiveAt(i)); }
   function adjectiveAt(i) {
@@ -575,7 +651,7 @@ export function reader(text, ctx) {
       const w = f(start);
       // („schon halb neun“ is a time, never an adjective.)
       if (!w || w === 'halb' || (T[start].cap && !first.has(start) && T[start - 1]?.kind !== 'p')) continue;
-      const a = adjectiveForm(w).find((x) => x.ending === '');
+      const a = predicativeAdjective(w);
       if (!a) continue;
       const base = { kind: 'adj', end: start + 1, word: a.stem, words: [a.stem], degree: start === k ? degrees : [], neg: start === k && degrees.includes('nicht') };
       out.push(base);
@@ -583,15 +659,19 @@ export function reader(text, ctx) {
       let e = base;
       for (let round = 0; round < 2; round += 1) {
         let j = e.end;
+        if (ctx.streetLegalInfinitive && ['erlaubt','verboten'].includes(e.word) && T[j]?.f === ',') break;
         if (T[j]?.f === ',' && f(j + 1) && ['aber', 'und', 'sondern'].includes(f(j + 1))) j += 1;
         if (!['und', 'aber', 'oder', 'sondern'].includes(f(j)) && T[e.end]?.f !== ',') break;
-        const contrast = f(j) === 'sondern';
+        const join = f(j);
+        const contrast = join === 'sondern';
         j += 1;
         let deniedNext = false;
         while (f(j) && DEGREE.has(f(j))) { if (f(j) === 'nicht') deniedNext = true; j += 1; }
-        const b = f(j) ? adjectiveForm(f(j)).find((x) => x.ending === '') : null;
+        const b = f(j) ? predicativeAdjective(f(j)) : null;
         if (!b) break;
-        e = { ...e, end: j + 1, words: [...e.words, b.stem], ...(contrast && !deniedNext ? { affirmed: true } : {}) };
+        e = { ...e, end: j + 1, words: [...e.words, b.stem],
+          linked: [...(e.linked || []), { join, word: b.stem, neg: deniedNext }],
+          ...(contrast && !deniedNext ? { affirmed: true } : {}) };
         out.push(e);
       }
     }
@@ -647,7 +727,25 @@ export function reader(text, ctx) {
   /** Everything from i to the end of the clause: [{ end, elems, bracket }]. `stopAt` ends early where a verb closes the clause. */
   function middle(i, reading, elems, acc, depth) {
     if (acc.length > 60 || depth > 10 || !budget()) return;
-    for (const b of bracket(i, reading)) if (boundary(b.end)) acc.push({ end: b.end, elems, bracket: b });
+    for (const b of bracket(i, reading)) {
+      if (boundary(b.end)) acc.push({ end: b.end, elems, bracket: b });
+      // The short destination can stand after the prefix: „Kommen Sie mit ins Konzert?“
+      else if (b.kind === 'prefix' && ctx.streetWaste && b.sep.lemma === 'mitnehmen') {
+        for (const e of elements(b.end)) {
+          if (e.kind==='adv' && e.word==='nach hause' && boundary(e.end)) acc.push({ end:e.end, elems:[...elems,e], bracket:b });
+        }
+      }
+      else if (b.kind === 'prefix' && (
+        ctx.allowTravelPostfield && ['mitkommen','mitgehen','mitfahren'].includes(b.sep.lemma)
+        || ctx.allowDeparturePostfield && ['losgehen','losfahren','abfahren'].includes(b.sep.lemma)
+      )) {
+        for (const e of elements(b.end)) {
+          if (e.kind==='pp' && (['zu','nach'].includes(e.prep) || ['in','auf','an'].includes(e.prep) && e.c==='a') && boundary(e.end)) {
+            acc.push({ end:e.end, elems:[...elems,e], bracket:b });
+          }
+        }
+      }
+    }
     for (const e of elements(i)) {
       if (e.end <= i) continue;
       middle(e.end, reading, [...elems, e], acc, depth + 1);
@@ -668,7 +766,7 @@ export function reader(text, ctx) {
       : [...able.filter((n) => !n.wh), ...able.filter((n) => n.wh)].filter((n) => !only.length || only.includes(n) || (lemma === 'sein' && n.head === 'das'));
     if (sharedSubject && (only.length || !agrees(sharedSubject, persons))) return [];
     // „Freitag um zehn passt mir.“: a day is what suits.
-    if (!imperative && !sharedSubject && !subjectChoices.length && persons.includes('er') && ['passen', 'gehen', 'sein'].includes(lemma)) { const when = elems.find((e) => e.kind === 'time' && (e.noPrep || e.bareClock)); if (when) subjectChoices.push({ ...when, head: 'zeit', kind: 'when', agr: 'er', combos: [{ c: 'n' }] }); }
+    if (!imperative && !sharedSubject && !subjectChoices.length && persons.includes('er') && ['passen', 'gehen', 'sein'].includes(lemma)) { const when = elems.find((e) => e.kind === 'time' && (e.noPrep || e.bareClock || ctx.appointmentClockSubject && e.h !== undefined)); if (when) subjectChoices.push({ ...when, head: 'zeit', kind: 'when', agr: 'er', combos: [{ c: 'n' }] }); }
     for (const subj of subjectChoices) {
       // „Es kommen zwei Freunde.“: „es“ only opens the sentence.
       const opens = elems[0]?.head === 'es' && elems[0] !== subj && inverted !== true && ['kommen', 'mitkommen', 'sein', 'fehlen', 'stehen'].includes(lemma) ? elems[0] : null;
@@ -701,6 +799,7 @@ export function reader(text, ctx) {
     if (n.bareOk) return false;
     if (role === 'predicate' && (n.job || PEOPLE.test(n.head) || /(?:er|in|e)$/u.test(n.head))) return false;
     if (role === 'object' && lemma === 'haben' && BARE.has(n.head)) return false;
+    if (role === 'object' && lemma === 'fahren' && ctx.bareTravelVehicle && ['bahn','ice','regionalzug'].includes(n.head)) return false;
     return true;
   }
   function roles(rest, { takes, lemma, subj, isRefl, elems, wh, persons = [], passive = false }) {
@@ -747,7 +846,9 @@ export function reader(text, ctx) {
     // „Kaffee von Milch“: what goes with it stands after „mit“.
     if (acc && (acc.stuff || acc.measure || ctx.isFood?.(acc.head) || /^(?:glas|tasse|stück|flasche|portion|teller|dose)$/u.test(acc.head)) && elems.some((e) => e.kind === 'pp' && e.prep === 'von' && e.np.stuff)) return null;
     if (lemma === 'heißen' && !pred && !wh) return null;
-    if (lemma === 'geben' && !dat && !(subj?.head === 'es' && acc) && takes === 'ad') return null;
+    // In a monetary transfer the recipient may be understood: „Ich gebe zwanzig Euro.“
+    if (lemma === 'geben' && !dat && !(subj?.head === 'es' && acc)
+      && !(acc?.money || acc?.head === 'geld') && takes === 'ad') return null;
     // „Das ist meine Tasche“, „Das sind meine Schlüssel“: what it is and the verb are one number.
     if (pred && ['das', 'was', 'wer', 'dies'].includes(subj?.head) && subj.kind === 'pron' && pred.agr && !(pred.kind === 'pron' && pred.head === 'das') && !agreesNumber(pred, persons)) return null;
     if (acc?.kind === 'pron' && ['mich', 'dich', 'euch'].includes(acc.head) && takes.startsWith('ad') && !dat) return null;
@@ -760,14 +861,14 @@ export function reader(text, ctx) {
     if (takes.includes('a') && !takes.includes('p') && adj.some((a) => ['müde', 'krank', 'rot', 'hungrig', 'durstig', 'verheiratet', 'jung'].includes(a.word))) return null;
     if (acc?.infinitive && lemma === 'spielen') return null;
     if (acc && PLAYED.has(acc.head) && !PLAYING.has(lemma)) return null;
-    if (!placesFit(elems, lemma, takes)) return null;
+    if (!placesFit(elems, lemma, takes, acc)) return null;
     // „nicht Hunger“: a noun without an article is negated with „kein“.
     if (acc?.bare && !acc.infinitive) { const i = elems.indexOf(acc); if (elems[i - 1]?.kind === 'adv' && elems[i - 1].word === 'nicht' && ['haben', 'brauchen', 'möchten', 'nehmen', 'kaufen', 'essen', 'trinken'].includes(lemma)) return null; }
     return { pred, acc, dat, refl, adj };
   }
 
   // in, an, auf … with the accusative say where to: only beside a verb of going or putting, or one that takes it („freue mich auf“).
-  function placesFit(elems, lemma, takes) {
+  function placesFit(elems, lemma, takes, object) {
     for (const e of elems) {
       if (e.kind === 'pp' && e.prep === 'bei' && VEHICLES.has(e.np.head) && ['fahren', 'kommen', 'reisen', 'gehen', 'abfahren', 'hinfahren'].includes(lemma)) return false;
       // „auf Ihnen“, „in mir“: a person stands after these only where the verb asks for it.
@@ -776,7 +877,9 @@ export function reader(text, ctx) {
       if (e.np.kind === 'place' && !['in', 'vor', 'hinter', 'über'].includes(e.prep)) return false;
       const acc = e.c === 'a';
       if (lemma === 'gehen' && e.c === 'd' && e.prep === 'in' && WHERE_TO.has(e.np.head)) return false;
-      if (acc && !(takes.includes('w') || TAKES_ACC.has(`${e.prep}|${lemma}`))) return false;
+      const invitationGoal = ctx.allowTravelPostfield && ['mitkommen','mitgehen','mitfahren'].includes(lemma);
+      const interest = ctx.allowTravelPostfield && lemma==='haben' && object?.head==='lust' && e.prep==='auf';
+      if (acc && !(takes.includes('w') || ctx.streetWaste && ['nehmen','mitnehmen'].includes(lemma) || invitationGoal || interest || TAKES_ACC.has(`${e.prep}|${lemma}`))) return false;
       if (e.c === 'd' && ['auf|freuen', 'über|freuen', 'auf|warten', 'an|denken', 'über|sprechen'].includes(`${e.prep}|${lemma}`)) return false;
     }
     return true;
@@ -816,7 +919,7 @@ export function reader(text, ctx) {
     if (!vc) return [];
     const asks = question && !wh && stopAhead(b.end) !== '?';
     const list = assign({ elems, persons: reading.persons, inverted, mainVerb: vc.main, imperative, sharedSubject, before, wh });
-    return list.filter((r) => !asks || (r.subj?.kind === 'pron' && (['du', 'wir', 'ihr'].includes(r.subj.head) || (r.subj.head === 'sie' && r.subj.formal !== false)))).map((r) => ({ ...base, ...r, elems, before, lemma: vc.main.lemma, going: Boolean(vc.main.going), reading, perfect: Boolean(vc.perfect), state: vc.state?.lemma || null, passive: vc.passive?.lemma || null, modal: vc.modal || (vc.bareModal ? vc.main.lemma : null), polite: Boolean(reading.polite), past: reading.mood === 'past', also: b.also?.lemma || null, question: Boolean(question), wh: wh || null, imperative: Boolean(imperative) }));
+    return list.filter((r) => !asks || (r.subj?.kind === 'pron' && (['du', 'wir', 'ihr'].includes(r.subj.head) || (r.subj.head === 'sie' && r.subj.formal !== false)))).map((r) => ({ ...base, ...r, elems, before, lemma: vc.main.lemma, going: Boolean(vc.main.going), reading, perfect: Boolean(vc.perfect), state: vc.state?.lemma || null, passive: vc.passive?.lemma || null, modal: vc.modal || (vc.bareModal ? vc.main.lemma : null), ...(vc.zu ? { complement: vc.zu.lemma } : {}), polite: Boolean(reading.polite), past: reading.mood === 'past', also: b.also?.lemma || null, question: Boolean(question), wh: wh || null, imperative: Boolean(imperative) }));
   }
 
   /** W-phrases: [{ end, word, np, prep }]. */
@@ -868,7 +971,15 @@ export function reader(text, ctx) {
   function prefieldAt(i) {
     if (!budget()) return [];
     const out = [];
-    for (const c of clock(i)) if (c.exact) out.push({ end: c.end, elems: [{ kind: 'time', ...c, clock: true, bareClock: true }] });
+    for (const c of clock(i)) if (c.exact) {
+      const bare = { kind: 'time', ...c, clock: true, bareClock: true };
+      out.push({ end: c.end, elems: [bare] });
+      if (ctx.appointmentClockSubject) for (const part of time(c.end)) {
+        if (part.part && !part.rel && !part.day && !part.prep) {
+          out.push({ end: part.end, elems: [{ ...bare, part: part.part, end: part.end }] });
+        }
+      }
+    }
     for (const t of times(i)) { out.push({ end: t.end, elems: [t] }); for (const p of pp(t.end)) out.push({ end: p.end, elems: [t, p] }); }
     for (const n of np(i, { group: true })) out.push({ end: n.end, elems: [n, ...(n.attr || [])] });
     for (const p of pp(i)) { out.push({ end: p.end, elems: [p] }); for (const q of pp(p.end)) out.push({ end: q.end, elems: [p, q] }); }
@@ -974,14 +1085,23 @@ export function reader(text, ctx) {
     return out;
   }
 
-  /** A fragment without a verb: noun phrases, times, places, adjectives. */
+  /** Fragments such as noun phrases, times, places, and licensed bare instructions. */
   function fragment(i) {
     const acc = [];
     collect(i, [], acc, 0);
-    for (const v of verbsAt(i, ['inf'])) acc.push({ end: i + 1, elems: [{ kind: 'inf', end: i + 1, verb: v.lemma }] });
+    if (ctx.requestInfinitive) for (const m of [...acc]) {
+      if (!m.elems.length) continue;
+      const verb = verbsAt(m.end, ['inf']).find((v) => ctx.requestInfinitive(v.lemma,m.elems));
+      if (verb) acc.push({ end: m.end + 1, elems: [...m.elems, { kind: 'inf', end: m.end + 1, verb: verb.lemma }] });
+    }
+    for (const v of verbsAt(i, ['inf'])) {
+      const bareVerb = { end: i + 1, elems: [{ kind: 'inf', end: i + 1, verb: v.lemma }] };
+      if (ctx.requestInfinitive?.(v.lemma, [])) acc.unshift(bareVerb);
+      else acc.push(bareVerb);
+    }
     // („Wissen Sie“, „ich am Dienstag“ are no fragments: a person that could be the subject stands there with „auch“ at most.)
     const person = (e) => e.kind === 'pron' && ['ich', 'du', 'er', 'sie', 'es', 'wir', 'ihr'].includes(e.head);
-    return acc.filter((m) => m.end > i && boundary(m.end) && m.elems.length && !(m.elems.some(person) && m.elems.some((e) => !person(e) && e.kind !== 'adv')) && !m.elems.some((e) => e.kind === 'pp' && e.c === 'a' && TWO_WAY_PREP.has(e.prep) && e.prep !== 'über' && e.np.kind !== 'date')).map((m) => ({ end: m.end, elems: m.elems, frag: true, adj: m.elems.filter((e) => e.kind === 'adj'), neg: m.elems.some((e) => e.neg || (e.kind === 'adv' && e.word === 'nicht')) }));
+    return acc.filter((m) => m.end > i && boundary(m.end) && m.elems.length && !(m.elems.some(person) && m.elems.some((e) => !person(e) && e.kind !== 'adv')) && !m.elems.some((e) => e.kind === 'pp' && e.c === 'a' && TWO_WAY_PREP.has(e.prep) && e.prep !== 'über' && e.np.kind !== 'date' && !ctx.allowDirectionalQuestion?.(e, T[m.end]?.f) && !ctx.allowDirectionalFragment?.(e))).map((m) => ({ end: m.end, elems: m.elems, frag: true, adj: m.elems.filter((e) => e.kind === 'adj'), neg: m.elems.some((e) => e.neg || (e.kind === 'adv' && e.word === 'nicht')) }));
   }
 
   /** A whole sentence from i to its stop: lists of clauses, or null. */

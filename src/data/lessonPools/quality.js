@@ -549,8 +549,8 @@ export function articleAnswerKind(item) {
  * stands in `questionEn` ("The blackboard is green."), which is exactly the
  * excuse round 3 refused to take for the verb.
  *
- * Narrow on purpose. A multiple-choice item is not the same trap: its chips name
- * the family. A prompt that already carries ANY bracket — the cue the build
+ * Options name the family only when they do not mix definite and indefinite
+ * articles. A prompt that already carries ANY bracket — the cue the build
  * script appends, an `(bestimmter Artikel)` a hand-written item brought along,
  * or a lexical hint — is left alone, which is what makes the repair idempotent.
  */
@@ -558,7 +558,11 @@ export function articleCueOnlyInGloss(item) {
   if (!item) return false;
   if (String(item.type || '') === 'sentence_building') return missingSentenceArticle(item) !== null;
   if (String(item.type || '') !== 'fill_blank') return false;
-  if (Array.isArray(item.options) && item.options.length) return false;
+  if (Array.isArray(item.options) && item.options.length) {
+    const kind = articleAnswerKind(item);
+    const other = kind === 'definite' ? INDEFINITE_ARTICLE_ANSWERS : DEFINITE_ARTICLE_ANSWERS;
+    if (!kind || !item.options.some(option => other.includes(flat(bare(option))))) return false;
+  }
   const q = String(item.questionDe || '');
   if (!q.includes('___')) return false;
   if (/\([^)]*\)/.test(q) || BRACKET_LIST_RE.test(q)) return false;

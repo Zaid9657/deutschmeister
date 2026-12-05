@@ -104,8 +104,10 @@ test('Batch 1: shared tile generation refuses uncovered grammar and accepts ever
     for (let attempt = 1; attempt <= ATTEMPT_CYCLE; attempt += 1) {
       for (const item of derivedItems(lektion, attempt).filter((it) => it.type === 'word_order')) {
         count += 1;
-        assert.ok(wordOrderAnswers(item.answer).length, item.answer);
-        for (const answer of wordOrderAnswers(item.answer)) assert.equal(grade(item, answer), RESULT.CORRECT, answer);
+        const { formalAddress } = lektion.dialog.lines[item.lineIndex];
+        const orders = wordOrderAnswers(item.answer, { formalAddress });
+        assert.ok(orders.length, item.answer);
+        for (const answer of orders) assert.equal(grade(item, answer), RESULT.CORRECT, answer);
         assert.equal(grade(item, `${item.answer} extra`), RESULT.WRONG);
       }
       const drawn = derivedItems(lektion, attempt);
@@ -168,7 +170,7 @@ test('Batch 1: room count, cancellation model and residence translation match th
   assert.ok(rooms);
   assert.match(rooms.de, /Wohnzimmer und Schlafzimmer/);
   assert.doesNotMatch(rooms.de, /Vier: Küche/);
-  assert.match(rooms.en, /Two(?: rooms)?: living room and bedroom/);
+  assert.equal(rooms.en, 'Two: a living room and a bedroom. There is also a kitchen and a bathroom.');
   assert.match(a12.lektionen[5].schreiben.sample, /Ich komme heute nicht\./);
   assert.ok(A11_META.lektionIntro['a1.1-l02'].canDoEn.some((line) => /where I live/.test(line)));
 });

@@ -3,7 +3,8 @@
 // The lesson dictation folds number words to digits on both sides (src/lib/lesson/check.js
 // normalizeDictation), so „15 Euro" was right for „fünfzehn Euro" — but the fold stopped at
 // `hundert`, and there was no currency fold. A1.2 L2 dictates „Die Miete ist vierhundertachtzig
-// Euro." right after its notice teaches „480 ist vierhundertachtzig", and the learner who wrote 480
+// Euro." (now „Die Miete ist vierhundertachtzig Euro im Monat.") after its notice teaches 480,
+// and the learner who wrote 480
 // got a Hören error, a requeue and a lost first-pass point; „Der Tisch kostet 15 €." failed in the
 // free A1.1 too. The rule: every live dictation line of both courses also accepts its all-digits
 // rendering and its € rendering, while a wrong number stays wrong. The renderer below is the test's
@@ -55,13 +56,15 @@ test('the hundreds are folded like every other number word', () => {
 });
 
 test('A1.2 L2 accepts the 480 its own notice teaches, and a price may carry the € sign', () => {
-  const rent = 'Die Miete ist vierhundertachtzig Euro. Der Keller kostet zwanzig Euro.';
-  assert.ok(dictationLines(CURRICULUM_A12).some((l) => l.de === rent), 'the line is still dictated in A1.2 L2');
-  assert.equal(grade(rent, 'Die Miete ist 480 Euro. Der Keller kostet 20 Euro.'), RESULT.CORRECT);
-  assert.equal(grade(rent, 'Die Miete ist 480 €. Der Keller kostet 20 €.'), RESULT.CORRECT);
-  assert.equal(grade(rent, 'Die Miete ist 480 EUR. Der Keller kostet 20 EUR.'), RESULT.CORRECT);
-  assert.equal(grade(rent, 'Die Miete ist 408 Euro. Der Keller kostet 20 Euro.'), RESULT.WRONG, 'a wrong number is a wrong answer');
-  assert.equal(grade(rent, 'Die Miete ist 48 Euro. Der Keller kostet 20 Euro.'), RESULT.WRONG);
+  const rent = dictationLines(CURRICULUM_A12).find((l) => l.where === 'a1.2 L2' && /vierhundertachtzig Euro/.test(l.de))?.de;
+  assert.ok(rent, 'A1.2 L2 dictates its taught rent');
+  const inDigits = digits(rent);
+  assert.match(inDigits, /480 Euro/);
+  assert.equal(grade(rent, inDigits), RESULT.CORRECT);
+  assert.equal(grade(rent, inDigits.replaceAll('Euro', '€')), RESULT.CORRECT);
+  assert.equal(grade(rent, inDigits.replaceAll('Euro', 'EUR')), RESULT.CORRECT);
+  assert.equal(grade(rent, inDigits.replace('480', '408')), RESULT.WRONG, 'a wrong number is a wrong answer');
+  assert.equal(grade(rent, inDigits.replace('480', '48')), RESULT.WRONG);
   const table = 'Der Tisch kostet fünfzehn Euro.';
   assert.equal(grade(table, 'Der Tisch kostet 15 €.'), RESULT.CORRECT);
   assert.equal(grade(table, 'Der Tisch kostet 15€'), RESULT.CORRECT);

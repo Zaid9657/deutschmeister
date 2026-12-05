@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import buildLesson from '../src/lib/lesson/buildLesson.js';
 import { CURRICULUM_A11 } from '../src/data/curricula/a11.js';
+import { CURRICULA } from '../src/data/curricula/index.js';
 import { CURRICULUM_A12 } from '../src/data/curricula/a12.js';
 import { guidedFindings } from '../scripts/lib/guided-content.mjs';
 import { checkAnswer, checkOptionsFor, RESULT } from '../src/lib/lesson/check.js';
@@ -19,13 +20,19 @@ const lektion = CURRICULUM_A11.lektionen[0];
 const build = (l = lektion, attempt = 1) => buildLesson({ curriculum: CURRICULUM_A11, lektion: l, pool, attempt });
 const legacyOrder = ['pretest', 'dialog', 'wortfeld', 'notice', 'phonetik', 'practice', 'derived', 'dictation', 'speaking', 'writing', 'requeue', 'recap'];
 
-test('all A1.1 lessons are guided; A1.2 and a synthetic lesson without flow keep the legacy order', () => {
-  assert.deepEqual(CURRICULUM_A11.lektionen.filter((l) => l.flow).map((l) => l.nr), Array.from({ length: 12 }, (_, i) => i + 1));
-  assert.ok(CURRICULUM_A12.lektionen.every((l) => !l.flow));
-  assert.deepEqual(build().stages.map((s) => s.key), ['pretest', 'scene', 'wortfeld', 'sound', 'read', 'notice', 'practice', 'derived', 'dictation', 'fluency', 'speaking', 'writing', 'requeue', 'check', 'recap']);
-  assert.deepEqual(build({ ...CURRICULUM_A11.lektionen[1], flow: undefined }).stages.map((s) => s.key), legacyOrder);
-  const a12 = buildLesson({ curriculum: CURRICULUM_A12, lektion: CURRICULUM_A12.lektionen[0], pool: JSON.parse(read('src/data/lessonPools/a12.json')) });
-  assert.deepEqual(a12.stages.map((s) => s.key), legacyOrder);
+// Phase B: flow is a per-Lektion choice. The old all-A1.2-legacy assumption
+// would hide the pilot's actual stages and would not guard its eleven neighbours.
+test('every live guided lesson has the guided order; legacy neighbours keep their order', () => {
+  const guidedOrder = ['pretest', 'scene', 'wortfeld', 'sound', 'read', 'notice', 'practice', 'derived', 'dictation', 'fluency', 'speaking', 'writing', 'requeue', 'check', 'recap'];
+  for (const curriculum of Object.values(CURRICULA)) {
+    const ownPool = JSON.parse(read('src/data/lessonPools/' + curriculum.level.replace('.', '').replace('.', '') + '.json'));
+    for (const l of curriculum.lektionen) for (const attempt of [1, 2, 3]) {
+      const built = buildLesson({ curriculum, lektion: l, pool: ownPool, attempt });
+      assert.deepEqual(built.stages.map(s => s.key), l.flow === 'guided' ? guidedOrder : legacyOrder, l.id);
+    }
+  }
+  assert.deepEqual(CURRICULUM_A12.lektionen.filter(l => l.flow === 'guided').map(l => l.nr), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  assert.deepEqual(build({ ...CURRICULUM_A11.lektionen[1], flow: undefined }).stages.map(s => s.key), legacyOrder);
 });
 
 test('guided pacing preserves every word, both pauses, all unchanged stages and every seeded draw', () => {
@@ -70,9 +77,9 @@ test('the learner says their own name; no scene answer text is persisted', () =>
   const snapshot = packRun({ flow: 'guided', stageKey: 'scene', itemIndex: 5, sceneReadAloud: { 0: { pct: 0.7, attempts: 2, usedMic: true, text: 'Sam Noor', transcript: 'Sam Noor' } } }, now);
   assert.equal(snapshot.v, RUN_VERSION);
   assert.equal(RUN_VERSION, 1);
-  assert.equal(unpackRun(snapshot, now, 'legacy'), null);
+  assert.equal(unpackRun(snapshot, now, 'legacy').flowChanged, true);
   assert.deepEqual(unpackRun(snapshot, now, 'guided'), snapshot);
-  assert.equal(unpackRun({ ...snapshot, flow: undefined }, now, 'guided'), null);
+  assert.equal(unpackRun({ ...snapshot, flow: undefined }, now, 'guided').flowChanged, true);
   assert.equal(unpackRun(packRun({ stageKey: 'practice' }, now), now, 'legacy').flow, 'legacy');
   assert.equal(snapshot.itemIndex, 5);
   assert.doesNotMatch(JSON.stringify(snapshot), /Sam|Noor|transcript|"text"/);

@@ -35,11 +35,11 @@ const isPron = (e) => e.kind === 'pron';
 const isNp = (e) => ['np', 'name', 'own', 'place', 'language', 'list'].includes(e.kind);
 
 /** Is every sentence in order? */
-export function inOrder(sentences, isFare) {
+export function inOrder(sentences, isFare, allowLocativeSubject = false, allowClockSubject = () => false, allowFinalConfirmation = false) {
   return sentences.every((s, n) => {
     const said = s.clauses.filter((c) => !c.around);
-    return said.every((c, i) => (c.frag ? caseFits(said, i, s, sentences[n + 1]) : !verbFirstLater(said, i, s)) && (c.frag ? fragmentInOrder(c, isFare) : clauseInOrder(c) && !(s.stop === '?' && !c.wh && !c.question && !c.sub && (c.before || 0) > 0 && c.elems[0] !== c.subj && c.elems[0].kind === 'adv' && said.length === 1)) && (!c.dependent || !c.sub || asksBefore(said[i - 1])) && joins(said[i - 1], c, s))
-      && s.clauses.every((c, i) => courtesyInOrder(s.clauses, c, i));
+    return said.every((c, i) => (c.frag ? caseFits(said, i, s, sentences[n + 1]) : !verbFirstLater(said, i, s)) && (c.frag ? fragmentInOrder(c, isFare) : clauseInOrder(c, allowLocativeSubject, allowClockSubject) && !(s.stop === '?' && !c.wh && !c.question && !c.sub && (c.before || 0) > 0 && c.elems[0] !== c.subj && c.elems[0].kind === 'adv' && said.length === 1)) && (!c.dependent || !c.sub || asksBefore(said[i - 1])) && joins(said[i - 1], c, s))
+      && s.clauses.every((c, i) => courtesyInOrder(s.clauses, c, i, allowFinalConfirmation));
   });
 }
 
@@ -77,7 +77,9 @@ function joins(prev, c, s) {
   if (!prev) return true;
   if (c.elems.every((e) => e.kind === 'adv') && c.joined === 'oder') return true;
   const first = c.elems.find((e) => e.kind !== 'adv');
-  const stood = prev.elems.findLast((e) => e.kind !== 'adv' && (e.kind !== 'pp' || first?.kind === 'pp'));
+  let stood = prev.elems.findLast((e) => e.kind !== 'adv' && (e.kind !== 'pp' || first?.kind === 'pp'));
+  // A fronted object can be continued after the subject: „Einen Markt gibt es hier und ein Kaufhaus auch“.
+  if (first?.kind === 'np' && stood && stood === prev.subj && isPron(stood) && prev.acc && hasCase(first, 'a')) stood = prev.acc;
   if (!first) return Boolean(prev.elems.findLast((e) => e.kind === 'adv')) && prev.elems.at(-1).kind === 'adv';
   if (!stood || first.kind === 'pron') return false;
   const kind = (e) => (['own', 'name'].includes(e.kind) ? 'name' : e.kind === 'np' && LANGUAGE.test(e.head) ? 'language' : e.kind);
@@ -100,9 +102,10 @@ const timeKind = (e) => (e.h !== undefined ? 'clock' : e.day ? 'day' : e.date ? 
 /** „Ich möchte einen bitte, Kaffee.“: an article without its noun, and the noun behind a comma. */
 const strandedArticle = (prev, c) => !prev.frag && prev.acc && isPron(prev.acc) && OWNING.has(prev.acc.head) && c.elems.some((e) => e.kind === 'np' && e.bare);
 /** „Ja, gern“, never „gern, ja“; „danke schön“, never „nein schön“; nothing stands before a „ja“ or „nein“ but thanks and an address. */
-function courtesyInOrder(list, c, i) {
+function courtesyInOrder(list, c, i, allowFinalConfirmation) {
   if (!c.around) return true;
   const prev = list[i - 1];
+  if (allowFinalConfirmation && c.around === 'ja' && prev?.frag && i === list.length - 1) return true;
   if (/^(?:ja|nein)$/u.test(c.around) && prev) {
     if (prev.frag || (prev.around && /^(?:gern|gerne|bitte|sehr gern|sehr gerne)$/u.test(prev.around))) return false;
   }
@@ -115,8 +118,8 @@ function asksBefore(prev) {
   return prev.imperative || !['was', 'woher', 'welch'].includes(prev.wh?.word) || ASKS.has(prev.lemma);
 }
 
-function clauseInOrder(c) {
-  if (!middleFieldInOrder(c)) return false;
+function clauseInOrder(c, allowLocativeSubject, allowClockSubject) {
+  if (!middleFieldInOrder(c, allowLocativeSubject)) return false;
   const all = c.elems || [];
   if (!all.every(listOfOne)) return false;
   const mid = c.sub || c.imperative ? all : all.slice(c.before || 0);
@@ -124,9 +127,13 @@ function clauseInOrder(c) {
   const at = subj ? mid.indexOf(subj) : -1;
   if (!c.sub && at > 0) {
     const ahead = mid.slice(0, at);
+    // An indefinite subject can follow what the problem concerns: „Leider ist mit der Lampe etwas nicht in Ordnung.“
+    const problemSubject = subj.head === 'etwas' && (c.lemma === 'stimmen' || c.lemma === 'sein' && mid.some(e => e.word === 'in ordnung'));
     // A pronoun subject stands right behind the verb; a pointing one lets a small word or another pronoun go first („Was ist denn das?“).
     if (isPron(subj) && PERSONAL.has(subj.head) && ahead.length) return false;
-    if (isPron(subj) && !PERSONAL.has(subj.head) && !ahead.every((e) => (e.kind === 'adv' && PARTICLE.has(e.word)) || (isPron(e) && OBJECT_PRONOUN.has(e.head)))) return false;
+    if (isPron(subj) && !PERSONAL.has(subj.head) && !ahead.every(e => (e.kind === 'adv' && PARTICLE.has(e.word))
+      || (isPron(e) && OBJECT_PRONOUN.has(e.head)) || (problemSubject
+        && (e.kind === 'pp' && e.prep === 'mit' && e.c === 'd' || e.kind === 'adv' && e.word === 'leider')))) return false;
     if (!isPron(subj) && ahead.some((e) => isNp(e) || e.kind === 'adj')) return false;
   }
   for (let k = 0; k < mid.length; k += 1) {
@@ -147,7 +154,7 @@ function clauseInOrder(c) {
   // „Bruder bin ich frei“, „müde bin ich frei“: one thing is said of somebody at a time; „sieben bin ich frei“ lacks its „um“.
   const state = all.filter((e) => e.kind === 'adj' || (e.kind === 'adv' && e.word === 'frei')).length;
   if (c.lemma === 'sein' && (state > 1 || (state && c.pred && c.pred !== subj && !c.wh && c.pred.det !== 'num' && ['np', 'name', 'own', 'num'].includes(c.pred.kind)))) return false;
-  if (c.lemma === 'sein' && c.subj?.head !== 'es' && all.some((e) => e.bareClock)) return false;
+  if (c.lemma === 'sein' && c.subj?.head !== 'es' && all.some((e) => e.bareClock) && !allowClockSubject(c)) return false;
   // „noch nicht alt“, „nicht so gut“: what makes an adjective less stands in this order.
   if (all.some((e) => e.kind === 'adj' && degreeOutOfOrder(e.degree || []))) return false;
   // „Es ist die halb neun“: a clock time has no article.
@@ -160,8 +167,8 @@ function clauseInOrder(c) {
   if (all.some((e, k) => e.kind === 'adv' && e.word === 'nicht' && ((all[k + 1]?.kind === 'np' && (all[k + 1].bare || all[k + 1].det === 'ein') && !all[k + 1].list) || (all[k - 1]?.kind === 'np' && all[k - 1].bare && all[k - 1] !== subj && all[k - 1].stuff)))) return false;
   // „Ich bin kein Hunger“, „ich bin nicht Wein“: one has it, or wants it.
   if (c.lemma === 'sein' && ['ich', 'wir', 'du'].includes(subj?.head) && c.pred?.kind === 'np' && !c.pred.job && (c.pred.stuff || ['hunger', 'durst'].includes(c.pred.head)) && !NAMED.test(c.pred.head)) return false;
-  // „viel alt“, „zu viel alt“: „viel“ makes a comparison („viel älter“).
-  if (all.some((e) => e.kind === 'adj' && (e.degree || []).includes('viel') && !(e.words || [e.word]).some((w) => /er$/u.test(w)))) return false;
+  // „viel älter“ and „viel zu alt“ are licensed. „Viel alt“ and „zu viel alt“ are not.
+  if (all.some(bareViel)) return false;
   if (all.some((e, k) => e.kind === 'adv' && e.word === 'sehr' && ['hunger', 'durst'].includes(all[k + 1]?.head))) return false;
   // A pointing word that is no object stands at the verb: „Wo ist der?“, never „Er ist hier der“.
   if (mid.some((e, k) => k > 0 && isPron(e) && POINTING.has(e.head) && e !== c.acc && e !== subj && !c.sub) || (c.lemma === 'sein' && at < 0 && mid.some((e, k) => k > 0 && isPron(e) && POINTING.has(e.head)))) return false;
@@ -218,7 +225,7 @@ export function certainlyNot(sentences) {
     if (c.lemma === 'sein' && subj && isPron(subj) && ['er', 'sie'].includes(subj.head) && c.pred?.kind === 'np' && !c.pred.job && KINSHIP.test(c.pred.head) && !personFits(subj, c)) return 'word';
     if (all.some((e, k) => e.kind === 'adv' && e.word === 'nicht' && all[k + 1]?.kind === 'np' && all[k + 1].det === 'ein' && !all[k + 1].list)) return 'word';
     if (c.lemma === 'sein' && ['ich', 'wir', 'du'].includes(subj?.head) && c.pred?.kind === 'np' && !c.pred.job && (c.pred.stuff || ['hunger', 'durst'].includes(c.pred.head)) && !NAMED.test(c.pred.head)) return 'verb';
-    if (all.some((e) => e.kind === 'adj' && (e.degree || []).includes('viel') && !(e.words || [e.word]).some((w) => /er$/u.test(w)))) return 'word';
+    if (all.some(bareViel)) return 'word';
     if (c.lemma === 'sein' && subj?.head === 'es' && all.some((e) => e !== subj && isPron(e) && POINTING.has(e.head)) && all.some((e) => e.bareClock)) return 'article';
     if (all.some((e) => e.kind === 'pp' && e.np?.kind === 'np' && e.np.bare && !e.np.list && ['schule', 'arbeit'].includes(e.np.head) && e.prep === 'nach')) return 'word';
   }
@@ -233,6 +240,8 @@ function personFits(subj, c) {
   return one ? genders.has('die') : genders.has('pl') || Boolean(c.pred.list || c.pred.heads?.length > 1);
 }
 const degreeOutOfOrder = (d) => d.some((w, k) => (w === 'nicht' && ['so', 'sehr', 'ganz', 'zu', 'ziemlich', 'mehr'].includes(d[k - 1])) || (w === 'noch' && ['nicht', 'sehr', 'so', 'ganz'].includes(d[k - 1])));
+const bareViel = e => e.kind==='adj' && (e.degree || []).some((w,i)=>w==='viel' && e.degree[i+1]!=='zu')
+  && !(e.words || [e.word]).some(word=>/er$/u.test(word));
 /** A possessive or „einen“ that stands for nothing said: „Ich habe meine besucht“; „Das ist meine“, „Ich nehme einen“, „ich möchte keinen“ are German. */
 function strayOwner(e, c) {
   if (!OWNING.has(e.head) || e.wh) return false;
@@ -288,7 +297,7 @@ function fragmentInOrder(c, isFare) {
 // A motion goal closes the middle field. A following manner phrase is common
 // speech (nach Berlin mit dem Zug / zu Fuß); time and adverbs precede the goal.
 const MOTION = set('gehen fahren kommen reisen fliegen laufen abfahren mitfahren zurückfahren zurückkommen');
-export function middleFieldInOrder(c) {
+export function middleFieldInOrder(c, allowLocativeSubject = false) {
   if (c.frag || c.around) return true;
   const mid = c.sub || c.imperative ? c.elems || [] : (c.elems || []).slice(c.before || 0);
   const nonTimePP = e => e.kind === 'pp' && !e.attr;
@@ -297,7 +306,12 @@ export function middleFieldInOrder(c) {
   // A source may introduce a new indefinite subject: "Fährt von hier ein Zug
   // nach Berlin?". It still cannot put that subject after the motion goal.
   const introduced = MOTION.has(c.lemma) && c.subj?.det === 'ein';
-  if (!availability && c.subj && !c.subj.infinitive && !isPron(c.subj) && subjectAt > 0 && mid.slice(0, subjectAt).some(e => nonTimePP(e) && !(introduced && ['von', 'aus'].includes(e.prep)))) return false;
+  // An existence report may put its location before its subject: „Leider fehlt im Zimmer ein Kissen.“
+  const existence = allowLocativeSubject && ['sein','dasein','fehlen','liegen','stehen','hängen'].includes(c.lemma);
+  const introducesSubject = e => (introduced && ['von','aus'].includes(e.prep))
+    || (existence && e.c==='d' && ['in','an','auf','bei','vor','hinter','neben','über','unter'].includes(e.prep));
+  if (!availability && c.subj && !c.subj.infinitive && !isPron(c.subj) && subjectAt > 0
+    && mid.slice(0, subjectAt).some(e => nonTimePP(e) && !introducesSubject(e))) return false;
   if (!MOTION.has(c.lemma)) return true;
   const goal = e => (e.kind === 'adv' && e.word === 'nach hause') || nonTimePP(e) && ['nach', 'zu', 'in', 'an', 'auf'].includes(e.prep)
     && !['fuss', 'fuß'].includes(e.np?.head)

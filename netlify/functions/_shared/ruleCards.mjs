@@ -9,21 +9,21 @@
 export const RULE_CARDS = {
   "accusative-intro": {
     "titleDe": "Der Akkusativ: den und einen",
-    "content": "Viele Verben verlangen ein Objekt im Akkusativ: brauchen, kaufen, bezahlen.\nNur das Maskulinum ändert die Form:\nder Kuchen → den Kuchen, ein Supermarkt → einen Supermarkt.\nFeminin, Neutrum und Plural bleiben gleich: die Quittung, das Geld, das Museum.\nBeispiele: Ich brauche einen Supermarkt und einen Markt.\nIch bezahle zwölf Euro für das Brot und den Kuchen. Der Markt am Park hat auch Brot.\nDie Form keinen kommt in Lektion 4.\nVorlieben: gern → lieber, gut → besser. Das Restaurant ist am Abend besser.\nEnglish: only masculine words change in the accusative — der becomes den, ein becomes einen.",
+    "content": "Nach brauchen, kaufen und bezahlen steht das Objekt im Akkusativ.\nNur das Maskulinum ändert die Form:\nder Kuchen → den Kuchen, ein Supermarkt → einen Supermarkt.\nFeminin, Neutrum und Plural bleiben gleich: die Quittung, das Geld, das Museum.\nBeispiele: Ich brauche einen Supermarkt und einen Markt.\nJa. Ich bezahle zwölf Euro für das Brot und den Kuchen.\nDie Form keinen kommt in Lektion 4.\nVorlieben: gern → lieber, gut → besser.\nLieber das Museum. Das Restaurant ist am Abend besser.\nEnglish: only masculine words change in the accusative — der becomes den, ein becomes einen.",
     "commonMistakes": [
       {
-        "wrong": "Ich brauche ein Supermarkt.",
-        "correct": "Ich brauche einen Supermarkt.",
+        "wrong": "Ich brauche ein Supermarkt und einen Markt.",
+        "correct": "Ich brauche einen Supermarkt und einen Markt.",
         "explanationDe": "Nach brauchen steht der Akkusativ. Maskulin wird ein zu einen."
       },
       {
-        "wrong": "Ich bezahle der Kuchen.",
-        "correct": "Ich bezahle den Kuchen.",
-        "explanationDe": "bezahlen verlangt den Akkusativ: der Kuchen wird den Kuchen."
+        "wrong": "Ja. Ich bezahle zwölf Euro für das Brot und der Kuchen.",
+        "correct": "Ja. Ich bezahle zwölf Euro für das Brot und den Kuchen.",
+        "explanationDe": "Nach für steht der Akkusativ: der Kuchen wird den Kuchen."
       },
       {
-        "wrong": "Ich bezahle den Quittung.",
-        "correct": "Ich bezahle die Quittung.",
+        "wrong": "Ja. Ich brauche den Quittung, bitte.",
+        "correct": "Ja. Ich brauche die Quittung, bitte.",
         "explanationDe": "Feminin bleibt gleich: die Quittung ist auch im Akkusativ die Quittung."
       }
     ]
@@ -51,7 +51,7 @@ export const RULE_CARDS = {
   },
   "basic-sentence-structure": {
     "titleDe": "Der Satz: das Verb steht auf Position 2",
-    "content": "Im Aussagesatz steht das Verb an zweiter Stelle: Sie gehen geradeaus.\nSteht eine Angabe vorn, rutscht das Subjekt hinter das Verb: Dann gehen Sie links.\nAuch in der W-Frage steht das Verb auf Position 2: Wie komme ich zum Rathaus?\nBeispiele: Zuerst gehen Sie geradeaus bis zur Kirche.\nDa ist die Apotheke und auch die Bank. Rechts ist die Haltestelle.\nDie U-Bahn fährt ins Zentrum. Da ist auch die Brücke.\nFeste Wendungen für den Weg: zum Rathaus, zur Kirche, an der Ecke.\nDie Regel dahinter kommt in Lektion 11.\nEnglish: the verb is the second element — if anything else opens the sentence, the subject moves behind the verb.",
+    "content": "Im Aussagesatz steht das Verb auf Position 2: Sie gehen geradeaus.\nSteht eine Angabe vorn, rutscht das Subjekt hinter das Verb: Dann gehen Sie links.\nAuch in der W-Frage steht das Verb auf Position 2: Wie komme ich zum Rathaus?\nBeispiele: Zuerst gehen Sie geradeaus bis zur Kirche.\nDa ist die Apotheke und auch die Bank. Dann gehen Sie an der Ecke links.\nNehmen Sie die Straßenbahn ins Zentrum. Da ist auch die Brücke.\nBei Bitten steht das Verb vorn: Gehen Sie geradeaus. Nehmen Sie die Straßenbahn.\nFeste Wendungen für den Weg: zum Rathaus, zur Kirche, an der Ecke.\nDie Regel dahinter kommt in Lektion 11.\nEnglish: statements and questions with a question word use verb-second order. Learn Gehen Sie … and Nehmen Sie … as fixed requests.",
     "commonMistakes": [
       {
         "wrong": "Dann Sie gehen links.",
@@ -64,9 +64,9 @@ export const RULE_CARDS = {
         "explanationDe": "In der W-Frage steht das Verb auf Position 2."
       },
       {
-        "wrong": "Die Haltestelle rechts ist.",
-        "correct": "Rechts ist die Haltestelle.",
-        "explanationDe": "Das Verb steht nicht am Satzende. Im Aussagesatz steht es auf Position 2."
+        "wrong": "Zuerst Sie gehen geradeaus bis zur Kirche.",
+        "correct": "Zuerst gehen Sie geradeaus bis zur Kirche.",
+        "explanationDe": "Das Verb bleibt auf Position 2. Das Subjekt steht dahinter."
       }
     ]
   },
@@ -172,12 +172,12 @@ export const RULE_CARDS = {
   },
   "negation": {
     "titleDe": "nicht oder kein?",
-    "content": "kein verneint ein Nomen mit unbestimmtem Artikel oder ohne Artikel:\neine Lampe → keine Lampe, ein Spiegel → kein Spiegel, im Akkusativ keinen Rabatt.\nnicht verneint alles andere: ein Verb, ein Adjektiv oder ein Nomen mit bestimmtem Artikel.\nSatznegation: nicht steht meist spät, vor dem letzten Verbteil (Vorsilbe/Infinitiv/Partizip): Ich kaufe heute nicht ein. Ohne Verbteil auch am Satzende.\nWortnegation: nicht steht direkt vor dem Wort: nicht heute, sondern morgen.\nIm Hotel: Hier ist keine Lampe und kein Spiegel.\nJa, das Kissen ist da, aber die Steckdose funktioniert nicht.\nDie Decke und die Wand sind nicht schön. Haben Sie keinen Rabatt?\nEnglish: kein replaces ein/no article; nicht ends clauses or precedes their final prefix/infinitive/participle; for contrast, nicht precedes the contrasted word.",
+    "content": "kein verneint ein Nomen mit unbestimmtem Artikel oder ohne Artikel:\neine Bettdecke → keine Bettdecke, ein Spiegel → kein Spiegel, im Akkusativ keinen Spiegel.\nnicht verneint alles andere: ein Verb, ein Adjektiv oder ein Nomen mit bestimmtem Artikel.\nSatznegation: nicht steht meist spät, vor dem letzten Verbteil (Vorsilbe/Infinitiv/Partizip): Ich kaufe heute nicht ein. Ohne Verbteil auch am Satzende.\nWortnegation: nicht steht direkt vor dem Wort: nicht heute, sondern morgen.\nIm Hotel: Im Zimmer ist keine Bettdecke.\nJa, das Kissen ist da, aber die Steckdose funktioniert nicht.\nJa, die Lampe funktioniert. Es gibt aber keinen Spiegel an der Wand.\nEnglish: kein replaces ein/no article; nicht ends clauses or precedes their final prefix/infinitive/participle; for contrast, nicht precedes the contrasted word.",
     "commonMistakes": [
       {
-        "wrong": "Im Flur ist nicht Lampe.",
-        "correct": "Im Flur ist keine Lampe.",
-        "explanationDe": "Ein Nomen ohne bestimmten Artikel verneint man mit kein: keine Lampe."
+        "wrong": "Im Zimmer ist nicht Bettdecke.",
+        "correct": "Im Zimmer ist keine Bettdecke.",
+        "explanationDe": "Ein Nomen ohne bestimmten Artikel verneint man mit kein: keine Bettdecke."
       },
       {
         "wrong": "Die Steckdose funktioniert kein.",
@@ -185,15 +185,15 @@ export const RULE_CARDS = {
         "explanationDe": "Ein Verb verneint man immer mit nicht."
       },
       {
-        "wrong": "Haben Sie kein Rabatt?",
-        "correct": "Haben Sie keinen Rabatt?",
-        "explanationDe": "Rabatt ist maskulin: Im Akkusativ heißt es keinen Rabatt."
+        "wrong": "Es gibt kein Spiegel.",
+        "correct": "Es gibt keinen Spiegel.",
+        "explanationDe": "Spiegel ist maskulin: Im Akkusativ heißt es keinen Spiegel."
       }
     ]
   },
   "nominative-case": {
     "titleDe": "Der Nominativ: wer oder was?",
-    "content": "Lektion 3 hat das Objekt gezeigt: den Onkel.\nDas Subjekt dagegen steht im Nominativ, und danach fragt man mit wer:\nWer ist das? — Mein Onkel ist groß.\nNach sein steht das zweite Nomen ebenfalls im Nominativ: Das ist mein Bruder.\nDie Artikel im Nominativ: der Opa, die Oma.\nFrüher: ich/sie war, ich/sie hatte. Nein, sie war nur müde. Sie hatte keine Zeit.\nBeispiele: Wer ist die Frau da? Ihr Haar ist lang.\nDas ist meine Tante. Ihr Gesicht ist schön.\nSein Bein und sein Arm sind lang.\nEnglish: the subject stands in the nominative, and so does the noun after sein.",
+    "content": "Lektion 3: der Kuchen → den Kuchen (Objekt im Akkusativ). Das Subjekt steht im Nominativ: Der Kuchen ist gut. Bei Personen fragen Sie mit wer: Wer ist das? — Mein Onkel ist groß. Auch nach sein steht der Nominativ: Das ist mein Bruder. Artikel: der Opa, die Oma. Präteritum (früher): ich/er/sie war, ich/er/sie hatte.\nNein, sie war nur müde. Sie hatte keine Zeit.\nWer ist die Frau da? Ihr Haar ist lang.\nDas ist mein Bruder. Sein Bein und sein Arm sind lang.\nDas ist meine Tante. Ihr Gesicht ist schön.\nEnglish: the subject stands in the nominative, and so does the noun after sein.",
     "commonMistakes": [
       {
         "wrong": "Das ist meinen Bruder.",
@@ -235,17 +235,17 @@ export const RULE_CARDS = {
   },
   "numbers-counting": {
     "titleDe": "Zahlen ab 20 und die Ordnungszahlen",
-    "content": "Zahlen über 20 liest man von hinten nach vorn:\n21 ist einundzwanzig, 48 ist achtundvierzig.\nDie zwei Zahlen stehen mit und in einem Wort: achtundvierzig, einundzwanzig.\nDer Hunderter steht vorn: 480 ist vierhundertachtzig.\nDie Ordnungszahl bekommt bis 19 die Endung -te: das dritte Stockwerk, die erste Wohnung.\nAb 20 heißt die Endung -ste: der zwanzigste Mai.\nIn der Anzeige: Die Miete ist vierhundertachtzig Euro. Der Keller kostet zwanzig Euro.\nDas dritte Stockwerk ist frei. Die Nachbarin hat die erste Wohnung.\nEnglish: numbers above twenty are read back to front — einundzwanzig is one-and-twenty.",
+    "content": "Zahlen über 20 liest man von hinten nach vorn:\nDie zwei Zahlen stehen mit und in einem Wort: einundzwanzig.\nDer Hunderter steht vorn.\nDie Wohnung hat die Nummer einundzwanzig. Das Haus hat einen Garten.\nOrdnungszahl: meist -te bis 19, ab 20 -ste: zwanzigste. Unregelmäßig: erste, dritte.\nOrt: im ersten Stock, im dritten Stock; Erdgeschoss unten, erster Stock darüber.\nGröße: 54 Quadratmeter. Räume: Es gibt eine Küche.\nDie Miete ist vierhundertachtzig Euro im Monat. Der Keller kostet zwanzig Euro.\nJa. Im dritten Stock. Die Treppe ist rechts.\nMiete: Was kostet die Wohnung? Wie viel kostet sie? Wie hoch ist die Miete?\nEnglish: numbers above twenty are read back to front — einundzwanzig is one-and-twenty.",
     "commonMistakes": [
       {
-        "wrong": "Die Miete ist achtvierzig Euro.",
-        "correct": "Die Miete ist achtundvierzig Euro.",
-        "explanationDe": "Die zwei Zahlen stehen mit und in einem Wort: achtundvierzig, einundzwanzig."
+        "wrong": "Die Wohnung hat die Nummer zwanzigeins.",
+        "correct": "Die Wohnung hat die Nummer einundzwanzig.",
+        "explanationDe": "Die zwei Zahlen stehen mit und in einem Wort: einundzwanzig."
       },
       {
-        "wrong": "Das drei Stockwerk ist frei.",
-        "correct": "Das dritte Stockwerk ist frei.",
-        "explanationDe": "Die Ordnungszahl bekommt die Endung -te: das dritte Stockwerk, die erste Wohnung."
+        "wrong": "Ich wohne im dritte Stock.",
+        "correct": "Ich wohne im dritten Stock.",
+        "explanationDe": "Lernen Sie die feste Ortsangabe: im dritten Stock."
       },
       {
         "wrong": "der zwanzigte Mai",
@@ -371,7 +371,7 @@ export const RULE_CARDS = {
   },
   "question-words": {
     "titleDe": "W-Fragen: das Fragewort steht vorn",
-    "content": "In der W-Frage steht das Fragewort auf Position 1 und das Verb direkt dahinter:\nWann fährt der Zug? Wie oft kommt der Bus?\nWer fragt nach der Person, was nach der Sache, wo nach dem Ort,\nwohin nach der Richtung, warum nach dem Grund, wie viel nach der Menge\nund wie lange nach der Dauer.\nHöflich: Ich würde gern mitkommen.\nAus dem Dialog: Wann fährt der Zug? Um wie viel Uhr?\nWarum so früh? Wer kommt mit? Wohin fahren wir im Urlaub?\nEnglish: the question word comes first and the verb second — Wann fährt der Zug?",
+    "content": "In der W-Frage steht das Fragewort auf Position 1 und das Verb direkt dahinter:\nWann fährt der Zug ab? Wie oft fährt der Bus?\nWer fragt nach der Person, was nach der Sache, wo nach dem Ort,\nwohin nach der Richtung, warum nach dem Grund, wie viel nach der Menge\nund wie lange nach der Dauer.\nHöflich: Ich würde gern mitkommen.\nAus dem Dialog: Ich würde gern mitkommen. Wann fährt der Zug ab?\nIch fahre oft so früh. Wie oft fährt der Bus?\nEnglish: the question word comes first and the verb second — Wann fährt der Zug ab?",
     "commonMistakes": [
       {
         "wrong": "Wann der Zug fährt?",

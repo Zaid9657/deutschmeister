@@ -4,12 +4,13 @@ import Button from '../ui/Button.jsx';
 import Card from '../ui/Card.jsx';
 import OtterSays from '../illustrations/OtterSays.jsx';
 import StageShell from './StageShell.jsx';
-import { TaskArabicHelp, FeedbackArabicHelp } from './ArabicHelp.jsx';
+import ArabicHelp, { TaskArabicHelp, FeedbackArabicHelp } from './ArabicHelp.jsx';
 import PlayButton from './PlayButton.jsx';
 import ReadAloudLine from './ReadAloudLine.jsx';
 import { useAuth } from '../../contexts/AuthContext';
 import { checkSpeakingSupport } from '../speaking/mediaSupport.js';
 import { RESULT } from '../../lib/lesson/check.js';
+import { checkResultArabic } from '../../lib/lesson/arabicHelp.js';
 import { beyondStart, BEYOND, canDoShown, capitalsOnly, checkTurns, chosenWord, faultHintKey, modelAnswer, ownAnswer, partsToRepeat, spokenShown, spokenTarget, typedResult, uncheckedWords, writtenOnly } from '../../lib/lesson/finalCheck.js';
 import { shownLines } from '../../lib/course/canDo.js';
 import { t, useLessonLang } from '../../lib/lesson/strings.js';
@@ -17,7 +18,7 @@ import { t, useLessonLang } from '../../lib/lesson/strings.js';
 const SPOKEN_TRIES = 2;
 
 /** One turn: the partner's line (the check's `partner`), the task, then a spoken or typed answer with one more try. */
-function CheckTurn({ turn, n, total, part, lektion, partner, opening, canSpeak, onBack, onOutcome }) {
+function CheckTurn({ turn, n, total, part, lektion, partner, opening, openingEn, canSpeak, onBack, onOutcome }) {
   const [lang] = useLessonLang();
   const de = lang === 'de';
   const [mode, setMode] = useState(canSpeak && !writtenOnly(turn) ? 'speak' : 'type');
@@ -72,6 +73,7 @@ function CheckTurn({ turn, n, total, part, lektion, partner, opening, canSpeak, 
       onPrimary={() => onOutcome({ outcome, revealed: showLetters, listened: listening && heard && outcome === 'shown' }, answer)}
     >
       {n === 1 && <OtterSays lektionId={lektion.id} className="mb-5">{opening}</OtterSays>}
+      {n === 1 && openingEn && <TaskArabicHelp taskEn={openingEn} />}
       <TaskArabicHelp taskEn={turn.taskEn} />
       {turn.cue && (
         <Card tone="wash" className="mb-4 p-5">
@@ -200,7 +202,7 @@ export default function CheckStage({ stage, lektion, onBack, onDone, resume = nu
   if (outcomes.length < turns.length) {
     const n = outcomes.length + 1;
     return <CheckTurn key={`${retake}-${n}`} turn={turns[n - 1]} n={n} total={turns.length} part={stage.part} lektion={lektion} canSpeak={canSpeak}
-      partner={stage.check.partner} opening={stage.check.open?.[de ? 'de' : 'en']}
+      partner={stage.check.partner} opening={stage.check.open?.[de ? 'de' : 'en']} openingEn={stage.check.open?.en}
       onBack={n === 1 ? onBack : back} onOutcome={(o, a) => { setOutcomes([...outcomes, o]); setAnswers([...answers, a || '']); }} />;
   }
 
@@ -210,6 +212,7 @@ export default function CheckStage({ stage, lektion, onBack, onDone, resume = nu
   // What really comes after this Lektion (buildGuided's `stage.next`): Lektion 3 leads to a checkpoint, Lektion 12 has no Lektion 13.
   const next = stage.next || { kind: 'lektion', nr: lektion.nr + 1 };
   const nextName = t(`check.next.${next.kind}`, lang, { nr: next.nr });
+  const resultArabic = checkResultArabic(stage.check, shown, partsToRepeat(stage.check.repeat, shown, 'ar'), next);
   return (
     <StageShell
       eyebrow={t('check.eyebrow.done', lang)}
@@ -239,6 +242,7 @@ export default function CheckStage({ stage, lektion, onBack, onDone, resume = nu
             </li>
           ))}
         </ul>
+        <ArabicHelp text={resultArabic} />
       </Card>
     </StageShell>
   );

@@ -1,6 +1,7 @@
 import { buildSoundItems, nounsOf } from './guidedSound.js';
 import { metIn } from './wortfeldPacing.js';
 import { courseLexicon, nextAfter } from './finalCheck.js';
+import { CURRICULUM_A11 } from '../../data/curricula/a11.js';
 
 export const SCENE_PHASES = ['hear', 'meaning', 'say'];
 export const sceneStep = (index) => `scene:${Math.floor(index / SCENE_PHASES.length) + 1}:${SCENE_PHASES[index % SCENE_PHASES.length]}`;
@@ -27,7 +28,7 @@ export function buildGuided(options, buildLegacy) {
   });
   const byKind = (kind) => legacy.stages.find((s) => s.kind === kind);
   const part = (kind, n) => ({ ...byKind(kind), part: n });
-  const soundItems = buildSoundItems(lektion, nounsOf(options.curriculum?.lektionen || [lektion]));
+  const soundItems = buildSoundItems(lektion, nounsOf([...CURRICULUM_A11.lektionen, ...(options.curriculum?.lektionen || [lektion])]));
   const read = lektion.guided.read;
   const stages = [
     ...legacy.stages.filter((s) => s.kind === 'warmup'),

@@ -757,11 +757,16 @@ function buildHoerenDictation(ctx) {
 // A word whose answer is already printed goes to the BACK of the draw, never out
 // of it, and a seat that had to take one is recorded (see checkpointReport).
 function buildHoerenWords(ctx) {
-  const { checkpoint, rng, chapter } = ctx;
+  const { checkpoint, rng, chapter, pool } = ctx;
   const items = [];
 
   // „Welches Wort hören Sie?“ asks for a word: „die Zahlen 0–10“ names a list (round-1 walk, checkpoint 1).
-  const words = shuffle(wortfeldWords(chapter), rng).filter((word, i, all) => all.findIndex((w) => w.de === word.de) === i && !/\d\s*[–-]\s*\d/.test(word.de));
+  const words = shuffle(wortfeldWords(chapter), rng).filter((word, i, all) => {
+    // A word card can contain a whole phrase with a construction taught later.
+    const h = pool?.wordHorizon?.[word.de];
+    return all.findIndex(w => w.de === word.de) === i && !/\d\s*[–-]\s*\d/.test(word.de)
+      && (h === undefined || (h !== null && h <= checkpoint.afterLektion));
+  });
   const probe = (w) => ({
     section: 'hoeren', kind: 'wordChoice', promptDe: 'Welches Wort hören Sie?', answer: w.de, accepted: [w.de],
   });

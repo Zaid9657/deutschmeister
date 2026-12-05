@@ -49,6 +49,8 @@ test('findResumableAttempt tells "no attempt" (null) apart from a failed lookup 
   }
 });
 
+// The start handler now imports the real version seeder; keep the VM's imported dependencies complete.
+const { listeningAttemptAnswers } = await import('../src/services/examScoring.js');
 const overview = read('src/pages/Modelltest/ModelltestOverview.jsx');
 
 /** The overview's hooks-and-handlers section (everything before its first early return) in a VM. */
@@ -67,7 +69,7 @@ function overviewHarness({ lookup, search = '' }) {
     useParams: () => ({ examSlug: 'telc-b1' }),
     useNavigate: () => (to, opts) => navigated.push([to, opts]),
     useSearchParams: () => [new URLSearchParams(search)],
-    FORM_KEY, formNumber, hasForm, mockForm,
+    FORM_KEY, formNumber, hasForm, mockForm, listeningAttemptAnswers,
     useAuth: () => ({ user: { id: 'u1' } }),
     resolveModelltest: () => ({ key: 'telc_b1', mock: STUB_MOCK }),
     useState(initial) {

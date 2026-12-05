@@ -217,7 +217,9 @@ function repairArticleCue(item) {
   const sentenceKind = missingSentenceArticle(item);
   const kind = sentenceKind || articleAnswerKind(item);
   if (!kind) return null;
-  const cue = sentenceKind ? SENTENCE_ARTICLE_CUE[kind] : ARTICLE_CUE[kind];
+  const choice = Array.isArray(item.options) && item.options.length > 0;
+  const cue = sentenceKind ? SENTENCE_ARTICLE_CUE[kind] : choice ? (kind === 'indefinite' ? '(ein)' : '(der/die/das)') : ARTICLE_CUE[kind];
+  if (choice && item.questionEn) item.questionEn = item.questionEn.trim() + (kind === 'indefinite' ? ' (use ein)' : ' (use der/die/das)');
   const before = item.questionDe;
   item.questionDe = `${String(item.questionDe).trim()} ${cue}`;
   return { id: item.id, topic: item.topic, kind, shape: sentenceKind ? 'sentence' : 'gap', before, after: item.questionDe };
@@ -341,6 +343,13 @@ const determinacyRepaired = [];
 function repairDeterminacy(item) {
   const q = String(item.questionDe || '');
   const key = String(item.answer || '').trim();
+  // A negation about an earlier thing does not select the answer to this gap.
+  if (item.type === 'fill_blank' && /^(?:nicht|kein\w*)$/iu.test(key) && q.includes(' — ') && !/nein|vernein|negativ/iu.test(q)
+    && !/nicht|kein|vernein|nein|negativ/iu.test(q.slice(q.lastIndexOf(' — ')))) {
+    item.questionDe += ' (nicht/kein)';
+    item.questionEn = `${item.questionEn || ''} Use the negative form.`.trim();
+    determinacyRepaired.push(`${item.id}:negative-gap`);
+  }
   if (/^Sie ___/.test(q) && SIE_CUE_RE.test(q) && /t$/.test(key)) {
     item.questionDe = q.replace(SIE_CUE_RE, '($1, sie = eine Frau)');
     determinacyRepaired.push(`${item.id}:sie`);
@@ -1340,6 +1349,27 @@ if (level === 'a1.1') for (const item of items) {
   if (!String(item.questionEn || '').includes('Write the whole sentence.')) item.questionEn = [item.questionEn, 'Write the whole sentence.'].filter(Boolean).join(' ');
 }
 
+// An isolated du-question drills the learner-to-learner form, not the practice's register.
+// Give the entire gap a speaker and keep its location, conjugation cue and answer.
+if (level === 'a1.2') for (const item of items) {
+  if (item.topic !== 'stem-changing-verbs' || item.type !== 'fill_blank' || !/^___\s+du\b[^?]*\?/u.test(item.questionDe)) continue;
+  item.questionDe = 'Fragen Sie eine Freundin. ' + item.questionDe;
+  item.questionEn = 'Ask a friend. ' + item.questionEn;
+}
+
+// A gap with du or ihr is a line said to someone in the household dialogue. Leave existing named dialogue intact.
+if (level === 'a1.2') for (const item of items) {
+  if (item.topic !== 'imperative' || item.type !== 'fill_blank'
+      || !/(?:^|[.!?]\s+)___\s+[^!?.]*!/u.test(item.questionDe)) continue;
+  const person = imperativePerson(item);
+  if (person === 'du') {
+    item.questionDe = 'Bitten Sie Tim. ' + item.questionDe;
+    item.questionEn = 'Ask Tim. ' + item.questionEn;
+  } else if (person === 'ihr') {
+    item.questionDe = 'Bitten Sie Lena und Tim. ' + item.questionDe;
+    item.questionEn = 'Ask Lena and Tim. ' + item.questionEn;
+  }
+}
 // Last: authored corrections and automatic cues have both reached their final
 // German wording. Carry every binding cue into the learner's English hint.
 for (const item of items) {
@@ -1386,7 +1416,11 @@ const out = { level, builtFrom: cache.dumpedAt, count: items.length, items };
 // DaF review #3 (A1.2) BLOCKER 2: the checkpoint's dictation and read-aloud pickers read this map, so
 // no checkpoint makes the learner type or say a dialogue line built on grammar taught later.
 const lineHorizon = lineHorizons(level);
-if (lineHorizon) out.lineHorizon = lineHorizon;
+if (lineHorizon) {
+  out.lineHorizon = lineHorizon;
+  out.wordHorizon = Object.fromEntries(lexSpec.curriculum.lektionen.flatMap(l =>
+    l.wortfeld.map(w => [w.de, horizonOf({ answer: w.de })])));
+}
 const target = new URL(`../src/data/lessonPools/${level.replace('.', '')}.json`, import.meta.url);
 writeFileSync(target, JSON.stringify(out, null, 1) + '\n');
 

@@ -6,7 +6,7 @@ import { CURRICULUM_A11 as c } from '../src/data/curricula/a11.js';
 import buildLesson from '../src/lib/lesson/buildLesson.js';
 import { CURRICULUM_A12 as c12 } from '../src/data/curricula/a12.js';
 import { lektionMinutesEstimate, lektionPartEstimate } from '../src/data/curricula/a11.meta.js';
-import { packRun, readRun, saveRun, resumeStageIndex } from '../src/lib/lesson/runState.js';
+import { packRun, readRun, saveRun, resumeStageIndex, migrateRun } from '../src/lib/lesson/runState.js';
 import { stageSteps } from '../src/lib/lesson/stageReach.js';
 import { sessionCompleted } from '../src/lib/lesson/sessions.js';
 import { A11_ART } from '../src/data/curricula/a11.art.js';
@@ -20,7 +20,7 @@ import { checkAnswer, checkOptionsFor, RESULT } from '../src/lib/lesson/check.js
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const pool = JSON.parse(read('src/data/lessonPools/a11.json'));
 const build = (lektion, attempt = 1) => buildLesson({ curriculum: c, lektion, pool, attempt });
-const draftLesson = (lesson) => ({ ...lesson, flow: 'guided', ...JSON.parse(read(`docs/course-factory/a11-guided/content/l${String(lesson.nr).padStart(2, '0')}.json`)) });
+const draftLesson = (lesson) => ({ ...structuredClone(lesson), flow: 'guided', ...JSON.parse(read(`docs/course-factory/a11-guided/content/l${String(lesson.nr).padStart(2, '0')}.json`)) });
 
 test('one shared sound classifier accepts every original shape and rejects ambiguous or unsupported markings', () => {
   const examples = {
@@ -312,34 +312,48 @@ test('say cues come from the immediately preceding original dialogue line across
   }
 });
 
-test('legacy saved runs restart cleanly for every newly guided lesson, while guided saves and A1.2 still resume', () => {
+// Phase B: silently dropping a changed flow lost a learner's place. The same
+// stage and count can resume; missing/changed stages need an explained restart.
+test('flow changes preserve safe legacy positions for guests and owners, without copying check evidence', () => {
   const previousWindow = globalThis.window;
   const data = new Map();
-  globalThis.window = { localStorage: { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) } };
+  globalThis.window = { localStorage: { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) } };
   const now = Date.now();
   try {
-    for (const lesson of c.lektionen.slice(1)) {
-      const legacy = packRun({ stageKey: 'practice', stageIndex: 5, itemIndex: 4, attempt: 3, attempts: [{ itemId: 'old', correct: true }], misses: ['old'] }, now);
-      for (const owner of [null, 'owner']) {
-        data.clear();
-        for (const tagged of [true, false]) {
-          const saved = { ...legacy }; if (!tagged) delete saved.flow;
-          saveRun(c.level, lesson.id, saved, owner);
-          const resumed = readRun(c.level, lesson.id, now, owner, lesson.flow);
-          assert.equal(resumed, null, `${lesson.id} ${owner} ${tagged}`);
-          assert.equal(resumeStageIndex(build(lesson).stages, resumed), 0);
+    for (const curriculum of [c, c12]) {
+      const ownPool = JSON.parse(read('src/data/lessonPools/' + curriculum.level.replaceAll('.', '') + '.json'));
+      for (const lesson of curriculum.lektionen.filter(l => l.flow === 'guided')) {
+        const inputs = { curriculum, pool: ownPool, attempt: 3 };
+        const stages = buildLesson({ ...inputs, lektion: lesson }).stages;
+        const previous = buildLesson({ ...inputs, lektion: { ...lesson, flow: undefined } }).stages;
+        for (const owner of [null, 'owner']) for (const tagged of [true, false]) {
+          data.clear();
+          const saved = packRun({ stageKey: 'practice', stageIndex: 5, itemIndex: 4, attempt: 3, attempts: [{ itemId: 'old', correct: true }] }, now);
+          if (!tagged) delete saved.flow;
+          saveRun(curriculum.level, lesson.id, saved, owner);
+          const candidate = readRun(curriculum.level, lesson.id, now, owner, lesson.flow);
+          assert.equal(candidate.flowChanged, true);
+          const mapped = migrateRun(candidate, stages, previous);
+          assert.equal(mapped.status, 'mapped');
+          assert.equal(mapped.run.stageKey, 'practice');
+          assert.equal(mapped.run.itemIndex, 4);
+          assert.deepEqual(mapped.run.attempts, saved.attempts);
+          assert.equal(mapped.run.check, null);
+          assert.equal(resumeStageIndex(stages, mapped.run), stages.findIndex(s => s.key === 'practice'));
+          const changed = { ...candidate, stageKey: 'dialog', itemIndex: 0 };
+          assert.deepEqual(migrateRun(changed, stages, previous), { run: null, status: 'restart' });
+          const guided = packRun({ flow: lesson.flow, stageKey: 'sound', stageIndex: 3, itemIndex: 1 }, now);
+          saveRun(curriculum.level, lesson.id, guided, owner);
+          assert.deepEqual(readRun(curriculum.level, lesson.id, now, owner, lesson.flow), guided);
         }
-        const guided = packRun({ flow: lesson.flow, stageKey: 'sound', stageIndex: 3, itemIndex: 1 }, now);
-        saveRun(c.level, lesson.id, guided, owner);
-        assert.deepEqual(readRun(c.level, lesson.id, now, owner, lesson.flow), guided);
       }
     }
-    const lesson = c12.lektionen[0], legacy = packRun({ stageKey: 'practice', itemIndex: 4 }, now);
+    const lesson = c12.lektionen[1], legacy = packRun({ stageKey: 'practice', itemIndex: 4 }, now);
     saveRun(c12.level, lesson.id, legacy);
-    assert.deepEqual(readRun(c12.level, lesson.id, now, null, lesson.flow || 'legacy'), legacy);
+    assert.deepEqual(readRun(c12.level, lesson.id, now, null, 'legacy'), legacy);
     const player = read('src/pages/lesson/LessonPlayerPage.jsx');
-    assert.match(player, /readRun\(curriculum.level, lektion.id, Date.now\(\), owner, lektion.flow \|\| 'legacy'\)/);
-    assert.match(player, /useState\(\(\) => \(resumed \? resumed.attempt : 1\)\)/);
+    assert.match(player, /migrateRun\(storedRun, current, previous, lektion.guided\?\.previousFlow\)/);
+    assert.match(player, /run\.flow\.\$\{migration.status\}/);
   } finally { if (previousWindow === undefined) delete globalThis.window; else globalThis.window = previousWindow; }
 });
 

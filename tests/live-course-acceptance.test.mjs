@@ -39,10 +39,13 @@ test('„gerne“ and „gern“ are the same answer wherever gern is the key, a
     const gerne = item.answer.replace(/(?<!\p{L})gern(?!\p{L})/u, 'gerne');
     assert.equal(grade(item, gerne), RESULT.CORRECT, `${item.id}: ${gerne}`);
   }
-  const books = servable.find((item) => item.id === 'a68c2007-8c6d-5e15-906c-7cb300ed9fee');
-  assert.equal(grade(books, 'Du liest gerne Bücher.'), RESULT.CORRECT);
-  assert.equal(grade(books, 'Du liest Bücher gerne.'), RESULT.CORRECT);
-  assert.equal(grade(books, 'Du lesen gerne Bücher.'), RESULT.WRONG);
+  // The rebuilt L2 no longer serves the books item. This live A1.1 task
+  // protects the same gern/gerne + middle-field rule, including wrong agreement.
+  const music = servable.find((item) => item.type === 'sentence_building' && item.answer === 'Frau Krause hört gern Musik.');
+  assert.ok(music, 'a live gern key with two licensed middle-field orders');
+  assert.equal(grade(music, 'Frau Krause hört gerne Musik.'), RESULT.CORRECT);
+  assert.equal(grade(music, 'Frau Krause hört Musik gerne.'), RESULT.CORRECT);
+  assert.equal(grade(music, 'Frau Krause hören gerne Musik.'), RESULT.WRONG);
   // „gerner“ is not a variant of anything.
   assert.equal(checkAnswer('Ich gehe gerner ins Kino.', ['Ich gehe gern ins Kino.'], {}).result, RESULT.WRONG);
 });

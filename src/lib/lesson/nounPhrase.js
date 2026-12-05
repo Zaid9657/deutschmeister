@@ -138,14 +138,18 @@ export function phraseFault(text, { readings, isVerbNoun = () => false, isLangua
   return /\bum\s+(?:\S+\s+){1,2}(?:uhr\s+)?bis\s+(?:\d|\p{L}+(?:\s+uhr)?)/iu.test(String(text)) && !f.includes('von');
 }
 
-/** „Meine Onkel kommt.“, „Mein Tante kommt.“, „Meine Nachbarn kommt.“: a noun subject before its verb, in number. */
-export function subjectNumberFault(text, { readings }) {
+/** A subject determiner must fit the nominative before its noun can agree with the verb. */
+export function subjectFormFault(text, { readings }) {
   const m = String(text || '').trim().match(/^(\p{L}+)\s+(\p{Lu}\p{L}*)\s+(kommt|kommen|ist|sind|spricht|sprechen|wohnt|wohnen|hat|haben)\b/u);
-  if (!m) return false;
+  if (!m) return null;
   const d = plain(m[1]);
-  if (!DET.test(d)) return false;
+  if (!DET.test(d)) return null;
   const r = readings(m[2]);
-  if (!r) return false;
+  if (!r) return null;
+  const nominative = r.filter(g => fits(d, g, NOM));
+  if (!nominative.length) return 'article';
   const plural = /^(?:kommen|sind|sprechen|wohnen|haben)$/.test(m[3]);
-  return !r.some((g) => (g === 'pl') === plural && fits(d, g, NOM));
+  return nominative.some(g => (g === 'pl') === plural) ? null : 'agreement';
 }
+
+export const subjectNumberFault = (text, options) => Boolean(subjectFormFault(text, options));

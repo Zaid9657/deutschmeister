@@ -1,6 +1,6 @@
 // Course-home ticks require the individual final-check evidence saved on this device.
 // A chapter pass has no per-can-do or skill evidence and cannot supply missing ticks.
-import { A11_META } from '../../data/curricula/a11.meta.js';
+import { metaForLektion } from '../../data/curricula/meta.js';
 
 // ponytail: an id is `<lektionId>#<n>`, the line's place in `lektion.canDo`; give the entries
 // explicit ids if can-dos are ever reordered, or stored evidence would point at the wrong line.
@@ -10,9 +10,9 @@ export const canDoId = (lektionId, i) => `${lektionId}#${i + 1}`;
 export const checkpointFor = (curriculum, nr) =>
   [...(curriculum.checkpoints || [])].sort((a, b) => a.afterLektion - b.afterLektion).find((cp) => cp.afterLektion >= nr) || null;
 
-/** A Lektion's can-do lines in the chrome language. English exists for A1.1 only (its meta module). */
+/** A Lektion's can-do lines in the chrome language. English comes from the curriculum's registered meta module. */
 export function canDoLines(lektion, lang = 'en') {
-  const en = lang === 'de' ? null : A11_META.lektionIntro[lektion.id]?.canDoEn;
+  const en = lang === 'de' ? null : metaForLektion(lektion)?.lektionIntro[lektion.id]?.canDoEn;
   return (lektion.canDo || []).map((de, i) => en?.[i] || de);
 }
 
@@ -35,4 +35,12 @@ export function canDoList(curriculum, done = new Set(), checked = {}) {
     const seen = checked?.[l.id];
     return de.map((line, i) => ({ id: canDoId(l.id, i), lektionId: l.id, nr: l.nr, de: line, en: en[i], state: state === 'open' ? 'open' : seen?.[i] === true ? 'shown' : 'practise' }));
   });
+}
+
+/** Recap uses the same individual-evidence rule as the course home; no check means practice. */
+export function recapCanDo(lektion, checked = null, lang = 'en') {
+  const hasCheck = Boolean(lektion?.guided?.check);
+  return (lektion ? shownLines(lektion, lang) : []).map((line, i) => ({
+    line, shown: hasCheck && checked?.[i] === true,
+  }));
 }

@@ -264,6 +264,9 @@ test('DaF review #3 BLOCKER 2: no item is served before the Lektion that teaches
   // Every item a learner is served, both attempts and four seeds of every checkpoint:
   const pool = JSON.parse(read('src/data/lessonPools/a12.json'));
   assert.deepEqual(pool.lineHorizon, v.lineHorizons('a1.2'), 'the pool carries the line stamp the build computes');
+  for (const lesson of CURRICULUM_A12.lektionen) for (const word of lesson.wortfeld) {
+    assert.equal(pool.wordHorizon[word.de], horizon({ answer: word.de }), word.de);
+  }
   const late = [];
   for (const attempt of [1, 2]) {
     for (const [nr, items] of planPractice(CURRICULUM_A12, POOL_A12, attempt)) {
@@ -275,6 +278,10 @@ test('DaF review #3 BLOCKER 2: no item is served before the Lektion that teaches
       const items = buildCheckpoint({ curriculum: CURRICULUM_A12, checkpoint, pool, seed });
       assert.equal(items.length, 20, `${checkpoint.id} seed ${seed}: a full paper`);
       for (const it of items) {
+        if (it.kind === 'wordChoice') for (const option of it.options) {
+          const h = pool.wordHorizon[option];
+          assert.ok(h !== null && h <= checkpoint.afterLektion, `${checkpoint.id}/${seed}: ${option}`);
+        }
         if (!it.answer) continue;
         const h = horizon({ questionDe: it.questionDe || '', answer: it.audioText || it.answer });
         if (h === null || h > checkpoint.afterLektion) late.push(`${checkpoint.id}/${seed} ${it.id}`);
@@ -516,6 +523,7 @@ test('DaF review #3 MAJOR 5: the L8 imperative rule produces every du-imperative
 
 // What a W-question asks for, and the form its answer takes (DaF reviews #3 and #4, MAJOR 6).
 const W_ANSWER_FORMS = [
+  ['in welchem stock(?:werk)?', 'ort', /\b(im|in|auf)\b/i],
   ['wie oft', 'frequenz', /\b(jede[nrs]?|immer|oft|manchmal|nie|selten|[a-zäöü]*mal|täglich)\b/i],
   ['wie lange', 'dauer', /\b(\d+|ein|eine|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|zwanzig|dreißig|halbe?)\s+(minuten?|stunden?|tage?|wochen?|monate?|jahre?)\b|\bbis\b/i],
   ['wie viele', 'menge', /\b(\d+|eins|ein|eine|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|[a-zäöüß]+zig|hundert|kein\w*)\b/i],
@@ -532,7 +540,8 @@ test('DaF review #3 MAJOR 6: an answer answers its question — the type a W-wor
   const { CURRICULUM_A11 } = await import('../src/data/curricula/a11.js');
   const TYPES = W_ANSWER_FORMS.map(([w, , form]) => [w, form]);
   const typeOf = (question) => {
-    const q = question.replace(/^(?:und|aber|entschuldigung,?)\s+/i, '');
+    const q = question.replace(/^Häufigkeit\. Ergänzen Sie:\s*/i, '')
+      .replace(/^(?:und|aber|entschuldigung,?)\s+/i, '');
     return TYPES.find(([w]) => new RegExp(`^${w}\\b`, 'i').test(q)) || null;
   };
   const isNegativeYesNo = (q) => /\b(nicht|kein\w*)\b/i.test(q) && !/^(?:und\s+|aber\s+)?(wer|was|wo|wohin|woher|wann|wie|warum|welche\w*)\b/i.test(q);
@@ -580,54 +589,52 @@ test('DaF review #4 MAJOR 6: every A1.2 dialogue question names the sentence tha
   // Quittung?") carries the question it stands for, or opens a topic that the next question in its
   // own turn asks about („Und die Wohnung? Wie viele Zimmer hat sie?"). A question without an
   // annotation fails, and so does an annotation whose question is gone.
+  const l3 = CURRICULUM_A12.lektionen.find(l => l.id === 'a1.2-l03');
+  const l3Reply = meaning => {
+    const chunk = l3.guided.chunks.find(chunk => chunk.meaning.answer === meaning);
+    assert.ok(chunk, meaning);
+    return chunk.say.line;
+  };
   const ANSWERS = {
     1: [
       ['Wie komme ich zum Rathaus?', 1, 'Zuerst gehen Sie geradeaus bis zur Kirche.', 'art'],
       ['Und dann?', 3, 'Dann gehen Sie an der Ecke links.', 'art', 'Wie gehe ich dann?'],
       ['Ist der Weg weit?', 3, 'Nein.', 'ja'],
       ['Ist die Apotheke auch da?', 5, 'Ja.', 'ja'],
-      ['Wo ist die Haltestelle für die Straßenbahn in der Stadt?', 7, 'Am Platz.', 'ort'],
-      ['Und die U-Bahn?', null, null, 'thema'],
-      ['Fährt sie ins Zentrum?', 9, 'Ja.', 'ja'],
+      // Phase B keeps the location question and replaces the non-existent Bremen metro
+      // with Ana checking the route. Every rewritten question still needs its real answer.
+      ['Wo ist hier in der Stadt die Haltestelle für die Straßenbahn?', 7, 'Am Platz.', 'ort'],
+      ['Die Haltestelle ist am Platz?', 9, 'Ja.', 'ja'],
     ],
     2: [
-      ['Die Anzeige ist von Ihnen?', 1, 'Ja.', 'ja'],
-      ['Was kostet die Wohnung?', 3, 'Die Miete ist vierhundertachtzig Euro.', 'menge'],
-      ['Wie ist die Miete?', 3, 'Die Miete ist vierhundertachtzig Euro.', 'art'],
-      ['Und die Wohnung?', null, null, 'thema'],
-      ['Wie viele Zimmer hat sie?', 5, 'Zwei: Wohnzimmer und Schlafzimmer.', 'menge'],
-      ['Hat die Wohnung auch einen Balkon?', 7, 'Ja, der Balkon ist da.', 'ja'],
-      ['Ist die Treppe da?', 9, 'Ja, die Treppe ist da.', 'ja'],
+      ['Ist die Wohnung aus der Anzeige noch frei?', 1, 'Ja.', 'ja'],
+      ['Was kostet die Wohnung?', 3, 'Die Miete ist vierhundertachtzig Euro im Monat.', 'menge'],
+      ['Und der Keller?', 3, 'Der Keller kostet zwanzig Euro.', 'menge', 'Was kostet der Keller?'],
+      ['Wie viele Zimmer hat die Wohnung?', 5, 'Zwei: Wohnzimmer und Schlafzimmer.', 'menge'],
+      ['Hat die Wohnung einen Balkon?', 7, 'Ja.', 'ja'],
+      ['In welchem Stockwerk ist sie?', 7, 'Im dritten Stock.', 'ort'],
+      ['Wann kann ich kommen?', 9, 'Am Montag.', 'zeit'],
     ],
     3: [
-      ['Ana, was machst du heute in der Stadt?', 1, 'Ich brauche einen Supermarkt und einen Markt.', 'sache'],
-      ['Gehst du?', 3, 'Ja.', 'ja'],
-      ['Und die Kasse?', null, null, 'thema'],
-      ['Bezahlst du ein Kilo Brot?', 5, 'Ja.', 'ja'],
-      ['Und danach?', null, null, 'thema'],
-      ['Gehst du lieber in das Museum oder das Restaurant?', 7, 'Lieber das Museum.', 'auswahl'],
-      ['Und die Quittung?', 9, 'Die Quittung ist hier.', 'ort', 'Wo ist die Quittung?'],
+      ["Ana, was machst du heute in der Stadt?", l3Reply("A supermarket and a market."), "Ich brauche einen Supermarkt und einen Markt.", "sache"],
+      ["Was brauchst du?", l3Reply("A kilo of bread and three pieces of cake."), "Ein Kilo Brot und drei Stück Kuchen.", "sache"],
+      ["Bezahlst du?", l3Reply("Ana."), "Ja.", "ja"],
+      ["Und danach?", null, null, "thema"],
+      ["Gehst du lieber in das Museum oder das Restaurant?", l3Reply("To the museum."), "Lieber das Museum.", "auswahl"],
+      ["Brauchst du sie?", l3Reply("The receipt."), "Ja.", "ja"],
     ],
     4: [
-      ['Und das Kissen?', null, null, 'thema'],
-      ['Ist es da?', 2, 'Ja, das Kissen ist da, aber die Steckdose funktioniert nicht.', 'ja'],
-      ['Der Flur hat keine Lampe?', 4, 'Nein.', 'ja'],
-      ['Und der Vorhang?', null, null, 'thema'],
-      ['Ist der Vorhang am Fenster?', 6, 'Nein.', 'ja'],
-      ['Und die Rechnung?', null, null, 'thema'],
-      ['Haben Sie keinen Rabatt?', 9, 'Doch.', 'ja'],
+      ['Ist das Kissen da?', 2, 'Ja, das Kissen ist da, aber die Steckdose funktioniert nicht.', 'ja'],
+      ['Funktioniert die Lampe an der Decke?', 4, 'Ja, die Lampe funktioniert.', 'ja'],
+      ['Ist die Toilette im Flur frei?', 7, 'Ja.', 'ja'],
+      ['Bekomme ich bitte eine neue Rechnung?', 9, 'Ja.', 'ja'],
     ],
     5: [
-      ['Tim, was machst du am Wochenende?', 1, 'Der Ausflug geht nach Köln.', 'sache'],
+      ['Tim, was machst du am Wochenende?', 1, 'Samstag fahre ich nach Köln.', 'sache'],
       ['Gehst du ins Konzert?', 1, 'Ja.', 'ja'],
-      ['Wann fährt der Zug?', 3, 'Um acht Uhr.', 'zeit'],
-      ['Um wie viel Uhr?', 3, 'Um acht Uhr.', 'zeit'],
-      ['Wer kommt mit?', 4, 'Ich würde gern mitkommen.', 'person'],
-      ['Warum so früh?', 5, 'Der Weg ist weit.', 'grund'],
+      ['Wann fährt der Zug ab?', 3, 'Die Abfahrt ist um acht Uhr.', 'zeit'],
       ['Wie oft fährt der Bus?', 6, 'Jede Stunde.', 'frequenz'],
-      ['Aber wo ist die Haltestelle?', 7, 'Am Bahnhof.', 'ort'],
-      ['Und die Ferien?', null, null, 'thema'],
-      ['Wohin fahren wir im Urlaub?', 9, 'Bald nach Italien.', 'richtung'],
+      ['Wohin fahren wir in den Ferien?', 9, 'Bald nach Italien.', 'richtung'],
     ],
     6: [
       ['Was tut Ihnen weh?', 1, 'Mein Hals tut weh, der Kopf und der Bauch auch.', 'sache'],
@@ -676,6 +683,7 @@ test('DaF review #4 MAJOR 6: every A1.2 dialogue question names the sentence tha
   const core = (q) => q.replace(/^(?:(?:und|aber)\s+|entschuldigung,\s*|(?:ana|lena|tim),\s*)+/i, '');
   const VERBLESS = /^(?:(?:der|die|das|den|dem|mein\w*|dein\w*|ihr\w*|sein\w*|im|am)\s+)?[\wäöüßÄÖÜ-]+(?:\s+da)?\?$/i;
   const W_FUNCTION = [
+    [/^in welchem stock(?:werk)?\b/i, 'ort'],
     [/^wie oft\b/i, 'frequenz'], [/^wie lange\b/i, 'dauer'], [/^(?:wie viele?|was kostet)\b/i, 'menge'],
     [/^(?:um wie viel uhr|wann)\b/i, 'zeit'], [/^wohin\b/i, 'richtung'], [/^woher\b/i, 'herkunft'], [/^wo\b/i, 'ort'],
     [/^wer\b/i, 'person'], [/^warum\b/i, 'grund'], [/^was\b/i, 'sache'], [/^welche\w*\b/i, 'auswahl'], [/^wie\b/i, 'art'],
@@ -740,7 +748,7 @@ test('DaF review #3 MAJOR 1: every model text meets its own task — each Leitpu
   const { writingTaskByKey } = await import('../src/data/writingTasks.js');
   const { countWords } = await import('../src/lib/lesson/writing.js');
   const ANSWERED_BY = {
-    2: { 'Warum Sie schreiben': 'ich möchte die Wohnung besichtigen', 'Wann Sie kommen möchten': 'Geht es am Montag um 17 Uhr?', 'Ihre Frage zur Miete': 'Und wie ist die Miete?' },
+    2: { 'Warum Sie schreiben': 'ich möchte die Wohnung gern besichtigen', 'Wann Sie kommen möchten': 'Geht es am Montag um 17 Uhr?', 'Ihre Frage zur Miete': 'Was kostet die Wohnung?' },
     4: { 'Ihre Zimmernummer und der Tag': 'ich bin bis Freitag in Zimmer 12', 'Was im Zimmer nicht funktioniert': 'Die Steckdose funktioniert nicht.', 'Ihre Frage zur Toilette im Flur': 'Ist die Toilette im Flur frei?' },
     6: { 'Warum Sie schreiben': 'ich bin krank', 'Was Ihnen wehtut': 'Mein Hals tut weh', 'Ihre Frage nach einem neuen Termin': 'Wann ist ein Termin frei?' },
     8: { 'Was in der Küche zu tun ist': 'Mach bitte in der Küche den Herd aus.', 'Wohin der Teppich soll': 'Bring bitte den Teppich ins Kinderzimmer.', 'Wann Sie nach Hause kommen': 'Ich komme um sechs Uhr nach Hause.' },

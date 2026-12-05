@@ -19,19 +19,23 @@
 //   example    a complete answer to show after a miss where the answer is the learner's own.
 //   nounFor    the family nouns that may stand where a pronoun stands („Meine Mutter" for „Sie").
 // Arabic-Indic and Persian digits are digits everywhere in the course (`westernDigits`, check.js).
+import { housingText, housingFloorRepairs, shoppingNumberRepairs, roomNoun, shoppingNoun, hotelNoun } from './housingMeaning.js';
 import { LETTER } from './guidedRead.js';
-import { RESULT, checkAnswer, levenshtein, numberWordsToDigits, westernDigits } from './check.js';
+import { RESULT, checkAnswer, levenshtein, numberWordsToDigits, repairedNumberWord, westernDigits } from './check.js';
 import { READALOUD_PASS_PCT } from './readaloud.js';
 import { COURSE_WORDS } from '../../data/courseWords.js';
+import { CURRICULUM_A11 } from '../../data/curricula/a11.js';
 import { OWN_MASS_NOUNS, ALSO_GERMAN, CITIES, COUNTRIES, DRINKS, ENGLISH_NOUNS, ENGLISH_PLACES, ENGLISH_SMALL, FOODS, JOBS, LANGUAGES, NOUN_GENDERS } from './ownWords.js';
 import { certainFault, nearestFrame, pronounSwap } from './certainFault.js';
-import { nounPhraseFault, phraseFault, subjectNumberFault } from './nounPhrase.js';
+import { nounPhraseFault, phraseFault, subjectFormFault, subjectNumberFault } from './nounPhrase.js';
 import { COUNTRY_STEMS } from './countries.js';
 import { reader } from './clause.js';
 import { clockMinutes, relativeClock, invalidClock } from './clockTime.js';
-import { requiresVerbFirst, asked, meaning, senseless, valencyFault, agreementEllipsis } from './taskMeaning.js';
+import { routeTask, routeMeaning, housingTask, housingMeaning, weekendTask, weekendMeaning, requiresVerbFirst, asked, meaning, senseless, valencyFault, agreementEllipsis } from './taskMeaning.js';
+import { lessonMeaning } from './lessonMeaning.js';
+import { weekendBareVehicle, weekendNoun, weekendClockSubject } from './weekendMeaning.js';
 import { certainlyNot, inOrder } from './clauseOrder.js';
-import { ADVERBS as GERMAN_ADVERBS, adjectiveForm, determinerOf, verbReadings } from './germanForms.js';
+import { ADVERBS as GERMAN_ADVERBS, adjectiveForm, determinerOf, verbReadings, finiteFormsOf } from './germanForms.js';
 import { repairs, smallWordsKnown } from './oneRepair.js';
 import { asCostQuestion, asHaveQuestion, asTimeQuestion, withoutAndYou, asWell, nounForPronoun, withoutAttribute, withoutDegree, withoutOccasion, withoutParty } from './answerRewrites.js';
 import { addressFault, counterQuestion, registerOf, courtesyOnly, withoutAsking, withoutCourtesy, withoutDemonstrative, withoutSmallWord } from './answerShapes.js';
@@ -419,6 +423,7 @@ export function checkTurns(check, retake = 0, { chosen = null } = {}) {
     const none = HONEST_NONE[turn.none || turn.slot];
     if (none && turn.accepted && !/\?\s*$/.test(frameOf(turn.accepted[0]))) turn = { ...turn, accepted: [...turn.accepted, ...none] };
     // A heard day or time is shown after a miss as its example („Dienstag, 9.30 Uhr"), a heard number as its digits.
+    if (routeTask(turn) && turn.listen) return { ...turn, spoken: turn.listen };
     if (turn.listen) return { ...turn, accepted: [turn.when || turn.time ? turn.example : digitsOf(turn.listen)], spoken: turn.listen };
     if (turn.parts) return { ...turn, accepted: [turn.example] };
     if (!turn.spell) return turn;
@@ -429,7 +434,7 @@ export function checkTurns(check, retake = 0, { chosen = null } = {}) {
 }
 
 /** True when the turn is answered in writing only: spelling, a heard number, a written message. */
-export const writtenOnly = (turn) => Boolean(turn.spell || turn.listen || turn.write || turn.parts);
+export const writtenOnly = (turn) => Boolean(turn.spell || (turn.listen && !routeTask(turn)) || turn.write || turn.parts);
 
 /** True when the learner answers with their own words (their name, their country …). */
 export const ownAnswer = (turn) => Boolean(turn.ownName || turn.parts) || turn.accepted.some((a) => hasGap(typeof a === 'string' ? a : a.frame));
@@ -2608,6 +2613,8 @@ function taskFault(turn, text) {
  * kind, task, sentence, german.
  */
 export function wrongReason(turn, value) {
+  if (hasDomainVerifier(turn)) return domainResult(turn, value).fault;
+  if (turn?.meaning?.domain) return null;
   if (turn.parts) return typedResult(turn, value) === RESULT.WRONG ? 'message' : null;
   if (secondReading(turn, value).denied) return 'task';
   if (slipFixed(turn, value)) return null;
@@ -3263,13 +3270,267 @@ function insideSlip(a, b) {
  * names and the nouns written large is right (Claude score of c6918f2d, MINOR 10). The screen then says what the slip is.
  */
 export function capitalsOnly(turn, value) {
+  if (hasDomainVerifier(turn)) return domainResult(turn, value).caseOnly === true;
   const text = String(value ?? '');
   if (!turn?.lexicon || turn.spell || turn.listen || typedResult(turn, value) !== RESULT.TYPO) return false;
   const lexicon = turn.lexicon;
   const large = text.replace(/\p{L}+/gu, (w, at) => ((at === 0 || /[.!?]\s*$/.test(text.slice(0, at))) || lexicon.names?.has?.(fold(w)) || lexicon.genders.has(fold(w)) || OWN_NOUNS.has(fold(w)) || OWN_KIND.place.has(fold(w)) || OWN_KIND.language.has(fold(w)) ? w.charAt(0).toLocaleUpperCase('de') + w.slice(1) : w));
   return large !== text && fold(large) === fold(text) && gradeTyped(turn, large) === RESULT.CORRECT;
 }
+
+// A new situation uses the same grammar reader, order rules and one-repair
+// diagnostics as A1.1, with explicit communicative facts from its turn.
+// No frame is an authority over German here; unsupported readings stay BEYOND.
+const hasDomainVerifier = turn => routeTask(turn) || housingTask(turn) || weekendTask(turn) || lessonMeaning(turn);
+
+function domainResult(turn, value) {
+  const housing = housingTask(turn);
+  const weekend = weekendTask(turn);
+  const lesson = lessonMeaning(turn);
+  const partyPerfekt = turn.meaning?.domain === 'party' && ['past', 'leave'].includes(turn.meaning.act);
+  const text = spelledOut(westernDigits(value), turn.lexicon).trim();
+  const unverified = { result: BEYOND, fault: null };
+  if (!text || !turn.lexicon) return unverified;
+  if (/(?<!\p{L})(?:du|dir|dich|dein(?:e|en|em|er|es|s)?)(?!\p{L})/iu.test(text)) return { result: RESULT.WRONG, fault: 'address' };
+  const context = { ...readingContext(turn.lexicon) };
+  const inherited = housing || lesson ? courseLexicon(CURRICULUM_A11) : null;
+  if (housing) {
+    const local = context.readings;
+    context.readings = noun => {
+      const equipment = housing.domain==='hotel' ? hotelNoun(noun) : null;
+      if (equipment) return equipment;
+      const current = local(noun), prior = readingsIn(inherited, noun);
+      const extra = housing.domain==='shopping' ? shoppingNoun(noun) : null;
+      return current || prior || extra ? [...new Set([...(current || []), ...(prior || []), ...(extra || [])])] : null;
+    };
+  }
+  if (lesson) context.readings = noun => lesson.noun(noun) || readingsIn(turn.lexicon,noun) || readingsIn(inherited,noun);
+  if (weekend) context.readings = noun => weekendNoun(noun,weekend.act) || readingsIn(turn.lexicon, noun);
+  const isPluralOf = (plural, noun) => turn.lexicon.plurals?.get(noun) === plural || inherited?.plurals.get(noun) === plural;
+  const ellipticNoun = housing?.domain==='hotel' && ['absent','decline'].includes(housing.act) && housing.subject
+    ? { head:fold(housing.subject), genders:context.readings(housing.subject) || [] } : null;
+  const parse = (v) => reader(housing ? housingText(v,housing,context.readings) : lesson?.normalize?.(v,turn.meaning) ?? v, { ...context, partner: turn.partner,
+    ...(ellipticNoun ? {ellipticNoun} : {}),
+    ...lesson?.readerOptions?.(turn.meaning, context),
+    ...(weekend?.act==='propose' ? {
+      allowInclusiveBoth: true,
+      allowTravelPostfield: true,
+      isAdditionalAdverb: word => word==='gemeinsam',
+      additionalAttributiveAdjectives: ['gemeinsam'],
+      allowDirectionalQuestion: (e, stop) => stop==='?' && ['in','auf','an'].includes(e.prep),
+    } : {}),
+    ...(weekend && ['askDeparture','departure'].includes(weekend.act) ? {
+      allowDeparturePostfield: true,
+      allowShortClock: weekend.act==='departure',
+    } : {}),
+    ...(weekend?.act==='habit' ? { bareTravelVehicle: true } : {}),
+    ...(housing?.domain==='hotel' ? {
+      causalNoise:housing.act==='condition',
+      isAdditionalAdverb:word=>word==='also',
+      isMass:noun=>['strom','licht','lärm','krach'].includes(fold(noun)) || context.isMass(noun),
+    } : {}),
+    ...(housing?.act === 'rooms' ? { isInventoryNoun: roomNoun } : {}),
+    ...(housing?.act === 'inventory' ? { isInventoryNoun: n => housing.members.map(fold).includes(n) } : {}) }).read();
+  const inDomainOrder = sentences => inOrder(sentences,
+    head => (weekend?.act==='propose' && head===fold(weekend.activity)) || (weekend?.act==='habit' && weekendBareVehicle(head)),
+    housing?.domain==='hotel' && housing.act==='absent' || lesson?.allowLocativeSubject?.(turn.meaning),
+    weekend?.act==='departure' ? weekendClockSubject : lesson?.clockSubject?.(turn.meaning),
+    weekend?.act==='habit');
+  const assess = (v) => {
+    if (weekend?.act === 'askDeparture' && /^(?:Wann|Um wie viel Uhr|Wie spät)(?:\s*,?\s+bitte)?\s*\??$/u.test(v)) return 'yes';
+    const sentences = parse(v);
+    if (!sentences) return lesson?.meaning(turn,sentences,v) ?? null;
+    const ordered = inDomainOrder(sentences);
+    if (!ordered && !housing && !weekend && !lesson) return 'order';
+    const fact = housing ? housingMeaning(turn, sentences, context.readings, isPluralOf)
+      : weekend ? weekendMeaning(turn, sentences)
+      : lesson ? lesson.meaning(turn,sentences,v) : routeMeaning(turn, sentences);
+    return !ordered && fact==='yes' ? 'order' : fact;
+  };
+  const numericFragment = (['number','quantity','payment'].includes(housing?.act) || (housing?.domain==='shopping' && housing.act==='inventory')) && parse(text)?.every(s => s.clauses.every(c => c.frag || c.around));
+  const weekendTerms = weekend ? [weekend.vehicle,weekend.destination,weekend.activity,weekend.day,'Abfahrt','Uhr'].filter(Boolean) : [];
+  const large = text.replace(/\p{L}+/gu, (w, at) => {
+    const noun = turn.lexicon.genders?.has?.(fold(w)) || (housing && context.readings(w)?.length)
+      || (weekend && (weekendNoun(w) || weekendTerms.some(term=>fold(term)===fold(w)))) || lesson?.noun(w);
+    const sentenceStart = (at === 0 || /[.!?]\s*$/u.test(text.slice(0, at)))
+      && !(numericFragment && (/^\d+$/u.test(numberWordsToDigits(w)) || (housing?.domain==='shopping' && determinerOf(w)?.stem==='ein')));
+    const address = w === 'sie' && ['askWay', 'route', 'transport'].includes(routeTask(turn)?.act);
+    return noun || sentenceStart || address ? w.charAt(0).toLocaleUpperCase('de') + w.slice(1) : w;
+  });
+  const said = assess(text);
+  if (weekend?.act === 'departure' && said === 'yes'
+    && /(?:(?<!\p{L})(?:ungefähr|etwa|circa|frühestens|spätestens|kurz (?:vor|nach))(?!\p{L})|[-−<>≤≥]\s*\d)/iu.test(text)) {
+    return { result: RESULT.WRONG, fault: 'word' };
+  }
+  if (housing?.domain==='shopping') {
+    for (const fixed of shoppingNumberRepairs(text)) {
+      const fact=assess(fixed.text);
+      if (['yes','missing','word'].includes(fact)) return {result:RESULT.WRONG,fault:fact==='word'?'word':fixed.fault};
+    }
+  }
+  // A sign must survive tokenisation for every shopping count or amount.
+  if (housing?.domain==='shopping' && /[-−<>≤≥]\s*\d/u.test(text)) {
+    return ['yes','word','missing'].includes(said) ? { result: RESULT.WRONG, fault: 'word' } : unverified;
+  }
+  if (housing?.domain==='shopping') {
+    // A single formal-address capital is a case-only retry when the full fact reading confirms it.
+    for (const token of text.matchAll(/(?<!\p{L})(?:sie|ihnen)(?!\p{L})/gu)) {
+      const fixed=text.slice(0,token.index)+token[0][0].toUpperCase()+token[0].slice(1)+text.slice(token.index+token[0].length);
+      if (assess(fixed)==='yes') return { result: RESULT.TYPO, fault: null, caseOnly: true };
+    }
+  }
+  if (housing?.domain==='shopping') {
+    // Lexical slips can have a guessed noun-gender reading (for example -ung).
+    // Repair only unknown words, never another real noun or a verified wrong fact.
+    for (const word of text.match(/\p{L}{4,}/gu) || []) {
+      if (['quantity','payment'].includes(housing.act)) {
+        const folded=asciiUmlauts(fold(word));
+        const repaired=repairedNumberWord(folded).replace(/(zwanz|dreiss|vierz|fuenfz|sechz|siebz|achtz|neunz)(?:ich|isch)$/u,'$1ig');
+        if (repaired!==folded && /^\d+$/u.test(numberWordsToDigits(repaired))
+          && ['yes','missing','word'].includes(assess(text.replace(word,repaired)))) return { result: RESULT.WRONG, fault: 'word' };
+      }
+      if (turn.lexicon.has?.(fold(word)) || COURSE_WORDS.has(fold(word)) || OWN_NOUNS.has(fold(word))) continue;
+      for (const known of near1(asciiUmlauts(word.toLocaleLowerCase('de')))) {
+        if (context.readings(known)?.length && assess(text.replace(word,known))==='yes') return { result: RESULT.TYPO, fault: null };
+      }
+    }
+  }
+  if (large !== text && assess(large) === 'yes') return { result: RESULT.TYPO, fault: null, caseOnly: true };
+  if (weekend?.vehicle && said !== 'yes') {
+    // In a travel phrase, „mit“ needs a dative determiner even where „Zug fahren“ can stand bare.
+    const withDeterminer = text.replace(/(?<!\p{L})mit\s+(Zug|Bus|Bahn|ICE|Regionalzug)(?!\p{L})/giu,
+      (_phrase, noun) => `mit ${context.readings(noun)?.includes('die') ? 'der' : 'dem'} ${noun}`);
+    if (withDeterminer !== text && assess(withDeterminer) === 'yes') return { result: RESULT.WRONG, fault: 'article' };
+  }
+  if (said === 'yes') return { result: RESULT.CORRECT, fault: null };
+  // Fixed day-part words can have a misspelled last letter, even when the reader found a shape for it.
+  const fixedSpelling = lesson?.fixedSpelling?.(turn.meaning) || [];
+  for (const match of fixedSpelling.length ? text.matchAll(/\p{L}+/gu) : []) {
+    if (context.readings(match[0]) || knownWord(match[0],turn.lexicon)) continue;
+    const given = ascii(match[0]);
+    const fixed = fixedSpelling.find(term => {
+      const expected = ascii(term);
+      if (insideSlip(given,expected)) return true;
+      if (given.length!==expected.length || given===expected) return false;
+      const finalLetter = given.slice(0,-1)===expected.slice(0,-1);
+      const finalPair = given.slice(0,-2)===expected.slice(0,-2)
+        && given.at(-2)===expected.at(-1) && given.at(-1)===expected.at(-2);
+      return finalLetter || finalPair;
+    });
+    if (!fixed) continue;
+    const word = /^\p{Lu}/u.test(match[0]) ? fixed[0].toLocaleUpperCase('de')+fixed.slice(1) : fixed;
+    if (assess(text.slice(0,match.index)+word+text.slice(match.index+match[0].length))==='yes') {
+      return { result: RESULT.TYPO, fault: null };
+    }
+  }
+  if (said) return { result: RESULT.WRONG, fault: said };
+  if (housing?.domain==='hotel' && ['fault','condition'].includes(housing.act)) {
+    const negated = text.replace(/(?<!\p{L})kein(?:e|en|em|er|es)? (?=(?:kaputt|defekt|ruhig|leise|laut)(?!\p{L}))/giu, 'nicht ');
+    if (negated!==text && ['yes','task'].includes(assess(negated))) return { result: RESULT.WRONG, fault: 'word' };
+  }
+  if (housing?.domain==='shopping') {
+    // Propose a single copula agreement repair; the complete fact reading must confirm it.
+    for (const [from,to] of [['ist','sind'],['sind','ist']]) {
+      const fixed=text.replace(new RegExp('(?<!\\p{L})'+from+'(?!\\p{L})','u'),to);
+      if (fixed!==text && assess(fixed)==='yes') return { result: RESULT.WRONG, fault: 'agreement' };
+    }
+  }
+  if (housing?.act === 'floor') for (const fixed of housingFloorRepairs(text)) {
+    const fact=assess(fixed);
+    if (['yes','missing','word'].includes(fact)) return { result: RESULT.WRONG, fault: fact==='word' ? 'word' : 'article' };
+  }
+  const withoutDenial = housingText(text,housing,context.readings).replace(/(?<!\p{L})kein(?:e|en|em|er|es)?\s+(?=\d)/giu, '');
+  if (housing && withoutDenial !== housingText(text,housing,context.readings) && ['yes', 'missing'].includes(assess(withoutDenial))) return { result: RESULT.WRONG, fault: 'task' };
+  if (housing || weekend || lesson) {
+    // A lexical spelling slip may still have an unknown-noun parse.
+    for (const word of text.match(/\p{L}{4,}/gu) || []) for (const known of near1(asciiUmlauts(word.toLocaleLowerCase('de')))) {
+      if ((context.readings(known)?.length || checkAnswer(word, [known]).result === RESULT.TYPO)
+        && assess(text.replace(word, (weekend || lesson) && /^\p{Lu}/u.test(word) ? known[0].toLocaleUpperCase('de')+known.slice(1) : known)) === 'yes') {
+          // Invented cardinal spellings are number faults, rather than lexical slips.
+          if (housing?.domain==='shopping' && /^\d+$/u.test(numberWordsToDigits(known))) return { result: RESULT.WRONG, fault: 'word' };
+          // A real participle can be one letter away and still name a different action.
+          if (partyPerfekt && verbReadings(fold(word)).some(v => v.mood === 'part')) return { result: RESULT.WRONG, fault: 'word' };
+          return { result: RESULT.TYPO, fault: null };
+        }
+    }
+  }
+  const factTerms = lesson?.factTerms?.(turn.meaning) || weekendTerms;
+  if (factTerms.length) {
+    for (const match of text.matchAll(/\p{L}+/gu)) {
+      if (context.readings(match[0]) || knownWord(match[0],turn.lexicon)) continue;
+      const fixed = factTerms.find(term => {
+        const given = ascii(match[0]), expected = ascii(term);
+        const swappedEnd = given.length >= 3 && given.slice(0,-2) === expected.slice(0,-2)
+          && given.at(-2) === expected.at(-1) && given.at(-1) === expected.at(-2);
+        return insideSlip(given,expected) || swappedEnd;
+      });
+      if (fixed && assess(text.slice(0,match.index)+fixed+text.slice(match.index+match[0].length)) === 'yes') {
+        return { result: RESULT.TYPO, fault: null };
+      }
+    }
+  }
+  // A grammatical reading with an unsupported meaning is not a broken sentence
+  // to repair into our model (for example an extra manner word).
+  if (turn.meaning?.domain==='family' && turn.meaning.act==='identify') {
+    // The full family reading must accept an otherwise identical sentence with the nominative possessive.
+    const expected=turn.meaning.person;
+    const ending=context.readings(expected)?.[0]==='die' ? 'e' : '';
+    for (const match of text.matchAll(/(?<!\p{L})(\p{L}+)(?=\s+(\p{Lu}\p{L}+)(?!\p{L}))/gu)) {
+      const current=determinerOf(match[1]);
+      if (current?.kind!=='poss' || fold(match[2])!==fold(expected)) continue;
+      const stem=/^\p{Lu}/u.test(match[1]) ? current.stem[0].toLocaleUpperCase('de')+current.stem.slice(1) : current.stem;
+      const fixed=stem+ending;
+      if (fixed!==match[1] && assess(text.slice(0,match.index)+fixed+text.slice(match.index+match[1].length))==='yes') {
+        return { result: RESULT.WRONG, fault: 'article' };
+      }
+    }
+  }
+  if (turn.meaning?.domain==='family' && turn.meaning.act==='pair') {
+    const plural = text.replace(/(?<!\p{L})ist(?!\p{L})/u,'sind');
+    if (plural!==text && assess(plural)==='yes') return { result: RESULT.WRONG, fault: 'agreement' };
+  }
+  if (turn.meaning?.domain === 'party' && turn.meaning.act === 'taste') {
+    const singular = text.replace(/(?<!\p{L})waren(?!\p{L})/giu, 'war');
+    if (singular !== text && assess(singular) === 'yes') return { result: RESULT.WRONG, fault: 'agreement' };
+  }
+  if (partyPerfekt && formFault(text, turn.lexicon) === 'auxiliary') return { result: RESULT.WRONG, fault: 'auxiliary' };
+  const parsed = parse(text);
+  if (parsed && ((!housing && !weekend && !lesson) || inDomainOrder(parsed))) return unverified;
+  if (weekend?.vehicle && ['askDeparture','departure'].includes(weekend.act)) {
+    for (const match of text.matchAll(/(?<!\p{L})(?:Zug|Bus|Bahn|Abfahrt|Abfahrtszeit)(?!\p{L})/gu)) {
+      const article = context.readings(match[0])?.[0];
+      if (!article) continue;
+      const fixed = `${text.slice(0,match.index)}${match.index === 0 ? article[0].toUpperCase()+article.slice(1) : article} ${text.slice(match.index)}`;
+      if (['yes','word','missing'].includes(assess(fixed))) return { result: RESULT.WRONG, fault: 'article' };
+    }
+  }
+  if (determinerFaultIn(turn.lexicon, text)) return { result: RESULT.WRONG, fault: 'article' };
+  const subjectFault = subjectFormFault(text, { readings: noun => readingsIn(turn.lexicon, noun) });
+  if (subjectFault) return { result: RESULT.WRONG, fault: subjectFault };
+  const repairText=housing?.domain==='shopping' ? housingText(text,housing,context.readings) : text;
+  const family = turn.meaning?.domain==='family';
+  const candidates = repairs(repairText, {
+    fragments: true, isPlace: readingContext(turn.lexicon).isPlace, finiteForms: finiteFormsOf,
+    keepDistinctFaults: family,
+  });
+  // Removing the possessive can make Oma/Opa readable as a bare nickname. If the intact reply
+  // is valid after an article repair, the learner needs the article hint. Keep both readings
+  // when the same replacement could also be a conjugation of meinen.
+  const familyArticle = family
+    && candidates.find(({ fault, text: fixed }) => fault==='article' && assess(fixed)==='yes');
+  const streetWaste = turn.meaning?.domain==='street' && turn.meaning.act==='waste';
+  const healed = familyArticle || candidates.find(({ text: fixed }) => {
+    const result = assess(fixed);
+    // Dropping a word from a destination reply must prove that the repaired destination is sound.
+    return result==='yes' || !streetWaste && result==='missing';
+  });
+  if (healed) return { result: RESULT.WRONG, fault: housing && healed.fault === 'ending' ? 'article' : healed.fault };
+  return unverified;
+}
+
 export function typedResult(turn, value) {
+  if (hasDomainVerifier(turn)) return domainResult(turn, value).result;
+  if (turn?.meaning?.domain) return BEYOND; // An unregistered situation has no semantic verifier.
   const result = gradeTyped(turn, value);
   if (result === RESULT.TYPO || (result === RESULT.CORRECT && frontedPartCase(value))) return RESULT.TYPO;
   return slipFixed(turn, value) ? RESULT.TYPO : result;
@@ -4107,6 +4368,7 @@ const OWN_WORD_KINDS = new Set(['place', 'job', 'language', 'hobby', 'thing', 'o
  * „correct“ never claims more than was checked (the own-word policy, 2026-11-20). Names are no such word.
  */
 export function uncheckedWords(turn, value) {
+  if (hasDomainVerifier(turn)) return []; // Domains confirm only complete readings with no unknown words.
   return uncheckedIn(turn, slipFixed(turn, value) ?? value);
 }
 function uncheckedIn(turn, value) {
@@ -4177,7 +4439,7 @@ export function beyondStart(turn, said = '') {
 
 // What a named fault tells the learner before the second try: a direction, never the answer (the founder's locked
 // design: a hint and a second try come before the answer).
-const FAULT_HINT = { english: 'german', german: 'german', address: 'address', article: 'article', case: 'article', ending: 'article', agreement: 'verb', auxiliary: 'verb',
+const FAULT_HINT = { actor: 'actor', food: 'food', bothFoods: 'bothFoods', english: 'german', german: 'german', address: 'address', article: 'article', case: 'article', ending: 'article', agreement: 'verb', auxiliary: 'verb',
   verb: 'verb', participle: 'verb', person: 'verb', tense: 'verb', order: 'order', missing: 'missing', extra: 'extra', word: 'word', kind: 'word', task: 'task', sentence: 'sentence',
   spelling: 'spelling', heard: 'heard', name: 'sentence', nonsense: 'german', answer: 'task', twice: 'verb', infinitive: 'verb' };
 /** The string key of the hint for a wrong answer, or null where the check names no fault. */

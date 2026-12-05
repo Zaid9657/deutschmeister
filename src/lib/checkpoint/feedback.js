@@ -1,3 +1,4 @@
+import { checkAnswer, checkOptionsFor } from '../lesson/check.js';
 import { isItemCorrect } from './buildCheckpoint.js';
 
 // A graded dependency group releases feedback together: even correctness alone
@@ -11,11 +12,13 @@ export function sectionComplete(items, answers, section) {
 
 export function checkpointFeedback(item, answer, { graded = false, complete = false } = {}) {
   if (graded && defersFeedback(item.section) && !complete) return { answer };
+  const numberForm = item.mode === 'typed' && checkAnswer(answer, item.accepted?.length ? item.accepted : [item.answer], checkOptionsFor(item)).reason === 'number-form';
   return {
     answer,
     correct: isItemCorrect(item, answer),
+    ...(numberForm ? { reason: 'number-form' } : {}),
     key: item.answer,
-    explanationDe: item.explanationDe,
-    explanationEn: item.explanationEn,
+    explanationDe: numberForm ? 'Prüfen Sie das Zahlwort: einund… (ohne s), sechzehn/sechzig, siebzehn/siebzig, dreißig (auch dreissig).' : item.explanationDe,
+    explanationEn: numberForm ? 'Check the number word: einund… (not einsund…), sechzehn/sechzig, siebzehn/siebzig, dreißig (also dreissig).' : item.explanationEn,
   };
 }

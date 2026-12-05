@@ -12,7 +12,7 @@ import { courseHome } from '../../lib/courseFlow.js';
 import { hasLocalProgress, localRunCount, mergeLocalProgress, recordLocalLesson, retryLocalProgressSave } from '../../lib/course/localProgress.js';
 import { buildCardIndex, fetchDueCards, warmupCards } from '../../services/reviewService.js';
 import { enqueueRun, flushOutbox, outboxIsDurable, pendingRuns } from '../../lib/course/syncOutbox.js';
-import { clearRun, packRun, readRun, resumeStageIndex, saveRun } from '../../lib/lesson/runState.js';
+import { clearRun, migrateRun, stageItemCounts, packRun, readRun, resumeStageIndex, saveRun } from '../../lib/lesson/runState.js';
 import LessonProgressBar from '../../components/lesson/LessonProgressBar.jsx';
 import ComboChip, { nextCombo } from '../../components/lesson/ComboChip.jsx';
 import LangToggle from '../../components/lesson/LangToggle.jsx';
@@ -35,6 +35,7 @@ import ListenSelectItem from '../../components/lesson/ListenSelectItem.jsx';
 import SpeakingStage from '../../components/lesson/SpeakingStage.jsx';
 import WritingStage from '../../components/lesson/WritingStage.jsx';
 import RecapStage from '../../components/lesson/RecapStage.jsx';
+import { FeedbackArabicHelp } from '../../components/lesson/ArabicHelp.jsx';
 import IntroStage from '../../components/lesson/IntroStage.jsx';
 import { trackLessonCompleted, trackLessonResumed, trackLessonStageViewed, trackLessonStarted, trackLessonSyncFailed } from '../../lib/funnelTracking.js';
 import SaveProgressAsk from '../../components/course/SaveProgressAsk.jsx';
@@ -249,7 +250,16 @@ function LessonRun({ curriculum, lektion, pool, preview = false }) {
  * the draw attempt and the warm-up cards, as LessonRun settled them — so nothing that arrives later
  * can rebuild the stages under the learner.
  */
-function LessonStages({ curriculum, lektion, pool, preview, resumed, runId, attempt, dueCards, startWrite }) {
+function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, runId, attempt, dueCards, startWrite }) {
+  const migration = useMemo(() => {
+    if (!storedRun?.flowChanged) return { run: storedRun, status: null };
+    const inputs = { curriculum, pool, attempt: storedRun.attempt, dueCards: storedRun.dueCards };
+    const current = buildLesson({ ...inputs, lektion }).stages;
+    const previous = storedRun.flow === 'legacy' ? buildLesson({ ...inputs, lektion: { ...lektion, flow: undefined } }).stages : [];
+    return migrateRun(storedRun, current, previous, lektion.guided?.previousFlow);
+  }, [storedRun, curriculum, lektion, pool]);
+  const resumed = migration.run;
+
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const [lang] = useLessonLang();
@@ -261,6 +271,7 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed, runId, atte
   const [stageIndex, setStageIndex] = useState(() => (resumed
     ? resumeStageIndex(buildLesson({ curriculum, lektion, pool, dueCards: resumed.dueCards, attempt: resumed.attempt }).stages, resumed)
     : 0));
+  const [migrationAt] = useState(() => migration.status ? `${stageIndex}:${resumed?.itemIndex || 0}` : null);
   const [itemIndex, setItemIndex] = useState(() => (resumed ? resumed.itemIndex : 0));
   // The otter's welcome after two days or more away: shown on the saved place, gone with the first step on.
   const [awayAt] = useState(() => (resumed && Date.now() - resumed.savedAt >= 2 * 24 * 60 * 60 * 1000 ? `${stageIndex}:${itemIndex}` : null));
@@ -443,10 +454,10 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed, runId, atte
     if (preview || !stage) return;
     if (saved || stage.kind === 'recap') { clearRun(curriculum.level, lektion.id, owner); return; }
     saveRun(curriculum.level, lektion.id, packRun({
-      flow: lektion.flow || 'legacy', sceneReadAloud, soundReadAloud, fluencyReadAloud,
+      flow: lektion.flow || 'legacy', stageCounts: stageItemCounts(stages), sceneReadAloud, soundReadAloud, fluencyReadAloud,
       runId, stageKey: stage.key, stageIndex, itemIndex, attempt, attempts, misses, requeued, combo, dueCards, skills, readAloud, check: checkRun,
     }), owner);
-  }, [preview, saved, stage, stageIndex, itemIndex, attempt, attempts, misses, requeued, combo, dueCards, skills, readAloud, checkRun, curriculum.level, lektion.id, lektion.flow, sceneReadAloud, soundReadAloud, fluencyReadAloud, runId, owner]);
+  }, [preview, saved, stage, stageIndex, itemIndex, attempt, attempts, misses, requeued, combo, dueCards, skills, readAloud, checkRun, curriculum.level, lektion.id, lektion.flow, sceneReadAloud, soundReadAloud, fluencyReadAloud, runId, owner, stages]);
 
   // Where learners stop: each stage once per run (a resumed run re-reports the stage it reopens on).
   // Not while a part's pause screen (or the save ask in its place) covers it: a learner who stops
@@ -527,7 +538,7 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed, runId, atte
   switch (stage.kind) {
     case 'warmup':
       body = warmupCard ? (
-        <StageShell variant="input" eyebrow={t('stage.warmup.eyebrow', lang)} part={stage.part} title={t('stage.warmup.title', lang)} onBack={back}>
+        <StageShell stage={stage} variant="input" eyebrow={t('stage.warmup.eyebrow', lang)} part={stage.part} title={t('stage.warmup.title', lang)} onBack={back}>
           <ReviewCard
             content={warmupCard}
             mode={warmupMode}
@@ -578,7 +589,7 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed, runId, atte
       body = <DialogStage stage={stage} lektionId={lektion.id} onBack={back} onDone={advance} />;
       break;
     case 'wortfeld':
-      body = <WortfeldStage key={stage.key} lektionId={lektion.flow === 'guided' ? lektion.id : undefined} stage={{ ...stage, words: wortfeld }} group={itemIndex} onGroup={setItemIndex} onBack={back} onDone={advance} />;
+      body = <WortfeldStage key={stage.key} lektionId={lektion.id} stage={{ ...stage, words: wortfeld }} group={itemIndex} onGroup={setItemIndex} onBack={back} onDone={advance} />;
       break;
     case 'notice':
       body = <NoticeStage stage={stage} onBack={back} onDone={advance} />;
@@ -719,6 +730,10 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed, runId, atte
         </header>
       )}
       <div className={`mx-auto max-w-2xl px-4 pb-6 sm:pb-10 ${guidedScene ? 'pt-4' : 'pt-6 sm:pt-10'}`}>
+        {migrationAt === `${stageIndex}:${itemIndex}` && <div role="status" className="mb-4 text-sm text-graphite">
+          <p>{t(`run.flow.${migration.status}`, lang)}</p>
+          <FeedbackArabicHelp keys={[`run.flow.${migration.status}`]} />
+        </div>}
         {!guidedScene && <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2">
           <Link
             to={courseHome(curriculum.level)}
