@@ -112,6 +112,10 @@
 // (gleicher, steigender, ganze, plus) — plus four A1.2 draft lines (weitere,
 // beiden, Genauso, Fragewort).
 //
+import { CURRICULUM_A12 } from '../src/data/curricula/a12.js';
+
+const nominativeNotice = CURRICULUM_A12.lektionen.find(({ primarySlug }) => primarySlug === 'nominative-case').notice;
+
 const RULE_CARD_OVERRIDES = {
   // ── Lektion 1 · Hallo, ich bin … (Begrüßung, Vorstellen und das Alphabet)
   'alphabet-pronunciation': {
@@ -767,17 +771,12 @@ const RULE_CARD_OVERRIDES = {
 
   // ── Lektion 7 · Wer ist das? (Aussehen und Charakter)
   'nominative-case': {
-    titleDe: 'Der Nominativ: wer oder was?',
+    titleDe: nominativeNotice.title,
     content: [
-      'Lektion 3 hat das Objekt gezeigt: den Onkel.',
-      'Das Subjekt dagegen steht im Nominativ, und danach fragt man mit wer:',
-      'Wer ist das? — Mein Onkel ist groß.',
-      'Nach sein steht das zweite Nomen ebenfalls im Nominativ: Das ist mein Bruder.',
-      'Die Artikel im Nominativ: der Opa, die Oma.',
-      'Früher: ich/sie war, ich/sie hatte. Nein, sie war nur müde. Sie hatte keine Zeit.',
-      'Beispiele: Wer ist die Frau da? Ihr Haar ist lang.',
+      nominativeNotice.bodyDe.replaceAll('**', ''),
+      'Nein, sie war nur müde. Sie hatte keine Zeit.',
+      ...nominativeNotice.examples,
       'Das ist meine Tante. Ihr Gesicht ist schön.',
-      'Sein Bein und sein Arm sind lang.',
       'English: the subject stands in the nominative, and so does the noun after sein.',
     ].join('\n'),
     commonMistakes: [

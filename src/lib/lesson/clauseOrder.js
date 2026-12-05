@@ -79,7 +79,7 @@ function joins(prev, c, s) {
   const first = c.elems.find((e) => e.kind !== 'adv');
   let stood = prev.elems.findLast((e) => e.kind !== 'adv' && (e.kind !== 'pp' || first?.kind === 'pp'));
   // A fronted object can be continued after the subject: „Einen Markt gibt es hier und ein Kaufhaus auch“.
-  if (first?.kind === 'np' && stood === prev.subj && isPron(stood) && prev.acc && hasCase(first, 'a')) stood = prev.acc;
+  if (first?.kind === 'np' && stood && stood === prev.subj && isPron(stood) && prev.acc && hasCase(first, 'a')) stood = prev.acc;
   if (!first) return Boolean(prev.elems.findLast((e) => e.kind === 'adv')) && prev.elems.at(-1).kind === 'adv';
   if (!stood || first.kind === 'pron') return false;
   const kind = (e) => (['own', 'name'].includes(e.kind) ? 'name' : e.kind === 'np' && LANGUAGE.test(e.head) ? 'language' : e.kind);

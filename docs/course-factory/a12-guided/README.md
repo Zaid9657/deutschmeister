@@ -245,3 +245,16 @@ The grader verifies the patient, relevant symptom, card holder and appointment d
 Both pool generators and curriculum validators, duplicate checking, lint, and the complete SPA and offline Astro build passed. Built HTML verification checked 149 pages. Both 390 px check rounds earned four abilities and opened right-to-left Arabic help. The browser also verified both friend prompts in Arabic, the formal Ihr tile after moving it, and spelling-only retries before credit. The Windows suite ran 3545 tests with 3285 passes and the same 260 failing names as main at `7abf5c23`. The replays matched 18,310 frozen A1.1 outcomes and 549 earlier A1.2 outcomes and hints.
 
 Fresh independent review 9 passed 120 blind answers with zero wrong answers praised, zero valid answers refused and five unverified. In separate follow-up evidence and both full conversations, it found no false praise, no refusal of correctly spelled German, one additional unique unverified reply and no content blocker. The review verified the friend and informal du in Arabic for both actual practice draws. Two spelling variations remain outside the dedicated typo feedback.
+
+
+### Lektion 7
+
+**Wer ist das?**
+
+Ana shows Lena her family photos. The two check rounds cover identifying the people in the photo, height, feelings and hair length. The retake changes the person and each description. The next hook brings Lena home.
+
+The check keeps each reference tied to the person in the photo. A pointing phrase can use the scene, and a description of hair still checks whose hair it is. The check distinguishes one person from two, verifies each linked description, and checks nominative and accusative in the role each requires. The lesson keeps the original writing task. The grammar card uses the same notice and recalls the taught example den Kuchen from Lektion 3.
+
+Both curriculum validators, duplicate checking, lint, and the complete SPA and offline Astro build passed. Built HTML verification checked 149 pages. Both 390 px check rounds earned four abilities and opened right-to-left Arabic help. The player gave article hints for a wrong possessive after sein and sehen. Word recognition, stress and melody each showed the appropriate Arabic instruction. The Windows suite ran 3556 tests with 3296 passes and the same 260 failing names as main at 7abf5c23. The replays matched 18,310 frozen A1.1 outcomes and 669 earlier A1.2 outcomes and hints.
+
+Fresh independent review 6 passed. The blind sample had 120 answers, with zero wrong answers praised, zero valid answers refused and four unverified. Across 150 total observed replies, the reviewer found seven unverified and no blocker. The two conversations confirmed all four abilities. The independent review observed the builder and grader. Mobile checks observed the rendered player. Audio intelligibility, live microphone and external scoring were outside the local observations.

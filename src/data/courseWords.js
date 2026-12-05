@@ -3,18 +3,18 @@
 export const COURSE_WORDS = new Set(`
 aa aaa aab aac aadf ab abaa abbd abend abende abends aber abf abfahren abfahrt abfahrten abgelehnt
 abholen ablehnen abschied absicht ac acc ace acht achten achtundvierzig achtung achtzehn achtzig ad
-adb adjektiv adresse adressen ae aed aemter aendern aendert aenderung aerzte aerztin aeu af afa afb
-afe akkusativ akkusativartikel aktuelle ali alkohol alkoholische alle alles alltag alphabet als also
-alt alter am amt an ana anas andere anderen anders anfang angabe angaben angeben angebot angebote
-angegeben angegebenen angenommen angewendet ankommen ankuenfte ankunft anmeldeformular anmelden
-anmeldung annehmen anrede anruf anrufen antwort antworten anweisung anzeige anzeigen anziehen
-apotheke apotheken approximately april arabisch arbeit arbeite arbeiten arbeitest arbeitet
+adb adjektiv adresse adressen ae aed aef aemter aendern aendert aenderung aerzte aerztin aeu af afa
+afb afe akkusativ akkusativartikel aktuelle ali alkohol alkoholische alle alles alltag alphabet als
+also alt alter am amt an ana anas andere anderen anders anfang angabe angaben angeben angebot
+angebote angegeben angegebenen angenommen angewendet ankommen ankuenfte ankunft anmeldeformular
+anmelden anmeldung annehmen anrede anruf anrufen antwort antworten anweisung anzeige anzeigen
+anziehen apotheke apotheken approximately april arabisch arbeit arbeite arbeiten arbeitest arbeitet
 arbeitgeber arbeitsplatz arbeitstag arm arme artikel arzt arztpraxis au auch auf auffordern aufgabe
 aufgaben aufgeschrieben aufgestanden aufmachen aufschreiben aufstehe aufstehen auftrag auge augen
 august aus ausdruck ausdruecken ausfluege ausflug ausfuellen ausgehen ausgetauscht aushang aussage
 aussagesatz aussehen ausserdem aussprechen aussteigen auto autos ba baby babys badezimmer baeuche
-baf bahn bahnen bahnhoefe bahnhof bald balkon balkone bank banken bauch bb bc bd bdbe bdcec bdd bde
-bdf be beaf beantworten beantwortet beca becker bedeutung beginn beginnen beginnt begleiten
+baf bahn bahnen bahnhoefe bahnhof bald balkon balkone bank banken bauch bb bc bd bdbe bdcb bdcec bdd
+bde bdf be beaf beantworten beantwortet beb beca becker bedeutung beginn beginnen beginnt begleiten
 begruessen begruessung behaelt bei beide beiden beim bein beine bekannt bekannten bekomme bekommen
 bekommt ben benannt benennen benutzen benutzt berg berger berlin beruf berufe beruflich beschreiben
 beschreibt beschrieben beschwerden besichtigen besitzer besitzern besprochen besser bestellen
@@ -24,49 +24,50 @@ bibliotheken bier biere bil bild bilden bilder bildet billig billiger bin bis bi
 bittet blatt blau bleiben bleibt bleistift bleistifte boden boeden braeuchte brandt brauche brauchen
 brauchst braucht braun bremen bring bringe bringen bringst bringt brot brote bru bruder brue bruecke
 bruecken brueder buch buchstabe buchstaben buchstabiere buchstabieren buchstabiert buchstabierten
-bue buecher buergerbuero buero bueros bus busse ca cad café cafés cb cbe cc cd cdc cdf ce ced cent
-cf chakiri charakter checkpoint chef chefin chefinnen chefs chen cke computer da dach daecher daee
-dafuer dagegen dahin dahinter damen dan danach dank danke dann darauf darf darueber darum das dass
-daten dativ datum dauer davon davor dazu db dba dbc dbd dbf dc dca dcba dcd dd dda ddc de decke
+bue buecher buergerbuero buero bueros bus busse ca caa cad café cafés cb cbe cc cd cdc cdf ce ced
+cede cent cf cfb chakiri charakter checkpoint chef chefin chefinnen chefs chen cke computer da dach
+daecher daee dafuer dahin dahinter damen dan danach dank danke dann darauf darf darueber darum das
+dass daten dativ datum dauer davon davor dazu db dba dbc dbd dbf dc dca dcba dcd dd dda ddc de decke
 decken dein deine deiner dem den denken denn der dert des deshalb deutsch deutschland dezember df
 dfb dfc dfe dff dich die dienstag dienstage diese diesem diesen dieser dieses diesmal dinge
 diphthong dir direkt direktes doch donnerstag donnerstage dort dorthin drei dreissig dreiundsiebzig
 dreizehn drit dritte dritten drittens drittes du duerfen durch durchsage durchsagen durst durstig
-dusche duschen ea eae eaf eb ebb ebbc ebenfalls ebf ec ecaab ecf ecke ecken ed edf ee eea eec eede
+dusche duschen ea eae eaf eb ebb ebbc ebf ec ecaab ecf ecke ecken ed edd eddf edf ee eea eec eede
 eef ef efc ei eier eigene eigenen eigenschaft ein eine einem einen einer einfach einfache einfuegen
 eingaenge eingang eingebracht eingekauft eingeladen einige einkauf einkaufen einladen einladung eins
 einsteigen einundzwanzig einzahl einzelkind einzelkinder einzeln elf eltern en ende endet endung
 endungen englisch enthaelt entschuldigung er erdgeschoss erdgeschosse erfinden erfolg ergaenzen
 erkaeltung erkaeltungen erkennen erklaeren erklaert erlaubnis erlaubt erledigen erledigungen erst
 erste ersten erster ert erwartet erzaehlen erzaehlt es esse essen eszett et etwas eu euer eure euro
-extra eː fa faehigkeit faehr faehrst faehrt faellt faengt fahr fahre fahren fahrer fahrerin
+extra eː fa fad faehigkeit faehr faehrst faehrt faellt faengt fahr fahre fahren fahrer fahrerin
 fahrerinnen fahrkarte fahrkarten fahrplaene fahrplan fahrpreis fahrrad fahrraeder fahrt fahrten
-fallend fallende falsch familie familien familienname familienstand farbe farben fb fbcb fc fd fdf
-fe feb februar fef fehlende fehlt fei feier feiere feiern feiert feminin femininen feminines fenster
-ferien fern fernsehen fernseher fest feste festen fester ff fff fieber film filme finden findet
-firma firmen fisch fische fischer fleisch fliege fliegen fliegt flohmaerkte flohmarkt flughaefen
-flughafen flugzeug flugzeuge flur flure foermlich folgen folgt fon form formellen formular formulare
-formulieren fortschritt foto fotos frage fragen fragewort fragt frau frauen frei freitag freitage
-freizeit fremde freuen freund freunde freunden freundin freundinnen freut frueh frueher fruehstueck
-fruehstuecke fruehstuecken fruehstueckt fuellen fuenf fuenfundvierzig fuenfzehn fuenfzig fuer fuesse
-full funktionieren funktioniert fuss fussbaelle fussball gaerten gaeste gang ganz ganze ganzen
-ganzes garage garagen garten gast ge geantwortet gearbeitet gebe geben geboren gebrauchen
-geburtsdaten geburtsdatum geburtstag geburtstage geehrte geehrter gefaellt gefahren gefallen
-gefeiert gefragt gefuehrt gefunden gegangen gegeben gegebene gegen gegenstaende gegessen gehe gehen
-gehoeren gehoert gehoerten geholt gehst geht gekauft gekocht gekommen gel gelb geld gelernt gemacht
-gemeinsame gemeint gemuese genannt genauso genus ger geradeaus geraete gern gerne gerner ges gesagt
-geschaeft geschaefte geschenk geschenke geschrieben geschwister gesicht gesichter gespraech
-gesprochen gestellt gestern gesund gesundheit getanzt getraenk getraenke getrinkt getrunken gewesen
-gewitter gewohnheiten gezahlt gezeigt geː gibt glaeser glas glatter gleich gleis gleise gluecklich
-goennen grad groe groesse groessen gross grosse grossem grossen grosses gruen gruesse gruessen
-gruesst grund gruppe gruppen gruss gut gute guten guter haar haare hab habe haben habt haelse haende
-haette haeufig haeufigkeit haeuser hal halb halbe hallo hals haltestelle haltestellen hand handy
-handynummer handynummern handys hast hat hatte haus hause haushalt heft hefte heimat heisse heissen
-heisst helfen hemd hemden herd herde herr herren herrn heute hier hilf hilfe hilfst hilft hinten
-hinter hinweis hinweises hobby hobbys hoch hoe hoeflich hoefliche hoeflichen hoeflicher
-hoeflichkeitsform hoere hoeren hoerst hoert hol hole holen holst holt hose hosen hostel hotel hotels
-hotelzimmer hun hundert hunderter hunger hungrig ich ie ieren ihn ihnen ihr ihre ihrem ihren ihrer
-ii im immer imperativ imperativs in infinitiv information informell ingenieur ingenieure ingenieurin
+fallend fallende falsch familie familien familienfoto familienfotos familienmitglieder familienname
+familienstand farbe farben fb fbcb fc fd fdb fdf fe feb februar fed fef fehlende fehlt fei feier
+feiere feiern feiert feminin femininen feminines fenster ferien fern fernsehen fernseher fest feste
+festen fester ff fff fieber film filme finden findet firma firmen fisch fische fischer fleisch
+fliege fliegen fliegt flohmaerkte flohmarkt flughaefen flughafen flugzeug flugzeuge flur flure
+foermlich folgen folgt fon form formellen formular formulare formulieren fortschritt foto fotos
+frage fragen fragewort fragt frau frauen frei freitag freitage freizeit fremde freuen freund freunde
+freunden freundin freundinnen freut frueh frueher fruehstueck fruehstuecke fruehstuecken
+fruehstueckt fuellen fuenf fuenfundvierzig fuenfzehn fuenfzig fuer fuesse full funktionieren
+funktioniert fuss fussbaelle fussball gaerten gaeste gang ganz ganze ganzen ganzes garage garagen
+garten gast ge geantwortet gearbeitet gebe geben geboren gebrauchen geburtsdaten geburtsdatum
+geburtstag geburtstage geehrte geehrter gefaellt gefahren gefallen gefeiert gefragt gefuehrt
+gefunden gegangen gegeben gegebene gegen gegenstaende gegessen gehe gehen gehoeren gehoert gehoerten
+geholt gehst geht gekauft gekocht gekommen gel gelb geld gelernt gemacht gemeinsame gemeint gemuese
+genannt genauso genus ger geradeaus geraete gern gerne gerner ges gesagt geschaeft geschaefte
+geschenk geschenke geschrieben geschwister gesicht gesichter gespraech gesprochen gestellt gestern
+gesund gesundheit getanzt getraenk getraenke getrinkt getrunken gewesen gewitter gewohnheiten
+gezahlt gezeigt geː gibt glaeser glas glatter gleich gleis gleise gluecklich goennen grad groe
+groesse groessen gross grosse grossem grossen grosses gruen gruesse gruessen gruesst grund gruppe
+gruppen gruss gut gute guten guter haar haare haars hab habe haben habt haelse haende haette haeufig
+haeufigkeit haeuser hal halb halbe hallo hals haltestelle haltestellen hand handy handynummer
+handynummern handys hast hat hatte haus hause haushalt heft hefte heimat heisse heissen heisst
+helfen hemd hemden herd herde herr herren herrn heute hier hilf hilfe hilfst hilft hinten hinter
+hinweis hinweises hobby hobbys hoch hoe hoeflich hoefliche hoeflichen hoeflicher hoeflichkeitsform
+hoere hoeren hoerst hoert hol hole holen holst holt hose hosen hostel hotel hotels hotelzimmer hun
+hundert hunderter hunger hungrig ich ie ieren ihn ihnen ihr ihre ihrem ihren ihrer ihres ii im immer
+imperativ imperativs in infinitiv information informell ingenieur ingenieure ingenieurin
 ingenieurinnen ins inversion irak iran iss isst ist italien iː ja jacke jacken jahr jahre jahreszeit
 jahreszeiten januar jede jeden jeder jedes jemand jemandem jemanden jemen jensen jetzt job jonas jot
 jott juli jung juni kaese kaffee kaffees kalt kann kannst karte karten kartoffel kartoffeln kasse
@@ -77,8 +78,8 @@ koennen koennt koennte koepfe koerper koerperteil koerperteile koffer kollege ko
 kolleginnen komm komme kommen kommst kommt konjugiert konjugierte konzert konzerte kopf
 kopfschmerzen korrektes kosten kostet krank krankenhaeuser krankenhaus krause krueger ku kuchen
 kueche kuechen kuehlschraenke kuehlschrank kugelschreiber kurs kursmaterial kursraum kurz kurze
-kurzen kurzer kurzes kurzform lade laden laedt laender laesst laeufst lampe lampen land lang lange
-langer langes langsam laufen laut lautet le lebe leben lebensmittel lecker ledig lehnen lehrer
+kurzen kurzer kurzes kurzform lade laden laedt laender laenge laesst laeufst lampe lampen land lang
+lange langer langes langsam laufen laut lautet le lebe leben lebensmittel lecker ledig lehnen lehrer
 lehrerin lehrerinnen leider lektion lena lenas lern lerne lernen lernst lernt lese lesen letzte
 letzten leute li libanon liebe lieben lieber liest lig lineal lineale links liste lo loest lorenz
 mach mache machen machs machst macht maenner maennlich maentel maerkte maerz magst mai mail male

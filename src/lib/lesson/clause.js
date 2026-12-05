@@ -262,6 +262,8 @@ export function reader(text, ctx) {
       const t = T[j];
       if (t.kind === 'ord') { adjs = [...adjs, { stem: '#' + parseInt(t.f, 10), ending: '*' }]; out.push([j + 1, adjs]); continue; }
       if (t.kind === 'p' && t.f === ',' && adjs.length && T[j + 1]?.kind === 'w' && adjectiveForm(T[j + 1].f).some((a) => a.ending)) continue;
+      if (ctx.coordinatedAttributives && t.f === 'und' && adjs.length && T[j + 1]?.kind === 'w'
+          && adjectiveForm(T[j + 1].f, ctx.additionalAttributiveAdjectives).some(a => a.ending)) continue;
       if (t.kind !== 'w') break;
       if (!adjs.length && j > 0 && isNumber(t.f) && t.f !== 'ein' && determinerOf(f(j - 1) || '')) { adjs = [{ stem: t.f, ending: '*' }]; out.push([j + 1, adjs]); continue; }
       if (!adjs.length && DEGREE.has(t.f) && adjectiveForm(T[j + 1]?.f || '').some((a) => a.ending)) continue;

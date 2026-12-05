@@ -130,3 +130,52 @@ test('clinic practice frames the learner-to-learner question and preserves forma
     assert.equal(grade('Gesund ist ihr Auge.').result,'wrong');
   }
 });
+
+test('the family word-order draw keeps the aunt as the referent in either order', () => {
+  const curriculum = CURRICULA['a1.2'];
+  const lektion = curriculum.lektionen[6];
+  const pool = poolFor(curriculum);
+  for (const attempt of [1,2,3]) {
+    const stage = buildLesson({ curriculum, lektion, pool, attempt }).stages.find(stage=>stage.kind==='derived');
+    const item = stage.items.find(candidate=>candidate.type==='word_order');
+    assert.equal(item.answer,'Ihr Gesicht ist schön.');
+    assert.ok(item.caseSensitive);
+    assert.ok(item.tokens.includes('ihr'));
+    assert.match(taskArabic(item.promptEn),/الشخص المذكور/u);
+    const grade = answer => checkAnswer(answer,item.accepted,checkOptionsFor(item));
+    assert.equal(grade('ihr Gesicht ist schön.').result,'correct');
+    assert.equal(grade('schön. ist ihr Gesicht').result,'correct');
+    assert.equal(grade('Schön ist Ihr Gesicht.').result,'wrong');
+    assert.equal(grade('Schön ist Ihr Gesicht.').reason,'case');
+  }
+});
+
+test('sound help reserves the listening, stress and melody actions for their actual item', () => {
+  const matchers = {
+    'sound-word': /اختاروا ما سمعتموه/u,
+    'word-stress': /موضع النبر/u,
+    'prefixed-stress': /موضع النبر/u,
+    'sentence-stress': /كلمة منبورة/u,
+    melody: /اختاروا السهم/u,
+  };
+  const met = new Set();
+  for (const curriculum of Object.values(CURRICULA)) {
+    const pool = poolFor(curriculum);
+    for (const lektion of curriculum.lektionen.filter(lesson => lesson.flow === 'guided')) {
+      const stage = buildLesson({ curriculum, lektion, pool }).stages.find(step => step.kind === 'sound');
+      for (const item of stage.items) {
+        const [general, specific] = stageInstructionEntries({ ...stage, items: [item] });
+        assert.match(general.arabic, /حسب تعليمات السؤال/u);
+        assert.doesNotMatch(general.arabic, /النبر|النغمة|السهم/u);
+        assert.equal(specific.source, item.promptEn);
+        if (matchers[item.soundKind]) {
+          met.add(item.soundKind);
+          assert.match(specific.arabic, matchers[item.soundKind], item.id);
+        }
+      }
+    }
+  }
+  for (const kind of ['sound-word', 'word-stress', 'melody']) assert.ok(met.has(kind), kind);
+  const component = readFileSync(new URL('../src/components/lesson/SoundStage.jsx', import.meta.url), 'utf8');
+  assert.match(component, /StageShell stage=\{\{ \.\.\.stage, items: \[item\] \}\}/u);
+});

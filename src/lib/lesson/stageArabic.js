@@ -4,7 +4,7 @@ import { taskArabic, writingArabic } from './arabicHelp.js';
 // not commands; the mode supplies their action, and every printed constraint is added below.
 export const STAGE_COMMANDS_AR = {
   scene: [["Listen, choose the meaning, then say it.", "استمعوا إلى الحوار، واختاروا معناه، ثم قولوا الجملة بصوتكم."]],
-  sound: [["Listen, then choose.", "استمعوا إلى النموذج، ثم اختاروا النبر أو النغمة المطابقة."]],
+  sound: [["Listen, then choose.", "استمعوا إلى النموذج، ثم اختاروا الإجابة حسب تعليمات السؤال."]],
   read: [["Read and answer.", "اقرؤوا النص، ثم أجيبوا عن الأسئلة."]],
   fluency: [["Say it from memory.", "قولوا الجملة من الذاكرة قبل سماع النموذج."]],
   check: [["Answer on your own.", "أجيبوا بأنفسكم في Abschlusscheck. يمكنكم الكتابة بدل الكلام. الجواب بعد إظهار النموذج تدريب بمساعدة."]],

@@ -47,7 +47,7 @@ export function smallWordsKnown(text, known) {
 /** [{ text, fault }]: the text after each single change, the surest kinds first. */
 const SET_NOUNS = new Set(['beruf', 'apparat', 'telefon', 'wochenende', 'geburtstag', 'hause', 'uhr', 'nacht', 'morgen', 'abend', 'mittag', 'vormittag', 'nachmittag', 'moment', 'viertel', 'halb', 'party', 'fest']);
 const SETTLED = (t, isPlace) => Boolean(t) && (t.kind !== 'w' || DAYS.some((d) => t.f.startsWith(d)) || MONTHS.includes(t.f) || NUMBER_WORDS.includes(t.f) || SET_NOUNS.has(t.f) || (t.cap && isPlace(t.raw)));
-export function repairs(text, { fragments = false, isPlace = () => false, isThing = () => false, finiteForms = formsOf } = {}) {
+export function repairs(text, { fragments = false, isPlace = () => false, isThing = () => false, finiteForms = formsOf, keepDistinctFaults = false } = {}) {
   const T = tokenize(text);
   if (T.length > 18 || T.length < 2) return [];
   const out = [];
@@ -218,5 +218,8 @@ export function repairs(text, { fragments = false, isPlace = () => false, isThin
     if (t.cap && !starts[i] && i > 0 && T[i - 1].kind === 'w' && !determinerOf(T[i - 1].f) && !adjectiveForm(T[i - 1].f).some((x) => x.ending)) for (const d of ['ein', 'eine', 'einen', 'mein', 'meine', 'der', 'die', 'das', 'den']) put([...T.slice(0, i), { raw: d, f: d, kind: 'w' }, ...T.slice(i)], 'article');
   });
   const seen = new Set();
-  return out.filter((x) => (seen.has(x.text) ? false : seen.add(x.text)));
+  return out.filter((candidate) => {
+    const key = keepDistinctFaults ? candidate.fault + '\0' + candidate.text : candidate.text;
+    return seen.has(key) ? false : seen.add(key);
+  });
 }

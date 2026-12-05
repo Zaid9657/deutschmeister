@@ -1204,7 +1204,16 @@ function buildWordOrderItem(lektion, attempt, rng) {
   if (!chosen) return null;
   if (chosen !== original) shuffled = seededShuffle(chosen.tokens, mulberry32(derivedSeedFor(`${lektion.id}-tiles`, attempt)));
   if (shuffled.join(' ') === chosen.tokens.join(' ')) shuffled = [...shuffled.slice(1), shuffled[0]];
-  const formalAddress = Boolean(lines[chosen.index]?.formalAddress && /\b(?:Sie|Ihnen|Ihr(?:e|en|em|er|es)?)\b/u.test(chosen.de));
+  const formalAddress = lines[chosen.index]?.formalAddress;
+  const checksAddress = typeof formalAddress === 'boolean' && /\b(?:Sie|Ihnen|Ihr(?:e|en|em|er|es)?)\b/u.test(chosen.de);
+  // Sentence capitals are part of the old line. A third-person tile keeps its
+  // lower case after moving into a sentence, and its initial case is folded by the checker.
+  const initial = chosen.tokens[0];
+  if (checksAddress && !formalAddress && /^(?:Sie|Ihr(?:e|en|em|er|es)?)$/u.test(initial)) {
+    shuffled = shuffled.map(word => word === initial ? word.toLocaleLowerCase('de') : word);
+  }
+  const addressDe = formalAddress ? ' Achten Sie auf die höfliche Anrede.' : ' Behalten Sie bei, von wem der Satz spricht.';
+  const addressEn = formalAddress ? ' Keep the formal address.' : ' Keep the same person in the sentence.';
   return {
     id: `derived-${lektion.id}-word_order-${attempt}`,
     type: 'word_order',
@@ -1212,13 +1221,13 @@ function buildWordOrderItem(lektion, attempt, rng) {
     lineIndex: chosen.index,
     ...(chosen.sentenceIndex == null ? {} : { sentenceIndex: chosen.sentenceIndex }),
     promptDe: 'Bilden Sie diesen Satz aus der Dialogzeile in seiner ursprünglichen Wortfolge nach. Andere korrekte Wortfolgen werden ebenfalls akzeptiert.'
-      + (formalAddress ? ' Achten Sie auf die höfliche Anrede.' : ''),
+      + (checksAddress ? addressDe : ''),
     promptEn: 'Rebuild this sentence from the dialogue line in its original word order. Other correct word orders are also accepted.'
-      + (formalAddress ? ' Keep the formal address.' : ''),
+      + (checksAddress ? addressEn : ''),
     tokens: shuffled,
     answer: chosen.de,
     accepted: [...new Set([chosen.de, ...wordOrderAnswers(chosen.de,{formalAddress})])],
-    ...(formalAddress ? { caseSensitive: true } : {}),
+    ...(checksAddress ? { caseSensitive: true } : {}),
   };
 }
 

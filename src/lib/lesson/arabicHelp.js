@@ -2,6 +2,26 @@ import { INSTRUCTION_AR } from './instructionArabic.js';
 import { WRITING_INSTRUCTIONS_AR, WRITING_POINTS_AR } from './writingArabic.js';
 // Optional task and recovery help. Native-reader review: takeover/arabic-for-native-reader.md.
 export const TASKS_AR = {
+  "Who is the woman? Choose the meaning.": "مَن هذه المرأة؟ اختاروا المعنى المناسب.",
+  "What is Ana’s uncle like? Choose the meaning.": "كيف وصفوا عمَّ Ana أو خالها؟ اختاروا المعنى المناسب.",
+  "Who is the child? Choose the meaning.": "مَن هذا الطفل؟ اختاروا المعنى المناسب.",
+  "How was Ana’s grandma feeling? Choose the meaning.": "كيف كانت جدّة Ana تشعر؟ اختاروا المعنى المناسب.",
+  "What is Ana’s brother’s hair like? Choose the meaning.": "كيف يبدو شعر أخي Ana؟ اختاروا المعنى المناسب.",
+  "Who is the man in the photo? Choose the answer.": "مَن الرجل في الصورة؟ اختاروا الجواب المناسب.",
+  "How was Ana’s aunt feeling yesterday? Choose the answer.": "كيف كانت عمّة Ana أو خالتها تشعر أمس؟ اختاروا الجواب المناسب.",
+  "You and Ms Klein are looking at family photos. Read your facts and answer in your own words.": "تشاهدون صور العائلة مع السيدة Klein. اقرؤوا المعلومات وأجيبوا بكلماتكم.",
+  "Ask who the woman in the photo is. Use your own words.": "اسألوا بكلماتكم مَن المرأة في الصورة.",
+  "Ask who the man in the photo is. Use your own words.": "اسألوا بكلماتكم مَن الرجل في الصورة.",
+  "Your fact: your aunt. Say who the woman is.": "المعلومة المطلوبة: عمّتكم أو خالتكم. قولوا مَن المرأة.",
+  "Your fact: your brother. Say who the man is.": "المعلومة المطلوبة: أخوكم. قولوا مَن الرجل.",
+  "Your fact: your aunt is short. Answer in one sentence.": "المعلومة المطلوبة: عمّتكم أو خالتكم قصيرة القامة. أجيبوا في جملة واحدة.",
+  "Your fact: your brother is tall. Answer in one sentence.": "المعلومة المطلوبة: أخوكم طويل القامة. أجيبوا في جملة واحدة.",
+  "Your fact: happy. Answer in one sentence.": "المعلومة المطلوبة: سعيدة. أجيبوا في جملة واحدة.",
+  "Your fact: sad. Answer in one sentence.": "المعلومة المطلوبة: حزين. أجيبوا في جملة واحدة.",
+  "Your fact: your aunt has long hair. Describe it in one sentence.": "المعلومة المطلوبة: شعر عمّتكم أو خالتكم طويل. صفوه في جملة واحدة.",
+  "Your fact: your brother has short hair. Describe it in one sentence.": "المعلومة المطلوبة: شعر أخيكم قصير. صفوه في جملة واحدة.",
+  "Your facts: your grandma and your grandpa. Name both people.": "المعلومات المطلوبة: جدّتكم وجدّكم. اذكروا الشخصين.",
+  "Your facts: your mother and your father. Name both people.": "المعلومات المطلوبة: أمّكم وأبوكم. اذكروا الشخصين.",
   "What hurts Ana? Choose the meaning.": "أيّ أجزاء من جسم Ana تؤلمها؟ اختاروا المعنى المناسب.",
   "Why is Ana not sleeping well? Choose the meaning.": "لماذا لا تنام Ana جيدًا؟ اختاروا المعنى المناسب.",
   "What does the tablet help with in the dialogue? Choose the meaning.": "ما العارض الذي يساعد القرص في تخفيفه في الحوار؟ اختاروا المعنى المناسب.",
@@ -411,6 +431,7 @@ function generatedTaskArabic(source) {
     [' Use the present tense (Präsens).', 'استعملوا زمن الحاضر Präsens.'],
     [' Use Perfekt.', 'استعملوا زمن الماضي Perfekt.'],
     [' Keep the formal address.', 'حافظوا على صيغة المخاطبة الرسمية Sie.'],
+    [' Keep the same person in the sentence.', 'حافظوا على الشخص المذكور في الجملة.'],
   ];
   const tail = [];
   let changed = true;

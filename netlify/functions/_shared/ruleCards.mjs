@@ -193,7 +193,7 @@ export const RULE_CARDS = {
   },
   "nominative-case": {
     "titleDe": "Der Nominativ: wer oder was?",
-    "content": "Lektion 3 hat das Objekt gezeigt: den Onkel.\nDas Subjekt dagegen steht im Nominativ, und danach fragt man mit wer:\nWer ist das? — Mein Onkel ist groß.\nNach sein steht das zweite Nomen ebenfalls im Nominativ: Das ist mein Bruder.\nDie Artikel im Nominativ: der Opa, die Oma.\nFrüher: ich/sie war, ich/sie hatte. Nein, sie war nur müde. Sie hatte keine Zeit.\nBeispiele: Wer ist die Frau da? Ihr Haar ist lang.\nDas ist meine Tante. Ihr Gesicht ist schön.\nSein Bein und sein Arm sind lang.\nEnglish: the subject stands in the nominative, and so does the noun after sein.",
+    "content": "Lektion 3: der Kuchen → den Kuchen (Objekt im Akkusativ). Das Subjekt steht im Nominativ: Der Kuchen ist gut. Bei Personen fragen Sie mit wer: Wer ist das? — Mein Onkel ist groß. Auch nach sein steht der Nominativ: Das ist mein Bruder. Artikel: der Opa, die Oma. Präteritum (früher): ich/er/sie war, ich/er/sie hatte.\nNein, sie war nur müde. Sie hatte keine Zeit.\nWer ist die Frau da? Ihr Haar ist lang.\nDas ist mein Bruder. Sein Bein und sein Arm sind lang.\nDas ist meine Tante. Ihr Gesicht ist schön.\nEnglish: the subject stands in the nominative, and so does the noun after sein.",
     "commonMistakes": [
       {
         "wrong": "Das ist meinen Bruder.",

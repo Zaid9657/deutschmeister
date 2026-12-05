@@ -1,6 +1,17 @@
+import { familyMassNoun, familyMeaning, familyNickname, familyNoun } from './familyMeaning.js';
 import { practiceMassNoun, practiceMeaning, practiceNoun } from './practiceMeaning.js';
 
 const verifiers = new Map([
+  ['family', {
+    meaning: familyMeaning,
+    noun: familyNoun,
+    readerOptions: (task, context) => ({
+      isMass: noun => familyMassNoun(noun) || context.isMass(noun),
+      isAdditionalAdverb: word => task.act==='describe' && word==='eher',
+      coordinatedAttributives: task.act==='hair',
+      ...(task.act==='pair' ? { isInventoryNoun:familyNickname } : {}),
+    }),
+  }],
   ['practice', {
     meaning: practiceMeaning,
     noun: practiceNoun,

@@ -31,7 +31,7 @@ test('every live guided lesson has the guided order; legacy neighbours keep thei
       assert.deepEqual(built.stages.map(s => s.key), l.flow === 'guided' ? guidedOrder : legacyOrder, l.id);
     }
   }
-  assert.deepEqual(CURRICULUM_A12.lektionen.filter(l => l.flow === 'guided').map(l => l.nr), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(CURRICULUM_A12.lektionen.filter(l => l.flow === 'guided').map(l => l.nr), [1, 2, 3, 4, 5, 6, 7]);
   assert.deepEqual(build({ ...CURRICULUM_A11.lektionen[1], flow: undefined }).stages.map(s => s.key), legacyOrder);
 });
 

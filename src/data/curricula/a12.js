@@ -31,8 +31,8 @@
 //                                 A1.2 genau zwölf topic_order-Zeilen, es gibt keinen dreizehnten
 //                                 Platz und keine Reihenfolge, die diese Datei erfinden darf. Die
 //                                 Karte von L7 führt den Nominativ deshalb NICHT als Neueinführung,
-//                                 sondern als KONTRAST zum Objekt aus L3 („den Onkel" gegen „der
-//                                 Onkel") — die Form, die L3 schon voraussetzt, bekommt hier ihren
+//                                 sondern als KONTRAST zum Objekt aus L3 („den Kuchen" gegen „der
+//                                 Kuchen") — die Form, die L3 schon voraussetzt, bekommt hier ihren
 //                                 Namen (DaF-Review #1, MAJOR Grammatikdeckel).
 //   8 imperative                — der Haushalt ist die Bitte: „Komm!", „Hilf mir bitte!",
 //                                 „Machen Sie bitte…". Ohne Wechselverben (6) gäbe es kein „Hilf!".
@@ -5081,103 +5081,839 @@ export const CURRICULUM_A12 = {
       }
     },
     {
-      nr: 7,
-      id: 'a1.2-l07',
-      slug: 'wer-ist-das',
-      title: 'Wer ist das?',
-      situation: 'Aussehen und Charakter beschreiben',
-      handlungsfeld: 'Soziale Kontakte: Personen beschreiben',
-      canDo: [
-        'Ich kann fragen, wer die Frau auf dem Foto ist.',
-        'Ich kann sagen, ob eine Person groß oder klein ist.',
-        'Ich kann Personen in meiner Familie nennen.',
-        'Ich kann sagen, ob jemand glücklich oder traurig ist.',
+      "nr": 7,
+      "id": "a1.2-l07",
+      "slug": "wer-ist-das",
+      "title": "Wer ist das?",
+      "situation": "Aussehen und Charakter beschreiben",
+      "handlungsfeld": "Soziale Kontakte: Personen beschreiben",
+      "canDo": [
+        "Ich kann fragen, wer die Frau auf dem Foto ist.",
+        "Ich kann sagen, ob eine Person groß oder klein ist.",
+        "Ich kann Personen in meiner Familie nennen.",
+        "Ich kann sagen, ob jemand glücklich oder traurig ist."
       ],
-      examTeile: ['Lesen Teil 2', 'Sprechen Teil 1', 'Schreiben Teil 1'],
-      grammarSlugs: ['nominative-case', 'basic-sentence-structure'],
-      primarySlug: 'nominative-case',
-      minutes: 15,
-      wortfeld: [
-        { de: 'das Gesicht', word: 'Gesicht', article: 'das', plural: 'Gesichter', en: 'face', wordId: '24489dc0-e403-403b-b8eb-3b8b0775e78e' },
-        { de: 'das Haar', word: 'Haar', article: 'das', plural: 'Haare', en: 'hair', wordId: 'b3f6bdcb-9821-47ca-b13d-e0ed422218b7' },
-        { de: 'die Nase', word: 'Nase', article: 'die', plural: 'Nasen', en: 'nose', wordId: 'a20c544d-e311-45b8-a0fe-f57256868541' },
-        { de: 'der Mund', word: 'Mund', article: 'der', plural: 'Münder', en: 'mouth', wordId: 'e67b8ff5-f67a-4aa5-adb0-60fd351d81e2' },
-        { de: 'der Arm', word: 'Arm', article: 'der', plural: 'Arme', en: 'arm', wordId: '5266caa4-5ae6-4977-ac95-9931b3e43dbf' },
-        { de: 'das Bein', word: 'Bein', article: 'das', plural: 'Beine', en: 'leg', wordId: '3a5e6c5a-98fd-415f-9fff-4c12f5c7fed1' },
-        { de: 'der Körper', word: 'Körper', exampleDe: 'Mein Körper ist gesund.', article: 'der', plural: 'Körper', en: 'body', wordId: '8e5396ef-78c1-4c98-97a6-6e9fe9242a35' },
-        { de: 'groß', word: 'groß', article: null, plural: null, en: 'big, tall', wordId: 'fdb3c007-c2a6-492a-998d-70d2e2581a3f' },
-        { de: 'klein', word: 'klein', article: null, plural: null, en: 'small, short', wordId: '7f113edd-414b-4112-a130-5d8da4beb50b' },
-        { de: 'lang', word: 'lang', article: null, plural: null, en: 'long', wordId: 'cfb065d9-d0ac-4a05-82f2-817c1bb97974' },
-        { de: 'kurz', word: 'kurz', article: null, plural: null, en: 'short', wordId: 'fb6a41a3-4393-40be-b24b-fad2f05945e6' },
-        { de: 'glücklich', word: 'glücklich', article: null, plural: null, en: 'happy', wordId: '9226e1d8-d6a7-488b-b054-84737b11c654' },
-        { de: 'traurig', word: 'traurig', article: null, plural: null, en: 'sad', wordId: 'b4cede8e-35c4-46ed-b555-da3f3074a1b3' },
-        { de: 'die Oma', word: 'Oma', article: 'die', plural: 'Omas', en: 'grandma', wordId: '5d8320e0-eddf-46ec-a151-b2ca754924d0' },
-        { de: 'der Opa', word: 'Opa', article: 'der', plural: 'Opas', en: 'grandpa', wordId: '504d525a-403b-484d-aef8-8c022e35695e' },
-        { de: 'der Onkel', word: 'Onkel', article: 'der', plural: 'Onkel', en: 'uncle', wordId: '06e0961f-5fc3-4097-a8eb-e4c179c3f8d3' },
-        { de: 'die Tante', word: 'Tante', article: 'die', plural: 'Tanten', en: 'aunt', wordId: 'a9f1d4e3-7beb-4ba2-a3bb-4577d0f7e007' },
+      "examTeile": [
+        "Lesen Teil 2",
+        "Sprechen Teil 1",
+        "Schreiben Teil 1"
       ],
-      dialog: {
-        title: 'Fotos aus Marokko',
-        setting: 'Lena sieht Fotos von Anas Familie.',
-        lines: [
-          { speaker: 'Lena', de: 'Wer ist die Frau da? Ihr Haar ist lang.', en: 'Who is the woman there? Her hair is long.' },
-          { speaker: 'Ana', de: 'Das ist meine Tante. Ihr Gesicht ist schön.', en: 'That is my aunt. Her face is beautiful.' },
-          { speaker: 'Lena', de: 'Und der Mann? Wer ist das? Dein Onkel?', en: 'And the man? Who is that? Your uncle?' },
-          { speaker: 'Ana', de: 'Ja. Mein Onkel ist groß und immer glücklich.', en: 'Yes. My uncle is tall and always happy.' },
-          { speaker: 'Lena', de: 'Und das Kind da? Der Mund ist klein.', en: 'And the child there? The mouth is small.' },
-          { speaker: 'Ana', de: 'Das ist meine Schwester. Und da sind meine Oma und mein Opa.', en: 'That is my sister. And there are my grandma and my grandpa.' },
-          { speaker: 'Lena', de: 'Deine Oma ist traurig? Ihre Nase ist wie deine.', en: 'Is your grandma sad? Her nose is like yours.' },
-          { speaker: 'Ana', de: 'Nein, sie war nur müde. Sie hatte keine Zeit.', en: 'No, she was just tired. She had no time.' },
-          { speaker: 'Lena', de: 'Und der Mann da? Sein Haar ist kurz.', en: 'And the man there? His hair is short.' },
-          { speaker: 'Ana', de: 'Das ist mein Bruder. Sein Bein und sein Arm sind lang.', en: 'That is my brother. His leg and his arm are long.' },
-        ],
-      },
-      pretest: {
-        promptDe: 'Beschreiben Sie eine Person: Gesicht, Haare und Körper.',
-        promptEn: 'Describe a person: face, hair and body.',
-        model: 'Mein Onkel ist groß.',
-        accepted: ['Mein Onkel ist', 'Meine Tante ist', 'Das ist mein', 'Er ist groß', 'Sie ist klein'],
-      },
-      notice: {
-        title: 'Der Nominativ: wer oder was?',
-        bodyDe: 'Lektion 3 hat das Objekt gezeigt: den Onkel. Das Subjekt dagegen steht im Nominativ, und danach fragt man mit **wer**: **Wer** ist das? — **Mein Onkel** ist groß. Nach sein steht das zweite Nomen ebenfalls im Nominativ: **Das ist** mein Bruder. Die Artikel im Nominativ: **der** Opa, **die** Oma. Präteritum (früher): ich/sie **war**, ich/sie **hatte**.',
-        bodyEn: 'Lektion 3 showed the object: den Onkel. The subject is in the nominative, and you ask for it with **wer** (who): **Wer** ist das? — **Mein Onkel** ist groß. After sein the second noun is nominative too: **Das ist** mein Bruder. The nominative articles: **der** Opa, **die** Oma. Präteritum (simple past): ich/sie **war** (was), ich/sie **hatte** (had).',
-        examples: ['Wer ist die Frau da? Ihr Haar ist lang.', 'Das ist mein Bruder. Sein Bein und sein Arm sind lang.'],
-        ruleSlug: 'nominative-case',
-      },
-      // Der Kontrast muss im KLANG liegen, nicht in der Bedeutung: „lang“ [laŋ] und „kurz“ [kʊʁts]
-      // haben beide einen kurzen Vokal. Haar [haːɐ̯] ist lang, Arm [aʁm] und Mund [mʊnt] sind kurz.
-      phonetik: { focus: 'Langer und kurzer Vokal: Haar – Arm', items: ['das HAAR', 'der ARM', 'der MUND'] },
-      hoeren: { kind: 'dictation', lines: [1, 5] },
-      sprechen: {
-        readAloud: [0, 9],
-        open: {
-          // Sprechen Teil 1 von Start Deutsch 1 ist das vollständige Sich-Vorstellen — und
-          // mission_order 9 heißt wörtlich so. Vorher behauptete L6 diesen Teil und niemand
-          // verlinkte die Mission, die ihn trainiert.
-          teil: 'Sprechen Teil 1',
-          promptDe: 'Stellen Sie sich vollständig vor: Name, Alter, Land, Wohnort, Sprachen, Beruf und Familie.',
-          promptEn: 'Introduce yourself fully: name, age, country, home town, languages, job and family.',
-          hintWords: ['der Name', 'das Land', 'die Familie'],
-          // Sie — die Gegenüber ist die Prüferin (Mission 9).
-          anrede: 'Sie',
-          missionOrder: 9,
+      "grammarSlugs": [
+        "nominative-case",
+        "basic-sentence-structure"
+      ],
+      "primarySlug": "nominative-case",
+      "minutes": 15,
+      "wortfeld": [
+        {
+          "de": "das Gesicht",
+          "word": "Gesicht",
+          "article": "das",
+          "plural": "Gesichter",
+          "en": "face",
+          "wordId": "24489dc0-e403-403b-b8eb-3b8b0775e78e"
         },
+        {
+          "de": "das Haar",
+          "word": "Haar",
+          "article": "das",
+          "plural": "Haare",
+          "en": "hair",
+          "wordId": "b3f6bdcb-9821-47ca-b13d-e0ed422218b7"
+        },
+        {
+          "de": "die Nase",
+          "word": "Nase",
+          "article": "die",
+          "plural": "Nasen",
+          "en": "nose",
+          "wordId": "a20c544d-e311-45b8-a0fe-f57256868541"
+        },
+        {
+          "de": "der Mund",
+          "word": "Mund",
+          "article": "der",
+          "plural": "Münder",
+          "en": "mouth",
+          "wordId": "e67b8ff5-f67a-4aa5-adb0-60fd351d81e2"
+        },
+        {
+          "de": "der Arm",
+          "word": "Arm",
+          "article": "der",
+          "plural": "Arme",
+          "en": "arm",
+          "wordId": "5266caa4-5ae6-4977-ac95-9931b3e43dbf"
+        },
+        {
+          "de": "das Bein",
+          "word": "Bein",
+          "article": "das",
+          "plural": "Beine",
+          "en": "leg",
+          "wordId": "3a5e6c5a-98fd-415f-9fff-4c12f5c7fed1"
+        },
+        {
+          "de": "der Körper",
+          "word": "Körper",
+          "exampleDe": "Mein Körper ist gesund.",
+          "article": "der",
+          "plural": "Körper",
+          "en": "body",
+          "wordId": "8e5396ef-78c1-4c98-97a6-6e9fe9242a35"
+        },
+        {
+          "de": "groß",
+          "word": "groß",
+          "article": null,
+          "plural": null,
+          "en": "big, tall",
+          "wordId": "fdb3c007-c2a6-492a-998d-70d2e2581a3f"
+        },
+        {
+          "de": "klein",
+          "word": "klein",
+          "article": null,
+          "plural": null,
+          "en": "small, short",
+          "wordId": "7f113edd-414b-4112-a130-5d8da4beb50b"
+        },
+        {
+          "de": "lang",
+          "word": "lang",
+          "article": null,
+          "plural": null,
+          "en": "long",
+          "wordId": "cfb065d9-d0ac-4a05-82f2-817c1bb97974"
+        },
+        {
+          "de": "kurz",
+          "word": "kurz",
+          "article": null,
+          "plural": null,
+          "en": "short",
+          "wordId": "fb6a41a3-4393-40be-b24b-fad2f05945e6"
+        },
+        {
+          "de": "glücklich",
+          "word": "glücklich",
+          "article": null,
+          "plural": null,
+          "en": "happy",
+          "wordId": "9226e1d8-d6a7-488b-b054-84737b11c654"
+        },
+        {
+          "de": "traurig",
+          "word": "traurig",
+          "article": null,
+          "plural": null,
+          "en": "sad",
+          "wordId": "b4cede8e-35c4-46ed-b555-da3f3074a1b3"
+        },
+        {
+          "de": "die Oma",
+          "word": "Oma",
+          "article": "die",
+          "plural": "Omas",
+          "en": "grandma",
+          "wordId": "5d8320e0-eddf-46ec-a151-b2ca754924d0"
+        },
+        {
+          "de": "der Opa",
+          "word": "Opa",
+          "article": "der",
+          "plural": "Opas",
+          "en": "grandpa",
+          "wordId": "504d525a-403b-484d-aef8-8c022e35695e"
+        },
+        {
+          "de": "der Onkel",
+          "word": "Onkel",
+          "article": "der",
+          "plural": "Onkel",
+          "en": "uncle",
+          "wordId": "06e0961f-5fc3-4097-a8eb-e4c179c3f8d3"
+        },
+        {
+          "de": "die Tante",
+          "word": "Tante",
+          "article": "die",
+          "plural": "Tanten",
+          "en": "aunt",
+          "wordId": "a9f1d4e3-7beb-4ba2-a3bb-4577d0f7e007"
+        },
+        {
+          "de": "das Foto",
+          "word": "Foto",
+          "article": "das",
+          "plural": "Fotos",
+          "en": "photo"
+        }
+      ],
+      "dialog": {
+        "title": "Fotos aus Marokko",
+        "setting": "Lena sieht Fotos von Anas Familie.",
+        "lines": [
+          {
+            "speaker": "Lena",
+            "de": "Wer ist die Frau da? Ihr Haar ist lang.",
+            "en": "Who is the woman there? Her hair is long."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Das ist meine Tante. Ihr Gesicht ist schön.",
+            "formalAddress": false,
+            "en": "That is my aunt. Her face is beautiful."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Und der Mann? Wer ist das? Dein Onkel?",
+            "en": "And the man? Who is that? Your uncle?"
+          },
+          {
+            "speaker": "Ana",
+            "de": "Ja. Mein Onkel ist groß und immer glücklich.",
+            "en": "Yes. My uncle is tall and always happy."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Und das Kind da? Der Mund ist klein.",
+            "en": "And the child there? The mouth is small."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Das ist meine Schwester. Und da sind meine Oma und mein Opa.",
+            "en": "That is my sister. And there are my grandma and my grandpa."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Deine Oma ist traurig? Ihre Nase ist wie deine.",
+            "en": "Is your grandma sad? Her nose is like yours."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Nein, sie war nur müde. Sie hatte keine Zeit.",
+            "en": "No, she was just tired. She had no time."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Und der Mann da? Sein Haar ist kurz.",
+            "en": "And the man there? His hair is short."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Das ist mein Bruder. Sein Bein und sein Arm sind lang.",
+            "en": "That is my brother. His leg and his arm are long."
+          }
+        ],
+        "settingEn": "Lena is looking at photos of Ana’s family."
       },
-      schreiben: {
-        kind: 'formular',
-        taskKey: 'a12-l07',
-        // KEIN „Steckbrief“ mit dem Feld „Aussehen“: Schreiben Teil 1 von SD1 ist immer eine
-        // ANMELDUNG (Kurs, Bibliothek, Verein, Kasse) mit echten Formularfeldern und Unterschrift.
-        taskDe: 'Lena Brandt ist 24 Jahre alt und wohnt in der Kölner Straße 12 in Köln. Sie ist am 3. März 2002 geboren. Füllen Sie die Anmeldung für den Sportverein aus.',
-        taskEn: 'Lena Brandt is 24 and lives at Kölner Straße 12 in Cologne. She was born on 3 March 2002. Fill in the registration form for the sports club.',
-        fields: ['Familienname', 'Vorname', 'Geburtsdatum', 'Straße', 'Unterschrift'],
-        minWords: 5,
-        maxWords: 40,
-        sample: 'Familienname: Brandt / Vorname: Lena / Geburtsdatum: 3. März 2002 / Straße: Kölner Straße 12 / Unterschrift: L. Brandt',
+      "pretest": {
+        "promptDe": "Beschreiben Sie eine Person: Gesicht, Haare und Körper.",
+        "promptEn": "Describe a person: face, hair and body.",
+        "model": "Mein Onkel ist groß.",
+        "accepted": [
+          "Mein Onkel ist",
+          "Meine Tante ist",
+          "Das ist mein",
+          "Er ist groß",
+          "Sie ist klein"
+        ]
       },
-      links: { listeningExercise: null, readingOrder: 1 },
-      practiceRule: { topics: ['nominative-case'], typedMin: 3, mustCover: ['hatte', 'war'] },
+      "notice": {
+        "title": "Der Nominativ: wer oder was?",
+        "bodyDe": "Lektion 3: der Kuchen → den Kuchen (Objekt im Akkusativ). Das Subjekt steht im Nominativ: Der Kuchen ist gut. Bei Personen fragen Sie mit **wer**: **Wer** ist das? — **Mein Onkel** ist groß. Auch nach sein steht der Nominativ: **Das ist** mein Bruder. Artikel: **der** Opa, **die** Oma. Präteritum (früher): ich/er/sie **war**, ich/er/sie **hatte**.",
+        "bodyEn": "Lektion 3: der Kuchen → den Kuchen (object in the accusative). The subject is nominative: Der Kuchen ist gut (The cake is good). Use **wer** (who) to ask about a person: **Wer** ist das? — **Mein Onkel** ist groß. After sein, the second noun is nominative too: **Das ist** mein Bruder. Articles: **der** Opa, **die** Oma. Simple past: ich/er/sie **war** (was), ich/er/sie **hatte** (had).",
+        "examples": [
+          "Wer ist die Frau da? Ihr Haar ist lang.",
+          "Das ist mein Bruder. Sein Bein und sein Arm sind lang."
+        ],
+        "ruleSlug": "nominative-case",
+        "bodyAr": "رأيتم في الدرس الثالث اسم الكعكة مفعولًا به في حالة النصب: Ich bezahle den Kuchen (أدفع ثمن الكعكة). وعندما يكون الاسم فاعلًا يأتي في حالة الرفع: Der Kuchen ist gut (الكعكة جيدة). وإذا كان الفاعل شخصًا، نسأل عنه بـ wer: Wer ist das? Mein Onkel ist groß. وبعد sein يأتي الاسم الثاني أيضًا في حالة الرفع: Das ist mein Bruder. من أدوات التعريف في الرفع: der Opa وdie Oma. ومن صيغ الماضي البسيط: ich/er/sie war وich/er/sie hatte."
+      },
+      "phonetik": {
+        "focus": "Langer und kurzer Vokal: Haar – Arm",
+        "items": [
+          "das HAAR",
+          "der ARM",
+          "der MUND"
+        ]
+      },
+      "hoeren": {
+        "kind": "dictation",
+        "lines": [
+          1,
+          5
+        ]
+      },
+      "sprechen": {
+        "readAloud": [
+          0,
+          9
+        ],
+        "open": {
+          "teil": "Sprechen Teil 1",
+          "promptDe": "Stellen Sie sich vollständig vor: Name, Alter, Land, Wohnort, Sprachen, Beruf und Familie.",
+          "promptEn": "Introduce yourself fully: name, age, country, home town, languages, job and family.",
+          "hintWords": [
+            "der Name",
+            "das Land",
+            "die Familie"
+          ],
+          "anrede": "Sie",
+          "missionOrder": 9
+        }
+      },
+      "schreiben": {
+        "kind": "formular",
+        "taskKey": "a12-l07",
+        "taskDe": "Lena Brandt ist 24 Jahre alt und wohnt in der Kölner Straße 12 in Köln. Sie ist am 3. März 2002 geboren. Füllen Sie die Anmeldung für den Sportverein aus.",
+        "taskEn": "Lena Brandt is 24 and lives at Kölner Straße 12 in Cologne. She was born on 3 March 2002. Fill in the registration form for the sports club.",
+        "fields": [
+          "Familienname",
+          "Vorname",
+          "Geburtsdatum",
+          "Straße",
+          "Unterschrift"
+        ],
+        "minWords": 5,
+        "maxWords": 40,
+        "sample": "Familienname: Brandt / Vorname: Lena / Geburtsdatum: 3. März 2002 / Straße: Kölner Straße 12 / Unterschrift: L. Brandt"
+      },
+      "links": {
+        "listeningExercise": null,
+        "readingOrder": 1
+      },
+      "practiceRule": {
+        "topics": [
+          "nominative-case"
+        ],
+        "typedMin": 3,
+        "mustCover": [
+          "hatte",
+          "war"
+        ]
+      },
+      "flow": "guided",
+      "guided": {
+        "previousFlow": {
+          "flow": "legacy",
+          "stageCounts": {
+            "pretest": 1,
+            "dialog": 10,
+            "wortfeld": 17,
+            "notice": 1,
+            "phonetik": 3,
+            "practice": 7,
+            "derived": 3,
+            "dictation": 2,
+            "speaking": 3,
+            "writing": 1,
+            "requeue": null,
+            "recap": null
+          },
+          "items": {
+            "wortfeld": [
+              "24489dc0-e403-403b-b8eb-3b8b0775e78e",
+              "b3f6bdcb-9821-47ca-b13d-e0ed422218b7",
+              "a20c544d-e311-45b8-a0fe-f57256868541",
+              "e67b8ff5-f67a-4aa5-adb0-60fd351d81e2",
+              "5266caa4-5ae6-4977-ac95-9931b3e43dbf",
+              "3a5e6c5a-98fd-415f-9fff-4c12f5c7fed1",
+              "8e5396ef-78c1-4c98-97a6-6e9fe9242a35",
+              "fdb3c007-c2a6-492a-998d-70d2e2581a3f",
+              "7f113edd-414b-4112-a130-5d8da4beb50b",
+              "cfb065d9-d0ac-4a05-82f2-817c1bb97974",
+              "fb6a41a3-4393-40be-b24b-fad2f05945e6",
+              "9226e1d8-d6a7-488b-b054-84737b11c654",
+              "b4cede8e-35c4-46ed-b555-da3f3074a1b3",
+              "5d8320e0-eddf-46ec-a151-b2ca754924d0",
+              "504d525a-403b-484d-aef8-8c022e35695e",
+              "06e0961f-5fc3-4097-a8eb-e4c179c3f8d3",
+              "a9f1d4e3-7beb-4ba2-a3bb-4577d0f7e007"
+            ]
+          }
+        },
+        "chunks": [
+          {
+            "from": 0,
+            "to": 2,
+            "meaningLines": "27454162",
+            "meaning": {
+              "promptDe": "Wer ist die Frau? Wählen Sie die Bedeutung.",
+              "promptEn": "Who is the woman? Choose the meaning.",
+              "options": [
+                "Ana’s sister.",
+                "Ana’s aunt.",
+                "Ana’s grandma."
+              ],
+              "optionsDe": [
+                "Anas Schwester.",
+                "Anas Tante.",
+                "Anas Oma."
+              ],
+              "answer": "Ana’s aunt."
+            },
+            "say": {
+              "line": 0
+            }
+          },
+          {
+            "from": 2,
+            "to": 4,
+            "meaningLines": "9b7d3a55",
+            "meaning": {
+              "promptDe": "Wie ist Anas Onkel? Wählen Sie die Bedeutung.",
+              "promptEn": "What is Ana’s uncle like? Choose the meaning.",
+              "options": [
+                "He is short and tired.",
+                "He is tall and sad.",
+                "He is tall and always happy."
+              ],
+              "optionsDe": [
+                "Er ist klein und müde.",
+                "Er ist groß und traurig.",
+                "Er ist groß und immer glücklich."
+              ],
+              "answer": "He is tall and always happy."
+            },
+            "say": {
+              "line": 3
+            }
+          },
+          {
+            "from": 4,
+            "to": 6,
+            "meaningLines": "f32c0e08",
+            "meaning": {
+              "promptDe": "Wer ist das Kind? Wählen Sie die Bedeutung.",
+              "promptEn": "Who is the child? Choose the meaning.",
+              "options": [
+                "Ana’s sister.",
+                "Ana’s aunt.",
+                "Ana’s brother."
+              ],
+              "optionsDe": [
+                "Anas Schwester.",
+                "Anas Tante.",
+                "Anas Bruder."
+              ],
+              "answer": "Ana’s sister."
+            },
+            "say": {
+              "line": 5
+            }
+          },
+          {
+            "from": 6,
+            "to": 8,
+            "meaningLines": "d95f075f",
+            "meaning": {
+              "promptDe": "Wie war Anas Oma? Wählen Sie die Bedeutung.",
+              "promptEn": "How was Ana’s grandma feeling? Choose the meaning.",
+              "options": [
+                "She was happy.",
+                "She was sad.",
+                "She was tired."
+              ],
+              "optionsDe": [
+                "Sie war glücklich.",
+                "Sie war traurig.",
+                "Sie war müde."
+              ],
+              "answer": "She was tired."
+            },
+            "say": {
+              "line": 7
+            }
+          },
+          {
+            "from": 8,
+            "to": 10,
+            "meaningLines": "3058d4ce",
+            "meaning": {
+              "promptDe": "Wie ist das Haar von Anas Bruder? Wählen Sie die Bedeutung.",
+              "promptEn": "What is Ana’s brother’s hair like? Choose the meaning.",
+              "options": [
+                "Short.",
+                "Long.",
+                "His hair is not visible in the photo."
+              ],
+              "optionsDe": [
+                "Kurz.",
+                "Lang.",
+                "Sein Haar ist auf dem Foto nicht zu sehen."
+              ],
+              "answer": "Short."
+            },
+            "say": {
+              "line": 9
+            }
+          }
+        ],
+        "read": {
+          "titleDe": "Anas Fotos für Lena",
+          "titleEn": "Ana’s photos for Lena",
+          "instructionDe": "Lesen Sie Anas Nachricht. Beantworten Sie zwei Fragen.",
+          "instructionEn": "Read Ana’s message. Answer two questions.",
+          "text": "Hallo Lena! Hier ist ein Foto. Das ist meine Oma. Ihr Haar ist kurz. Ihr Gesicht ist klein. Der Mann da ist mein Opa. Er ist groß. Sein Körper ist gesund. Meine Tante ist hier glücklich. Gestern war sie traurig. Viele Grüße, Ana",
+          "questions": [
+            {
+              "promptDe": "Wer ist der Mann auf dem Foto? Wählen Sie die Antwort.",
+              "promptEn": "Who is the man in the photo? Choose the answer.",
+              "options": [
+                "Ana’s grandpa.",
+                "Ana’s brother.",
+                "Ana’s uncle."
+              ],
+              "optionsDe": [
+                "Anas Opa.",
+                "Anas Bruder.",
+                "Anas Onkel."
+              ],
+              "answer": "Ana’s grandpa.",
+              "explanationDe": "Ana schreibt: Der Mann da ist mein Opa.",
+              "explanationEn": "Ana writes that the man is her grandpa."
+            },
+            {
+              "promptDe": "Wie war Anas Tante gestern? Wählen Sie die Antwort.",
+              "promptEn": "How was Ana’s aunt feeling yesterday? Choose the answer.",
+              "options": [
+                "Tired.",
+                "Happy.",
+                "Sad."
+              ],
+              "optionsDe": [
+                "Müde.",
+                "Glücklich.",
+                "Traurig."
+              ],
+              "answer": "Sad.",
+              "explanationDe": "Ana schreibt: Gestern war sie traurig.",
+              "explanationEn": "Ana writes that her aunt was sad yesterday."
+            }
+          ]
+        },
+        "check": {
+          "partner": "Frau Klein",
+          "open": {
+            "de": "Sie sehen sich mit Frau Klein Familienfotos an. Lesen Sie Ihre Angaben und antworten Sie mit eigenen Worten.",
+            "en": "You and Ms Klein are looking at family photos. Read your facts and answer in your own words."
+          },
+          "passed": {
+            "de": "Sie haben nach einer Person gefragt, Familienmitglieder genannt und Personen beschrieben.",
+            "en": "You asked about a person, named family members and described people."
+          },
+          "shown": [
+            {
+              "de": "Ich kann fragen, wer eine Person auf einem Foto ist.",
+              "en": "I can ask who someone in a photo is."
+            },
+            {
+              "de": "Ich kann die Größe einer Person und die Länge ihres Haars beschreiben.",
+              "en": "I can describe someone’s height and hair length."
+            },
+            {
+              "de": "Ich kann sagen, wer auf meinem Familienfoto ist.",
+              "en": "I can say who is in my family photo."
+            },
+            {
+              "de": "Ich kann sagen, ob jemand glücklich oder traurig ist.",
+              "en": "I can say whether someone is happy or sad."
+            }
+          ],
+          "repeat": [
+            [
+              {
+                "de": "Teil 1: Wer ist das?",
+                "en": "Part 1: who is that?"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: Aussehen",
+                "en": "Part 1: appearance"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: Die Fotos der Familie",
+                "en": "Part 1: the family photos"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: Glücklich oder traurig?",
+                "en": "Part 1: happy or sad?"
+              }
+            ]
+          ],
+          "turns": [
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Hier ist ein Foto. Da ist eine Frau.",
+                "en": "Here is a photo. There is a woman."
+              },
+              "taskDe": "Fragen Sie mit „wer“ nach der Frau auf dem Foto.",
+              "taskEn": "Ask who the woman in the photo is. Use your own words.",
+              "meaning": {
+                "domain": "family",
+                "act": "askWho",
+                "person": "Frau"
+              },
+              "accepted": [
+                "Wer ist die Frau da?"
+              ],
+              "example": "Wer ist die Frau da?",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Hier ist ein Foto. Da ist ein Mann.",
+                    "en": "Here is a photo. There is a man."
+                  },
+                  "taskDe": "Fragen Sie mit „wer“ nach dem Mann auf dem Foto.",
+                  "taskEn": "Ask who the man in the photo is. Use your own words.",
+                  "meaning": {
+                    "domain": "family",
+                    "act": "askWho",
+                    "person": "Mann"
+                  },
+                  "accepted": [
+                    "Wer ist der Mann da?"
+                  ],
+                  "example": "Wer ist der Mann da?"
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Das ist meine Schwester. Wer ist die Frau auf Ihrem Foto?",
+                "en": "That is my sister. Who is the woman in your photo?"
+              },
+              "taskDe": "Ihre Angabe: Ihre Tante. Sagen Sie, wer die Frau ist.",
+              "taskEn": "Your fact: your aunt. Say who the woman is.",
+              "meaning": {
+                "domain": "family",
+                "act": "identify",
+                "person": "Tante"
+              },
+              "accepted": [
+                "Das ist meine Tante."
+              ],
+              "example": "Das ist meine Tante.",
+              "variants": [
+                {},
+                {
+                  "canDo": 2,
+                  "cue": {
+                    "de": "Das ist mein Onkel. Wer ist der Mann auf Ihrem Foto?",
+                    "en": "That is my uncle. Who is the man in your photo?"
+                  },
+                  "taskDe": "Ihre Angabe: Ihr Bruder. Sagen Sie, wer der Mann ist.",
+                  "taskEn": "Your fact: your brother. Say who the man is.",
+                  "meaning": {
+                    "domain": "family",
+                    "act": "identify",
+                    "person": "Bruder"
+                  },
+                  "accepted": [
+                    "Das ist mein Bruder."
+                  ],
+                  "example": "Das ist mein Bruder."
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "cue": {
+                "de": "Ist Ihre Tante groß oder klein?",
+                "en": "Is your aunt tall or short?"
+              },
+              "taskDe": "Ihre Angaben: Tante, klein. Antworten Sie in einem Satz.",
+              "taskEn": "Your fact: your aunt is short. Answer in one sentence.",
+              "meaning": {
+                "domain": "family",
+                "act": "describe",
+                "oneSentence": true,
+                "person": "Tante",
+                "pronoun": "sie",
+                "trait": "klein"
+              },
+              "accepted": [
+                "Meine Tante ist klein."
+              ],
+              "example": "Meine Tante ist klein.",
+              "variants": [
+                {},
+                {
+                  "canDo": 1,
+                  "cue": {
+                    "de": "Ist Ihr Bruder groß oder klein?",
+                    "en": "Is your brother tall or short?"
+                  },
+                  "taskDe": "Ihre Angaben: Bruder, groß. Antworten Sie in einem Satz.",
+                  "taskEn": "Your fact: your brother is tall. Answer in one sentence.",
+                  "meaning": {
+                    "domain": "family",
+                    "act": "describe",
+                    "oneSentence": true,
+                    "person": "Bruder",
+                    "pronoun": "er",
+                    "trait": "groß"
+                  },
+                  "accepted": [
+                    "Mein Bruder ist groß."
+                  ],
+                  "example": "Mein Bruder ist groß."
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Ist Ihre Tante glücklich oder traurig?",
+                "en": "Is your aunt happy or sad?"
+              },
+              "taskDe": "Ihre Angabe: glücklich. Antworten Sie in einem Satz.",
+              "taskEn": "Your fact: happy. Answer in one sentence.",
+              "meaning": {
+                "domain": "family",
+                "act": "describe",
+                "oneSentence": true,
+                "person": "Tante",
+                "pronoun": "sie",
+                "trait": "glücklich"
+              },
+              "accepted": [
+                "Sie ist glücklich."
+              ],
+              "example": "Sie ist glücklich.",
+              "variants": [
+                {},
+                {
+                  "canDo": 3,
+                  "cue": {
+                    "de": "Ist Ihr Bruder glücklich oder traurig?",
+                    "en": "Is your brother happy or sad?"
+                  },
+                  "taskDe": "Ihre Angabe: traurig. Antworten Sie in einem Satz.",
+                  "taskEn": "Your fact: sad. Answer in one sentence.",
+                  "meaning": {
+                    "domain": "family",
+                    "act": "describe",
+                    "oneSentence": true,
+                    "person": "Bruder",
+                    "pronoun": "er",
+                    "trait": "traurig"
+                  },
+                  "accepted": [
+                    "Er ist traurig."
+                  ],
+                  "example": "Er ist traurig."
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "cue": {
+                "de": "Und ihr Haar? Ist es lang oder kurz?",
+                "en": "What about her hair? Is it long or short?"
+              },
+              "taskDe": "Ihre Angabe: langes Haar. Beschreiben Sie das Haar in einem Satz.",
+              "taskEn": "Your fact: your aunt has long hair. Describe it in one sentence.",
+              "meaning": {
+                "domain": "family",
+                "act": "hair",
+                "oneSentence": true,
+                "person": "Tante",
+                "pronoun": "sie",
+                "trait": "lang"
+              },
+              "accepted": [
+                "Ihr Haar ist lang."
+              ],
+              "example": "Ihr Haar ist lang.",
+              "variants": [
+                {},
+                {
+                  "canDo": 1,
+                  "cue": {
+                    "de": "Und sein Haar? Ist es lang oder kurz?",
+                    "en": "What about his hair? Is it long or short?"
+                  },
+                  "taskDe": "Ihre Angabe: kurzes Haar. Beschreiben Sie das Haar in einem Satz.",
+                  "taskEn": "Your fact: your brother has short hair. Describe it in one sentence.",
+                  "meaning": {
+                    "domain": "family",
+                    "act": "hair",
+                    "oneSentence": true,
+                    "person": "Bruder",
+                    "pronoun": "er",
+                    "trait": "kurz"
+                  },
+                  "accepted": [
+                    "Sein Haar ist kurz."
+                  ],
+                  "example": "Sein Haar ist kurz."
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Wer ist noch auf Ihrem Foto?",
+                "en": "Who else is in your photo?"
+              },
+              "taskDe": "Ihre Angaben: Ihre Oma und Ihr Opa. Nennen Sie beide Personen.",
+              "taskEn": "Your facts: your grandma and your grandpa. Name both people.",
+              "meaning": {
+                "domain": "family",
+                "act": "pair",
+                "people": [
+                  "Oma",
+                  "Opa"
+                ]
+              },
+              "accepted": [
+                "Das sind meine Oma und mein Opa."
+              ],
+              "example": "Das sind meine Oma und mein Opa.",
+              "variants": [
+                {},
+                {
+                  "canDo": 2,
+                  "cue": {
+                    "de": "Wer ist noch auf Ihrem Foto?",
+                    "en": "Who else is in your photo?"
+                  },
+                  "taskDe": "Ihre Angaben: Ihre Mutter und Ihr Vater. Nennen Sie beide Personen.",
+                  "taskEn": "Your facts: your mother and your father. Name both people.",
+                  "meaning": {
+                    "domain": "family",
+                    "act": "pair",
+                    "people": [
+                      "Mutter",
+                      "Vater"
+                    ]
+                  },
+                  "accepted": [
+                    "Das sind meine Mutter und mein Vater."
+                  ],
+                  "example": "Das sind meine Mutter und mein Vater."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "nextHook": {
+        "de": "In Lektion 8 braucht Lena zu Hause Hilfe.",
+        "en": "In Lektion 8, Lena needs help at home."
+      }
     },
     {
       nr: 8,

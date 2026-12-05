@@ -3468,6 +3468,24 @@ function domainResult(turn, value) {
   }
   // A grammatical reading with an unsupported meaning is not a broken sentence
   // to repair into our model (for example an extra manner word).
+  if (turn.meaning?.domain==='family' && turn.meaning.act==='identify') {
+    // The full family reading must accept an otherwise identical sentence with the nominative possessive.
+    const expected=turn.meaning.person;
+    const ending=context.readings(expected)?.[0]==='die' ? 'e' : '';
+    for (const match of text.matchAll(/(?<!\p{L})(\p{L}+)(?=\s+(\p{Lu}\p{L}+)(?!\p{L}))/gu)) {
+      const current=determinerOf(match[1]);
+      if (current?.kind!=='poss' || fold(match[2])!==fold(expected)) continue;
+      const stem=/^\p{Lu}/u.test(match[1]) ? current.stem[0].toLocaleUpperCase('de')+current.stem.slice(1) : current.stem;
+      const fixed=stem+ending;
+      if (fixed!==match[1] && assess(text.slice(0,match.index)+fixed+text.slice(match.index+match[1].length))==='yes') {
+        return { result: RESULT.WRONG, fault: 'article' };
+      }
+    }
+  }
+  if (turn.meaning?.domain==='family' && turn.meaning.act==='pair') {
+    const plural = text.replace(/(?<!\p{L})ist(?!\p{L})/u,'sind');
+    if (plural!==text && assess(plural)==='yes') return { result: RESULT.WRONG, fault: 'agreement' };
+  }
   const parsed = parse(text);
   if (parsed && ((!housing && !weekend && !lesson) || inDomainOrder(parsed))) return unverified;
   if (weekend?.vehicle && ['askDeparture','departure'].includes(weekend.act)) {
@@ -3482,8 +3500,17 @@ function domainResult(turn, value) {
   const subjectFault = subjectFormFault(text, { readings: noun => readingsIn(turn.lexicon, noun) });
   if (subjectFault) return { result: RESULT.WRONG, fault: subjectFault };
   const repairText=housing?.domain==='shopping' ? housingText(text,housing,context.readings) : text;
-  const healed = repairs(repairText, { fragments: true, isPlace: readingContext(turn.lexicon).isPlace, finiteForms: finiteFormsOf })
-    .find(({ text: fixed }) => ['yes', 'missing'].includes(assess(fixed)));
+  const family = turn.meaning?.domain==='family';
+  const candidates = repairs(repairText, {
+    fragments: true, isPlace: readingContext(turn.lexicon).isPlace, finiteForms: finiteFormsOf,
+    keepDistinctFaults: family,
+  });
+  // Removing the possessive can make Oma/Opa readable as a bare nickname. If the intact reply
+  // is valid after an article repair, the learner needs the article hint. Keep both readings
+  // when the same replacement could also be a conjugation of meinen.
+  const familyArticle = family
+    && candidates.find(({ fault, text: fixed }) => fault==='article' && assess(fixed)==='yes');
+  const healed = familyArticle || candidates.find(({ text: fixed }) => ['yes', 'missing'].includes(assess(fixed)));
   if (healed) return { result: RESULT.WRONG, fault: housing && healed.fault === 'ending' ? 'article' : healed.fault };
   return unverified;
 }

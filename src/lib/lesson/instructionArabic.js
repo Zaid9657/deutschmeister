@@ -124,7 +124,7 @@ export const INSTRUCTION_AR = {
   "What does Herr Weber want to know? Choose the meaning.": "ماذا يريد Herr Weber أن يعرف؟ اختاروا المعنى.",
   "What does Herr Weber ask? Choose the meaning.": "عمّ يسأل Herr Weber؟ اختاروا المعنى.",
   "What is Ana’s phone number? Choose the numbers.": "ما رقم هاتف Ana؟ اختاروا الأرقام.",
-  "What do you hear? Choose the line you heard. Without audio, read the model.": "ماذا تسمعون؟ اختاروا الجملة التي سمعتموها. إذا لم يتوفر الصوت، اقرؤوا النموذج للتدرّب.",
+  "What do you hear? Choose the line you heard. Without audio, read the model.": "ماذا تسمعون؟ اختاروا ما سمعتموه. إذا لم يتوفر الصوت، اقرؤوا النموذج للتدرّب.",
   "Read the sheet from the public office. Tap a word for its meaning.": "اقرؤوا الورقة من المكتب الحكومي. اضغطوا الكلمة لعرض معناها.",
   "Ana is Moroccan. What goes on the form under “Staatsangehörigkeit”? Choose.": "Ana مغربية. ما الذي تكتبه في خانة Staatsangehörigkeit، أي الجنسية؟ اختاروا الجواب.",
   "What does the office ask under “Geburtsdatum”? Choose.": "ما المعلومة التي يطلبها المكتب في خانة Geburtsdatum؟ اختاروا الجواب.",
