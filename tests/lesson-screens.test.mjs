@@ -63,6 +63,7 @@ const IMPURE = {
   'speech.js': { audioFor: () => null, playChecked: async () => ({}), speechAvailable: () => false, playWord: noop, phonetikSpeechText: (x) => x },
   'funnelTracking.js': { trackFirstSentence: noop, trackSocialClicked: noop },
   AuthContext: { useAuth: () => ({ user: null }) },
+  SubscriptionContext: { useSubscription: () => ({ hasFullCourse: () => false, loading: false }) },
   'mediaSupport.js': { checkSpeakingSupport: () => ({ supported: false }) },
   'reviewService.js': { fetchLektionReviewDueAt: async () => null },
   'supabase.js': { supabase: {} },

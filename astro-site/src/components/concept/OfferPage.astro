@@ -16,14 +16,14 @@ const p = OFFER_PRODUCTS[productKey];
 if (productKey !== OFFER_PRODUCTS.a1_exam_pack.key) throw new Error('Retired offer');
 const scene = 'offer-exam';
 const headline = 'Your A1 exam has a date. Do you have a plan?';
-const description = `A ${examDays.length}-day Start Deutsch 1 exam plan, a short practice test, writing and speaking tasks, and ${p.proMonths} months of AI Practice. ${eur(p.price)} once.`;
+const description = `A ${examDays.length}-day Start Deutsch 1 exam plan, a short practice test, writing and speaking tasks, and ${p.proDays} days of AI Practice. ${eur(p.price)} once.`;
 const ready = Boolean(offerProductsWithVariants().find((v) => v.key === productKey)?.variantId);
 const writingTask = GOETHE_A1.sections.find((s) => s.key === 'schreiben').parts[1];
 const FAQS = [
   { q: `What is ${p.name}?`, a: description },
   { q: 'How does the plan work?', a: `The ${examDays.length}-day plan organises grammar, listening, reading, writing and speaking, followed by review and the short practice test. It assumes A1.1 and A1.2 foundations; it is not a beginner course.` },
   { q: 'Is the practice test the real exam?', a: 'No. It is our independently written A1 practice test, a short version. Writing uses a self-check; AI writing feedback and speaking sessions are separate tools with usage allowances. It is independent practice material, not an official Goethe-Institut examination or a certificate.' },
-  { q: 'How long do I have access?', a: `Your purchased exam plan and practice material stay in your account. AI Practice is included for ${p.proMonths} months (${p.proDays} days), starting with the purchase. Nothing renews automatically. After that window, AI tools return to the free allowance.` },
+  { q: 'How long do I have access?', a: `Your purchased exam plan and practice material stay in your account. AI Practice is included for ${p.proDays} days, starting with the purchase. Nothing renews automatically. After that window, AI tools return to the free allowance.` },
 ];
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'Product', name: p.name, description, offers: { '@type': 'Offer', price: String(p.price), priceCurrency: CURRENCY, availability: `https://schema.org/${ready ? 'InStock' : 'OutOfStock'}`, url: `https://deutsch-meister.de/courses/${p.slug}/` } },
@@ -40,18 +40,18 @@ const jsonLd = [
     </section>
     <PromiseBand />
     <div class="c4-benefits"><div class="c4-wrap c4-benefit-grid">
-      <div><Icon name="target" /><p><strong>Your next step, clearly planned</strong><span>A clear {examDays.length}-day plan to follow</span></p></div><div><Icon name="layers" /><p><strong>All exam skills</strong><span>Listening, reading, writing and speaking</span></p></div><div><Icon name="sparkles" /><p><strong>{p.proMonths} months of AI Practice</strong><span>Writing feedback and speaking practice</span></p></div>
+      <div><Icon name="target" /><p><strong>Your next step, clearly planned</strong><span>A clear {examDays.length}-day plan to follow</span></p></div><div><Icon name="layers" /><p><strong>All exam skills</strong><span>Listening, reading, writing and speaking</span></p></div><div><Icon name="sparkles" /><p><strong>{p.proDays} days of AI Practice</strong><span>Writing feedback and speaking practice</span></p></div>
     </div></div>
 
     <>
       <section class="c4-wrap c4-product-section" aria-labelledby="days-h"><div><h2 id="days-h">Your {examDays.length} days</h2><p>A clear plan that builds your skills step by step. Start with A1 foundations already in place.</p></div><div class="c4-week-grid">{examWeeks.map((week, i) => <article><p class="c4-level-badge">Week {i + 1}</p><Scene name={week.image} alt={week.title} sizes="(max-width: 640px) 45vw, 230px" /><h3>{week.title}</h3><p>{week.body}</p><details><summary>See the actual week</summary><ul lang="de">{PROGRAM.weeks[i].days.map((day) => <li><strong>{day.label}:</strong> {day.items.map((item) => item.title).join(' · ')}</li>)}</ul></details></article>)}</div></section>
       <section class="c4-wrap c4-product-section" aria-labelledby="inside-h"><div><h2 id="inside-h">What is inside</h2><p>Focused A1 practice. Counts below describe scheduled items in your plan.</p></div><div class="c4-included-grid">
-        {[['layers', `${examCounts.lesson} grammar topics`, 'Revisit the foundations before the exam.'], ['target', `${examCounts.listening} listening exercises`, 'Train with A1-style audio.'], ['layers', `${examCounts.reading} reading practice slots`, 'Short texts scheduled across the plan.'], ['sparkles', `${examCounts.speaking} speaking practice sessions`, 'Use the A1 speaking missions.'], ['layers', 'Writing tasks', `Forms and short messages; ${p.proMonths} months of AI feedback included, within the AI Practice allowance.`], ['target', 'A1 practice test (short version)', 'Practise the task formats, then review with the self-check.']].map(([icon, title, body]) => <article><Icon name={icon} /><div><h3>{title}</h3><p>{body}</p></div></article>)}
+        {[['layers', `${examCounts.lesson} grammar topics`, 'Revisit the foundations before the exam.'], ['target', `${examCounts.listening} listening exercises`, 'Train with A1-style audio.'], ['layers', `${examCounts.reading} reading practice slots`, 'Short texts scheduled across the plan.'], ['sparkles', `${examCounts.speaking} speaking practice sessions`, 'Use the A1 speaking missions.'], ['layers', 'Writing tasks', `Forms and short messages; ${p.proDays} days of AI feedback included, within the AI Practice allowance.`], ['target', 'A1 practice test (short version)', 'Practise the task formats, then review with the self-check.']].map(([icon, title, body]) => <article><Icon name={icon} /><div><h3>{title}</h3><p>{body}</p></div></article>)}
       </div></section>
       <section class="c4-wrap c4-exam-preview" aria-labelledby="write-h"><Scene name="hero" alt="A learner writing a German message at her laptop" sizes="(max-width: 640px) 100vw, 350px" /><div><p class="c4-eyebrow">Preview · real writing task</p><h2 id="write-h">Write a short message of about 30 words.</h2><blockquote lang="de">{writingTask.task}</blockquote><p class="c4-small">The practice test uses a self-check. For separate AI feedback, use the writing tool during your included AI Practice window.</p><a href="/schreiben/start-deutsch-1" class="c4-text-link">Explore the writing tasks →</a></div></section>
     </>
     <section class="c4-wrap c4-faq" aria-labelledby="product-faq"><h2 id="product-faq">FAQ</h2><div>{FAQS.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
-    <section class="c4-wrap c4-product-close"><h2>{p.name}, yours to keep.</h2><p>{eur(p.price).replace('.00', '')} once · {p.proMonths} months of AI Practice included</p><ProductDoor productKey={p.key} surface="product_close" /><a href="/pricing/" class="c4-text-link">Compare all options →</a></section>
+    <section class="c4-wrap c4-product-close"><h2>{p.name}, yours to keep.</h2><p>{eur(p.price).replace('.00', '')} once · {p.proDays} days of AI Practice included</p><ProductDoor productKey={p.key} surface="product_close" /><a href="/pricing/" class="c4-text-link">Compare all options →</a></section>
   </div>
   <CourseCheckout />
 </Layout>

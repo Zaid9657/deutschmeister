@@ -17,9 +17,14 @@ import SEO from '../components/SEO';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card.jsx';
 import Aurora from '../components/ui/Aurora.jsx';
+import { peekBuyIntent } from '../lib/buyIntent.js';
+import { purchaseStory } from '../lib/purchaseStory.js';
+import PurchaseSummary from '../components/PurchaseSummary.jsx';
+import { usePriceNow } from '../components/CoursePrice.jsx';
 
 const VerifyEmailPage = () => {
   const navigate = useNavigate();
+  const purchase = purchaseStory(peekBuyIntent(), usePriceNow());
   const { user, isEmailVerified, signOut } = useAuth();
   const [resending, setResending] = useState(false);
   const [resent, setResent] = useState(false);
@@ -103,8 +108,9 @@ const VerifyEmailPage = () => {
           </div>
 
           <h1 className="font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] text-ink mb-3">
-            Confirm your email
+            {purchase ? 'Confirm your email to buy this course' : 'Confirm your email'}
           </h1>
+          {purchase && <PurchaseSummary purchase={purchase} confirming />}
 
           <p className="text-graphite mb-2">
             We sent the confirmation link to this address:

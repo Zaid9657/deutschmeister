@@ -1,12 +1,34 @@
 import { coursePriceLine, courseOffer, LAUNCH_ENDS_AT } from '../data/pricing.js';
 
+// Keep the canonical text intact; only its visual grouping changes in a narrow card.
+export function renderCoursePrice(node, line) {
+  if (node.dataset.priceLayout !== 'stacked') { node.textContent = line; return; }
+  const clauses = line.split(' · ');
+  node.replaceChildren(...clauses.map((clause, index) => {
+    const part = document.createElement(index === 0 ? 'strong' : 'span');
+    part.setAttribute(index === 0 ? 'data-price-amount' : 'data-price-terms', '');
+    if (index > 0) part.append(' · ');
+    // A date remains one readable unit without changing spaces in the price text.
+    clause.split(/(\d+ \p{L}+ \d{4})/u).forEach((text, token) => {
+      if (token % 2 === 0) part.append(text);
+      else {
+        const date = document.createElement('span');
+        date.setAttribute('data-price-date', '');
+        date.textContent = text;
+        part.append(date);
+      }
+    });
+    return part;
+  }));
+}
+
 let initialized = false;
 export function enhanceCoursePrices() {
   if (initialized) return;
   initialized = true;
   const refresh = () => {
     document.querySelectorAll('[data-course-price-display]').forEach((node) => {
-      node.textContent = coursePriceLine(node.dataset.coursePriceDisplay, Date.now(), node.dataset.priceLanguage);
+      renderCoursePrice(node, coursePriceLine(node.dataset.coursePriceDisplay, Date.now(), node.dataset.priceLanguage));
     });
     document.querySelectorAll('[data-course-schema]').forEach((node) => {
       const schema = JSON.parse(node.textContent);

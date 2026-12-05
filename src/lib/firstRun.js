@@ -42,6 +42,7 @@ import { LEVEL_ORDER } from '../config/levels.js';
 import { getTopicsForLevel } from '../data/grammarTopics.js';
 import { examTrackByKey } from '../data/examTracks.js';
 import { writingTasksForExam } from '../data/writingTasks.js';
+import { PLACEMENT_TEST_MINUTES } from '../data/marketing.js';
 
 /** Lektion 1 of the free course — an SPA route, no trailing slash (CLAUDE.md case 3). */
 export const FIRST_LESSON_HREF = `/course/${FREE_COURSE_LEVEL}/l/1`;
@@ -182,7 +183,8 @@ export const onboardingExitPath = (exitPath, preferences = {}) => {
  * guard still decides access; a locked exam must not become a beginner course.
  * telc B1 starts with the same Kurztest as unit 1 of its training route.
  */
-export function onboardingGoalAction({ examTrack, currentLevel, startingPoint, hasLevelAccess } = {}) {
+export function onboardingGoalAction({ examTrack, currentLevel, startingPoint, hasLevelAccess, language = 'de' } = {}) {
+  const isGerman = String(language).startsWith('de');
   const track = examTrackByKey(examTrack);
   if (track) {
     const task = track.key === 'telc_b1' ? null : writingTasksForExam(track.key)[0];
@@ -190,7 +192,9 @@ export function onboardingGoalAction({ examTrack, currentLevel, startingPoint, h
     const gateLevel = track.sublevels[track.sublevels.length - 1];
     return {
       href: task ? `/schreiben/${track.slug}?task=${encodeURIComponent(task.taskKey)}` : `/modelltest/${track.slug}`,
-      label: `${track.nameDe} – ${track.key === 'telc_b1' ? 'Einheit 1: Kurztest' : task ? 'erste Schreibaufgabe' : 'Kurztest'} öffnen`,
+      label: isGerman
+        ? `${track.nameDe} – ${track.key === 'telc_b1' ? 'Einheit 1: Kurztest' : task ? 'erste Schreibaufgabe' : 'Kurztest'} öffnen`
+        : `Open ${track.nameDe} — ${task ? 'first writing task' : 'short practice test'}`,
       locked: typeof hasLevelAccess !== 'function' || !hasLevelAccess(gateLevel),
     };
   }
@@ -198,7 +202,7 @@ export function onboardingGoalAction({ examTrack, currentLevel, startingPoint, h
   // silently sent to A1.1. Beginners retain the explicit Lektion 1 button.
   const placed = placedSublevel(currentLevel);
   if (startingPoint === STARTING_POINTS.SOME || (placed && placed !== FREE_COURSE_LEVEL)) {
-    return { href: PLACEMENT_HREF, label: 'Einstufungstest öffnen (15–20 Minuten)', locked: false };
+    return { href: PLACEMENT_HREF, label: isGerman ? `Einstufungstest öffnen (etwa ${PLACEMENT_TEST_MINUTES} Minuten)` : `Take the placement test (about ${PLACEMENT_TEST_MINUTES} minutes)`, locked: false };
   }
   return null;
 }

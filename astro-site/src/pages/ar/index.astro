@@ -1,0 +1,34 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CoursePrice from '../../components/CoursePrice.astro';
+import { PRICE_TAX_NOTE_AR } from '../../data/pricing.js';
+import { FREE_LEKTION_LABEL, FREE_LEVEL_LABEL, PROMISE_START_AR, COURSE_PAYMENT_REASSURANCE_AR } from '../../data/marketing.js';
+import { onsiteHref } from '../../lib/onsiteLinks.js';
+import '../../styles/global.css';
+
+const title = 'تعلّم الألمانية: من أين البداية؟ | DeutschMeister';
+const description = 'البداية مع الدرس الأول مجانًا ودون حساب، ثم إنشاء حساب لحفظ تقدّمك ومتابعة الدورة كاملة.';
+const signupHref = onsiteHref('signup', 'ar-home', 'steps');
+---
+<Layout title={title} description={description} lang="ar" dir="rtl" canonical="https://deutsch-meister.de/ar/" startAlternates>
+  <section class="c4-wrap c4-ar-start" aria-labelledby="ar-title">
+    <h1 id="ar-title">تعلّم الألمانية: من أين البداية؟</h1>
+    <p class="c4-promise-line">{PROMISE_START_AR}</p>
+    <ol class="c4-ar-steps">
+      <li>
+        <p>البداية مع <bdi dir="ltr">{FREE_LEKTION_LABEL}</bdi> من <bdi dir="ltr">{FREE_LEVEL_LABEL}</bdi> مجانًا، دون حساب.</p>
+        <a href="/course/a1.1" class="c4-button c4-button-coral" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="ar-hero">بدء الدرس المجاني</a>
+        <a href="/course/a1.1" class="c4-button c4-button-coral" data-auth-only data-continue-course style="display:none">متابعة التعلّم</a>
+      </li>
+      <li><a href={signupHref} class="c4-text-link">إنشاء حساب مجاني لحفظ تقدّمك.</a></li>
+      <li>
+        <a href="/courses/a1-1/" class="c4-text-link">متابعة دورة <bdi dir="ltr">{FREE_LEVEL_LABEL}</bdi> كاملة.</a>
+        <p><CoursePrice level="a1.1" language="ar" /></p>
+        <p class="c4-small">{PRICE_TAX_NOTE_AR}</p>
+      </li>
+    </ol>
+    <p>تتوفّر في <bdi dir="ltr">{FREE_LEVEL_LABEL}</bdi> مساعدة اختيارية بالعربية لشرح القواعد وتعليمات المهام وبعض التصحيحات؛ الدروس وبقية الموقع بالألمانية والإنجليزية.</p>
+    <p>{COURSE_PAYMENT_REASSURANCE_AR}</p>
+    <a href="/" lang="en" hreflang="en" dir="ltr" class="c4-text-link">English</a>
+  </section>
+</Layout>

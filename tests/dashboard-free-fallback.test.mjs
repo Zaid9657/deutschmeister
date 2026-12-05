@@ -131,7 +131,7 @@ test("the confirmation nudge's link lands on /login, which runs postAuthPath()",
   // LoginPage sends a signed-in visitor on to postAuthPath() (buy intent, course step, dashboard).
   assert.match(read('src/pages/LoginPage.jsx'), /if \(!authLoading && user\) navigate\(from, \{ replace: true \}\);/);
   // A static door's ?next= (src/lib/loginReturn.js) comes before the default.
-  assert.match(read('src/pages/LoginPage.jsx'), /const from = returnPath\(location\.state\?\.from\) \|\| nextPath\(searchParams\.get\('next'\)\) \|\| postAuthPath\(\);/);
+  assert.match(read('src/pages/LoginPage.jsx'), /const from = purchase \? postAuthPath\(\) : returnPath\(location\.state\?\.from\) \|\| nextPath\(searchParams\.get\('next'\)\) \|\| postAuthPath\(\);/);
 });
 
 test('/subscription return card keeps the named free course door', () => {

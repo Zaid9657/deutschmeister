@@ -9,7 +9,7 @@ import ReportProblemLink from '../components/ReportProblemLink.jsx';
 import confettiBurst from '../lib/confetti.js';
 import { consumeCheckoutSuccess } from '../lib/funnelTracking';
 import { courseHomeFor } from '../lib/courseEntry.js';
-import { ALL_LEVELS, COURSE_PRO_MONTHS, courseForProduct, ownedPurchases } from '../data/pricing.js';
+import { ALL_LEVELS, COURSE_PRO_DAYS, courseForProduct, ownedPurchases } from '../data/pricing.js';
 import { checkoutEntitlementConfirmed, checkoutProductKey, hasRecurringBilling, isRecurringProduct } from '../lib/checkoutAccess.js';
 import { safeGetJSON } from '../utils/safeStorage';
 
@@ -218,7 +218,7 @@ const SubscriptionSuccessPage = () => {
                   )}
                   {(courseBought || telcBought) && (
                     <li>
-                      <strong>{courseBought?.proMonths || COURSE_PRO_MONTHS} months of AI Practice on board</strong>
+                      <strong>{courseBought?.proDays || COURSE_PRO_DAYS} days of AI Practice on board</strong>
                       <span className="block text-graphite">{proLine}</span>
                     </li>
                   )}

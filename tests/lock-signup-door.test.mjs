@@ -23,7 +23,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
-import { LEVEL_LOCK_REF, levelLockSignupHref } from '../src/lib/lockDoor.js';
+import { LEVEL_LOCK_REF, levelLockSignupHref, LESSON_END_OFFER_REF, lessonEndOfferSignupHref } from '../src/lib/lockDoor.js';
 import { ALL_LEVELS } from '../src/data/pricing.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,6 +48,7 @@ function land(href, { stored = null, referrer = `${ORIGIN}/level/b1.1` } = {}) {
 // Door helpers a paywall may use for /signup, with the tag each must carry.
 const DOOR_HELPERS = {
   levelLockSignupHref: { fn: levelLockSignupHref, ref: LEVEL_LOCK_REF },
+  lessonEndOfferSignupHref: { fn: lessonEndOfferSignupHref, ref: LESSON_END_OFFER_REF },
 };
 
 const jsxFiles = () => {
@@ -80,7 +81,7 @@ const DESTINATION = /\b(to|href)=(?:"([^"]*)"|\{`([^`]*)`\}|\{([^}]*)\})/;
 const SIGNUP_LITERAL = /(['"`])\/signup\b/;
 
 /** A paywall is a component that reports paywall_shown. */
-const paywalls = () => jsxFiles().filter((f) => /\btrackPaywallShown\s*\(/.test(code(read(f))));
+const paywalls = () => jsxFiles().filter((f) => /\b(?:trackPaywallShown|courseBuyDestination)\s*\(/.test(code(read(f))));
 
 /** Every link in `src` whose destination names a signup door. */
 function signupDoors(src) {
@@ -176,8 +177,10 @@ test('every paywall reaches /signup only through a tagged door helper, as a plai
 // trial opens the course the visitor had tried to open.
 test('the lock door remembers the course page it stands in front of, for after the confirmation link', async () => {
   const lock = code(read('src/components/LockedContentOverlay.jsx'));
-  assert.match(lock, /import \{ setReturnPath \} from '\.\.\/lib\/returnPath\.js';/);
-  assert.match(lock, /<Button href=\{levelLockSignupHref\(level\)\} onClick=\{\(\) => \{ setBuyIntent\(course.key\); setReturnPath\(location\.pathname\); \}/,
+  assert.match(lock, /<CourseBuyAction level=\{level\} language=\{i18n.language\} surface="lock"/);
+  const destination = code(read('src/lib/course/buyDestination.js'));
+  assert.match(destination, /import \{ setReturnPath \} from '\.\.\/returnPath\.js';/);
+  assert.match(destination, /onClick: \(\) => \{ setBuyIntent\(course.key\); setReturnPath\(location\.pathname\); \}/,
     'the click on the signup door stores the page under the lock');
   assert.match(lock, /const location = useLocation\(\);/);
   // postAuthPath resumes what returnPath.js keeps (after a pending checkout).
@@ -208,13 +211,37 @@ test('the lock door remembers the course page it stands in front of, for after t
   }
 });
 
-test('the walk is not vacuous: the lock is a paywall with exactly one signup door, the tagged one', () => {
+test('the walk is not vacuous: the lock delegates its one tagged signup door to the shared action', () => {
   const found = paywalls();
   assert.ok(found.includes('src/components/LockedContentOverlay.jsx'), `paywalls found: ${found.join(', ')}`);
   assert.ok(found.length >= 5, `expected the lock, the speaking offer and the three route guards, found ${found.length}`);
   assert.match(read('src/components/LevelSubscriptionGuard.jsx'), /if \(!user\) \{\s*return <LockedContentOverlay level=\{level\} \/>;/);
   const lock = code(read('src/components/LockedContentOverlay.jsx'));
-  assert.match(lock, /import\s*\{\s*levelLockSignupHref\s*\}\s*from\s*'\.\.\/lib\/lockDoor\.js'/);
-  const doors = signupDoors(lock);
-  assert.deepEqual(doors, [{ element: 'Button', attr: 'href', value: 'levelLockSignupHref(level)', literal: false }]);
+  assert.equal((lock.match(/<CourseBuyAction\b/g) || []).length, 1);
+  const action = code(read('src/components/course/CourseBuyAction.jsx'));
+  assert.equal((action.match(/<Button\b/g) || []).length, 1);
+  assert.match(action, /<Button \{\.\.\.destination\}/);
+  const destination = code(read('src/lib/course/buyDestination.js'));
+  assert.match(destination, /href: surface === 'lesson_end' \? lessonEndOfferSignupHref\(level\) : levelLockSignupHref\(level\)/);
+});
+
+test('lesson-end doors carry only on-site labels and preserve the real first touch', () => {
+  for (const level of ALL_LEVELS) for (const input of [level, level.toUpperCase(), ` ${level} `]) {
+    const href = lessonEndOfferSignupHref(input);
+    const u = new URL(href, ORIGIN);
+    assert.equal(u.pathname, '/signup');
+    assert.equal(u.searchParams.get('ref'), LESSON_END_OFFER_REF);
+    assert.equal(u.searchParams.get('utm_medium'), 'onsite');
+    assert.equal(u.searchParams.get('utm_content'), level);
+    assert.deepEqual([...u.searchParams.keys()].sort(), ['ref', 'utm_content', 'utm_medium']);
+    const touch = land(href);
+    assert.equal(touch.first.source, LESSON_END_OFFER_REF);
+    assert.equal(touch.first.medium, 'onsite');
+    const google = land('/signup', { referrer: 'https://www.google.com/search?q=german' });
+    const returned = land(href, { stored: google });
+    assert.equal(returned.first.source, 'google');
+    assert.equal(returned.last.source, LESSON_END_OFFER_REF);
+    assert.equal(returned.last.medium, 'onsite');
+  }
+  assert.equal(new URL(lessonEndOfferSignupHref('unknown'), ORIGIN).searchParams.has('utm_content'), false);
 });

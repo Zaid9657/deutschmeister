@@ -180,7 +180,7 @@ test('both hrefs are ?buy= keys that buyIntent and SubscriptionPage honour', () 
   const sub = read('src/pages/SubscriptionPage.jsx');
   assert.ok(sub.includes("searchParams.get('buy')"), 'SubscriptionPage no longer resumes ?buy=');
   assert.ok(sub.includes('LEMONSQUEEZY_CONFIG.levelCourses[key]'), 'SubscriptionPage no longer resolves level-course keys');
-  assert.ok(/if \(target\?\.variantId && !hasProduct\(key\)\) startPurchase/.test(sub), 'the resume must still refuse an unset checkout id');
+  assert.ok(/if \(target\?\.variantId && !hasProduct\(key\)\) \{\s*clearBuyIntent\(\);\s*startPurchase\(key, target\.variantId, target\.price\);/.test(sub), 'the resume must still refuse an unset checkout id');
 });
 
 // ---------------------------------------------------------------------------
@@ -205,7 +205,7 @@ test('the speaking page renders the offer at the cap and on a locked mission, no
   const card = read('src/components/speaking/SpeakingLimitOffer.jsx');
   assert.ok(card.includes("from '../ui/Button.jsx'") && card.includes("from '../ui/Card.jsx'"), 'ui primitives only');
   assert.ok(card.includes('<CoursePrice level={offer.level}'), 'prices derive from pricing.js');
-  assert.ok(card.includes('course.proMonths'), 'the included Pro months are shown');
+  assert.ok(card.includes('course.proDays'), 'the included AI days are shown');
   assert.ok(card.includes('to={offer.courseHref}') && !card.includes('to={offer.pro.href}'));
   assert.ok(!/bg-(?:red|green|blue|amber|rose|indigo|violet|purple)-\d/.test(card), 'tokens only');
 });

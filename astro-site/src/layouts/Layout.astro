@@ -20,6 +20,9 @@ export interface Props {
   noindex?: boolean;
   keywords?: string;
   lang?: string;
+  dir?: 'ltr' | 'rtl';
+  /** The English and Arabic start pages share reciprocal language links. */
+  startAlternates?: boolean;
   /** 'nacht' renders the night nav (pages whose first screen is a nacht ground). */
   tone?: 'paper' | 'nacht';
   /** Font files to preload; defaults to the token list. Pages that set signs above the fold add signFontPreloads. */
@@ -36,6 +39,8 @@ const {
   noindex = false,
   keywords,
   lang = 'en',
+  dir,
+  startAlternates = false,
   preloads = fontPreloads,
 } = Astro.props;
 // The sign face (Archivo) is for the pages that preload it — the marketing and
@@ -88,7 +93,7 @@ const authAttrs = (item) =>
 ---
 
 <!doctype html>
-<html lang={lang} data-sign={signOn ? undefined : 'off'}>
+<html lang={lang} dir={dir} data-sign={signOn ? undefined : 'off'}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -106,6 +111,11 @@ const authAttrs = (item) =>
     <meta name="description" content={description} />
     {keywords && <meta name="keywords" content={keywords} />}
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {startAlternates && <>
+      <link rel="alternate" hreflang="ar" href="https://deutsch-meister.de/ar/" />
+      <link rel="alternate" hreflang="en" href="https://deutsch-meister.de/" />
+      <link rel="alternate" hreflang="x-default" href="https://deutsch-meister.de/" />
+    </>}
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content={themeColor} />
 
@@ -119,7 +129,7 @@ const authAttrs = (item) =>
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="The Meister-Siegel seal beside the words “Learn German grammar, listening and speaking — A1 to B2”" />
     <meta property="og:site_name" content="DeutschMeister" />
-    <meta property="og:locale" content={lang === 'de' ? 'de_DE' : 'en_US'} />
+    <meta property="og:locale" content={lang === 'ar' ? 'ar_AR' : lang === 'de' ? 'de_DE' : 'en_US'} />
     <meta property="og:locale:alternate" content={lang === 'de' ? 'en_US' : 'de_DE'} />
 
     <!-- Twitter Card -->
@@ -156,13 +166,14 @@ const authAttrs = (item) =>
     >
       Skip to content
     </a>
-    <nav class="c4-site-nav" aria-label="Main" data-ground="paper">
+    <nav class="c4-site-nav" aria-label="Main" data-ground="paper" lang="en" dir="ltr">
       <div class="c4-wrap c4-nav-inner">
         <a href="/" class="c4-brand" aria-label="DeutschMeister home"><span class="c4-brand-mark" aria-hidden="true">DM</span><span>DeutschMeister</span></a>
         <div class="c4-desktop-nav">
           <details class="c4-nav-dropdown"><summary>Courses <span aria-hidden="true">⌄</span></summary><div class="c4-dropdown-panel"><a href="/courses/">All courses →</a>{navGroups.map((group) => <div><p>{group.labelEn}</p>{group.items.filter((i) => i.key !== 'courses').map((item) => <a href={item.href} {...authAttrs(item)}>{item.labelEn}</a>)}</div>)}</div></details>
           {promoted.map((item) => <a href={item.href} {...authAttrs(item)} aria-current={Astro.url.pathname === item.href ? 'page' : undefined}>{item.labelEn}</a>)}
         </div>
+        <a href="/ar/" lang="ar" hreflang="ar" class="c4-language-link" aria-current={lang === 'ar' ? 'page' : undefined}>العربية</a>
         <div class="c4-nav-account">
           <a href="/login" data-anon-only data-login-next>Log in</a>
           <a href={FREE_COURSE_HREF} data-anon-only class="c4-button" data-track="course_selected" data-track-level="a1.1" data-track-surface="nav">Start Learning</a>
@@ -185,7 +196,7 @@ const authAttrs = (item) =>
       <slot />
     </main>
 
-    <footer class="c4-site-footer">
+    <footer class="c4-site-footer" lang="en" dir="ltr">
       <div class="c4-wrap c4-footer-grid">
         <div class="c4-footer-brand"><a href="/" class="c4-brand"><span class="c4-brand-mark" aria-hidden="true">DM</span><span>DeutschMeister</span></a><p>Practical German for real life in Germany.</p><a href={SUPPORT_LINK.href}>{SUPPORT_LINK.labelEn}</a></div>
         {FOOTER_GROUPS.map((group) => <div class="c4-footer-group"><h2>{group.titleEn}</h2><ul>{group.items.slice(0, 4).map((item) => <li><a href={item.href}>{item.labelEn}</a></li>)}</ul>{group.items.length > 4 && <details><summary>More resources</summary><ul>{group.items.slice(4).map((item) => <li><a href={item.href}>{item.labelEn}</a></li>)}</ul></details>}</div>)}

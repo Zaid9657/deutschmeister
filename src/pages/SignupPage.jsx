@@ -32,6 +32,7 @@ import { postAuthPath } from '../lib/buyIntent';
 import { peekBuyIntent } from '../lib/buyIntent.js';
 import { COURSES, PLANS, LEVEL_COURSES, courseForProduct, currentPrice, coursePriceLine, eur } from '../data/pricing.js';
 import { usePriceNow } from '../components/CoursePrice.jsx';
+import PurchaseSummary from '../components/PurchaseSummary.jsx';
 
 // A signed-out Buy click (/pricing/, /courses/, the homepage line) stored what
 // the visitor wanted before sending them here (lib/buyIntent.js). Say so: the
@@ -44,7 +45,7 @@ const pendingPurchase = (now = Date.now()) => {
   if (course) {
     const level = LEVEL_COURSES[key]?.levels[0];
     const price = level ? currentPrice(level, now) : course.price;
-    return { label: course.name, price, priceLine: level ? coursePriceLine(level, now) : eur(price), once: true };
+    return { name: course.name, label: course.name, price, priceLine: level ? coursePriceLine(level, now) : eur(price), once: true };
   }
   if (key === 'telc_b1_komplett') return { label: COURSES.telc_b1_komplett.name, price: COURSES.telc_b1_komplett.price, priceLine: eur(COURSES.telc_b1_komplett.price), once: true };
   const plan = PLANS[key];
@@ -245,15 +246,6 @@ const SignupPage = () => {
       >
         {/* Header */}
         <div className="text-center mb-4 sm:mb-8">
-          {purchase && (
-            <div className="mb-6 rounded-clay border border-ink bg-linie-wash px-4 py-3 text-left shadow-raise-linie" role="status">
-              <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-ink">Step 1 of 2 · your account</p>
-              <p className="mt-1 text-[0.9375rem] leading-relaxed text-ink">
-                Then your checkout for <strong>{purchase.label}</strong> — {purchase.priceLine}
-                {purchase.once ? ', one payment' : ` a ${purchase.interval}`} — opens on its own when you are back on this browser after confirming your email.
-              </p>
-            </div>
-          )}
           {/* The Meister-Siegel, not a "D" tile: the D was the retired identity, and
               a second mark beside the seal in the nav reads as two products. Logo
               renders a plain <a>, which matters — "/" is served by the Astro build,
@@ -264,11 +256,12 @@ const SignupPage = () => {
             className="hero-line font-display text-dm-hero text-ink mb-2"
             style={{ '--d': '120ms' }}
           >
-            Try A1.1 Lektion 1 free. Try AI Practice for {TRIAL_DAYS} days.
+            {purchase ? (sentTo ? 'Confirm your email to buy this course' : 'Create your account to buy this course') : <>Try A1.1 Lektion 1 free. Try AI Practice for {TRIAL_DAYS} days.</>}
           </h1>
           <p className="hero-line text-[0.9375rem] leading-relaxed text-graphite sm:text-base mb-4" style={{ '--d': '220ms' }}>
-            Lektion 1 of A1.1 is free. Your account also includes a limited AI Practice trial. Buy each course separately to open its guided lessons. No payment details needed.
+            {purchase ? (sentTo ? 'Open the confirmation email to continue to your course checkout.' : 'Create your account, confirm your email, then pay for your course.') : 'Lektion 1 of A1.1 is free. Your account also includes a limited AI Practice trial. Buy each course separately to open its guided lessons. No payment details needed.'}
           </p>
+          {purchase && <PurchaseSummary purchase={purchase} confirming={Boolean(sentTo)} />}
         </div>
 
         {/* Form */}
@@ -320,7 +313,7 @@ const SignupPage = () => {
                 tabIndex={-1}
                 className="font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] text-ink mb-3"
               >
-                Check your inbox
+                {purchase ? 'Check your inbox to continue your purchase' : 'Check your inbox'}
               </h2>
               <p className="text-graphite mb-1">We sent the confirmation link to this address:</p>
               <p className="font-data text-[0.8125rem] font-semibold text-siegel-deep mb-5 break-all">{sentTo}</p>
@@ -449,7 +442,7 @@ const SignupPage = () => {
                   Creating account...
                 </>
               ) : (
-                t('auth.signup')
+                purchase ? 'Create account and continue' : t('auth.signup')
               )}
             </Button>
           </form>
@@ -457,7 +450,7 @@ const SignupPage = () => {
           {/* Trust line */}
           {/* EN: No credit card required · Cancel anytime */}
           <p className="mt-3 text-center font-data text-[0.6875rem] tracking-[0.02em] text-graphite">
-            Free account · no credit card · no automatic charge when the trial ends
+            {purchase ? 'Your account is free. You pay for the course at checkout.' : 'Free account · no credit card · no automatic charge when the trial ends'}
           </p>
 
           {/* Login link */}
@@ -470,7 +463,7 @@ const SignupPage = () => {
             </>
           )}
         </Card>
-        <section className="mt-6 text-center" aria-label="Trial allowances">
+        {!purchase && <section className="mt-6 text-center" aria-label="Trial allowances">
           {/* Free tier value list */}
           <ul className="hero-line text-left inline-block space-y-1 mb-2" style={{ '--d': '320ms' }}>
             {[
@@ -492,9 +485,9 @@ const SignupPage = () => {
             Want to look around first?{' '}
             <Link to={FREE_COURSE_HREF} className={TEXT_LINK}>Start the {FREE_LEVEL_LABEL} course without an account.</Link>
           </p>
-        </section>
+        </section>}
       </motion.div>
-      <AccountPreview />
+      {!purchase && <AccountPreview />}
     </div>
   );
 };

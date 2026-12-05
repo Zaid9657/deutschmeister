@@ -57,6 +57,7 @@ export const eur = (n) => `€${num(n)}`;
  */
 export const PRICE_TAX_NOTE = 'Prices include VAT.';
 export const PRICE_TAX_NOTE_DE = 'Alle Preise inkl. MwSt.';
+export const PRICE_TAX_NOTE_AR = 'السعر يشمل ضريبة القيمة المضافة.';
 
 /** 9.99 -> "9,99 €". German form: symbol last, regular space (not U+00A0). */
 export const deEur = (n) => `${deNum(n)} €`;
@@ -145,12 +146,32 @@ export const currentPrice = (level, now = Date.now()) => isLaunchActive(now) ? l
 export const launchDiscountCode = (level, now = Date.now()) => !regularPrice(level) || !isLaunchActive(now)
   ? null : String(level).toLowerCase() === 'a1.1' ? LAUNCH_CODES.a11 : LAUNCH_CODES.other;
 export const coursePriceLine = (level, now = Date.now(), language = 'en') => {
+  if (language === 'ar') return coursePriceLineAr(level, now);
   const de = language === 'de';
   const money = de ? deEur : eur;
   if (!isLaunchActive(now)) return money(regularPrice(level));
   return de
     ? `${money(currentPrice(level, now))} · Einführungspreis bis 31. Januar 2027 · danach ${money(regularPrice(level))} ab 1. Februar 2027 (${launchDiscountPercent(level)} % gespart)`
     : `${money(currentPrice(level, now))} · launch price until 31 January 2027 · then ${money(regularPrice(level))} from 1 February 2027 (save ${launchDiscountPercent(level)}%)`;
+};
+/** Durable no-JS label: the regular price and when it starts, derived from the launch cutoff. */
+export const coursePriceFallback = (level, language = 'en') => {
+  const startsAt = Date.parse(LAUNCH_ENDS_AT) + 1000;
+  if (language === 'ar') return coursePriceLine(level, startsAt, language);
+  const de = language === 'de';
+  const date = new Intl.DateTimeFormat(de ? 'de-DE' : 'en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin',
+  }).format(new Date(startsAt));
+  return `${(de ? deEur : eur)(regularPrice(level))} · ${de ? 'ab' : 'from'} ${date}`;
+};
+/** Gregorian launch dates in Berlin, Western digits and isolated left-to-right prices. */
+export const coursePriceLineAr = (level, now = Date.now()) => {
+  const money = (price) => `\u2066${eur(price)}\u2069`;
+  if (!isLaunchActive(now)) return 'السعر العادي: ' + money(regularPrice(level)) + '.';
+  const deadline = new Intl.DateTimeFormat('ar-u-ca-gregory-nu-latn', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin',
+  }).format(new Date(LAUNCH_ENDS_AT));
+  return `${money(currentPrice(level, now))} بسعر الإطلاق حتى ${deadline}، ثم ${money(regularPrice(level))}.`;
 };
 export const courseOffer = (level, now = Date.now()) => ({
   '@type': 'Offer', price: num(currentPrice(level, now)), priceCurrency: CURRENCY,

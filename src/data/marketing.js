@@ -33,6 +33,21 @@
 
 import { MONTHLY_PRICE_EUR, YEARLY_PRICE_EUR, deEur, eur } from './pricing.js';
 
+// Payment section, astro-site/src/pages/privacy.astro; one-time level products,
+// src/data/pricing.js LEVEL_COURSES. Verified against repository sources 2026-11-28.
+export const COURSE_PAYMENT_REASSURANCE = 'Lemon Squeezy handles your payment. This course is a one-time purchase, with no subscription.';
+export const COURSE_PAYMENT_REASSURANCE_DE = 'Lemon Squeezy wickelt Ihre Zahlung ab. Sie kaufen diesen Kurs einmalig, ohne Abonnement.';
+export const COURSE_PAYMENT_REASSURANCE_AR = 'تتولّى \u2066Lemon Squeezy\u2069 معالجة الدفع؛ شراء الدورة دفعة واحدة، دون اشتراك.';
+
+// A1.1 starts with greetings and introductions in a11.js / a11.meta.js.
+// This is beginner course copy, not the A1.2 prerequisite or its later situations.
+export const BEGINNER_COURSE_COPY = {
+  prerequisiteQuestion: 'Do I need any German before I start?',
+  prerequisiteAnswer: 'No. This course starts with greetings and introductions.',
+  outcomes: 'Start with greetings, introductions and simple questions.',
+  close: 'Start with a greeting and build your first conversations in German.',
+};
+
 // ---------------------------------------------------------------------------
 // Limits — these MUST match the server-side gates, which are the real
 // enforcement. The client cannot grant what the server refuses.
@@ -266,3 +281,5 @@ export const PROMISE_LABEL = 'Our promise';
 export const PROMISE_LINE = 'The best online German courses. 10 times more efficient.';
 export const PROMISE_REASON =
   'In a group class you wait for your turn. Here every minute is yours: you write and speak, and each answer is checked in seconds.';
+// Short Arabic restatement of the promise and its reason above, without a new outcome claim.
+export const PROMISE_START_AR = 'وعدنا تعلّم أكثر كفاءة عبر الإنترنت، فكل دقيقة لك للكتابة والتحدّث مع التحقّق من كل إجابة خلال ثوانٍ.';

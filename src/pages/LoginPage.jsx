@@ -19,6 +19,10 @@ import { signInReturnNotice } from '../lib/googleSignIn.js';
 import Card from '../components/ui/Card.jsx';
 import AccountPreview from '../components/ui/AccountPreview.jsx';
 import Logo from '../components/Logo';
+import { peekBuyIntent } from '../lib/buyIntent.js';
+import { purchaseStory } from '../lib/purchaseStory.js';
+import PurchaseSummary from '../components/PurchaseSummary.jsx';
+import { usePriceNow } from '../components/CoursePrice.jsx';
 
 // The playbook form field (docs/design/playbook.md §1), with room for the
 // leading icon. `focus:border-siegel` is the only focus treatment the field
@@ -38,6 +42,7 @@ const LoginPage = () => {
     else routerNavigate(to, options);
   }, [routerNavigate]);
   const location = useLocation();
+  const purchase = purchaseStory(peekBuyIntent(location.search || location.state?.from?.search), usePriceNow());
   const { signIn, user, loading: authLoading } = useAuth();
   const [searchParams] = useSearchParams();
   const timedOut = searchParams.get('reason') === 'timeout';
@@ -76,7 +81,7 @@ const LoginPage = () => {
   // A pending checkout (set on /pricing/ before the signup detour) beats the dashboard.
   // The door's page comes back whole, query and hash included (src/lib/loginReturn.js);
   // a static page's door, which cannot hand over state, names its page in ?next=.
-  const from = returnPath(location.state?.from) || nextPath(searchParams.get('next')) || postAuthPath();
+  const from = purchase ? postAuthPath() : returnPath(location.state?.from) || nextPath(searchParams.get('next')) || postAuthPath();
 
   // A confirmation link that expired (or was already used) lands here with
   // GoTrue's error in the hash. The page used to show "Welcome Back" and a
@@ -191,11 +196,12 @@ const LoginPage = () => {
             className="hero-line font-display text-dm-hero text-ink mb-2"
             style={{ '--d': '120ms' }}
           >
-            Welcome Back
+            {purchase ? 'Log in to buy this course' : 'Welcome Back'}
           </h1>
           <p className="hero-line text-[0.9375rem] leading-relaxed text-graphite sm:text-base" style={{ '--d': '220ms' }}>
-            {t('auth.login')} to continue your German journey
+            {purchase ? 'Log in to continue to your course checkout.' : <>{t('auth.login')} to continue your German journey</>}
           </p>
+          {purchase && <PurchaseSummary purchase={purchase} confirming={unconfirmed} loggingIn />}
         </div>
 
         {/* Form */}
@@ -376,7 +382,7 @@ const LoginPage = () => {
           </p>
         </Card>
       </motion.div>
-      <AccountPreview />
+      {!purchase && <AccountPreview />}
     </div>
   );
 };

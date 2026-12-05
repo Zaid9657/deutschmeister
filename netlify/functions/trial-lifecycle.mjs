@@ -5,9 +5,9 @@
 // nothing brought them back after it lapsed: 1,450 signups produced 4 paying
 // subscriptions. This sends three messages, once each, per user:
 //
-//   trial_day3   — day 3 of the trial: what you haven't tried yet
-//   trial_day6   — the day before it ends: here's what you keep, or lose
-//   trial_ended  — the day after: your progress is saved, one click restores it
+//   trial_day3   — day 3 of the trial: a useful next course step
+//   trial_day6   — before it ends: what stays free and the A1.1 course offer
+//   trial_ended  — after it ends: saved progress and the next course step
 //
 // Safe to re-run: every send is recorded in `lifecycle_emails` with a
 // UNIQUE(user_id, kind), and the insert happens BEFORE the send, so a crash
@@ -18,7 +18,7 @@ import { sendRetryableMail, retryableLifecycleUsers } from './_shared/retryableM
 import { schedule } from '@netlify/functions';
 import { createClient } from '@supabase/supabase-js';
 import { reconcileUserEntitlement } from './_shared/subscriptionEntitlement.mjs';
-import { MONTHLY_PRICE_EUR, eur } from './_shared/pricing.mjs';
+import { coursePriceLine } from './_shared/pricing.mjs';
 import { tagEmailLink } from './_shared/emailLinks.mjs';
 import { socialFooterLine } from './_shared/socialLinks.mjs';
 import { unsubscribeSecret, unsubscribeUrl, unsubscribeHeaders } from './_shared/unsubscribe.mjs';
@@ -42,8 +42,8 @@ try {
 
 // ─── copy ────────────────────────────────────────────────────────────────────
 
-const SHELL = ({ heading, body, ctaHref, ctaLabel, footerHref, unsubUrl }) => `<!DOCTYPE html>
-<html lang="en">
+const SHELL = ({ heading, body, ctaHref, ctaLabel, footerHref, unsubUrl, lang = 'en' }) => `<!DOCTYPE html>
+<html lang="${lang}">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${heading}</title></head>
 <body style="margin:0;padding:0;background:#f8fafc;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
   <table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;padding:40px 16px;">
@@ -63,7 +63,7 @@ const SHELL = ({ heading, body, ctaHref, ctaLabel, footerHref, unsubUrl }) => `<
             <table cellpadding="0" cellspacing="0" style="margin:28px 0;">
               <tr>
                 <td style="border-radius:10px;background:#0F766E;">
-                  ${ctaHref ? `<a href="${ctaHref}" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;letter-spacing:-0.2px;">${ctaLabel}</a>` : `<span>${ctaLabel}</span>`}
+                  <a href="${ctaHref}" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;letter-spacing:-0.2px;">${ctaLabel}</a>
                 </td>
               </tr>
             </table>
@@ -86,44 +86,54 @@ const SHELL = ({ heading, body, ctaHref, ctaLabel, footerHref, unsubUrl }) => `<
 
 const P = (text) => `<p style="margin:0 0 16px;font-size:16px;color:#475569;line-height:1.6;">${text}</p>`;
 
-// `nextStep: true` (2026-11-15): the button is the learner's signed continue
-// link (continue.mjs) to their own next step, resolved per recipient
-// (course-reminder.mjs resolveNextPaths); `ctaHref` is then the page it opens
-// for a learner with no course progress. Until then day 3 opened /analyze/ and
-// trial_ended /pricing/. Day 6 keeps /pricing/ on purpose. Link targets only:
-// the labels and bodies are owner wording and wait for approval.
+// `nextStep: true`: the signed continue link opens the learner's resolved
+// course step, which can require a purchase. No progress resolves to Lektion 1;
+// that path alone does not prove the learner has never started.
+// The one-time purchase wording follows COURSE_PAYMENT_REASSURANCE in
+// src/data/marketing.js; the price comes from the synced pricing data at render time.
 const TEMPLATES = {
   trial_day3: {
-    subject: 'Three things in your DeutschMeister trial worth 10 minutes',
+    subject: 'Your next step in German',
     ctaHref: `${BASE_URL}${FIRST_STEP_PATH}`,
     nextStep: true,
-    ctaLabel: 'Analyze a sentence →',
+    ctaLabel: 'Open your next course step →',
     body:
-      P('Hey! You\'re three days into your trial, so here\'s the short list of what\'s actually worth your time.') +
-      P('<strong style="color:#1e293b;">Sentence X-Ray</strong> — paste any German sentence and see what every word is doing: the cases, the roles, and <em>why</em>. It takes about three seconds and it\'s the fastest way to stop guessing.') +
-      P('<strong style="color:#1e293b;">Listening</strong> — short native-speaker dialogues graded to your level, so you understand most of what you hear instead of drowning in it.') +
-      P('<strong style="color:#1e293b;">Speaking</strong> — a five-minute conversation with an AI partner that corrects you as you go.'),
+      P('Hi! Here\'s something to try in your next course step: choose a German sentence, look away, and say it aloud from memory. Then look back and compare.') +
+      P('The button opens your next course step. If you\'re just starting, that\'s Lektion 1 of A1.1, which stays free. Later lessons may ask you to buy the course.'),
   },
   trial_day6: {
-    subject: 'Your DeutschMeister trial ends tomorrow',
-    ctaHref: null, // Retired subscription buy link; owner retains wording below.
-    ctaLabel: `Keep Pro — ${eur(MONTHLY_PRICE_EUR)}/month →`,
-    body:
-      P('Quick heads-up: your free trial ends tomorrow.') +
-      P(`With Pro you get 50 sentence analyses a day (the trial has 10), the full grammar library through B2, listening, reading, and AI speaking practice. That's ${eur(MONTHLY_PRICE_EUR)} a month — less than one hour with a tutor.`) +
-      P('If you don\'t, nothing dramatic happens: your account stays, your progress stays, and you drop to the free tier. You can come back whenever.'),
+    subject: 'Your AI practice trial is ending',
+    ctaHref: `${BASE_URL}/subscription?buy=course_a1_1`,
+    ctaLabel: 'Buy the A1.1 course →',
+    body: (now) =>
+      P('Your AI practice trial ends within the next day. The trial speaking and writing feedback allowances end then, and Sentence X-Ray returns to its free daily limit.') +
+      P('Lektion 1 of A1.1 stays free. You can revisit it and try saying a sentence aloud before looking back at the text.') +
+      P(`When you're ready for the later lessons, you can buy the whole A1.1 course: ${coursePriceLine('a1.1', now)}. It is a one-time purchase.`),
   },
   trial_ended: {
     subject: 'Your progress is saved',
     ctaHref: `${BASE_URL}${FIRST_STEP_PATH}`,
     nextStep: true,
-    ctaLabel: 'Restore Pro access →',
+    ctaLabel: 'Open your next course step →',
     body:
-      P('Your trial ended yesterday — so this is the last you\'ll hear from me about it.') +
-      P('Everything you did is still there: your topics, your streak, your history. Nothing was deleted, and one click puts it all back within reach.') +
-      P('And if the timing just isn\'t right, that\'s genuinely fine. The free tier keeps working, and German isn\'t going anywhere.'),
+      P('Your trial has ended. Your saved progress is still in your account, and Lektion 1 of A1.1 stays free.') +
+      P('You can revisit Lektion 1 and try a sentence aloud from memory. Or open your next course step below; later lessons may ask you to buy the course.'),
   },
 };
+
+const GERMAN_TRIAL_ENDED = {
+  subject: 'Ihr Lernfortschritt bleibt gespeichert',
+  lang: 'de',
+  ctaLabel: 'Nächsten Kursschritt öffnen →',
+  body:
+    P('Ihre Testphase ist beendet. Ihr gespeicherter Lernfortschritt bleibt in Ihrem Konto. Lektion 1 von A1.1 bleibt kostenlos.') +
+    P('Sie können Lektion 1 wiederholen und einen Satz laut aus dem Gedächtnis sagen. Über die Schaltfläche öffnen Sie Ihren nächsten Kursschritt; für spätere Lektionen kann ein Kurskauf nötig sein.'),
+};
+
+function templateFor(kind) {
+  const tpl = TEMPLATES[kind];
+  return kind === 'trial_ended' && lateTrialEnabled() ? { ...tpl, ...GERMAN_TRIAL_ENDED } : tpl;
+}
 
 // Every link into the site carries the lifecycle UTM tags, so a click reaches
 // dm_attribution as source "email" instead of untracked or a webmail host
@@ -134,16 +144,15 @@ const TEMPLATES = {
 // tagged the same way; `now` fixes its expiry for tests. Exported for
 // tests/lifecycle-links.test.mjs.
 export function renderHtml(kind, userId, { nextPath = FIRST_STEP_PATH, now = Date.now() } = {}) {
-  const tpl = TEMPLATES[kind];
+  const tpl = templateFor(kind);
   const tags = { medium: 'lifecycle', campaign: kind.replaceAll('_', '-') };
   return SHELL({
     heading: tpl.subject,
-    body: kind === 'trial_ended' && lateTrialEnabled()
-      ? P('Ihre Testphase ist beendet. Sie können den kostenlosen Einstiegskurs weiterhin nutzen und Ihre gespeicherte Arbeit im Konto öffnen.') + P('Wenn Sie mehr nutzen möchten, können Sie die aktuellen Angebote ansehen. Sie können diese E-Mails jederzeit abbestellen.')
-      : tpl.body,
+    lang: tpl.lang,
+    body: typeof tpl.body === 'function' ? tpl.body(now) : tpl.body,
     ctaHref: tpl.nextStep
       ? continueUrl(userId, nextPath, { ...tags, content: 'cta' }, { now })
-      : tpl.ctaHref ? tagEmailLink(tpl.ctaHref, { ...tags, content: 'cta' }) : null,
+      : tagEmailLink(tpl.ctaHref, { ...tags, content: 'cta' }),
     ctaLabel: tpl.ctaLabel,
     footerHref: tagEmailLink(`${BASE_URL}/`, { ...tags, content: 'footer' }),
     unsubUrl: unsubscribeUrl(userId),
@@ -156,7 +165,7 @@ export function mailItem(kind, recipient, { now = Date.now() } = {}) {
     from: FROM_ADDRESS,
     to: [recipient.email],
     reply_to: 'zaid@deutsch-meister.de',
-    subject: TEMPLATES[kind].subject,
+    subject: templateFor(kind).subject,
     html: renderHtml(kind, recipient.id, { nextPath: recipient.nextPath || FIRST_STEP_PATH, now }),
     headers: unsubscribeHeaders(unsubscribeUrl(recipient.id)),
   };

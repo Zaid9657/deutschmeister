@@ -686,6 +686,10 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
           sync={sync}
           onRetrySync={flush}
           nextLabel={nextTarget.label}
+          onCourseHome={() => {
+            if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'auto' });
+            navigate(courseHome(curriculum.level));
+          }}
           onNext={() => {
             // The next page opens at its top, not at the scroll position of this recap.
             if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'auto' });
