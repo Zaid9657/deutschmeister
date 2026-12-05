@@ -96,11 +96,11 @@ test('each A1.1/A1.2 lesson supplies a derived tile task on every attempt and gr
       assert.ok(tiles.length >= 1, `${level} L${lesson.nr}/${attempt}`);
       for (const item of tiles) {
         count += 1;
-        const line = lesson.dialog.lines[item.lineIndex].de;
+        const { de: line, formalAddress } = lesson.dialog.lines[item.lineIndex];
         const source = item.sentenceIndex == null ? line : line.split(/(?<=[.!?])\s+/)[item.sentenceIndex];
         assert.equal(item.answer, source, 'no dialogue or audio text rewritten');
         assert.deepEqual(item.tokens.map(norm).sort(), source.split(/\s+/).map(norm).sort());
-        for (const alternative of wordOrderAnswers(item.answer)) {
+        for (const alternative of wordOrderAnswers(item.answer, { formalAddress })) {
           assert.deepEqual(alternative.split(/\s+/).map(norm).sort(), item.tokens.map(norm).sort());
           assert.equal(grade(item, alternative), RESULT.CORRECT, alternative);
         }

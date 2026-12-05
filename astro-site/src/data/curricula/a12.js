@@ -4249,102 +4249,836 @@ export const CURRICULUM_A12 = {
       }
     },
     {
-      nr: 6,
-      id: 'a1.2-l06',
-      slug: 'in-der-arztpraxis',
-      title: 'In der Arztpraxis',
-      situation: 'Gesundheit, Körper und der Arzt',
-      handlungsfeld: 'Gesundheit: Beschwerden nennen und Rat verstehen',
-      canDo: [
-        'Ich kann sagen, was mir wehtut.',
-        'Ich kann Körperteile wie Kopf und Hals nennen.',
-        'Ich kann in der Praxis nach einem Termin fragen.',
-        'Ich kann verstehen, wann ich eine Tablette nehmen soll.',
+      "nr": 6,
+      "id": "a1.2-l06",
+      "slug": "in-der-arztpraxis",
+      "title": "In der Arztpraxis",
+      "situation": "Gesundheit, Körper und der Arzt",
+      "handlungsfeld": "Gesundheit: Beschwerden nennen und Rat verstehen",
+      "canDo": [
+        "Ich kann sagen, was mir wehtut.",
+        "Ich kann Körperteile wie Kopf und Hals nennen.",
+        "Ich kann in der Praxis nach einem Termin fragen.",
+        "Ich kann verstehen, wann ich eine Tablette nehmen soll."
       ],
-      examTeile: ['Sprechen Teil 3', 'Schreiben Teil 2'],
-      grammarSlugs: ['stem-changing-verbs', 'basic-sentence-structure'],
-      primarySlug: 'stem-changing-verbs',
-      minutes: 15,
-      wortfeld: [
-        { de: 'der Kopf', word: 'Kopf', article: 'der', plural: 'Köpfe', en: 'head', wordId: '21f8773e-1d39-445f-9d7e-b00f8efc6e0d' },
-        { de: 'der Hals', word: 'Hals', article: 'der', plural: 'Hälse', en: 'neck, throat', wordId: '08422dbf-347a-47c1-b3d6-7d565b49362e' },
-        { de: 'der Bauch', word: 'Bauch', article: 'der', plural: 'Bäuche', en: 'belly, stomach', wordId: '24c34d7f-beaf-4d7b-b1ef-bdcec5250b78' },
-        { de: 'der Rücken', word: 'Rücken', article: 'der', plural: 'Rücken', en: 'back', wordId: '338bc35e-06c7-4614-98d7-f2fbcb6369ee' },
-        { de: 'die Hand', word: 'Hand', article: 'die', plural: 'Hände', en: 'hand', wordId: 'e20f412a-587a-4894-9320-62db71b0f88a' },
-        { de: 'der Fuß', word: 'Fuß', article: 'der', plural: 'Füße', en: 'foot', wordId: 'dbc2e7fd-17a2-4ff3-b589-a4cb6f8ee65d' },
-        { de: 'das Auge', word: 'Auge', article: 'das', plural: 'Augen', en: 'eye', wordId: 'eaf9c7c0-45d1-464c-a1c6-1ac2ac77731b' },
-        { de: 'der Zahn', word: 'Zahn', article: 'der', plural: 'Zähne', en: 'tooth', wordId: '3f4c6a8d-ed4d-46f2-aac9-ec4260e084d2' },
-        { de: 'die Kopfschmerzen', word: 'Kopfschmerzen', article: 'die', plural: '—', en: 'headache (pl.)', wordId: '574ced72-4355-4245-bde7-b4dff61318fd' },
-        { de: 'das Fieber', word: 'Fieber', article: 'das', plural: '—', en: 'fever', wordId: '1cc46ae8-3a05-48d4-8436-b3d6d488d8de' },
-        { de: 'die Erkältung', word: 'Erkältung', article: 'die', plural: 'Erkältungen', en: 'cold (illness)', wordId: 'a1f9804e-af57-4bdf-a829-6fa560f1948d' },
-        { de: 'die Tablette', word: 'Tablette', article: 'die', plural: 'Tabletten', en: 'tablet, pill', wordId: '380367a8-d8b8-40e5-a6c4-889fff19337b' },
-        { de: 'die Praxis', word: 'Praxis', article: 'die', plural: 'Praxen', en: 'doctor’s practice', wordId: '11395bb1-1b3b-4684-8302-f8d125e9666c' },
-        { de: 'die Versichertenkarte', word: 'Versichertenkarte', article: 'die', plural: 'Versichertenkarten', en: 'health insurance card', wordId: '87bb8fdf-2d08-4177-8695-38949bd4fd43' },
-        { de: 'gesund', word: 'gesund', article: null, plural: null, en: 'healthy', wordId: '9d6b775f-c800-4635-a927-84d396e4588e' },
-        { de: 'wehtun', word: 'wehtun', article: null, plural: null, en: 'to hurt', wordId: '79a1905a-16c7-4928-a094-6ff4b97b5a3d' },
-        { de: 'nehmen', word: 'nehmen', article: null, plural: null, en: 'to take (er nimmt)', wordId: '49f9ed42-7512-49bf-9606-2186311f04c0' },
-        { de: 'helfen', word: 'helfen', article: null, plural: null, en: 'to help (er hilft)', wordId: '6b6abaa2-a1ac-40e7-a07d-a583f403067f' },
-        { de: 'sehen', word: 'sehen', article: null, plural: null, en: 'to see (er sieht)', wordId: '549cdf79-b797-4410-b3b7-eb0fe90cc476' },
+      "examTeile": [
+        "Sprechen Teil 3",
+        "Schreiben Teil 2"
       ],
-      dialog: {
-        title: 'Der Hals tut weh',
-        setting: 'Ana ist in der Praxis. Frau Berger ist Ärztin.',
-        lines: [
-          { speaker: 'Frau Berger', de: 'Guten Tag, Frau Chakiri. Was tut Ihnen weh?', en: 'Good day, Mrs Chakiri. What hurts?' },
-          { speaker: 'Ana', de: 'Mein Hals tut weh, der Kopf und der Bauch auch.', en: 'My throat hurts, my head and my stomach too.' },
-          { speaker: 'Frau Berger', de: 'Haben Sie Fieber oder eine Erkältung?', en: 'Do you have a fever or a cold?' },
-          { speaker: 'Ana', de: 'Nein. Ich schlafe nicht gut, denn mein Hals tut weh.', en: 'No. I am not sleeping well, because my throat hurts.' },
-          { speaker: 'Frau Berger', de: 'Sie nehmen eine Tablette. Die Tablette hilft gegen Kopfschmerzen.', en: 'You take a tablet. The tablet helps against headaches.' },
-          { speaker: 'Ana', de: 'Isst man zuerst? Und wie oft nimmt man die Tablette?', en: 'Does one eat first? And how often does one take the tablet?' },
-          { speaker: 'Frau Berger', de: 'Ja. Jeden Morgen und jeden Abend. Wer krank ist, schläft viel.', en: 'Yes. Every morning and every evening. Whoever is ill sleeps a lot.' },
-          { speaker: 'Ana', de: 'Und mein Auge? Der Zahn und der Rücken tun nicht weh.', en: 'And my eye? My tooth and my back do not hurt.' },
-          { speaker: 'Frau Berger', de: 'Ihr Auge ist gesund. Die Hand und der Fuß sehen gut aus.', en: 'Your eye is healthy. The hand and the foot look fine.' },
-          { speaker: 'Ana', de: 'Danke. Ich bin krank. Hier ist meine Versichertenkarte für die Praxis.', en: 'Thank you. I am ill. Here is my health insurance card for the practice.' },
-        ],
-      },
-      pretest: {
-        promptDe: 'Sagen Sie in einem Satz, was Ihnen wehtut.',
-        promptEn: 'Say in one sentence what hurts.',
-        model: 'Mein Kopf tut weh.',
-        accepted: ['Mein Kopf tut weh', 'Mein Hals tut weh', 'Ich habe Fieber', 'Ich habe Kopfschmerzen'],
-      },
-      notice: {
-        title: 'Verben mit Vokalwechsel',
-        bodyDe: 'Einige Verben ändern im Präsens den Stammvokal, aber nur in den Formen mit -st und -t: nehmen → man **nimmt**, helfen → sie **hilft**, essen → man **isst**, schlafen → wer **schläft**. Bei ich, wir, ihr und Sie bleibt der Vokal: ich **schlafe**, Sie **nehmen**. Den Grund nennt **denn**, das Verb bleibt auf Position 2.',
-        bodyEn: 'Some verbs change their stem vowel in the present tense, but only in the forms ending in -st and -t: nehmen → man **nimmt**, helfen → sie **hilft**, essen → man **isst**, schlafen → wer **schläft**. With ich, wir, ihr and Sie the vowel stays: ich **schlafe**, Sie **nehmen**. **denn** (because) gives the reason, and the verb stays in position 2.',
-        examples: ['Sie nehmen eine Tablette. Die Tablette hilft gegen Kopfschmerzen.', 'Ihr Auge ist gesund. Die Hand und der Fuß sehen gut aus.'],
-        ruleSlug: 'stem-changing-verbs',
-      },
-      phonetik: { focus: 'Der Umlaut ä in schlafen – schläft', items: ['ich SCHLA-fe', 'er SCHLÄFT', 'er NIMMT'] },
-      hoeren: { kind: 'dictation', lines: [1, 3] },
-      sprechen: {
-        readAloud: [4, 8],
-        open: {
-          // NICHT Teil 1: Teil 1 von Start Deutsch 1 ist ausschließlich „sich vorstellen“ (das liegt
-          // jetzt in L7, mit mission_order 9). Sich anmelden und um einen Termin bitten ist Teil 3.
-          teil: 'Sprechen Teil 3',
-          promptDe: 'Melden Sie sich in der Praxis an und bitten Sie um einen Termin.',
-          promptEn: 'Register at the doctor\'s practice and ask for an appointment.',
-          hintWords: ['die Praxis', 'wehtun', 'die Versichertenkarte'],
-          // Sie — der Gegenüber ist das Praxispersonal (Mission 1, „calm medical receptionist“).
-          anrede: 'Sie',
-          missionOrder: 1,
+      "grammarSlugs": [
+        "stem-changing-verbs",
+        "basic-sentence-structure"
+      ],
+      "primarySlug": "stem-changing-verbs",
+      "minutes": 15,
+      "wortfeld": [
+        {
+          "de": "der Kopf",
+          "word": "Kopf",
+          "article": "der",
+          "plural": "Köpfe",
+          "en": "head",
+          "wordId": "21f8773e-1d39-445f-9d7e-b00f8efc6e0d"
         },
+        {
+          "de": "der Hals",
+          "word": "Hals",
+          "article": "der",
+          "plural": "Hälse",
+          "en": "neck, throat",
+          "wordId": "08422dbf-347a-47c1-b3d6-7d565b49362e"
+        },
+        {
+          "de": "der Bauch",
+          "word": "Bauch",
+          "article": "der",
+          "plural": "Bäuche",
+          "en": "belly, stomach",
+          "wordId": "24c34d7f-beaf-4d7b-b1ef-bdcec5250b78"
+        },
+        {
+          "de": "der Rücken",
+          "word": "Rücken",
+          "article": "der",
+          "plural": "Rücken",
+          "en": "back",
+          "wordId": "338bc35e-06c7-4614-98d7-f2fbcb6369ee"
+        },
+        {
+          "de": "die Hand",
+          "word": "Hand",
+          "article": "die",
+          "plural": "Hände",
+          "en": "hand",
+          "wordId": "e20f412a-587a-4894-9320-62db71b0f88a"
+        },
+        {
+          "de": "der Fuß",
+          "word": "Fuß",
+          "article": "der",
+          "plural": "Füße",
+          "en": "foot",
+          "wordId": "dbc2e7fd-17a2-4ff3-b589-a4cb6f8ee65d"
+        },
+        {
+          "de": "das Auge",
+          "word": "Auge",
+          "article": "das",
+          "plural": "Augen",
+          "en": "eye",
+          "wordId": "eaf9c7c0-45d1-464c-a1c6-1ac2ac77731b"
+        },
+        {
+          "de": "der Zahn",
+          "word": "Zahn",
+          "article": "der",
+          "plural": "Zähne",
+          "en": "tooth",
+          "wordId": "3f4c6a8d-ed4d-46f2-aac9-ec4260e084d2"
+        },
+        {
+          "de": "die Kopfschmerzen",
+          "word": "Kopfschmerzen",
+          "article": "die",
+          "plural": "—",
+          "en": "headache (pl.)",
+          "wordId": "574ced72-4355-4245-bde7-b4dff61318fd"
+        },
+        {
+          "de": "das Fieber",
+          "word": "Fieber",
+          "article": "das",
+          "plural": "—",
+          "en": "fever",
+          "wordId": "1cc46ae8-3a05-48d4-8436-b3d6d488d8de"
+        },
+        {
+          "de": "die Erkältung",
+          "word": "Erkältung",
+          "article": "die",
+          "plural": "Erkältungen",
+          "en": "cold (illness)",
+          "wordId": "a1f9804e-af57-4bdf-a829-6fa560f1948d"
+        },
+        {
+          "de": "die Tablette",
+          "word": "Tablette",
+          "article": "die",
+          "plural": "Tabletten",
+          "en": "tablet, pill",
+          "wordId": "380367a8-d8b8-40e5-a6c4-889fff19337b"
+        },
+        {
+          "de": "die Praxis",
+          "word": "Praxis",
+          "article": "die",
+          "plural": "Praxen",
+          "en": "doctor’s practice",
+          "wordId": "11395bb1-1b3b-4684-8302-f8d125e9666c"
+        },
+        {
+          "de": "die Versichertenkarte",
+          "word": "Versichertenkarte",
+          "article": "die",
+          "plural": "Versichertenkarten",
+          "en": "health insurance card",
+          "wordId": "87bb8fdf-2d08-4177-8695-38949bd4fd43"
+        },
+        {
+          "de": "gesund",
+          "word": "gesund",
+          "article": null,
+          "plural": null,
+          "en": "healthy",
+          "wordId": "9d6b775f-c800-4635-a927-84d396e4588e"
+        },
+        {
+          "de": "wehtun",
+          "word": "wehtun",
+          "article": null,
+          "plural": null,
+          "en": "to hurt",
+          "wordId": "79a1905a-16c7-4928-a094-6ff4b97b5a3d"
+        },
+        {
+          "de": "nehmen",
+          "word": "nehmen",
+          "article": null,
+          "plural": null,
+          "en": "to take (er nimmt)",
+          "wordId": "49f9ed42-7512-49bf-9606-2186311f04c0"
+        },
+        {
+          "de": "helfen",
+          "word": "helfen",
+          "article": null,
+          "plural": null,
+          "en": "to help (er hilft)",
+          "wordId": "6b6abaa2-a1ac-40e7-a07d-a583f403067f"
+        },
+        {
+          "de": "sehen",
+          "word": "sehen",
+          "article": null,
+          "plural": null,
+          "en": "to see (er sieht)",
+          "wordId": "549cdf79-b797-4410-b3b7-eb0fe90cc476"
+        }
+      ],
+      "dialog": {
+        "title": "Der Hals tut weh",
+        "setting": "Ana ist in der Praxis. Frau Berger ist Ärztin.",
+        "lines": [
+          {
+            "speaker": "Frau Berger",
+            "de": "Guten Tag, Frau Chakiri. Was tut Ihnen weh?",
+            "en": "Good day, Ms Chakiri. What hurts?"
+          },
+          {
+            "speaker": "Ana",
+            "de": "Mein Hals tut weh, der Kopf und der Bauch auch.",
+            "en": "My throat hurts, my head and my stomach too."
+          },
+          {
+            "speaker": "Frau Berger",
+            "de": "Haben Sie Fieber oder eine Erkältung?",
+            "en": "Do you have a fever or a cold?"
+          },
+          {
+            "speaker": "Ana",
+            "de": "Nein. Ich schlafe nicht gut, denn mein Hals tut weh.",
+            "en": "No. I am not sleeping well, because my throat hurts."
+          },
+          {
+            "speaker": "Frau Berger",
+            "de": "Sie nehmen eine Tablette. Die Tablette hilft gegen Kopfschmerzen.",
+            "en": "You take a tablet. The tablet helps against headaches."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Isst man zuerst? Und wie oft nimmt man die Tablette?",
+            "en": "Does one eat first? And how often does one take the tablet?"
+          },
+          {
+            "speaker": "Frau Berger",
+            "de": "Ja. Jeden Morgen und jeden Abend. Wer krank ist, schläft viel.",
+            "en": "Yes. Every morning and every evening. Whoever is ill sleeps a lot."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Und mein Auge? Der Zahn und der Rücken tun nicht weh.",
+            "en": "And my eye? My tooth and my back do not hurt."
+          },
+          {
+            "speaker": "Frau Berger",
+            "de": "Ihr Auge ist gesund. Die Hand und der Fuß sehen gut aus.",
+            "formalAddress": true,
+            "en": "Your eye is healthy. The hand and the foot look fine."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Danke. Ich bin krank. Hier ist meine Versichertenkarte für die Praxis.",
+            "en": "Thank you. I am ill. Here is my health insurance card for the practice."
+          }
+        ],
+        "settingEn": "Ana is at the medical practice. Ms Berger is the doctor."
       },
-      schreiben: {
-        kind: 'mitteilung',
-        taskKey: 'a12-l06',
-        taskDe: 'Sie sind krank. Sie kommen heute nicht in die Praxis. Schreiben Sie der Praxis eine kurze Nachricht. Beginnen Sie mit einer Anrede und schließen Sie mit einem Gruß.',
-        taskEn: 'You are ill and cannot come to the practice today. Write the practice a short message. Open with a greeting and close with a sign-off. Cover three points: why you are writing; what hurts; your question about a new appointment.',
-        leitpunkte: ['Warum Sie schreiben', 'Was Ihnen wehtut', 'Ihre Frage nach einem neuen Termin'],
-        minWords: 25,
-        maxWords: 45,
-        sample: 'Sehr geehrte Damen und Herren, ich bin krank. Ich komme heute nicht. Mein Hals tut weh und ich habe Fieber. Wann ist ein Termin frei? Viele Grüße, Ana Chakiri',
+      "pretest": {
+        "promptDe": "Sagen Sie in einem Satz, was Ihnen wehtut.",
+        "promptEn": "Say in one sentence what hurts.",
+        "model": "Mein Kopf tut weh.",
+        "accepted": [
+          "Mein Kopf tut weh",
+          "Mein Hals tut weh",
+          "Ich habe Fieber",
+          "Ich habe Kopfschmerzen"
+        ]
       },
-      // Kein A1.2-Lesetext handelt von Gesundheit und keine der sechs Hörübungen von der Praxis —
-      // das ist der ehrliche Zustand; ein falsches Etikett wäre schlechter als eine Lücke.
-      links: { listeningExercise: null, readingOrder: null },
-      practiceRule: { topics: ['stem-changing-verbs'], typedMin: 4, mustCover: ['denn'] },
+      "notice": {
+        "title": "Verben mit Vokalwechsel",
+        "bodyDe": "Einige Verben ändern im Präsens den Stammvokal, aber nur in der 2. und 3. Person Singular: nehmen → man **nimmt**, helfen → sie **hilft**, essen → man **isst**, schlafen → wer **schläft**. Bei ich, wir, ihr und Sie bleibt der Vokal: ich **schlafe**, Sie **nehmen**. Den Grund nennt **denn**, das Verb bleibt auf Position 2.",
+        "bodyEn": "Some verbs change their stem vowel in the present tense, but only in the second and third person singular (du and er/sie/es): nehmen → man **nimmt**, helfen → sie **hilft**, essen → man **isst**, schlafen → wer **schläft**. With ich, wir, ihr and Sie the vowel stays: ich **schlafe**, Sie **nehmen**. **denn** (because) gives the reason, and the verb stays in position 2.",
+        "examples": [
+          "Sie nehmen eine Tablette. Die Tablette hilft gegen Kopfschmerzen.",
+          "Ihr Auge ist gesund. Die Hand und der Fuß sehen gut aus."
+        ],
+        "ruleSlug": "stem-changing-verbs",
+        "bodyAr": "تتغير حركة جذر بعض الأفعال في المضارع مع du وer/sie/es: من nehmen نقول man nimmt، ومن helfen نقول sie hilft، ومن essen نقول man isst، ومن schlafen نقول wer schläft. تبقى حركة الجذر مع ich وwir وihr وSie: ich schlafe وSie nehmen. بعد denn يأتي ترتيب الجملة الرئيسية، والفعل في الموقع الثاني."
+      },
+      "phonetik": {
+        "focus": "Der Umlaut ä in schlafen – schläft",
+        "items": [
+          "ich SCHLA-fe",
+          "er SCHLÄFT",
+          "er NIMMT"
+        ]
+      },
+      "hoeren": {
+        "kind": "dictation",
+        "lines": [
+          1,
+          3
+        ]
+      },
+      "sprechen": {
+        "readAloud": [
+          4,
+          8
+        ],
+        "open": {
+          "teil": "Sprechen Teil 3",
+          "promptDe": "Melden Sie sich in der Praxis an und bitten Sie um einen Termin.",
+          "promptEn": "Register at the doctor's practice and ask for an appointment.",
+          "hintWords": [
+            "die Praxis",
+            "wehtun",
+            "die Versichertenkarte"
+          ],
+          "anrede": "Sie",
+          "missionOrder": 1
+        }
+      },
+      "schreiben": {
+        "kind": "mitteilung",
+        "taskKey": "a12-l06",
+        "taskDe": "Sie sind krank. Sie kommen heute nicht in die Praxis. Schreiben Sie der Praxis eine kurze Nachricht. Beginnen Sie mit einer Anrede und schließen Sie mit einem Gruß.",
+        "taskEn": "You are ill and cannot come to the practice today. Write the practice a short message. Open with a greeting and close with a sign-off. Cover three points: why you are writing; what hurts; your question about a new appointment.",
+        "leitpunkte": [
+          "Warum Sie schreiben",
+          "Was Ihnen wehtut",
+          "Ihre Frage nach einem neuen Termin"
+        ],
+        "minWords": 25,
+        "maxWords": 45,
+        "sample": "Sehr geehrte Damen und Herren, ich bin krank. Ich komme heute nicht. Mein Hals tut weh und ich habe Fieber. Wann ist ein Termin frei? Viele Grüße, Ana Chakiri"
+      },
+      "links": {
+        "listeningExercise": null,
+        "readingOrder": null
+      },
+      "practiceRule": {
+        "topics": [
+          "stem-changing-verbs"
+        ],
+        "typedMin": 4,
+        "mustCover": [
+          "denn"
+        ]
+      },
+      "flow": "guided",
+      "guided": {
+        "previousFlow": {
+          "flow": "legacy",
+          "stageCounts": {
+            "pretest": 1,
+            "dialog": 10,
+            "wortfeld": 19,
+            "notice": 1,
+            "phonetik": 3,
+            "practice": 7,
+            "derived": 3,
+            "dictation": 2,
+            "speaking": 3,
+            "writing": 1,
+            "requeue": null,
+            "recap": null
+          },
+          "items": {
+            "wortfeld": [
+              "21f8773e-1d39-445f-9d7e-b00f8efc6e0d",
+              "08422dbf-347a-47c1-b3d6-7d565b49362e",
+              "24c34d7f-beaf-4d7b-b1ef-bdcec5250b78",
+              "338bc35e-06c7-4614-98d7-f2fbcb6369ee",
+              "e20f412a-587a-4894-9320-62db71b0f88a",
+              "dbc2e7fd-17a2-4ff3-b589-a4cb6f8ee65d",
+              "eaf9c7c0-45d1-464c-a1c6-1ac2ac77731b",
+              "3f4c6a8d-ed4d-46f2-aac9-ec4260e084d2",
+              "574ced72-4355-4245-bde7-b4dff61318fd",
+              "1cc46ae8-3a05-48d4-8436-b3d6d488d8de",
+              "a1f9804e-af57-4bdf-a829-6fa560f1948d",
+              "380367a8-d8b8-40e5-a6c4-889fff19337b",
+              "11395bb1-1b3b-4684-8302-f8d125e9666c",
+              "87bb8fdf-2d08-4177-8695-38949bd4fd43",
+              "9d6b775f-c800-4635-a927-84d396e4588e",
+              "79a1905a-16c7-4928-a094-6ff4b97b5a3d",
+              "49f9ed42-7512-49bf-9606-2186311f04c0",
+              "6b6abaa2-a1ac-40e7-a07d-a583f403067f",
+              "549cdf79-b797-4410-b3b7-eb0fe90cc476"
+            ]
+          }
+        },
+        "chunks": [
+          {
+            "from": 0,
+            "to": 2,
+            "meaningLines": "cd02dcee",
+            "meaning": {
+              "promptDe": "Was tut Ana weh? Wählen Sie die Bedeutung.",
+              "promptEn": "What hurts Ana? Choose the meaning.",
+              "options": [
+                "Her back, foot and hand.",
+                "Her throat, head and stomach.",
+                "Her eye and tooth."
+              ],
+              "optionsDe": [
+                "Der Rücken, der Fuß und die Hand.",
+                "Der Hals, der Kopf und der Bauch.",
+                "Das Auge und der Zahn."
+              ],
+              "answer": "Her throat, head and stomach."
+            },
+            "say": {
+              "line": 1
+            }
+          },
+          {
+            "from": 2,
+            "to": 4,
+            "meaningLines": "74e441d8",
+            "meaning": {
+              "promptDe": "Warum schläft Ana nicht gut? Wählen Sie die Bedeutung.",
+              "promptEn": "Why is Ana not sleeping well? Choose the meaning.",
+              "options": [
+                "Her throat hurts.",
+                "She has a fever.",
+                "Her back hurts."
+              ],
+              "optionsDe": [
+                "Ihr Hals tut weh.",
+                "Sie hat Fieber.",
+                "Ihr Rücken tut weh."
+              ],
+              "answer": "Her throat hurts."
+            },
+            "say": {
+              "line": 3
+            }
+          },
+          {
+            "from": 4,
+            "to": 6,
+            "meaningLines": "54172aeb",
+            "meaning": {
+              "promptDe": "Wogegen hilft die Tablette im Dialog? Wählen Sie die Bedeutung.",
+              "promptEn": "What does the tablet help with in the dialogue? Choose the meaning.",
+              "options": [
+                "A cold.",
+                "A stomach ache.",
+                "A headache."
+              ],
+              "optionsDe": [
+                "Gegen eine Erkältung.",
+                "Gegen Bauchschmerzen.",
+                "Gegen Kopfschmerzen."
+              ],
+              "answer": "A headache."
+            },
+            "say": {
+              "line": 5
+            }
+          },
+          {
+            "from": 6,
+            "to": 8,
+            "meaningLines": "b5aff8af",
+            "meaning": {
+              "promptDe": "Wann nimmt Ana die Tablette im Dialog? Wählen Sie die Bedeutung.",
+              "promptEn": "When does Ana take the tablet in the dialogue? Choose the meaning.",
+              "options": [
+                "Every morning and every evening.",
+                "Every morning only.",
+                "Every evening only."
+              ],
+              "optionsDe": [
+                "Jeden Morgen und jeden Abend.",
+                "Nur jeden Morgen.",
+                "Nur jeden Abend."
+              ],
+              "answer": "Every morning and every evening."
+            },
+            "say": {
+              "line": 7
+            }
+          },
+          {
+            "from": 8,
+            "to": 10,
+            "meaningLines": "6931be8a",
+            "meaning": {
+              "promptDe": "Was hat Ana für die Praxis? Wählen Sie die Bedeutung.",
+              "promptEn": "What does Ana have for the practice? Choose the meaning.",
+              "options": [
+                "Her ticket.",
+                "Her health insurance card.",
+                "Her bill."
+              ],
+              "optionsDe": [
+                "Ihre Fahrkarte.",
+                "Ihre Versichertenkarte.",
+                "Ihre Rechnung."
+              ],
+              "answer": "Her health insurance card."
+            },
+            "say": {
+              "line": 9
+            }
+          }
+        ],
+        "read": {
+          "titleDe": "Anas Nachricht an Lena",
+          "titleEn": "Ana’s message to Lena",
+          "instructionDe": "Lesen Sie Anas Nachricht. Beantworten Sie zwei Fragen.",
+          "instructionEn": "Read Ana’s message. Answer two questions.",
+          "text": "Hallo Lena! Mein Rücken tut weh. Ich bin heute in der Praxis. Der Hals kann auch wehtun. Ich habe kein Fieber. Frau Berger kann mir helfen. Ich habe einen Termin um zehn Uhr. Viele Grüße, Ana",
+          "questions": [
+            {
+              "promptDe": "Was tut Ana heute weh? Wählen Sie die Antwort.",
+              "promptEn": "What hurts Ana today? Choose the answer.",
+              "options": [
+                "Her foot.",
+                "Her back.",
+                "Her hand."
+              ],
+              "optionsDe": [
+                "Der Fuß.",
+                "Der Rücken.",
+                "Die Hand."
+              ],
+              "answer": "Her back.",
+              "explanationDe": "Ana schreibt: Mein Rücken tut weh.",
+              "explanationEn": "Ana writes that her back hurts."
+            },
+            {
+              "promptDe": "Wann ist Anas Termin? Wählen Sie die Antwort.",
+              "promptEn": "When is Ana’s appointment? Choose the answer.",
+              "options": [
+                "At nine.",
+                "At ten.",
+                "At eleven."
+              ],
+              "optionsDe": [
+                "Um neun Uhr.",
+                "Um zehn Uhr.",
+                "Um elf Uhr."
+              ],
+              "answer": "At ten.",
+              "explanationDe": "Ana schreibt: Ich habe einen Termin um zehn Uhr.",
+              "explanationEn": "Ana writes that her appointment is at ten."
+            }
+          ]
+        },
+        "check": {
+          "partner": "Frau Berger",
+          "open": {
+            "de": "Sie sind in der Praxis. Sprechen Sie mit Frau Berger. Lesen Sie Ihre Angaben und antworten Sie mit eigenen Worten.",
+            "en": "You are at the medical practice. Speak to Ms Berger. Read your facts and answer in your own words."
+          },
+          "passed": {
+            "de": "Sie haben Beschwerden beschrieben, auf die Frage nach der Versichertenkarte geantwortet, nach einem Termin gefragt und die angegebenen Zeiten für die Tablette genannt.",
+            "en": "You described symptoms, responded when asked for your health insurance card, asked for an appointment and repeated the given times for the tablet."
+          },
+          "shown": [
+            {
+              "de": "Ich kann sagen, was mir wehtut und welches Symptom ich nicht habe.",
+              "en": "I can say what hurts and which symptom I do not have."
+            },
+            {
+              "de": "Ich kann ein Körperteil in einem Satz nennen.",
+              "en": "I can name a body part in a sentence."
+            },
+            {
+              "de": "Ich kann auf die Bitte um meine Versichertenkarte reagieren und nach einem Termin fragen.",
+              "en": "I can respond when asked for my health insurance card and ask for an appointment."
+            },
+            {
+              "de": "Ich kann die angegebenen Zeiten für die Tablette wiedergeben.",
+              "en": "I can repeat the given times for the tablet."
+            }
+          ],
+          "repeat": [
+            [
+              {
+                "de": "Teil 1: Was tut weh?",
+                "en": "Part 1: what hurts?"
+              },
+              {
+                "de": "Teil 2: Kein Fieber",
+                "en": "Part 2: no fever"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: Was tut weh?",
+                "en": "Part 1: what hurts?"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: Die Versichertenkarte",
+                "en": "Part 1: the health insurance card"
+              },
+              {
+                "de": "Teil 3: Fragen in der Praxis",
+                "en": "Part 3: questions at the practice"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: Jeden Morgen und jeden Abend",
+                "en": "Part 1: every morning and evening"
+              }
+            ]
+          ],
+          "turns": [
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Guten Tag. Was tut Ihnen weh?",
+                "en": "Good day. What hurts?"
+              },
+              "taskDe": "Ihre Angabe: Kopf. Sagen Sie in einem Satz, was Ihnen wehtut.",
+              "taskEn": "Your fact: head. Say what hurts in one sentence.",
+              "meaning": {
+                "domain": "practice",
+                "act": "pain",
+                "part": "Kopf",
+                "oneSentence": true
+              },
+              "accepted": [
+                "Mein Kopf tut weh."
+              ],
+              "example": "Mein Kopf tut weh.",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Guten Tag. Was tut Ihnen weh?",
+                    "en": "Good day. What hurts?"
+                  },
+                  "taskDe": "Ihre Angabe: Hals. Sagen Sie in einem Satz, was Ihnen wehtut.",
+                  "taskEn": "Your fact: throat. Say what hurts in one sentence.",
+                  "meaning": {
+                    "domain": "practice",
+                    "act": "pain",
+                    "part": "Hals",
+                    "oneSentence": true
+                  },
+                  "accepted": [
+                    "Mein Hals tut weh."
+                  ],
+                  "example": "Mein Hals tut weh."
+                }
+              ]
+            },
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Haben Sie Fieber?",
+                "en": "Do you have a fever?"
+              },
+              "taskDe": "Ihre Angabe: kein Fieber. Antworten Sie auf die Frage.",
+              "taskEn": "Your fact: no fever. Say that you do not have it.",
+              "meaning": {
+                "domain": "practice",
+                "act": "absence",
+                "symptom": "Fieber"
+              },
+              "accepted": [
+                "Nein, ich habe kein Fieber."
+              ],
+              "example": "Nein, ich habe kein Fieber.",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Haben Sie eine Erkältung?",
+                    "en": "Do you have a cold?"
+                  },
+                  "taskDe": "Ihre Angabe: keine Erkältung. Antworten Sie auf die Frage.",
+                  "taskEn": "Your fact: no cold. Say that you do not have it.",
+                  "meaning": {
+                    "domain": "practice",
+                    "act": "absence",
+                    "symptom": "Erkältung"
+                  },
+                  "accepted": [
+                    "Nein, ich habe keine Erkältung."
+                  ],
+                  "example": "Nein, ich habe keine Erkältung."
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Haben Sie Ihre Versichertenkarte?",
+                "en": "Do you have your health insurance card?"
+              },
+              "taskDe": "Sagen Sie, dass Sie Ihre Versichertenkarte haben.",
+              "taskEn": "Say that you have your health insurance card.",
+              "meaning": {
+                "domain": "practice",
+                "act": "card",
+                "confirm": true
+              },
+              "accepted": [
+                "Ja, ich habe meine Versichertenkarte."
+              ],
+              "example": "Ja, ich habe meine Versichertenkarte.",
+              "variants": [
+                {},
+                {
+                  "canDo": 2,
+                  "cue": {
+                    "de": "Ihre Versichertenkarte, bitte.",
+                    "en": "Your health insurance card, please."
+                  },
+                  "taskDe": "Zeigen Sie Ihre Versichertenkarte. Sagen Sie etwas dazu.",
+                  "taskEn": "Show your health insurance card. Say something as you hand it over.",
+                  "meaning": {
+                    "domain": "practice",
+                    "act": "card",
+                    "confirm": false
+                  },
+                  "accepted": [
+                    "Hier ist meine Versichertenkarte."
+                  ],
+                  "example": "Hier ist meine Versichertenkarte."
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Sie brauchen einen Termin.",
+                "en": "You need an appointment."
+              },
+              "taskDe": "Bitten Sie höflich um einen Termin.",
+              "taskEn": "Ask politely for an appointment.",
+              "meaning": {
+                "domain": "practice",
+                "act": "appointment"
+              },
+              "accepted": [
+                "Wann ist ein Termin frei?"
+              ],
+              "example": "Wann ist ein Termin frei?",
+              "variants": [
+                {},
+                {
+                  "canDo": 2,
+                  "cue": {
+                    "de": "Heute ist kein Termin frei.",
+                    "en": "There are no appointments today."
+                  },
+                  "taskDe": "Bitten Sie höflich um einen Termin für morgen.",
+                  "taskEn": "Ask politely for an appointment tomorrow.",
+                  "meaning": {
+                    "domain": "practice",
+                    "act": "appointment",
+                    "day": "morgen"
+                  },
+                  "accepted": [
+                    "Ist morgen ein Termin frei?"
+                  ],
+                  "example": "Ist morgen ein Termin frei?"
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Für Ana: Die Tablette. Jeden Morgen und jeden Abend.",
+                "en": "For Ana: the tablet. Every morning and every evening."
+              },
+              "taskDe": "Sagen Sie, wann Ana die Tablette nimmt.",
+              "taskEn": "Say when Ana takes the tablet.",
+              "meaning": {
+                "domain": "practice",
+                "act": "schedule",
+                "parts": [
+                  "morgen",
+                  "abend"
+                ]
+              },
+              "accepted": [
+                "Ana nimmt die Tablette jeden Morgen und jeden Abend."
+              ],
+              "example": "Ana nimmt die Tablette jeden Morgen und jeden Abend.",
+              "variants": [
+                {},
+                {
+                  "canDo": 3,
+                  "cue": {
+                    "de": "Für Ana: Die Tablette. Jeden Abend.",
+                    "en": "For Ana: the tablet. Every evening."
+                  },
+                  "taskDe": "Sagen Sie, wann Ana die Tablette nimmt.",
+                  "taskEn": "Say when Ana takes the tablet.",
+                  "meaning": {
+                    "domain": "practice",
+                    "act": "schedule",
+                    "parts": [
+                      "abend"
+                    ]
+                  },
+                  "accepted": [
+                    "Ana nimmt die Tablette jeden Abend."
+                  ],
+                  "example": "Ana nimmt die Tablette jeden Abend."
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "cue": {
+                "de": "Was tut Ihnen noch weh?",
+                "en": "What else hurts?"
+              },
+              "taskDe": "Ihre Angabe: Fuß. Sagen Sie in einem Satz, was Ihnen wehtut.",
+              "taskEn": "Your fact: foot. Say what hurts in one sentence.",
+              "meaning": {
+                "domain": "practice",
+                "act": "pain",
+                "part": "Fuß",
+                "oneSentence": true
+              },
+              "accepted": [
+                "Mein Fuß tut weh."
+              ],
+              "example": "Mein Fuß tut weh.",
+              "variants": [
+                {},
+                {
+                  "canDo": 1,
+                  "cue": {
+                    "de": "Was tut Ihnen noch weh?",
+                    "en": "What else hurts?"
+                  },
+                  "taskDe": "Ihre Angabe: Hände. Sagen Sie in einem Satz, was Ihnen wehtut.",
+                  "taskEn": "Your fact: hands. Say what hurts in one sentence.",
+                  "meaning": {
+                    "domain": "practice",
+                    "act": "pain",
+                    "part": "Hände",
+                    "oneSentence": true
+                  },
+                  "accepted": [
+                    "Meine Hände tun weh."
+                  ],
+                  "example": "Meine Hände tun weh."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "nextHook": {
+        "de": "In Lektion 7 zeigt Ana ihrer Freundin Lena Fotos von ihrer Familie.",
+        "en": "In Lektion 7, Ana shows her friend Lena pictures of her family."
+      }
     },
     {
       nr: 7,

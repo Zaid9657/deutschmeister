@@ -1349,6 +1349,14 @@ if (level === 'a1.1') for (const item of items) {
   if (!String(item.questionEn || '').includes('Write the whole sentence.')) item.questionEn = [item.questionEn, 'Write the whole sentence.'].filter(Boolean).join(' ');
 }
 
+// An isolated du-question drills the learner-to-learner form, not the practice's register.
+// Give the entire gap a speaker and keep its location, conjugation cue and answer.
+if (level === 'a1.2') for (const item of items) {
+  if (item.topic !== 'stem-changing-verbs' || item.type !== 'fill_blank' || !/^___\s+du\b[^?]*\?/u.test(item.questionDe)) continue;
+  item.questionDe = 'Fragen Sie eine Freundin. ' + item.questionDe;
+  item.questionEn = 'Ask a friend. ' + item.questionEn;
+}
+
 // Last: authored corrections and automatic cues have both reached their final
 // German wording. Carry every binding cue into the learner's English hint.
 for (const item of items) {

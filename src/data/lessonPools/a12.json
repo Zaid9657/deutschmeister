@@ -8749,8 +8749,8 @@
    "stage": 4,
    "difficulty": 2,
    "order": 5,
-   "questionDe": "___ du gern? (helfen, du)",
-   "questionEn": "Do you like to help? (verb: helfen, subject: du)",
+   "questionDe": "Fragen Sie eine Freundin. ___ du gern? (helfen, du)",
+   "questionEn": "Ask a friend. Do you like to help? (verb: helfen, subject: du)",
    "options": null,
    "answer": "Hilfst",
    "accepted": [
@@ -8865,8 +8865,8 @@
    "stage": 4,
    "difficulty": 2,
    "order": 10,
-   "questionDe": "___ du mit dem Zug? (fahren, du)",
-   "questionEn": "Do you go by train? (verb: fahren, subject: du)",
+   "questionDe": "Fragen Sie eine Freundin. ___ du mit dem Zug? (fahren, du)",
+   "questionEn": "Ask a friend. Do you go by train? (verb: fahren, subject: du)",
    "options": null,
    "answer": "Fährst",
    "accepted": [
@@ -9232,8 +9232,8 @@
    "stage": 5,
    "difficulty": 2,
    "order": 9,
-   "questionDe": "___ du gern im Park? (laufen, du)",
-   "questionEn": "Do you like running in the park? (verb: laufen, subject: du)",
+   "questionDe": "Fragen Sie eine Freundin. ___ du gern im Park? (laufen, du)",
+   "questionEn": "Ask a friend. Do you like running in the park? (verb: laufen, subject: du)",
    "options": null,
    "answer": "Läufst",
    "accepted": [

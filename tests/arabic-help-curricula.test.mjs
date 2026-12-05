@@ -1,3 +1,4 @@
+import { checkAnswer, checkOptionsFor } from '../src/lib/lesson/check.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -83,5 +84,49 @@ test('the actual guided and legacy flows both carry Arabic for every built stage
         for (const entry of entries) arabic(entry.arabic, lesson.id + ': ' + entry.source);
       }
     }
+  }
+});
+
+test('the medical practice item help keeps formal address and singular sie distinct', () => {
+  const curriculum = CURRICULA['a1.2'];
+  const lektion = curriculum.lektionen[5];
+  const pool = poolFor(curriculum);
+  const items = [1,2,3].flatMap(attempt =>
+    buildLesson({ curriculum, lektion, pool, attempt }).stages.find(stage => stage.kind === 'practice').items);
+  const formal = items.find(item => item.id === 'extra-a12-l06-10');
+  const singular = items.find(item => item.questionEn?.includes('subject: sie = she'));
+  assert.ok(formal, 'the formal address question is served');
+  assert.ok(singular, 'the singular sie question is served');
+  assert.ok(itemInstructionEntries(formal).some(entry => entry.arabic?.includes('المخاطبة الرسمية')));
+  assert.ok(itemInstructionEntries(singular).some(entry => entry.arabic?.includes('امرأة واحدة')));
+  const informal = { type: 'fill_blank', questionEn: 'Informal address.' };
+  assert.ok(itemInstructionEntries(informal).every(entry => !entry.arabic?.includes('المخاطبة الرسمية')));
+});
+test('clinic practice frames the learner-to-learner question and preserves formal address in reordered tiles', () => {
+  const curriculum = CURRICULA['a1.2'];
+  const lektion = curriculum.lektionen[5];
+  const pool = poolFor(curriculum);
+  const stages = [1,2,3].map(attempt => buildLesson({ curriculum, lektion, pool, attempt }).stages);
+  const practice = stages.map(steps=>steps.find(stage=>stage.kind==='practice').items);
+  const firstFriend = practice[0].find(item=>item.questionEn?.includes('do you see the doctor'));
+  const retryFriend = practice.slice(1).flat().find(item=>item.questionEn?.includes('Do you like to help?'));
+  assert.ok(firstFriend && retryFriend, 'both served scenes practise the stem change with du');
+  assert.match(firstFriend.questionDe,/^Fragen Sie eine Freundin:/u);
+  assert.match(retryFriend.questionDe,/^Fragen Sie eine Freundin\./u);
+  for (const item of [firstFriend,retryFriend]) {
+    assert.ok(itemInstructionEntries(item).some(entry=>entry.arabic?.includes('صديقةً') && entry.arabic?.includes('غير الرسمية du')));
+  }
+  const falsePrefix = { type:'fill_blank', questionEn:'Ask a friendly colleague.' };
+  assert.ok(itemInstructionEntries(falsePrefix).every(entry=>!entry.arabic?.includes('صديقةً')));
+  for (const steps of stages) {
+    const item = steps.find(stage=>stage.kind==='derived').items.find(candidate=>candidate.type==='word_order');
+    assert.equal(item.answer,'Ihr Auge ist gesund.');
+    assert.ok(item.caseSensitive);
+    assert.match(taskArabic(item.promptEn),/المخاطبة الرسمية Sie/u);
+    const grade = answer => checkAnswer(answer,item.accepted,checkOptionsFor(item));
+    assert.equal(grade('Gesund ist Ihr Auge.').result,'correct');
+    assert.equal(grade('gesund. ist Ihr Auge').result,'correct');
+    assert.equal(grade('Gesund ist ihr Auge.').reason,'case');
+    assert.equal(grade('Gesund ist ihr Auge.').result,'wrong');
   }
 });

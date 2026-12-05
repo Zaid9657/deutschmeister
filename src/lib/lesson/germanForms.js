@@ -21,7 +21,7 @@ ausruhen:r beeilen:r fühlen:rp kümmern:r bewegen:ar beschäftigen:ar erholen:r
 reden:i diskutieren:i kontrollieren:a korrigieren:a markieren:a notieren:a ergänzen:a faxen:a mailen:ad drucken:a kopieren:a scannen:a surfen:i posten:a skypen:i
 parken:a tanken:a landen:il starten:i radeln:iw bauen:a pflanzen:a gießen:a kehren:a wischen:a saugen:a decken:a schneidern:a töpfern:a filmen:a blättern:i
 schaffen:a nutzen:a mögen:a verzichten:i gärtnern:i belegen:a versuchen:a stammen:il lauten:m zeigen:a reichen:Da knurren:i verlangen:a boxen:i kegeln:i puzzeln:i musizieren:i jonglieren:i rudern:i segeln:i tauchen:i grillen:a würfeln:i stimmen:i funktionieren:i leuchten:i schalten:a
-bedeuten:a wechseln:a vermissen:a bemerken:a bearbeiten:a überlegen:arc verdienen:a entschuldigen:ar erwarten:a folgen:D blühen:i lächeln:i quatschen:i plaudern:i
+schmerzen:D vereinbaren:a bedeuten:a wechseln:a vermissen:a bemerken:a bearbeiten:a überlegen:arc verdienen:a entschuldigen:ar erwarten:a folgen:D blühen:i lächeln:i quatschen:i plaudern:i
 unterrichten:a betreuen:a operieren:a putzen:a servieren:ad kassieren:a programmieren:a übersetzen:a liefern:ad renovieren:a streicheln:a dekorieren:a begleiten:a
 tätigen:a teilen:a zählen:a wünschen:ad leisten:ad kuscheln:i jobben:i spenden:a rechnen:i klappen:i existieren:i landen:il stecken:lw hören:ac führen:a nennen:a`;
 // infinitive:what it takes:er-form:participle[:s = with sein]
@@ -46,7 +46,7 @@ mit|bringen:ad mit|kommen:i mit|machen:a mit|nehmen:a mit|fahren:i mit|spielen:i
 vorbei|schauen:i vor|haben:a vor|lesen:ad vor|stellen:ar weg|gehen:i weg|fahren:i weg|bringen:a weiter|machen:i weiter|arbeiten:i weiter|fahren:i zu|machen:a zu|hören:D zu|sagen:i zu|schauen:D zurück|kommen:i zurück|fahren:iw zurück|rufen:a zurück|gehen:i
 zusammen|arbeiten:i zusammen|sitzen:i ab|sagen:ai ab|geben:a ab|reisen:i ab|nehmen:ai her|kommen:i dabei|haben:a dabei|sein:i da|sein:i frei|haben:i teil|nehmen:i spazieren|gehen:i ab|schließen:a ab|trocknen:a ab|stellen:a an|gehen:i
 auf|setzen:a auf|gehen:i auf|bauen:a aus|suchen:a aus|geben:a aus|leihen:a aus|stellen:ad bei|bringen:ad ein|richten:a ein|stellen:a fertig|machen:a her|bringen:a mit|helfen:i mit|singen:i nach|holen:a um|arbeiten:i vor|kochen:a vor|gehen:i vor|schlagen:ad weiter|lernen:i zu|bereiten:a zu|nehmen:i
-zurück|geben:a zurück|bringen:a zusammen|kommen:i zusammen|leben:i zusammen|wohnen:i wieder|kommen:i wieder|sehen:a frei|nehmen:a hin|setzen:r um|sehen:r aus|üben:a ab|waschen:a auf|holen:a ein|nehmen:a weg|räumen:a sauber|machen:a`;
+zurück|geben:a zurück|bringen:a zusammen|kommen:i zusammen|leben:i zusammen|wohnen:i wieder|kommen:i wieder|sehen:a frei|nehmen:a hin|setzen:r um|sehen:r aus|üben:a ab|waschen:a auf|holen:a ein|nehmen:a weg|räumen:a sauber|machen:a weh|tun:D`;
 const STEM_E = /(?:[dt]|chn|ffn|dm|tm|gn)$/u; // arbeitet, öffnet
 const SIBILANT = /(?:s|ss|ß|z|x)$/u; // du tanzt
 
@@ -194,14 +194,14 @@ const COMPARED = new Map(Object.entries({ älter: 'alt', ältest: 'alt', jünger
 const UNINFLECTED = wordSet('rosa lila pink orange beige türkis super prima klasse okay ok cool gratis bio');
 export const COLOURS = wordSet('rot blau gelb grün schwarz weiß grau braun bunt orange rosa lila pink türkis violett beige gold golden silber silbern hellblau dunkelblau hellgrün dunkelgrün hellrot dunkelrot hellgrau dunkelgrau hellbraun dunkelbraun gestreift gepunktet kariert transparent durchsichtig');
 /** An adjective as typed: its stem and its ending ('' undeclined), or null. */
-export function adjectiveForm(w, additionalStem) {
+export function adjectiveForm(w, additionalStems) {
   const f = fold(w);
   const out = [];
   if (ADJ.has(f) || COMPARED.has(f) || COLOURS.has(f)) out.push({ stem: f, ending: '' });
   for (const ending of ['er', 'en', 'em', 'es', 'e']) {
     if (!f.endsWith(ending) || f.length <= ending.length + 1) continue;
     const s = f.slice(0, -ending.length);
-    for (const stem of [s, `${s}e`, s === 'teur' ? 'teuer' : s === 'dunkl' ? 'dunkel' : s === 'hoh' ? 'hoch' : s]) if ((ADJ.has(stem) || COMPARED.has(stem) || COLOURS.has(stem) || stem===additionalStem) && !UNINFLECTED.has(stem) && !out.some((x) => x.ending === ending)) out.push({ stem, ending });
+    for (const stem of [s, `${s}e`, s === 'teur' ? 'teuer' : s === 'dunkl' ? 'dunkel' : s === 'hoh' ? 'hoch' : s]) if ((ADJ.has(stem) || COMPARED.has(stem) || COLOURS.has(stem) || additionalStems?.includes(stem)) && !UNINFLECTED.has(stem) && !out.some((x) => x.ending === ending)) out.push({ stem, ending });
   }
   if (UNINFLECTED.has(f)) out.push({ stem: f, ending: '*' });
   return out;

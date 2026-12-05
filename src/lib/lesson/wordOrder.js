@@ -48,7 +48,9 @@ export const LICENSED_ORDERS = Object.freeze({
 });
 
 /** All orders of a supported frame, or [] when its grammar is not covered. */
-export function wordOrderAnswers(text) {
+export function wordOrderAnswers(text, { formalAddress = false } = {}) {
+  const moveSubject = phrase => formalAddress && /^(?:Sie|Ihr(?:e|en|em|er|es)?)(?: |$)/u.test(phrase)
+    ? phrase : lowerFirst(phrase);
   const line = String(text || '').trim();
   if (Object.prototype.hasOwnProperty.call(LICENSED_ORDERS, line)) return [...LICENSED_ORDERS[line]];
   if (/^(?:Guten (?:Tag|Morgen|Abend)|Gute Nacht|Auf Wiedersehen|Vielen Dank)[.!]$/.test(line)) return [line];
@@ -64,7 +66,7 @@ export function wordOrderAnswers(text) {
   const statement = new RegExp(`^(${subject}) (${copula}) (?:(bestimmt|wirklich) )?(${pred})$`, 'i').exec(body);
   if (statement && end !== '?') {
     const [, s, v, adv, p] = statement;
-    const sub = lowerFirst(s);
+    const sub = moveSubject(s);
     if (!adv) return finish([`${s} ${v} ${p}`, `${p} ${v} ${sub}`]);
     return finish([`${s} ${v} ${adv} ${p}`, `${s} ${v} ${p} ${adv}`, `${adv} ${v} ${sub} ${p}`, `${adv} ${p} ${v} ${sub}`, `${p} ${v} ${sub} ${adv}`]);
   }
@@ -81,14 +83,14 @@ export function wordOrderAnswers(text) {
   }
 
   const price = new RegExp(`^(${subject}) kostet (${number} Euro)$`, 'i').exec(body);
-  if (price && end !== '?') return finish([body, `${price[2]} kostet ${lowerFirst(price[1])}`]);
+  if (price && end !== '?') return finish([body, `${price[2]} kostet ${moveSubject(price[1])}`]);
 
   const arrival = new RegExp(`^(${subject}) (komme|kommst|kommt|kommen) (jetzt|heute|morgen)$`, 'i').exec(body);
-  if (arrival && end !== '?') return finish([body, `${arrival[3]} ${arrival[2]} ${lowerFirst(arrival[1])}`]);
+  if (arrival && end !== '?') return finish([body, `${arrival[3]} ${arrival[2]} ${moveSubject(arrival[1])}`]);
 
   // Bare accusative states are a closed lexical frame, not arbitrary haben objects.
   const have = new RegExp(`^(${subject}) (habe|hast|hat|haben|habt) (Hunger|Durst|Zeit|Verspätung)$`, 'i').exec(body);
-  if (have && end !== '?') return finish([body, `${have[3]} ${have[2]} ${lowerFirst(have[1])}`]);
+  if (have && end !== '?') return finish([body, `${have[3]} ${have[2]} ${moveSubject(have[1])}`]);
   const haveQuestion = new RegExp(`^(Habe|Hast|Hat|Haben|Habt) (${subject}) (Hunger|Durst|Zeit|Verspätung)$`, 'i').exec(body);
   if (haveQuestion && end === '?') {
     const [, verb, s, object] = haveQuestion;

@@ -265,7 +265,7 @@ export function reader(text, ctx) {
       if (t.kind !== 'w') break;
       if (!adjs.length && j > 0 && isNumber(t.f) && t.f !== 'ein' && determinerOf(f(j - 1) || '')) { adjs = [{ stem: t.f, ending: '*' }]; out.push([j + 1, adjs]); continue; }
       if (!adjs.length && DEGREE.has(t.f) && adjectiveForm(T[j + 1]?.f || '').some((a) => a.ending)) continue;
-      const forms = adjectiveForm(t.f, ctx.additionalAttributiveAdjective).filter((a) => a.ending);
+      const forms = adjectiveForm(t.f, ctx.additionalAttributiveAdjectives).filter((a) => a.ending);
       const part = !forms.length && !t.cap ? verbReadings(t.f.replace(/(?:er|en|em|es|e)$/u, '')).some((v) => v.mood === 'part') : false;
       if (!forms.length && !part) break;
       const a = forms.length ? forms : [{ stem: t.f.replace(/(?:er|en|em|es|e)$/u, ''), ending: (t.f.match(/(?:er|en|em|es|e)$/u) || [''])[0] }];
@@ -362,7 +362,8 @@ export function reader(text, ctx) {
       if (x.kind==='np' && ['hier','dort','nebenan'].includes(f(x.end))) out.push({ ...x, end:x.end+1 });
     }
     // „die Farbe meines Hefts“: a noun phrase in the genitive belongs to the noun before it.
-    for (const x of [...out]) if (x.kind === 'np' && !x.list && determinerOf(f(x.end) || '')) for (const y of simpleNp(x.end)) if (y.det && y.combos.some((c) => c.c === 'g')) out.push({ ...x, end: y.end, of: y.head });
+    const beginsSchedule = end => ctx.scheduleTimes && f(end) === 'jeden' && (f(end + 1)==='tag' || DAY_PARTS.includes(f(end + 1)));
+    for (const x of [...out]) if (x.kind === 'np' && !x.list && !beginsSchedule(x.end) && determinerOf(f(x.end) || '')) for (const y of simpleNp(x.end)) if (y.det && y.combos.some((c) => c.c === 'g')) out.push({ ...x, end: y.end, of: y.head });
     // „das hier“, „der da“.
     for (const x of [...out]) if ((f(x.end) === 'hier' || f(x.end) === 'da') && ((x.kind === 'pron' && ['das', 'der', 'die', 'den', 'dies'].includes(x.head)) || x.kind === 'np')) out.push({ ...x, end: x.end + 1, deictic: true });
     if (group) {
@@ -505,6 +506,14 @@ export function reader(text, ctx) {
     const w = f(i);
     const push = (x) => out.push({ kind: 'time', ...x });
     const small = (k) => Boolean(T[k]) && T[k].kind === 'w' && !T[k].cap;
+    if (ctx.scheduleTimes && w==='jeden' && f(i+1)==='tag' && f(i+2)==='am' && DAY_PARTS.includes(f(i+3)) && f(i+3)!=='nacht') {
+      push({ end:i+4, part:f(i+3), prep:w, small:small(i+3) });
+      return out;
+    }
+    if (ctx.practicePainTiming && w==='seit' && ['gestern','heute'].includes(f(i+1)) && DAY_PARTS.includes(f(i+2))) {
+      push({ end:i+3, rel:f(i+1), part:f(i+2), prep:w, small:small(i+2) });
+      return out;
+    }
     if (['um', 'gegen', 'ab', 'bis', 'seit', 'vor', 'nach', 'so', 'kurz'].includes(w)) {
       const k = w === 'so' && ['um', 'gegen'].includes(f(i + 1)) ? i + 2 : w === 'kurz' && ['vor', 'nach'].includes(f(i + 1)) ? i + 2 : i + 1;
       if (!(w === 'so' && k === i + 1) && !(w === 'kurz' && k === i + 1)) {
@@ -515,7 +524,10 @@ export function reader(text, ctx) {
         if (w === 'bis' && ['nächste', 'kommende'].includes(f(i + 1)) && f(i + 2) === 'woche') push({ end: i + 3, prep: w, part: 'woche' });
         if (w === 'bis' && ['nächsten', 'kommenden', 'zum'].includes(f(i + 1)) && dayName(f(i + 2))) push({ end: i + 3, prep: w, ...dayName(f(i + 2)) });
       }
-      if ((w === 'ab' || w === 'bis' || w === 'seit')) { const d = dayName(f(i + 1)); if (d) push({ end: i + 2, ...d, prep: w, small: small(i + 1) }); if (MONTHS.includes(f(i + 1))) push({ end: i + 2, month: f(i + 1), prep: w }); if (['morgen', 'heute', 'bald', 'später', 'dann', 'gleich', 'abends', 'jetzt', 'gestern'].includes(f(i + 1))) push({ end: i + 2, prep: w }); if (T[i + 1]?.kind === 'n' && /^(?:19|20)\d\d$/.test(T[i + 1].f)) push({ end: i + 2, prep: w, year: true }); }
+      if ((w === 'ab' || w === 'bis' || w === 'seit')) { const d = dayName(f(i + 1)); if (d) push({ end: i + 2, ...d, prep: w, small: small(i + 1) }); if (MONTHS.includes(f(i + 1))) push({ end: i + 2, month: f(i + 1), prep: w }); if (['morgen', 'heute', 'bald', 'später', 'dann', 'gleich', 'abends', 'jetzt', 'gestern'].includes(f(i + 1))) {
+        const rel = ctx.practicePainTiming && w==='seit' ? f(i + 1) : undefined;
+        push({ end: i + 2, prep: w, ...(rel ? { rel } : {}) });
+      } if (T[i + 1]?.kind === 'n' && /^(?:19|20)\d\d$/.test(T[i + 1].f)) push({ end: i + 2, prep: w, year: true }); }
       if (w === 'bis' && f(i + 1) === 'um') for (const c of clock(i + 2, { bare: true })) push({ end: c.end, h: c.h, m: c.m, prep: w, clock: true });
     }
     if (w === 'von') for (const a of clock(i + 1, { bare: true })) if (f(a.end) === 'bis') for (const b of clock(a.end + 1, { bare: true })) push({ end: b.end, h: a.h, m: a.m, range: true, clock: true });
@@ -541,9 +553,13 @@ export function reader(text, ctx) {
       if (w === 'in' && f(i + 1) === 'der' && ['nacht', 'früh', 'woche', 'pause', 'mittagspause', 'freizeit'].includes(f(i + 2))) push({ end: i + 3, part: f(i + 2), prep: 'in' });
       if (w === 'in' && ['dieser', 'der', 'nächster'].includes(f(i + 1)) && f(i + 2) === 'woche') push({ end: i + 3, prep: 'in' });
     }
+    if (ctx.practiceAppointment && ['für','mit'].includes(w)) {
+      for (const date of time(i + 1)) if (date.rel || date.day) push({ ...date, prep: w });
+    }
     if (['heute', 'morgen', 'gestern', 'übermorgen', 'vorgestern'].includes(w) && T[i].f) {
-      push({ end: i + 1, rel: w });
-      if (DAY_PARTS.includes(f(i + 1)) || f(i + 1) === 'früh') push({ end: i + 2, rel: w, part: f(i + 1), small: small(i + 1) && f(i + 1) !== 'früh' });
+      const hasPart = DAY_PARTS.includes(f(i + 1)) || f(i + 1) === 'früh';
+      if (!ctx.practicePainTiming || !hasPart) push({ end: i + 1, rel: w });
+      if (hasPart) push({ end: i + 2, rel: w, part: f(i + 1), small: small(i + 1) && f(i + 1) !== 'früh' });
     }
     if (/^(?:morgens|vormittags|mittags|nachmittags|abends|nachts)$/u.test(w || '')) push({ end: i + 1, part: w.replace(/s$/u, '') });
     const dayly = (k) => (/^(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)s$/u.test(f(k) || '') ? f(k).replace(/s$/u, '') : null);
@@ -579,6 +595,19 @@ export function reader(text, ctx) {
         const merged = { ...a, ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined && v !== null)), kind: 'time', end, parts: [a, b], prep: a.prep, small: a.small || b.small };
         out.push(merged);
         for (const c of time(b.end)) out.push({ ...merged, ...Object.fromEntries(Object.entries(c).filter(([, v]) => v !== undefined && v !== null)), kind: 'time', end: c.end, parts: [a, b, c], prep: a.prep });
+      }
+    }
+    if (ctx.scheduleTimes) {
+      for (const a of time(i)) if (a.part && ['und','oder','sowie'].includes(f(a.end))) {
+        const second=a.end + 1;
+        const following=time(second);
+        const part=f(second);
+        if (a.prep==='jeden' && T[second]?.cap && DAY_PARTS.includes(part) && part!=='nacht') {
+          following.push({ kind:'time', end:second + 1, part, prep:'jeden' });
+        }
+        for (const b of following) if (b.part) {
+          out.push({ ...a, end: b.end, parts: [a,b], alternative: f(a.end)==='oder' });
+        }
       }
     }
     // „Freitag, 10 Uhr“

@@ -83,7 +83,15 @@ export function itemInstructionEntries(item) {
   if ((m = en.match(/change only the word [“„]([^”]+)”/iu))) entries.push({ source: m[0], arabic: 'غيّروا الكلمة ' + m[1] + ' فقط.' });
   else if (/change only the (?:verb|article|error)/iu.test(en)) entries.push({ source: 'Change only the named error.', arabic: /article/iu.test(en) ? 'غيّروا الأداة المطلوبة فقط.' : /verb/iu.test(en) ? 'غيّروا الفعل المطلوب فقط.' : 'غيّروا الخطأ المطلوب فقط.' });
   if (/contracted form/u.test(en)) entries.push({ source: 'Use the contracted form.', arabic: 'استعملوا الصيغة المختصرة.' });
-  if (/formal|Sie-form/u.test(en)) entries.push({ source: 'Use formal address (Sie).', arabic: 'استعملوا صيغة المخاطبة الرسمية Sie.' });
+  if (/\bformal\b|\bSie-form\b/iu.test(en) && !exact?.includes('المخاطبة الرسمية')) entries.push({ source: 'Use formal address (Sie).', arabic: 'استعملوا صيغة المخاطبة الرسمية Sie.' });
+  if ((m = en.match(/^Ask a friend\b/iu))) {
+    const informal = /\b(?:du|dir|dich|dein(?:e|en|em|er|es)?)\b/iu.test(item.questionDe || item.promptDe || '');
+    if (!exact?.includes('صديقة') || informal && !exact.includes('du')) {
+      entries.push({ source: m[0], arabic: informal
+        ? 'اسألوا صديقةً واستعملوا صيغة المخاطبة غير الرسمية du.' : 'اسألوا صديقةً.' });
+    }
+  }
+  if ((m = en.match(/\bsubject:\s*sie\s*=\s*she\b/iu))) entries.push({ source: m[0], arabic: 'تشير sie هنا إلى امرأة واحدة.' });
   return entries;
 }
 

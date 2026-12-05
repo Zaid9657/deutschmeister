@@ -1204,17 +1204,21 @@ function buildWordOrderItem(lektion, attempt, rng) {
   if (!chosen) return null;
   if (chosen !== original) shuffled = seededShuffle(chosen.tokens, mulberry32(derivedSeedFor(`${lektion.id}-tiles`, attempt)));
   if (shuffled.join(' ') === chosen.tokens.join(' ')) shuffled = [...shuffled.slice(1), shuffled[0]];
+  const formalAddress = Boolean(lines[chosen.index]?.formalAddress && /\b(?:Sie|Ihnen|Ihr(?:e|en|em|er|es)?)\b/u.test(chosen.de));
   return {
     id: `derived-${lektion.id}-word_order-${attempt}`,
     type: 'word_order',
     topic: lektion.primarySlug || null,
     lineIndex: chosen.index,
     ...(chosen.sentenceIndex == null ? {} : { sentenceIndex: chosen.sentenceIndex }),
-    promptDe: 'Bilden Sie diesen Satz aus der Dialogzeile in seiner ursprünglichen Wortfolge nach. Andere korrekte Wortfolgen werden ebenfalls akzeptiert.',
-    promptEn: 'Rebuild this sentence from the dialogue line in its original word order. Other correct word orders are also accepted.',
+    promptDe: 'Bilden Sie diesen Satz aus der Dialogzeile in seiner ursprünglichen Wortfolge nach. Andere korrekte Wortfolgen werden ebenfalls akzeptiert.'
+      + (formalAddress ? ' Achten Sie auf die höfliche Anrede.' : ''),
+    promptEn: 'Rebuild this sentence from the dialogue line in its original word order. Other correct word orders are also accepted.'
+      + (formalAddress ? ' Keep the formal address.' : ''),
     tokens: shuffled,
     answer: chosen.de,
-    accepted: [...new Set([chosen.de, ...wordOrderAnswers(chosen.de)])],
+    accepted: [...new Set([chosen.de, ...wordOrderAnswers(chosen.de,{formalAddress})])],
+    ...(formalAddress ? { caseSensitive: true } : {}),
   };
 }
 

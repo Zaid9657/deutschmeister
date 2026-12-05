@@ -32,6 +32,7 @@ import { COUNTRY_STEMS } from './countries.js';
 import { reader } from './clause.js';
 import { clockMinutes, relativeClock, invalidClock } from './clockTime.js';
 import { routeTask, routeMeaning, housingTask, housingMeaning, weekendTask, weekendMeaning, requiresVerbFirst, asked, meaning, senseless, valencyFault, agreementEllipsis } from './taskMeaning.js';
+import { lessonMeaning } from './lessonMeaning.js';
 import { weekendBareVehicle, weekendNoun, weekendClockSubject } from './weekendMeaning.js';
 import { certainlyNot, inOrder } from './clauseOrder.js';
 import { ADVERBS as GERMAN_ADVERBS, adjectiveForm, determinerOf, verbReadings, finiteFormsOf } from './germanForms.js';
@@ -3280,17 +3281,18 @@ export function capitalsOnly(turn, value) {
 // A new situation uses the same grammar reader, order rules and one-repair
 // diagnostics as A1.1, with explicit communicative facts from its turn.
 // No frame is an authority over German here; unsupported readings stay BEYOND.
-const hasDomainVerifier = turn => routeTask(turn) || housingTask(turn) || weekendTask(turn);
+const hasDomainVerifier = turn => routeTask(turn) || housingTask(turn) || weekendTask(turn) || lessonMeaning(turn);
 
 function domainResult(turn, value) {
   const housing = housingTask(turn);
   const weekend = weekendTask(turn);
+  const lesson = lessonMeaning(turn);
   const text = spelledOut(westernDigits(value), turn.lexicon).trim();
   const unverified = { result: BEYOND, fault: null };
   if (!text || !turn.lexicon) return unverified;
   if (/(?<!\p{L})(?:du|dir|dich|dein(?:e|en|em|er|es|s)?)(?!\p{L})/iu.test(text)) return { result: RESULT.WRONG, fault: 'address' };
   const context = { ...readingContext(turn.lexicon) };
-  const inherited = housing ? courseLexicon(CURRICULUM_A11) : null;
+  const inherited = housing || lesson ? courseLexicon(CURRICULUM_A11) : null;
   if (housing) {
     const local = context.readings;
     context.readings = noun => {
@@ -3301,17 +3303,19 @@ function domainResult(turn, value) {
       return current || prior || extra ? [...new Set([...(current || []), ...(prior || []), ...(extra || [])])] : null;
     };
   }
+  if (lesson) context.readings = noun => lesson.noun(noun) || readingsIn(turn.lexicon,noun) || readingsIn(inherited,noun);
   if (weekend) context.readings = noun => weekendNoun(noun,weekend.act) || readingsIn(turn.lexicon, noun);
   const isPluralOf = (plural, noun) => turn.lexicon.plurals?.get(noun) === plural || inherited?.plurals.get(noun) === plural;
   const ellipticNoun = housing?.domain==='hotel' && ['absent','decline'].includes(housing.act) && housing.subject
     ? { head:fold(housing.subject), genders:context.readings(housing.subject) || [] } : null;
   const parse = (v) => reader(housing ? housingText(v,housing,context.readings) : v, { ...context, partner: turn.partner,
     ...(ellipticNoun ? {ellipticNoun} : {}),
+    ...lesson?.readerOptions?.(turn.meaning, context),
     ...(weekend?.act==='propose' ? {
       allowInclusiveBoth: true,
       allowTravelPostfield: true,
       isAdditionalAdverb: word => word==='gemeinsam',
-      additionalAttributiveAdjective: 'gemeinsam',
+      additionalAttributiveAdjectives: ['gemeinsam'],
       allowDirectionalQuestion: (e, stop) => stop==='?' && ['in','auf','an'].includes(e.prep),
     } : {}),
     ...(weekend && ['askDeparture','departure'].includes(weekend.act) ? {
@@ -3328,23 +3332,25 @@ function domainResult(turn, value) {
     ...(housing?.act === 'inventory' ? { isInventoryNoun: n => housing.members.map(fold).includes(n) } : {}) }).read();
   const inDomainOrder = sentences => inOrder(sentences,
     head => (weekend?.act==='propose' && head===fold(weekend.activity)) || (weekend?.act==='habit' && weekendBareVehicle(head)),
-    housing?.domain==='hotel' && housing.act==='absent', weekend?.act==='departure' ? weekendClockSubject : undefined,
+    housing?.domain==='hotel' && housing.act==='absent' || lesson?.allowLocativeSubject?.(turn.meaning),
+    weekend?.act==='departure' ? weekendClockSubject : undefined,
     weekend?.act==='habit');
   const assess = (v) => {
     if (weekend?.act === 'askDeparture' && /^(?:Wann|Um wie viel Uhr|Wie spät)(?:\s*,?\s+bitte)?\s*\??$/u.test(v)) return 'yes';
     const sentences = parse(v);
-    if (!sentences) return null;
+    if (!sentences) return lesson?.meaning(turn,sentences,v) ?? null;
     const ordered = inDomainOrder(sentences);
-    if (!ordered && !housing && !weekend) return 'order';
+    if (!ordered && !housing && !weekend && !lesson) return 'order';
     const fact = housing ? housingMeaning(turn, sentences, context.readings, isPluralOf)
-      : weekend ? weekendMeaning(turn, sentences) : routeMeaning(turn, sentences);
+      : weekend ? weekendMeaning(turn, sentences)
+      : lesson ? lesson.meaning(turn,sentences,v) : routeMeaning(turn, sentences);
     return !ordered && fact==='yes' ? 'order' : fact;
   };
   const numericFragment = (['number','quantity','payment'].includes(housing?.act) || (housing?.domain==='shopping' && housing.act==='inventory')) && parse(text)?.every(s => s.clauses.every(c => c.frag || c.around));
   const weekendTerms = weekend ? [weekend.vehicle,weekend.destination,weekend.activity,weekend.day,'Abfahrt','Uhr'].filter(Boolean) : [];
   const large = text.replace(/\p{L}+/gu, (w, at) => {
     const noun = turn.lexicon.genders?.has?.(fold(w)) || (housing && context.readings(w)?.length)
-      || (weekend && (weekendNoun(w) || weekendTerms.some(term=>fold(term)===fold(w))));
+      || (weekend && (weekendNoun(w) || weekendTerms.some(term=>fold(term)===fold(w)))) || lesson?.noun(w);
     const sentenceStart = (at === 0 || /[.!?]\s*$/u.test(text.slice(0, at)))
       && !(numericFragment && (/^\d+$/u.test(numberWordsToDigits(w)) || (housing?.domain==='shopping' && determinerOf(w)?.stem==='ein')));
     const address = w === 'sie' && ['askWay', 'route', 'transport'].includes(routeTask(turn)?.act);
@@ -3396,6 +3402,26 @@ function domainResult(turn, value) {
     if (withDeterminer !== text && assess(withDeterminer) === 'yes') return { result: RESULT.WRONG, fault: 'article' };
   }
   if (said === 'yes') return { result: RESULT.CORRECT, fault: null };
+  // Fixed day-part words can have a misspelled last letter, even when the reader found a shape for it.
+  const fixedSpelling = lesson?.fixedSpelling?.(turn.meaning) || [];
+  for (const match of fixedSpelling.length ? text.matchAll(/\p{L}+/gu) : []) {
+    if (context.readings(match[0]) || knownWord(match[0],turn.lexicon)) continue;
+    const given = ascii(match[0]);
+    const fixed = fixedSpelling.find(term => {
+      const expected = ascii(term);
+      if (insideSlip(given,expected)) return true;
+      if (given.length!==expected.length || given===expected) return false;
+      const finalLetter = given.slice(0,-1)===expected.slice(0,-1);
+      const finalPair = given.slice(0,-2)===expected.slice(0,-2)
+        && given.at(-2)===expected.at(-1) && given.at(-1)===expected.at(-2);
+      return finalLetter || finalPair;
+    });
+    if (!fixed) continue;
+    const word = /^\p{Lu}/u.test(match[0]) ? fixed[0].toLocaleUpperCase('de')+fixed.slice(1) : fixed;
+    if (assess(text.slice(0,match.index)+word+text.slice(match.index+match[0].length))==='yes') {
+      return { result: RESULT.TYPO, fault: null };
+    }
+  }
   if (said) return { result: RESULT.WRONG, fault: said };
   if (housing?.domain==='hotel' && ['fault','condition'].includes(housing.act)) {
     const negated = text.replace(/(?<!\p{L})kein(?:e|en|em|er|es)? (?=(?:kaputt|defekt|ruhig|leise|laut)(?!\p{L}))/giu, 'nicht ');
@@ -3414,21 +3440,22 @@ function domainResult(turn, value) {
   }
   const withoutDenial = housingText(text,housing,context.readings).replace(/(?<!\p{L})kein(?:e|en|em|er|es)?\s+(?=\d)/giu, '');
   if (housing && withoutDenial !== housingText(text,housing,context.readings) && ['yes', 'missing'].includes(assess(withoutDenial))) return { result: RESULT.WRONG, fault: 'task' };
-  if (housing || weekend) {
+  if (housing || weekend || lesson) {
     // A lexical spelling slip may still have an unknown-noun parse.
     for (const word of text.match(/\p{L}{4,}/gu) || []) for (const known of near1(asciiUmlauts(word.toLocaleLowerCase('de')))) {
       if ((context.readings(known)?.length || checkAnswer(word, [known]).result === RESULT.TYPO)
-        && assess(text.replace(word, weekend && /^\p{Lu}/u.test(word) ? known[0].toLocaleUpperCase('de')+known.slice(1) : known)) === 'yes') {
+        && assess(text.replace(word, (weekend || lesson) && /^\p{Lu}/u.test(word) ? known[0].toLocaleUpperCase('de')+known.slice(1) : known)) === 'yes') {
           // Invented cardinal spellings are number faults, rather than lexical slips.
           if (housing?.domain==='shopping' && /^\d+$/u.test(numberWordsToDigits(known))) return { result: RESULT.WRONG, fault: 'word' };
           return { result: RESULT.TYPO, fault: null };
         }
     }
   }
-  if (weekend) {
+  const factTerms = lesson?.factTerms?.(turn.meaning) || weekendTerms;
+  if (factTerms.length) {
     for (const match of text.matchAll(/\p{L}+/gu)) {
       if (context.readings(match[0]) || knownWord(match[0],turn.lexicon)) continue;
-      const fixed = weekendTerms.find(term => {
+      const fixed = factTerms.find(term => {
         const given = ascii(match[0]), expected = ascii(term);
         const swappedEnd = given.length >= 3 && given.slice(0,-2) === expected.slice(0,-2)
           && given.at(-2) === expected.at(-1) && given.at(-1) === expected.at(-2);
@@ -3442,7 +3469,7 @@ function domainResult(turn, value) {
   // A grammatical reading with an unsupported meaning is not a broken sentence
   // to repair into our model (for example an extra manner word).
   const parsed = parse(text);
-  if (parsed && ((!housing && !weekend) || inDomainOrder(parsed))) return unverified;
+  if (parsed && ((!housing && !weekend && !lesson) || inDomainOrder(parsed))) return unverified;
   if (weekend?.vehicle && ['askDeparture','departure'].includes(weekend.act)) {
     for (const match of text.matchAll(/(?<!\p{L})(?:Zug|Bus|Bahn|Abfahrt|Abfahrtszeit)(?!\p{L})/gu)) {
       const article = context.readings(match[0])?.[0];

@@ -2,6 +2,26 @@ import { INSTRUCTION_AR } from './instructionArabic.js';
 import { WRITING_INSTRUCTIONS_AR, WRITING_POINTS_AR } from './writingArabic.js';
 // Optional task and recovery help. Native-reader review: takeover/arabic-for-native-reader.md.
 export const TASKS_AR = {
+  "What hurts Ana? Choose the meaning.": "أيّ أجزاء من جسم Ana تؤلمها؟ اختاروا المعنى المناسب.",
+  "Why is Ana not sleeping well? Choose the meaning.": "لماذا لا تنام Ana جيدًا؟ اختاروا المعنى المناسب.",
+  "What does the tablet help with in the dialogue? Choose the meaning.": "ما العارض الذي يساعد القرص في تخفيفه في الحوار؟ اختاروا المعنى المناسب.",
+  "When does Ana take the tablet in the dialogue? Choose the meaning.": "متى تأخذ Ana القرص في الحوار؟ اختاروا المعنى المناسب.",
+  "What does Ana have for the practice? Choose the meaning.": "ماذا أحضرت Ana إلى العيادة؟ اختاروا المعنى المناسب.",
+  "Read Ana’s message. Answer two questions.": "اقرؤوا رسالة Ana وأجيبوا عن السؤالين.",
+  "What hurts Ana today? Choose the answer.": "ما الذي يؤلم Ana اليوم؟ اختاروا الجواب المناسب.",
+  "When is Ana’s appointment? Choose the answer.": "متى موعد Ana؟ اختاروا الجواب المناسب.",
+  "You are at the medical practice. Speak to Ms Berger. Read your facts and answer in your own words.": "أنتم في العيادة. تحدّثوا مع السيدة Berger. اقرؤوا المعلومات وأجيبوا بكلماتكم.",
+  "Your fact: head. Say what hurts in one sentence.": "المعلومة المطلوبة: الرأس. قولوا في جملة واحدة ما الذي يؤلمكم.",
+  "Your fact: throat. Say what hurts in one sentence.": "المعلومة المطلوبة: الحلق. قولوا في جملة واحدة ما الذي يؤلمكم.",
+  "Your fact: no fever. Say that you do not have it.": "المعلومة المطلوبة: ليست لديكم حُمّى. قولوا ذلك بالألمانية.",
+  "Your fact: no cold. Say that you do not have it.": "المعلومة المطلوبة: لستم مصابين بالزكام. قولوا ذلك بالألمانية.",
+  "Say that you have your health insurance card.": "قولوا إنّ بطاقة التأمين الصحي معكم.",
+  "Show your health insurance card. Say something as you hand it over.": "قدّموا بطاقة التأمين الصحي وقولوا عبارة مناسبة عند تسليمها.",
+  "Ask politely for an appointment.": "اطلبوا موعدًا بأدب.",
+  "Ask politely for an appointment tomorrow.": "اطلبوا بأدب موعدًا ليوم غد.",
+  "Say when Ana takes the tablet.": "قولوا متى تأخذ Ana القرص.",
+  "Your fact: foot. Say what hurts in one sentence.": "المعلومة المطلوبة: القدم. قولوا في جملة واحدة ما الذي يؤلمكم.",
+  "Your fact: hands. Say what hurts in one sentence.": "المعلومة المطلوبة: اليدان. قولوا في جملة واحدة ما الذي يؤلمكم.",
   "Ask about frequency.": "اسألوا عن عدد مرات التكرار.",
   "You are planning an outing with Ms Fischer. Read your facts and answer in your own words.": "تخططون لنزهة مع السيدة Fischer. اقرؤوا المعلومات الخاصة بكم وأجيبوا بكلماتكم.",
   "Where does Tim want to go on Saturday? Choose the meaning.": "إلى أين يريد Tim الذهاب يوم السبت؟ اختاروا المعنى المناسب.",
@@ -390,6 +410,7 @@ function generatedTaskArabic(source) {
     [' Use one word in the gap.', 'استعملوا كلمة واحدة في الفراغ.'],
     [' Use the present tense (Präsens).', 'استعملوا زمن الحاضر Präsens.'],
     [' Use Perfekt.', 'استعملوا زمن الماضي Perfekt.'],
+    [' Keep the formal address.', 'حافظوا على صيغة المخاطبة الرسمية Sie.'],
   ];
   const tail = [];
   let changed = true;

@@ -104,8 +104,10 @@ test('Batch 1: shared tile generation refuses uncovered grammar and accepts ever
     for (let attempt = 1; attempt <= ATTEMPT_CYCLE; attempt += 1) {
       for (const item of derivedItems(lektion, attempt).filter((it) => it.type === 'word_order')) {
         count += 1;
-        assert.ok(wordOrderAnswers(item.answer).length, item.answer);
-        for (const answer of wordOrderAnswers(item.answer)) assert.equal(grade(item, answer), RESULT.CORRECT, answer);
+        const { formalAddress } = lektion.dialog.lines[item.lineIndex];
+        const orders = wordOrderAnswers(item.answer, { formalAddress });
+        assert.ok(orders.length, item.answer);
+        for (const answer of orders) assert.equal(grade(item, answer), RESULT.CORRECT, answer);
         assert.equal(grade(item, `${item.answer} extra`), RESULT.WRONG);
       }
       const drawn = derivedItems(lektion, attempt);

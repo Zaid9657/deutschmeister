@@ -495,8 +495,11 @@ export function checkAnswer(userInput, expected, {
   // Tiles carry the source line's capitals and punctuation with them. Moving
   // one cannot be a spelling slip; only an exact, licensed word order passes.
   if (wordOrder) {
-    const match = accepted.find((a) => prepare(a) === user);
-    return { result: match ? RESULT.CORRECT : RESULT.WRONG, expected: match || accepted[0] || '' };
+    const orders = accepted.filter((a) => prepare(a) === user);
+    const match = orders.find((a) => !caseSensitive || raw(a) === rawUser || firstLetterOnly(rawUser, raw(a)));
+    if (match) return { result: RESULT.CORRECT, expected: match };
+    if (orders.length && caseSensitive) return { result: RESULT.WRONG, expected: orders[0], reason: 'case' };
+    return { result: RESULT.WRONG, expected: accepted[0] || '' };
   }
 
   if (choice) {
