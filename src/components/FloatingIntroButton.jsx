@@ -9,6 +9,8 @@ const SUPPRESSED_ROUTES = [
   '/faq',
   '/ueber-uns',
   '/intro',
+  '/dashboard',
+  '/telc-b1-kurs',
   '/signup',
   '/login',
   '/reset-password',

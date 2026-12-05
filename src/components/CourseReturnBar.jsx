@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Check, ArrowLeft } from 'lucide-react';
 import { readCourseContext, courseHome, courseLesson } from '../lib/courseFlow.js';
+import { isDashboard } from '../lib/chrome.js';
 
 // The way back into a course from any SPA screen a lesson opened. Reads the
 // sessionStorage context the lesson screen wrote; hidden on the course pages
@@ -39,7 +40,7 @@ export default function CourseReturnBar() {
     observer?.observe(bar);
     return () => observer?.disconnect();
   }, [ctx, pathname]);
-  if (!ctx || pathname.startsWith('/course/') || (ctx.homeHref && pathname === ctx.homeHref)) return null;
+  if (!ctx || isDashboard(pathname) || pathname.startsWith('/course/') || (ctx.homeHref && pathname === ctx.homeHref)) return null;
   const home = ctx.homeHref || courseHome(ctx.level);
   return (
     <>

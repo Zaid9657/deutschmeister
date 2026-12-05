@@ -1,0 +1,49 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { chromeFor, isDashboard } from '../src/lib/chrome.js';
+import { dashboardTabTarget } from '../src/lib/dashboardTab.js';
+
+const source = (name) => readFileSync(new URL('../src/components/' + name + '.jsx', import.meta.url), 'utf8');
+
+test('mobile navigation follows non-course plans instead of pointing to the free course', () => {
+  const target = (keys, profile = {}) => dashboardTabTarget({
+    purchases: keys.map((product_key) => ({ product_key, status: 'active' })),
+    profile, hasLevelAccess: () => true,
+  });
+  assert.equal(target(['course_b1']), '#learning-path');
+  assert.equal(target(['course_b2']), '#learning-path');
+  assert.equal(target([], { current_level: 'B1.2' }), '#learning-path');
+  assert.equal(target([], { exam_track: 'telc_b1' }), '#learning-path');
+  assert.equal(target(['a1_exam_pack']), '/start-deutsch-1-kurs');
+  assert.equal(target(['telc_b1_komplett']), '/telc-b1-kurs');
+  assert.equal(target(['course_a1_2', 'a1_exam_pack'], { exam_track: 'goethe_a1' }), '/course/a1.2');
+  assert.equal(target([], { exam_track: 'none' }), null);
+});
+
+test('the dashboard retains the site shell but owns its next action', () => {
+  for (const path of ['/dashboard', '/dashboard/']) {
+    assert.equal(isDashboard(path), true);
+    assert.equal(chromeFor(path), 'full');
+  }
+  for (const path of ['/dashboard-tools', '/course/a1.1', '/intro', '/profile']) {
+    assert.equal(isDashboard(path), false);
+  }
+  assert.match(source('TrialBanner'), /isDashboard\(location\.pathname\)/);
+  assert.match(source('TrialBanner'), /courseHome=\{chromeFor\(location\.pathname\) === 'course'\}/);
+  assert.match(source('TrialReturnCard'), /courseHome \? 'mt-\[calc\(4rem\+env\(safe-area-inset-top\)\)\]'/);
+  assert.match(source('CourseReturnBar'), /isDashboard\(pathname\)/);
+  assert.match(source('FloatingIntroButton'), /SUPPRESSED_ROUTES = \[[^\]]*'\/dashboard'/);
+});
+
+test('desktop and mobile offer intro and practice without a second continue button', () => {
+  const nav = source('Navbar');
+  assert.equal(nav.match(/to="\/intro"/g)?.length, 2);
+  assert.equal(nav.match(/href="#practice"/g)?.length, 2);
+  assert.match(nav, /!dashboard && \(user \? <Link to=\{continueHref\}/);
+  const bottom = source('BottomNav');
+  assert.match(bottom, /COURSE_LEVELS\.includes\(selected\) && hasLevelAccess\(selected\)/);
+  assert.match(bottom, /readDashboardLevel\(user\.id\)/);
+  assert.match(bottom, /'dm-dashboard-level'/);
+  assert.match(bottom, /dashboard && tab\.key === 'practice'/);
+});
