@@ -7577,100 +7577,837 @@ export const CURRICULUM_A12 = {
       }
     },
     {
-      nr: 10,
-      id: 'a1.2-l10',
-      slug: 'kleidung-kaufen',
-      title: 'Kleidung kaufen',
-      situation: 'Kleidung kaufen und Vergleiche ziehen',
-      handlungsfeld: 'Einkaufen: Kleidung auswählen und vergleichen',
-      canDo: [
-        'Ich kann sagen, für wen ich etwas kaufe.',
-        'Ich kann nach der Größe fragen.',
-        'Ich kann sagen, welche Jacke mir passt.',
-        'Ich kann zwei Sachen vergleichen: billiger als.',
+      "nr": 10,
+      "id": "a1.2-l10",
+      "slug": "kleidung-kaufen",
+      "title": "Kleidung kaufen",
+      "situation": "Kleidung kaufen und Vergleiche ziehen",
+      "handlungsfeld": "Einkaufen: Kleidung auswählen und vergleichen",
+      "canDo": [
+        "Ich kann sagen, für wen ich etwas kaufe.",
+        "Ich kann nach der Größe fragen.",
+        "Ich kann sagen, welche Jacke mir passt.",
+        "Ich kann zwei Sachen vergleichen: billiger als."
       ],
-      examTeile: ['Hören Teil 1', 'Sprechen Teil 2', 'Schreiben Teil 2'],
-      grammarSlugs: ['prepositions-accusative', 'accusative-intro'],
-      primarySlug: 'prepositions-accusative',
-      minutes: 15,
-      wortfeld: [
-        { de: 'die Hose', word: 'Hose', article: 'die', plural: 'Hosen', en: 'trousers', wordId: '636e69c5-0948-43a5-8602-8e2a0eda9ae1' },
-        { de: 'das Hemd', word: 'Hemd', article: 'das', plural: 'Hemden', en: 'shirt', wordId: '84f8218f-6655-4f36-8f8b-12010d211318' },
-        { de: 'die Jacke', word: 'Jacke', article: 'die', plural: 'Jacken', en: 'jacket', wordId: 'cdc34efe-228a-4f92-860a-41e0a1805a9b' },
-        { de: 'der Mantel', word: 'Mantel', article: 'der', plural: 'Mäntel', en: 'coat', wordId: '4b602571-d3b7-477e-8598-8cd1c4290684' },
-        { de: 'der Schuh', word: 'Schuh', article: 'der', plural: 'Schuhe', en: 'shoe', wordId: '5af4dd5a-7956-4dac-96e1-77b10efd976e' },
-        { de: 'die Socke', word: 'Socke', article: 'die', plural: 'Socken', en: 'sock', wordId: '718a698f-879c-4e5b-973e-04338846c883' },
-        { de: 'der Pullover', word: 'Pullover', article: 'der', plural: 'Pullover', en: 'pullover', wordId: '79225b71-9462-4839-9f6a-de9d7c8b5026' },
-        { de: 'das Kleid', word: 'Kleid', article: 'das', plural: 'Kleider', en: 'dress', wordId: 'f4bd3e60-96a3-4f29-9bf9-a3fe581f3fb9' },
-        { de: 'der Rock', word: 'Rock', article: 'der', plural: 'Röcke', en: 'skirt', wordId: '15695b2f-0465-4e9d-b07d-127b67ef94cd' },
-        { de: 'die Mütze', word: 'Mütze', article: 'die', plural: 'Mützen', en: 'cap', wordId: '8af6ff9b-ba55-448d-9bc6-01dbd255aad4' },
-        { de: 'der Schal', word: 'Schal', article: 'der', plural: 'Schals', en: 'scarf', wordId: '8bdc3b8e-d118-4f49-a22b-e4c13cf93128' },
-        { de: 'die Größe', word: 'Größe', article: 'die', plural: 'Größen', en: 'size', wordId: 'e7bb95a2-51f8-4603-8c63-9f5adae6584b' },
-        { de: 'tragen', word: 'tragen', article: null, plural: null, en: 'to wear (er trägt)', wordId: '753a4cc5-087a-424f-8b35-c7eedff05a4d' },
-        { de: 'anziehen', word: 'anziehen', article: null, plural: null, en: 'to put on', wordId: 'c5a3a2ce-5066-4e81-9ec0-e62a4b3020d6' },
-        { de: 'passen', word: 'passen', article: null, plural: null, en: 'to fit', wordId: '28162199-b453-48cb-9b78-455fdfd9ec39' },
-        { de: 'billig', word: 'billig', article: null, plural: null, en: 'cheap', wordId: '1f291da6-52ee-438c-9e70-9e9e212a301a' },
-        // M7 (2026-10-16): the Dativverben the Goethe A1 inventory names with mir/dir (Prüfungsziele 2022, p. 103).
-        { de: 'gefallen', word: 'gefallen', article: null, plural: null, en: 'to please (es gefällt mir: I like it)' },
-        { de: 'gehören', word: 'gehören', article: null, plural: null, en: 'to belong to' },
+      "examTeile": [
+        "Hören Teil 1",
+        "Sprechen Teil 2",
+        "Schreiben Teil 2"
       ],
-      dialog: {
-        title: 'Im Kaufhaus',
-        setting: 'Ana und Lena kaufen Kleidung im Kaufhaus.',
-        lines: [
-          { speaker: 'Lena', de: 'Gehört die Jacke dir? Sie ist für dich zu groß.', en: 'Is the jacket yours? It is too big for you.' },
-          { speaker: 'Ana', de: 'Ja. Welche Größe hat der Mantel für meinen Bruder?', en: 'Yes. What size is the coat for my brother?' },
-          { speaker: 'Lena', de: 'Größe 50. Ohne den Schal ist er billig.', en: 'Size 50. Without the scarf it is cheap.' },
-          { speaker: 'Ana', de: 'Ich trage gern eine Hose, ein Hemd und ein Kleid.', en: 'I like wearing trousers, a shirt and a dress.' },
-          { speaker: 'Lena', de: 'Der Rock ist zu kurz. Der Pullover passt dir gut.', en: 'The skirt is too short. The pullover fits you well.' },
-          { speaker: 'Ana', de: 'Er gefällt mir. Den Pullover ziehe ich morgen an.', en: 'I like it. I will put the pullover on tomorrow.' },
-          { speaker: 'Lena', de: 'Die Schuhe passen. Ohne Socken gehe ich nicht.', en: 'The shoes fit. I do not go without socks.' },
-          { speaker: 'Ana', de: 'Ich kaufe die Mütze für meine Oma. Ich habe zehn Euro.', en: 'I am buying the cap for my grandma. I have ten euros.' },
-          { speaker: 'Lena', de: 'Die Mütze ist billiger als der Schal.', en: 'The cap is cheaper than the scarf.' },
-          { speaker: 'Ana', de: 'Gut. Ich gehe durch das Kaufhaus und bezahle.', en: 'Good. I will walk through the store and pay.' },
-        ],
-      },
-      pretest: {
-        promptDe: 'Sagen Sie, für wen Sie etwas kaufen.',
-        promptEn: 'Say who you are buying something for.',
-        model: 'Ich kaufe eine Mütze für meine Oma.',
-        accepted: ['Ich kaufe', 'Für', 'Ich brauche'],
-      },
-      notice: {
-        title: 'Präpositionen mit Akkusativ',
-        bodyDe: 'Nach **für**, **ohne** und **durch** steht der Akkusativ: **für den** Bruder, **ohne den** Schal, **durch das** Kaufhaus. Nur das Maskulinum ändert die Form; feminin, neutrum und Plural bleiben gleich: für **die** Oma, für **das** Kind. Vergleich mit **als**: Die Mütze ist **billiger als** der Schal. Dativ bei gefallen, passen, gehören: Er **gefällt mir**. Er **passt dir**. Die Jacke **gehört dir**.',
-        bodyEn: 'After **für** (for), **ohne** (without) and **durch** (through) comes the accusative: **für den** Bruder, **ohne den** Schal, **durch das** Kaufhaus. Only masculine nouns change; feminine, neuter and plural stay the same: für **die** Oma, für **das** Kind. Comparison with **als** (than): Die Mütze ist **billiger als** der Schal. gefallen (please), passen (fit) and gehören (belong) take the dative: Er **gefällt mir** (I like it). Er **passt dir** (it fits you). Die Jacke **gehört dir** (the jacket is yours).',
-        examples: ['Die Mütze ist billiger als der Schal.', 'Ich kaufe die Mütze für meine Oma. Ich habe zehn Euro.'],
-        ruleSlug: 'prepositions-accusative',
-      },
-      phonetik: { focus: 'Die Endung -er im Vergleich', items: ['BIL-lig', 'BIL-li-ger', 'GRÖ-ßer'] },
-      hoeren: { kind: 'dictation', lines: [2, 6] },
-      sprechen: {
-        readAloud: [0, 8],
-        open: {
-          teil: 'Sprechen Teil 2',
-          promptDe: 'Fragen und antworten Sie im Geschäft: Für wen? Welche Größe? Ohne was?',
-          promptEn: 'Ask and answer in the shop: for whom? which size? without what?',
-          hintWords: ['die Jacke', 'die Größe', 'passen'],
-          // Sie — der Gegenüber ist Verkaufspersonal (Mission 8, „quick café barista“).
-          anrede: 'Sie',
-          // Mission 8 trägt „accusative prepositions für, ohne, um“ — buchstäblich die Regelkarte
-          // dieser Lektion. Sie lag ungenutzt, während diese Lektion keine Mission hatte.
-          missionOrder: 8,
+      "grammarSlugs": [
+        "prepositions-accusative",
+        "accusative-intro"
+      ],
+      "primarySlug": "prepositions-accusative",
+      "minutes": 15,
+      "wortfeld": [
+        {
+          "de": "die Hose",
+          "word": "Hose",
+          "article": "die",
+          "plural": "Hosen",
+          "en": "trousers",
+          "wordId": "636e69c5-0948-43a5-8602-8e2a0eda9ae1"
         },
+        {
+          "de": "das Hemd",
+          "word": "Hemd",
+          "article": "das",
+          "plural": "Hemden",
+          "en": "shirt",
+          "wordId": "84f8218f-6655-4f36-8f8b-12010d211318"
+        },
+        {
+          "de": "die Jacke",
+          "word": "Jacke",
+          "article": "die",
+          "plural": "Jacken",
+          "en": "jacket",
+          "wordId": "cdc34efe-228a-4f92-860a-41e0a1805a9b"
+        },
+        {
+          "de": "der Mantel",
+          "word": "Mantel",
+          "article": "der",
+          "plural": "Mäntel",
+          "en": "coat",
+          "wordId": "4b602571-d3b7-477e-8598-8cd1c4290684"
+        },
+        {
+          "de": "der Schuh",
+          "word": "Schuh",
+          "article": "der",
+          "plural": "Schuhe",
+          "en": "shoe",
+          "wordId": "5af4dd5a-7956-4dac-96e1-77b10efd976e"
+        },
+        {
+          "de": "die Socke",
+          "word": "Socke",
+          "article": "die",
+          "plural": "Socken",
+          "en": "sock",
+          "wordId": "718a698f-879c-4e5b-973e-04338846c883"
+        },
+        {
+          "de": "der Pullover",
+          "word": "Pullover",
+          "article": "der",
+          "plural": "Pullover",
+          "en": "pullover",
+          "wordId": "79225b71-9462-4839-9f6a-de9d7c8b5026"
+        },
+        {
+          "de": "das Kleid",
+          "word": "Kleid",
+          "article": "das",
+          "plural": "Kleider",
+          "en": "dress",
+          "wordId": "f4bd3e60-96a3-4f29-9bf9-a3fe581f3fb9"
+        },
+        {
+          "de": "der Rock",
+          "word": "Rock",
+          "article": "der",
+          "plural": "Röcke",
+          "en": "skirt",
+          "wordId": "15695b2f-0465-4e9d-b07d-127b67ef94cd"
+        },
+        {
+          "de": "die Mütze",
+          "word": "Mütze",
+          "article": "die",
+          "plural": "Mützen",
+          "en": "cap",
+          "wordId": "8af6ff9b-ba55-448d-9bc6-01dbd255aad4"
+        },
+        {
+          "de": "der Schal",
+          "word": "Schal",
+          "article": "der",
+          "plural": "Schals",
+          "en": "scarf",
+          "wordId": "8bdc3b8e-d118-4f49-a22b-e4c13cf93128"
+        },
+        {
+          "de": "die Größe",
+          "word": "Größe",
+          "article": "die",
+          "plural": "Größen",
+          "en": "size",
+          "wordId": "e7bb95a2-51f8-4603-8c63-9f5adae6584b"
+        },
+        {
+          "de": "tragen",
+          "word": "tragen",
+          "article": null,
+          "plural": null,
+          "en": "to wear (er trägt)",
+          "wordId": "753a4cc5-087a-424f-8b35-c7eedff05a4d"
+        },
+        {
+          "de": "anziehen",
+          "word": "anziehen",
+          "article": null,
+          "plural": null,
+          "en": "to put on",
+          "wordId": "c5a3a2ce-5066-4e81-9ec0-e62a4b3020d6"
+        },
+        {
+          "de": "passen",
+          "word": "passen",
+          "article": null,
+          "plural": null,
+          "en": "to fit",
+          "wordId": "28162199-b453-48cb-9b78-455fdfd9ec39"
+        },
+        {
+          "de": "billig",
+          "word": "billig",
+          "article": null,
+          "plural": null,
+          "en": "cheap",
+          "wordId": "1f291da6-52ee-438c-9e70-9e9e212a301a"
+        },
+        {
+          "de": "gefallen",
+          "word": "gefallen",
+          "article": null,
+          "plural": null,
+          "en": "to please (es gefällt mir: I like it)"
+        },
+        {
+          "de": "gehören",
+          "word": "gehören",
+          "article": null,
+          "plural": null,
+          "en": "to belong to"
+        }
+      ],
+      "dialog": {
+        "title": "Im Kaufhaus",
+        "setting": "Ana und Lena kaufen Kleidung im Kaufhaus.",
+        "lines": [
+          {
+            "speaker": "Lena",
+            "de": "Gehört die Jacke dir? Sie ist für dich zu groß.",
+            "en": "Is the jacket yours? It is too big for you."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Ja. Welche Größe hat der Mantel für meinen Bruder?",
+            "en": "Yes. What size is the coat for my brother?"
+          },
+          {
+            "speaker": "Lena",
+            "de": "Größe 50. Ohne den Schal ist er billig.",
+            "en": "Size 50. Without the scarf it is cheap."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Ich trage gern eine Hose, ein Hemd und ein Kleid.",
+            "en": "I like wearing trousers, a shirt and a dress."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Der Rock ist zu kurz. Der Pullover passt dir gut.",
+            "en": "The skirt is too short. The pullover fits you well."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Er gefällt mir. Den Pullover ziehe ich morgen an.",
+            "en": "I like it. I will put the pullover on tomorrow."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Die Schuhe passen. Ohne Socken gehe ich nicht.",
+            "en": "The shoes fit. I do not go without socks."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Ich kaufe die Mütze für meine Oma. Ich habe zehn Euro.",
+            "en": "I am buying the cap for my grandma. I have ten euros."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Die Mütze ist billiger als der Schal.",
+            "en": "The cap is cheaper than the scarf."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Gut. Ich gehe durch das Kaufhaus und bezahle.",
+            "en": "Good. I will walk through the store and pay."
+          }
+        ],
+        "settingEn": "Ana and Lena are looking at clothes for themselves and their family."
       },
-      schreiben: {
-        kind: 'mitteilung',
-        taskKey: 'a12-l10',
-        taskDe: 'Sie kaufen Kleidung für eine Freundin. Schreiben Sie ihr eine kurze Nachricht. Beginnen Sie mit einer Anrede und schließen Sie mit einem Gruß.',
-        taskEn: 'You are buying clothes for a friend. Write her a short message. Open with a greeting and close with a sign-off. Cover three points: what you are buying; what size the jacket is; when you will bring the things.',
-        leitpunkte: ['Was Sie kaufen', 'Welche Größe die Jacke hat', 'Wann Sie die Sachen bringen'],
-        minWords: 25,
-        maxWords: 45,
-        sample: 'Hallo Lena, ich kaufe eine Jacke und einen Pullover für dich. Die Jacke hat Größe 38. Der Pullover ist billiger. Ich bringe alles am Montag. Viele Grüße, Ana',
+      "pretest": {
+        "promptDe": "Sagen Sie, für wen Sie etwas kaufen.",
+        "promptEn": "Say who you are buying something for.",
+        "model": "Ich kaufe eine Mütze für meine Oma.",
+        "accepted": [
+          "Ich kaufe",
+          "Für",
+          "Ich brauche"
+        ]
       },
-      links: { listeningExercise: 1, readingOrder: 3 },
-      practiceRule: { topics: ['prepositions-accusative', 'accusative-intro'], typedMin: 3 },
+      "notice": {
+        "title": "Präpositionen mit Akkusativ",
+        "bodyDe": "Nach **für**, **ohne** und **durch** steht der Akkusativ: **für den** Bruder, **ohne den** Schal, **durch das** Kaufhaus. Nur das Maskulinum ändert die Form; feminin, neutrum und Plural bleiben gleich: für **die** Oma, für **das** Kind. Vergleich mit **als**: Die Mütze ist **billiger als** der Schal. Dativ bei gefallen, passen, gehören: Er **gefällt mir**. Er **passt dir**. Die Jacke **gehört dir**.",
+        "bodyEn": "After **für** (for), **ohne** (without) and **durch** (through) comes the accusative: **für den** Bruder, **ohne den** Schal, **durch das** Kaufhaus. Only masculine nouns change; feminine, neuter and plural stay the same: für **die** Oma, für **das** Kind. Comparison with **als** (than): Die Mütze ist **billiger als** der Schal. gefallen (please), passen (fit) and gehören (belong) take the dative: Er **gefällt mir** (I like it). Er **passt dir** (it fits you). Die Jacke **gehört dir** (the jacket is yours).",
+        "examples": [
+          "Die Mütze ist billiger als der Schal.",
+          "Ich kaufe die Mütze für meine Oma. Ich habe zehn Euro."
+        ],
+        "ruleSlug": "prepositions-accusative",
+        "bodyAr": "تأتي حالة النصب Akkusativ بعد für وohne وdurch. مثل für den Bruder وohne den Schal وdurch das Kaufhaus. يتغيّر شكل المذكر وحده، وتبقى صيغة المؤنث والمحايد والجمع كما هي. نقول für die Oma وfür das Kind. نستخدم als للمقارنة مثل Die Mütze ist billiger als der Schal. ويأتي المفعول في حالة الجرّ Dativ مع gefallen وpassen وgehören مثل Er gefällt mir وEr passt dir وDie Jacke gehört dir."
+      },
+      "phonetik": {
+        "focus": "Die Endung -er im Vergleich",
+        "items": [
+          "BIL-lig",
+          "BIL-li-ger",
+          "GRÖ-ßer"
+        ]
+      },
+      "hoeren": {
+        "kind": "dictation",
+        "lines": [
+          2,
+          6
+        ]
+      },
+      "sprechen": {
+        "readAloud": [
+          0,
+          8
+        ],
+        "open": {
+          "teil": "Sprechen Teil 2",
+          "promptDe": "Fragen und antworten Sie im Geschäft: Für wen? Welche Größe? Ohne was?",
+          "promptEn": "Ask and answer in the shop: for whom? which size? without what?",
+          "hintWords": [
+            "die Jacke",
+            "die Größe",
+            "passen"
+          ],
+          "anrede": "Sie",
+          "missionOrder": 8
+        }
+      },
+      "schreiben": {
+        "kind": "mitteilung",
+        "taskKey": "a12-l10",
+        "taskDe": "Sie kaufen Kleidung für eine Freundin. Schreiben Sie ihr eine kurze Nachricht. Beginnen Sie mit einer Anrede und schließen Sie mit einem Gruß.",
+        "taskEn": "You are buying clothes for a friend. Write her a short message. Open with a greeting and close with a sign-off. Cover three points: what you are buying; what size the jacket is; when you will bring the things.",
+        "leitpunkte": [
+          "Was Sie kaufen",
+          "Welche Größe die Jacke hat",
+          "Wann Sie die Sachen bringen"
+        ],
+        "minWords": 25,
+        "maxWords": 45,
+        "sample": "Hallo Lena, ich kaufe eine Jacke und einen Pullover für dich. Die Jacke hat Größe 38. Der Pullover ist billiger. Ich bringe alles am Montag. Viele Grüße, Ana"
+      },
+      "links": {
+        "listeningExercise": 1,
+        "readingOrder": 3
+      },
+      "practiceRule": {
+        "topics": [
+          "prepositions-accusative",
+          "accusative-intro"
+        ],
+        "typedMin": 3
+      },
+      "flow": "guided",
+      "guided": {
+        "previousFlow": {
+          "flow": "legacy",
+          "stageCounts": {
+            "pretest": 1,
+            "dialog": 10,
+            "wortfeld": 18,
+            "notice": 1,
+            "phonetik": 3,
+            "practice": 7,
+            "derived": 3,
+            "dictation": 2,
+            "speaking": 3,
+            "writing": 1,
+            "requeue": null,
+            "recap": null
+          },
+          "items": {
+            "wortfeld": [
+              "636e69c5-0948-43a5-8602-8e2a0eda9ae1",
+              "84f8218f-6655-4f36-8f8b-12010d211318",
+              "cdc34efe-228a-4f92-860a-41e0a1805a9b",
+              "4b602571-d3b7-477e-8598-8cd1c4290684",
+              "5af4dd5a-7956-4dac-96e1-77b10efd976e",
+              "718a698f-879c-4e5b-973e-04338846c883",
+              "79225b71-9462-4839-9f6a-de9d7c8b5026",
+              "f4bd3e60-96a3-4f29-9bf9-a3fe581f3fb9",
+              "15695b2f-0465-4e9d-b07d-127b67ef94cd",
+              "8af6ff9b-ba55-448d-9bc6-01dbd255aad4",
+              "8bdc3b8e-d118-4f49-a22b-e4c13cf93128",
+              "e7bb95a2-51f8-4603-8c63-9f5adae6584b",
+              "753a4cc5-087a-424f-8b35-c7eedff05a4d",
+              "c5a3a2ce-5066-4e81-9ec0-e62a4b3020d6",
+              "28162199-b453-48cb-9b78-455fdfd9ec39",
+              "1f291da6-52ee-438c-9e70-9e9e212a301a",
+              "gefallen",
+              "gehören"
+            ]
+          }
+        },
+        "chunks": [
+          {
+            "from": 0,
+            "to": 2,
+            "meaningLines": "506af2c7",
+            "meaning": {
+              "promptDe": "Für wen sucht Ana einen Mantel? Wählen Sie die Bedeutung.",
+              "promptEn": "Who is Ana looking for a coat for? Choose the meaning.",
+              "options": [
+                "For her grandma.",
+                "For her brother.",
+                "For Lena."
+              ],
+              "optionsDe": [
+                "Für ihre Oma.",
+                "Für ihren Bruder.",
+                "Für Lena."
+              ],
+              "answer": "For her brother."
+            },
+            "say": {
+              "line": 1
+            }
+          },
+          {
+            "from": 2,
+            "to": 4,
+            "meaningLines": "f53e3ed8",
+            "meaning": {
+              "promptDe": "Welche Größe hat der Mantel? Wählen Sie die Bedeutung.",
+              "promptEn": "What size is the coat? Choose the meaning.",
+              "options": [
+                "Size 38.",
+                "Size 40.",
+                "Size 50."
+              ],
+              "optionsDe": [
+                "Größe 38.",
+                "Größe 40.",
+                "Größe 50."
+              ],
+              "answer": "Size 50."
+            },
+            "say": {
+              "line": 3
+            }
+          },
+          {
+            "from": 4,
+            "to": 6,
+            "meaningLines": "b0b030ea",
+            "meaning": {
+              "promptDe": "Was passt Ana gut? Wählen Sie die Bedeutung.",
+              "promptEn": "What fits Ana well? Choose the meaning.",
+              "options": [
+                "The jumper.",
+                "The skirt.",
+                "The jacket."
+              ],
+              "optionsDe": [
+                "Der Pullover.",
+                "Der Rock.",
+                "Die Jacke."
+              ],
+              "answer": "The jumper."
+            },
+            "say": {
+              "line": 5
+            }
+          },
+          {
+            "from": 6,
+            "to": 8,
+            "meaningLines": "c9e19f52",
+            "meaning": {
+              "promptDe": "Für wen kauft Ana die Mütze? Wählen Sie die Bedeutung.",
+              "promptEn": "Who is Ana buying the hat for? Choose the meaning.",
+              "options": [
+                "For herself.",
+                "For her grandma.",
+                "For her brother."
+              ],
+              "optionsDe": [
+                "Für sich.",
+                "Für ihre Oma.",
+                "Für ihren Bruder."
+              ],
+              "answer": "For her grandma."
+            },
+            "say": {
+              "line": 7
+            }
+          },
+          {
+            "from": 8,
+            "to": 10,
+            "meaningLines": "ed71a603",
+            "meaning": {
+              "promptDe": "Was ist billiger? Wählen Sie die Bedeutung.",
+              "promptEn": "Which item is cheaper? Choose the meaning.",
+              "options": [
+                "The scarf.",
+                "The coat.",
+                "The hat."
+              ],
+              "optionsDe": [
+                "Der Schal.",
+                "Der Mantel.",
+                "Die Mütze."
+              ],
+              "answer": "The hat."
+            },
+            "say": {
+              "line": 9
+            }
+          }
+        ],
+        "read": {
+          "titleDe": "Anas Nachricht nach dem Einkauf",
+          "titleEn": "Ana’s message after shopping",
+          "instructionDe": "Lesen Sie Anas Nachricht. Beantworten Sie zwei Fragen.",
+          "instructionEn": "Read Ana’s message. Answer two questions.",
+          "text": "Hallo Lena! Der Pullover passt gut. Morgen möchte ich ihn anziehen. Der Pullover und der Schal gefallen mir. Mein Bruder hat jetzt einen Mantel. Ohne den Schal ist der Mantel billig. Ich kaufe die Mütze für meine Oma. Sie ist billiger als der Schal. Meine Jacke ist aber zu groß. Viele Grüße, Ana",
+          "questions": [
+            {
+              "promptDe": "Was hat Anas Bruder jetzt? Wählen Sie die Antwort.",
+              "promptEn": "What does Ana’s brother have now? Choose the answer.",
+              "options": [
+                "A jumper.",
+                "A coat.",
+                "A scarf."
+              ],
+              "optionsDe": [
+                "Einen Pullover.",
+                "Einen Mantel.",
+                "Einen Schal."
+              ],
+              "answer": "A coat.",
+              "explanationDe": "Ana schreibt: Mein Bruder hat jetzt einen Mantel.",
+              "explanationEn": "Ana writes that her brother now has a coat."
+            },
+            {
+              "promptDe": "Was ist zu groß? Wählen Sie die Antwort.",
+              "promptEn": "What is too big? Choose the answer.",
+              "options": [
+                "The hat.",
+                "The jumper.",
+                "The jacket."
+              ],
+              "optionsDe": [
+                "Die Mütze.",
+                "Der Pullover.",
+                "Die Jacke."
+              ],
+              "answer": "The jacket.",
+              "explanationDe": "Ana schreibt: Meine Jacke ist aber zu groß.",
+              "explanationEn": "Ana writes that her jacket is too big."
+            }
+          ]
+        },
+        "check": {
+          "partner": "Frau Stein",
+          "open": {
+            "de": "Sie suchen Kleidung und sprechen mit Frau Stein. Antworten Sie mit Ihren Angaben in eigenen Worten.",
+            "en": "You are looking for clothes and speaking with Ms Stein. Use your facts and answer in your own words."
+          },
+          "passed": {
+            "de": "Sie haben nach der Größe gefragt, die Kleidung verglichen und gesagt, wem sie passt und für wen sie ist.",
+            "en": "You asked about size, compared clothes and said who they fit and who they are for.",
+            "ar": "سألتم عن المقاس وقارنتم بين قطع الملابس، وقلتم من يناسبه مقاسها ولمن هي."
+          },
+          "shown": [
+            {
+              "de": "Ich kann sagen, für wen ich etwas nehme und was ich nicht dazu möchte.",
+              "en": "I can say who I am getting something for and what I do not want with it.",
+              "ar": "أستطيع أن أقول لمن آخذ شيئًا وما الذي لا أريده معه."
+            },
+            {
+              "de": "Ich kann nach der Größe eines Kleidungsstücks fragen.",
+              "en": "I can ask the size of a piece of clothing.",
+              "ar": "أستطيع أن أسأل عن مقاس قطعة ملابس."
+            },
+            {
+              "de": "Ich kann sagen, ob mir ein Kleidungsstück passt.",
+              "en": "I can say whether a piece of clothing fits me.",
+              "ar": "أستطيع أن أقول إن كان مقاس قطعة ملابس يناسبني."
+            },
+            {
+              "de": "Ich kann mit „billiger als“ zwei Sachen vergleichen.",
+              "en": "I can compare two things using billiger als.",
+              "ar": "أستطيع أن أقارن بين شيئين باستخدام billiger als، أي أرخص من."
+            }
+          ],
+          "repeat": [
+            [
+              {
+                "de": "Teil 1: Für wen? Mit oder ohne?",
+                "en": "Part 1: for whom? With or without?",
+                "ar": "الجزء الأول: لمن؟ مع أم من دون؟"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: Welche Größe?",
+                "en": "Part 1: what size?",
+                "ar": "الجزء الأول: ما المقاس؟"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: Passt es?",
+                "en": "Part 1: does it fit?",
+                "ar": "الجزء الأول: هل المقاس مناسب؟"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: Billiger als",
+                "en": "Part 1: cheaper than",
+                "ar": "الجزء الأول: أرخص من"
+              }
+            ]
+          ],
+          "turns": [
+            {
+              "canDo": 1,
+              "cue": {
+                "de": "Guten Tag. Hier sind die Jacke und der Mantel.",
+                "en": "Good day. Here are the jacket and coat."
+              },
+              "taskDe": "Fragen Sie nach der Größe der Jacke.",
+              "taskEn": "Ask what size the jacket is.",
+              "meaning": {
+                "domain": "clothes",
+                "act": "size",
+                "thing": "Jacke",
+                "pronoun": "sie"
+              },
+              "accepted": [
+                "Welche Größe hat die Jacke?"
+              ],
+              "example": "Welche Größe hat die Jacke?",
+              "variants": [
+                {},
+                {
+                  "canDo": 1,
+                  "cue": {
+                    "de": "Guten Tag. Hier sind der Mantel und der Pullover.",
+                    "en": "Good day. Here are the coat and jumper."
+                  },
+                  "taskDe": "Fragen Sie nach der Größe des Mantels.",
+                  "taskEn": "Ask what size the coat is.",
+                  "meaning": {
+                    "domain": "clothes",
+                    "act": "size",
+                    "thing": "Mantel",
+                    "pronoun": "er"
+                  },
+                  "accepted": [
+                    "Welche Größe hat der Mantel?"
+                  ],
+                  "example": "Welche Größe hat der Mantel?"
+                }
+              ]
+            },
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Für wen ist der Mantel?",
+                "en": "Who is the coat for?"
+              },
+              "taskDe": "Ihre Angabe: Ihr Bruder. Sagen Sie, für wen der Mantel ist.",
+              "taskEn": "Your fact: your brother. Say who the coat is for.",
+              "meaning": {
+                "domain": "clothes",
+                "act": "recipient",
+                "thing": "Mantel",
+                "person": "Bruder",
+                "pronoun": "er"
+              },
+              "accepted": [
+                "Der Mantel ist für meinen Bruder."
+              ],
+              "example": "Der Mantel ist für meinen Bruder.",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Für wen ist der Schal?",
+                    "en": "Who is the scarf for?"
+                  },
+                  "taskDe": "Ihre Angabe: Ihre Oma. Sagen Sie, für wen der Schal ist.",
+                  "taskEn": "Your fact: your grandma. Say who the scarf is for.",
+                  "meaning": {
+                    "domain": "clothes",
+                    "act": "recipient",
+                    "thing": "Schal",
+                    "person": "Oma",
+                    "pronoun": "er"
+                  },
+                  "accepted": [
+                    "Der Schal ist für meine Oma."
+                  ],
+                  "example": "Der Schal ist für meine Oma."
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Passt die Jacke?",
+                "en": "Does the jacket fit?"
+              },
+              "taskDe": "Ihre Angaben: Jacke, zu groß. Antworten Sie in einem Satz.",
+              "taskEn": "Your fact: the jacket is too big. Answer in one sentence.",
+              "meaning": {
+                "domain": "clothes",
+                "act": "fit",
+                "oneSentence": true,
+                "thing": "Jacke",
+                "pronoun": "sie",
+                "trait": "groß"
+              },
+              "accepted": [
+                "Die Jacke ist zu groß."
+              ],
+              "example": "Die Jacke ist zu groß.",
+              "variants": [
+                {},
+                {
+                  "canDo": 2,
+                  "cue": {
+                    "de": "Passt der Pullover?",
+                    "en": "Does the jumper fit?"
+                  },
+                  "taskDe": "Ihre Angaben: Pullover, zu klein. Antworten Sie in einem Satz.",
+                  "taskEn": "Your fact: the jumper is too small. Answer in one sentence.",
+                  "meaning": {
+                    "domain": "clothes",
+                    "act": "fit",
+                    "oneSentence": true,
+                    "thing": "Pullover",
+                    "pronoun": "er",
+                    "trait": "klein"
+                  },
+                  "accepted": [
+                    "Der Pullover ist zu klein."
+                  ],
+                  "example": "Der Pullover ist zu klein."
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Hier sind die Mütze und der Schal.",
+                "en": "Here are the hat and scarf."
+              },
+              "taskDe": "Ihre Angabe: Die Mütze kostet weniger. Vergleichen Sie beide mit „billiger als“.",
+              "taskEn": "Your fact: the hat costs less. Compare both using billiger als.",
+              "meaning": {
+                "domain": "clothes",
+                "act": "compare",
+                "cheaper": "Mütze",
+                "dearer": "Schal"
+              },
+              "accepted": [
+                "Die Mütze ist billiger als der Schal."
+              ],
+              "example": "Die Mütze ist billiger als der Schal.",
+              "variants": [
+                {},
+                {
+                  "canDo": 3,
+                  "cue": {
+                    "de": "Hier sind der Schal und der Mantel.",
+                    "en": "Here are the scarf and coat."
+                  },
+                  "taskDe": "Ihre Angabe: Der Schal kostet weniger. Vergleichen Sie beide mit „billiger als“.",
+                  "taskEn": "Your fact: the scarf costs less. Compare both using billiger als.",
+                  "meaning": {
+                    "domain": "clothes",
+                    "act": "compare",
+                    "cheaper": "Schal",
+                    "dearer": "Mantel"
+                  },
+                  "accepted": [
+                    "Der Schal ist billiger als der Mantel."
+                  ],
+                  "example": "Der Schal ist billiger als der Mantel."
+                }
+              ]
+            },
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Und der Mantel und der Schal?",
+                "en": "What about the coat and scarf?"
+              },
+              "taskDe": "Ihre Angabe: nur der Mantel. Sagen Sie mit „ohne“, was Sie nehmen.",
+              "taskEn": "Your fact: the coat only. Say what you’ll take using ohne.",
+              "meaning": {
+                "domain": "clothes",
+                "act": "without",
+                "thing": "Mantel",
+                "pronoun": "ihn",
+                "excluded": "Schal"
+              },
+              "accepted": [
+                "Ich nehme den Mantel ohne den Schal."
+              ],
+              "example": "Ich nehme den Mantel ohne den Schal.",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Und die Schuhe und die Socken?",
+                    "en": "What about the shoes and socks?"
+                  },
+                  "taskDe": "Ihre Angabe: nur die Schuhe. Sagen Sie mit „ohne“, was Sie nehmen.",
+                  "taskEn": "Your fact: the shoes only. Say what you’ll take using ohne.",
+                  "meaning": {
+                    "domain": "clothes",
+                    "act": "without",
+                    "thing": "Schuhe",
+                    "pronoun": "sie",
+                    "excluded": "Socken"
+                  },
+                  "accepted": [
+                    "Ich nehme die Schuhe ohne Socken."
+                  ],
+                  "example": "Ich nehme die Schuhe ohne Socken."
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Und die Jacke, passt sie jetzt?",
+                "en": "And the jacket, does it fit now?"
+              },
+              "taskDe": "Sie haben die Jacke jetzt in einer anderen Größe. Sagen Sie, dass sie gut passt.",
+              "taskEn": "You now have the jacket in another size. Say that it fits well.",
+              "meaning": {
+                "domain": "clothes",
+                "act": "fit",
+                "thing": "Jacke",
+                "pronoun": "sie",
+                "trait": "gut"
+              },
+              "accepted": [
+                "Die Jacke passt mir gut."
+              ],
+              "example": "Die Jacke passt mir gut.",
+              "variants": [
+                {},
+                {
+                  "canDo": 2,
+                  "cue": {
+                    "de": "Und der Pullover, passt er jetzt?",
+                    "en": "And the jumper, does it fit now?"
+                  },
+                  "taskDe": "Sie haben den Pullover jetzt in einer anderen Größe. Sagen Sie, dass er gut passt.",
+                  "taskEn": "You now have the jumper in another size. Say that it fits well.",
+                  "meaning": {
+                    "domain": "clothes",
+                    "act": "fit",
+                    "thing": "Pullover",
+                    "pronoun": "er",
+                    "trait": "gut"
+                  },
+                  "accepted": [
+                    "Der Pullover passt mir gut."
+                  ],
+                  "example": "Der Pullover passt mir gut."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "nextHook": {
+        "de": "In Lektion 11 sprechen Ana und Tim über das Wetter und die Jahreszeiten.",
+        "en": "In Lektion 11, Ana and Tim talk about the weather and seasons."
+      }
     },
     {
       nr: 11,

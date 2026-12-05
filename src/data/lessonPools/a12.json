@@ -7376,8 +7376,8 @@
    "stage": 4,
    "difficulty": 1,
    "order": 10,
-   "questionDe": "Passt ___ der Mantel? (du)",
-   "questionEn": "Does the coat fit you?",
+   "questionDe": "Fragen Sie eine Freundin. Passt ___ der Mantel? (du)",
+   "questionEn": "Ask a friend. Does the coat fit you?",
    "options": null,
    "answer": "dir",
    "accepted": [

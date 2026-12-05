@@ -284,3 +284,16 @@ The check accepts direct and embedded questions about the correct stop, keeps bo
 Both curriculum validators, duplicate checking, lint, and the complete SPA and offline Astro build passed. Built HTML verification checked 149 pages. Both 390 px check rounds earned four abilities and opened right-to-left Arabic help. The Windows suite ran 3,573 tests with 3,313 passes and the same 260 failing names as main at 7abf5c23. The replays matched 18,310 frozen A1.1 outcomes and 1,385 earlier A1.2 outcomes and hints.
 
 The sixth independent blind review passed after 120 replies, with no wrong answers praised, no valid answers refused and five unverified. It also checked 18 additional probes and both six-turn conversations. Across 154 responses it found nine unverified, and both conversations earned all four abilities after correcting wrong replies. The review found no content blocker. The ungraded rehearsal could supply a specific place for its example.
+
+
+### Lektion 10
+
+**Kleidung kaufen**
+
+Ana looks for clothes for herself and her family. The six-turn rounds cover asking for a size, naming the recipient, describing fit, comparing prices and choosing an item with or without another. The retake changes the garments, the person and the comparison. The next hook leads into the weather.
+
+The check validates the named garment, comparison direction, recipient and the fit after a change of size. The paired cases preserve the learner's task wording for billiger als and ohne. The original writing task remains.
+
+Both curriculum validators, duplicate checking, lint, and the complete SPA and offline Astro build passed. Built HTML verification checked 149 pages. Both 390 px check rounds earned four abilities and opened right-to-left Arabic help. The Windows suite ran 3,584 tests with 3,324 passes and the same 260 failing names as main at 7abf5c23. The replays matched 18,310 frozen A1.1 outcomes and 1,683 earlier A1.2 outcomes and hints.
+
+The fourth independent review passed after 120 blind replies. It found no wrong answers praised and no valid answers refused. Five replies stayed unverified, including two natural replies beginning with Dann. Additional probes introduced no new unverified forms and both complete conversations earned all four abilities after correcting wrong replies. The review found no content blocker. The second practice draw showed the informal coat question and its Arabic help in Chrome. The mobile check displayed separate feedback for an article error, a verb agreement error and a spelling retry.

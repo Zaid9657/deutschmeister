@@ -1,9 +1,21 @@
+import { clothesMeaning, clothesNoun, clothesText } from './clothesMeaning.js';
 import { streetMeaning, streetNoun, streetText, streetInfinitive } from './streetMeaning.js';
 import { householdMeaning, householdNoun, householdReaderOptions, householdText } from './householdMeaning.js';
 import { familyMassNoun, familyMeaning, familyNickname, familyNoun } from './familyMeaning.js';
 import { practiceMassNoun, practiceMeaning, practiceNoun } from './practiceMeaning.js';
 
 const verifiers = new Map([
+  ['clothes', {
+    meaning: clothesMeaning,
+    noun: clothesNoun,
+    fixedSpelling: task => task.act==='fit' && task.trait!=='gut' ? [task.trait] : [],
+    readerOptions: task => ({
+      clothesBareWithout: task.act === 'without',
+      clothesObjectComparative: task.act === 'compare',
+      isAdditionalAdverb: word => task.act === 'compare' && word==='deutlich',
+    }),
+    normalize: clothesText,
+  }],
   ['street', {
     meaning: streetMeaning,
     noun: streetNoun,

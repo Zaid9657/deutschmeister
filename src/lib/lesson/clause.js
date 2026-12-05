@@ -366,7 +366,7 @@ export function reader(text, ctx) {
     }
     // „die Farbe meines Hefts“: a noun phrase in the genitive belongs to the noun before it.
     const beginsSchedule = end => ctx.scheduleTimes && f(end) === 'jeden' && (f(end + 1)==='tag' || DAY_PARTS.includes(f(end + 1)));
-    for (const x of [...out]) if (x.kind === 'np' && !x.list && !beginsSchedule(x.end) && determinerOf(f(x.end) || '')) for (const y of simpleNp(x.end)) if (y.det && y.combos.some((c) => c.c === 'g')) out.push({ ...x, end: y.end, of: y.head });
+    for (const x of [...out]) if (x.kind === 'np' && !x.list && !beginsSchedule(x.end) && determinerOf(f(x.end) || '')) for (const y of simpleNp(x.end)) if (y.det && y.combos.some((c) => c.c === 'g')) out.push({ ...x, end: y.end, of: y.head, ofGenders: y.combos.filter(c=>c.c==='g').map(c=>c.g) });
     // „das hier“, „der da“.
     for (const x of [...out]) if ((f(x.end) === 'hier' || f(x.end) === 'da') && ((x.kind === 'pron' && ['das', 'der', 'die', 'den', 'dies'].includes(x.head)) || x.kind === 'np')) out.push({ ...x, end: x.end + 1, deictic: true });
     if (group) {
@@ -413,7 +413,7 @@ export function reader(text, ctx) {
         if (n.kind === 'pron' && ['ich', 'du', 'er', 'sie'].includes(n.head) && !n.combos.some((x) => cases.includes(x.c))) continue;
         if (n.kind === 'pron' && n.head === 'man') continue;
         // A count noun without its article („zu Kino“); a place, a name, a plural, stuff and a set phrase may stand bare.
-        if (n.bare && !(n.bareOk || ['name', 'place', 'own', 'language'].includes(n.kind) || ['ohne', 'von', 'mit', 'für', 'als'].includes(w) && (n.stuff || n.job || ((w === 'mit' || w === 'ohne') && ctx.isFood?.(n.head))))) continue;
+        if (n.bare && !(n.bareOk || ctx.clothesBareWithout && w==='ohne' || ['name', 'place', 'own', 'language'].includes(n.kind) || ['ohne', 'von', 'mit', 'für', 'als'].includes(w) && (n.stuff || n.job || ((w === 'mit' || w === 'ohne') && ctx.isFood?.(n.head))))) continue;
         if (n.bare && n.kind === 'np' && BARE.has(n.head) && !MASSES.has(n.head) && !n.list && ['in', 'zu', 'an', 'auf', 'bei', 'vor', 'nach', 'um', 'durch', 'gegen'].includes(w) && !n.adjs?.length && !BARE_AFTER.has(`${w} ${n.head}`)) continue;
         if (n.kind === 'language' && w === 'aus') continue;
         if (n.kind === 'place' && !['in', 'aus', 'nach', 'bei', 'von', 'bis', 'über', 'durch', 'für', 'um', 'vor', 'hinter', 'ab', 'gegen'].includes(w)) continue;
@@ -426,7 +426,12 @@ export function reader(text, ctx) {
       if (w === 'zu' && f(i + 1) === 'hause') out.push({ kind: 'pp', prep: w, c: 'd', end: i + 2, np: { head: 'hause', kind: 'np', combos: [] }, unknown: [], home: true });
       for (const x of ['hier', 'dort', 'da']) if (['von', 'nach', 'in', 'bis'].includes(w) && f(i + 1) === x) out.push({ kind: 'pp', prep: w, c: '', end: i + 2, np: { head: x, kind: 'adv', combos: [] }, unknown: [] });
     }
-    if (w === 'als' || (w === 'wie' && i > 0 && !first.has(i))) for (const n of np(i + 1)) if (n.combos.some((c) => c.c === 'n') && (w === 'als' || n.head !== 'es')) out.push({ kind: 'pp', prep: w, c: 'n', end: n.end, np: n, unknown: n.unknown || [] });
+    if (w === 'als' || (w === 'wie' && i > 0 && !first.has(i))) {
+      const cases=w==='als' && ctx.clothesObjectComparative ? ['n','a'] : ['n'];
+      for (const n of np(i + 1)) for (const c of cases) {
+        if (n.combos.some(form=>form.c===c) && (w==='als' || n.head!=='es')) out.push({ kind:'pp', prep:w, c, end:n.end, np:n, unknown:n.unknown || [] });
+      }
+    }
     return uniq(out, (p) => `${p.end}|${p.prep}|${p.c}|${p.np.kind}|${p.np.head}`);
   }
 

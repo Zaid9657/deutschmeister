@@ -223,3 +223,16 @@ test('household practice names the listener and explains the informal singular a
   assert.ok(timed, 'the existing dialogue still has its named speaker');
   assert.equal(timed.answer, 'komm');
 });
+
+test('the coat fitting retake asks a friend and explains the informal address in Arabic', () => {
+  const curriculum = CURRICULA['a1.2'];
+  const lektion = curriculum.lektionen[9];
+  const pool = poolFor(curriculum);
+  const items = [1, 2, 3].flatMap(attempt =>
+    buildLesson({ curriculum, lektion, pool, attempt }).stages.find(stage => stage.kind === 'practice').items);
+  const item = items.find(candidate => candidate.questionEn?.includes('Does the coat fit you?'));
+  assert.ok(item, 'the practice actually serves the fitting question');
+  assert.match(item.questionDe, /^Fragen Sie eine Freundin\. Passt ___ der Mantel\? \(du\)$/u);
+  assert.equal(item.answer, 'dir');
+  assert.ok(itemInstructionEntries(item).some(entry => /صديقةً.*غير الرسمية du/u.test(entry.arabic)));
+});
