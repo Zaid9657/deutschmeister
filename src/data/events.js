@@ -46,6 +46,8 @@ export const EVENTS = {
   signup_completed: { when: 'A new account is confirmed and signed in for the first time on this browser.', once: true },
   email_verified: { when: 'The verify-email screen sees the address confirmed.', once: true },
   onboarding_completed: { when: 'The onboarding slides are finished or left.', once: true },
+  dashboard_viewed: { when: 'A personalised dashboard recommendation is ready, once per visit.', once: true },
+  dashboard_action: { when: 'The learner chooses a dashboard recommendation, switches course or attempts a quick exercise.', once: false },
   lesson_started: { when: 'Start is pressed in the course lesson player; opening the intro or resuming does not start a new run.', once: false },
   lesson_completed: {
     when: 'A course Lektion reaches its recap (practice_pct = first-try practice score; listening, speaking, writing = what the run measured, as the recap states it).',

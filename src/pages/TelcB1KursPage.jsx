@@ -168,7 +168,7 @@ const TelcB1KursPage = () => {
 
   return (
     <div className="min-h-screen bg-paper font-body text-ink" lang="de">
-      <div className="max-w-3xl mx-auto px-4 py-10">
+      <div className="max-w-3xl mx-auto px-4 pt-16 pb-10">
         <header className="relative overflow-hidden rounded-clay mb-8 -mx-2 px-2 py-4">
           <Aurora />
           <div className="relative">
@@ -178,9 +178,9 @@ const TelcB1KursPage = () => {
             <Reveal
               as="h1"
               delay={60}
-              className="mt-3 font-display text-[2.125rem] font-semibold leading-[1.05] tracking-[-0.022em] text-ink sm:text-[3rem]"
+              className="mt-3 font-display text-[2.125rem] font-semibold leading-[1.05] tracking-[-0.022em] text-ink [overflow-wrap:anywhere] sm:text-[3rem]"
             >
-              {PROGRAM.title}
+              {PROGRAM.title.replace('Komplett', 'Komplett\u00ad')}
             </Reveal>
             <Reveal as="p" delay={120} className="mt-3 text-[0.9375rem] leading-relaxed text-graphite sm:text-base">
               {PROGRAM.subtitle}

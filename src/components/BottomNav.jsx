@@ -1,11 +1,27 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { LayoutDashboard, Headphones, GraduationCap, BookMarked, User, Route } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { fetchDeckCounts } from '../services/srsService';
 import { courseHomeFor } from '../lib/courseEntry.js';
-import { chromeFor } from '../lib/chrome.js';
+import { chromeFor, isDashboard } from '../lib/chrome.js';
+import { readDashboardLevel } from '../lib/dashboardSelection.js';
+import { dashboardTabTarget } from '../lib/dashboardTab.js';
+import { canEnterAccount } from '../lib/accountAccess.js';
+import { COURSE_LEVELS } from '../data/courses/levels.js';
+
+const watchCourseChoice = (refresh) => {
+  window.addEventListener('dm-dashboard-level', refresh);
+  window.addEventListener('storage', refresh);
+  return () => {
+    window.removeEventListener('dm-dashboard-level', refresh);
+    window.removeEventListener('storage', refresh);
+  };
+};
+
+const englishLabels = { home: 'Home', course: 'Course', practice: 'Practice', exams: 'Exams', words: 'Words', profile: 'Profile' };
 
 // Mobile bottom navigation (renovation Phase 4b) — the app previously offered
 // phones only a hamburger accordion of 12+ links. Thumb-reach tabs for
@@ -42,6 +58,10 @@ const BottomNav = () => {
   const { user } = useAuth();
   const { hasAccess, hasLevelAccess, profile, purchases } = useSubscription();
   const { pathname } = useLocation();
+  const { i18n } = useTranslation();
+  const dashboard = isDashboard(pathname);
+  const selected = useSyncExternalStore(watchCourseChoice, () =>
+    dashboard && user ? readDashboardLevel(user.id) : null);
   const [dueCount, setDueCount] = useState(0);
   const navRef = useRef(null);
 
@@ -71,7 +91,14 @@ const BottomNav = () => {
 
   if (!user) return null;
 
-  const tabs = buildTabs({ hasAccess, courseHome: courseHomeFor({ level: profile?.current_level, hasLevelAccess, purchases }) });
+  const dashboardHome = COURSE_LEVELS.includes(selected) && hasLevelAccess(selected)
+    ? courseHomeFor({ level: selected, hasLevelAccess })
+    : dashboard && dashboardTabTarget({ purchases, profile, hasLevelAccess });
+  const courseHome = dashboardHome || courseHomeFor({ level: profile?.current_level, hasLevelAccess, purchases });
+  const tabs = buildTabs({
+    hasAccess: dashboard ? canEnterAccount({ hasAccess, purchases }) : hasAccess,
+    courseHome,
+  });
 
   // chromeFor 'full' is exactly the routes App.jsx gives the (night) Footer.
   const spacer = chromeFor(pathname) === 'full' ? 'bg-footer' : '';
@@ -103,10 +130,13 @@ const BottomNav = () => {
                   </span>
                 )}
               </span>
-              {tab.label}
+              {tab.href === '#learning-path' ? 'Plan' : dashboard && i18n.language !== 'de' ? englishLabels[tab.key] : tab.label}
             </>
           );
-          return tab.fullLoad ? (
+          if (dashboard && tab.key === 'practice') {
+            return <a key={tab.key} href="#practice" className={cls}>{inner}</a>;
+          }
+          return tab.fullLoad || tab.href === '#learning-path' ? (
             <a key={tab.key} href={tab.href} className={cls} aria-current={active ? 'page' : undefined}>{inner}</a>
           ) : (
             <Link key={tab.key} to={tab.href} className={cls} aria-current={active ? 'page' : undefined}>{inner}</Link>

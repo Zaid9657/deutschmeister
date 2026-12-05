@@ -7,6 +7,7 @@ import { useSubscription } from '../contexts/SubscriptionContext';
 import { NAV_GROUPS, SUPPORT_LINK } from '../data/navigation';
 import { STATIONS } from '../data/offers.js';
 import { courseHomeFor } from '../lib/courseEntry.js';
+import { isDashboard } from '../lib/chrome.js';
 import { isAdminEmail } from '../config/admins';
 import { TRIAL_DAYS } from '../data/marketing.js';
 import Logo from './Logo';
@@ -21,10 +22,12 @@ export default function Navbar() {
   const { user, signOut } = useAuth();
   const { isInFreeTrial, getTrialDaysRemaining, hasActiveSubscription, hasLevelAccess, profile, purchases } = useSubscription();
   const location = useLocation();
+  const dashboard = isDashboard(location.pathname);
   const isGerman = i18n.language === 'de';
   const [isOpen, setIsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
+  const libraryRef = useRef(null);
   const continueHref = courseHomeFor({ level: profile?.current_level, hasLevelAccess, purchases });
   const isSubscribed = user && hasActiveSubscription();
   const inTrial = user && isInFreeTrial();
@@ -48,22 +51,72 @@ export default function Navbar() {
     return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', escape); };
   }, []);
   useEffect(() => { setIsOpen(false); setUserMenuOpen(false); }, [location.pathname]);
+  useEffect(() => {
+    if (!dashboard) return;
+    const close = (event) => {
+      const menu = libraryRef.current;
+      if (!menu?.open) return;
+      if (event.type === 'keydown') {
+        if (event.key !== 'Escape') return;
+        menu.querySelector('summary').focus();
+      } else if (menu.contains(event.target)) return;
+      menu.open = false;
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('focusin', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('focusin', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, [dashboard]);
+  const dashboardLinks = dashboard && <>
+    <a href="#main" aria-current="page" onClick={() => setIsOpen(false)}>{isGerman ? 'Heute' : 'Today'}</a>
+    <a href="#practice" onClick={() => setIsOpen(false)}>{isGerman ? 'Üben' : 'Practice'}</a>
+    <Link to="/intro" onClick={() => setIsOpen(false)}>{isGerman ? 'Einführung ansehen' : 'Watch intro'}</Link>
+    <details className="c4-nav-dropdown" ref={libraryRef}>
+      <summary>{isGerman ? 'Mehr' : 'More'} <span aria-hidden="true">⌄</span></summary>
+      <div className="c4-dropdown-panel !right-0 !left-auto !w-72 max-h-[calc(100dvh-6rem)] overflow-y-auto !gap-0">
+        {visible.filter((item) => item.key !== 'dashboard').map((item) => (
+          <NavItem key={item.key} item={item} className="!min-h-11">{label(item)}</NavItem>
+        ))}
+      </div>
+    </details>
+  </>;
+  const supportLink = <Link to={SUPPORT_LINK.href}>{label(SUPPORT_LINK)}</Link>;
   const account = <>
     <button type="button" className="c4-language-button" onClick={toggleLanguage} aria-label={isGerman ? 'Switch to English' : 'Switch to German'}><Globe size={18} /></button>
-    {user ? <div ref={userMenuRef} className="c4-account-menu"><button type="button" className="c4-language-button" aria-label={isGerman ? 'Konto' : 'Account'} aria-expanded={userMenuOpen} onClick={() => setUserMenuOpen(!userMenuOpen)}><User size={20} /></button>{userMenuOpen && <div className="c4-account-panel"><Link to="/profile">{isGerman ? 'Profil' : 'Profile'}</Link><a href="/pricing/">{isSubscribed ? 'AI Practice' : inTrial ? `${getTrialDaysRemaining()}d trial` : isGerman ? 'Preise' : 'Pricing'}</a><Link to={SUPPORT_LINK.href}>{label(SUPPORT_LINK)}</Link>{isAdmin && <Link to="/admin"><ShieldCheck size={16} /> Admin</Link>}<button type="button" onClick={handleSignOut}><LogOut size={16} /> {isGerman ? 'Abmelden' : 'Log out'}</button></div>}</div>
+    {user ? <div ref={userMenuRef} className="c4-account-menu"><button type="button" className="c4-language-button" aria-label={isGerman ? 'Konto' : 'Account'} aria-expanded={userMenuOpen} onClick={() => setUserMenuOpen(!userMenuOpen)}><User size={20} /></button>{userMenuOpen && <div className="c4-account-panel"><Link to="/profile">{isGerman ? 'Profil' : 'Profile'}</Link><a href="/pricing/">{isSubscribed ? 'AI Practice' : inTrial ? `${getTrialDaysRemaining()}d trial` : isGerman ? 'Preise' : 'Pricing'}</a>{supportLink}{isAdmin && <Link to="/admin"><ShieldCheck size={16} /> Admin</Link>}<button type="button" onClick={handleSignOut}><LogOut size={16} /> {isGerman ? 'Abmelden' : 'Log out'}</button></div>}</div>
       : <Link to="/login" state={{ from: location }}>{isGerman ? 'Anmelden' : 'Log in'}</Link>}
-    {user ? <Link to={continueHref} className="c4-button">{isGerman ? 'Weiterlernen' : 'Continue learning'}</Link> : <Link to="/course/a1.1" className="c4-button">{isGerman ? 'A1.1 Lektion 1 gratis testen' : 'Try A1.1 Lektion 1 free'}</Link>}
+    {!dashboard && (user ? <Link to={continueHref} className="c4-button">{isGerman ? 'Weiterlernen' : 'Continue learning'}</Link> : <Link to="/course/a1.1" className="c4-button">{isGerman ? 'A1.1 Lektion 1 gratis testen' : 'Try A1.1 Lektion 1 free'}</Link>)}
   </>;
   return <nav className="c4-site-nav print:hidden" data-ground="paper" aria-label="Main"><div className="c4-wrap c4-nav-inner">
     <Logo face="chrome" size={38} />
-    <div className="c4-desktop-nav"><details className="c4-nav-dropdown"><summary>{isGerman ? 'Kurse' : 'Courses'} <span aria-hidden="true">⌄</span></summary><div className="c4-dropdown-panel">{others.map((item) => <NavItem key={item.key} item={item}>{label(item)}</NavItem>)}</div></details>{promoted.map((item) => <NavItem key={item.key} item={item}>{label(item)}</NavItem>)}</div>
+    <div className="c4-desktop-nav">{dashboard ? dashboardLinks : <><details className="c4-nav-dropdown"><summary>{isGerman ? 'Kurse' : 'Courses'} <span aria-hidden="true">⌄</span></summary><div className="c4-dropdown-panel">{others.map((item) => <NavItem key={item.key} item={item}>{label(item)}</NavItem>)}</div></details>{promoted.map((item) => <NavItem key={item.key} item={item}>{label(item)}</NavItem>)}</>}</div>
     <div className="c4-nav-account">{account}</div>
     <div className="c4-mobile-menu"><button type="button" className="c4-menu-toggle" onClick={() => setIsOpen(!isOpen)} aria-expanded={isOpen} aria-controls="app-mobile-menu" aria-label={isOpen ? 'Close menu' : 'Open menu'}>{isOpen ? <X size={26} /> : <Menu size={26} />}</button>{isOpen && <div id="app-mobile-menu" className={`c4-mobile-panel ${user ? 'c4-mobile-panel-authed' : ''}`}>
+      {dashboard ? <>
+        <a href="#practice" onClick={() => setIsOpen(false)}>{isGerman ? 'Üben' : 'Practice'}</a>
+        <Link to="/intro">{isGerman ? 'Einführung ansehen' : 'Watch intro'}</Link>
+        {supportLink}
+        <Link to="/profile">{isGerman ? 'Profil' : 'Profile'}</Link>
+        <details>
+          <summary>{isGerman ? 'Weitere Angebote' : 'More resources'}</summary>
+          {visible.filter((item) => item.key !== 'dashboard').map((item) => <NavItem key={item.key} item={item}>{label(item)}</NavItem>)}
+        </details>
+        {isAdmin && <Link to="/admin">Admin</Link>}
+        <div className="flex items-center justify-between border-t border-rule pt-3">
+          <button type="button" className="min-h-11 font-bold" onClick={toggleLanguage}>{isGerman ? 'English' : 'Deutsch'}</button>
+          <button type="button" className="min-h-11 font-bold" onClick={handleSignOut}>{isGerman ? 'Abmelden' : 'Log out'}</button>
+        </div>
+      </> : <>
       <a href="/courses/" className="c4-menu-heading">{isGerman ? 'Kurse' : 'Courses'}</a><ol className="c4-mobile-levels" aria-label={isGerman ? 'Kurse nach Niveau' : 'Courses by level'}>{STATIONS.map((st) => <li key={st.level}><a href={st.coursePage}><strong>{st.code}</strong><span>{st.status === 'building' ? isGerman ? 'Als Nächstes' : 'Coming next' : st.level === 'a1.1' ? 'Lektion 1 free' : isGerman ? 'Kurs' : 'Course'}</span></a></li>)}</ol>
       {promoted.map((item) => <NavItem key={item.key} item={item} onClick={() => setIsOpen(false)}>{label(item)}</NavItem>)}<details><summary>{isGerman ? 'Mehr zum Lernen' : 'More ways to learn'}</summary>{others.map((item) => <NavItem key={item.key} item={item} onClick={() => setIsOpen(false)}>{label(item)}</NavItem>)}</details>
       {user ? <Link to={continueHref} className="c4-button" onClick={() => setIsOpen(false)}>{isGerman ? 'Weiterlernen' : 'Continue learning'}</Link> : <Link to="/course/a1.1" className="c4-button c4-button-coral" onClick={() => setIsOpen(false)}>{isGerman ? 'A1.1 Lektion 1 kostenlos testen' : 'Try A1.1 Lektion 1 free'}</Link>}
       {!user && <Link to="/signup" onClick={() => setIsOpen(false)}>{isGerman ? `${TRIAL_DAYS} Tage testen` : `Start ${TRIAL_DAYS}-day trial`}</Link>}
       <div className="c4-mobile-account">{account}</div>
+      </>}
     </div>}</div>
   </div></nav>;
 }

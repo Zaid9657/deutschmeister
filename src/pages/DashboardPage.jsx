@@ -1,674 +1,316 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Flame, Mic, ScanSearch, RotateCcw, Crown, Clock,
-  ArrowRight, Check, Lock, Trophy, BookOpen, Sparkles,
-  Headphones, FileText, Target,
-} from 'lucide-react';
-import { useProgress } from '../contexts/ProgressContext';
+import { ArrowRight, ArrowUpRight, BookOpen, Check, FileText, Headphones, Lock, Mic, RotateCcw, ScanSearch } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useProgress } from '../contexts/ProgressContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
-import { getTopicsForLevel } from '../data/grammarTopics';
-import { levels as ALL_LEVELS } from '../data/content';
-import { deriveCurrent, isTopicCompleted, topicPercent, reviewTopic } from '../services/currentPosition';
-import { fetchExamActivity } from '../services/examActivity';
-import { examTrackByKey } from '../data/examTracks';
-import { courseForProduct } from '../data/pricing.js';
-import { courseFor } from '../data/courses/index.js';
-import { getProgramProgress } from '../services/programProgress';
-import { courseLevelFor, courseNextStep, programKeyForCourse } from '../lib/courseNext.js';
-import { levelToSlug } from '../data/courseContents.js';
-import { loadDashboardStats, DAILY_GOAL_TARGET } from '../services/dashboardStats';
+import { courseForProduct, ownedPurchases, ownsExamProgramme, hasExamPracticeAccess } from '../data/pricing.js';
+import { COURSE_LEVELS } from '../data/courses/levels.js';
+import { examTrackByKey } from '../data/examTracks.js';
+import { lessonPreview } from '../data/dashboardPractice.js';
 import { GRAMMAR_TOPIC_COUNT } from '../data/marketing.js';
-import { COURSE_PRO_DAYS } from '../data/pricing.js';
+import { programKeyForCourse } from '../lib/courseNext.js';
+import { STARTING_POINT_KEY } from '../lib/firstRun.js';
+import { dashboardPlan, dashboardCourseLevel } from '../lib/dashboardPlan.js';
+import { dashboardPath } from '../lib/dashboardPath.js';
+import { readDashboardLevel, selectDashboardLevel } from '../lib/dashboardSelection.js';
+import { readRun } from '../lib/lesson/runState.js';
+import { withTimeout } from '../utils/withTimeout.js';
+import { track } from '../lib/analytics';
+import { deriveCurrent, isTopicCompleted, topicPercent, reviewTopic } from '../services/currentPosition';
+import { loadDashboardStats, DAILY_GOAL_TARGET } from '../services/dashboardStats';
+import { getProgramProgress } from '../services/programProgress';
+import { fetchExamActivity } from '../services/examActivity';
 import { listAttempts } from '../services/examService';
 import { readinessFromAttempts } from '../services/readiness';
-import { firstRunAction, STARTING_POINT_KEY } from '../lib/firstRun.js';
 import SEO from '../components/SEO';
-import FirstRunCard from '../components/FirstRunCard.jsx';
 import Button from '../components/ui/Button.jsx';
-import Card from '../components/ui/Card.jsx';
-import Chip from '../components/ui/Chip.jsx';
-import SectionHeading from '../components/ui/SectionHeading.jsx';
-import Reveal from '../components/ui/Reveal.jsx';
-import Aurora from '../components/ui/Aurora.jsx';
-import Stat from '../components/ui/Stat.jsx';
-import confettiBurst from '../lib/confetti.js';
+import QuickPractice from '../components/dashboard/QuickPractice.jsx';
+import LessonScene from '../components/dashboard/LessonScene.jsx';
 
-// Map a sub-level (a2.1) to its main band (A2) and a friendly name.
-const MAIN_BAND = { a1: 'A1', a2: 'A2', b1: 'B1', b2: 'B2' };
-const BAND_NAME = { A1: 'Beginner', A2: 'Elementary', B1: 'Intermediate', B2: 'Upper Int.' };
-const bandOf = (subLevel) => MAIN_BAND[subLevel.split('.')[0]] || 'A1';
+const heading = 'font-display text-2xl font-semibold tracking-tight text-siegel-deep sm:text-[1.625rem]';
+const quietLink = 'inline-flex text-center min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-bold text-siegel hover:underline underline-offset-4';
+const target = (action) => action.fullLoad ? { href: action.href } : { to: action.href };
 
-// ── helpers ───────────────────────────────────────────────────
+function ActionLink({ action, ...props }) {
+  return action.fullLoad ? <a href={action.href} {...props}>{action.cta}</a>
+    : <Link to={action.href} {...props}>{action.cta}</Link>;
+}
 
-const firstName = (user) => {
-  const meta = user?.user_metadata || {};
-  const raw = meta.full_name || meta.name || user?.email || '';
-  const name = String(raw).split('@')[0].split(' ')[0].trim();
-  if (!name) return 'there';
-  return name.charAt(0).toUpperCase() + name.slice(1);
-};
-
-const greetingWord = () => {
-  const h = new Date().getHours();
-  if (h < 11) return 'Good morning';
-  if (h < 18) return 'Hello';
-  return 'Good evening';
-};
-
-// ── skeleton ──────────────────────────────────────────────────
-const Sk = ({ className = '' }) => (
-  <div className={`animate-pulse rounded-clay bg-paper-sunk ${className}`} />
-);
-
-// ── main ──────────────────────────────────────────────────────
-const DashboardPage = () => {
-  const { user } = useAuth();
-  const { progress, loading: progressLoading } = useProgress();
-  const { isInFreeTrial, getTrialDaysRemaining, hasActiveSubscription, hasProduct, hasLevelAccess, purchases, profile } = useSubscription();
-
-  const inTrial = user ? isInFreeTrial() : false;
-  const isSubscribed = user ? hasActiveSubscription() : false;
-  const trialDays = user ? getTrialDaysRemaining() : 0;
-
-  const [stats, setStats] = useState(null); // Supabase-backed metrics
-  const [statsLoading, setStatsLoading] = useState(true);
-
-  useEffect(() => {
-    let alive = true;
-    if (!user) { setStats(null); setStatsLoading(false); return; }
-    setStatsLoading(true);
-    loadDashboardStats(user.id).then((s) => {
-      if (alive) { setStats(s); setStatsLoading(false); }
-    });
-    return () => { alive = false; };
-  }, [user]);
-
-  // The level test writes profiles.current_level; the walk floors there so a
-  // B1 placer is never routed back to a1.1 topic 1 (see currentPosition.js).
-  const cur = useMemo(
-    () => deriveCurrent(progress, profile?.current_level),
-    [progress, profile?.current_level]
+function CoursePath({ level, path }) {
+  return (
+    <section className="min-w-0" aria-labelledby="course-heading">
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <h2 id="course-heading" className={heading}>Your course</h2>
+        <Link to={`/course/${level}`} className={quietLink}>Full course <ArrowUpRight size={16} aria-hidden="true" /></Link>
+      </div>
+      <ol className="mt-1">
+        {path.visible.map((node, index) => {
+          const status = node.locked ? 'Full course required' : node.done ? 'Completed · Review' : node.current ? 'Up next' : 'Coming up';
+          const label = <><span className="block font-extrabold [overflow-wrap:anywhere]" lang={path.guided ? 'de' : undefined}>{node.title}</span>
+            <span className="block text-sm text-graphite">{status}</span></>;
+          return (
+            <li key={node.id} className="relative flex min-h-[4.25rem] items-center gap-4" aria-current={node.current ? 'step' : undefined}>
+              {index > 0 && <span className="absolute -top-1/2 left-[17px] h-full w-0.5 bg-rule" aria-hidden="true" />}
+              <span aria-hidden="true" className={`relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full border text-sm font-extrabold ${node.locked ? 'border-rule bg-paper-sunk text-graphite' : node.current ? 'border-siegel bg-siegel text-white' : 'border-siegel bg-white text-siegel'}`}>
+                {node.locked ? <Lock size={15} /> : node.done ? <Check size={18} /> : node.kind === 'checkpoint' ? 'C' + node.nr : node.kind === 'leveltest' ? <BookOpen size={16} /> : node.number}
+              </span>
+              {node.href ? <Link className="min-w-0 flex-1 rounded-lg py-2 hover:underline" to={node.href}>{label}</Link> : <div className="min-w-0 py-2">{label}</div>}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
-  const completedInLevel = useMemo(
-    () => cur.topics.filter((t) => isTopicCompleted(progress, cur.level, t.id)).length,
-    [cur, progress]
-  );
-  const remainingInLevel = cur.topics.length - completedInLevel;
-  const band = bandOf(cur.level);
-  const levelLabel = cur.level.toUpperCase();
+}
 
-  // Exam identity (profiles.exam_track/exam_date, renovation Phase 4a).
-  // 'none' and unset both mean the library-first layout.
-  const examTrack = profile?.exam_track && profile.exam_track !== 'none'
-    ? examTrackByKey(profile.exam_track)
-    : null;
-  const examDaysLeft = (() => {
-    if (!examTrack || !profile?.exam_date) return null;
-    const days = Math.ceil((new Date(profile.exam_date) - Date.now()) / 86400000);
-    return days >= 0 ? days : null;
-  })();
-  const goalTarget = profile?.daily_goal_target || DAILY_GOAL_TARGET;
+function ExamGoal({ examTrack, date, readiness, purchases, hasFullCourse }) {
+  const days = date ? Math.ceil((new Date(date) - Date.now()) / 86400000) : null;
+  const open = hasFullCourse(examTrack.sublevels.at(-1)) || ownsExamProgramme(purchases, examTrack.slug);
+  return <section className="min-w-0">
+    <h2 className={heading}>Your exam goal</h2>
+    <p className="mt-4 font-bold">{examTrack.nameDe}</p>
+    {days !== null && days >= 0 && <p>{days === 0 ? 'Exam day is today' : `${days} ${days === 1 ? 'day' : 'days'} to your exam`}</p>}
+    {!!readiness?.lastTwo.length && <p className="mt-2 text-graphite">
+      Recent practice {readiness.lastTwo.length === 1 ? 'test' : 'tests'} · {readiness.lastTwo.slice().reverse().map((a) => `${a.pct}%`).join(' → ')}
+    </p>}
+    <div className="flex flex-wrap gap-x-5">
+      <a className={quietLink} href={`/pruefung/${examTrack.slug}/`}>Exam guide</a>
+      {examTrack.hasMock && open && <Link className={quietLink} to={`/modelltest/${examTrack.slug}`}>Practice test</Link>}
+      {examTrack.hasWriting && <Link className={quietLink} to={`/schreiben/${examTrack.slug}`}>Writing practice</Link>}
+    </div>
+  </section>;
+}
 
-  // Exam work — a writing submission or a finished practice exam — retires the
-  // exam-first "Start here" card (src/lib/firstRun.js); that work writes no
-  // lesson row. Read only while an exam is chosen, and waited for with the
-  // rest, so the card never shows the task it is about to retire.
-  const examActivityFor = user && examTrack ? `${user.id}:${examTrack.key}` : null;
-  const [examActivityRead, setExamActivityRead] = useState({ key: null, value: null });
-  useEffect(() => {
-    let alive = true;
-    if (!examActivityFor) return undefined;
-    fetchExamActivity(user.id).then((value) => {
-      if (alive) setExamActivityRead({ key: examActivityFor, value });
-    });
-    return () => { alive = false; };
-  }, [user, examActivityFor]);
-  const examActivityLoading = !!examActivityFor && examActivityRead.key !== examActivityFor;
-  const examActivity = examActivityFor && examActivityRead.key === examActivityFor ? examActivityRead.value : null;
-
-  // Exam goal card readiness — the same "Du bist bereit" trend line
-  // ModelltestResult.jsx renders, read once here for whichever exam track
-  // the learner set (src/services/readiness.js). Only shown once at least
-  // one completed attempt exists — no line at all otherwise, never a
-  // fabricated 0%.
-  const [examReadiness, setExamReadiness] = useState(null);
-  useEffect(() => {
-    let alive = true;
-    if (!user || !examTrack) { setExamReadiness(null); return; }
-    listAttempts(user.id, examTrack.key).then((attempts) => {
-      if (!alive) return;
-      const completed = attempts.filter((a) => a.status === 'completed');
-      setExamReadiness(completed.length > 0 ? readinessFromAttempts(attempts) : null);
-    });
-    return () => { alive = false; };
-  }, [user, examTrack]);
-
-  const loading = progressLoading || statsLoading || examActivityLoading;
-
-  // First run (work order #6): no lesson activity yet → ONE primary action,
-  // decided by src/lib/firstRun.js (Lektion 1 of the free course, or the
-  // placement test for a learner who said they know some German, or the
-  // placed level's course, or the chosen exam's first task until exam work
-  // exists). The card takes the hero's slot and every other button on this
-  // screen turns secondary. Unknown activity (a failed read) is never first-run.
-  const firstRun = loading
-    ? null
-    : firstRunAction({
-        hasLessonActivity: stats?.lessonActivity,
-        startingPoint: user?.user_metadata?.[STARTING_POINT_KEY],
-        currentLevel: profile?.current_level,
-        examTrack: profile?.exam_track,
-        examActivity,
-        hasLevelAccess,
-      });
-
-  // Daily goal: a real win gets ONE confetti burst per visit — the ref keeps
-  // re-renders (stats refresh, progress updates) from repeating it.
-  const goalDone = stats?.activitiesToday ?? 0;
-  const goalMet = !loading && goalDone >= goalTarget;
-  const celebratedRef = useRef(false);
-  useEffect(() => {
-    if (goalMet && !celebratedRef.current) {
-      celebratedRef.current = true;
-      confettiBurst();
-    }
-  }, [goalMet]);
-
-  // ── path nodes: up to 5 topics around the current one + a "goal" node ──
-  const pathNodes = useMemo(() => {
-    if (!cur.topics.length) return { nodes: [], doneSegments: 0 };
-    const WINDOW = 5;
-    let start = Math.max(0, cur.nextIndex - 2);
-    start = Math.min(start, Math.max(0, cur.topics.length - WINDOW));
-    const slice = cur.topics.slice(start, start + WINDOW);
-    // node x/y positions echo the mockup's alternating high/low rhythm
-    const xs = [70, 215, 360, 505, 650];
-    const ys = [150, 92, 150, 92, 150];
-    const nodes = slice.map((t, i) => {
-      const done = isTopicCompleted(progress, cur.level, t.id);
-      const current = !cur.allDone && t.id === cur.nextTopic?.id;
-      return {
-        x: xs[i], y: ys[i],
-        label: (t.titleDe || t.titleEn || '').split(' ').slice(0, 2).join(' '),
-        state: done ? 'done' : current ? 'current' : 'todo',
-      };
-    });
-    // goal node → next band
-    const nextBand = { A1: 'A2', A2: 'B1', B1: 'B2', B2: 'B2' }[band];
-    nodes.push({ x: 806, y: 96, label: nextBand, state: 'goal' });
-    // Completed stroke covers exactly the leading run of done nodes — the
-    // green line and the checkmarks can never disagree again.
-    let doneSegments = 0;
-    while (doneSegments < slice.length && nodes[doneSegments].state === 'done') doneSegments += 1;
-    return { nodes, doneSegments };
-  }, [cur, progress, band]);
-
-  // The dotted spine, split at each node so the completed portion can be
-  // stroked truthfully (segment i connects node i to node i+1).
-  const PATH_SEGMENTS = [
-    'M70,150 C130,150 160,92 215,92',
-    'M215,92 C275,92 300,150 360,150',
-    'M360,150 C420,150 450,92 505,92',
-    'M505,92 C565,92 590,150 650,150',
-    'M650,150 C715,150 750,92 806,96',
-  ];
-
-  // The finished topic most worth revisiting: lowest best score, then the
-  // oldest completion (currentPosition.js). Until a topic is finished, Review
-  // falls back to the current one.
-  const review = useMemo(
-    () => reviewTopic(progress, profile?.current_level),
-    [progress, profile?.current_level]
-  );
-
+function StudyTools({ level, review, cur, canPractise, canOpen }) {
   const practice = [
-    { title: 'Speaking', en: 'Say a few lines with your AI partner', Icon: Mic, to: '/speaking' },
-    { title: 'Sentence X-Ray', en: 'X-ray any German sentence', Icon: ScanSearch, to: '/analyze' },
-    // Listening and Reading are stocked (480 dialogues, 66 lessons) but had no
-    // entry point once a user signed in — the only link lived in the logged-out nav.
-    { title: 'Listening', en: 'A short dialogue at your level', Icon: Headphones,
-      to: `/listening/${String(cur.level ?? '').toLowerCase()}` },
-    { title: 'Reading', en: 'A short story with vocabulary help', Icon: FileText,
-      to: `/reading/${cur.level}` },
-    // Review brings back grammar already learned (reviewTopic above), the
-    // current topic until something is finished. Grammar is Astro-served, so
-    // this card is a full-load link.
+    { title: 'Speaking', Icon: Mic, to: '/speaking/' },
+    { title: 'Sentence X-Ray', Icon: ScanSearch, to: '/analyze/' },
+    { title: 'Listening', Icon: Headphones, to: canPractise ? `/listening/${level}` : '/listening/' },
+    { title: 'Reading', Icon: FileText, to: canPractise ? `/reading/${level}` : '/reading/' },
     review
-      ? { title: 'Review', en: `Practise ${review.topic.titleEn} again`, Icon: RotateCcw,
-          to: `/grammar/${review.level}/${review.topic.slug}/`, fullLoad: true }
+      ? { title: 'Review', en: review.topic.titleEn, Icon: RotateCcw, to: `/grammar/${review.level}/${review.topic.slug}/`, fullLoad: true }
       : { title: 'Review', en: 'Revisit your current grammar topic', Icon: RotateCcw,
           to: cur.nextTopic ? `/grammar/${cur.level}/${cur.nextTopic.slug}/` : '/grammar/', fullLoad: true },
-    // The level hub (vocab/sentences/grammar/reading/listening/podcast tabs)
-    // was unreachable for logged-in users — nothing in the app linked it.
-    { title: 'Your level', en: `Everything in ${cur.level.toUpperCase()} — words, texts, audio`, Icon: BookOpen,
-      to: `/level/${cur.level}` },
+    canOpen ? { title: `Explore ${level.toUpperCase()}`, Icon: BookOpen, to: `/level/${level}` }
+      : { title: `Explore ${level.toUpperCase()} grammar`, Icon: BookOpen, to: `/grammar/${level}/`, fullLoad: true },
   ];
+  return <section className="border-t border-rule pt-6">
+    <h2 className={heading}>More ways to practise</h2>
+    <div className="mt-4 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+      {practice.map(({ title, en, Icon, to, fullLoad }) => {
+        const body = <><Icon size={19} className="shrink-0" aria-hidden="true" /><span>{title}{en && <span className="block text-sm font-normal text-graphite">{en}</span>}</span></>;
+        const classes = 'flex min-h-14 items-center gap-3 border-b border-rule py-3 font-extrabold text-siegel hover:underline';
+        return fullLoad ? <a key={title} href={to} className={classes}>{body}</a> : <Link key={title} to={to} className={classes}>{body}</Link>;
+      })}
+    </div>
+    <a className={`${quietLink} mt-3`} href="/grammar/">Browse all {GRAMMAR_TOPIC_COUNT} grammar topics →</a>
+  </section>;
+}
 
-  // Course owners get their course back: /telc-b1-kurs previously had ONE
-  // inbound link, buried on the /subscription account page.
-  const ownsCourse = user ? hasProduct('telc_b1_komplett') : false;
-  // Level courses the user owns — each gets its own strip straight into the
-  // level, so a buyer never has to find their purchase through the paywalled
-  // ladder. The bundle collapses to one strip.
-  const ownedLevelCourses = user
-    ? purchases.map((p) => courseForProduct(p.product_key)).filter(Boolean)
-    : [];
+// Key the view to the account, including unsaved exercise choices and pending reads.
+export default function DashboardPage() {
+  const { user } = useAuth();
+  return user ? <LearnerDashboard key={user.id} user={user} /> : null;
+}
 
-  const statTiles = [
-    { label: 'Day streak', value: stats?.streak ?? 0, Icon: Flame, edge: 'aprikose', iconClass: 'bg-accent-aprikose-wash text-accent-aprikose-ink' },
-    { label: 'Topics mastered', value: completedInLevel + otherLevelsCompleted(progress, cur.level), Icon: Trophy, edge: 'paper', iconClass: 'bg-siegel-wash text-siegel' },
-    { label: 'Speaking sessions', value: stats?.speakingSessions ?? 0, Icon: Mic, edge: 'paper', iconClass: 'bg-siegel-wash text-siegel' },
-    { label: 'Sentence X-Ray', value: stats?.xrayChecks ?? 0, Icon: ScanSearch, edge: 'paper', iconClass: 'bg-siegel-wash text-siegel' },
-  ];
+function LearnerDashboard({ user }) {
+  const { progress, loading: progressLoading } = useProgress();
+  const { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, isInFreeTrial,
+    getTrialDaysRemaining, hasActiveSubscription, billingVerified, refreshSubscription } = useSubscription();
+  const [selected, setSelected] = useState(() => readDashboardLevel(user.id));
+  const [retry, setRetry] = useState(0);
+  const [stats, setStats] = useState(null);
+  const [exam, setExam] = useState(null);
+  const [course, setCourse] = useState(null);
+  const viewed = useRef(false);
+  const cur = useMemo(() => deriveCurrent(progress, profile?.current_level), [progress, profile?.current_level]);
+  const examTrack = examTrackByKey(profile?.exam_track);
+  const examKey = examTrack?.key;
+  const choices = COURSE_LEVELS.filter((level) => hasLevelAccess(level));
+  const selectedLevel = choices.includes(selected) ? selected : null;
+  const args = { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, selectedLevel, cur, progress,
+    walkLevel: cur.level, startingPoint: user.user_metadata?.[STARTING_POINT_KEY] };
+  const courseLevel = dashboardCourseLevel(args);
 
-  const isBrandNew = !loading && stats && stats.streak === 0 && completedInLevel === 0
-    && !cur.started && stats.speakingSessions === 0 && stats.xrayChecks === 0;
-
-  // The hero continues the learner's COURSE (src/lib/courseNext.js): the level
-  // they bought, else the placed level, else the walk's level — only when it has
-  // a course they may open. The grammar walk below is the fallback.
-  const courseLevel = user
-    ? courseLevelFor({ purchases, currentLevel: profile?.current_level, walkLevel: cur.level, hasLevelAccess })
-    : null;
-  const [courseDone, setCourseDone] = useState(null); // null = not read yet
   useEffect(() => {
-    let alive = true;
-    setCourseDone(null);
-    if (!user || !courseLevel) return undefined;
-    getProgramProgress(user.id, programKeyForCourse(courseLevel)).then((set) => { if (alive) setCourseDone(set); });
-    return () => { alive = false; };
-  }, [user, courseLevel]);
-  const courseStep = courseLevel && courseDone ? courseNextStep(courseLevel, courseDone) : null;
-  const heroLoading = loading || (!!courseLevel && !courseDone);
+    let live = true;
+    withTimeout(loadDashboardStats(user.id)).catch(() => ({ lessonActivity: null })).then((data) => { if (live) setStats(data); });
+    return () => { live = false; };
+  }, [user.id, retry]);
 
-  // A finished course points at the next stop: its course when the learner may
-  // open it, else its ticket page (Astro, full load). B1 has no course yet.
-  const nextStop = courseStep?.kind === 'complete' && courseStep.next && courseFor(courseStep.next) ? courseStep.next : null;
-  const hero = courseStep?.kind === 'step' ? {
-    chip: courseStep.started ? 'Continue where you left off' : `Your ${courseStep.code} course`,
-    title: courseStep.title,
-    de: '',
-    meta: `Step ${courseStep.position + 1} of ${courseStep.total}`,
-    minutes: courseStep.minutes,
-    label: courseStep.code,
-    progress: Math.round((courseStep.done / courseStep.total) * 100),
-    link: { to: courseStep.href },
-    cta: courseStep.started ? 'Continue the course' : 'Start the course',
-  } : nextStop ? {
-    chip: 'Course complete',
-    title: `${courseStep.code} done. Next stop: ${nextStop.toUpperCase()}`,
-    de: '',
-    meta: null,
-    label: courseStep.code,
-    link: hasLevelAccess(nextStop) ? { to: `/course/${nextStop}` } : { href: `/courses/${levelToSlug(nextStop)}/` },
-    cta: hasLevelAccess(nextStop) ? `Start ${nextStop.toUpperCase()}` : `See the ${nextStop.toUpperCase()} ticket`,
-  } : {
-    // Grammar lessons are Astro-served — a full-load <a>, trailing-slash class.
-    chip: isBrandNew ? 'Start here' : cur.allDone ? 'All done' : 'Continue where you left off',
-    title: cur.allDone ? 'All done!' : (cur.nextTopic?.titleEn || 'Start here'),
-    de: cur.allDone ? "You've finished every topic." : (cur.nextTopic?.titleDe || ''),
-    meta: cur.allDone ? null : `Lesson ${cur.nextIndex + 1} of ${cur.topics.length}`,
-    minutes: cur.nextTopic?.estimatedTime || 15,
-    label: levelLabel,
-    progress: cur.nextTopic ? topicPercent(progress, cur.level, cur.nextTopic.id) : 100,
-    link: { href: cur.nextTopic ? `/grammar/${cur.level}/${cur.nextTopic.slug}/` : '/grammar/' },
-    cta: isBrandNew ? 'Start now' : cur.allDone ? 'Browse topics' : 'Keep learning',
+  useEffect(() => {
+    if (!examKey) return;
+    let live = true;
+    withTimeout(Promise.all([fetchExamActivity(user.id), listAttempts(user.id, examKey)]))
+      .then(([activity, attempts]) => {
+        if (live) setExam({ key: examKey, activity, readiness: readinessFromAttempts(attempts) });
+      })
+      .catch(() => { if (live) setExam({ key: examKey, activity: null }); });
+    return () => { live = false; };
+  }, [user.id, examKey, retry]);
+
+  useEffect(() => {
+    if (!courseLevel) return;
+    let live = true;
+    withTimeout(getProgramProgress(user.id, programKeyForCourse(courseLevel), { unknownOnError: true }))
+      .catch(() => null)
+      .then((done) => { if (live) setCourse({ level: courseLevel, done }); });
+    return () => { live = false; };
+  }, [user.id, courseLevel, retry]);
+
+  const loading = progressLoading || !stats || (examKey && exam?.key !== examKey) || (courseLevel && course?.level !== courseLevel);
+  const doneIds = courseLevel && course?.level === courseLevel ? course.done : null;
+  const plan = loading ? null : dashboardPlan({ ...args, doneIds, lessonActivity: stats.lessonActivity, examActivity: exam?.activity });
+  const uncertain = billingVerified === false;
+  const kind = plan?.kind;
+  const level = plan?.level;
+  useEffect(() => {
+    if (!kind || kind === 'unknown' || uncertain || viewed.current) return;
+    viewed.current = true;
+    track('dashboard_viewed', { surface: 'dashboard', choice: kind, level });
+  }, [kind, level, uncertain]);
+
+  const record = (choice) => track('dashboard_action', { surface: 'dashboard', choice, level, step: kind });
+  const reload = () => {
+    setStats(null);
+    setCourse(null);
+    setExam(null);
+    setRetry((n) => n + 1);
+    if (uncertain) refreshSubscription();
   };
+  if (loading || uncertain) return <div className="mx-auto min-h-screen max-w-6xl px-5 pt-28">
+    {uncertain ? <><h1 className={heading}>We couldn’t check your courses</h1>
+      <p className="my-4">Try again to see the courses you own.</p><Button onClick={reload}>Try again</Button></> :
+      <p role="status">Finding your next step…</p>}
+  </div>;
+
+  const path = kind === 'unknown' ? null : dashboardPath(level, doneIds, level && hasFullCourse(level));
+  const active = path?.active;
+  const lesson = kind === 'course' && active?.kind === 'lektion' ? active : null;
+  const preview = lesson && lessonPreview(level, lesson.nr);
+  const saved = lesson && readRun(level, lesson.id, Date.now(), user.id, 'guided');
+  const practiceLesson = path?.review || lesson;
+  const label = level?.toUpperCase();
+  const name = String(user.user_metadata?.full_name || user.user_metadata?.name || '').trim().split(/\s+/)[0];
+  const nameText = name && !name.includes('@') && name.length <= 28 ? `, ${name}` : '';
+  const owned = ownedPurchases(purchases);
+  const products = [...new Set(owned.map((p) => courseForProduct(p.product_key)).filter(Boolean))];
+  const hasCourse = products.some((p) => p.levels.includes(level));
+  const welcomeBack = !!(stats.lessonActivity || path?.completed || exam?.activity || saved || stats.streakForgiving);
+  const freeLesson = lesson && !hasFullCourse(level);
+  const previous = path?.review;
+  const alternative = lesson && previous
+    ? { href: previous.href, cta: `Review lesson ${previous.nr}` }
+    : plan.secondary;
+  const caption = kind === 'exam' ? 'Exam preparation' : kind === 'placement' ? 'Placement test'
+    : kind === 'offer' ? 'Free lesson complete' : kind === 'grammar' ? 'Grammar' : freeLesson ? 'Free lesson'
+    : lesson ? `Your course · Lesson ${lesson.nr}` : kind === 'complete' ? 'Complete' : 'Your course';
+  const summary = path?.completed ? `${path.completed} of ${path.total} ${path.guided ? 'lessons' : 'steps'} done`
+    : hasCourse ? `${label} is yours` : null;
+  const studyLevel = level || examTrack?.sublevels[0] || cur.level;
+  const studyCur = studyLevel === cur.level ? cur : deriveCurrent(progress, studyLevel);
+  const review = studyLevel === cur.level ? reviewTopic(progress, profile?.current_level) : reviewTopic(progress, studyLevel);
+  const canOpen = hasLevelAccess(studyLevel);
+  const canPractise = canOpen || hasExamPracticeAccess(purchases, studyLevel);
+  const examGoal = examTrack && <ExamGoal examTrack={examTrack} date={profile?.exam_date} readiness={exam?.readiness} purchases={purchases} hasFullCourse={hasFullCourse} />;
+  const goal = profile?.daily_goal_target || DAILY_GOAL_TARGET;
+  const trial = isInFreeTrial() && !hasActiveSubscription();
+  const days = getTrialDaysRemaining();
+  const grammarDone = studyCur.topics.filter((t) => isTopicCompleted(progress, studyCur.level, t.id)).length;
+  const topicProgress = studyCur.nextTopic ? topicPercent(progress, studyCur.level, studyCur.nextTopic.id) : 0;
+  const showProgress = stats.streakForgiving || stats.activitiesToday || stats.speakingSessions || stats.xrayChecks || grammarDone || topicProgress;
 
   return (
-    <div className="min-h-screen bg-paper font-body text-ink">
-      <SEO
-        title="Dashboard - Your German Learning Progress"
-        description="Your personal German learning path — next lesson, streak, and progress across CEFR levels."
-        path="/dashboard"
-      />
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-20 pb-12">
-
-        {/* ── Greeting + today's momentum ──
-            The dashboard used to render its own logo/avatar bar UNDER the
-            global Navbar — two logos, two avatars on one screen. The global
-            nav is the one header; the streak and goal live here now. */}
-        <Reveal className="relative overflow-hidden rounded-clay mb-7 -mx-2 px-2 py-4 sm:-mx-4 sm:px-4">
-          <Aurora />
-          <div className="relative flex flex-col md:flex-row md:items-start md:justify-between gap-5">
-            <div>
-              <h1 className="font-display text-[2.125rem] font-semibold leading-[1.05] tracking-[-0.022em] sm:text-[3rem]">
-                {greetingWord()}, {firstName(user)}
-              </h1>
-              <p className="mt-3 max-w-prose text-[0.9375rem] leading-relaxed text-graphite sm:text-base">
-                {loading ? (
-                  'Loading your path…'
-                ) : cur.allDone ? (
-                  <>You've completed every topic — <span className="font-bold text-ink">Meisterhaft.</span></>
-                ) : isBrandNew || firstRun ? (
-                  <>Welcome to your German journey — let's take the <span className="font-bold text-ink">first step</span>.</>
-                ) : courseStep?.kind === 'step' ? (
-                  <>Keep it going — <span className="font-bold text-ink">{courseStep.total - courseStep.done} step{courseStep.total - courseStep.done !== 1 ? 's' : ''} left</span> in your {courseStep.code} course.</>
-                ) : (
-                  <>Keep it going — <span className="font-bold text-ink">{remainingInLevel} topic{remainingInLevel !== 1 ? 's' : ''} left</span> in {levelLabel}.</>
-                )}
-              </p>
-            </div>
-            <div className="flex items-stretch gap-3 shrink-0">
-              <Card raised edge="aprikose" className="flex items-center gap-3 px-4 py-3" title={`${stats?.streak ?? 0}-day streak`}>
-                <span className="flex h-10 w-10 items-center justify-center rounded-pill bg-accent-aprikose-wash text-accent-aprikose-ink">
-                  <Flame className="w-5 h-5" />
-                </span>
-                <Stat value={stats?.streak ?? 0} label="Day streak" size="sm" />
-              </Card>
-              <GoalCard done={goalDone} total={goalTarget} met={goalMet} />
-            </div>
-          </div>
-        </Reveal>
-
-        {/* ── Exam goal strip (exam-first hierarchy) ── */}
-        {examTrack && (
-          <Reveal delay={60} className="mb-6">
-            <Card raised edge="siegel" className="flex flex-wrap items-center gap-3 px-5 py-4">
-              <Button size="sm" variant={firstRun ? 'secondary' : 'primary'} href={`/pruefung/${examTrack.slug}/`}>
-                <Trophy className="w-4 h-4" />
-                Your goal: {examTrack.nameDe}
-              </Button>
-              {examDaysLeft !== null && (
-                <Chip tone="aprikose" size="md">
-                  <Clock className="w-4 h-4" />
-                  {examDaysLeft === 0 ? 'Exam day is today' : `${examDaysLeft} day${examDaysLeft !== 1 ? 's' : ''} to your exam`}
-                </Chip>
-              )}
-              <Button variant="secondary" size="sm" to={`/modelltest/${examTrack.slug}`}>
-                Practice test
-              </Button>
-              <Button variant="secondary" size="sm" to={`/schreiben/${examTrack.slug}`}>
-                Writing feedback
-              </Button>
-              <span className="font-data text-[0.8125rem] text-graphite">
-                Your level: {levelLabel}
-              </span>
-              {examReadiness && examReadiness.lastTwo.length > 0 && (
-                <span className="flex items-center gap-2 font-data text-[0.8125rem] text-graphite">
-                  Bereitschaft: letzte zwei Übungstests{' '}
-                  {examReadiness.lastTwo.length === 2
-                    ? `${examReadiness.lastTwo[1].pct} % / ${examReadiness.lastTwo[0].pct} %`
-                    : `${examReadiness.lastTwo[0].pct} %`}
-                  <Chip tone={examReadiness.ready ? 'limette' : 'quiet'} size="sm">
-                    {examReadiness.ready ? 'Bereit' : 'Noch nicht'}
-                  </Chip>
-                </span>
-              )}
-            </Card>
-          </Reveal>
-        )}
-
-        {/* ── Hero: next action ── */}
-        <Reveal delay={120} className="mb-8">
-          {heroLoading ? (
-            <Sk className="h-48 sm:h-52" />
-          ) : firstRun ? (
-            <FirstRunCard action={firstRun} />
-          ) : (
-            <Card raised edge={examTrack ? 'paper' : 'siegel'} className="p-6 sm:p-8">
-              <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-                <div className="max-w-xl">
-                  <Chip tone="label" className="mb-4">
-                    <Sparkles className="w-3 h-3" />
-                    {hero.chip}
-                  </Chip>
-                  <h2 className="font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] sm:text-[2.125rem]">
-                    {hero.title}
-                  </h2>
-                  {hero.de && (
-                    <p className="mt-1 text-[0.9375rem] text-graphite">
-                      <span className="font-bold">{hero.de}</span>
-                    </p>
-                  )}
-                  {hero.meta && (
-                    <>
-                      <div className="mt-5 flex flex-wrap items-center gap-4 font-data text-[0.8125rem] text-graphite">
-                        <span className="inline-flex items-center gap-1.5">
-                          <BookOpen className="w-4 h-4" /> {hero.meta}
-                        </span>
-                        {hero.minutes ? <span className="inline-flex items-center gap-1.5"><Clock className="w-4 h-4" /> ~{hero.minutes} min</span> : null}
-                        <Chip tone="label">{hero.label}</Chip>
-                      </div>
-                      <div className="mt-3 h-1.5 w-full max-w-sm overflow-hidden rounded-pill bg-paper-sunk">
-                        <div className="h-full rounded-pill bg-siegel" style={{ width: `${hero.progress}%` }} />
-                      </div>
-                    </>
-                  )}
-                </div>
-                <Button
-                  {...hero.link}
-                  size="lg"
-                  shimmer
-                  variant={goalMet ? 'celebrate' : 'primary'}
-                  className="group shrink-0"
-                >
-                  {hero.cta}
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-                </Button>
-              </div>
-            </Card>
-          )}
-        </Reveal>
-
-        {/* ── Your path (the learning path) ── */}
-        <div className="mb-8">
-          <SectionHeading
-            eyebrow={`${levelLabel} · ${BAND_NAME[band]}`}
-            title={courseStep ? 'Your grammar path' : 'Your path'}
-            lead={loading
-              ? 'Mapping your path…'
-              : cur.allDone
-                ? 'Every topic complete — you\'ve reached the summit.'
-                : `${completedInLevel} done, ${remainingInLevel} to go in ${levelLabel}.`}
-          />
-          <Reveal delay={180} className="mt-5">
-            <Card raised className="p-6 sm:p-7">
-              {loading ? (
-                <Sk className="h-40 w-full" />
-              ) : (
-                <div className="w-full">
-                  <svg viewBox="0 0 880 210" className="w-full h-auto"
-                       role="img" aria-label={`Learning path for ${levelLabel}`}>
-                    <path d="M70,150 C130,150 160,92 215,92 C275,92 300,150 360,150 C420,150 450,92 505,92 C565,92 590,150 650,150 C715,150 750,92 806,96"
-                          fill="none" className="stroke-rule" strokeWidth="5" strokeLinecap="round" strokeDasharray="2 12" />
-                    {PATH_SEGMENTS.slice(0, pathNodes.doneSegments).map((d) => (
-                      <path key={d} d={d} fill="none" className="stroke-siegel-lift" strokeWidth="5" strokeLinecap="round" />
-                    ))}
-                    {pathNodes.nodes.map((n, i) => <Node key={i} {...n} />)}
-                  </svg>
-                </div>
-              )}
-
-              {/* overall arc */}
-              <div className="mt-4 flex flex-wrap items-center gap-2 text-[0.75rem] text-graphite">
-                <Seg label="A1" done={band !== 'A1'} active={band === 'A1'} /><Dash />
-                <Seg label="A2" done={['B1', 'B2'].includes(band)} active={band === 'A2'} /><Dash />
-                <Seg label="B1" done={band === 'B2'} active={band === 'B1'} /><Dash />
-                <Seg label="B2" active={band === 'B2'} />
-                <span className="ml-2 font-data text-[0.75rem] text-graphite">you're here</span>
-              </div>
-            </Card>
-          </Reveal>
-        </div>
-
-        {/* ── Practice today ── */}
-        <div className="mb-8">
-          <SectionHeading title="Practice today" className="mb-4" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {practice.map((p, i) => {
-              const inner = (
-                <>
-                  <div className="w-11 h-11 rounded-clay bg-siegel-wash text-siegel flex items-center justify-center mb-3">
-                    <p.Icon className="w-5 h-5" />
-                  </div>
-                  <div className="font-display font-semibold text-[1.0625rem] text-ink">{p.title}</div>
-                  <div className="text-[0.8125rem] mt-0.5 text-graphite">{p.en}</div>
-                </>
-              );
-              return (
-                <Reveal key={p.title} delay={90 * i}>
-                  {p.fullLoad ? (
-                    <Card interactive as="a" href={p.to} className="block h-full p-5 text-left">{inner}</Card>
-                  ) : (
-                    <Card interactive as={Link} to={p.to} className="block h-full p-5 text-left">{inner}</Card>
-                  )}
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* ── Momentum stats ── */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          {loading
-            ? Array.from({ length: 4 }).map((_, i) => <Sk key={i} className="h-28" />)
-            : statTiles.map((s, i) => (
-                <Reveal key={s.label} delay={80 * i}>
-                  <Card raised edge={s.edge} className="p-5">
-                    <div className={`w-10 h-10 rounded-clay flex items-center justify-center mb-3 ${s.iconClass}`}>
-                      <s.Icon className="w-5 h-5" />
-                    </div>
-                    <Stat value={s.value} label={s.label} size="sm" />
-                  </Card>
-                </Reveal>
-              ))}
-        </div>
-
-        {/* ── Course strip (owners only) ── */}
-        {ownsCourse && (
-          <Reveal className="mb-4">
-            <Card interactive as={Link} to="/telc-b1-kurs" className="flex items-center justify-between gap-3 px-5 py-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-clay bg-siegel text-white flex items-center justify-center">
-                  <Trophy className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="font-bold text-[0.875rem] text-ink">telc B1 Komplettvorbereitung</p>
-                  <p className="text-[0.75rem] text-graphite">Continue your 4-week exam plan</p>
-                </div>
-              </div>
-              <ArrowRight className="w-4 h-4 text-siegel" />
-            </Card>
-          </Reveal>
-        )}
-
-        {ownedLevelCourses.map((c) => (
-          <Reveal key={c.key} className="mb-4">
-            <Card interactive as={Link} to={c.home || (courseFor(c.levels[0]) ? `/course/${c.levels[0]}` : `/level/${c.levels[0]}`)} className="flex items-center justify-between gap-3 px-5 py-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-clay bg-siegel text-white flex items-center justify-center">
-                  <BookOpen className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="font-bold text-[0.875rem] text-ink">{c.name}</p>
-                  <p className="text-[0.75rem] text-graphite">
-                    Yours to keep · {c.allExamPacks ? 'courses and exam packs as released' : c.key === 'a1_exam_pack' ? 'A1 exam plan and short practice test' : c.key === 'course_alle' ? `all ${c.levels.length} levels` : c.levels.map((l) => l.toUpperCase()).join(' + ')}
-                  </p>
-                </div>
-              </div>
-              <ArrowRight className="w-4 h-4 text-siegel" />
-            </Card>
-          </Reveal>
-        ))}
-
-        {/* ── Trial strip (hidden when subscribed) ── */}
-        {inTrial && !isSubscribed && (
-          <Reveal className="mb-4">
-            <Card raised tone="aprikose" edge="aprikose" className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-clay bg-accent-aprikose text-ink flex items-center justify-center">
-                  <Clock className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="font-bold text-[0.875rem] text-accent-aprikose-ink">
-                    {trialDays} day{trialDays !== 1 ? 's' : ''} left in your free trial
-                  </p>
-                  <p className="text-[0.75rem] text-accent-aprikose-ink">
-                    Lektion 1 of A1.1 stays free after the trial. Each course is a one-time purchase with {COURSE_PRO_DAYS} days of AI tools included: writing feedback, speaking practice and Sentence X-Ray.
-                  </p>
-                </div>
-              </div>
-              <Button href="/pricing/" variant={firstRun ? 'secondary' : 'primary'} className="whitespace-nowrap">
-                <Crown className="w-4 h-4" /> See courses
-              </Button>
-            </Card>
-          </Reveal>
-        )}
-
-        <a href="/grammar/"
-           className="block w-full text-center text-[0.8125rem] py-3 font-bold text-siegel transition-colors hover:text-siegel-deep">
-          Browse all {GRAMMAR_TOPIC_COUNT} grammar topics →
-        </a>
+    <div className="mx-auto min-h-screen max-w-6xl px-4 pb-24 pt-20 font-body text-siegel-deep sm:px-8 sm:pt-24">
+      <SEO title="Dashboard - Your German Learning Progress" description="Return to your German course, review a lesson or practise for your exam." path="/dashboard" />
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <p className="break-words text-base font-extrabold sm:text-lg">{welcomeBack ? 'Welcome back' : 'Guten Tag'}{nameText}</p>
+        {summary && <p className="text-sm font-semibold text-graphite">{summary}</p>}
       </div>
+      <section aria-labelledby="next-step" className="grid items-center overflow-hidden rounded-[1.25rem] bg-siegel-wash px-5 py-5 sm:rounded-[1.625rem] sm:px-9 sm:py-7 md:grid-cols-[1.32fr_1fr] md:gap-4 lg:px-12 lg:py-9">
+        <div className="min-w-0">
+          <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-siegel">{label && `${label} / `}{caption}</p>
+          <h1 id="next-step" className="mt-3 font-display text-[2.1rem] font-semibold leading-[1.06] tracking-tight [overflow-wrap:anywhere] sm:text-5xl lg:text-[3.5rem]">{preview?.title || plan.title}</h1>
+          <p className="mt-3 max-w-[42ch] text-base leading-relaxed text-graphite sm:text-lg">
+            {saved ? 'Your place is saved. ' : null}{preview?.detail || plan.detail}
+          </p>
+          <div className="mt-5 flex flex-col items-stretch gap-x-5 gap-y-1 sm:flex-row sm:flex-wrap sm:items-center">
+            <Button {...target(plan)} onClick={() => record('primary')} className="min-h-[3.25rem] !whitespace-normal text-center" data-dashboard-action={kind}>
+              {saved ? `Resume lesson ${lesson.nr}` : plan.cta}<ArrowRight aria-hidden="true" size={18} className="shrink-0" />
+            </Button>
+            {alternative && <ActionLink action={alternative} onClick={() => record('secondary')} className={quietLink} />}
+            {kind === 'unknown' && <button className={quietLink} onClick={reload}>Retry progress</button>}
+          </div>
+        </div>
+        <LessonScene level={level} nr={lesson?.nr || previous?.nr} exam={kind === 'exam'} />
+      </section>
+
+      <div className="my-6 grid gap-7 sm:my-9 md:grid-cols-[1.3fr_1fr] md:gap-[6%]">
+        <div id="learning-path" className="min-w-0 scroll-mt-24" tabIndex={-1}>
+          {path ? <CoursePath level={level} path={path} /> : kind === 'exam' && examGoal ? examGoal :
+            kind === 'grammar' ? <section>
+              <h2 className={heading}>Your grammar path</h2>
+              <p className="mt-2 text-graphite">{studyCur.level.toUpperCase()} · {studyCur.topics.length} topics</p>
+              {studyCur.topics.slice(studyCur.nextIndex, studyCur.nextIndex + 3).map((topic) =>
+                <a className="flex min-h-12 items-center justify-between gap-3 border-b border-rule py-2 font-bold text-siegel hover:underline"
+                  key={topic.id} href={`/grammar/${studyCur.level}/${topic.slug}/`}>{topic.titleEn}<ArrowRight aria-hidden="true" size={16} /></a>)}
+            </section> :
+            <section><h2 className={heading}>{kind === 'exam' ? 'Exam resources' : 'Your learning options'}</h2>
+              <p className="mt-3 text-graphite">{kind === 'exam' ? 'Explore the format and choose a skill to practise.' : 'Choose your own starting point and return to your course at any time.'}</p>
+              <a className={quietLink} href={kind === 'exam' ? '/pruefung/' : '/courses/'}>{kind === 'exam' ? 'Browse exams' : 'Browse courses'} →</a>
+            </section>}
+          {choices.length > 0 && (choices.length > 1 || selectedLevel || !path) && (
+            <label className="mt-4 flex flex-wrap items-center gap-3 text-sm font-bold">Choose a course
+              <select className="min-h-11 max-w-full rounded-xl border border-siegel bg-white px-3" value={selectedLevel || ''}
+                onChange={(e) => {
+                  const value = e.target.value || null;
+                  selectDashboardLevel(user.id, value);
+                  setSelected(value);
+                  record('switch');
+                }}>
+                <option value="">Recommended{!selectedLevel && path ? ` · ${label}` : ''}</option>
+                {choices.map((l) => <option key={l} value={l}>{l.toUpperCase()}{hasFullCourse(l) ? '' : ' · Free lesson'}</option>)}
+              </select>
+            </label>
+          )}
+        </div>
+        <div id="practice" tabIndex={-1} className="min-w-0 scroll-mt-24">
+          {practiceLesson ? <QuickPractice level={level} lessonNr={practiceLesson.nr} review={!!path.review} onAttempt={() => record('practice')} />
+            : kind === 'exam' ? <section><h2 className={heading}>Try a short reply</h2>
+              <p className="mt-4 border-t border-rule pt-4 text-graphite">A friend invites you to dinner. Thank them and ask what time to come.</p>
+              <details className="mt-3"><summary className={quietLink + ' cursor-pointer'}>Show an example</summary>
+                <p lang="de" className="text-lg">Liebe Sara, vielen Dank für die Einladung! Wann soll ich kommen?</p></details></section>
+            : <section><h2 className={heading}>{review ? 'A quick review' : 'Grammar practice'}</h2>
+              <p className="mt-4 text-graphite">{review ? 'Revisit a topic you’ve studied.' : 'Read an explanation and try an example.'}</p>
+              <a className={quietLink} href={review ? `/grammar/${review.level}/${review.topic.slug}/` : `/grammar/${studyCur.level}/`}>{review?.topic.titleEn || `Explore ${studyCur.level.toUpperCase()} grammar`} →</a>
+            </section>}
+        </div>
+      </div>
+
+      {kind !== 'exam' && examTrack && <div className="mb-7 border-t border-rule pt-6">{examGoal}</div>}
+      {(owned.length > 0 || trial) && <section className="mb-6 border-t border-rule pt-5">
+        <h2 className={heading}>Your access</h2>
+        <div className="flex flex-wrap gap-x-6">
+          {products.map((product) => <Link key={product.key} className={quietLink} to={product.home || `/${COURSE_LEVELS.includes(product.levels[0]) ? 'course' : 'level'}/${product.levels[0]}`}>{product.name} →</Link>)}
+          {owned.some((p) => p.product_key === 'telc_b1_komplett') && <Link to="/telc-b1-kurs" className={quietLink}>telc B1 exam plan →</Link>}
+          {ownsExamProgramme(owned, 'start-deutsch-1') && !products.some((p) => p.home === '/start-deutsch-1-kurs') &&
+            <Link to="/start-deutsch-1-kurs" className={quietLink}>A1 exam plan →</Link>}
+        </div>
+        {trial && <p className="mt-2 text-graphite">Your AI practice trial has {days} {days === 1 ? 'day' : 'days'} left. Course purchases are separate. <a href="/pricing/" className={quietLink}>See courses →</a></p>}
+      </section>}
+      {!!showProgress && <details className="mb-5 border-t border-rule pt-3">
+        <summary className="cursor-pointer py-3 font-bold">Your practice history</summary>
+        <ul className="flex flex-wrap gap-x-6 gap-y-2 py-3 text-graphite">
+          {stats.streakForgiving > 0 && <li>Day streak · {stats.streakForgiving}</li>}
+          {stats.activitiesToday > 0 && <li>Activities today · {stats.activitiesToday} (goal {goal})</li>}
+          {stats.speakingSessions > 0 && <li>Speaking sessions · {stats.speakingSessions}</li>}
+          {stats.xrayChecks > 0 && <li>Sentence X-Ray checks · {stats.xrayChecks}</li>}
+          {grammarDone > 0 && <li>{studyCur.level.toUpperCase()} grammar · {grammarDone} topics completed</li>}
+          {topicProgress > 0 && <li>{studyCur.nextTopic.titleEn} · {topicProgress}%</li>}
+        </ul>
+      </details>}
+      <StudyTools level={studyLevel} review={review} cur={studyCur} canPractise={canPractise} canOpen={canOpen} />
     </div>
   );
-};
-
-// Count completed topics in every level EXCEPT the given one (for the mastered tile).
-function otherLevelsCompleted(progress, exceptLevel) {
-  let n = 0;
-  ALL_LEVELS.forEach((level) => {
-    if (level === exceptLevel) return;
-    const topics = getTopicsForLevel(level) || [];
-    topics.forEach((t) => { if (progress?.[level]?.grammarTopics?.[t.id]?.completed) n += 1; });
-  });
-  return n;
 }
-
-// ── Path node (from the approved mockup) ──
-// Colours are Tailwind fill/stroke tokens: siegel for progress, the aprikose
-// accent for the goal node's energy, rule/graphite for what is still locked.
-function Node({ x, y, label, state }) {
-  const done = state === 'done', current = state === 'current', goal = state === 'goal';
-  const r = current ? 22 : goal ? 20 : 17;
-  const fill = done ? 'fill-siegel-lift' : 'fill-white';
-  const ring = done || current ? 'stroke-siegel-lift' : goal ? 'stroke-accent-aprikose' : 'stroke-edge';
-  return (
-    <g>
-      {current && <circle cx={x} cy={y} r={r + 6} fill="none" className="stroke-siegel-lift dm-pulse" strokeWidth="2" />}
-      <circle cx={x} cy={y} r={r} className={`${fill} ${ring}`} strokeWidth={current || goal ? 3 : 2.5} />
-      {done && <path d={`M${x - 6},${y} l4,4 l8,-8`} fill="none" className="stroke-white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />}
-      {current && <circle cx={x} cy={y} r="6" className="fill-siegel-lift" />}
-      {goal && <Trophy x={x - 9} y={y - 9} width="18" height="18" className="text-accent-aprikose" />}
-      {state === 'todo' && <Lock x={x - 8} y={y - 8} width="16" height="16" className="text-graphite" />}
-      <text x={x} y={y + r + 18} textAnchor="middle"
-            className={`font-body text-[12px] ${current ? 'fill-ink font-bold' : 'fill-graphite font-medium'}`}>{label}</text>
-    </g>
-  );
-}
-
-// Today's goal: progress on siegel; once met, the card flips to the limette
-// (success) tone — the confetti fires from the page, once.
-function GoalCard({ done, total, met }) {
-  const pct = Math.min(done / total, 1) * 100;
-  return (
-    <Card raised tone={met ? 'limette' : 'paper'} edge={met ? 'limette' : 'paper'} className="flex flex-col justify-center gap-2 px-4 py-3 min-w-[9rem]" title={`${done} / ${total} activities today`}>
-      <div className="flex items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-1.5 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel">
-          <Target className="w-3.5 h-3.5" /> Today
-        </span>
-        <span className="font-data text-[0.8125rem] font-bold text-ink">{done}/{total}</span>
-      </div>
-      <div className="h-1.5 w-full overflow-hidden rounded-pill bg-paper-sunk">
-        <div className={`h-full rounded-pill ${met ? 'bg-accent-limette' : 'bg-siegel'}`} style={{ width: `${pct}%` }} />
-      </div>
-      {met && (
-        <Chip tone="limette" className="self-start animate-pop-in">
-          <Check className="w-3 h-3" /> Goal met
-        </Chip>
-      )}
-    </Card>
-  );
-}
-
-const Seg = ({ label, done, active }) => (
-  <Chip tone={done ? 'limette' : active ? 'ink' : 'quiet'}>
-    {done && <Check className="w-3 h-3" />}{label}
-  </Chip>
-);
-const Dash = () => <span className="text-rule">—</span>;
-
-export default DashboardPage;

@@ -18,7 +18,7 @@
 //   3. The hrefs are real: Lektion 1 exists in a live FREE curriculum, the
 //      routes exist in App.jsx and netlify.toml, the trailing-slash classes hold.
 //   4. The wiring: each onboarding exit lands where its label says, the
-//      dashboard renders the card in the hero slot, /login forwards a signed-in
+//      dashboard renders one recommendation, /login forwards a signed-in
 //      visitor.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -176,11 +176,10 @@ test('examActivityFrom: any writing submission OR completed exam is exam work; a
 
 test('the dashboard reads exam work before it decides, and only while an exam is chosen', () => {
   const dash = read('src/pages/DashboardPage.jsx');
-  assert.match(dash, /import \{ fetchExamActivity \} from '\.\.\/services\/examActivity';/);
-  assert.match(dash, /const examActivityFor = user && examTrack \? `\$\{user\.id\}:\$\{examTrack\.key\}` : null;/);
-  assert.match(dash, /fetchExamActivity\(user\.id\)\.then\(/);
-  assert.match(dash, /const loading = progressLoading \|\| statsLoading \|\| examActivityLoading;/, 'the card never flashes the task it retires');
-  assert.match(dash, /examActivity,\n\s*hasLevelAccess,\n/);
+  assert.match(dash, /fetchExamActivity\(user\.id\)/);
+  assert.match(dash, /examTrack\?\.key/);
+  assert.match(dash, /examActivity:\s*exam\?\.activity/);
+  assert.match(read('src/lib/dashboardPlan.js'), /open && examActivity === false/, 'unknown exam activity must not suggest a first mock');
   assert.doesNotMatch(read('src/services/dashboardStats.js'), /examActivity/, 'dashboardStats stays as it was (another batch owns it)');
 });
 
@@ -369,16 +368,16 @@ test('onboarding asks the one question and its primary answer starts Lektion 1',
   assert.match(read('src/hooks/useOnboarding.js'), /onboardingExitPath\(exitPath, \{ examTrack, currentLevel: profile\?\.current_level, hasLevelAccess, startingPoint, returnTo \}\)/);
 });
 
-test('the dashboard renders the first-run card in the hero slot and demotes its other primaries', () => {
+test('the dashboard gives the same recommendation priority on first run and return', () => {
   const dash = read('src/pages/DashboardPage.jsx');
-  assert.match(dash, /firstRunAction\(\{/);
-  assert.match(dash, /hasLessonActivity: stats\?\.lessonActivity/);
-  assert.match(dash, /startingPoint: user\?\.user_metadata\?\.\[STARTING_POINT_KEY\]/);
-  assert.match(dash, /examTrack: profile\?\.exam_track/);
-  assert.match(dash, /hasLevelAccess,\n/, 'the decision must receive hasLevelAccess');
-  assert.match(dash, /\) : firstRun \? \(\s*<FirstRunCard action=\{firstRun\} \/>/);
-  const demoted = dash.match(/variant=\{firstRun \? 'secondary' : 'primary'\}/g) || [];
-  assert.equal(demoted.length, 2, 'the exam-goal and trial-strip buttons must turn secondary on first run');
+  assert.match(dash, /dashboardPlan\(/);
+  assert.doesNotMatch(dash, /<FirstRunCard\b|firstRunAction\(/, 'a separate first-run card must never override a purchase');
+  assert.match(dash, /lessonActivity:\s*stats\.lessonActivity/);
+  assert.match(dash, /startingPoint:\s*user\.user_metadata\?\.\[STARTING_POINT_KEY\]/);
+  assert.equal((dash.match(/<Button\s+\{\.\.\.target\(plan\)\}/g) || []).length, 1, 'one primary button follows the recommendation');
+  assert.match(dash, /\bhasLevelAccess\b/);
+  assert.match(dash, /\bhasFullCourse\b/);
+  assert.match(dash, /\bpurchases\b/);
   assert.match(read('src/services/dashboardStats.js'), /lessonActivity: lessonActivityFrom\(grammar, lessons\)/);
 });
 

@@ -8,7 +8,7 @@ import { dismissReturn, returnDismissed, RETURN_DISMISS_MS, showTrialReturn, loa
 import Button from './ui/Button.jsx';
 import Card from './ui/Card.jsx';
 
-export default function TrialReturnCard({ banner = false }) {
+export default function TrialReturnCard({ banner = false, courseHome = false }) {
   const { user } = useAuth();
   const { profile, purchases, subscription, loading, billingVerified, hasActiveSubscription } = useSubscription();
   const userId = user?.id;
@@ -29,7 +29,9 @@ export default function TrialReturnCard({ banner = false }) {
   const task = loaded?.task;
   const offer = returnOffer(task?.level || profile?.current_level?.toLowerCase(), LEMONSQUEEZY_CONFIG.levelCourses);
   return (
-    <div className={banner ? 'border-b border-rule bg-paper px-4 py-4' : 'mb-8'}>
+    <div className={banner
+      ? `border-b border-rule bg-paper px-4 py-4 ${courseHome ? 'mt-[calc(4rem+env(safe-area-inset-top))]' : ''}`
+      : 'mb-8'}>
       <Card className="relative mx-auto max-w-5xl border border-rule p-5 shadow-none" lang="de">
         <button type="button" aria-label="Für sieben Tage ausblenden" className="absolute right-3 top-3 rounded-md p-2 text-siegel hover:bg-siegel-wash"
           onClick={() => { dismissReturn(userId); setDismissal({ userId, at: Date.now() }); }}>

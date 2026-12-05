@@ -3,7 +3,7 @@ import { supabase } from '../utils/supabase.js';
 // Per-user checkboxes over a program's day items (course areas). RLS scopes
 // every call to the caller's own rows; see migrations/2026-08-31-purchases.sql.
 
-export const getProgramProgress = async (userId, programKey) => {
+export const getProgramProgress = async (userId, programKey, { unknownOnError = false } = {}) => {
   const { data, error } = await supabase
     .from('program_progress')
     .select('item_id')
@@ -12,7 +12,7 @@ export const getProgramProgress = async (userId, programKey) => {
 
   if (error) {
     console.error('Error fetching program progress:', error);
-    return new Set();
+    return unknownOnError ? null : new Set();
   }
   return new Set((data || []).map((r) => r.item_id));
 };

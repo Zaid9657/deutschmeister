@@ -19,6 +19,10 @@
 const PLAYER_ROUTE = /^\/course\/[^/]+\/(l\/[^/]+|checkpoint\/[^/]+|review)\/?$/;
 const COURSE_HOME_ROUTE = /^\/course\/[^/]+\/?$/;
 
+// The learner dashboard owns its next action, trial details and help entry.
+// Keep the rest of the shell, but leave that action clear of floating prompts.
+export const isDashboard = (pathname) => /^\/dashboard\/?$/i.test(pathname);
+
 export const chromeFor = (pathname) => {
   const p = String(pathname || '');
   if (PLAYER_ROUTE.test(p)) return 'player';
