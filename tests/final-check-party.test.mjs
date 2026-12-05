@@ -1,10 +1,45 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CURRICULUM_A12 as curriculum } from '../src/data/curricula/a12.js';
-import { checkTurns, courseLexicon, modelAnswer, spokenShown, typedResult, wrongReason } from '../src/lib/lesson/finalCheck.js';
+import { checkTurns, faultHintKey, courseLexicon, modelAnswer, spokenShown, typedResult, wrongReason } from '../src/lib/lesson/finalCheck.js';
 
 const spec = { ...curriculum.lektionen[11].guided.check, lexicon: courseLexicon(curriculum) };
 const rounds = [0, 1].map(run => checkTurns(spec, run));
+
+test('places of purchase preserve the Perfekt, buyer and exact items in both rounds', () => {
+  for (const [run, items] of [[0, 'Obst und Kartoffeln'], [1, 'Eier und Milch']]) {
+    const turn = rounds[run][4];
+    for (const answer of [
+      `${items} habe ich im Supermarkt gekauft.`,
+      `Auf dem Markt habe ich ${items} gekauft.`,
+      `Ich habe ${items} im Laden gekauft.`,
+    ]) assert.equal(typedResult(turn, answer), 'correct', answer);
+    for (const answer of [
+      `Ich habe ${items} in den Supermarkt gekauft.`,
+      `Ich habe ${items} im Supermarkt nicht gekauft.`,
+      `Ich habe ${items} im Supermarkt im Laden gekauft.`,
+      `Lena hat ${items} im Supermarkt gekauft.`,
+      `Ich kaufe ${items} im Supermarkt.`,
+      'Ich habe Obst und Reis auf dem Markt gekauft.',
+    ]) assert.notEqual(typedResult(turn, answer), 'correct', answer);
+  }
+});
+
+test('a retry points to the mistaken fact without giving the answer', () => {
+  for (const [run, index, answer, hint] of [
+    [0, 2, 'Lena hat den Fisch gekocht.', 'actor'],
+    [1, 2, 'Tim hat den Reis gekocht.', 'actor'],
+    [0, 5, 'Lena ist früh gegangen.', 'actor'],
+    [0, 2, 'Tim hat das Gemüse gekocht.', 'food'],
+    [0, 1, 'Ich habe Saft getrunken.', 'food'],
+    [0, 4, 'Ich habe Obst im Supermarkt gekauft.', 'bothFoods'],
+    [1, 0, 'Ich habe Nudeln gegessen.', 'bothFoods'],
+  ]) {
+    const turn = rounds[run][index];
+    assert.equal(typedResult(turn, answer), 'wrong', answer);
+    assert.equal(faultHintKey(turn, answer), 'check.fault.' + hint, answer);
+  }
+});
 
 const examples = [
   [0,1,"Auf dem Fest habe ich Kuchen und Schokolade gegessen.","Auf dem Fest habe ich Kuchen und Fisch gegessen."],

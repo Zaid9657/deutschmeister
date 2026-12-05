@@ -5,13 +5,26 @@ import { readFileSync } from 'node:fs';
 import { CURRICULA } from '../src/data/curricula/index.js';
 import { buildLesson } from '../src/lib/lesson/buildLesson.js';
 import { buildCheckpoint, paperSeed } from '../src/lib/checkpoint/buildCheckpoint.js';
-import { stageInstructionEntries, itemInstructionEntries } from '../src/lib/lesson/stageArabic.js';
+import { stageArabic, stageInstructionEntries, itemInstructionEntries } from '../src/lib/lesson/stageArabic.js';
 import { checkpointExchange } from '../src/lib/checkpoint/speaking.js';
 import { checkResultArabic, taskArabic, writingArabic } from '../src/lib/lesson/arabicHelp.js';
 import { partsToRepeat } from '../src/lib/lesson/finalCheck.js';
 
 const poolFor = (curriculum) => JSON.parse(readFileSync(new URL('../src/data/lessonPools/' + curriculum.level.replace('.', '') + '.json', import.meta.url), 'utf8'));
 const arabic = (text, source) => assert.match(text || '', /[\u0600-\u06ff]/, source);
+
+test('reading help shows each translated instruction once, including both questions', () => {
+  const curriculum = CURRICULA['a1.2'];
+  const pool = poolFor(curriculum);
+  for (const lektion of curriculum.lektionen) {
+    const { stages } = buildLesson({ curriculum, lektion, pool, attempt: 1 });
+    const read = stages.find(stage => stage.kind === 'read');
+    const translated = stageInstructionEntries(read).map(item => item.arabic);
+    assert.ok(translated.every(Boolean), lektion.id);
+    assert.deepEqual(stageArabic(read), [...new Set(translated)], lektion.id);
+    assert.ok(stageArabic(read).length >= 2 + read.items.length, lektion.id);
+  }
+});
 
 test('the household check translates completion, individual skills and retake advice', () => {
   const curriculum = CURRICULA['a1.2'];

@@ -4,7 +4,7 @@ import { BookOpen, ClipboardCheck, Trophy, Check, Lock, ChevronDown, Compass } f
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { LEVEL_ORDER } from '../config/levels.js';
-import { courseMetaFor, checkpointMinutesEstimate, lektionMinutesEstimate } from '../data/curricula/meta.js';
+import { courseMetaFor, checkpointMinutesEstimate, lektionMinutesEstimate, lektionPartEstimate } from '../data/curricula/meta.js';
 import { courseTestDescription } from '../data/courseTests/index.js';
 import { getProgramProgress } from '../services/programProgress';
 import { loadDashboardStats } from '../services/dashboardStats';
@@ -150,6 +150,10 @@ export default function CurriculumHomePage({ curriculum }) {
   // A Lektion's and a checkpoint's time as the range their own steps give (a11.meta.js), the final test's as its own minutes.
   const timeOf = (node) => {
     const l = node.kind === 'lektion' ? curriculum.lektionen.find((x) => x.id === node.id) : null;
+    if (level === 'a1.2' && l?.flow === 'guided') {
+      const { parts, lo, hi } = lektionPartEstimate(l);
+      return de ? ` · ${parts} Teile à ca. ${lo}–${hi} Min.` : ` · ${parts} parts, about ${lo}–${hi} min each`;
+    }
     if (l) { const e = lektionMinutesEstimate(l); return ` · ≈${e.lo}–${e.hi} min`; }
     if (node.kind === 'checkpoint') { const e = checkpointMinutesEstimate(); return ` · ≈${e.lo}–${e.hi} min`; }
     return node.minutes ? ` · ${node.minutes} min` : '';
@@ -269,7 +273,7 @@ export default function CurriculumHomePage({ curriculum }) {
             <Reveal as="p" delay={100} className="mt-2 text-[0.9375rem] text-graphite sm:text-base">
               {de ? `${curriculum.lektionen.length} Lektionen · ${curriculum.checkpoints.length} Checkpoints · ${wordsTotal} Wörter` : `${curriculum.lektionen.length} Lektionen · ${curriculum.checkpoints.length} checkpoints · ${wordsTotal} words`}
               {/* The open welcome ends with the same description: said once on a screen. */}
-              {!(welcomeMeta && welcomeOpen) && <> · {courseTestDescription(curriculum.testSlug, lang)}</>}
+              {level !== 'a1.2' && !(welcomeMeta && welcomeOpen) && <> · {courseTestDescription(curriculum.testSlug, lang)}</>}
             </Reveal>
 
             {payNotice && (
@@ -349,6 +353,14 @@ export default function CurriculumHomePage({ curriculum }) {
                     {de ? `Lektion ${unfinished.nr} ist noch offen — setzen Sie dort fort` : `Lektion ${unfinished.nr} is half-done — pick up where you stopped`} →
                   </Link>
                 </p>
+              )}
+              {level === 'a1.2' && !(welcomeMeta && welcomeOpen) && (
+                <details className="mt-3 text-sm text-graphite">
+                  <summary className="min-h-11 cursor-pointer content-center font-bold text-siegel-deep">
+                    {de ? 'Wie funktioniert der Abschlusstest?' : 'How does the final test work?'}
+                  </summary>
+                  <p className="leading-relaxed">{courseTestDescription(curriculum.testSlug, lang)}</p>
+                </details>
               )}
               <ExamDatePlan curriculum={curriculum} path={path} doneIds={done} />
             </Reveal>

@@ -41,6 +41,14 @@ const subject=(c,q)=>fold(q.person)==='ich'
   : !c.subj?.list && c.subj?.head===fold(q.person);
 const canonical=head=>kinds.get(head)||head;
 const pp = (c,prep) => c.elems.filter(e=>e.kind==='pp' && e.prep===prep);
+// A purchase may include where it happened. Only a static, affirmative shop
+// location is incidental. Its noun must never count as one of the purchases.
+const shopPrepositions = new Map([
+ ['supermarkt','in'], ['laden','in'], ['geschäft','in'], ['bäckerei','in'],
+ ['metzgerei','in'], ['markt','auf'], ['wochenmarkt','auf'],
+]);
+const shopLocation = e => e.kind==='pp' && !e.neg && !e.np.neg && !e.np.list
+ && shopPrepositions.get(e.np.head)===e.prep && e.np.combos?.some(form=>form.c==='d');
 const partyNouns=['fest','party','feier'];
 const partyContext = c => c.elems.filter(e=>e.kind==='pp' && ['auf','bei','für','zu'].includes(e.prep) && partyNouns.includes(e.np.head));
 const foodHeads = n => n?.heads || (n ? [n.head] : []);
@@ -61,7 +69,7 @@ function past(q,clauses) {
   if (q.context && !cookNamed) {
    const identity=identifiedPerson(c);
    if (identity) {
-    if (identity!==fold(q.person)) return 'word';
+    if (identity!==fold(q.person)) return 'actor';
     cookNamed=true;
     continue;
    }
@@ -81,7 +89,8 @@ function past(q,clauses) {
   const cooks=q.context && q.verb==='kochen' && c.acc && ['machen','zubereiten'].includes(c.lemma);
   const namesCook=subject(c,q);
   const sameCook=cookNamed && anchoredSubject(c,q);
-  if ((!namesCook && !sameCook) || c.lemma!==q.verb && !cooks) {
+  if (!namesCook && !sameCook && (c.lemma===q.verb || cooks)) return 'actor';
+  if (c.lemma!==q.verb && !cooks) {
    return cookNamed && verbShown && c.lemma!==q.verb ? null : 'word';
   }
   if (c.acc?.or || c.acc?.items?.some(n=>n.neg)) return 'word';
@@ -92,7 +101,8 @@ function past(q,clauses) {
   if (sides.some(e=>e.np.or || e.np.items?.some(n=>n.neg))) return 'word';
   const extras=['nur','dabei','dort','viel','wenig'];
   if (verbShown) extras.push('dazu');
-  if (!allowed(c,[c.subj,c.acc,...qualifyTime(c),...partyContext(c),...diners,...sides],extras)) return null;
+  const shop=q.verb==='kaufen' ? c.elems.find(shopLocation) : null;
+  if (!allowed(c,[c.subj,c.acc,...qualifyTime(c),...partyContext(c),...diners,...sides,shop],extras)) return null;
   const named=[...foodHeads(c.acc),...sides.flatMap(e=>foodHeads(e.np))];
   const pointsToFood=c.acc?.kind==='pron' && ['ihn','den','das','es'].includes(c.acc.head);
   const namedInQuestion=q.context && (named.length===1 && pointsToFood || !named.length && c.lemma===q.verb);
@@ -101,7 +111,8 @@ function past(q,clauses) {
   if (q.context && namesCook) cookNamed=true;
  }
  const food=supplied.map(canonical);
- if (food.some(n=>!expected.includes(n))) return 'word';
+ if (food.some(n=>!expected.includes(n))) return 'food';
+ if (verbShown && food.length && new Set(food).size<expected.length) return 'bothFoods';
  return new Set(food).size===expected.length && verbShown ? 'yes' : 'missing';
 }
 
@@ -133,7 +144,7 @@ function taste(q,c) {
 
 function leave(q,c,identified=false) {
  if (c.question || c.frag || c.past || c.modal || !c.perfect || negative(c)) return 'task';
- if (!subject(c,q) && !(identified && anchoredSubject(c,q))) return 'word';
+ if (!subject(c,q) && !(identified && anchoredSubject(c,q))) return 'actor';
  const explicitEvent=c.lemma==='verlassen' && partyNouns.includes(c.acc?.head);
  if (!explicitEvent && !['gehen','weggehen','losgehen'].includes(c.lemma)) return 'word';
  const when=c.elems.filter(e=>e.kind==='adv' && ['früh','spät'].includes(e.word));
@@ -152,7 +163,7 @@ export function partyMeaning(turn,sentences) {
  const [c,followUp]=clauses;
  if (q.act==='leave' && clauses.length===2) {
   const identity=identifiedPerson(c);
-  if (identity) return identity===fold(q.person) ? leave(q,followUp,true) : 'word';
+  if (identity) return identity===fold(q.person) ? leave(q,followUp,true) : 'actor';
  }
  if (clauses.length!==1) return clauses.length ? null : 'missing';
  if (q.act==='taste') return taste(q,c);

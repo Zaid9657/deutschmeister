@@ -366,7 +366,8 @@ test('the course home path, syllabus and footer follow the language toggle', () 
 test('the course home says its final-test description once, names no step before progress is in, and shows whole faces', () => {
   const home = read('src/pages/CurriculumHomePage.jsx');
   // Phase B: the suppression follows authored welcome copy, not merely chapter metadata.
-  assert.match(home, /\{!\(welcomeMeta && welcomeOpen\) && <> · \{courseTestDescription\(curriculum\.testSlug, lang\)\}<\/>\}/, 'the open welcome already ends with it');
+  assert.match(home, /level !== 'a1.2' && !\(welcomeMeta && welcomeOpen\) && <> · \{courseTestDescription\(curriculum\.testSlug, lang\)\}<\/>/, 'the open welcome already ends with it');
+  assert.match(home, /hrefFor\(level, current\)[\s\S]*level === 'a1.2' && !\(welcomeMeta && welcomeOpen\)[\s\S]*?<details[\s\S]*?courseTestDescription\(curriculum\.testSlug, lang\)[\s\S]*?<\/details>/, 'A1.2 keeps the assessment details after the next step');
   assert.match(home, /\{user && !loaded \? \(\s*<p role="status"/);
   assert.match(home, /const isCurrent = \(!user \|\| loaded\) && current/);
   assert.match(home, /aspect-\[3\/1\] w-full rounded-clay object-cover object-\[50%_20%\]/);

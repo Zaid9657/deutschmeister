@@ -4439,7 +4439,7 @@ export function beyondStart(turn, said = '') {
 
 // What a named fault tells the learner before the second try: a direction, never the answer (the founder's locked
 // design: a hint and a second try come before the answer).
-const FAULT_HINT = { english: 'german', german: 'german', address: 'address', article: 'article', case: 'article', ending: 'article', agreement: 'verb', auxiliary: 'verb',
+const FAULT_HINT = { actor: 'actor', food: 'food', bothFoods: 'bothFoods', english: 'german', german: 'german', address: 'address', article: 'article', case: 'article', ending: 'article', agreement: 'verb', auxiliary: 'verb',
   verb: 'verb', participle: 'verb', person: 'verb', tense: 'verb', order: 'order', missing: 'missing', extra: 'extra', word: 'word', kind: 'word', task: 'task', sentence: 'sentence',
   spelling: 'spelling', heard: 'heard', name: 'sentence', nonsense: 'german', answer: 'task', twice: 'verb', infinitive: 'verb' };
 /** The string key of the hint for a wrong answer, or null where the check names no fault. */

@@ -108,6 +108,7 @@ export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(c
   const canDos = !de && intro?.canDoEn?.length ? intro.canDoEn : lektion.canDo || [];
   const situation = !de && intro?.situationEn ? intro.situationEn : lektion.situation || '';
   const cast = castFor(lektion, meta);
+  const quickStart = curriculum.level === 'a1.2' && lektion.flow === 'guided';
   const chapterTitle = chapter ? (de ? chapter.titleDe : chapter.titleEn) : null;
 
   return (
@@ -134,7 +135,14 @@ export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(c
         <StageShell stage={{ kind: 'intro' }}
           eyebrow={chapter ? ti('intro.chapter', lang, { nr: chapter.nr, title: chapterTitle }) : ti('intro.eyebrow', lang)}
           title={ti('intro.lektion', lang, { nr: lektion.nr, title: lektion.title })}
-          lead={situation}
+          lead={quickStart ? <>
+            {situation}
+            <span className="mt-3 flex items-start gap-2 text-sm text-graphite">
+              <Clock3 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              {ti('intro.parts', lang, lektionPartEstimate(lektion))}
+            </span>
+          </> : situation}
+          primaryFirst={quickStart}
           primaryLabel={ti(ready ? 'intro.start' : 'intro.loading', lang)}
           onPrimary={onStart}
           primaryDisabled={!ready}
@@ -178,7 +186,7 @@ export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(c
             </section>
           )}
 
-          {lektion.flow === 'guided' && <p className="mt-5 flex items-start gap-2 text-sm text-graphite">
+          {!quickStart && lektion.flow === 'guided' && <p className="mt-5 flex items-start gap-2 text-sm text-graphite">
             <Clock3 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {ti('intro.parts', lang, lektionPartEstimate(lektion))}
           </p>}
 

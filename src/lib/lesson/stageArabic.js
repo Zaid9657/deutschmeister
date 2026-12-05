@@ -138,4 +138,6 @@ export function stageInstructionEntries(stage) {
   }
   return entries;
 }
-export const stageArabic = (stage) => stageInstructionEntries(stage).map((line) => line.arabic).filter(Boolean);
+// A reading question is present both in the passage and in the interactive items.
+// Keep every source for the translation audit, but show each instruction once, in order.
+export const stageArabic = (stage) => [...new Set(stageInstructionEntries(stage).map((line) => line.arabic).filter(Boolean))];

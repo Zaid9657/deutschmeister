@@ -283,6 +283,9 @@ html:not(.js) .fs-form { display: none; }
 .c4-level-badge { display: inline-flex; background: theme('colors.siegel.wash'); color: theme('colors.siegel.deep'); font-size: .85rem; font-weight: 800; padding: .2rem .9rem; border-radius: theme('borderRadius.pill'); margin-bottom: .8rem; }
 .c4-level-price { position: relative; z-index: 1; grid-column: 3; background: theme('colors.white'); padding: 1.25rem; border-radius: 1.25rem; box-shadow: theme('boxShadow.raise'); }
 .c4-level-price .c4-checks { font-size: .85rem; margin-block: .5rem 1rem; }
+/* Inline course terms need body spacing even when the amount uses display type. */
+.c4-level-price .c4-price strong { display: block; font-size: 1rem; line-height: 1.5; letter-spacing: normal; }
+.c4-level-price .c4-price strong span { font-size: inherit; }
 .c4-level-price .c4-button { font-size: .85rem; padding-inline: .6rem; gap: .4rem; width: 100%; }
 .c4-outcomes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 4fr); gap: 1.5rem; margin-block: 2rem; }
 .c4-outcomes > div:first-child { padding-right: .5rem; }
@@ -385,6 +388,7 @@ html:not(.js) .fs-form { display: none; }
   .c4-level-copy > p:last-child { margin-top: 1.5rem; }
   .c4-level-price { margin-inline: 1rem; width: calc(100% - 2rem); display: grid; grid-template-columns: 1fr 1.5fr; gap: .3rem .6rem; border: 1px solid theme('colors.rule'); }
   .c4-level-price .c4-checks { margin: 0; font-size: .8rem; }
+  .c4-level-price .c4-price { grid-column: 1 / -1; min-width: 0; }
   .c4-level-price [data-course-door] { grid-column: 1 / -1; margin-top: .5rem; }
   .c4-level-price .c4-button { min-height: 44px; font-size: .95rem; }
   .c4-level-hero + .c4-benefits .c4-benefit-grid { grid-template-columns: 1fr; }

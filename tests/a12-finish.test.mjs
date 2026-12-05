@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { CURRICULUM_A12 as curriculum } from '../src/data/curricula/a12.js';
 import { anyCurriculumFor, curriculumPath } from '../src/data/curricula/index.js';
-import { courseMetaFor, checkpointMinutesEstimate, lektionMinutesEstimate } from '../src/data/curricula/meta.js';
+import * as courseMeta from '../src/data/curricula/meta.js';
 import { courseTestDescription } from '../src/data/courseTests/index.js';
 import { buildLesson, planPractice } from '../src/lib/lesson/buildLesson.js';
 import * as checkpoint from '../src/lib/checkpoint/buildCheckpoint.js';
@@ -222,7 +222,7 @@ test('the A1.2 home renders its path and completion in the selected language', a
     stubs['../contexts/SubscriptionContext'] = { useSubscription: () => ({}) };
     stubs['react-router-dom'] = { Link: 'Link', useSearchParams: () => [new URLSearchParams()] };
     // Phase B resolves orientation by level; use the real A1.2 provider in the rendered home.
-    stubs['../data/curricula/meta.js'] = { courseMetaFor, checkpointMinutesEstimate, lektionMinutesEstimate };
+    stubs['../data/curricula/meta.js'] = courseMeta;
     stubs['../data/curricula/index.js'] = { curriculumPath };
     stubs['../config/levels.js'] = { LEVEL_ORDER: ['A1.1', 'A1.2', 'A2.1'] };
     stubs['../config/freeTier.js'] = { isLevelFree: () => false, freeLektionen: () => 0 };
@@ -237,6 +237,10 @@ test('the A1.2 home renders its path and completion in the selected language', a
     stubs['../config/lemonsqueezy.js'] = { LEMONSQUEEZY_CONFIG: { levelCourses: {} } };
     const { default: Home } = await loadJsxModule(path, stubs);
     const tree = state.render(Home, { curriculum });
+    const { parts, lo, hi } = courseMeta.lektionPartEstimate(curriculum.lektionen[0]);
+    if (!complete) assert.ok(text(tree).includes(lang === 'de'
+      ? `${parts} Teile à ca. ${lo}–${hi} Min.` : `${parts} parts, about ${lo}–${hi} min each`));
+    assert.ok(text(tree).includes(courseTestDescription(curriculum.testSlug, lang)));
     if (lang === 'de') {
       assert.match(text(tree), /Deutsch\s+A1.2/);
       assert.doesNotMatch(text(tree), /\b(?:German|Chapter|words|done|Course|Continue|Final test|Lektionen open)\b/);
