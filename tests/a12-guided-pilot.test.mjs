@@ -17,7 +17,7 @@ const pool = JSON.parse(read('src/data/lessonPools/a12.json'));
 const pilot = c.lektionen[0];
 const build = (l = pilot, attempt = 1) => buildLesson({ curriculum: c, lektion: l, pool, attempt });
 
-test('every guided Lektion covers its scene and can-dos while Lektionen 11–12 stay legacy', () => {
+test('every guided Lektion covers its scene and can-dos while Lektionen 12–12 stay legacy', () => {
   assert.equal(pilot.flow, 'guided');
   assert.equal(pilot.guided.chunks.length, 5);
   assert.equal(pilot.guided.read.questions.length, 2);
@@ -32,7 +32,8 @@ test('every guided Lektion covers its scene and can-dos while Lektionen 11–12 
   assert.equal(c.lektionen[7].flow, 'guided');
   assert.equal(c.lektionen[8].flow, 'guided');
   assert.equal(c.lektionen[9].flow, 'guided');
-  for (const l of c.lektionen.slice(10)) assert.equal(l.flow, undefined);
+  assert.equal(c.lektionen[10].flow, 'guided');
+  for (const l of c.lektionen.slice(11)) assert.equal(l.flow, undefined);
   for (const curriculum of Object.values(CURRICULA)) {
     assert.deepEqual(guidedFindings(curriculum), []);
     for (const l of curriculum.lektionen.filter(l => l.flow === 'guided')) {

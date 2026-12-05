@@ -2,20 +2,20 @@
 // answer (normalizeAnswer). Do not edit by hand; run the script after course text changes.
 export const COURSE_WORDS = new Set(`
 aa aaa aab aac aad aadf ab abaa abbd abc abend abende abends aber abf abfahren abfahrt abfahrten
-abff abgelehnt abholen ablehnen abschied absicht ac acc ace acht achten achtundvierzig achtung
-achtzehn achtzig ad adae adb adjektiv adresse adressen ae aed aef aemter aendern aendert aenderung
-aerzte aerztin aeu af afa afb afe akkusativ akkusativartikel aktuelle ali alkohol alkoholische alle
-alles alltag alphabet als also alt alter am amt an ana anas andere anderen anders anfang angabe
-angaben angeben angebot angebote angegeben angegebenen angenommen angewendet ankommen ankuenfte
-ankunft anmeldeformular anmelden anmeldung annehmen anrede anruf anrufen antwort antworten anweisung
-anzeige anzeigen anziehen apotheke apotheken approximately april arabisch arbeit arbeite arbeiten
-arbeitest arbeitet arbeitgeber arbeitsplatz arbeitstag arm arme artikel arzt arztpraxis au auch auf
-auffordern aufgabe aufgaben aufgeschrieben aufgestanden aufmachen aufschreiben aufstehe aufstehen
-auftrag auge augen august aus ausdruck ausdruecken ausfluege ausflug ausfuellen ausgehen
+abff abgelehnt abholen ablehnen abschied absicht ac aca acc ace acf acht achten achtundvierzig
+achtung achtzehn achtzig ad adae adb adjektiv adresse adressen ae aed aef aemter aendern aendert
+aenderung aerzte aerztin aeu af afa afb afe akkusativ akkusativartikel aktuelle ali alkohol
+alkoholische alle alles alltag alphabet als also alt alter am amt an ana anas andere anderen anders
+anfang angabe angaben angeben angebot angebote angegeben angegebenen angenommen angewendet ankommen
+ankuenfte ankunft anmeldeformular anmelden anmeldung annehmen anrede anruf anrufen antwort antworten
+anweisung anzeige anzeigen anziehen apotheke apotheken approximately april arabisch arbeit arbeite
+arbeiten arbeitest arbeitet arbeitgeber arbeitsplatz arbeitstag arm arme artikel arzt arztpraxis au
+auch auf auffordern aufgabe aufgaben aufgeschrieben aufgestanden aufmachen aufschreiben aufstehe
+aufstehen auftrag auge augen august aus ausdruck ausdruecken ausfluege ausflug ausfuellen ausgehen
 ausgetauscht aushang aussage aussagen aussagesatz aussehen ausserdem aussprechen aussteigen ausstieg
-auto autos ba baa baby babys badezimmer baeuche baf bahn bahnen bahnhoefe bahnhof bald balkon
+auto autos ba baa babf baby babys badezimmer baeuche baf bahn bahnen bahnhoefe bahnhof bald balkon
 balkone bank banken bauch bb bba bc bd bdbe bdc bdcb bdcec bdd bde bdf be beaf beantworten
-beantwortet beb bec beca becker bedeutung bef beginn beginnen beginnt begleiten begruessen
+beantwortet beb bec beca becker bedeutung bef begann beginn beginnen beginnt begleiten begruessen
 begruessung behaelt bei beide beiden beim bein beine bekannt bekannten bekomme bekommen bekommt ben
 benannt benennen benutzen benutzt berg berger berlin beruf berufe beruflich beschreiben beschreibt
 beschrieben beschwerden besichtigen besitzer besitzern besprochen besser bestellen bestellt bestimmt
@@ -28,37 +28,37 @@ buch buchstabe buchstaben buchstabiere buchstabieren buchstabiert buchstabierten
 buergerbuero buero bueros bus busse ca caa cad café cafés cb cbe cc ccd cd cdc cdf ce ced cede cee
 cent cf cfb chakiri charakter checkpoint chef chefin chefinnen chefs chen cke computer da dac dach
 daecher daee dafuer dahin dahinter damen dan danach dank danke dann darauf darf darueber darum das
-dass daten dativ datum dauer davon davor dazu db dba dbc dbd dbf dc dca dcba dcc dcd dcfa dd dda ddc
-de dea decke decken dein deine deiner dem den denken denn der dert des deshalb deutsch deutschland
-dezember df dfb dfc dfdf dfe dff dich die dienstag dienstage diese diesem diesen dieser dieses
-diesmal dinge diphthong dir direkt direktes doch donnerstag donnerstage dort dorthin drei dreissig
-dreiundsiebzig dreizehn drit dritte dritten drittens drittes du duerfen durch durchsage durchsagen
-durst durstig dusche duschen ea eae eaf eb ebb ebbc ebf ec ecaab ecb ecf ecke ecken ed eda edd eddf
-ede edf ee eea eec eed eede eedff eef ef efc efcb efd efe ei eier eigene eigenen eigenschaft ein
-eine einem einen einer eines einfach einfache einfuegen eingaenge eingang eingebracht eingekauft
-eingeladen einige einkauf einkaufen einladen einladung eins einsteigen einundzwanzig einzahl
-einzelkind einzelkinder einzeln elf eltern en ende endet endung endungen englisch enthaelt
-entschuldigung er erdgeschoss erdgeschosse erfinden erfolg ergaenzen erkaeltung erkaeltungen
-erkennen erklaeren erklaert erlaubnis erlaubt erledigen erledigungen erst erste ersten erster ert
-erwartet erzaehlen erzaehlt es esse essen eszett et etwas eu euer eure euro extra eː fa fad
-faehigkeit faehr faehrst faehrt faellt faengt fafefeb fahr fahre fahren fahrer fahrerin fahrerinnen
-fahrkarte fahrkarten fahrplaene fahrplan fahrpreis fahrrad fahrraeder fahrt fahrten fahrzeiten
-fallend fallende falsch familie familien familienfoto familienfotos familienmitglieder familienname
-familienstand farbe farben fb fbcb fbe fc fd fdb fdf fdfd fe feb februar fed fef fehlende fehlt fei
-feier feiere feiern feiert feminin femininen feminines fenster ferien fern fernsehen fernseher fest
-feste festen fester ff fff fieber film filme finden findet firma firmen fisch fische fischer fleisch
-fliege fliegen fliegt flohmaerkte flohmarkt flug flughaefen flughafen flugzeug flugzeuge flur flure
-foermlich folgen folgt fon form formellen formular formulare formulieren fortschritt foto fotos
-frage fragen fragewort fragt frau frauen frei freitag freitage freizeit fremde freuen freund freunde
-freunden freundin freundinnen freut frueh frueher fruehstueck fruehstuecke fruehstuecken
-fruehstueckt fuellen fuenf fuenfundvierzig fuenfzehn fuenfzig fuer fuesse full funktionieren
-funktioniert fuss fussbaelle fussball gaerten gaeste gang ganz ganze ganzen ganzes garage garagen
-garten gast ge geantwortet gearbeitet gebe geben gebeten geboren gebrauchen geburtsdaten
-geburtsdatum geburtstag geburtstage geehrte geehrter gefaellt gefahren gefallen gefeiert gefragt
-gefuehrt gefunden gegangen gegeben gegebene gegen gegenstaende gegessen gehe gehen gehoeren gehoert
-gehoerten geholt gehst geht gekauft gekocht gekommen gel gelb geld gelernt gemacht gemeinsame
-gemeint gemuese genannt genauso genus ger geradeaus geraet geraete gern gerne gerner ges gesagt
-geschaeft geschaefte geschenk geschenke geschrieben geschwister gesicht gesichter gespraech
+dass daten dativ datum dauer dauert davon davor dazu db dba dbc dbd dbf dc dca dcba dcc dcd dcdbbc
+dce dcfa dd dda ddb ddc de dea decke decken dein deine deiner dem den denken denn der dert des
+deshalb deutsch deutschland dezember df dfb dfc dfdf dfe dff dich die dienstag dienstage diese
+diesem diesen dieser dieses diesmal dinge diphthong dir direkt direktes doch donnerstag donnerstage
+dort dorthin drei dreissig dreiundsiebzig dreizehn drit dritte dritten drittens drittes du duerfen
+durch durchsage durchsagen durst durstig dusche duschen ea eae eaf eb ebb ebbc ebf ec ecaab ecb ecf
+ecke ecken ed eda edd eddf ede edf ee eea eec eed eede eedff eef ef efc efcb efd efe ei eier eigene
+eigenen eigenschaft ein eine einem einen einer eines einfach einfache einfuegen eingaenge eingang
+eingebracht eingekauft eingeladen einige einkauf einkaufen einladen einladung eins einsteigen
+einundzwanzig einzahl einzelkind einzelkinder einzeln elf eltern en ende endet endung endungen
+englisch enthaelt entschuldigung er erdgeschoss erdgeschosse erfinden erfolg ergaenzen erkaeltung
+erkaeltungen erkennen erklaeren erklaert erlaubnis erlaubt erledigen erledigungen erst erste ersten
+erster ert erwartet erzaehlen erzaehlt es esse essen eszett et etwas eu euer eure euro extra eː fa
+fac fad faehigkeit faehr faehrst faehrt faellt faengt fafefeb fahr fahre fahren fahrer fahrerin
+fahrerinnen fahrkarte fahrkarten fahrplaene fahrplan fahrpreis fahrrad fahrraeder fahrt fahrten
+fahrzeiten fallend fallende falsch familie familien familienfoto familienfotos familienmitglieder
+familienname familienstand farbe farben fb fbac fbcb fbe fc fcfb fd fdb fdf fdfd fe fea feb februar
+fed fef fehlende fehlt fei feier feiere feiern feiert feminin femininen feminines fenster ferien
+fern fernsehen fernseher fest feste festen fester ff ffa fff fieber film filme finden findet firma
+firmen fisch fische fischer fleisch fliege fliegen fliegt flohmaerkte flohmarkt flug flughaefen
+flughafen flugzeug flugzeuge flur flure foermlich folgen folgt fon form formellen formular formulare
+formulieren fortschritt foto fotos frage fragen fragewort fragt frau frauen frei freitag freitage
+freizeit fremde freuen freund freunde freunden freundin freundinnen freut frueh frueher fruehstueck
+fruehstuecke fruehstuecken fruehstueckt fuellen fuenf fuenfundvierzig fuenfzehn fuenfzig fuer fuesse
+full funktionieren funktioniert fuss fussbaelle fussball gaerten gaeste gang ganz ganze ganzen
+ganzes garage garagen garten gast ge geantwortet gearbeitet gebe geben gebeten geboren gebrauchen
+geburtsdaten geburtsdatum geburtstag geburtstage geehrte geehrter gefaellt gefahren gefallen
+gefeiert gefragt gefuehrt gefunden gegangen gegeben gegebene gegen gegenstaende gegessen gehe gehen
+gehoeren gehoert gehoerten geholt gehst geht gekauft gekocht gekommen gel gelb geld gelernt gemacht
+gemeinsame gemeint gemuese genannt genauso genus ger geradeaus geraet geraete gern gerne gerner ges
+gesagt geschaeft geschaefte geschenk geschenke geschrieben geschwister gesicht gesichter gespraech
 gesprochen gestellt gestern gesund gesundheit getanzt getraenk getraenke getrinkt getrunken gewesen
 gewitter gewohnheiten gezahlt gezeigt geː gibt glaeser glas glatter gleich gleis gleise gluecklich
 goennen grad groe groesse groessen gross grosse grossem grossen grosses gruen gruesse gruessen

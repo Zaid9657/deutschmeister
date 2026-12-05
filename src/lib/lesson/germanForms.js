@@ -21,7 +21,7 @@ ausruhen:r beeilen:r fühlen:rp kümmern:r bewegen:ar beschäftigen:ar erholen:r
 reden:i diskutieren:i kontrollieren:a korrigieren:a markieren:a notieren:a ergänzen:a faxen:a mailen:ad drucken:a kopieren:a scannen:a surfen:i posten:a skypen:i
 parken:a tanken:a landen:il starten:i radeln:iw bauen:a pflanzen:a gießen:a kehren:a wischen:a saugen:a decken:a schneidern:a töpfern:a filmen:a blättern:i
 schaffen:a nutzen:a mögen:a verzichten:i gärtnern:i belegen:a versuchen:a stammen:il lauten:m zeigen:a reichen:Da knurren:i verlangen:a boxen:i kegeln:i puzzeln:i musizieren:i jonglieren:i rudern:i segeln:i tauchen:i grillen:a würfeln:i stimmen:i funktionieren:i leuchten:i schalten:a
-schmerzen:D vereinbaren:a bedeuten:a wechseln:a vermissen:a bemerken:a bearbeiten:a überlegen:arc verdienen:a entschuldigen:ar erwarten:a folgen:D blühen:i lächeln:i quatschen:i plaudern:i
+schmerzen:D vereinbaren:a wehen:i bedeuten:a wechseln:a vermissen:a bemerken:a bearbeiten:a überlegen:arc verdienen:a entschuldigen:ar erwarten:a folgen:D blühen:i lächeln:i quatschen:i plaudern:i
 unterrichten:a betreuen:a operieren:a putzen:a servieren:ad kassieren:a programmieren:a übersetzen:a liefern:ad renovieren:a streicheln:a dekorieren:a begleiten:a
 tätigen:a teilen:a zählen:a wünschen:ad leisten:ad kuscheln:i jobben:i spenden:a rechnen:i klappen:i existieren:i landen:il stecken:lw hören:ac führen:a nennen:a`;
 // infinitive:what it takes:er-form:participle[:s = with sein]
@@ -44,7 +44,7 @@ auf|wachen:i auf|hören:i auf|passen:i auf|hängen:a auf|schreiben:a auf|essen:a
 ein|kaufen:a ein|schalten:a ein|laden:a ein|steigen:il ein|schlafen:i ein|packen:a ein|ziehen:iw ein|räumen:a ein|treten:i fern|sehen:i hin|legen:ar hin|gehen:i hin|fahren:i hin|stellen:a kennen|lernen:a los|fahren:i los|gehen:i los|laufen:i
 mit|bringen:ad mit|kommen:i mit|machen:a mit|nehmen:a mit|fahren:i mit|spielen:i mit|feiern:i mit|gehen:i nach|denken:i nach|sehen:a nach|schauen:a nach|fragen:i statt|finden:i um|steigen:il um|ziehen:i vor|bereiten:ar vorbei|kommen:i
 vorbei|schauen:i vor|haben:a vor|lesen:ad vor|stellen:ar weg|gehen:i weg|fahren:i weg|bringen:a weiter|machen:i weiter|arbeiten:i weiter|fahren:i zu|machen:a zu|hören:D zu|sagen:i zu|schauen:D zurück|kommen:i zurück|fahren:iw zurück|rufen:a zurück|gehen:i
-zusammen|arbeiten:i zusammen|sitzen:i ab|sagen:ai ab|geben:a ab|reisen:i ab|nehmen:ai her|kommen:i dabei|haben:a dabei|sein:i da|sein:i frei|haben:i teil|nehmen:i spazieren|gehen:i ab|schließen:a ab|trocknen:a ab|stellen:a an|gehen:i
+zusammen|arbeiten:i zusammen|sitzen:i an|dauern:i ab|sagen:ai ab|geben:a ab|reisen:i ab|nehmen:ai her|kommen:i dabei|haben:a dabei|sein:i da|sein:i frei|haben:i teil|nehmen:i spazieren|gehen:i ab|schließen:a ab|trocknen:a ab|stellen:a an|gehen:i
 auf|setzen:a auf|gehen:i auf|bauen:a aus|suchen:a aus|geben:a aus|leihen:a aus|stellen:ad bei|bringen:ad ein|richten:a ein|stellen:a fertig|machen:a her|bringen:a mit|helfen:i mit|singen:i nach|holen:a um|arbeiten:i vor|kochen:a vor|gehen:i vor|schlagen:ad weiter|lernen:i zu|bereiten:a zu|nehmen:i
 zurück|geben:a zurück|bringen:a zusammen|kommen:i zusammen|leben:i zusammen|wohnen:i wieder|kommen:i wieder|sehen:a frei|nehmen:a hin|setzen:r um|sehen:r aus|üben:a ab|waschen:a auf|holen:a ein|nehmen:a weg|räumen:a sauber|machen:a weh|tun:D`;
 const STEM_E = /(?:[dt]|chn|ffn|dm|tm|gn)$/u; // arbeitet, öffnet

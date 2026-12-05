@@ -297,3 +297,16 @@ The check validates the named garment, comparison direction, recipient and the f
 Both curriculum validators, duplicate checking, lint, and the complete SPA and offline Astro build passed. Built HTML verification checked 149 pages. Both 390 px check rounds earned four abilities and opened right-to-left Arabic help. The Windows suite ran 3,584 tests with 3,324 passes and the same 260 failing names as main at 7abf5c23. The replays matched 18,310 frozen A1.1 outcomes and 1,683 earlier A1.2 outcomes and hints.
 
 The fourth independent review passed after 120 blind replies. It found no wrong answers praised and no valid answers refused. Five replies stayed unverified, including two natural replies beginning with Dann. Additional probes introduced no new unverified forms and both complete conversations earned all four abilities after correcting wrong replies. The review found no content blocker. The second practice draw showed the informal coat question and its Arabic help in Chrome. The mobile check displayed separate feedback for an article error, a verb agreement error and a spelling retry.
+
+
+### Lektion 11
+
+**Wie ist das Wetter?**
+
+Ana and Tim talk about current weather, the seasons and what happens after rain. The six-turn checks cover a current description, the temperature, both seasons, the duration of rain and the learner's destination. The next hook leads into a conversation about a party.
+
+The grader matches the temperature, unit and sign, the stated seasonal facts and both the rain boundary and the destination. The seasonal prompts explicitly ask the learner to use both stated facts. The original writing task remains.
+
+Both curriculum validators, duplicate checking, lint, and the complete SPA and offline Astro build passed. Built HTML verification checked 149 pages. Both 390 px check rounds earned four abilities and opened right-to-left Arabic help. The Windows suite ran 3,591 tests with 3,331 passes and the same 260 failing names as main at 7abf5c23. The replays matched 18,310 frozen A1.1 outcomes and 1,988 earlier A1.2 outcomes and hints.
+
+The second independent review passed after 120 blind replies, with no wrong answers praised or valid answers refused and four unverified. It counted nine unverified events across 147 replies, including repeated probes. It documented why seit einem Montag is grammatically possible and retained the original sample labels. Both conversations earned all four abilities after correcting wrong replies. The review found no content blocker. The sound model, correct answer and explanation agree on Ge-WIT-ter, and the Arabic rule distinguishes a continuing week from a week ago.

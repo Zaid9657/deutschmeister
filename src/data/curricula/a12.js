@@ -8410,105 +8410,841 @@ export const CURRICULUM_A12 = {
       }
     },
     {
-      nr: 11,
-      id: 'a1.2-l11',
-      slug: 'wie-ist-das-wetter',
-      title: 'Wie ist das Wetter?',
-      situation: 'Wetter und Jahreszeiten',
-      handlungsfeld: 'Alltag: über das Wetter sprechen',
-      canDo: [
-        'Ich kann sagen, wie das Wetter heute ist.',
-        'Ich kann die Temperatur in Grad nennen.',
-        'Ich kann sagen, wie das Wetter im Sommer und im Winter ist.',
-        'Ich kann sagen, seit wann es regnet.',
+      "nr": 11,
+      "id": "a1.2-l11",
+      "slug": "wie-ist-das-wetter",
+      "title": "Wie ist das Wetter?",
+      "situation": "Wetter und Jahreszeiten",
+      "handlungsfeld": "Alltag: über das Wetter sprechen",
+      "canDo": [
+        "Ich kann sagen, wie das Wetter heute ist.",
+        "Ich kann die Temperatur in Grad nennen.",
+        "Ich kann sagen, wie das Wetter im Sommer und im Winter ist.",
+        "Ich kann sagen, seit wann es regnet."
       ],
-      examTeile: ['Hören Teil 3', 'Sprechen Teil 2', 'Schreiben Teil 1'],
-      grammarSlugs: ['dative-prepositions-intro', 'basic-sentence-structure'],
-      primarySlug: 'dative-prepositions-intro',
-      minutes: 15,
-      wortfeld: [
-        { de: 'das Wetter', word: 'Wetter', article: 'das', plural: '—', en: 'weather', wordId: 'a0851ddb-2700-4c1b-8832-43509cf4e6cf' },
-        { de: 'der Regen', word: 'Regen', article: 'der', plural: '—', en: 'rain', wordId: '6eae65fa-5294-4088-98fd-4a018b47a735' },
-        { de: 'regnen', word: 'regnen', article: null, plural: null, en: 'to rain', wordId: 'a089c0f1-4e30-43bd-b431-42a362604ccd' },
-        { de: 'der Schnee', word: 'Schnee', article: 'der', plural: '—', en: 'snow', wordId: 'e36f1a51-1c06-440b-8cc7-a5d98834dd0f' },
-        { de: 'schneien', word: 'schneien', article: null, plural: null, en: 'to snow', wordId: 'dd1fa1ef-9d1f-4739-8f18-908e3c1e180a' },
-        { de: 'die Sonne', word: 'Sonne', article: 'die', plural: '—', en: 'sun', wordId: '20981a4e-fbac-4dd7-af79-39ab73d40e2b' },
-        { de: 'sonnig', word: 'sonnig', article: null, plural: null, en: 'sunny', wordId: 'bb575dc6-c790-48f2-8c49-58cb073a21dc' },
-        { de: 'die Wolke', word: 'Wolke', article: 'die', plural: 'Wolken', en: 'cloud', wordId: '6e580815-beb6-418e-a0f4-cb2039c14941' },
-        { de: 'wolkig', word: 'wolkig', article: null, plural: null, en: 'cloudy', wordId: '576ed14b-6df3-4fac-b5cd-e9002691d01c' },
-        { de: 'der Wind', word: 'Wind', article: 'der', plural: '—', en: 'wind', wordId: '6b40474c-7baf-41c9-a303-c92925fe6a9e' },
-        { de: 'windig', word: 'windig', article: null, plural: null, en: 'windy', wordId: '3672ec34-1f26-4ff5-b22e-7e9ae67fcfb7' },
-        { de: 'das Gewitter', word: 'Gewitter', article: 'das', plural: 'Gewitter', en: 'thunderstorm', wordId: 'f5721c99-1ca7-4e74-971c-df81a4acf224' },
-        { de: 'der Grad', word: 'Grad', article: 'der', plural: 'Grad', en: 'degree', wordId: '74dcdbbc-5f88-45dc-b2bc-826b3a214ea8' },
-        { de: 'die Temperatur', word: 'Temperatur', article: 'die', plural: 'Temperaturen', en: 'temperature', wordId: 'b51d1900-e5c9-4aca-9fea-c97e9b36f9f2' },
-        { de: 'der Sommer', word: 'Sommer', article: 'der', plural: 'Sommer', en: 'summer', wordId: '0492dd0c-3134-4adb-aa54-0d62babf5fd4' },
-        { de: 'der Winter', word: 'Winter', article: 'der', plural: 'Winter', en: 'winter', wordId: '035a2260-b7ee-4c97-8fa5-19c3fa33815f' },
-        { de: 'die Jahreszeit', word: 'Jahreszeit', article: 'die', plural: 'Jahreszeiten', en: 'season', wordId: '5ffa8aa3-7dce-48df-b325-54320b8901ff' },
-        { de: 'kalt', word: 'kalt', article: null, plural: null, en: 'cold', wordId: 'ea1aa9b9-fc98-4a69-ba58-2ee5d362a77c' },
-        { de: 'warm', word: 'warm', article: null, plural: null, en: 'warm', wordId: '0f405621-8137-4e2c-a69b-205f0b41cf0a' },
+      "examTeile": [
+        "Hören Teil 3",
+        "Sprechen Teil 2",
+        "Schreiben Teil 1"
       ],
-      dialog: {
-        title: 'Seit einer Woche regnet es',
-        // Tim und Lena teilen sich in Lektion 8 eine WG — „bei dir“ und „bei uns“ setzen aber zwei
-      // Wohnorte voraus. Ana wohnt nicht bei ihnen und kommt aus Marokko: derselbe Dativ, ohne Umzug.
-      setting: 'Tim fragt Ana nach dem Wetter in Marokko.',
-        lines: [
-          { speaker: 'Tim', de: 'Wie ist das Wetter im Sommer bei dir?', en: 'What is the weather like in summer where you are?' },
-          { speaker: 'Ana', de: 'Im Sommer ist es sonnig, bei dreißig Grad.', en: 'In summer it is sunny, around thirty degrees.' },
-          { speaker: 'Tim', de: 'Und im Winter? Bei uns schneit es oft.', en: 'And in winter? Where we live it often snows.' },
-          { speaker: 'Ana', de: 'Bei uns kommt der Schnee nie. Die Sonne ist immer warm.', en: 'Where I live, the snow never comes. The sun is always warm.' },
-          { speaker: 'Tim', de: 'Seit einer Woche regnet es. Es ist wolkig.', en: 'It has been raining for a week. It is cloudy.' },
-          { speaker: 'Ana', de: 'Die Wolke ist da und der Wind ist kalt.', en: 'The cloud is there and the wind is cold.' },
-          { speaker: 'Tim', de: 'Heute ist es windig. Am Abend kommt ein Gewitter.', en: 'Today it is windy. In the evening a thunderstorm is coming.' },
-          { speaker: 'Ana', de: 'Die Temperatur ist bei zehn Grad. Zum Bahnhof gehe ich nicht.', en: 'The temperature is around ten degrees. I am not walking to the station.' },
-          { speaker: 'Tim', de: 'Vor einer Woche war es warm. Welche Jahreszeit ist bei dir schön?', en: 'A week ago it was warm. Which season is nice where you are?' },
-          { speaker: 'Ana', de: 'Der Sommer. Nach dem Regen gehe ich zur Brücke.', en: 'Summer. After the rain I walk to the bridge.' },
-        ],
-      },
-      pretest: {
-        promptDe: 'Sagen Sie, wie das Wetter heute ist.',
-        promptEn: 'Say what the weather is like today.',
-        model: 'Heute ist es sonnig.',
-        accepted: ['Heute ist', 'Es ist', 'Das Wetter ist'],
-      },
-      notice: {
-        title: 'Präpositionen mit Dativ',
-        bodyDe: 'Nach mit, nach, bei, seit, von, zu und aus steht der Dativ: **nach dem** Regen, **bei** zehn Grad, **seit einer** Woche. Auch vor + Zeit: **vor einer** Woche. In dem wird **im** Sommer, an dem **am** Abend, zu der **zur** Brücke, zu dem **zum** Bahnhof — die Wendungen aus Lektion 1.',
-        bodyEn: 'After mit, nach, bei, seit, von, zu and aus comes the dative: **nach dem** Regen, **bei** zehn Grad, **seit einer** Woche (for a week). Also vor with time: **vor einer** Woche (a week ago). in dem → **im** Sommer, an dem → **am** Abend, zu der → **zur** Brücke, zu dem → **zum** Bahnhof — the phrases from Lektion 1.',
-        examples: ['Seit einer Woche regnet es. Es ist wolkig.', 'Der Sommer. Nach dem Regen gehe ich zur Brücke.'],
-        ruleSlug: 'dative-prepositions-intro',
-      },
-      // „Sonne“ [ˈzɔnə] hat ein KURZES, offenes o — der Kontrast heißt langes e gegen kurzes o.
-      phonetik: { focus: 'Langes e, kurzes o: Schnee – Sonne', items: ['der SCHNEE', 'die SON-ne', 'das GE-wit-ter'] },
-      hoeren: { kind: 'dictation', lines: [1, 4] },
-      sprechen: {
-        readAloud: [0, 9],
-        open: {
-          teil: 'Sprechen Teil 2',
-          promptDe: 'Fragen und antworten Sie zum Thema Wetter: Sommer? Winter? Temperatur?',
-          promptEn: 'Ask and answer questions about the weather: summer? winter? temperature?',
-          hintWords: ['das Wetter', 'sonnig', 'die Temperatur'],
-          // Sie — Teil 2 spielt mit einem Prüfungspartner.
-          anrede: 'Sie',
-          // Der ehrliche Rest: keine der zwölf A1.2-Missionen handelt vom Wetter. Ein Etikett ohne
-          // Mission wäre schlechter als die Lücke — RULE 13 steht deshalb auf 1, nicht auf 0.
-          missionOrder: null,
+      "grammarSlugs": [
+        "dative-prepositions-intro",
+        "basic-sentence-structure"
+      ],
+      "primarySlug": "dative-prepositions-intro",
+      "minutes": 15,
+      "wortfeld": [
+        {
+          "de": "das Wetter",
+          "word": "Wetter",
+          "article": "das",
+          "plural": "—",
+          "en": "weather",
+          "wordId": "a0851ddb-2700-4c1b-8832-43509cf4e6cf"
         },
+        {
+          "de": "der Regen",
+          "word": "Regen",
+          "article": "der",
+          "plural": "—",
+          "en": "rain",
+          "wordId": "6eae65fa-5294-4088-98fd-4a018b47a735"
+        },
+        {
+          "de": "regnen",
+          "word": "regnen",
+          "article": null,
+          "plural": null,
+          "en": "to rain",
+          "wordId": "a089c0f1-4e30-43bd-b431-42a362604ccd"
+        },
+        {
+          "de": "der Schnee",
+          "word": "Schnee",
+          "article": "der",
+          "plural": "—",
+          "en": "snow",
+          "wordId": "e36f1a51-1c06-440b-8cc7-a5d98834dd0f"
+        },
+        {
+          "de": "schneien",
+          "word": "schneien",
+          "article": null,
+          "plural": null,
+          "en": "to snow",
+          "wordId": "dd1fa1ef-9d1f-4739-8f18-908e3c1e180a"
+        },
+        {
+          "de": "die Sonne",
+          "word": "Sonne",
+          "article": "die",
+          "plural": "—",
+          "en": "sun",
+          "wordId": "20981a4e-fbac-4dd7-af79-39ab73d40e2b"
+        },
+        {
+          "de": "sonnig",
+          "word": "sonnig",
+          "article": null,
+          "plural": null,
+          "en": "sunny",
+          "wordId": "bb575dc6-c790-48f2-8c49-58cb073a21dc"
+        },
+        {
+          "de": "die Wolke",
+          "word": "Wolke",
+          "article": "die",
+          "plural": "Wolken",
+          "en": "cloud",
+          "wordId": "6e580815-beb6-418e-a0f4-cb2039c14941"
+        },
+        {
+          "de": "wolkig",
+          "word": "wolkig",
+          "article": null,
+          "plural": null,
+          "en": "cloudy",
+          "wordId": "576ed14b-6df3-4fac-b5cd-e9002691d01c"
+        },
+        {
+          "de": "der Wind",
+          "word": "Wind",
+          "article": "der",
+          "plural": "—",
+          "en": "wind",
+          "wordId": "6b40474c-7baf-41c9-a303-c92925fe6a9e"
+        },
+        {
+          "de": "windig",
+          "word": "windig",
+          "article": null,
+          "plural": null,
+          "en": "windy",
+          "wordId": "3672ec34-1f26-4ff5-b22e-7e9ae67fcfb7"
+        },
+        {
+          "de": "das Gewitter",
+          "word": "Gewitter",
+          "article": "das",
+          "plural": "Gewitter",
+          "en": "thunderstorm",
+          "wordId": "f5721c99-1ca7-4e74-971c-df81a4acf224"
+        },
+        {
+          "de": "der Grad",
+          "word": "Grad",
+          "article": "der",
+          "plural": "Grad",
+          "en": "degree",
+          "wordId": "74dcdbbc-5f88-45dc-b2bc-826b3a214ea8"
+        },
+        {
+          "de": "die Temperatur",
+          "word": "Temperatur",
+          "article": "die",
+          "plural": "Temperaturen",
+          "en": "temperature",
+          "wordId": "b51d1900-e5c9-4aca-9fea-c97e9b36f9f2"
+        },
+        {
+          "de": "der Sommer",
+          "word": "Sommer",
+          "article": "der",
+          "plural": "Sommer",
+          "en": "summer",
+          "wordId": "0492dd0c-3134-4adb-aa54-0d62babf5fd4"
+        },
+        {
+          "de": "der Winter",
+          "word": "Winter",
+          "article": "der",
+          "plural": "Winter",
+          "en": "winter",
+          "wordId": "035a2260-b7ee-4c97-8fa5-19c3fa33815f"
+        },
+        {
+          "de": "die Jahreszeit",
+          "word": "Jahreszeit",
+          "article": "die",
+          "plural": "Jahreszeiten",
+          "en": "season",
+          "wordId": "5ffa8aa3-7dce-48df-b325-54320b8901ff"
+        },
+        {
+          "de": "kalt",
+          "word": "kalt",
+          "article": null,
+          "plural": null,
+          "en": "cold",
+          "wordId": "ea1aa9b9-fc98-4a69-ba58-2ee5d362a77c"
+        },
+        {
+          "de": "warm",
+          "word": "warm",
+          "article": null,
+          "plural": null,
+          "en": "warm",
+          "wordId": "0f405621-8137-4e2c-a69b-205f0b41cf0a"
+        }
+      ],
+      "dialog": {
+        "title": "Seit einer Woche regnet es",
+        "setting": "Tim fragt Ana nach dem Wetter in Marokko.",
+        "lines": [
+          {
+            "speaker": "Tim",
+            "de": "Wie ist das Wetter im Sommer bei dir?",
+            "en": "What is the weather like in summer where you are?"
+          },
+          {
+            "speaker": "Ana",
+            "de": "Im Sommer ist es sonnig, bei dreißig Grad.",
+            "en": "In summer it is sunny, around thirty degrees."
+          },
+          {
+            "speaker": "Tim",
+            "de": "Und im Winter? Bei uns schneit es oft.",
+            "en": "And in winter? Where we live it often snows."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Bei uns kommt der Schnee nie. Die Sonne ist immer warm.",
+            "en": "Where I live, the snow never comes. The sun is always warm."
+          },
+          {
+            "speaker": "Tim",
+            "de": "Seit einer Woche regnet es. Es ist wolkig.",
+            "en": "It has been raining for a week. It is cloudy."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Die Wolke ist da und der Wind ist kalt.",
+            "en": "The cloud is there and the wind is cold."
+          },
+          {
+            "speaker": "Tim",
+            "de": "Heute ist es windig. Am Abend kommt ein Gewitter.",
+            "en": "Today it is windy. In the evening a thunderstorm is coming."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Die Temperatur ist bei zehn Grad. Zum Bahnhof gehe ich nicht.",
+            "en": "The temperature is around ten degrees. I am not walking to the station."
+          },
+          {
+            "speaker": "Tim",
+            "de": "Vor einer Woche war es warm. Welche Jahreszeit ist bei dir schön?",
+            "en": "A week ago it was warm. Which season is nice where you are?"
+          },
+          {
+            "speaker": "Ana",
+            "de": "Der Sommer. Nach dem Regen gehe ich zur Brücke.",
+            "en": "Summer. After the rain I walk to the bridge."
+          }
+        ],
+        "settingEn": "Ana and Tim are talking about the weather across the seasons."
       },
-      schreiben: {
-        kind: 'formular',
-        taskKey: 'a12-l11',
-        // KEIN Formular fragt „Wetter“ und „Temperatur“ ab — die beiden Felder standen dort, weil
-        // das Wortfeld sie liefert. Das Wetter gehört in sprechen.open, wo es schon steht.
-        taskDe: 'Lena Brandt meldet sich für den Ausflug am Sonntag an. Sie wohnt in Köln und fährt mit dem Bus. Füllen Sie die Anmeldung für den Ausflug aus.',
-        taskEn: 'Lena Brandt signs up for the outing on Sunday. She lives in Cologne and travels by bus. Fill in the registration form for the outing.',
-        fields: ['Familienname', 'Vorname', 'Stadt', 'Verkehrsmittel', 'Unterschrift'],
-        minWords: 5,
-        maxWords: 40,
-        sample: 'Familienname: Brandt / Vorname: Lena / Stadt: Köln / Verkehrsmittel: Bus / Unterschrift: L. Brandt',
+      "pretest": {
+        "promptDe": "Sagen Sie, wie das Wetter heute ist.",
+        "promptEn": "Say what the weather is like today.",
+        "model": "Heute ist es sonnig.",
+        "accepted": [
+          "Heute ist",
+          "Es ist",
+          "Das Wetter ist"
+        ]
       },
-      links: { listeningExercise: 6, readingOrder: null },
-      practiceRule: { topics: ['dative-prepositions-intro'], typedMin: 4, mustCover: ['vor'] },
+      "notice": {
+        "title": "Präpositionen mit Dativ",
+        "bodyDe": "Nach mit, nach, bei, seit, von, zu und aus steht der Dativ: **nach dem** Regen, **bei** zehn Grad, **seit einer** Woche. Auch vor + Zeit: **vor einer** Woche. In dem wird **im** Sommer, an dem **am** Abend, zu der **zur** Brücke, zu dem **zum** Bahnhof — die Wendungen aus Lektion 1.",
+        "bodyEn": "After mit, nach, bei, seit, von, zu and aus comes the dative: **nach dem** Regen, **bei** zehn Grad, **seit einer** Woche (for a week). Also vor with time: **vor einer** Woche (a week ago). in dem → **im** Sommer, an dem → **am** Abend, zu der → **zur** Brücke, zu dem → **zum** Bahnhof — the phrases from Lektion 1.",
+        "examples": [
+          "Seit einer Woche regnet es. Es ist wolkig.",
+          "Der Sommer. Nach dem Regen gehe ich zur Brücke."
+        ],
+        "ruleSlug": "dative-prepositions-intro",
+        "bodyAr": "تأتي حالة الجرّ Dativ بعد mit وnach وbei وseit وvon وzu وaus. مثل nach dem Regen وbei zehn Grad وseit einer Woche. إذا استمرّ الأمر حتى الآن، نقول seit einer Woche أي «منذ أسبوع». أما vor einer Woche فتعني «قبل أسبوع» وتحدّد وقتًا في الماضي. تندمج بعض حروف الجرّ مع الأداة. نقول im Sommer من in dem، وam Abend من an dem، وzur Brücke من zu der، وzum Bahnhof من zu dem. ظهرت هذه العبارات في الدرس الأول."
+      },
+      "phonetik": {
+        "focus": "Langes e, kurzes o: Schnee – Sonne",
+        "items": [
+          "der SCHNEE",
+          "die SON-ne",
+          "das Ge-WIT-ter"
+        ]
+      },
+      "hoeren": {
+        "kind": "dictation",
+        "lines": [
+          1,
+          4
+        ]
+      },
+      "sprechen": {
+        "readAloud": [
+          0,
+          9
+        ],
+        "open": {
+          "teil": "Sprechen Teil 2",
+          "promptDe": "Fragen und antworten Sie zum Thema Wetter: Sommer? Winter? Temperatur?",
+          "promptEn": "Ask and answer questions about the weather: summer? winter? temperature?",
+          "hintWords": [
+            "das Wetter",
+            "sonnig",
+            "die Temperatur"
+          ],
+          "anrede": "Sie",
+          "missionOrder": null
+        }
+      },
+      "schreiben": {
+        "kind": "formular",
+        "taskKey": "a12-l11",
+        "taskDe": "Lena Brandt meldet sich für den Ausflug am Sonntag an. Sie wohnt in Köln und fährt mit dem Bus. Füllen Sie die Anmeldung für den Ausflug aus.",
+        "taskEn": "Lena Brandt signs up for the outing on Sunday. She lives in Cologne and travels by bus. Fill in the registration form for the outing.",
+        "fields": [
+          "Familienname",
+          "Vorname",
+          "Stadt",
+          "Verkehrsmittel",
+          "Unterschrift"
+        ],
+        "minWords": 5,
+        "maxWords": 40,
+        "sample": "Familienname: Brandt / Vorname: Lena / Stadt: Köln / Verkehrsmittel: Bus / Unterschrift: L. Brandt"
+      },
+      "links": {
+        "listeningExercise": 6,
+        "readingOrder": null
+      },
+      "practiceRule": {
+        "topics": [
+          "dative-prepositions-intro"
+        ],
+        "typedMin": 4,
+        "mustCover": [
+          "vor"
+        ]
+      },
+      "flow": "guided",
+      "guided": {
+        "previousFlow": {
+          "flow": "legacy",
+          "stageCounts": {
+            "pretest": 1,
+            "dialog": 10,
+            "wortfeld": 19,
+            "notice": 1,
+            "phonetik": 3,
+            "practice": 7,
+            "derived": 3,
+            "dictation": 2,
+            "speaking": 3,
+            "writing": 1,
+            "requeue": null,
+            "recap": null
+          },
+          "items": {
+            "wortfeld": [
+              "a0851ddb-2700-4c1b-8832-43509cf4e6cf",
+              "6eae65fa-5294-4088-98fd-4a018b47a735",
+              "a089c0f1-4e30-43bd-b431-42a362604ccd",
+              "e36f1a51-1c06-440b-8cc7-a5d98834dd0f",
+              "dd1fa1ef-9d1f-4739-8f18-908e3c1e180a",
+              "20981a4e-fbac-4dd7-af79-39ab73d40e2b",
+              "bb575dc6-c790-48f2-8c49-58cb073a21dc",
+              "6e580815-beb6-418e-a0f4-cb2039c14941",
+              "576ed14b-6df3-4fac-b5cd-e9002691d01c",
+              "6b40474c-7baf-41c9-a303-c92925fe6a9e",
+              "3672ec34-1f26-4ff5-b22e-7e9ae67fcfb7",
+              "f5721c99-1ca7-4e74-971c-df81a4acf224",
+              "74dcdbbc-5f88-45dc-b2bc-826b3a214ea8",
+              "b51d1900-e5c9-4aca-9fea-c97e9b36f9f2",
+              "0492dd0c-3134-4adb-aa54-0d62babf5fd4",
+              "035a2260-b7ee-4c97-8fa5-19c3fa33815f",
+              "5ffa8aa3-7dce-48df-b325-54320b8901ff",
+              "ea1aa9b9-fc98-4a69-ba58-2ee5d362a77c",
+              "0f405621-8137-4e2c-a69b-205f0b41cf0a"
+            ]
+          }
+        },
+        "chunks": [
+          {
+            "from": 0,
+            "to": 2,
+            "meaningLines": "878d0626",
+            "meaning": {
+              "promptDe": "Wie ist der Sommer bei Ana? Wählen Sie die Bedeutung.",
+              "promptEn": "What is summer like where Ana lives? Choose the meaning.",
+              "options": [
+                "Sunny at thirty degrees.",
+                "Cloudy at ten degrees.",
+                "Windy at twenty degrees."
+              ],
+              "optionsDe": [
+                "Sonnig bei dreißig Grad.",
+                "Wolkig bei zehn Grad.",
+                "Windig bei zwanzig Grad."
+              ],
+              "answer": "Sunny at thirty degrees."
+            },
+            "say": {
+              "line": 1
+            }
+          },
+          {
+            "from": 2,
+            "to": 4,
+            "meaningLines": "f9449653",
+            "meaning": {
+              "promptDe": "Schneit es oft bei Ana? Wählen Sie die Bedeutung.",
+              "promptEn": "Does it often snow where Ana lives? Choose the meaning.",
+              "options": [
+                "Yes, often.",
+                "Sometimes.",
+                "No, never."
+              ],
+              "optionsDe": [
+                "Ja, oft.",
+                "Manchmal.",
+                "Nein, nie."
+              ],
+              "answer": "No, never."
+            },
+            "say": {
+              "line": 3
+            }
+          },
+          {
+            "from": 4,
+            "to": 6,
+            "meaningLines": "2d3c9144",
+            "meaning": {
+              "promptDe": "Seit wann regnet es? Wählen Sie die Bedeutung.",
+              "promptEn": "How long has it been raining? Choose the meaning.",
+              "options": [
+                "Since this morning.",
+                "For a week.",
+                "For a month."
+              ],
+              "optionsDe": [
+                "Seit heute Morgen.",
+                "Seit einer Woche.",
+                "Seit einem Monat."
+              ],
+              "answer": "For a week."
+            },
+            "say": {
+              "line": 5
+            }
+          },
+          {
+            "from": 6,
+            "to": 8,
+            "meaningLines": "a4013cc0",
+            "meaning": {
+              "promptDe": "Was kommt am Abend? Wählen Sie die Bedeutung.",
+              "promptEn": "What is coming this evening? Choose the meaning.",
+              "options": [
+                "A thunderstorm.",
+                "Sun.",
+                "Snow."
+              ],
+              "optionsDe": [
+                "Ein Gewitter.",
+                "Die Sonne.",
+                "Schnee."
+              ],
+              "answer": "A thunderstorm."
+            },
+            "say": {
+              "line": 7
+            }
+          },
+          {
+            "from": 8,
+            "to": 10,
+            "meaningLines": "3209b22a",
+            "meaning": {
+              "promptDe": "Wohin geht Ana nach dem Regen? Wählen Sie die Bedeutung.",
+              "promptEn": "Where does Ana go after the rain? Choose the meaning.",
+              "options": [
+                "To the railway station.",
+                "To the church.",
+                "To the bridge."
+              ],
+              "optionsDe": [
+                "Zum Bahnhof.",
+                "Zur Kirche.",
+                "Zur Brücke."
+              ],
+              "answer": "To the bridge."
+            },
+            "say": {
+              "line": 9
+            }
+          }
+        ],
+        "read": {
+          "titleDe": "Anas Nachricht nach dem Regen",
+          "titleEn": "Ana’s message after the rain",
+          "instructionDe": "Lesen Sie Anas Nachricht. Beantworten Sie zwei Fragen.",
+          "instructionEn": "Read Ana’s message. Answer two questions.",
+          "text": "Hallo Tim! Heute ist es sonnig und warm. Es sind zwanzig Grad. Seit Montag regnet es nicht. Am Abend kommt ein Gewitter. Nach dem Gewitter gehe ich zur Brücke. Im Winter gehe ich gern zum Bahnhof. Im Sommer gehe ich gern zur Brücke. Viele Grüße, Ana",
+          "questions": [
+            {
+              "promptDe": "Wie viel Grad sind es heute? Wählen Sie die Antwort.",
+              "promptEn": "What is the temperature today? Choose the answer.",
+              "options": [
+                "Ten degrees.",
+                "Twenty degrees.",
+                "Thirty degrees."
+              ],
+              "optionsDe": [
+                "Zehn Grad.",
+                "Zwanzig Grad.",
+                "Dreißig Grad."
+              ],
+              "answer": "Twenty degrees.",
+              "explanationDe": "Ana schreibt: Es sind zwanzig Grad.",
+              "explanationEn": "Ana writes that it is twenty degrees."
+            },
+            {
+              "promptDe": "Wohin geht Ana nach dem Gewitter? Wählen Sie die Antwort.",
+              "promptEn": "Where does Ana go after the thunderstorm? Choose the answer.",
+              "options": [
+                "To the railway station.",
+                "To the square.",
+                "To the bridge."
+              ],
+              "optionsDe": [
+                "Zum Bahnhof.",
+                "Zum Platz.",
+                "Zur Brücke."
+              ],
+              "answer": "To the bridge.",
+              "explanationDe": "Ana schreibt: Nach dem Gewitter gehe ich zur Brücke.",
+              "explanationEn": "Ana writes that she goes to the bridge after the thunderstorm."
+            }
+          ]
+        },
+        "check": {
+          "partner": "Herr Weber",
+          "open": {
+            "de": "Sie sprechen mit Herrn Weber über das Wetter. Antworten Sie mit Ihren Angaben in eigenen Worten.",
+            "en": "You are talking with Mr Weber about the weather. Use your facts and answer in your own words."
+          },
+          "passed": {
+            "de": "Sie haben das Wetter beschrieben und gesagt, seit wann es regnet und wohin Sie danach gehen.",
+            "en": "You described the weather and said how long it has been raining and where you are going afterward.",
+            "ar": "وصفتم الطقس وقلتم منذ متى يهطل المطر وإلى أين ستذهبون بعده."
+          },
+          "shown": [
+            {
+              "de": "Ich kann das Wetter heute beschreiben.",
+              "en": "I can describe today’s weather.",
+              "ar": "أستطيع أن أصف طقس اليوم."
+            },
+            {
+              "de": "Ich kann die Temperatur in Grad nennen.",
+              "en": "I can give the temperature in degrees.",
+              "ar": "أستطيع أن أذكر درجة الحرارة."
+            },
+            {
+              "de": "Ich kann Wetter im Sommer und Winter beschreiben.",
+              "en": "I can describe summer and winter weather.",
+              "ar": "أستطيع أن أصف طقس الصيف والشتاء."
+            },
+            {
+              "de": "Ich kann sagen, seit wann es regnet und was ich nach dem Regen mache.",
+              "en": "I can say how long it has been raining and what I do after the rain.",
+              "ar": "أستطيع أن أقول منذ متى يهطل المطر وماذا سأفعل بعد المطر."
+            }
+          ],
+          "repeat": [
+            [
+              {
+                "de": "Teil 1: Heute ist es ...",
+                "en": "Part 1: today it is ...",
+                "ar": "الجزء الأول: الطقس اليوم …"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: Wie viel Grad?",
+                "en": "Part 1: how many degrees?",
+                "ar": "الجزء الأول: كم درجة الحرارة؟"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: Sommer und Winter",
+                "en": "Part 1: summer and winter",
+                "ar": "الجزء الأول: الصيف والشتاء"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: Seit wann und danach",
+                "en": "Part 1: since when and afterward",
+                "ar": "الجزء الأول: منذ متى وماذا بعد ذلك؟"
+              }
+            ]
+          ],
+          "turns": [
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Guten Tag! Wie ist das Wetter heute?",
+                "en": "Good day. What’s the weather like today?"
+              },
+              "taskDe": "Ihre Angabe: sonnig. Antworten Sie in einem Satz.",
+              "taskEn": "Your fact: sunny. Answer in one sentence.",
+              "meaning": {
+                "domain": "weather",
+                "act": "condition",
+                "oneSentence": true,
+                "trait": "sonnig"
+              },
+              "accepted": [
+                "Heute ist es sonnig."
+              ],
+              "example": "Heute ist es sonnig.",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Guten Tag! Wie ist das Wetter heute?",
+                    "en": "Good day. What’s the weather like today?"
+                  },
+                  "taskDe": "Ihre Angabe: windig. Antworten Sie in einem Satz.",
+                  "taskEn": "Your fact: windy. Answer in one sentence.",
+                  "meaning": {
+                    "domain": "weather",
+                    "act": "condition",
+                    "oneSentence": true,
+                    "trait": "windig"
+                  },
+                  "accepted": [
+                    "Heute ist es windig."
+                  ],
+                  "example": "Heute ist es windig."
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "cue": {
+                "de": "Wie viel Grad sind es bei Ihnen?",
+                "en": "What is the temperature where you are?"
+              },
+              "taskDe": "Ihre Angabe: 20 Grad. Nennen Sie die Temperatur.",
+              "taskEn": "Your fact: 20 degrees. Say the temperature.",
+              "meaning": {
+                "domain": "weather",
+                "act": "degrees",
+                "amount": 20
+              },
+              "accepted": [
+                "Es sind zwanzig Grad."
+              ],
+              "example": "Es sind zwanzig Grad.",
+              "variants": [
+                {},
+                {
+                  "canDo": 1,
+                  "cue": {
+                    "de": "Wie viel Grad sind es bei Ihnen?",
+                    "en": "What is the temperature where you are?"
+                  },
+                  "taskDe": "Ihre Angabe: 10 Grad. Nennen Sie die Temperatur.",
+                  "taskEn": "Your fact: 10 degrees. Say the temperature.",
+                  "meaning": {
+                    "domain": "weather",
+                    "act": "degrees",
+                    "amount": 10
+                  },
+                  "accepted": [
+                    "Es sind zehn Grad."
+                  ],
+                  "example": "Es sind zehn Grad."
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Und wie ist das Wetter bei Ihnen im Sommer?",
+                "en": "And what is the weather like where you are in summer?"
+              },
+              "taskDe": "Ihre Angaben: Sommer, warm. Verwenden Sie beide Angaben in einem Satz.",
+              "taskEn": "Your facts: summer, warm. Use both facts in one sentence.",
+              "meaning": {
+                "domain": "weather",
+                "act": "season",
+                "oneSentence": true,
+                "period": "sommer",
+                "trait": "warm"
+              },
+              "accepted": [
+                "Im Sommer ist es warm."
+              ],
+              "example": "Im Sommer ist es warm.",
+              "variants": [
+                {},
+                {
+                  "canDo": 2,
+                  "cue": {
+                    "de": "Und wie ist das Wetter bei Ihnen im Sommer?",
+                    "en": "And what is the weather like where you are in summer?"
+                  },
+                  "taskDe": "Ihre Angaben: Sommer, es regnet. Verwenden Sie beide Angaben in einem Satz.",
+                  "taskEn": "Your facts: summer, rain. Use both facts in one sentence.",
+                  "meaning": {
+                    "domain": "weather",
+                    "act": "season",
+                    "oneSentence": true,
+                    "period": "sommer",
+                    "trait": "regnen"
+                  },
+                  "accepted": [
+                    "Im Sommer regnet es."
+                  ],
+                  "example": "Im Sommer regnet es."
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Und im Winter?",
+                "en": "And in winter?"
+              },
+              "taskDe": "Ihre Angaben: Winter, es schneit. Verwenden Sie beide Angaben in einem Satz.",
+              "taskEn": "Your facts: winter, snow. Use both facts in one sentence.",
+              "meaning": {
+                "domain": "weather",
+                "act": "season",
+                "oneSentence": true,
+                "period": "winter",
+                "trait": "schneien"
+              },
+              "accepted": [
+                "Im Winter schneit es."
+              ],
+              "example": "Im Winter schneit es.",
+              "variants": [
+                {},
+                {
+                  "canDo": 2,
+                  "cue": {
+                    "de": "Und im Winter?",
+                    "en": "And in winter?"
+                  },
+                  "taskDe": "Ihre Angaben: Winter, es ist kalt. Verwenden Sie beide Angaben in einem Satz.",
+                  "taskEn": "Your facts: winter, cold. Use both facts in one sentence.",
+                  "meaning": {
+                    "domain": "weather",
+                    "act": "season",
+                    "oneSentence": true,
+                    "period": "winter",
+                    "trait": "kalt"
+                  },
+                  "accepted": [
+                    "Im Winter ist es kalt."
+                  ],
+                  "example": "Im Winter ist es kalt."
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Seit wann regnet es?",
+                "en": "How long has it been raining?"
+              },
+              "taskDe": "Ihre Angabe: Der Regen begann am Montag und dauert an. Antworten Sie mit „seit“.",
+              "taskEn": "Your fact: the rain began on Monday and continues. Answer using seit.",
+              "meaning": {
+                "domain": "weather",
+                "act": "since",
+                "period": "montag"
+              },
+              "accepted": [
+                "Es regnet seit Montag."
+              ],
+              "example": "Es regnet seit Montag.",
+              "variants": [
+                {},
+                {
+                  "canDo": 3,
+                  "cue": {
+                    "de": "Seit wann regnet es?",
+                    "en": "How long has it been raining?"
+                  },
+                  "taskDe": "Ihre Angabe: Der Regen dauert schon eine Woche. Antworten Sie mit „seit“.",
+                  "taskEn": "Your fact: it has been raining for one week. Answer using seit.",
+                  "meaning": {
+                    "domain": "weather",
+                    "act": "since",
+                    "period": "woche",
+                    "amount": 1
+                  },
+                  "accepted": [
+                    "Seit einer Woche regnet es."
+                  ],
+                  "example": "Seit einer Woche regnet es."
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Wohin gehen Sie nach dem Regen?",
+                "en": "Where will you go after the rain?"
+              },
+              "taskDe": "Ihre Angabe: die Brücke. Sagen Sie, wohin Sie nach dem Regen gehen.",
+              "taskEn": "Your fact: the bridge. Say where you will go after the rain.",
+              "meaning": {
+                "domain": "weather",
+                "act": "go",
+                "place": "Brücke"
+              },
+              "accepted": [
+                "Nach dem Regen gehe ich zur Brücke."
+              ],
+              "example": "Nach dem Regen gehe ich zur Brücke.",
+              "variants": [
+                {},
+                {
+                  "canDo": 3,
+                  "cue": {
+                    "de": "Wohin gehen Sie nach dem Regen?",
+                    "en": "Where will you go after the rain?"
+                  },
+                  "taskDe": "Ihre Angabe: der Bahnhof. Sagen Sie, wohin Sie nach dem Regen gehen.",
+                  "taskEn": "Your fact: the railway station. Say where you will go after the rain.",
+                  "meaning": {
+                    "domain": "weather",
+                    "act": "go",
+                    "place": "Bahnhof"
+                  },
+                  "accepted": [
+                    "Nach dem Regen gehe ich zum Bahnhof."
+                  ],
+                  "example": "Nach dem Regen gehe ich zum Bahnhof."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "nextHook": {
+        "de": "In Lektion 12 erzählen Ana und Lena, was sie auf einem Fest gemacht haben.",
+        "en": "In Lektion 12, Ana and Lena talk about what they did at a party."
+      }
     },
     {
       nr: 12,

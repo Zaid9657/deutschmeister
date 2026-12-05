@@ -1,3 +1,4 @@
+import { weatherMeaning, weatherNoun, weatherText, weatherMassNoun } from './weatherMeaning.js';
 import { clothesMeaning, clothesNoun, clothesText } from './clothesMeaning.js';
 import { streetMeaning, streetNoun, streetText, streetInfinitive } from './streetMeaning.js';
 import { householdMeaning, householdNoun, householdReaderOptions, householdText } from './householdMeaning.js';
@@ -5,6 +6,17 @@ import { familyMassNoun, familyMeaning, familyNickname, familyNoun } from './fam
 import { practiceMassNoun, practiceMeaning, practiceNoun } from './practiceMeaning.js';
 
 const verifiers = new Map([
+  ['weather', {
+    meaning: weatherMeaning,
+    noun: weatherNoun,
+    readerOptions: (task, context) => ({
+      isMass: noun => weatherMassNoun(noun) || context.isMass(noun),
+      isAdditionalAdverb: word => task.trait==='windig' && word==='stark',
+      ...(['condition','season'].includes(task.act) ? { additionalPredicativeAdjectives: ['regnerisch','kühl'] } : {}),
+      ...(task.act==='go' ? { allowDirectionalFragment: e=>['auf','in','an'].includes(e.prep) } : {}),
+    }),
+    normalize: weatherText,
+  }],
   ['clothes', {
     meaning: clothesMeaning,
     noun: clothesNoun,

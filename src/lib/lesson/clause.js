@@ -637,6 +637,10 @@ export function reader(text, ctx) {
     }
     return out;
   }
+  function predicativeAdjective(word) {
+    if (ctx.additionalPredicativeAdjectives?.includes(word)) return { stem: word };
+    return adjectiveForm(word).find(form=>form.ending==='');
+  }
   function adjective(i) { return once('adjective', i, () => adjectiveAt(i)); }
   function adjectiveAt(i) {
     const out = [];
@@ -647,7 +651,7 @@ export function reader(text, ctx) {
       const w = f(start);
       // („schon halb neun“ is a time, never an adjective.)
       if (!w || w === 'halb' || (T[start].cap && !first.has(start) && T[start - 1]?.kind !== 'p')) continue;
-      const a = adjectiveForm(w).find((x) => x.ending === '');
+      const a = predicativeAdjective(w);
       if (!a) continue;
       const base = { kind: 'adj', end: start + 1, word: a.stem, words: [a.stem], degree: start === k ? degrees : [], neg: start === k && degrees.includes('nicht') };
       out.push(base);
@@ -663,7 +667,7 @@ export function reader(text, ctx) {
         j += 1;
         let deniedNext = false;
         while (f(j) && DEGREE.has(f(j))) { if (f(j) === 'nicht') deniedNext = true; j += 1; }
-        const b = f(j) ? adjectiveForm(f(j)).find((x) => x.ending === '') : null;
+        const b = f(j) ? predicativeAdjective(f(j)) : null;
         if (!b) break;
         e = { ...e, end: j + 1, words: [...e.words, b.stem],
           linked: [...(e.linked || []), { join, word: b.stem, neg: deniedNext }],
@@ -1097,7 +1101,7 @@ export function reader(text, ctx) {
     }
     // („Wissen Sie“, „ich am Dienstag“ are no fragments: a person that could be the subject stands there with „auch“ at most.)
     const person = (e) => e.kind === 'pron' && ['ich', 'du', 'er', 'sie', 'es', 'wir', 'ihr'].includes(e.head);
-    return acc.filter((m) => m.end > i && boundary(m.end) && m.elems.length && !(m.elems.some(person) && m.elems.some((e) => !person(e) && e.kind !== 'adv')) && !m.elems.some((e) => e.kind === 'pp' && e.c === 'a' && TWO_WAY_PREP.has(e.prep) && e.prep !== 'über' && e.np.kind !== 'date' && !ctx.allowDirectionalQuestion?.(e, T[m.end]?.f))).map((m) => ({ end: m.end, elems: m.elems, frag: true, adj: m.elems.filter((e) => e.kind === 'adj'), neg: m.elems.some((e) => e.neg || (e.kind === 'adv' && e.word === 'nicht')) }));
+    return acc.filter((m) => m.end > i && boundary(m.end) && m.elems.length && !(m.elems.some(person) && m.elems.some((e) => !person(e) && e.kind !== 'adv')) && !m.elems.some((e) => e.kind === 'pp' && e.c === 'a' && TWO_WAY_PREP.has(e.prep) && e.prep !== 'über' && e.np.kind !== 'date' && !ctx.allowDirectionalQuestion?.(e, T[m.end]?.f) && !ctx.allowDirectionalFragment?.(e))).map((m) => ({ end: m.end, elems: m.elems, frag: true, adj: m.elems.filter((e) => e.kind === 'adj'), neg: m.elems.some((e) => e.neg || (e.kind === 'adv' && e.word === 'nicht')) }));
   }
 
   /** A whole sentence from i to its stop: lists of clauses, or null. */
