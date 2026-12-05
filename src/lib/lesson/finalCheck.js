@@ -3287,6 +3287,7 @@ function domainResult(turn, value) {
   const housing = housingTask(turn);
   const weekend = weekendTask(turn);
   const lesson = lessonMeaning(turn);
+  const partyPerfekt = turn.meaning?.domain === 'party' && ['past', 'leave'].includes(turn.meaning.act);
   const text = spelledOut(westernDigits(value), turn.lexicon).trim();
   const unverified = { result: BEYOND, fault: null };
   if (!text || !turn.lexicon) return unverified;
@@ -3447,6 +3448,8 @@ function domainResult(turn, value) {
         && assess(text.replace(word, (weekend || lesson) && /^\p{Lu}/u.test(word) ? known[0].toLocaleUpperCase('de')+known.slice(1) : known)) === 'yes') {
           // Invented cardinal spellings are number faults, rather than lexical slips.
           if (housing?.domain==='shopping' && /^\d+$/u.test(numberWordsToDigits(known))) return { result: RESULT.WRONG, fault: 'word' };
+          // A real participle can be one letter away and still name a different action.
+          if (partyPerfekt && verbReadings(fold(word)).some(v => v.mood === 'part')) return { result: RESULT.WRONG, fault: 'word' };
           return { result: RESULT.TYPO, fault: null };
         }
     }
@@ -3486,6 +3489,11 @@ function domainResult(turn, value) {
     const plural = text.replace(/(?<!\p{L})ist(?!\p{L})/u,'sind');
     if (plural!==text && assess(plural)==='yes') return { result: RESULT.WRONG, fault: 'agreement' };
   }
+  if (turn.meaning?.domain === 'party' && turn.meaning.act === 'taste') {
+    const singular = text.replace(/(?<!\p{L})waren(?!\p{L})/giu, 'war');
+    if (singular !== text && assess(singular) === 'yes') return { result: RESULT.WRONG, fault: 'agreement' };
+  }
+  if (partyPerfekt && formFault(text, turn.lexicon) === 'auxiliary') return { result: RESULT.WRONG, fault: 'auxiliary' };
   const parsed = parse(text);
   if (parsed && ((!housing && !weekend && !lesson) || inDomainOrder(parsed))) return unverified;
   if (weekend?.vehicle && ['askDeparture','departure'].includes(weekend.act)) {

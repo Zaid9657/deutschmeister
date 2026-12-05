@@ -1,3 +1,4 @@
+import { partyMeaning, partyNoun, partyText } from './partyMeaning.js';
 import { weatherMeaning, weatherNoun, weatherText, weatherMassNoun } from './weatherMeaning.js';
 import { clothesMeaning, clothesNoun, clothesText } from './clothesMeaning.js';
 import { streetMeaning, streetNoun, streetText, streetInfinitive } from './streetMeaning.js';
@@ -6,6 +7,12 @@ import { familyMassNoun, familyMeaning, familyNickname, familyNoun } from './fam
 import { practiceMassNoun, practiceMeaning, practiceNoun } from './practiceMeaning.js';
 
 const verifiers = new Map([
+  ['party', {
+    meaning: partyMeaning,
+    noun: partyNoun,
+    normalize: partyText,
+    readerOptions: task => ({ isAdditionalAdverb: word => task.act === 'taste' && word === 'köstlich' }),
+  }],
   ['weather', {
     meaning: weatherMeaning,
     noun: weatherNoun,

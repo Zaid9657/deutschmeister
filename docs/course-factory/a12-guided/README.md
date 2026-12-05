@@ -310,3 +310,16 @@ The grader matches the temperature, unit and sign, the stated seasonal facts and
 Both curriculum validators, duplicate checking, lint, and the complete SPA and offline Astro build passed. Built HTML verification checked 149 pages. Both 390 px check rounds earned four abilities and opened right-to-left Arabic help. The Windows suite ran 3,591 tests with 3,331 passes and the same 260 failing names as main at 7abf5c23. The replays matched 18,310 frozen A1.1 outcomes and 1,988 earlier A1.2 outcomes and hints.
 
 The second independent review passed after 120 blind replies, with no wrong answers praised or valid answers refused and four unverified. It counted nine unverified events across 147 replies, including repeated probes. It documented why seit einem Montag is grammatically possible and retained the original sample labels. Both conversations earned all four abilities after correcting wrong replies. The review found no content blocker. The sound model, correct answer and explanation agree on Ge-WIT-ter, and the Arabic rule distinguishes a continuing week from a week ago.
+
+
+### Lektion 12
+
+**Das Fest war schön**
+
+Ana and Lena talk about what happened at a party. Each check round covers what the learner ate, drank and bought, who cooked, how something tasted and who left early. The closing hook leads to review and the final A1.2 course test.
+
+The check follows the speaker or named actor, both foods where the task supplies a pair, and the intended Perfekt auxiliary. A related taste comment, a meal phrase or a follow-up sentence can add context to the requested answer. It distinguishes a negative taste opinion from a negated negative description. A message about a different party uses the same Perfekt pattern with an independent set of facts. The completion credits the answers given. The original writing task remains.
+
+Both curriculum validators, duplicate checking, lint, and the complete SPA and offline Astro build passed. Built HTML verification checked 149 pages. Both 390 px check rounds earned four abilities and opened right-to-left Arabic help. The Windows suite ran 3,603 tests with 3,343 passes and the same 260 failing names as main at 7abf5c23. The replays matched 18,310 frozen A1.1 outcomes and 2,175 earlier A1.2 outcomes and hints.
+
+The fourth independent review passed. It judged 120 fresh blind answers and found zero wrong answers praised, zero right answers refused and four unverified. The original expected and raw labels remain preserved. One raw flag was adjudicated as an uncredited spelling retry for geessen, with gegessen accepted on correction. Both full conversations earned all four abilities and six supplemental probes matched. The lesson leads to Checkpoint 4 before the final test. Mobile verification covered typed replies and the Arabic help. Live audio and microphone recognition remain unverified.

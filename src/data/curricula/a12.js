@@ -9247,98 +9247,850 @@ export const CURRICULUM_A12 = {
       }
     },
     {
-      nr: 12,
-      id: 'a1.2-l12',
-      slug: 'das-fest-war-schoen',
-      title: 'Das Fest war schön',
-      situation: 'Feste und Feiern: über das Fest von gestern sprechen',
-      handlungsfeld: 'Freizeit und soziale Kontakte: von einem Fest erzählen',
-      canDo: [
-        'Ich kann mit dem Perfekt sagen, was ich gemacht habe.',
-        'Ich kann sagen, was ich auf dem Fest gegessen habe.',
-        'Ich kann Lebensmittel für ein Fest nennen.',
-        'Ich kann sagen, ob etwas lecker war.',
+      "nr": 12,
+      "id": "a1.2-l12",
+      "slug": "das-fest-war-schoen",
+      "title": "Das Fest war schön",
+      "situation": "Feste und Feiern: über das Fest von gestern sprechen",
+      "handlungsfeld": "Freizeit und soziale Kontakte: von einem Fest erzählen",
+      "canDo": [
+        "Ich kann mit dem Perfekt sagen, was ich gemacht habe.",
+        "Ich kann sagen, was ich auf dem Fest gegessen habe.",
+        "Ich kann Lebensmittel für ein Fest nennen.",
+        "Ich kann sagen, ob etwas lecker war."
       ],
-      examTeile: ['Lesen Teil 1', 'Sprechen Teil 2', 'Schreiben Teil 2'],
-      grammarSlugs: ['perfekt-intro', 'accusative-intro', 'basic-sentence-structure'],
-      primarySlug: 'perfekt-intro',
-      minutes: 15,
-      wortfeld: [
-        { de: 'das Getränk', word: 'Getränk', article: 'das', plural: 'Getränke', en: 'drink, beverage', wordId: '989548a3-32aa-4a2f-8da0-e866461d9403' },
-        { de: 'der Saft', word: 'Saft', article: 'der', plural: 'Säfte', en: 'juice', wordId: '521b5ca3-895c-4ebb-8c44-68d377ee6869' },
-        { de: 'die Milch', word: 'Milch', article: 'die', plural: '—', en: 'milk', wordId: 'e375caea-4bd4-46f9-95b5-dd52bc001a18' },
-        { de: 'der Käse', word: 'Käse', article: 'der', plural: 'Käse', en: 'cheese', wordId: 'dc6aabfa-77d5-4d70-a56b-0035ccda6d8d' },
-        { de: 'die Wurst', word: 'Wurst', article: 'die', plural: 'Würste', en: 'sausage', wordId: '5f23590d-738b-47a6-a09a-9d23bbb54ba1' },
-        { de: 'das Fleisch', word: 'Fleisch', article: 'das', plural: '—', en: 'meat', wordId: '926c21fe-7efe-4643-bc04-f9971202b5bd' },
-        { de: 'der Fisch', word: 'Fisch', article: 'der', plural: 'Fische', en: 'fish', wordId: 'c354428f-316c-4038-990d-8c817c18b125' },
-        { de: 'das Ei', word: 'Ei', article: 'das', plural: 'Eier', en: 'egg', wordId: 'f6988f4f-ab42-422e-b658-41bf38ebbf84' },
-        { de: 'das Gemüse', word: 'Gemüse', article: 'das', plural: '—', en: 'vegetables', wordId: 'd98a2b8c-d860-45d6-9f48-96754c44a124' },
-        { de: 'das Obst', word: 'Obst', article: 'das', plural: '—', en: 'fruit', wordId: '5daed8d9-a6ba-4be5-90e7-6da8ffa2c0d0' },
-        { de: 'die Kartoffel', word: 'Kartoffel', article: 'die', plural: 'Kartoffeln', en: 'potato', wordId: '9ccb38ce-b999-438b-a782-fe7dfa69645b' },
-        { de: 'die Nudel', word: 'Nudel', article: 'die', plural: 'Nudeln', en: 'noodle, pasta', wordId: 'c62272dd-a182-432d-adb0-da9e5579bff7' },
-        { de: 'der Reis', word: 'Reis', article: 'der', plural: '—', en: 'rice', wordId: 'b09e72f3-0f09-4ef4-ba0c-72949f852061' },
-        { de: 'die Schokolade', word: 'Schokolade', article: 'die', plural: '—', en: 'chocolate', wordId: '9de2f04c-1958-45a5-9915-8fc00038f3eb' },
-        { de: 'der Zucker', word: 'Zucker', article: 'der', plural: '—', en: 'sugar', wordId: 'e14cd229-6a6c-4b37-ac46-7af3cc053272' },
-        { de: 'lecker', word: 'lecker', article: null, plural: null, en: 'tasty, delicious', wordId: '668ae9e2-9e26-4181-a520-98a002ef2557' },
+      "examTeile": [
+        "Lesen Teil 1",
+        "Sprechen Teil 2",
+        "Schreiben Teil 2"
       ],
-      dialog: {
-        title: 'Der Tag nach dem Fest',
-        setting: 'Ana und Lena sprechen über das Fest von gestern.',
-        lines: [
-          { speaker: 'Lena', de: 'Ana, wir haben gestern schön gefeiert!', en: 'Ana, we celebrated nicely yesterday!' },
-          { speaker: 'Ana', de: 'Ja! Ich habe Kuchen und Schokolade gegessen.', en: 'Yes! I ate cake and chocolate.' },
-          { speaker: 'Lena', de: 'Und das Getränk? Hast du den Saft getrunken?', en: 'And the drink? Did you drink the juice?' },
-          { speaker: 'Ana', de: 'Nein, ich habe Milch getrunken. Der Käse war lecker. Ich bin glücklich.', en: 'No, I drank milk. The cheese was delicious. I am happy.' },
-          { speaker: 'Lena', de: 'Die Wurst und das Fleisch haben wir gekauft. Und den Fisch?', en: 'We bought the sausage and the meat. And the fish?' },
-          { speaker: 'Ana', de: 'Tim hat ihn gekocht. Ich habe die Getränke bezahlt.', en: 'Tim cooked it. I paid for the drinks.' },
-          { speaker: 'Lena', de: 'Das Ei und das Gemüse hat meine Oma gemacht. Gut, oder?', en: 'My grandma made the egg and the vegetables. Good, isn\'t it?' },
-          { speaker: 'Ana', de: 'Ja! Das Obst und die Kartoffeln habe ich gekauft.', en: 'Yes! I bought the fruit and the potatoes.' },
-          { speaker: 'Lena', de: 'Die Nudeln und den Reis hat Tim gekocht.', en: 'Tim cooked the noodles and the rice.' },
-          { speaker: 'Ana', de: 'Im Kuchen war zu viel Zucker. Tim ist früh gegangen.', en: 'There was too much sugar in the cake. Tim left early.' },
-        ],
-      },
-      pretest: {
-        promptDe: 'Sagen Sie, was Sie gestern gegessen haben.',
-        promptEn: 'Say what you ate yesterday.',
-        model: 'Ich habe Käse gegessen.',
-        accepted: ['Ich habe', 'Gestern habe ich'],
-      },
-      notice: {
-        title: 'Das Perfekt: haben oder sein und Partizip II',
-        bodyDe: 'Über Vergangenes spricht man im Perfekt: **haben** oder sein auf Position 2, das Partizip II am Ende. Regelmäßig mit ge-: **gekauft**, **gefeiert**. Viele unregelmäßige auf -en: **gegessen**. Ohne ge- bei be-, ver- und -ieren: **bezahlt**, verstanden, telefoniert. sein steht bei gehen, fahren, kommen, bleiben, passieren: Tim **ist** früh **gegangen**.',
-        bodyEn: 'To talk about the past, use the Perfekt: **haben** or sein in position 2, the participle at the end. Regular verbs take ge-: **gekauft**, **gefeiert**. Many irregular ones end in -en: **gegessen**. No ge- with be-, ver- and -ieren: **bezahlt**, verstanden, telefoniert. sein goes with gehen, fahren, kommen, bleiben and passieren: Tim **ist** früh **gegangen** (Tim left early).',
-        examples: ['Ana, wir haben gestern schön gefeiert!', 'Im Kuchen war zu viel Zucker. Tim ist früh gegangen.'],
-        ruleSlug: 'perfekt-intro',
-      },
-      phonetik: { focus: 'Die Vorsilbe ge- ist unbetont', items: ['ge-FEI-ert', 'ge-GES-sen', 'ge-KAUFT'] },
-      hoeren: { kind: 'dictation', lines: [1, 4] },
-      sprechen: {
-        readAloud: [0, 8],
-        open: {
-          // Mission 6 hing hier und kehrte die Rollen um: die Lektion sagte „einladen“, der Coach
-          // ließ absagen. Mission 10 ist die Wortkarten-Aufgabe zum Thema Essen & Trinken — das
-          // Thema dieser Lektion — und Mission 6 (Verneinung) ist jetzt bei L4.
-          teil: 'Sprechen Teil 2',
-          promptDe: 'Fragen und antworten Sie mit einer Wortkarte zum Thema Essen und Trinken.',
-          promptEn: 'Ask and answer with a word card about food and drink.',
-          hintWords: ['das Fest', 'lecker', 'gefeiert'],
-          // Sie — Teil 2 spielt mit einem Prüfungspartner.
-          anrede: 'Sie',
-          missionOrder: 10,
+      "grammarSlugs": [
+        "perfekt-intro",
+        "accusative-intro",
+        "basic-sentence-structure"
+      ],
+      "primarySlug": "perfekt-intro",
+      "minutes": 15,
+      "wortfeld": [
+        {
+          "de": "das Getränk",
+          "word": "Getränk",
+          "article": "das",
+          "plural": "Getränke",
+          "en": "drink, beverage",
+          "wordId": "989548a3-32aa-4a2f-8da0-e866461d9403"
         },
+        {
+          "de": "der Saft",
+          "word": "Saft",
+          "article": "der",
+          "plural": "Säfte",
+          "en": "juice",
+          "wordId": "521b5ca3-895c-4ebb-8c44-68d377ee6869"
+        },
+        {
+          "de": "die Milch",
+          "word": "Milch",
+          "article": "die",
+          "plural": "—",
+          "en": "milk",
+          "wordId": "e375caea-4bd4-46f9-95b5-dd52bc001a18"
+        },
+        {
+          "de": "der Käse",
+          "word": "Käse",
+          "article": "der",
+          "plural": "Käse",
+          "en": "cheese",
+          "wordId": "dc6aabfa-77d5-4d70-a56b-0035ccda6d8d"
+        },
+        {
+          "de": "die Wurst",
+          "word": "Wurst",
+          "article": "die",
+          "plural": "Würste",
+          "en": "sausage",
+          "wordId": "5f23590d-738b-47a6-a09a-9d23bbb54ba1"
+        },
+        {
+          "de": "das Fleisch",
+          "word": "Fleisch",
+          "article": "das",
+          "plural": "—",
+          "en": "meat",
+          "wordId": "926c21fe-7efe-4643-bc04-f9971202b5bd"
+        },
+        {
+          "de": "der Fisch",
+          "word": "Fisch",
+          "article": "der",
+          "plural": "Fische",
+          "en": "fish",
+          "wordId": "c354428f-316c-4038-990d-8c817c18b125"
+        },
+        {
+          "de": "das Ei",
+          "word": "Ei",
+          "article": "das",
+          "plural": "Eier",
+          "en": "egg",
+          "wordId": "f6988f4f-ab42-422e-b658-41bf38ebbf84"
+        },
+        {
+          "de": "das Gemüse",
+          "word": "Gemüse",
+          "article": "das",
+          "plural": "—",
+          "en": "vegetables",
+          "wordId": "d98a2b8c-d860-45d6-9f48-96754c44a124"
+        },
+        {
+          "de": "das Obst",
+          "word": "Obst",
+          "article": "das",
+          "plural": "—",
+          "en": "fruit",
+          "wordId": "5daed8d9-a6ba-4be5-90e7-6da8ffa2c0d0"
+        },
+        {
+          "de": "die Kartoffel",
+          "word": "Kartoffel",
+          "article": "die",
+          "plural": "Kartoffeln",
+          "en": "potato",
+          "wordId": "9ccb38ce-b999-438b-a782-fe7dfa69645b"
+        },
+        {
+          "de": "die Nudel",
+          "word": "Nudel",
+          "article": "die",
+          "plural": "Nudeln",
+          "en": "noodle, pasta",
+          "wordId": "c62272dd-a182-432d-adb0-da9e5579bff7"
+        },
+        {
+          "de": "der Reis",
+          "word": "Reis",
+          "article": "der",
+          "plural": "—",
+          "en": "rice",
+          "wordId": "b09e72f3-0f09-4ef4-ba0c-72949f852061"
+        },
+        {
+          "de": "die Schokolade",
+          "word": "Schokolade",
+          "article": "die",
+          "plural": "—",
+          "en": "chocolate",
+          "wordId": "9de2f04c-1958-45a5-9915-8fc00038f3eb"
+        },
+        {
+          "de": "der Zucker",
+          "word": "Zucker",
+          "article": "der",
+          "plural": "—",
+          "en": "sugar",
+          "wordId": "e14cd229-6a6c-4b37-ac46-7af3cc053272"
+        },
+        {
+          "de": "lecker",
+          "word": "lecker",
+          "article": null,
+          "plural": null,
+          "en": "tasty, delicious",
+          "wordId": "668ae9e2-9e26-4181-a520-98a002ef2557"
+        }
+      ],
+      "dialog": {
+        "title": "Der Tag nach dem Fest",
+        "setting": "Ana und Lena sprechen über das Fest von gestern.",
+        "lines": [
+          {
+            "speaker": "Lena",
+            "de": "Ana, wir haben gestern schön gefeiert!",
+            "en": "Ana, we celebrated nicely yesterday!"
+          },
+          {
+            "speaker": "Ana",
+            "de": "Ja! Ich habe Kuchen und Schokolade gegessen.",
+            "en": "Yes! I ate cake and chocolate."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Und das Getränk? Hast du den Saft getrunken?",
+            "en": "And the drink? Did you drink the juice?"
+          },
+          {
+            "speaker": "Ana",
+            "de": "Nein, ich habe Milch getrunken. Der Käse war lecker. Ich bin glücklich.",
+            "en": "No, I drank milk. The cheese was delicious. I am happy."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Die Wurst und das Fleisch haben wir gekauft. Und den Fisch?",
+            "en": "We bought the sausage and the meat. And the fish?"
+          },
+          {
+            "speaker": "Ana",
+            "de": "Tim hat ihn gekocht. Ich habe die Getränke bezahlt.",
+            "en": "Tim cooked it. I paid for the drinks."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Das Ei und das Gemüse hat meine Oma gemacht. Gut, oder?",
+            "en": "My grandma made the egg and the vegetables. Good, isn't it?"
+          },
+          {
+            "speaker": "Ana",
+            "de": "Ja! Das Obst und die Kartoffeln habe ich gekauft.",
+            "en": "Yes! I bought the fruit and the potatoes."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Die Nudeln und den Reis hat Tim gekocht.",
+            "en": "Tim cooked the noodles and the rice."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Im Kuchen war zu viel Zucker. Tim ist früh gegangen.",
+            "en": "There was too much sugar in the cake. Tim left early."
+          }
+        ],
+        "settingEn": "Ana and Lena are talking about what they did at a party."
       },
-      schreiben: {
-        kind: 'mitteilung',
-        taskKey: 'a12-l12',
-        taskDe: 'Sie haben ein Fest gefeiert. Schreiben Sie einer Freundin eine kurze Nachricht über das Fest. Beginnen Sie mit einer Anrede und schließen Sie mit einem Gruß.',
-        taskEn: 'You have had a party. Write a friend a short message about it. Open with a greeting and close with a sign-off. Cover three points: when you celebrated; what you ate and drank; who you celebrated with.',
-        leitpunkte: ['Wann Sie gefeiert haben', 'Was Sie gegessen und getrunken haben', 'Mit wem Sie gefeiert haben'],
-        minWords: 25,
-        maxWords: 45,
-        sample: 'Hallo Lena, ich habe am Samstag mit Tim und Paul gefeiert. Wir haben Fisch und Kartoffeln gegessen und Saft getrunken. Paul hat auch getanzt. Viele Grüße, Ana',
+      "pretest": {
+        "promptDe": "Sagen Sie, was Sie gestern gegessen haben.",
+        "promptEn": "Say what you ate yesterday.",
+        "model": "Ich habe Käse gegessen.",
+        "accepted": [
+          "Ich habe",
+          "Gestern habe ich"
+        ]
       },
-      links: { listeningExercise: null, readingOrder: 2 },
-      practiceRule: { topics: ['perfekt-intro', 'accusative-intro'], typedMin: 4, mustCover: ['ist', 'bezahlt'] },
+      "notice": {
+        "title": "Das Perfekt: haben oder sein und Partizip II",
+        "bodyDe": "Über Vergangenes spricht man im Perfekt: **haben** oder sein auf Position 2, das Partizip II am Ende. Regelmäßig mit ge-: **gekauft**, **gefeiert**. Viele unregelmäßige auf -en: **gegessen**. Ohne ge- bei be-, ver- und -ieren: **bezahlt**, verstanden, telefoniert. sein steht bei gehen, fahren, kommen, bleiben, passieren: Tim **ist** früh **gegangen**.",
+        "bodyEn": "To talk about the past, use the Perfekt: **haben** or sein in position 2, the participle at the end. Regular verbs take ge-: **gekauft**, **gefeiert**. Many irregular ones end in -en: **gegessen**. No ge- with be-, ver- and -ieren: **bezahlt**, verstanden, telefoniert. sein goes with gehen, fahren, kommen, bleiben and passieren: Tim **ist** früh **gegangen** (Tim left early).",
+        "examples": [
+          "Ana, wir haben gestern schön gefeiert!",
+          "Im Kuchen war zu viel Zucker. Tim ist früh gegangen."
+        ],
+        "ruleSlug": "perfekt-intro",
+        "bodyAr": "نستخدم Perfekt للحديث عن الماضي. يأتي haben أو sein في الموقع الثاني وتأتي صيغة Partizip II في نهاية الجملة. من الصيغ المنتظمة gekauft وgefeiert، ومن غير المنتظمة gegessen. لا نضيف ge- مع البادئات مثل be- وver- أو مع الأفعال التي تنتهي بـ -ieren، مثل bezahlt وverstanden وtelefoniert. نستخدم sein مع gehen وfahren وkommen وbleiben وpassieren. مثل Tim ist früh gegangen."
+      },
+      "phonetik": {
+        "focus": "Die Vorsilbe ge- ist unbetont",
+        "items": [
+          "ge-FEI-ert",
+          "ge-GES-sen",
+          "ge-KAUFT"
+        ]
+      },
+      "hoeren": {
+        "kind": "dictation",
+        "lines": [
+          1,
+          4
+        ]
+      },
+      "sprechen": {
+        "readAloud": [
+          0,
+          8
+        ],
+        "open": {
+          "teil": "Sprechen Teil 2",
+          "promptDe": "Fragen und antworten Sie mit einer Wortkarte zum Thema Essen und Trinken.",
+          "promptEn": "Ask and answer with a word card about food and drink.",
+          "hintWords": [
+            "das Fest",
+            "lecker",
+            "gefeiert"
+          ],
+          "anrede": "Sie",
+          "missionOrder": 10
+        }
+      },
+      "schreiben": {
+        "kind": "mitteilung",
+        "taskKey": "a12-l12",
+        "taskDe": "Sie haben ein Fest gefeiert. Schreiben Sie einer Freundin eine kurze Nachricht über das Fest. Beginnen Sie mit einer Anrede und schließen Sie mit einem Gruß.",
+        "taskEn": "You have had a party. Write a friend a short message about it. Open with a greeting and close with a sign-off. Cover three points: when you celebrated; what you ate and drank; who you celebrated with.",
+        "leitpunkte": [
+          "Wann Sie gefeiert haben",
+          "Was Sie gegessen und getrunken haben",
+          "Mit wem Sie gefeiert haben"
+        ],
+        "minWords": 25,
+        "maxWords": 45,
+        "sample": "Hallo Lena, ich habe am Samstag mit Tim und Paul gefeiert. Wir haben Fisch und Kartoffeln gegessen und Saft getrunken. Paul hat auch getanzt. Viele Grüße, Ana"
+      },
+      "links": {
+        "listeningExercise": null,
+        "readingOrder": 2
+      },
+      "practiceRule": {
+        "topics": [
+          "perfekt-intro",
+          "accusative-intro"
+        ],
+        "typedMin": 4,
+        "mustCover": [
+          "ist",
+          "bezahlt"
+        ]
+      },
+      "flow": "guided",
+      "guided": {
+        "previousFlow": {
+          "flow": "legacy",
+          "stageCounts": {
+            "pretest": 1,
+            "dialog": 10,
+            "wortfeld": 16,
+            "notice": 1,
+            "phonetik": 3,
+            "practice": 7,
+            "derived": 3,
+            "dictation": 2,
+            "speaking": 3,
+            "writing": 1,
+            "requeue": null,
+            "recap": null
+          },
+          "items": {
+            "wortfeld": [
+              "989548a3-32aa-4a2f-8da0-e866461d9403",
+              "521b5ca3-895c-4ebb-8c44-68d377ee6869",
+              "e375caea-4bd4-46f9-95b5-dd52bc001a18",
+              "dc6aabfa-77d5-4d70-a56b-0035ccda6d8d",
+              "5f23590d-738b-47a6-a09a-9d23bbb54ba1",
+              "926c21fe-7efe-4643-bc04-f9971202b5bd",
+              "c354428f-316c-4038-990d-8c817c18b125",
+              "f6988f4f-ab42-422e-b658-41bf38ebbf84",
+              "d98a2b8c-d860-45d6-9f48-96754c44a124",
+              "5daed8d9-a6ba-4be5-90e7-6da8ffa2c0d0",
+              "9ccb38ce-b999-438b-a782-fe7dfa69645b",
+              "c62272dd-a182-432d-adb0-da9e5579bff7",
+              "b09e72f3-0f09-4ef4-ba0c-72949f852061",
+              "9de2f04c-1958-45a5-9915-8fc00038f3eb",
+              "e14cd229-6a6c-4b37-ac46-7af3cc053272",
+              "668ae9e2-9e26-4181-a520-98a002ef2557"
+            ]
+          }
+        },
+        "chunks": [
+          {
+            "from": 0,
+            "to": 2,
+            "meaningLines": "64dbc1ef",
+            "meaning": {
+              "promptDe": "Was hat Ana gegessen? Wählen Sie die Bedeutung.",
+              "promptEn": "What did Ana eat? Choose the meaning.",
+              "options": [
+                "Cake and chocolate.",
+                "Cheese and bread.",
+                "Fish and potatoes."
+              ],
+              "optionsDe": [
+                "Kuchen und Schokolade.",
+                "Käse und Brot.",
+                "Fisch und Kartoffeln."
+              ],
+              "answer": "Cake and chocolate."
+            },
+            "say": {
+              "line": 1
+            }
+          },
+          {
+            "from": 2,
+            "to": 4,
+            "meaningLines": "37e4b352",
+            "meaning": {
+              "promptDe": "Was hat Ana getrunken? Wählen Sie die Bedeutung.",
+              "promptEn": "What did Ana drink? Choose the meaning.",
+              "options": [
+                "Juice.",
+                "Milk.",
+                "Water."
+              ],
+              "optionsDe": [
+                "Saft.",
+                "Milch.",
+                "Wasser."
+              ],
+              "answer": "Milk."
+            },
+            "say": {
+              "line": 3
+            }
+          },
+          {
+            "from": 4,
+            "to": 6,
+            "meaningLines": "ac3f28d0",
+            "meaning": {
+              "promptDe": "Wer hat den Fisch gekocht? Wählen Sie die Bedeutung.",
+              "promptEn": "Who cooked the fish? Choose the meaning.",
+              "options": [
+                "Ana.",
+                "Lena.",
+                "Tim."
+              ],
+              "optionsDe": [
+                "Ana.",
+                "Lena.",
+                "Tim."
+              ],
+              "answer": "Tim."
+            },
+            "say": {
+              "line": 5
+            }
+          },
+          {
+            "from": 6,
+            "to": 8,
+            "meaningLines": "6bd2e1ea",
+            "meaning": {
+              "promptDe": "Was hat Ana gekauft? Wählen Sie die Bedeutung.",
+              "promptEn": "What did Ana buy? Choose the meaning.",
+              "options": [
+                "Fruit and potatoes.",
+                "Meat and sausage.",
+                "Rice and pasta."
+              ],
+              "optionsDe": [
+                "Obst und Kartoffeln.",
+                "Fleisch und Wurst.",
+                "Reis und Nudeln."
+              ],
+              "answer": "Fruit and potatoes."
+            },
+            "say": {
+              "line": 7
+            }
+          },
+          {
+            "from": 8,
+            "to": 10,
+            "meaningLines": "31e8f38f",
+            "meaning": {
+              "promptDe": "Wer ist früh gegangen? Wählen Sie die Bedeutung.",
+              "promptEn": "Who left early? Choose the meaning.",
+              "options": [
+                "Ana.",
+                "Tim.",
+                "Lena."
+              ],
+              "optionsDe": [
+                "Ana.",
+                "Tim.",
+                "Lena."
+              ],
+              "answer": "Tim."
+            },
+            "say": {
+              "line": 9
+            }
+          }
+        ],
+        "read": {
+          "titleDe": "Anas Nachricht nach einem anderen Fest",
+          "titleEn": "Ana’s message after a different party",
+          "instructionDe": "Lesen Sie Anas Nachricht über ein anderes Fest. Beantworten Sie zwei Fragen.",
+          "instructionEn": "Read Ana’s message about a different party. Answer two questions.",
+          "text": "Hallo Lena! Heute habe ich mit Tim gefeiert. Es war schön. Ich habe Käse und Brot gegessen und Wasser getrunken. Tim hat das Gemüse gekocht. Es war lecker. Ich habe den Reis und den Saft gekauft. Meine Oma hat das Ei gekocht und einen Kuchen gemacht. Tim ist früh gegangen. Viele Grüße, Ana",
+          "questions": [
+            {
+              "promptDe": "Wer hat das Gemüse gekocht? Wählen Sie die Antwort.",
+              "promptEn": "Who cooked the vegetables? Choose the answer.",
+              "options": [
+                "Ana.",
+                "Tim.",
+                "Ana’s grandma."
+              ],
+              "optionsDe": [
+                "Ana.",
+                "Tim.",
+                "Anas Oma."
+              ],
+              "answer": "Tim.",
+              "explanationDe": "Ana schreibt: Tim hat das Gemüse gekocht.",
+              "explanationEn": "Ana writes that Tim cooked the vegetables."
+            },
+            {
+              "promptDe": "Was hat Ana für das Fest gekauft? Wählen Sie die Antwort.",
+              "promptEn": "What did Ana buy for the party? Choose the answer.",
+              "options": [
+                "Bread and vegetables.",
+                "Cheese and water.",
+                "Rice and juice."
+              ],
+              "optionsDe": [
+                "Brot und Gemüse.",
+                "Käse und Wasser.",
+                "Reis und Saft."
+              ],
+              "answer": "Rice and juice.",
+              "explanationDe": "Ana schreibt: Ich habe den Reis und den Saft gekauft.",
+              "explanationEn": "Ana writes that she bought the rice and juice."
+            }
+          ]
+        },
+        "check": {
+          "partner": "Frau Schmitt",
+          "open": {
+            "de": "Sie sprechen mit Frau Schmitt über ein Fest. Antworten Sie mit Ihren Angaben in eigenen Worten.",
+            "en": "You are talking with Ms Schmitt about a party. Use your facts and answer in your own words."
+          },
+          "passed": {
+            "de": "Sie haben die Fragen zu Essen, Getränken und zum Fest beantwortet. Mit dem Perfekt haben Sie beschrieben, was jemand gemacht hat.",
+            "en": "You answered questions about food, drinks and the party. You used Perfekt to describe what someone did.",
+            "ar": "أجبتم عن أسئلة حول الطعام والشراب والحفلة. واستعملتم صيغة الماضي Perfekt لوصف ما فعله أحد الأشخاص."
+          },
+          "shown": [
+            {
+              "de": "Ich kann im Perfekt sagen, wer etwas gekocht hat und wer gegangen ist.",
+              "en": "I can use Perfekt to say who cooked something and who left.",
+              "ar": "أستطيع أن أقول بصيغة Perfekt من طبخ شيئًا ومن غادر."
+            },
+            {
+              "de": "Ich kann im Perfekt sagen, was ich gegessen und getrunken habe.",
+              "en": "I can use Perfekt to say what I ate and drank.",
+              "ar": "أستطيع أن أقول بصيغة Perfekt ماذا أكلت وماذا شربت."
+            },
+            {
+              "de": "Ich kann Lebensmittel nennen, die ich für ein Fest gekauft habe.",
+              "en": "I can name food I bought for a party.",
+              "ar": "أستطيع أن أذكر الأطعمة التي اشتريتها للحفلة."
+            },
+            {
+              "de": "Ich kann sagen, ob mir etwas geschmeckt hat.",
+              "en": "I can say whether I liked the taste of something.",
+              "ar": "أستطيع أن أقول إن أعجبني طعم شيء ما."
+            }
+          ],
+          "repeat": [
+            [
+              {
+                "de": "Teil 1: Was ist auf dem Fest passiert?",
+                "en": "Part 1: what happened at the party?",
+                "ar": "الجزء الأول: ماذا حدث في الحفلة؟"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: Essen und Getränke",
+                "en": "Part 1: food and drinks",
+                "ar": "الجزء الأول: الطعام والشراب"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: Was haben Sie für das Fest gekauft?",
+                "en": "Part 1: what did you buy for the party?",
+                "ar": "الجزء الأول: ماذا اشتريتم للحفلة؟"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: War es lecker?",
+                "en": "Part 1: was it tasty?",
+                "ar": "الجزء الأول: هل كان لذيذًا؟"
+              }
+            ]
+          ],
+          "turns": [
+            {
+              "canDo": 1,
+              "cue": {
+                "de": "Guten Tag! Was haben Sie auf dem Fest gegessen?",
+                "en": "Good day. What did you eat at the party?"
+              },
+              "taskDe": "Ihre Angaben: Kuchen und Schokolade. Sagen Sie beides im Perfekt.",
+              "taskEn": "Your facts: cake and chocolate. Say both using Perfekt.",
+              "meaning": {
+                "domain": "party",
+                "act": "past",
+                "verb": "essen",
+                "person": "ich",
+                "things": [
+                  "Kuchen",
+                  "Schokolade"
+                ]
+              },
+              "accepted": [
+                "Ich habe Kuchen und Schokolade gegessen."
+              ],
+              "example": "Ich habe Kuchen und Schokolade gegessen.",
+              "variants": [
+                {},
+                {
+                  "canDo": 1,
+                  "cue": {
+                    "de": "Guten Tag! Was haben Sie auf dem Fest gegessen?",
+                    "en": "Good day. What did you eat at the party?"
+                  },
+                  "taskDe": "Ihre Angaben: Nudeln und Gemüse. Sagen Sie beides im Perfekt.",
+                  "taskEn": "Your facts: pasta and vegetables. Say both using Perfekt.",
+                  "meaning": {
+                    "domain": "party",
+                    "act": "past",
+                    "verb": "essen",
+                    "person": "ich",
+                    "things": [
+                      "Nudeln",
+                      "Gemüse"
+                    ]
+                  },
+                  "accepted": [
+                    "Ich habe Nudeln und Gemüse gegessen."
+                  ],
+                  "example": "Ich habe Nudeln und Gemüse gegessen."
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "cue": {
+                "de": "Und was haben Sie getrunken?",
+                "en": "And what did you drink?"
+              },
+              "taskDe": "Ihre Angabe: Milch. Antworten Sie im Perfekt.",
+              "taskEn": "Your fact: milk. Answer using Perfekt.",
+              "meaning": {
+                "domain": "party",
+                "act": "past",
+                "verb": "trinken",
+                "person": "ich",
+                "things": [
+                  "Milch"
+                ]
+              },
+              "accepted": [
+                "Ich habe Milch getrunken."
+              ],
+              "example": "Ich habe Milch getrunken.",
+              "variants": [
+                {},
+                {
+                  "canDo": 1,
+                  "cue": {
+                    "de": "Und was haben Sie getrunken?",
+                    "en": "And what did you drink?"
+                  },
+                  "taskDe": "Ihre Angabe: Saft. Antworten Sie im Perfekt.",
+                  "taskEn": "Your fact: juice. Answer using Perfekt.",
+                  "meaning": {
+                    "domain": "party",
+                    "act": "past",
+                    "verb": "trinken",
+                    "person": "ich",
+                    "things": [
+                      "Saft"
+                    ]
+                  },
+                  "accepted": [
+                    "Ich habe Saft getrunken."
+                  ],
+                  "example": "Ich habe Saft getrunken."
+                }
+              ]
+            },
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Wer hat den Fisch gekocht?",
+                "en": "Who cooked the fish?"
+              },
+              "taskDe": "Ihre Angabe: Tim. Sagen Sie im Perfekt, wer den Fisch gekocht hat.",
+              "taskEn": "Your fact: Tim. Say who cooked the fish using Perfekt.",
+              "meaning": {
+                "domain": "party",
+                "act": "past",
+                "verb": "kochen",
+                "person": "Tim",
+                "actorPronoun": "er",
+                "things": [
+                  "Fisch"
+                ],
+                "context": true
+              },
+              "accepted": [
+                "Tim hat den Fisch gekocht."
+              ],
+              "example": "Tim hat den Fisch gekocht.",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Wer hat den Reis gekocht?",
+                    "en": "Who cooked the rice?"
+                  },
+                  "taskDe": "Ihre Angabe: Lena. Sagen Sie im Perfekt, wer den Reis gekocht hat.",
+                  "taskEn": "Your fact: Lena. Say who cooked the rice using Perfekt.",
+                  "meaning": {
+                    "domain": "party",
+                    "act": "past",
+                    "verb": "kochen",
+                    "person": "Lena",
+                    "actorPronoun": "sie",
+                    "things": [
+                      "Reis"
+                    ],
+                    "context": true
+                  },
+                  "accepted": [
+                    "Lena hat den Reis gekocht."
+                  ],
+                  "example": "Lena hat den Reis gekocht."
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Und wie war der Käse?",
+                "en": "And how was the cheese?"
+              },
+              "taskDe": "Ihre Angabe: lecker. Sagen Sie, wie der Käse war.",
+              "taskEn": "Your fact: tasty. Say how the cheese was.",
+              "meaning": {
+                "domain": "party",
+                "act": "taste",
+                "thing": "Käse",
+                "pronoun": "er",
+                "trait": "lecker"
+              },
+              "accepted": [
+                "Der Käse war lecker."
+              ],
+              "example": "Der Käse war lecker.",
+              "variants": [
+                {},
+                {
+                  "canDo": 3,
+                  "cue": {
+                    "de": "Und wie war die Wurst?",
+                    "en": "And how was the sausage?"
+                  },
+                  "taskDe": "Ihre Angabe: nicht lecker. Sagen Sie, wie die Wurst war.",
+                  "taskEn": "Your fact: not tasty. Say how the sausage was.",
+                  "meaning": {
+                    "domain": "party",
+                    "act": "taste",
+                    "thing": "Wurst",
+                    "pronoun": "sie",
+                    "trait": "lecker",
+                    "negative": true
+                  },
+                  "accepted": [
+                    "Die Wurst war nicht lecker."
+                  ],
+                  "example": "Die Wurst war nicht lecker."
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Was haben Sie für das Fest gekauft?",
+                "en": "What did you buy for the party?"
+              },
+              "taskDe": "Ihre Angaben: Obst und Kartoffeln. Sagen Sie beides im Perfekt.",
+              "taskEn": "Your facts: fruit and potatoes. Say both using Perfekt.",
+              "meaning": {
+                "domain": "party",
+                "act": "past",
+                "verb": "kaufen",
+                "person": "ich",
+                "things": [
+                  "Obst",
+                  "Kartoffeln"
+                ]
+              },
+              "accepted": [
+                "Ich habe Obst und Kartoffeln gekauft."
+              ],
+              "example": "Ich habe Obst und Kartoffeln gekauft.",
+              "variants": [
+                {},
+                {
+                  "canDo": 2,
+                  "cue": {
+                    "de": "Was haben Sie für das Fest gekauft?",
+                    "en": "What did you buy for the party?"
+                  },
+                  "taskDe": "Ihre Angaben: Eier und Milch. Sagen Sie beides im Perfekt.",
+                  "taskEn": "Your facts: eggs and milk. Say both using Perfekt.",
+                  "meaning": {
+                    "domain": "party",
+                    "act": "past",
+                    "verb": "kaufen",
+                    "person": "ich",
+                    "things": [
+                      "Eier",
+                      "Milch"
+                    ]
+                  },
+                  "accepted": [
+                    "Ich habe Eier und Milch gekauft."
+                  ],
+                  "example": "Ich habe Eier und Milch gekauft."
+                }
+              ]
+            },
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Wer ist früh gegangen?",
+                "en": "Who left early?"
+              },
+              "taskDe": "Ihre Angabe: Tim. Antworten Sie im Perfekt.",
+              "taskEn": "Your fact: Tim. Answer using Perfekt.",
+              "meaning": {
+                "domain": "party",
+                "act": "leave",
+                "person": "Tim",
+                "actorPronoun": "er"
+              },
+              "accepted": [
+                "Tim ist früh gegangen."
+              ],
+              "example": "Tim ist früh gegangen.",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Wer ist früh gegangen?",
+                    "en": "Who left early?"
+                  },
+                  "taskDe": "Ihre Angabe: Ana. Antworten Sie im Perfekt.",
+                  "taskEn": "Your fact: Ana. Answer using Perfekt.",
+                  "meaning": {
+                    "domain": "party",
+                    "act": "leave",
+                    "person": "Ana",
+                    "actorPronoun": "sie"
+                  },
+                  "accepted": [
+                    "Ana ist früh gegangen."
+                  ],
+                  "example": "Ana ist früh gegangen."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "nextHook": {
+        "de": "Wiederholen Sie die Lektionen und probieren Sie den Abschlusstest.",
+        "en": "Review the lessons and try the final course test."
+      }
     },
   ],
   checkpoints: [
