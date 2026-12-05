@@ -179,7 +179,7 @@ export const PERSON_LIST = PERSONS;
 // ——— Adjectives ———
 const ADJ = wordSet(`rot blau gelb grün schwarz weiß grau braun bunt hell dunkel orange rosa lila pink türkis violett beige gold golden silber silbern hellblau dunkelblau hellgrün dunkelgrün
 hellrot dunkelrot hellgrau dunkelgrau neu alt groß klein jung schön hübsch gut schlecht warm kalt heiß lang kurz dick dünn schwer leicht teuer billig günstig frisch lecker süß still frei schnell langsam
-laut leise nett lieb krank gesund toll deutsch privat eigen ganz sauber leer voll kaputt defekt weiter zusätzlich praktisch modern wichtig richtig bequem unbequem weich hart rund breit schmal hoch nah weit früh spät halb müde
+laut leise nett lieb krank gesund toll deutsch privat eigen ganz sauber leer voll kaputt defekt erlaubt verboten weiter zusätzlich praktisch modern wichtig richtig bequem unbequem weich hart rund breit schmal hoch nah weit früh spät halb müde
 wach fit satt hungrig durstig froh glücklich zufrieden traurig nervös ruhig aktiv verheiratet ledig geschieden verwitwet verlobt berufstätig arbeitslos pensioniert selbstständig selbständig fleißig faul
 freundlich höflich lustig witzig interessant langweilig spannend wunderbar perfekt prima super klasse cool okay ok sympathisch intelligent klug stark schwach schlank blond dunkelhaarig sportlich
 musikalisch kreativ zuverlässig pünktlich bereit fertig allein zusammen beschäftigt gestresst erkältet verletzt möglich nötig einfach schwierig sicher gefährlich bekannt beliebt berühmt international

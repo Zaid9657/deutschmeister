@@ -3510,7 +3510,12 @@ function domainResult(turn, value) {
   // when the same replacement could also be a conjugation of meinen.
   const familyArticle = family
     && candidates.find(({ fault, text: fixed }) => fault==='article' && assess(fixed)==='yes');
-  const healed = familyArticle || candidates.find(({ text: fixed }) => ['yes', 'missing'].includes(assess(fixed)));
+  const streetWaste = turn.meaning?.domain==='street' && turn.meaning.act==='waste';
+  const healed = familyArticle || candidates.find(({ text: fixed }) => {
+    const result = assess(fixed);
+    // Dropping a word from a destination reply must prove that the repaired destination is sound.
+    return result==='yes' || !streetWaste && result==='missing';
+  });
   if (healed) return { result: RESULT.WRONG, fault: housing && healed.fault === 'ending' ? 'article' : healed.fault };
   return unverified;
 }

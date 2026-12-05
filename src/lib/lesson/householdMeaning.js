@@ -11,7 +11,7 @@ const fetchVerbs = ['holen','bringen','herbringen','geben'];
 
 export function householdReaderOptions(task) {
  if (task.act==='appointment') return { appointmentClockSubject: true };
- if (task.act==='fetch') return { requestInfinitive: lemma=>fetchVerbs.includes(lemma) };
+ if (task.act==='fetch') return { requestInfinitive: (lemma,elems)=>fetchVerbs.includes(lemma) && elems.some(e=>e.combos) };
  if (task.act==='help') return { formalPossessiveAtStart: true };
  return {};
 }

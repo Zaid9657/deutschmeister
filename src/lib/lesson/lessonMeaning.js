@@ -1,8 +1,22 @@
+import { streetMeaning, streetNoun, streetText, streetInfinitive } from './streetMeaning.js';
 import { householdMeaning, householdNoun, householdReaderOptions, householdText } from './householdMeaning.js';
 import { familyMassNoun, familyMeaning, familyNickname, familyNoun } from './familyMeaning.js';
 import { practiceMassNoun, practiceMeaning, practiceNoun } from './practiceMeaning.js';
 
 const verifiers = new Map([
+  ['street', {
+    meaning: streetMeaning,
+    noun: streetNoun,
+    readerOptions: (task, context) => ({
+      streetWaste: task.act === 'waste',
+      streetLegalInfinitive: ['mayAsk','rule'].includes(task.act),
+      ...(task.act==='rule' ? { isAdditionalAdverb: word=>word==='also' } : {}),
+      ...(task.act==='waste' ? { isAdditionalAdverb: word=>word==='mit' } : {}),
+      ...(['mayAsk','rule','waste'].includes(task.act) ? { requestInfinitive: lemma=>streetInfinitive(task,lemma) } : {}),
+      isMass: noun => ['parken','radfahren','fahrradfahren','taxifahren'].includes(noun.toLocaleLowerCase('de')) || context.isMass(noun),
+    }),
+    normalize: streetText,
+  }],
   ['household', {
     meaning: householdMeaning,
     noun: householdNoun,

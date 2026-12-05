@@ -6739,107 +6739,842 @@ export const CURRICULUM_A12 = {
       }
     },
     {
-      nr: 9,
-      id: 'a1.2-l09',
-      slug: 'regeln-unterwegs',
-      title: 'Regeln unterwegs',
-      situation: 'Regeln im Verkehr und für die Umwelt',
-      handlungsfeld: 'Mobilität und Umwelt: Regeln verstehen und erfragen',
-      canDo: [
-        'Ich kann fragen, was ich darf und was nicht.',
-        'Ich kann sagen, was ich machen muss.',
-        'Ich kann eine Regel im Verkehr verstehen.',
-        'Ich kann sagen, wohin der Müll kommt.',
+      "nr": 9,
+      "id": "a1.2-l09",
+      "slug": "regeln-unterwegs",
+      "title": "Regeln unterwegs",
+      "situation": "Regeln im Verkehr und für die Umwelt",
+      "handlungsfeld": "Mobilität und Umwelt: Regeln verstehen und erfragen",
+      "canDo": [
+        "Ich kann fragen, was ich darf und was nicht.",
+        "Ich kann sagen, was ich machen muss.",
+        "Ich kann eine Regel im Verkehr verstehen.",
+        "Ich kann sagen, wohin der Müll kommt."
       ],
-      examTeile: ['Lesen Teil 3', 'Sprechen Teil 2', 'Schreiben Teil 1'],
-      grammarSlugs: ['modal-verbs-intro', 'basic-sentence-structure'],
-      primarySlug: 'modal-verbs-intro',
-      minutes: 15,
-      wortfeld: [
-        { de: 'das Ticket', word: 'Ticket', article: 'das', plural: 'Tickets', en: 'ticket', wordId: '1c7dea4c-000f-40d3-a8db-56522ccd2db1' },
-        { de: 'einsteigen', word: 'einsteigen', article: null, plural: null, en: 'to get on, to board', wordId: '1b893628-7139-44fc-9320-cb9b9c1934ad' },
-        { de: 'aussteigen', word: 'aussteigen', article: null, plural: null, en: 'to get off', wordId: '6eb82871-60b9-43f9-9bd3-16c41abff4b2' },
-        { de: 'abfahren', word: 'abfahren', article: null, plural: null, en: 'to depart', wordId: '49fbe306-6da9-4576-aa23-0c905db08bef' },
-        { de: 'ankommen', word: 'ankommen', article: null, plural: null, en: 'to arrive', wordId: 'b7050b8c-8005-4501-b7c9-8e558c4d6c3b' },
-        { de: 'das Fahrrad', word: 'Fahrrad', article: 'das', plural: 'Fahrräder', en: 'bicycle', wordId: '4fafefeb-d11d-46e0-805d-bb88fad20d27' },
-        { de: 'das Taxi', word: 'Taxi', article: 'das', plural: 'Taxis', en: 'taxi', wordId: '00f9b10e-a8f0-4959-9f09-8056be46f066' },
-        { de: 'der Koffer', word: 'Koffer', article: 'der', plural: 'Koffer', en: 'suitcase', wordId: '19b9bb08-6dc3-4723-9830-af363fdb48e3' },
-        { de: 'die Reise', word: 'Reise', article: 'die', plural: 'Reisen', en: 'trip, journey', wordId: '9ab444e1-f9ce-46ab-bec9-d3f51d6dcc98' },
-        { de: 'das Flugzeug', word: 'Flugzeug', article: 'das', plural: 'Flugzeuge', en: 'aeroplane', wordId: 'cb17abc8-2bb2-4fad-9d59-171db582ce8b' },
-        { de: 'der Flughafen', word: 'Flughafen', article: 'der', plural: 'Flughäfen', en: 'airport', wordId: 'bc1169cf-dfdf-42a0-9071-b0a320d0393d' },
-        { de: 'fliegen', word: 'fliegen', article: null, plural: null, en: 'to fly', wordId: 'efcb7b1c-2664-4e5e-8d21-c94ac2ede328' },
-        { de: 'laufen', word: 'laufen', article: null, plural: null, en: 'to run, to walk (er läuft)', wordId: '40591236-9146-4b9c-8c74-5700492dcfa9' },
-        { de: 'langsam', word: 'langsam', article: null, plural: null, en: 'slow', wordId: 'a66e49c4-82bd-4f11-8c4a-6707fd323b4a' },
-        { de: 'schnell', word: 'schnell', article: null, plural: null, en: 'fast, quick', wordId: '45358979-cee8-40e2-a2cd-d17729ac377a' },
-        { de: 'der Müll', word: 'Müll', article: 'der', plural: '—', en: 'rubbish, waste', wordId: null },
+      "examTeile": [
+        "Lesen Teil 3",
+        "Sprechen Teil 2",
+        "Schreiben Teil 1"
       ],
-      dialog: {
-        title: 'Am Eingang zum Bahnhof',
-        setting: 'Herr Schmidt arbeitet am Bahnhof. Ana kommt mit dem Fahrrad.',
-        lines: [
-          { speaker: 'Herr Schmidt', de: 'Guten Tag. Hier dürfen Sie nicht mit dem Fahrrad fahren.', en: 'Good day. You may not cycle here.' },
-          { speaker: 'Ana', de: 'Entschuldigung. Wo darf ich langsam fahren?', en: 'Sorry. Where may I ride slowly?' },
-          { speaker: 'Herr Schmidt', de: 'Am Platz. Den Müll müssen Sie nach Hause nehmen.', en: 'At the square. You must take the rubbish home.' },
-          { speaker: 'Ana', de: 'Gut. Ich will zum Flughafen. Ich habe zwei Koffer.', en: 'Fine. I want to go to the airport. I have two suitcases.' },
-          { speaker: 'Herr Schmidt', de: 'Der Bus fährt von sieben bis zehn Uhr. Das Taxi ist schnell.', en: 'The bus runs from seven to ten o\'clock. The taxi is fast.' },
-          { speaker: 'Ana', de: 'Ich möchte ein Ticket. Wo soll ich einsteigen?', en: 'I would like a ticket. Where should I get on?' },
-          { speaker: 'Herr Schmidt', de: 'Hier, ab acht Uhr. Sie dürfen langsam laufen, aber nicht schnell.', en: 'Here, from eight o\'clock. You may walk slowly, but not fast.' },
-          { speaker: 'Ana', de: 'Und wo muss ich aussteigen? Wann fährt der Bus ab?', en: 'And where do I have to get off? When does the bus leave?' },
-          { speaker: 'Herr Schmidt', de: 'Am Flughafen. Der Bus fährt jetzt ab. Gute Reise!', en: 'At the airport. The bus is leaving now. Have a good trip!' },
-          { speaker: 'Ana', de: 'Danke! Ich komme um neun Uhr an. Das Flugzeug fliegt um zehn.', en: 'Thank you! I arrive at nine o\'clock. The plane leaves at ten.' },
+      "grammarSlugs": [
+        "modal-verbs-intro",
+        "basic-sentence-structure"
+      ],
+      "primarySlug": "modal-verbs-intro",
+      "minutes": 15,
+      "wortfeld": [
+        {
+          "de": "das Ticket",
+          "word": "Ticket",
+          "article": "das",
+          "plural": "Tickets",
+          "en": "ticket",
+          "wordId": "1c7dea4c-000f-40d3-a8db-56522ccd2db1"
+        },
+        {
+          "de": "einsteigen",
+          "word": "einsteigen",
+          "article": null,
+          "plural": null,
+          "en": "to get on, to board",
+          "wordId": "1b893628-7139-44fc-9320-cb9b9c1934ad"
+        },
+        {
+          "de": "aussteigen",
+          "word": "aussteigen",
+          "article": null,
+          "plural": null,
+          "en": "to get off",
+          "wordId": "6eb82871-60b9-43f9-9bd3-16c41abff4b2"
+        },
+        {
+          "de": "abfahren",
+          "word": "abfahren",
+          "article": null,
+          "plural": null,
+          "en": "to depart",
+          "wordId": "49fbe306-6da9-4576-aa23-0c905db08bef"
+        },
+        {
+          "de": "ankommen",
+          "word": "ankommen",
+          "article": null,
+          "plural": null,
+          "en": "to arrive",
+          "wordId": "b7050b8c-8005-4501-b7c9-8e558c4d6c3b"
+        },
+        {
+          "de": "das Fahrrad",
+          "word": "Fahrrad",
+          "article": "das",
+          "plural": "Fahrräder",
+          "en": "bicycle",
+          "wordId": "4fafefeb-d11d-46e0-805d-bb88fad20d27"
+        },
+        {
+          "de": "das Taxi",
+          "word": "Taxi",
+          "article": "das",
+          "plural": "Taxis",
+          "en": "taxi",
+          "wordId": "00f9b10e-a8f0-4959-9f09-8056be46f066"
+        },
+        {
+          "de": "der Koffer",
+          "word": "Koffer",
+          "article": "der",
+          "plural": "Koffer",
+          "en": "suitcase",
+          "wordId": "19b9bb08-6dc3-4723-9830-af363fdb48e3"
+        },
+        {
+          "de": "die Reise",
+          "word": "Reise",
+          "article": "die",
+          "plural": "Reisen",
+          "en": "trip, journey",
+          "wordId": "9ab444e1-f9ce-46ab-bec9-d3f51d6dcc98"
+        },
+        {
+          "de": "das Flugzeug",
+          "word": "Flugzeug",
+          "article": "das",
+          "plural": "Flugzeuge",
+          "en": "aeroplane",
+          "wordId": "cb17abc8-2bb2-4fad-9d59-171db582ce8b"
+        },
+        {
+          "de": "der Flughafen",
+          "word": "Flughafen",
+          "article": "der",
+          "plural": "Flughäfen",
+          "en": "airport",
+          "wordId": "bc1169cf-dfdf-42a0-9071-b0a320d0393d"
+        },
+        {
+          "de": "fliegen",
+          "word": "fliegen",
+          "article": null,
+          "plural": null,
+          "en": "to fly",
+          "wordId": "efcb7b1c-2664-4e5e-8d21-c94ac2ede328"
+        },
+        {
+          "de": "laufen",
+          "word": "laufen",
+          "article": null,
+          "plural": null,
+          "en": "to run, to walk (er läuft)",
+          "wordId": "40591236-9146-4b9c-8c74-5700492dcfa9"
+        },
+        {
+          "de": "langsam",
+          "word": "langsam",
+          "article": null,
+          "plural": null,
+          "en": "slow",
+          "wordId": "a66e49c4-82bd-4f11-8c4a-6707fd323b4a"
+        },
+        {
+          "de": "schnell",
+          "word": "schnell",
+          "article": null,
+          "plural": null,
+          "en": "fast, quick",
+          "wordId": "45358979-cee8-40e2-a2cd-d17729ac377a"
+        },
+        {
+          "de": "der Müll",
+          "word": "Müll",
+          "article": "der",
+          "plural": "—",
+          "en": "rubbish, waste",
+          "wordId": null
+        }
+      ],
+      "dialog": {
+        "title": "Am Eingang zum Bahnhof",
+        "setting": "Herr Schmidt arbeitet am Bahnhof. Ana kommt mit dem Fahrrad.",
+        "lines": [
+          {
+            "speaker": "Herr Schmidt",
+            "de": "Guten Tag. Hier dürfen Sie nicht mit dem Fahrrad fahren.",
+            "en": "Good day. You may not cycle here."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Entschuldigung. Wo darf ich langsam fahren?",
+            "en": "Sorry. Where may I ride slowly?"
+          },
+          {
+            "speaker": "Herr Schmidt",
+            "de": "Am Platz. Den Müll müssen Sie nach Hause nehmen.",
+            "en": "At the square. You must take the rubbish home."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Gut. Ich will zum Flughafen. Ich habe zwei Koffer.",
+            "en": "Fine. I want to go to the airport. I have two suitcases."
+          },
+          {
+            "speaker": "Herr Schmidt",
+            "de": "Der Bus fährt von sieben bis zehn Uhr. Das Taxi ist schnell.",
+            "en": "The bus runs from seven to ten o'clock. The taxi is fast."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Ich möchte ein Ticket. Wo soll ich einsteigen?",
+            "en": "I would like a ticket. Where should I get on?"
+          },
+          {
+            "speaker": "Herr Schmidt",
+            "de": "Hier, ab acht Uhr. Sie dürfen langsam laufen, aber nicht schnell.",
+            "en": "Here, from eight o'clock. You may walk slowly, but not fast."
+          },
+          {
+            "speaker": "Ana",
+            "de": "Und wo muss ich aussteigen? Wann fährt der Bus ab?",
+            "en": "And where do I have to get off? When does the bus leave?"
+          },
+          {
+            "speaker": "Herr Schmidt",
+            "de": "Am Flughafen. Der Bus fährt jetzt ab. Gute Reise!",
+            "en": "At the airport. The bus is leaving now. Have a good trip!"
+          },
+          {
+            "speaker": "Ana",
+            "de": "Danke! Ich komme um neun Uhr an. Das Flugzeug fliegt um zehn.",
+            "en": "Thank you! I arrive at nine o'clock. The plane leaves at ten."
+          }
         ],
+        "settingEn": "Ana is out and speaks to Mr Schmidt about rules and getting to the airport."
       },
-      pretest: {
-        promptDe: 'Sagen Sie, was man hier nicht machen darf.',
-        promptEn: 'Say what one may not do here.',
-        model: 'Hier darf man nicht fahren.',
-        accepted: ['Hier darf', 'Man darf', 'Hier muss'],
+      "pretest": {
+        "promptDe": "Sagen Sie, was man hier nicht machen darf.",
+        "promptEn": "Say what one may not do here.",
+        "model": "Hier darf man nicht fahren.",
+        "accepted": [
+          "Hier darf",
+          "Man darf",
+          "Hier muss"
+        ]
       },
-      notice: {
-        title: 'Modalverben: können, müssen, dürfen, wollen, sollen',
-        readingExample: {
-          type: 'notice', title: 'Ein Hinweis am Bahnhof',
-          text: 'Bus zum Flughafen: Abfahrt um 9 Uhr. Einsteigen ab 8 Uhr. Mit Ticket dürfen Sie einsteigen. Hier dürfen Sie nicht mit dem Fahrrad fahren.',
-          questionDe: 'Wann dürfen Sie einsteigen? Lesen Sie den Hinweis. Achten Sie auf „ab“ und „um“.',
-          questionEn: 'When can you board? Read the notice. Look for “ab” (from) and “um” (at).',
-          answer: 'ab 8 Uhr',
-          explanationDe: 'Sie dürfen ab 8 Uhr einsteigen. Der Bus fährt um 9 Uhr ab. Der Hinweis nennt Zeiten und Regeln.',
-          explanationEn: 'You can board from eight. The bus leaves at nine. The notice gives times and rules.',
+      "notice": {
+        "title": "Modalverben: können, müssen, dürfen, wollen, sollen",
+        "readingExample": {
+          "type": "notice",
+          "title": "Ein Hinweis am Bahnhof",
+          "text": "Bus zum Flughafen: Abfahrt um 9 Uhr. Einsteigen ab 8 Uhr. Mit Ticket dürfen Sie einsteigen. Hier dürfen Sie nicht mit dem Fahrrad fahren.",
+          "questionDe": "Wann dürfen Sie einsteigen? Lesen Sie den Hinweis. Achten Sie auf „ab“ und „um“.",
+          "questionEn": "When can you board? Read the notice. Look for “ab” (from) and “um” (at).",
+          "answer": "ab 8 Uhr",
+          "explanationDe": "Sie dürfen ab 8 Uhr einsteigen. Der Bus fährt um 9 Uhr ab. Der Hinweis nennt Zeiten und Regeln.",
+          "explanationEn": "You can board from eight. The bus leaves at nine. The notice gives times and rules."
         },
-        bodyDe: 'Das Modalverb steht auf Position 2, das zweite Verb im Infinitiv ganz am Ende: Hier **dürfen** Sie nicht **fahren**. dürfen heißt Erlaubnis, **müssen** Notwendigkeit, wollen Absicht, sollen Auftrag, können Fähigkeit. In der ich-Form und in der er-Form fehlt die Endung: ich **will**, ich **muss**, sie **darf**. Zeiten: **von sieben bis zehn Uhr**, **ab acht Uhr**.',
-        bodyEn: 'The modal verb takes position 2 and the second verb goes to the very end as an infinitive: Hier **dürfen** Sie nicht **fahren**. dürfen means permission, **müssen** necessity, wollen intention, sollen an instruction, können ability. The ich- and er-forms have no ending: ich **will**, ich **muss**, sie **darf**. Times: **von sieben bis zehn Uhr** (from seven to ten), **ab acht Uhr** (from eight on).',
-        examples: ['Guten Tag. Hier dürfen Sie nicht mit dem Fahrrad fahren.', 'Am Platz. Den Müll müssen Sie nach Hause nehmen.'],
-        formExamples: ['Ich kann fahren. Oma kann auch fahren.', 'Ihr könnt hier einsteigen. Ihr müsst am Bahnhof aussteigen.'],
-        ruleSlug: 'modal-verbs-intro',
+        "bodyDe": "In Aussagen steht das Modalverb auf Position 2: Hier **dürfen** Sie nicht **fahren**. In Ja/Nein-Fragen steht es zuerst: Darf ich hier fahren? Der Infinitiv steht am Ende. dürfen: Erlaubnis, **müssen**: Notwendigkeit, wollen: Absicht, sollen: Auftrag, können: Fähigkeit. ich-/er-Form ohne Endung: ich **will**, ich **muss**, sie **darf**. Zeiten: **von sieben bis zehn Uhr**, **ab acht Uhr**.",
+        "bodyEn": "In statements, the modal verb comes second: Hier **dürfen** Sie nicht **fahren**. In yes-no questions, it comes first: Darf ich hier fahren? The infinitive stays at the end. dürfen means permission, **müssen** necessity, wollen intention, sollen an instruction, können ability. The ich- and er-forms have no ending: ich **will**, ich **muss**, sie **darf**. Times: **von sieben bis zehn Uhr** (from seven to ten), **ab acht Uhr** (from eight on).",
+        "examples": [
+          "Guten Tag. Hier dürfen Sie nicht mit dem Fahrrad fahren.",
+          "Am Platz. Den Müll müssen Sie nach Hause nehmen."
+        ],
+        "formExamples": [
+          "Ich kann fahren. Oma kann auch fahren.",
+          "Ihr könnt hier einsteigen. Ihr müsst am Bahnhof aussteigen."
+        ],
+        "ruleSlug": "modal-verbs-intro",
+        "bodyAr": "في الجملة الخبرية يأتي الفعل الناقص في الموقع الثاني: Hier dürfen Sie nicht fahren. وفي سؤال نعم أو لا يأتي في أول الجملة: Darf ich hier fahren? ويبقى الفعل الآخر بصيغة المصدر في النهاية. يدلّ dürfen على السماح، وmüssen على الضرورة، وwollen على النية، وsollen على التوجيه، وkönnen على القدرة. لا تأتي النهاية المعتادة مع ich أو er/sie/es: ich will، ich muss، sie darf. للوقت نقول von sieben bis zehn Uhr أو ab acht Uhr."
       },
-      phonetik: { focus: 'Kurze Vokale in kann, muss, darf', items: ['ich KANN', 'ich MUSS', 'ich DARF'] },
-      hoeren: { kind: 'dictation', lines: [1, 7] },
-      sprechen: {
-        // [5] und [6] statt [2] und [6]: die alte Zeile [2] trug „Am Platz“ und [6] „mit dem Koffer“ —
-        // Dativpräpositionen zwei Lektionen vor ihrer Regel, in einer Nachsprechzeile.
-        readAloud: [5, 6],
-        open: {
-          teil: 'Sprechen Teil 2',
-          promptDe: 'Fragen Sie nach den Regeln im Haus: Was ist erlaubt, was nicht?',
-          promptEn: 'Ask about the house rules: what is allowed and what is not?',
-          hintWords: ['dürfen', 'müssen', 'der Müll'],
-          // Sie — der Gegenüber ist der Hausmeister (Mission 7, „strict but kind caretaker“).
-          anrede: 'Sie',
-          missionOrder: 7,
+      "phonetik": {
+        "focus": "Kurze Vokale in kann, muss, darf",
+        "items": [
+          "ich KANN",
+          "ich MUSS",
+          "ich DARF"
+        ]
+      },
+      "hoeren": {
+        "kind": "dictation",
+        "lines": [
+          1,
+          7
+        ]
+      },
+      "sprechen": {
+        "readAloud": [
+          5,
+          6
+        ],
+        "open": {
+          "teil": "Sprechen Teil 2",
+          "promptDe": "Fragen Sie nach den Regeln im Haus: Was ist erlaubt, was nicht?",
+          "promptEn": "Ask about the house rules: what is allowed and what is not?",
+          "hintWords": [
+            "dürfen",
+            "müssen",
+            "der Müll"
+          ],
+          "anrede": "Sie",
+          "missionOrder": 7
+        }
+      },
+      "schreiben": {
+        "kind": "formular",
+        "taskKey": "a12-l09",
+        "taskDe": "Ana Chakiri fliegt am 14. Juli nach Marokko. Sie wohnt in Bremen und fährt mit dem Taxi zum Flughafen. Füllen Sie die Anmeldung für die Reise aus.",
+        "taskEn": "Ana Chakiri is flying to Morocco on 14 July. She lives in Bremen and takes a taxi to the airport. Fill in the registration form for the trip.",
+        "fields": [
+          "Familienname",
+          "Vorname",
+          "Datum",
+          "Land",
+          "Unterschrift"
+        ],
+        "minWords": 5,
+        "maxWords": 40,
+        "sample": "Familienname: Chakiri / Vorname: Ana / Datum: 14. Juli / Land: Marokko / Unterschrift: A. Chakiri"
+      },
+      "links": {
+        "listeningExercise": null,
+        "readingOrder": 7
+      },
+      "practiceRule": {
+        "topics": [
+          "modal-verbs-intro"
+        ],
+        "typedMin": 4,
+        "mustCover": [
+          "bis",
+          "ab"
+        ]
+      },
+      "flow": "guided",
+      "guided": {
+        "previousFlow": {
+          "flow": "legacy",
+          "stageCounts": {
+            "pretest": 1,
+            "dialog": 10,
+            "wortfeld": 16,
+            "notice": 1,
+            "phonetik": 3,
+            "practice": 7,
+            "derived": 3,
+            "dictation": 2,
+            "speaking": 3,
+            "writing": 1,
+            "requeue": null,
+            "recap": null
+          },
+          "items": {
+            "wortfeld": [
+              "1c7dea4c-000f-40d3-a8db-56522ccd2db1",
+              "1b893628-7139-44fc-9320-cb9b9c1934ad",
+              "6eb82871-60b9-43f9-9bd3-16c41abff4b2",
+              "49fbe306-6da9-4576-aa23-0c905db08bef",
+              "b7050b8c-8005-4501-b7c9-8e558c4d6c3b",
+              "4fafefeb-d11d-46e0-805d-bb88fad20d27",
+              "00f9b10e-a8f0-4959-9f09-8056be46f066",
+              "19b9bb08-6dc3-4723-9830-af363fdb48e3",
+              "9ab444e1-f9ce-46ab-bec9-d3f51d6dcc98",
+              "cb17abc8-2bb2-4fad-9d59-171db582ce8b",
+              "bc1169cf-dfdf-42a0-9071-b0a320d0393d",
+              "efcb7b1c-2664-4e5e-8d21-c94ac2ede328",
+              "40591236-9146-4b9c-8c74-5700492dcfa9",
+              "a66e49c4-82bd-4f11-8c4a-6707fd323b4a",
+              "45358979-cee8-40e2-a2cd-d17729ac377a",
+              "der Müll"
+            ]
+          }
         },
+        "chunks": [
+          {
+            "from": 0,
+            "to": 2,
+            "meaningLines": "1047e185",
+            "meaning": {
+              "promptDe": "Was darf Ana hier nicht? Wählen Sie die Bedeutung.",
+              "promptEn": "What is Ana not allowed to do here? Choose the meaning.",
+              "options": [
+                "Take a taxi.",
+                "Ride a bicycle.",
+                "Walk slowly."
+              ],
+              "optionsDe": [
+                "Mit dem Taxi fahren.",
+                "Mit dem Fahrrad fahren.",
+                "Langsam laufen."
+              ],
+              "answer": "Ride a bicycle."
+            },
+            "say": {
+              "line": 1
+            }
+          },
+          {
+            "from": 2,
+            "to": 4,
+            "meaningLines": "581d6411",
+            "meaning": {
+              "promptDe": "Wohin möchte Ana? Wählen Sie die Bedeutung.",
+              "promptEn": "Where does Ana want to go? Choose the meaning.",
+              "options": [
+                "To the railway station.",
+                "To the church.",
+                "To the airport."
+              ],
+              "optionsDe": [
+                "Zum Bahnhof.",
+                "Zur Kirche.",
+                "Zum Flughafen."
+              ],
+              "answer": "To the airport."
+            },
+            "say": {
+              "line": 3
+            }
+          },
+          {
+            "from": 4,
+            "to": 6,
+            "meaningLines": "46f81845",
+            "meaning": {
+              "promptDe": "Wann fährt der Bus? Wählen Sie die Bedeutung.",
+              "promptEn": "When does the bus run? Choose the meaning.",
+              "options": [
+                "From seven to ten.",
+                "From eight to eleven.",
+                "From nine to twelve."
+              ],
+              "optionsDe": [
+                "Von sieben bis zehn Uhr.",
+                "Von acht bis elf Uhr.",
+                "Von neun bis zwölf Uhr."
+              ],
+              "answer": "From seven to ten."
+            },
+            "say": {
+              "line": 5
+            }
+          },
+          {
+            "from": 6,
+            "to": 8,
+            "meaningLines": "3557ce25",
+            "meaning": {
+              "promptDe": "Ab wann kann Ana einsteigen? Wählen Sie die Bedeutung.",
+              "promptEn": "From what time can Ana get on? Choose the meaning.",
+              "options": [
+                "From ten.",
+                "From eight.",
+                "From nine."
+              ],
+              "optionsDe": [
+                "Ab zehn Uhr.",
+                "Ab acht Uhr.",
+                "Ab neun Uhr."
+              ],
+              "answer": "From eight."
+            },
+            "say": {
+              "line": 7
+            }
+          },
+          {
+            "from": 8,
+            "to": 10,
+            "meaningLines": "d6def10e",
+            "meaning": {
+              "promptDe": "Wann fliegt das Flugzeug? Wählen Sie die Bedeutung.",
+              "promptEn": "When does the plane leave? Choose the meaning.",
+              "options": [
+                "At seven.",
+                "At nine.",
+                "At ten."
+              ],
+              "optionsDe": [
+                "Um sieben Uhr.",
+                "Um neun Uhr.",
+                "Um zehn Uhr."
+              ],
+              "answer": "At ten."
+            },
+            "say": {
+              "line": 9
+            }
+          }
+        ],
+        "read": {
+          "titleDe": "Anas Nachricht vor dem Flug",
+          "titleEn": "Ana’s message before the flight",
+          "instructionDe": "Lesen Sie Anas Nachricht. Beantworten Sie zwei Fragen.",
+          "instructionEn": "Read Ana’s message. Answer two questions.",
+          "text": "Hallo Lena! Mein Flugzeug fliegt morgen um elf Uhr. Ich habe einen Koffer. Der Bus kann um acht Uhr abfahren und um neun Uhr am Flughafen ankommen. Am Bahnhof darf ich ab acht Uhr einsteigen. Hier darf ich nicht mit dem Fahrrad fahren. Den Müll nehme ich nach Hause. Bis bald, Ana",
+          "questions": [
+            {
+              "promptDe": "Wann fliegt das Flugzeug? Wählen Sie die Antwort.",
+              "promptEn": "When does the plane leave? Choose the answer.",
+              "options": [
+                "At eleven.",
+                "At eight.",
+                "At ten."
+              ],
+              "optionsDe": [
+                "Um elf Uhr.",
+                "Um acht Uhr.",
+                "Um zehn Uhr."
+              ],
+              "answer": "At eleven.",
+              "explanationDe": "Ana schreibt: Mein Flugzeug fliegt morgen um elf Uhr.",
+              "explanationEn": "Ana writes that her plane leaves tomorrow at eleven."
+            },
+            {
+              "promptDe": "Wohin nimmt Ana den Müll? Wählen Sie die Antwort.",
+              "promptEn": "Where does Ana take the rubbish? Choose the answer.",
+              "options": [
+                "To the airport.",
+                "To the railway station.",
+                "Home."
+              ],
+              "optionsDe": [
+                "Zum Flughafen.",
+                "Zum Bahnhof.",
+                "Nach Hause."
+              ],
+              "answer": "Home.",
+              "explanationDe": "Ana schreibt: Den Müll nehme ich nach Hause.",
+              "explanationEn": "Ana writes that she takes the rubbish home."
+            }
+          ]
+        },
+        "check": {
+          "partner": "Herr Schmidt",
+          "open": {
+            "de": "Sie sind unterwegs und sprechen mit Herrn Schmidt. Antworten Sie mit eigenen Worten.",
+            "en": "You are out and about, speaking with Mr Schmidt. Answer in your own words."
+          },
+          "passed": {
+            "de": "Sie haben nach einer Erlaubnis gefragt, Regeln erklärt, nach einer Haltestelle gefragt und Fahrzeiten genannt.",
+            "en": "You asked about permission, explained rules, asked about a stop and gave service times.",
+            "ar": "سألتم عمّا يُسمح لكم بفعله، وشرحتم القواعد، وسألتم عن محطة وذكرتم أوقات سير الحافلة."
+          },
+          "shown": [
+            {
+              "de": "Ich kann fragen, was ich darf.",
+              "en": "I can ask what I am allowed to do.",
+              "ar": "أستطيع أن أسأل عمّا يُسمح لي بفعله."
+            },
+            {
+              "de": "Ich kann sagen, was nicht erlaubt ist und was ich machen muss.",
+              "en": "I can say what is forbidden and what I must do.",
+              "ar": "أستطيع أن أقول ما هو ممنوع وما يجب عليّ فعله."
+            },
+            {
+              "de": "Ich kann nach einem Ein- oder Ausstieg fragen und Fahrzeiten nennen.",
+              "en": "I can ask where to get on or off and give service times.",
+              "ar": "أستطيع أن أسأل أين أصعد أو أنزل وأن أذكر أوقات سير الحافلة."
+            },
+            {
+              "de": "Ich kann sagen, was ich mit dem Müll machen muss.",
+              "en": "I can say what I have to do with the rubbish.",
+              "ar": "أستطيع أن أقول ما الذي يجب أن أفعله بالنفايات."
+            }
+          ],
+          "repeat": [
+            [
+              {
+                "de": "Teil 1: Darf ich?",
+                "en": "Part 1: am I allowed?",
+                "ar": "الجزء الأول: هل يُسمح لي؟"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: Dürfen und müssen",
+                "en": "Part 1: may and must",
+                "ar": "الجزء الأول: ما هو مسموح وما هو واجب"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: Einsteigen und aussteigen",
+                "en": "Part 1: getting on and off",
+                "ar": "الجزء الأول: الصعود والنزول"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: Wohin?",
+                "en": "Part 1: where to?",
+                "ar": "الجزء الأول: إلى أين؟"
+              }
+            ]
+          ],
+          "turns": [
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Guten Tag. Hier ist der Platz.",
+                "en": "Good day. This is the square."
+              },
+              "taskDe": "Fragen Sie, ob Sie hier mit dem Fahrrad fahren dürfen.",
+              "taskEn": "Ask whether you may ride a bicycle here.",
+              "meaning": {
+                "domain": "street",
+                "act": "mayAsk",
+                "activity": "fahren",
+                "vehicle": "Fahrrad",
+                "loc": "Platz"
+              },
+              "accepted": [
+                "Darf ich hier mit dem Fahrrad fahren?"
+              ],
+              "example": "Darf ich hier mit dem Fahrrad fahren?",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Guten Tag. Hier ist die Haltestelle.",
+                    "en": "Good day. This is the bus stop."
+                  },
+                  "taskDe": "Fragen Sie, ob Sie hier langsam laufen dürfen.",
+                  "taskEn": "Ask whether you may walk slowly here.",
+                  "meaning": {
+                    "domain": "street",
+                    "act": "mayAsk",
+                    "activity": "laufen",
+                    "speed": "langsam",
+                    "loc": "Haltestelle"
+                  },
+                  "accepted": [
+                    "Darf ich hier langsam laufen?"
+                  ],
+                  "example": "Darf ich hier langsam laufen?"
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "cue": {
+                "de": "Hier dürfen Sie nicht mit dem Fahrrad fahren.",
+                "en": "You may not ride a bicycle here."
+              },
+              "taskDe": "Sagen Sie in einem Satz, was hier nicht erlaubt ist.",
+              "taskEn": "Say in one sentence what is not allowed here.",
+              "meaning": {
+                "domain": "street",
+                "act": "rule",
+                "oneSentence": true,
+                "modal": "dürfen",
+                "negative": true,
+                "activity": "fahren",
+                "vehicle": "Fahrrad",
+                "loc": "Platz"
+              },
+              "accepted": [
+                "Hier darf man nicht mit dem Fahrrad fahren."
+              ],
+              "example": "Hier darf man nicht mit dem Fahrrad fahren.",
+              "variants": [
+                {},
+                {
+                  "canDo": 1,
+                  "cue": {
+                    "de": "Hier dürfen Sie nicht schnell laufen.",
+                    "en": "You may not run fast here."
+                  },
+                  "taskDe": "Sagen Sie in einem Satz, was hier nicht erlaubt ist.",
+                  "taskEn": "Say in one sentence what is not allowed here.",
+                  "meaning": {
+                    "domain": "street",
+                    "act": "rule",
+                    "oneSentence": true,
+                    "modal": "dürfen",
+                    "negative": true,
+                    "activity": "laufen",
+                    "speed": "schnell",
+                    "loc": "Haltestelle"
+                  },
+                  "accepted": [
+                    "Hier darf man nicht schnell laufen."
+                  ],
+                  "example": "Hier darf man nicht schnell laufen."
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "cue": {
+                "de": "Am Platz müssen Sie langsam laufen.",
+                "en": "At the square you must walk slowly."
+              },
+              "taskDe": "Sagen Sie, was Sie dort machen müssen.",
+              "taskEn": "Say what you must do there.",
+              "meaning": {
+                "domain": "street",
+                "act": "rule",
+                "modal": "müssen",
+                "activity": "laufen",
+                "speed": "langsam",
+                "loc": "Platz",
+                "self": true
+              },
+              "accepted": [
+                "Ich muss langsam laufen."
+              ],
+              "example": "Ich muss langsam laufen.",
+              "variants": [
+                {},
+                {
+                  "canDo": 1,
+                  "cue": {
+                    "de": "Sie müssen am Bahnhof aussteigen.",
+                    "en": "You must get off at the station."
+                  },
+                  "taskDe": "Sagen Sie, was Sie dort machen müssen.",
+                  "taskEn": "Say what you must do there.",
+                  "meaning": {
+                    "domain": "street",
+                    "act": "rule",
+                    "modal": "müssen",
+                    "activity": "aussteigen",
+                    "loc": "Bahnhof",
+                    "self": true
+                  },
+                  "accepted": [
+                    "Ich muss am Bahnhof aussteigen."
+                  ],
+                  "example": "Ich muss am Bahnhof aussteigen."
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Sie haben ein Ticket. Der Bus fährt zum Flughafen.",
+                "en": "You have a ticket. The bus goes to the airport."
+              },
+              "taskDe": "Fragen Sie, wo Sie einsteigen sollen.",
+              "taskEn": "Ask where you should get on.",
+              "meaning": {
+                "domain": "street",
+                "act": "board",
+                "verb": "einsteigen"
+              },
+              "accepted": [
+                "Wo soll ich einsteigen?"
+              ],
+              "example": "Wo soll ich einsteigen?",
+              "variants": [
+                {},
+                {
+                  "canDo": 2,
+                  "cue": {
+                    "de": "Sie haben ein Ticket. Der Bus fährt zum Bahnhof.",
+                    "en": "You have a ticket. The bus goes to the station."
+                  },
+                  "taskDe": "Fragen Sie, wo Sie aussteigen sollen.",
+                  "taskEn": "Ask where you should get off.",
+                  "meaning": {
+                    "domain": "street",
+                    "act": "board",
+                    "verb": "aussteigen"
+                  },
+                  "accepted": [
+                    "Wo soll ich aussteigen?"
+                  ],
+                  "example": "Wo soll ich aussteigen?"
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Den Müll müssen Sie mit nach Hause nehmen.",
+                "en": "You must take the rubbish home."
+              },
+              "taskDe": "Sagen Sie, wohin Sie den Müll nehmen müssen.",
+              "taskEn": "Say where you must take the rubbish.",
+              "meaning": {
+                "domain": "street",
+                "act": "waste",
+                "goal": "nach Hause"
+              },
+              "accepted": [
+                "Ich muss den Müll mit nach Hause nehmen."
+              ],
+              "example": "Ich muss den Müll mit nach Hause nehmen.",
+              "variants": [
+                {},
+                {
+                  "canDo": 3,
+                  "cue": {
+                    "de": "Nehmen Sie den Müll bitte mit.",
+                    "en": "You must take the rubbish with you."
+                  },
+                  "taskDe": "Sagen Sie, was Sie mit dem Müll machen müssen.",
+                  "taskEn": "Say what you must do with the rubbish.",
+                  "meaning": {
+                    "domain": "street",
+                    "act": "waste",
+                    "goal": "mitnehmen"
+                  },
+                  "accepted": [
+                    "Ich nehme den Müll mit."
+                  ],
+                  "example": "Ich nehme den Müll mit."
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Der Bus fährt von sieben bis zehn Uhr.",
+                "en": "The bus runs from seven to ten."
+              },
+              "taskDe": "Sagen Sie, von wann bis wann der Bus fährt.",
+              "taskEn": "Say when the bus service starts and ends.",
+              "meaning": {
+                "domain": "street",
+                "act": "window",
+                "vehicle": "Bus",
+                "start": 420,
+                "end": 600
+              },
+              "accepted": [
+                "Der Bus fährt von sieben bis zehn Uhr."
+              ],
+              "example": "Der Bus fährt von sieben bis zehn Uhr.",
+              "variants": [
+                {},
+                {
+                  "canDo": 2,
+                  "cue": {
+                    "de": "Ab acht Uhr können Sie einsteigen.",
+                    "en": "You can get on from eight."
+                  },
+                  "taskDe": "Sagen Sie, ab wann Sie einsteigen können.",
+                  "taskEn": "Say from what time you can get on.",
+                  "meaning": {
+                    "domain": "street",
+                    "act": "start",
+                    "verb": "einsteigen",
+                    "start": 480
+                  },
+                  "accepted": [
+                    "Ich kann ab acht Uhr einsteigen."
+                  ],
+                  "example": "Ich kann ab acht Uhr einsteigen."
+                }
+              ]
+            }
+          ]
+        }
       },
-      schreiben: {
-        kind: 'formular',
-        taskKey: 'a12-l09',
-        taskDe: 'Ana Chakiri fliegt am 14. Juli nach Marokko. Sie wohnt in Bremen und fährt mit dem Taxi zum Flughafen. Füllen Sie die Anmeldung für die Reise aus.',
-        taskEn: 'Ana Chakiri is flying to Morocco on 14 July. She lives in Bremen and takes a taxi to the airport. Fill in the registration form for the trip.',
-        fields: ['Familienname', 'Vorname', 'Datum', 'Land', 'Unterschrift'],
-        minWords: 5,
-        maxWords: 40,
-        sample: 'Familienname: Chakiri / Vorname: Ana / Datum: 14. Juli / Land: Marokko / Unterschrift: A. Chakiri',
-      },
-      links: { listeningExercise: null, readingOrder: 7 },
-      practiceRule: { topics: ['modal-verbs-intro'], typedMin: 4, mustCover: ['bis', 'ab'] },
+      "nextHook": {
+        "de": "In Lektion 10 sucht Ana Kleidung für sich und ihre Familie.",
+        "en": "In Lektion 10, Ana looks for clothes for herself and her family."
+      }
     },
     {
       nr: 10,

@@ -533,9 +533,9 @@ export function reader(text, ctx) {
       } if (T[i + 1]?.kind === 'n' && /^(?:19|20)\d\d$/.test(T[i + 1].f)) push({ end: i + 2, prep: w, year: true }); }
       if (w === 'bis' && f(i + 1) === 'um') for (const c of clock(i + 2, { bare: true })) push({ end: c.end, h: c.h, m: c.m, prep: w, clock: true });
     }
-    if (w === 'von') for (const a of clock(i + 1, { bare: true })) if (f(a.end) === 'bis') for (const b of clock(a.end + 1, { bare: true })) push({ end: b.end, h: a.h, m: a.m, range: true, clock: true });
+    if (w === 'von') for (const a of clock(i + 1, { bare: true })) if (f(a.end) === 'bis') for (const b of clock(a.end + 1, { bare: true })) push({ end: b.end, h: a.h, m: a.m, untilH:b.h, untilM:b.m, range: true, clock: true });
     if (w === 'von' && dayName(f(i + 1)) && f(i + 2) === 'bis' && dayName(f(i + 3))) push({ end: i + 4, day: dayName(f(i + 1)).day, range: true });
-    if (w === 'zwischen') for (const a of clock(i + 1, { bare: true })) if (f(a.end) === 'und') for (const b of clock(a.end + 1, { bare: true })) push({ end: b.end, h: a.h, m: a.m, range: true, clock: true });
+    if (w === 'zwischen') for (const a of clock(i + 1, { bare: true })) if (f(a.end) === 'und') for (const b of clock(a.end + 1, { bare: true })) push({ end: b.end, h: a.h, m: a.m, untilH:b.h, untilM:b.m, range: true, clock: true });
     if (w === 'am' || w === 'an' || w === 'diesen' || w === 'jeden' || w === 'nächsten' || w === 'letzten' || w === 'kommenden' || w === 'den' || w === 'vom') {
       const k = f(i + 1) === 'nächsten' || f(i + 1) === 'letzten' || f(i + 1) === 'kommenden' || f(i + 1) === 'frühen' || f(i + 1) === 'späten' || f(i + 1) === 'ganzen' || f(i + 1) === 'diesem' ? i + 2 : i + 1;
       if (w === 'an' && f(i + 1) !== 'diesem' && !DAYS.some((d) => f(i + 1) === `${d}en`) && !['wochentagen', 'arbeitstagen', 'feiertagen', 'sonntagen', 'wochenenden', 'jedem', 'manchen'].includes(f(i + 1))) { /* „an“ with a date is no time */ } else {
@@ -650,6 +650,7 @@ export function reader(text, ctx) {
       let e = base;
       for (let round = 0; round < 2; round += 1) {
         let j = e.end;
+        if (ctx.streetLegalInfinitive && ['erlaubt','verboten'].includes(e.word) && T[j]?.f === ',') break;
         if (T[j]?.f === ',' && f(j + 1) && ['aber', 'und', 'sondern'].includes(f(j + 1))) j += 1;
         if (!['und', 'aber', 'oder', 'sondern'].includes(f(j)) && T[e.end]?.f !== ',') break;
         const join = f(j);
@@ -720,6 +721,11 @@ export function reader(text, ctx) {
     for (const b of bracket(i, reading)) {
       if (boundary(b.end)) acc.push({ end: b.end, elems, bracket: b });
       // The short destination can stand after the prefix: „Kommen Sie mit ins Konzert?“
+      else if (b.kind === 'prefix' && ctx.streetWaste && b.sep.lemma === 'mitnehmen') {
+        for (const e of elements(b.end)) {
+          if (e.kind==='adv' && e.word==='nach hause' && boundary(e.end)) acc.push({ end:e.end, elems:[...elems,e], bracket:b });
+        }
+      }
       else if (b.kind === 'prefix' && (
         ctx.allowTravelPostfield && ['mitkommen','mitgehen','mitfahren'].includes(b.sep.lemma)
         || ctx.allowDeparturePostfield && ['losgehen','losfahren','abfahren'].includes(b.sep.lemma)
@@ -864,7 +870,7 @@ export function reader(text, ctx) {
       if (lemma === 'gehen' && e.c === 'd' && e.prep === 'in' && WHERE_TO.has(e.np.head)) return false;
       const invitationGoal = ctx.allowTravelPostfield && ['mitkommen','mitgehen','mitfahren'].includes(lemma);
       const interest = ctx.allowTravelPostfield && lemma==='haben' && object?.head==='lust' && e.prep==='auf';
-      if (acc && !(takes.includes('w') || invitationGoal || interest || TAKES_ACC.has(`${e.prep}|${lemma}`))) return false;
+      if (acc && !(takes.includes('w') || ctx.streetWaste && ['nehmen','mitnehmen'].includes(lemma) || invitationGoal || interest || TAKES_ACC.has(`${e.prep}|${lemma}`))) return false;
       if (e.c === 'd' && ['auf|freuen', 'über|freuen', 'auf|warten', 'an|denken', 'über|sprechen'].includes(`${e.prep}|${lemma}`)) return false;
     }
     return true;
@@ -1075,11 +1081,15 @@ export function reader(text, ctx) {
     const acc = [];
     collect(i, [], acc, 0);
     if (ctx.requestInfinitive) for (const m of [...acc]) {
-      if (!m.elems.some((e) => e.combos)) continue;
-      const verb = verbsAt(m.end, ['inf']).find((v) => ctx.requestInfinitive(v.lemma));
+      if (!m.elems.length) continue;
+      const verb = verbsAt(m.end, ['inf']).find((v) => ctx.requestInfinitive(v.lemma,m.elems));
       if (verb) acc.push({ end: m.end + 1, elems: [...m.elems, { kind: 'inf', end: m.end + 1, verb: verb.lemma }] });
     }
-    for (const v of verbsAt(i, ['inf'])) acc.push({ end: i + 1, elems: [{ kind: 'inf', end: i + 1, verb: v.lemma }] });
+    for (const v of verbsAt(i, ['inf'])) {
+      const bareVerb = { end: i + 1, elems: [{ kind: 'inf', end: i + 1, verb: v.lemma }] };
+      if (ctx.requestInfinitive?.(v.lemma, [])) acc.unshift(bareVerb);
+      else acc.push(bareVerb);
+    }
     // („Wissen Sie“, „ich am Dienstag“ are no fragments: a person that could be the subject stands there with „auch“ at most.)
     const person = (e) => e.kind === 'pron' && ['ich', 'du', 'er', 'sie', 'es', 'wir', 'ihr'].includes(e.head);
     return acc.filter((m) => m.end > i && boundary(m.end) && m.elems.length && !(m.elems.some(person) && m.elems.some((e) => !person(e) && e.kind !== 'adv')) && !m.elems.some((e) => e.kind === 'pp' && e.c === 'a' && TWO_WAY_PREP.has(e.prep) && e.prep !== 'über' && e.np.kind !== 'date' && !ctx.allowDirectionalQuestion?.(e, T[m.end]?.f))).map((m) => ({ end: m.end, elems: m.elems, frag: true, adj: m.elems.filter((e) => e.kind === 'adj'), neg: m.elems.some((e) => e.neg || (e.kind === 'adv' && e.word === 'nicht')) }));

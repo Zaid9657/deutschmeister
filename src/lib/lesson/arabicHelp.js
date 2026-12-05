@@ -2,6 +2,23 @@ import { INSTRUCTION_AR } from './instructionArabic.js';
 import { WRITING_INSTRUCTIONS_AR, WRITING_POINTS_AR } from './writingArabic.js';
 // Optional task and recovery help. Native-reader review: takeover/arabic-for-native-reader.md.
 export const TASKS_AR = {
+  "What is Ana not allowed to do here? Choose the meaning.": "ما الذي لا يجوز لـ Ana فعله هنا؟ اختاروا المعنى المناسب.",
+  "When does the bus run? Choose the meaning.": "متى تعمل خدمة الحافلة؟ اختاروا المعنى المناسب.",
+  "From what time can Ana get on? Choose the meaning.": "ابتداءً من أيّ ساعة يمكن لـ Ana ركوب الحافلة؟ اختاروا المعنى المناسب.",
+  "When does the plane leave? Choose the meaning.": "متى تقلع الطائرة؟ اختاروا المعنى المناسب.",
+  "When does the plane leave? Choose the answer.": "متى تقلع الطائرة؟ اختاروا الجواب المناسب.",
+  "Where does Ana take the rubbish? Choose the answer.": "إلى أين تأخذ Ana القمامة؟ اختاروا الجواب المناسب.",
+  "You are out and about, speaking with Mr Schmidt. Answer in your own words.": "أنتم في الطريق وتتحدّثون مع السيد Schmidt. أجيبوا بكلماتكم.",
+  "Ask whether you may ride a bicycle here.": "اسألوا إن كان مسموحًا لكم ركوب الدرّاجة هنا.",
+  "Ask whether you may walk slowly here.": "اسألوا إن كان مسموحًا لكم المشي ببطء هنا.",
+  "Say in one sentence what is not allowed here.": "قولوا في جملة واحدة ما الممنوع هنا.",
+  "Say what you must do there.": "قولوا ما يجب عليكم فعله هناك.",
+  "Ask where you should get on.": "اسألوا أين يجب أن تصعدوا إلى الحافلة.",
+  "Ask where you should get off.": "اسألوا أين يجب أن تنزلوا من الحافلة.",
+  "Say where you must take the rubbish.": "قولوا إلى أين يجب أن تأخذوا القمامة.",
+  "Say what you must do with the rubbish.": "قولوا ماذا يجب عليكم أن تفعلوا بالنفايات.",
+  "Say when the bus service starts and ends.": "قولوا متى تبدأ خدمة الحافلة ومتى تنتهي.",
+  "Say from what time you can get on.": "قولوا ابتداءً من أيّ ساعة يمكنكم ركوب الحافلة.",
   "What does Lena want? Choose the meaning.": "ماذا تريد Lena؟ اختاروا المعنى المناسب.",
   "What is missing from the fridge? Choose the meaning.": "ما الشيء الناقص في الثلاجة؟ اختاروا المعنى المناسب.",
   "Where are the sofa and the wardrobe? Choose the meaning.": "أين الأريكة والخزانة؟ اختاروا المعنى المناسب.",

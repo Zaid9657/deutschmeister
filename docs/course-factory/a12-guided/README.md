@@ -271,3 +271,16 @@ The check distinguishes a request from a statement, matches the requested item a
 Both curriculum validators, duplicate checking, lint, and the complete SPA and offline Astro build passed. Built HTML verification checked 149 pages. Both 390 px check rounds earned four abilities and opened right-to-left Arabic help. The Windows suite ran 3,567 tests with 3,307 passes and the same 260 failing names as main at 7abf5c23. The replays matched 18,310 frozen A1.1 outcomes and 991 earlier A1.2 outcomes and hints.
 
 Fresh independent review 6 passed 120 blind answers with zero wrong answers praised, zero valid answers refused and three unverified. It ran 12 additional probes and both six-turn conversations. Across the review, six reply events remained unverified, covering five distinct answers. The review noted a fridge spelling transposition that received another try with generic feedback and two stylistic points in the inherited dialogue. The built mobile result also showed the Arabic completion summary, the four assessed skills and the section to repeat.
+
+
+### Lektion 9
+
+**Regeln unterwegs**
+
+Ana asks what she can do near a stop and where to take the bus. The two rounds cover permission, prohibition, an obligation, boarding or leaving the bus, rubbish and the stated service times. The next hook sends Ana to buy clothing.
+
+The check accepts direct and embedded questions about the correct stop, keeps boarding and leaving separate, and verifies both ends of a time window or the earliest stated time. The learner uses the supplied rule and timetable, alongside the original writing task.
+
+Both curriculum validators, duplicate checking, lint, and the complete SPA and offline Astro build passed. Built HTML verification checked 149 pages. Both 390 px check rounds earned four abilities and opened right-to-left Arabic help. The Windows suite ran 3,573 tests with 3,313 passes and the same 260 failing names as main at 7abf5c23. The replays matched 18,310 frozen A1.1 outcomes and 1,385 earlier A1.2 outcomes and hints.
+
+The sixth independent blind review passed after 120 replies, with no wrong answers praised, no valid answers refused and five unverified. It also checked 18 additional probes and both six-turn conversations. Across 154 responses it found nine unverified, and both conversations earned all four abilities after correcting wrong replies. The review found no content blocker. The ungraded rehearsal could supply a specific place for its example.
