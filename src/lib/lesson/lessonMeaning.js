@@ -1,7 +1,16 @@
+import { householdMeaning, householdNoun, householdReaderOptions, householdText } from './householdMeaning.js';
 import { familyMassNoun, familyMeaning, familyNickname, familyNoun } from './familyMeaning.js';
 import { practiceMassNoun, practiceMeaning, practiceNoun } from './practiceMeaning.js';
 
 const verifiers = new Map([
+  ['household', {
+    meaning: householdMeaning,
+    noun: householdNoun,
+    normalize: householdText,
+    readerOptions: householdReaderOptions,
+    fixedSpelling: task => task.loc ? [task.loc] : [],
+    clockSubject: task => task.act === 'appointment' ? c => c.subj?.kind === 'when' : undefined,
+  }],
   ['family', {
     meaning: familyMeaning,
     noun: familyNoun,

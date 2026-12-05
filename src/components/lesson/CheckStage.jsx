@@ -4,12 +4,13 @@ import Button from '../ui/Button.jsx';
 import Card from '../ui/Card.jsx';
 import OtterSays from '../illustrations/OtterSays.jsx';
 import StageShell from './StageShell.jsx';
-import { TaskArabicHelp, FeedbackArabicHelp } from './ArabicHelp.jsx';
+import ArabicHelp, { TaskArabicHelp, FeedbackArabicHelp } from './ArabicHelp.jsx';
 import PlayButton from './PlayButton.jsx';
 import ReadAloudLine from './ReadAloudLine.jsx';
 import { useAuth } from '../../contexts/AuthContext';
 import { checkSpeakingSupport } from '../speaking/mediaSupport.js';
 import { RESULT } from '../../lib/lesson/check.js';
+import { checkResultArabic } from '../../lib/lesson/arabicHelp.js';
 import { beyondStart, BEYOND, canDoShown, capitalsOnly, checkTurns, chosenWord, faultHintKey, modelAnswer, ownAnswer, partsToRepeat, spokenShown, spokenTarget, typedResult, uncheckedWords, writtenOnly } from '../../lib/lesson/finalCheck.js';
 import { shownLines } from '../../lib/course/canDo.js';
 import { t, useLessonLang } from '../../lib/lesson/strings.js';
@@ -211,6 +212,7 @@ export default function CheckStage({ stage, lektion, onBack, onDone, resume = nu
   // What really comes after this Lektion (buildGuided's `stage.next`): Lektion 3 leads to a checkpoint, Lektion 12 has no Lektion 13.
   const next = stage.next || { kind: 'lektion', nr: lektion.nr + 1 };
   const nextName = t(`check.next.${next.kind}`, lang, { nr: next.nr });
+  const resultArabic = checkResultArabic(stage.check, shown, partsToRepeat(stage.check.repeat, shown, 'ar'), next);
   return (
     <StageShell
       eyebrow={t('check.eyebrow.done', lang)}
@@ -240,6 +242,7 @@ export default function CheckStage({ stage, lektion, onBack, onDone, resume = nu
             </li>
           ))}
         </ul>
+        <ArabicHelp text={resultArabic} />
       </Card>
     </StageShell>
   );

@@ -2,6 +2,27 @@ import { INSTRUCTION_AR } from './instructionArabic.js';
 import { WRITING_INSTRUCTIONS_AR, WRITING_POINTS_AR } from './writingArabic.js';
 // Optional task and recovery help. Native-reader review: takeover/arabic-for-native-reader.md.
 export const TASKS_AR = {
+  "What does Lena want? Choose the meaning.": "ماذا تريد Lena؟ اختاروا المعنى المناسب.",
+  "What is missing from the fridge? Choose the meaning.": "ما الشيء الناقص في الثلاجة؟ اختاروا المعنى المناسب.",
+  "Where are the sofa and the wardrobe? Choose the meaning.": "أين الأريكة والخزانة؟ اختاروا المعنى المناسب.",
+  "Where is the rug? Choose the meaning.": "أين السجّادة؟ اختاروا المعنى المناسب.",
+  "What does Lena ask Tim to do? Choose the meaning.": "ماذا تطلب Lena من Tim أن يفعل؟ اختاروا المعنى المناسب.",
+  "Read Tim’s message. Answer two questions.": "اقرؤوا رسالة Tim وأجيبوا عن السؤالين.",
+  "Where is the bed? Choose the answer.": "أين السرير؟ اختاروا الجواب المناسب.",
+  "Who helps Tim? Choose the answer.": "مَن يساعد Tim؟ اختاروا الجواب المناسب.",
+  "You are speaking with your neighbor Ms Sturm. Read your facts and answer in your own words.": "تتحدّثون مع جارتكم السيدة Sturm. اقرؤوا المعلومات وأجيبوا بكلماتكم.",
+  "Politely ask for help in the kitchen.": "اطلبوا المساعدة في المطبخ بأدب.",
+  "Politely ask for help in the garage.": "اطلبوا المساعدة في المرآب بأدب.",
+  "Your fact: the washing machine. Name the appliance.": "المعلومة المطلوبة: الغسّالة. اذكروا اسم الجهاز.",
+  "Your fact: the fridge. Name the appliance.": "المعلومة المطلوبة: الثلاجة. اذكروا اسم الجهاز.",
+  "Your fact: the rug is on the terrace. Answer in one sentence.": "المعلومة المطلوبة: السجّادة على الشرفة. أجيبوا في جملة واحدة.",
+  "Your fact: the bed is in the garage. Answer in one sentence.": "المعلومة المطلوبة: السرير في المرآب. أجيبوا في جملة واحدة.",
+  "Politely ask the neighbor to fetch the rug.": "اطلبوا من الجارة أن تحضر السجّادة بأدب.",
+  "Politely ask the neighbor to fetch the bed.": "اطلبوا من الجارة أن تحضر السرير بأدب.",
+  "Your fact: you have no time now. Reply politely.": "المعلومة المطلوبة: ليس لديكم وقت الآن. أجيبوا بأدب.",
+  "Your fact: you have time now. Reply politely.": "المعلومة المطلوبة: لديكم وقت الآن. أجيبوا بأدب.",
+  "Your fact for tomorrow: 10:00. Reply.": "المعلومة المطلوبة للغد: الساعة العاشرة صباحًا. أجيبوا.",
+  "Your fact: 11:00. Reply.": "المعلومة المطلوبة: الساعة الحادية عشرة صباحًا. أجيبوا.",
   "Who is the woman? Choose the meaning.": "مَن هذه المرأة؟ اختاروا المعنى المناسب.",
   "What is Ana’s uncle like? Choose the meaning.": "كيف وصفوا عمَّ Ana أو خالها؟ اختاروا المعنى المناسب.",
   "Who is the child? Choose the meaning.": "مَن هذا الطفل؟ اختاروا المعنى المناسب.",
@@ -406,6 +427,12 @@ export const FEEDBACK_AR = {
   "check.notHeard": "جوابك صحيح، لكن الصوت لم يُشغَّل بنجاح. هذا تدريب، ولا يُحسب دليلًا على فهم المسموع.",
   "check.practised": "جوابك صحيح بعد إظهار الحروف. هذا تدريب بمساعدة، وليس دليلًا على القدرة.",
   "check.typeInstead": "يمكنك كتابة جوابك بدل الكلام.",
+  "otter.check.notYet": "راجعوا {part} عندما تكونون مستعدين. يمكنكم إعادة الاختبار الآن أو المتابعة إلى {next}.",
+  "check.next.lektion": "الدرس {nr}",
+  "check.next.checkpoint": "اختبار التقدّم",
+  "check.next.test": "الاختبار النهائي",
+  "check.shown": "أظهرتم هذه المهارة.",
+  "recap.canDo.notYet": "تحتاج هذه المهارة إلى مزيد من التدريب.",
   "audio.skipItem": "إذا لم تسمع الصوت، تجاوز هذا السؤال. لن يُحسب صحيحًا ولا خاطئًا."
 };
 
@@ -484,6 +511,16 @@ function generatedTaskArabic(source) {
 
 export function feedbackArabic(key, values = {}) {
   return (FEEDBACK_AR[key] || '').replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
+}
+
+/** Use the lesson's own result and skill translations only when they are complete. */
+export function checkResultArabic(check, shown, repeat, next) {
+  if (!check.passed?.ar || !check.shown?.length || check.shown.some(line => !line.ar)) return null;
+  const summary = shown.every(Boolean) ? check.passed.ar : feedbackArabic('otter.check.notYet', {
+    part: repeat.join('، ') || 'المهارات التي تحتاج إلى مزيد من التدريب',
+    next: feedbackArabic(`check.next.${next.kind}`, { nr: next.nr }),
+  });
+  return [summary, ...check.shown.map(({ ar }, i) => `${ar} ${feedbackArabic(shown[i] ? 'check.shown' : 'recap.canDo.notYet')}`)];
 }
 
 /** Instruction and each content point, in one closed disclosure in lessons and checkpoints. */

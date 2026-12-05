@@ -7,10 +7,31 @@ import { buildLesson } from '../src/lib/lesson/buildLesson.js';
 import { buildCheckpoint, paperSeed } from '../src/lib/checkpoint/buildCheckpoint.js';
 import { stageInstructionEntries, itemInstructionEntries } from '../src/lib/lesson/stageArabic.js';
 import { checkpointExchange } from '../src/lib/checkpoint/speaking.js';
-import { taskArabic, writingArabic } from '../src/lib/lesson/arabicHelp.js';
+import { checkResultArabic, taskArabic, writingArabic } from '../src/lib/lesson/arabicHelp.js';
+import { partsToRepeat } from '../src/lib/lesson/finalCheck.js';
 
 const poolFor = (curriculum) => JSON.parse(readFileSync(new URL('../src/data/lessonPools/' + curriculum.level.replace('.', '') + '.json', import.meta.url), 'utf8'));
 const arabic = (text, source) => assert.match(text || '', /[\u0600-\u06ff]/, source);
+
+test('the household check translates completion, individual skills and retake advice', () => {
+  const curriculum = CURRICULA['a1.2'];
+  const lektion = curriculum.lektionen[7];
+  const { stages } = buildLesson({ curriculum, lektion, pool: poolFor(curriculum), attempt: 1 });
+  const { check, next } = stages.find(stage => stage.kind === 'check');
+  const shown = [true, true, true, true];
+  const passed = checkResultArabic(check, shown, [], next);
+  assert.equal(passed[0], check.passed.ar);
+  assert.equal(passed.length, 5);
+  assert.ok(passed.slice(1).every(line => line.includes('أظهرتم هذه المهارة.')));
+  const partial = [true, true, true, false];
+  const repeat = partsToRepeat(check.repeat, partial, 'ar');
+  const practice = checkResultArabic(check, partial, repeat, next);
+  assert.equal(repeat.length, 1);
+  assert.ok(practice[0].includes(repeat[0]));
+  assert.ok(practice[0].includes('الدرس 9'));
+  assert.match(practice.at(-1), /مزيد من التدريب/u);
+  assert.equal(checkResultArabic({ ...check, passed: {} }, partial, repeat, next), null);
+});
 
 test('every legacy stage of every live lesson has task-linked Arabic, including active retry items', () => {
   const seen = new Set();
@@ -178,4 +199,27 @@ test('sound help reserves the listening, stress and melody actions for their act
   for (const kind of ['sound-word', 'word-stress', 'melody']) assert.ok(met.has(kind), kind);
   const component = readFileSync(new URL('../src/components/lesson/SoundStage.jsx', import.meta.url), 'utf8');
   assert.match(component, /StageShell stage=\{\{ \.\.\.stage, items: \[item\] \}\}/u);
+});
+
+test('household practice names the listener and explains the informal singular and plural gaps in Arabic', () => {
+  const curriculum = CURRICULA['a1.2'];
+  const lektion = curriculum.lektionen[7];
+  const pool = poolFor(curriculum);
+  const items = [1, 2, 3].flatMap(attempt =>
+    buildLesson({ curriculum, lektion, pool, attempt }).stages.find(stage => stage.kind === 'practice').items);
+  const singular = items.filter(item => item.questionEn?.startsWith('Ask Tim.'));
+  const plural = items.filter(item => item.questionEn?.startsWith('Ask Lena and Tim.'));
+  assert.ok(singular.some(item => item.answer === 'Hol'), 'the served rug request has one listener');
+  assert.ok(plural.some(item => ['Kommt', 'Seid'].includes(item.answer)), 'a served request has two listeners');
+  for (const item of singular) {
+    assert.match(item.questionDe, /^Bitten Sie Tim\./u);
+    assert.ok(itemInstructionEntries(item).some(entry => /Tim.*غير الرسمية du/u.test(entry.arabic)));
+  }
+  for (const item of plural) {
+    assert.match(item.questionDe, /^Bitten Sie Lena und Tim\./u);
+    assert.ok(itemInstructionEntries(item).some(entry => /Lena وTim.*للجمع ihr/u.test(entry.arabic)));
+  }
+  const timed = items.find(item => /^Tim, ___/u.test(item.questionDe));
+  assert.ok(timed, 'the existing dialogue still has its named speaker');
+  assert.equal(timed.answer, 'komm');
 });

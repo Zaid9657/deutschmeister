@@ -1357,6 +1357,19 @@ if (level === 'a1.2') for (const item of items) {
   item.questionEn = 'Ask a friend. ' + item.questionEn;
 }
 
+// A gap with du or ihr is a line said to someone in the household dialogue. Leave existing named dialogue intact.
+if (level === 'a1.2') for (const item of items) {
+  if (item.topic !== 'imperative' || item.type !== 'fill_blank'
+      || !/(?:^|[.!?]\s+)___\s+[^!?.]*!/u.test(item.questionDe)) continue;
+  const person = imperativePerson(item);
+  if (person === 'du') {
+    item.questionDe = 'Bitten Sie Tim. ' + item.questionDe;
+    item.questionEn = 'Ask Tim. ' + item.questionEn;
+  } else if (person === 'ihr') {
+    item.questionDe = 'Bitten Sie Lena und Tim. ' + item.questionDe;
+    item.questionEn = 'Ask Lena and Tim. ' + item.questionEn;
+  }
+}
 // Last: authored corrections and automatic cues have both reached their final
 // German wording. Carry every binding cue into the learner's English hint.
 for (const item of items) {

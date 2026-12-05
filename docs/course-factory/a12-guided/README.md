@@ -258,3 +258,16 @@ The check keeps each reference tied to the person in the photo. A pointing phras
 Both curriculum validators, duplicate checking, lint, and the complete SPA and offline Astro build passed. Built HTML verification checked 149 pages. Both 390 px check rounds earned four abilities and opened right-to-left Arabic help. The player gave article hints for a wrong possessive after sein and sehen. Word recognition, stress and melody each showed the appropriate Arabic instruction. The Windows suite ran 3556 tests with 3296 passes and the same 260 failing names as main at 7abf5c23. The replays matched 18,310 frozen A1.1 outcomes and 669 earlier A1.2 outcomes and hints.
 
 Fresh independent review 6 passed. The blind sample had 120 answers, with zero wrong answers praised, zero valid answers refused and four unverified. Across 150 total observed replies, the reviewer found seven unverified and no blocker. The two conversations confirmed all four abilities. The independent review observed the builder and grader. Mobile checks observed the rendered player. Audio intelligibility, live microphone and external scoring were outside the local observations.
+
+
+### Lektion 8
+
+**Im Haushalt helfen**
+
+Lena asks for help with a household task. The two check rounds cover the request, an appliance, the location of furniture and a time for helping. The retake changes the rooms, items and appointment facts. The next hook takes Ana outside to ask about public rules and the bus.
+
+The check distinguishes a request from a statement, matches the requested item and its named origin, and separates giving the current clock time from proposing a time. The previous writing task remains.
+
+Both curriculum validators, duplicate checking, lint, and the complete SPA and offline Astro build passed. Built HTML verification checked 149 pages. Both 390 px check rounds earned four abilities and opened right-to-left Arabic help. The Windows suite ran 3,567 tests with 3,307 passes and the same 260 failing names as main at 7abf5c23. The replays matched 18,310 frozen A1.1 outcomes and 991 earlier A1.2 outcomes and hints.
+
+Fresh independent review 6 passed 120 blind answers with zero wrong answers praised, zero valid answers refused and three unverified. It ran 12 additional probes and both six-turn conversations. Across the review, six reply events remained unverified, covering five distinct answers. The review noted a fridge spelling transposition that received another try with generic feedback and two stylistic points in the inherited dialogue. The built mobile result also showed the Arabic completion summary, the four assessed skills and the section to repeat.

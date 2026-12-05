@@ -3308,7 +3308,7 @@ function domainResult(turn, value) {
   const isPluralOf = (plural, noun) => turn.lexicon.plurals?.get(noun) === plural || inherited?.plurals.get(noun) === plural;
   const ellipticNoun = housing?.domain==='hotel' && ['absent','decline'].includes(housing.act) && housing.subject
     ? { head:fold(housing.subject), genders:context.readings(housing.subject) || [] } : null;
-  const parse = (v) => reader(housing ? housingText(v,housing,context.readings) : v, { ...context, partner: turn.partner,
+  const parse = (v) => reader(housing ? housingText(v,housing,context.readings) : lesson?.normalize?.(v,turn.meaning) ?? v, { ...context, partner: turn.partner,
     ...(ellipticNoun ? {ellipticNoun} : {}),
     ...lesson?.readerOptions?.(turn.meaning, context),
     ...(weekend?.act==='propose' ? {
@@ -3333,7 +3333,7 @@ function domainResult(turn, value) {
   const inDomainOrder = sentences => inOrder(sentences,
     head => (weekend?.act==='propose' && head===fold(weekend.activity)) || (weekend?.act==='habit' && weekendBareVehicle(head)),
     housing?.domain==='hotel' && housing.act==='absent' || lesson?.allowLocativeSubject?.(turn.meaning),
-    weekend?.act==='departure' ? weekendClockSubject : undefined,
+    weekend?.act==='departure' ? weekendClockSubject : lesson?.clockSubject?.(turn.meaning),
     weekend?.act==='habit');
   const assess = (v) => {
     if (weekend?.act === 'askDeparture' && /^(?:Wann|Um wie viel Uhr|Wie spät)(?:\s*,?\s+bitte)?\s*\??$/u.test(v)) return 'yes';

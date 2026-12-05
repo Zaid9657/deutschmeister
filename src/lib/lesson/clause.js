@@ -234,7 +234,8 @@ export function reader(text, ctx) {
         });
         if (!combos.length) continue;
         const g = new Set(combos.map((c) => c.g));
-        const base = { combos, agr: g.size === 1 && g.has('pl') ? 'sie' : g.has('pl') ? 'er|sie' : 'er', head: n.f, kind: 'np', det: det.stem, formalDet: det.stem === 'ihr' && t.cap && !first.has(i), detKind: det.kind, adjs: adjs.map((a) => a.stem), unknown: n.unknown ? [T[adjEnd].raw] : [], small: n.small, neg: det.kind === 'kein' };
+        const formalDet = det.stem === 'ihr' && t.cap && (!first.has(i) || ctx.formalPossessiveAtStart === true);
+        const base = { combos, agr: g.size === 1 && g.has('pl') ? 'sie' : g.has('pl') ? 'er|sie' : 'er', head: n.f, kind: 'np', det: det.stem, formalDet, detKind: det.kind, adjs: adjs.map((a) => a.stem), unknown: n.unknown ? [T[adjEnd].raw] : [], small: n.small, neg: det.kind === 'kein' };
         out.push({ ...base, end: adjEnd + 1 });
         if (/(?:straße|strasse|weg|platz|allee|gasse)$/u.test(n.f) && T[adjEnd + 1]?.kind === 'n') out.push({ ...base, end: adjEnd + 2 });
         if (/nummer$/u.test(n.f) && T[adjEnd + 1]?.kind === 'phone') out.push({ ...base, end: adjEnd + 2, number: T[adjEnd + 1].f });
@@ -750,7 +751,7 @@ export function reader(text, ctx) {
       : [...able.filter((n) => !n.wh), ...able.filter((n) => n.wh)].filter((n) => !only.length || only.includes(n) || (lemma === 'sein' && n.head === 'das'));
     if (sharedSubject && (only.length || !agrees(sharedSubject, persons))) return [];
     // „Freitag um zehn passt mir.“: a day is what suits.
-    if (!imperative && !sharedSubject && !subjectChoices.length && persons.includes('er') && ['passen', 'gehen', 'sein'].includes(lemma)) { const when = elems.find((e) => e.kind === 'time' && (e.noPrep || e.bareClock)); if (when) subjectChoices.push({ ...when, head: 'zeit', kind: 'when', agr: 'er', combos: [{ c: 'n' }] }); }
+    if (!imperative && !sharedSubject && !subjectChoices.length && persons.includes('er') && ['passen', 'gehen', 'sein'].includes(lemma)) { const when = elems.find((e) => e.kind === 'time' && (e.noPrep || e.bareClock || ctx.appointmentClockSubject && e.h !== undefined)); if (when) subjectChoices.push({ ...when, head: 'zeit', kind: 'when', agr: 'er', combos: [{ c: 'n' }] }); }
     for (const subj of subjectChoices) {
       // „Es kommen zwei Freunde.“: „es“ only opens the sentence.
       const opens = elems[0]?.head === 'es' && elems[0] !== subj && inverted !== true && ['kommen', 'mitkommen', 'sein', 'fehlen', 'stehen'].includes(lemma) ? elems[0] : null;
@@ -955,7 +956,15 @@ export function reader(text, ctx) {
   function prefieldAt(i) {
     if (!budget()) return [];
     const out = [];
-    for (const c of clock(i)) if (c.exact) out.push({ end: c.end, elems: [{ kind: 'time', ...c, clock: true, bareClock: true }] });
+    for (const c of clock(i)) if (c.exact) {
+      const bare = { kind: 'time', ...c, clock: true, bareClock: true };
+      out.push({ end: c.end, elems: [bare] });
+      if (ctx.appointmentClockSubject) for (const part of time(c.end)) {
+        if (part.part && !part.rel && !part.day && !part.prep) {
+          out.push({ end: part.end, elems: [{ ...bare, part: part.part, end: part.end }] });
+        }
+      }
+    }
     for (const t of times(i)) { out.push({ end: t.end, elems: [t] }); for (const p of pp(t.end)) out.push({ end: p.end, elems: [t, p] }); }
     for (const n of np(i, { group: true })) out.push({ end: n.end, elems: [n, ...(n.attr || [])] });
     for (const p of pp(i)) { out.push({ end: p.end, elems: [p] }); for (const q of pp(p.end)) out.push({ end: q.end, elems: [p, q] }); }
@@ -1061,10 +1070,15 @@ export function reader(text, ctx) {
     return out;
   }
 
-  /** A fragment without a verb: noun phrases, times, places, adjectives. */
+  /** Fragments such as noun phrases, times, places, and licensed bare instructions. */
   function fragment(i) {
     const acc = [];
     collect(i, [], acc, 0);
+    if (ctx.requestInfinitive) for (const m of [...acc]) {
+      if (!m.elems.some((e) => e.combos)) continue;
+      const verb = verbsAt(m.end, ['inf']).find((v) => ctx.requestInfinitive(v.lemma));
+      if (verb) acc.push({ end: m.end + 1, elems: [...m.elems, { kind: 'inf', end: m.end + 1, verb: verb.lemma }] });
+    }
     for (const v of verbsAt(i, ['inf'])) acc.push({ end: i + 1, elems: [{ kind: 'inf', end: i + 1, verb: v.lemma }] });
     // („Wissen Sie“, „ich am Dienstag“ are no fragments: a person that could be the subject stands there with „auch“ at most.)
     const person = (e) => e.kind === 'pron' && ['ich', 'du', 'er', 'sie', 'es', 'wir', 'ihr'].includes(e.head);

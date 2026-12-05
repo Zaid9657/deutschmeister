@@ -91,6 +91,15 @@ export function itemInstructionEntries(item) {
         ? 'اسألوا صديقةً واستعملوا صيغة المخاطبة غير الرسمية du.' : 'اسألوا صديقةً.' });
     }
   }
+  if (item.topic === 'imperative' && item.type === 'fill_blank') {
+    const person = item.questionDe?.match(/\([^()]*,\s*(du|ihr)\)$/u)?.[1];
+    const cue = en.match(/^Ask (Tim|Lena and Tim)\./u);
+    if (cue && person) {
+      entries.push({ source: cue[0], arabic: person === 'du'
+        ? 'خاطبوا Tim بصيغة الأمر غير الرسمية du.'
+        : 'خاطبوا Lena وTim بصيغة الأمر غير الرسمية للجمع ihr.' });
+    }
+  }
   if ((m = en.match(/\bsubject:\s*sie\s*=\s*she\b/iu))) entries.push({ source: m[0], arabic: 'تشير sie هنا إلى امرأة واحدة.' });
   return entries;
 }

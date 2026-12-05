@@ -5916,96 +5916,827 @@ export const CURRICULUM_A12 = {
       }
     },
     {
-      nr: 8,
-      id: 'a1.2-l08',
-      slug: 'im-haushalt-helfen',
-      title: 'Im Haushalt helfen',
-      situation: 'Haushalt: Aufgaben in der Wohnung',
-      handlungsfeld: 'Wohnen: Aufgaben im Haushalt verteilen',
-      canDo: [
-        'Ich kann jemanden höflich um Hilfe bitten.',
-        'Ich kann die Geräte im Haushalt nennen.',
-        'Ich kann sagen, wo ein Möbelstück steht.',
-        'Ich kann auf eine Bitte reagieren.',
+      "nr": 8,
+      "id": "a1.2-l08",
+      "slug": "im-haushalt-helfen",
+      "title": "Im Haushalt helfen",
+      "situation": "Haushalt: Aufgaben in der Wohnung",
+      "handlungsfeld": "Wohnen: Aufgaben im Haushalt verteilen",
+      "canDo": [
+        "Ich kann jemanden höflich um Hilfe bitten.",
+        "Ich kann die Geräte im Haushalt nennen.",
+        "Ich kann sagen, wo ein Möbelstück steht.",
+        "Ich kann auf eine Bitte reagieren."
       ],
-      examTeile: ['Sprechen Teil 3', 'Schreiben Teil 2'],
-      grammarSlugs: ['imperative', 'basic-sentence-structure'],
-      primarySlug: 'imperative',
-      minutes: 15,
-      wortfeld: [
-        { de: 'die Waschmaschine', word: 'Waschmaschine', article: 'die', plural: 'Waschmaschinen', en: 'washing machine', wordId: '1afe6215-47d4-4e6e-904c-e3cd9c52ce04' },
-        { de: 'der Kühlschrank', word: 'Kühlschrank', article: 'der', plural: 'Kühlschränke', en: 'fridge', wordId: 'dc6a02cd-527c-4b8b-bfff-9e7a6483983c' },
-        { de: 'der Herd', word: 'Herd', article: 'der', plural: 'Herde', en: 'stove', wordId: 'eed546a1-8361-424d-97fc-3c10412f56e7' },
-        { de: 'der Fernseher', word: 'Fernseher', article: 'der', plural: 'Fernseher', en: 'television set', wordId: 'f1a1e033-5019-43b7-bd4b-04a8540328a0' },
-        { de: 'der Teppich', word: 'Teppich', article: 'der', plural: 'Teppiche', en: 'carpet, rug', wordId: 'a8ae5ff7-ce59-4a47-8f99-f2b031497eec' },
-        { de: 'das Sofa', word: 'Sofa', article: 'das', plural: 'Sofas', en: 'sofa', wordId: 'e56efd3f-2f78-4735-90fe-3df01a4f0ef1' },
-        { de: 'der Schrank', word: 'Schrank', article: 'der', plural: 'Schränke', en: 'wardrobe, cupboard', wordId: '917632df-ecb9-4862-9a7b-68529421a9ce' },
-        { de: 'das Bett', word: 'Bett', article: 'das', plural: 'Betten', en: 'bed', wordId: 'be670228-8583-41c1-89dc-73cf3237f683' },
-        { de: 'die Möbel', word: 'Möbel', article: 'die', plural: '—', en: 'furniture (pl.)', wordId: '52176219-4783-468f-8f4b-2a4a96b10cdc' },
-        { de: 'fernsehen', word: 'fernsehen', article: null, plural: null, en: 'to watch TV', wordId: 'c55cc22b-6962-41af-b67a-f9c4af7e80f9' },
-        { de: 'der Nachbar', word: 'Nachbar', article: 'der', plural: 'Nachbarn', en: 'neighbour (m)', wordId: '6d7e337f-8994-46b5-baa8-c7f68f23bb54' },
-        { de: 'die Garage', word: 'Garage', article: 'die', plural: 'Garagen', en: 'garage', wordId: '23767ce1-4250-4e3d-bba0-565901bb2c27' },
-        { de: 'die Terrasse', word: 'Terrasse', article: 'die', plural: 'Terrassen', en: 'terrace', wordId: '8a510115-80a1-4c50-962b-3af1ee01fef5' },
-        { de: 'das Dach', word: 'Dach', article: 'das', plural: 'Dächer', en: 'roof', wordId: '2f5bf08c-afb5-42fa-834d-d4766e4c2df1' },
-        { de: 'warten', word: 'warten', article: null, plural: null, en: 'to wait', wordId: 'd120268f-1f3c-45d1-8f96-790720cd4e3c' },
-        { de: 'das Kinderzimmer', word: 'Kinderzimmer', article: 'das', plural: 'Kinderzimmer', en: 'children’s room', wordId: 'f073f446-a844-446a-9df7-22f1517d37cc' },
+      "examTeile": [
+        "Sprechen Teil 3",
+        "Schreiben Teil 2"
       ],
-      dialog: {
-        title: 'Samstag in der WG',
-        setting: 'Tim und Lena räumen die Wohnung auf.',
-        lines: [
-          { speaker: 'Lena', de: 'Tim, die Waschmaschine ist da. Hilf mir bitte!', en: 'Tim, the washing machine is here. Help me, please!' },
-          { speaker: 'Tim', de: 'Ja, gleich. Ich sehe zehn Minuten fern.', en: 'Yes, in a moment. I am watching TV for ten minutes.' },
-          { speaker: 'Lena', de: 'Nein, komm jetzt! Der Kühlschrank hat kein Brot.', en: 'No, come now! The fridge has no bread.' },
-          { speaker: 'Tim', de: 'Gut. Wo hast du die Möbel für das Kinderzimmer?', en: 'Fine. Where do you have the furniture for the children’s room?' },
-          { speaker: 'Lena', de: 'Das Sofa und der Schrank sind in der Garage.', en: 'The sofa and the wardrobe are in the garage.' },
-          { speaker: 'Tim', de: 'Und das Bett? Warte! Ich frage die Nachbarin.', en: 'And the bed? Wait! I will ask the neighbour.' },
-          { speaker: 'Lena', de: 'Gut. Der Teppich ist auf der Terrasse. Hol ihn!', en: 'Good. The carpet is on the terrace. Get it!' },
-          { speaker: 'Tim', de: 'Und der Herd? Der Herd ist neu, das Dach ist alt.', en: 'And the stove? The stove is new, the roof is old.' },
-          { speaker: 'Lena', de: 'Mach den Fernseher aus und hilf mir bitte!', en: 'Turn off the television and help me, please!' },
-          { speaker: 'Tim', de: 'Ja, ja. Ich komme jetzt. Der Nachbar wartet!', en: 'Yes, yes. I am coming now. The neighbour is waiting!' },
-        ],
-      },
-      pretest: {
-        promptDe: 'Bitten Sie Ihre Mitbewohnerin höflich um Hilfe im Haushalt.',
-        promptEn: 'Politely ask your flatmate for help with the housework.',
-        model: 'Hilf mir bitte!',
-        accepted: ['Hilf mir', 'Hilfst du', 'Kannst du bitte', 'Bitte hilf'],
-      },
-      notice: {
-        title: 'Der Imperativ: bitten und auffordern',
-        bodyDe: 'Imperativ: **du** ohne -st: du komm**st** → **Komm!**, du hilf**st** → **Hilf!** Aus ä wird a: du fähr**st** → **Fahr!** Endet der Stamm auf s, fällt nur -t weg: du iss**t** → **Iss!** Bei ihr fällt nur das ihr weg: **Kommt!** Beide normalerweise ohne Pronomen; zur Betonung möglich (betont). Bei Sie bleibt das Pronomen: Helfen Sie **bitte**!',
-        bodyEn: 'The imperative comes first: **du** without -st: du kommst → **Komm!**, du hilfst → **Hilf!** An ä becomes a: du fährst → **Fahr!** If the stem ends in s, drop only -t: du isst → **Iss!** With ihr only the pronoun is dropped: **Kommt!** Both normally omit the pronoun; it is possible for emphasis. With Sie the pronoun stays: Helfen Sie **bitte**!',
-        examples: ['Tim, die Waschmaschine ist da. Hilf mir bitte!', 'Mach den Fernseher aus und hilf mir bitte!'],
-        ruleSlug: 'imperative',
-      },
-      phonetik: { focus: 'Der Imperativ endet fallend', items: ['KOMM', 'WAR-te', 'HILF mir'] },
-      hoeren: { kind: 'dictation', lines: [2, 5] },
-      sprechen: {
-        readAloud: [0, 8],
-        open: {
-          teil: 'Sprechen Teil 3',
-          promptDe: 'Formulieren Sie drei höfliche Bitten in der Sie-Form und reagieren Sie auf eine Bitte.',
-          promptEn: 'Make three polite requests in the Sie-form and respond to a request.',
-          hintWords: ['bitte', 'helfen', 'die Waschmaschine'],
-          // Sie — die Gegenüber ist die Prüferin (Mission 12, Sprechen Teil 3); die Sie-Bitte ist
-          // die Prüfungsform, die du-Bitte übt der Dialog.
-          anrede: 'Sie',
-          missionOrder: 12,
+      "grammarSlugs": [
+        "imperative",
+        "basic-sentence-structure"
+      ],
+      "primarySlug": "imperative",
+      "minutes": 15,
+      "wortfeld": [
+        {
+          "de": "die Waschmaschine",
+          "word": "Waschmaschine",
+          "article": "die",
+          "plural": "Waschmaschinen",
+          "en": "washing machine",
+          "wordId": "1afe6215-47d4-4e6e-904c-e3cd9c52ce04"
         },
+        {
+          "de": "der Kühlschrank",
+          "word": "Kühlschrank",
+          "article": "der",
+          "plural": "Kühlschränke",
+          "en": "fridge",
+          "wordId": "dc6a02cd-527c-4b8b-bfff-9e7a6483983c"
+        },
+        {
+          "de": "der Herd",
+          "word": "Herd",
+          "article": "der",
+          "plural": "Herde",
+          "en": "stove",
+          "wordId": "eed546a1-8361-424d-97fc-3c10412f56e7"
+        },
+        {
+          "de": "der Fernseher",
+          "word": "Fernseher",
+          "article": "der",
+          "plural": "Fernseher",
+          "en": "television set",
+          "wordId": "f1a1e033-5019-43b7-bd4b-04a8540328a0"
+        },
+        {
+          "de": "der Teppich",
+          "word": "Teppich",
+          "article": "der",
+          "plural": "Teppiche",
+          "en": "carpet, rug",
+          "wordId": "a8ae5ff7-ce59-4a47-8f99-f2b031497eec"
+        },
+        {
+          "de": "das Sofa",
+          "word": "Sofa",
+          "article": "das",
+          "plural": "Sofas",
+          "en": "sofa",
+          "wordId": "e56efd3f-2f78-4735-90fe-3df01a4f0ef1"
+        },
+        {
+          "de": "der Schrank",
+          "word": "Schrank",
+          "article": "der",
+          "plural": "Schränke",
+          "en": "wardrobe, cupboard",
+          "wordId": "917632df-ecb9-4862-9a7b-68529421a9ce"
+        },
+        {
+          "de": "das Bett",
+          "word": "Bett",
+          "article": "das",
+          "plural": "Betten",
+          "en": "bed",
+          "wordId": "be670228-8583-41c1-89dc-73cf3237f683"
+        },
+        {
+          "de": "die Möbel",
+          "word": "Möbel",
+          "article": "die",
+          "plural": "—",
+          "en": "furniture (pl.)",
+          "wordId": "52176219-4783-468f-8f4b-2a4a96b10cdc"
+        },
+        {
+          "de": "fernsehen",
+          "word": "fernsehen",
+          "article": null,
+          "plural": null,
+          "en": "to watch TV",
+          "wordId": "c55cc22b-6962-41af-b67a-f9c4af7e80f9"
+        },
+        {
+          "de": "der Nachbar",
+          "word": "Nachbar",
+          "article": "der",
+          "plural": "Nachbarn",
+          "en": "neighbour (m)",
+          "wordId": "6d7e337f-8994-46b5-baa8-c7f68f23bb54"
+        },
+        {
+          "de": "die Garage",
+          "word": "Garage",
+          "article": "die",
+          "plural": "Garagen",
+          "en": "garage",
+          "wordId": "23767ce1-4250-4e3d-bba0-565901bb2c27"
+        },
+        {
+          "de": "die Terrasse",
+          "word": "Terrasse",
+          "article": "die",
+          "plural": "Terrassen",
+          "en": "terrace",
+          "wordId": "8a510115-80a1-4c50-962b-3af1ee01fef5"
+        },
+        {
+          "de": "das Dach",
+          "word": "Dach",
+          "article": "das",
+          "plural": "Dächer",
+          "en": "roof",
+          "wordId": "2f5bf08c-afb5-42fa-834d-d4766e4c2df1"
+        },
+        {
+          "de": "warten",
+          "word": "warten",
+          "article": null,
+          "plural": null,
+          "en": "to wait",
+          "wordId": "d120268f-1f3c-45d1-8f96-790720cd4e3c"
+        },
+        {
+          "de": "das Kinderzimmer",
+          "word": "Kinderzimmer",
+          "article": "das",
+          "plural": "Kinderzimmer",
+          "en": "children’s room",
+          "wordId": "f073f446-a844-446a-9df7-22f1517d37cc"
+        },
+        {
+          "de": "die Hilfe",
+          "word": "Hilfe",
+          "article": "die",
+          "plural": "—",
+          "en": "help"
+        }
+      ],
+      "dialog": {
+        "title": "Samstag in der WG",
+        "setting": "Lena und Tim brauchen Hilfe im Haushalt.",
+        "lines": [
+          {
+            "speaker": "Lena",
+            "de": "Tim, die Waschmaschine ist da. Hilf mir bitte!",
+            "en": "Tim, the washing machine is here. Help me, please!"
+          },
+          {
+            "speaker": "Tim",
+            "de": "Ja, gleich. Ich sehe zehn Minuten fern.",
+            "en": "Yes, in a moment. I am watching TV for ten minutes."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Nein, komm jetzt! Der Kühlschrank hat kein Brot.",
+            "en": "No, come now! The fridge has no bread."
+          },
+          {
+            "speaker": "Tim",
+            "de": "Gut. Wo hast du die Möbel für das Kinderzimmer?",
+            "en": "Fine. Where do you have the furniture for the children’s room?"
+          },
+          {
+            "speaker": "Lena",
+            "de": "Das Sofa und der Schrank sind in der Garage.",
+            "en": "The sofa and the wardrobe are in the garage."
+          },
+          {
+            "speaker": "Tim",
+            "de": "Und das Bett? Warte! Ich frage die Nachbarin.",
+            "en": "And the bed? Wait! I will ask the neighbour."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Gut. Der Teppich ist auf der Terrasse. Hol ihn!",
+            "en": "Good. The carpet is on the terrace. Get it!"
+          },
+          {
+            "speaker": "Tim",
+            "de": "Und der Herd? Der Herd ist neu, das Dach ist alt.",
+            "en": "And the stove? The stove is new, the roof is old."
+          },
+          {
+            "speaker": "Lena",
+            "de": "Mach den Fernseher aus und hilf mir bitte!",
+            "en": "Turn off the television and help me, please!"
+          },
+          {
+            "speaker": "Tim",
+            "de": "Ja, ja. Ich komme jetzt. Der Nachbar wartet!",
+            "en": "Yes, yes. I am coming now. The neighbour is waiting!"
+          }
+        ],
+        "settingEn": "Lena and Tim need help around the house."
       },
-      schreiben: {
-        kind: 'mitteilung',
-        taskKey: 'a12-l08',
-        taskDe: 'Sie sind heute nicht zu Hause. Schreiben Sie Tim eine kurze Nachricht mit zwei Bitten für den Haushalt. Beginnen Sie mit einer Anrede und schließen Sie mit einem Gruß.',
-        taskEn: 'You are not at home today. Write Tim a short message with two requests about the housework. Open with a greeting and close with a sign-off. Cover three points: what needs doing in the kitchen; where the rug should go; when you will be home.',
-        leitpunkte: ['Was in der Küche zu tun ist', 'Wohin der Teppich soll', 'Wann Sie nach Hause kommen'],
-        minWords: 25,
-        maxWords: 45,
-        sample: 'Hallo Tim, ich bin heute nicht zu Hause. Mach bitte in der Küche den Herd aus. Bring bitte den Teppich ins Kinderzimmer. Ich komme um sechs Uhr nach Hause. Bis später, Lena',
+      "pretest": {
+        "promptDe": "Bitten Sie Ihre Mitbewohnerin höflich um Hilfe im Haushalt.",
+        "promptEn": "Politely ask your flatmate for help with the housework.",
+        "model": "Hilf mir bitte!",
+        "accepted": [
+          "Hilf mir",
+          "Hilfst du",
+          "Kannst du bitte",
+          "Bitte hilf"
+        ]
       },
-      links: { listeningExercise: null, readingOrder: 4 },
-      practiceRule: { topics: ['imperative'], typedMin: 4 },
+      "notice": {
+        "title": "Der Imperativ: bitten und auffordern",
+        "bodyDe": "Imperativ: **du** ohne -st: du komm**st** → **Komm!**, du hilf**st** → **Hilf!** Aus ä wird a: du fähr**st** → **Fahr!** Endet der Stamm auf s, fällt nur -t weg: du iss**t** → **Iss!** Bei ihr fällt nur das ihr weg: **Kommt!** Beide normalerweise ohne Pronomen; zur Betonung möglich (betont). Bei Sie bleibt das Pronomen: Helfen Sie **bitte**!",
+        "bodyEn": "The imperative comes first: **du** without -st: du kommst → **Komm!**, du hilfst → **Hilf!** An ä becomes a: du fährst → **Fahr!** If the stem ends in s, drop only -t: du isst → **Iss!** With ihr only the pronoun is dropped: **Kommt!** Both normally omit the pronoun; it is possible for emphasis. With Sie the pronoun stays: Helfen Sie **bitte**!",
+        "examples": [
+          "Tim, die Waschmaschine ist da. Hilf mir bitte!",
+          "Mach den Fernseher aus und hilf mir bitte!"
+        ],
+        "ruleSlug": "imperative",
+        "bodyAr": "في صيغة الأمر مع du تُحذف النهاية -st والضمير عادةً. نقول Komm! وHilf! وتعود ä إلى a في Fahr! وإذا انتهى الجذر بـ s نحذف -t فقط، مثل Iss! مع ihr يُحذف الضمير عادةً وتبقى صيغة الفعل، مثل Kommt! ويمكن ذكر du أو ihr للتأكيد. أمّا في صيغة الاحترام فتبقى Sie، مثل Helfen Sie bitte!"
+      },
+      "phonetik": {
+        "focus": "Der Imperativ endet fallend",
+        "items": [
+          "KOMM",
+          "WAR-te",
+          "HILF"
+        ]
+      },
+      "hoeren": {
+        "kind": "dictation",
+        "lines": [
+          2,
+          5
+        ]
+      },
+      "sprechen": {
+        "readAloud": [
+          0,
+          8
+        ],
+        "open": {
+          "teil": "Sprechen Teil 3",
+          "promptDe": "Formulieren Sie drei höfliche Bitten in der Sie-Form und reagieren Sie auf eine Bitte.",
+          "promptEn": "Make three polite requests in the Sie-form and respond to a request.",
+          "hintWords": [
+            "bitte",
+            "helfen",
+            "die Waschmaschine"
+          ],
+          "anrede": "Sie",
+          "missionOrder": 12
+        }
+      },
+      "schreiben": {
+        "kind": "mitteilung",
+        "taskKey": "a12-l08",
+        "taskDe": "Sie sind heute nicht zu Hause. Schreiben Sie Tim eine kurze Nachricht mit zwei Bitten für den Haushalt. Beginnen Sie mit einer Anrede und schließen Sie mit einem Gruß.",
+        "taskEn": "You are not at home today. Write Tim a short message with two requests about the housework. Open with a greeting and close with a sign-off. Cover three points: what needs doing in the kitchen; where the rug should go; when you will be home.",
+        "leitpunkte": [
+          "Was in der Küche zu tun ist",
+          "Wohin der Teppich soll",
+          "Wann Sie nach Hause kommen"
+        ],
+        "minWords": 25,
+        "maxWords": 45,
+        "sample": "Hallo Tim, ich bin heute nicht zu Hause. Mach bitte in der Küche den Herd aus. Bring bitte den Teppich ins Kinderzimmer. Ich komme um sechs Uhr nach Hause. Bis später, Lena"
+      },
+      "links": {
+        "listeningExercise": null,
+        "readingOrder": 4
+      },
+      "practiceRule": {
+        "topics": [
+          "imperative"
+        ],
+        "typedMin": 4
+      },
+      "flow": "guided",
+      "guided": {
+        "previousFlow": {
+          "flow": "legacy",
+          "stageCounts": {
+            "pretest": 1,
+            "dialog": 10,
+            "wortfeld": 16,
+            "notice": 1,
+            "phonetik": 3,
+            "practice": 7,
+            "derived": 3,
+            "dictation": 2,
+            "speaking": 3,
+            "writing": 1,
+            "requeue": null,
+            "recap": null
+          },
+          "items": {
+            "wortfeld": [
+              "1afe6215-47d4-4e6e-904c-e3cd9c52ce04",
+              "dc6a02cd-527c-4b8b-bfff-9e7a6483983c",
+              "eed546a1-8361-424d-97fc-3c10412f56e7",
+              "f1a1e033-5019-43b7-bd4b-04a8540328a0",
+              "a8ae5ff7-ce59-4a47-8f99-f2b031497eec",
+              "e56efd3f-2f78-4735-90fe-3df01a4f0ef1",
+              "917632df-ecb9-4862-9a7b-68529421a9ce",
+              "be670228-8583-41c1-89dc-73cf3237f683",
+              "52176219-4783-468f-8f4b-2a4a96b10cdc",
+              "c55cc22b-6962-41af-b67a-f9c4af7e80f9",
+              "6d7e337f-8994-46b5-baa8-c7f68f23bb54",
+              "23767ce1-4250-4e3d-bba0-565901bb2c27",
+              "8a510115-80a1-4c50-962b-3af1ee01fef5",
+              "2f5bf08c-afb5-42fa-834d-d4766e4c2df1",
+              "d120268f-1f3c-45d1-8f96-790720cd4e3c",
+              "f073f446-a844-446a-9df7-22f1517d37cc"
+            ]
+          }
+        },
+        "chunks": [
+          {
+            "from": 0,
+            "to": 2,
+            "meaningLines": "f3abe538",
+            "meaning": {
+              "promptDe": "Was möchte Lena? Wählen Sie die Bedeutung.",
+              "promptEn": "What does Lena want? Choose the meaning.",
+              "options": [
+                "Help.",
+                "To watch television for ten minutes.",
+                "Bread."
+              ],
+              "optionsDe": [
+                "Hilfe.",
+                "Zehn Minuten fernsehen.",
+                "Brot."
+              ],
+              "answer": "Help."
+            },
+            "say": {
+              "line": 0
+            }
+          },
+          {
+            "from": 2,
+            "to": 4,
+            "meaningLines": "62e507a5",
+            "meaning": {
+              "promptDe": "Was fehlt im Kühlschrank? Wählen Sie die Bedeutung.",
+              "promptEn": "What is missing from the fridge? Choose the meaning.",
+              "options": [
+                "The cake.",
+                "The bread.",
+                "The milk."
+              ],
+              "optionsDe": [
+                "Der Kuchen.",
+                "Das Brot.",
+                "Die Milch."
+              ],
+              "answer": "The bread."
+            },
+            "say": {
+              "line": 3
+            }
+          },
+          {
+            "from": 4,
+            "to": 6,
+            "meaningLines": "c470fa8a",
+            "meaning": {
+              "promptDe": "Wo sind das Sofa und der Schrank? Wählen Sie die Bedeutung.",
+              "promptEn": "Where are the sofa and the wardrobe? Choose the meaning.",
+              "options": [
+                "On the terrace.",
+                "In the children’s room.",
+                "In the garage."
+              ],
+              "optionsDe": [
+                "Auf der Terrasse.",
+                "Im Kinderzimmer.",
+                "In der Garage."
+              ],
+              "answer": "In the garage."
+            },
+            "say": {
+              "line": 5
+            }
+          },
+          {
+            "from": 6,
+            "to": 8,
+            "meaningLines": "4819bce2",
+            "meaning": {
+              "promptDe": "Wo liegt der Teppich? Wählen Sie die Bedeutung.",
+              "promptEn": "Where is the rug? Choose the meaning.",
+              "options": [
+                "On the terrace.",
+                "In the garage.",
+                "In the children’s room."
+              ],
+              "optionsDe": [
+                "Auf der Terrasse.",
+                "In der Garage.",
+                "Im Kinderzimmer."
+              ],
+              "answer": "On the terrace."
+            },
+            "say": {
+              "line": 6
+            }
+          },
+          {
+            "from": 8,
+            "to": 10,
+            "meaningLines": "57c581bf",
+            "meaning": {
+              "promptDe": "Worum bittet Lena? Wählen Sie die Bedeutung.",
+              "promptEn": "What does Lena ask Tim to do? Choose the meaning.",
+              "options": [
+                "Buy bread.",
+                "Turn off the TV and help.",
+                "Ask the neighbor."
+              ],
+              "optionsDe": [
+                "Sie bittet ihn, Brot zu kaufen.",
+                "Sie bittet ihn, den Fernseher auszumachen und zu helfen.",
+                "Sie bittet ihn, die Nachbarin zu fragen."
+              ],
+              "answer": "Turn off the TV and help."
+            },
+            "say": {
+              "line": 9
+            }
+          }
+        ],
+        "read": {
+          "titleDe": "Tims Nachricht an Lena",
+          "titleEn": "Tim’s message to Lena",
+          "instructionDe": "Lesen Sie Tims Nachricht. Beantworten Sie zwei Fragen.",
+          "instructionEn": "Read Tim’s message. Answer two questions.",
+          "text": "Hallo Lena! Ich brauche Hilfe. Das Bett ist jetzt im Kinderzimmer. Die Nachbarin hilft mir. Der Schrank steht in der Garage. Das Sofa ist auf der Terrasse. Der Herd ist neu, aber das Dach ist alt. Bitte mach den Fernseher aus! Bis bald, Tim",
+          "questions": [
+            {
+              "promptDe": "Wo ist das Bett? Wählen Sie die Antwort.",
+              "promptEn": "Where is the bed? Choose the answer.",
+              "options": [
+                "On the terrace.",
+                "In the children’s room.",
+                "In the garage."
+              ],
+              "optionsDe": [
+                "Auf der Terrasse.",
+                "Im Kinderzimmer.",
+                "In der Garage."
+              ],
+              "answer": "In the children’s room.",
+              "explanationDe": "Tim schreibt: Das Bett ist jetzt im Kinderzimmer.",
+              "explanationEn": "Tim writes that the bed is now in the children’s room."
+            },
+            {
+              "promptDe": "Wer hilft Tim? Wählen Sie die Antwort.",
+              "promptEn": "Who helps Tim? Choose the answer.",
+              "options": [
+                "The neighbor.",
+                "Ana’s grandma.",
+                "Ana’s brother."
+              ],
+              "optionsDe": [
+                "Die Nachbarin.",
+                "Anas Oma.",
+                "Anas Bruder."
+              ],
+              "answer": "The neighbor.",
+              "explanationDe": "Tim schreibt: Die Nachbarin hilft mir.",
+              "explanationEn": "Tim writes that the neighbor is helping him."
+            }
+          ]
+        },
+        "check": {
+          "partner": "Frau Sturm",
+          "open": {
+            "de": "Sie sprechen mit Ihrer Nachbarin Frau Sturm. Lesen Sie Ihre Angaben und antworten Sie mit eigenen Worten.",
+            "en": "You are speaking with your neighbor Ms Sturm. Read your facts and answer in your own words."
+          },
+          "passed": {
+            "de": "Sie haben höflich um Hilfe gebeten, ein Gerät benannt und erklärt, wo ein Möbelstück steht. Sie haben gesagt, ob Sie Zeit haben, und eine Uhrzeit genannt.",
+            "en": "You asked politely for help, named an appliance and said where a piece of furniture was. You said whether you were available and gave a time.",
+            "ar": "طلبتم المساعدة بأدب، وسمّيتم أحد أجهزة المنزل، وذكرتم مكان قطعة أثاث. قلتم إن كان لديكم وقت وذكرتم ساعةً محددة."
+          },
+          "shown": [
+            {
+              "de": "Ich kann höflich um Hilfe bitten und eine Aufgabe nennen.",
+              "en": "I can ask politely for help and name a task.",
+              "ar": "أستطيع أن أطلب المساعدة بأدب وأن أذكر المهمة المطلوبة."
+            },
+            {
+              "de": "Ich kann ein Gerät im Haushalt benennen.",
+              "en": "I can name a household appliance.",
+              "ar": "أستطيع أن أسمّي أحد أجهزة المنزل."
+            },
+            {
+              "de": "Ich kann sagen, wo ein Möbelstück steht.",
+              "en": "I can say where a piece of furniture is.",
+              "ar": "أستطيع أن أذكر مكان قطعة أثاث."
+            },
+            {
+              "de": "Ich kann sagen, ob ich jetzt Zeit habe, und eine Uhrzeit nennen.",
+              "en": "I can say whether I am available now and give a time.",
+              "ar": "أستطيع أن أقول إن كان لديّ وقت الآن وأن أذكر ساعةً محددة."
+            }
+          ],
+          "repeat": [
+            [
+              {
+                "de": "Teil 1: Bitten im Haushalt",
+                "en": "Part 1: requests at home",
+                "ar": "الجزء الأول: طلب المساعدة في المنزل"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: Geräte im Haushalt",
+                "en": "Part 1: household appliances",
+                "ar": "الجزء الأول: أجهزة المنزل"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: Wo stehen die Möbel?",
+                "en": "Part 1: where is the furniture?",
+                "ar": "الجزء الأول: أين توجد قطع الأثاث؟"
+              }
+            ],
+            [
+              {
+                "de": "Teil 1: Eine kurze Antwort",
+                "en": "Part 1: a short reply",
+                "ar": "الجزء الأول: إجابة قصيرة"
+              }
+            ]
+          ],
+          "turns": [
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Guten Tag. Sie brauchen Hilfe?",
+                "en": "Good day. Do you need help?"
+              },
+              "taskDe": "Bitten Sie höflich um Hilfe in der Küche.",
+              "taskEn": "Politely ask for help in the kitchen.",
+              "meaning": {
+                "domain": "household",
+                "act": "help",
+                "loc": "Küche",
+                "prep": "in"
+              },
+              "accepted": [
+                "Helfen Sie mir bitte in der Küche."
+              ],
+              "example": "Helfen Sie mir bitte in der Küche.",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Guten Tag. Sie brauchen Hilfe?",
+                    "en": "Good day. Do you need help?"
+                  },
+                  "taskDe": "Bitten Sie höflich um Hilfe in der Garage.",
+                  "taskEn": "Politely ask for help in the garage.",
+                  "meaning": {
+                    "domain": "household",
+                    "act": "help",
+                    "loc": "Garage",
+                    "prep": "in"
+                  },
+                  "accepted": [
+                    "Helfen Sie mir bitte in der Garage."
+                  ],
+                  "example": "Helfen Sie mir bitte in der Garage."
+                }
+              ]
+            },
+            {
+              "canDo": 1,
+              "cue": {
+                "de": "Was ist neu?",
+                "en": "What is new?"
+              },
+              "taskDe": "Ihre Angabe: die Waschmaschine. Nennen Sie das Gerät.",
+              "taskEn": "Your fact: the washing machine. Name the appliance.",
+              "meaning": {
+                "domain": "household",
+                "act": "appliance",
+                "thing": "Waschmaschine"
+              },
+              "accepted": [
+                "Die Waschmaschine ist neu."
+              ],
+              "example": "Die Waschmaschine ist neu.",
+              "variants": [
+                {},
+                {
+                  "canDo": 1,
+                  "cue": {
+                    "de": "Was ist neu?",
+                    "en": "What is new?"
+                  },
+                  "taskDe": "Ihre Angabe: der Kühlschrank. Nennen Sie das Gerät.",
+                  "taskEn": "Your fact: the fridge. Name the appliance.",
+                  "meaning": {
+                    "domain": "household",
+                    "act": "appliance",
+                    "thing": "Kühlschrank"
+                  },
+                  "accepted": [
+                    "Der Kühlschrank ist neu."
+                  ],
+                  "example": "Der Kühlschrank ist neu."
+                }
+              ]
+            },
+            {
+              "canDo": 2,
+              "cue": {
+                "de": "Wo ist der Teppich?",
+                "en": "Where is the rug?"
+              },
+              "taskDe": "Ihre Angabe: der Teppich, die Terrasse. Antworten Sie in einem Satz.",
+              "taskEn": "Your fact: the rug is on the terrace. Answer in one sentence.",
+              "meaning": {
+                "domain": "household",
+                "act": "position",
+                "oneSentence": true,
+                "thing": "Teppich",
+                "loc": "Terrasse",
+                "prep": "auf",
+                "pronoun": "er"
+              },
+              "accepted": [
+                "Der Teppich ist auf der Terrasse."
+              ],
+              "example": "Der Teppich ist auf der Terrasse.",
+              "variants": [
+                {},
+                {
+                  "canDo": 2,
+                  "cue": {
+                    "de": "Wo ist das Bett?",
+                    "en": "Where is the bed?"
+                  },
+                  "taskDe": "Ihre Angabe: das Bett, die Garage. Antworten Sie in einem Satz.",
+                  "taskEn": "Your fact: the bed is in the garage. Answer in one sentence.",
+                  "meaning": {
+                    "domain": "household",
+                    "act": "position",
+                    "oneSentence": true,
+                    "thing": "Bett",
+                    "loc": "Garage",
+                    "prep": "in",
+                    "pronoun": "es"
+                  },
+                  "accepted": [
+                    "Das Bett ist in der Garage."
+                  ],
+                  "example": "Das Bett ist in der Garage."
+                }
+              ]
+            },
+            {
+              "canDo": 0,
+              "cue": {
+                "de": "Was soll ich holen?",
+                "en": "What should I fetch?"
+              },
+              "taskDe": "Bitten Sie höflich darum, den Teppich zu holen.",
+              "taskEn": "Politely ask the neighbor to fetch the rug.",
+              "meaning": {
+                "domain": "household",
+                "act": "fetch",
+                "thing": "Teppich",
+                "pronoun": "ihn",
+                "origin": {
+                  "place": "Terrasse",
+                  "prep": "von"
+                }
+              },
+              "accepted": [
+                "Holen Sie bitte den Teppich."
+              ],
+              "example": "Holen Sie bitte den Teppich.",
+              "variants": [
+                {},
+                {
+                  "canDo": 0,
+                  "cue": {
+                    "de": "Was soll ich holen?",
+                    "en": "What should I fetch?"
+                  },
+                  "taskDe": "Bitten Sie höflich darum, das Bett zu holen.",
+                  "taskEn": "Politely ask the neighbor to fetch the bed.",
+                  "meaning": {
+                    "domain": "household",
+                    "act": "fetch",
+                    "thing": "Bett",
+                    "pronoun": "es",
+                    "origin": {
+                      "place": "Garage",
+                      "prep": "aus"
+                    }
+                  },
+                  "accepted": [
+                    "Holen Sie bitte das Bett."
+                  ],
+                  "example": "Holen Sie bitte das Bett."
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Haben Sie jetzt Zeit?",
+                "en": "Do you have time now?"
+              },
+              "taskDe": "Ihre Angabe: keine Zeit. Antworten Sie höflich.",
+              "taskEn": "Your fact: you have no time now. Reply politely.",
+              "meaning": {
+                "domain": "household",
+                "act": "available",
+                "yes": false
+              },
+              "accepted": [
+                "Nein, ich habe jetzt keine Zeit."
+              ],
+              "example": "Nein, ich habe jetzt keine Zeit.",
+              "variants": [
+                {},
+                {
+                  "canDo": 3,
+                  "cue": {
+                    "de": "Haben Sie jetzt Zeit?",
+                    "en": "Do you have time now?"
+                  },
+                  "taskDe": "Ihre Angabe: Sie haben jetzt Zeit. Antworten Sie höflich.",
+                  "taskEn": "Your fact: you have time now. Reply politely.",
+                  "meaning": {
+                    "domain": "household",
+                    "act": "available",
+                    "yes": true
+                  },
+                  "accepted": [
+                    "Ja, ich habe jetzt Zeit."
+                  ],
+                  "example": "Ja, ich habe jetzt Zeit."
+                }
+              ]
+            },
+            {
+              "canDo": 3,
+              "cue": {
+                "de": "Morgen habe ich Zeit. Um wie viel Uhr?",
+                "en": "I am free tomorrow. At what time?"
+              },
+              "taskDe": "Ihre Angabe für morgen: 10:00 Uhr. Antworten Sie.",
+              "taskEn": "Your fact for tomorrow: 10:00. Reply.",
+              "meaning": {
+                "domain": "household",
+                "act": "appointment",
+                "minutes": 600,
+                "day": "morgen"
+              },
+              "accepted": [
+                "Um zehn Uhr."
+              ],
+              "example": "Um zehn Uhr.",
+              "variants": [
+                {},
+                {
+                  "canDo": 3,
+                  "cue": {
+                    "de": "Gut. Um wie viel Uhr?",
+                    "en": "Good. At what time?"
+                  },
+                  "taskDe": "Ihre Angabe: 11:00 Uhr. Antworten Sie.",
+                  "taskEn": "Your fact: 11:00. Reply.",
+                  "meaning": {
+                    "domain": "household",
+                    "act": "appointment",
+                    "minutes": 660,
+                    "day": "heute"
+                  },
+                  "accepted": [
+                    "Um elf Uhr."
+                  ],
+                  "example": "Um elf Uhr."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "nextHook": {
+        "de": "In Lektion 9 ist Ana unterwegs und fragt nach den Regeln und dem Bus.",
+        "en": "In Lektion 9, Ana is out and asks about the rules and the bus."
+      }
     },
     {
       nr: 9,
