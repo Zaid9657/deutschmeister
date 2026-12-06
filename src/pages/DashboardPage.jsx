@@ -26,6 +26,7 @@ import { readinessFromAttempts } from '../services/readiness';
 import SEO from '../components/SEO';
 import Button from '../components/ui/Button.jsx';
 import QuickPractice from '../components/dashboard/QuickPractice.jsx';
+import RealLifePractice from '../components/dashboard/RealLifePractice.jsx';
 import LessonScene from '../components/dashboard/LessonScene.jsx';
 
 const heading = 'font-display text-2xl font-semibold tracking-tight text-siegel-deep sm:text-[1.625rem]';
@@ -288,6 +289,7 @@ function LearnerDashboard({ user }) {
         </div>
       </div>
 
+      <RealLifePractice key={studyLevel} userId={user.id} level={studyLevel || profile?.current_level} onAction={record} />
       {kind !== 'exam' && examTrack && <div className="mb-7 border-t border-rule pt-6">{examGoal}</div>}
       {(owned.length > 0 || trial) && <section className="mb-6 border-t border-rule pt-5">
         <h2 className={heading}>Your access</h2>

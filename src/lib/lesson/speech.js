@@ -173,10 +173,11 @@ function voicesReady() {
 }
 
 /** Speak German and resolve when speech has started (or why it has not). */
-export async function speakGermanChecked(text, { rate = 0.92 } = {}) {
+export async function speakGermanChecked(text, { rate = 0.92, signal } = {}) {
   if (!speechAvailable()) return { ok: false, reason: 'no-speech' };
   if (!text) return { ok: false, reason: 'error' };
   const voices = await voicesReady();
+  if (signal?.aborted) return { ok: false, reason: 'cancelled' };
   const voice = voices.find((v) => /^de[-_]DE/i.test(v.lang)) || voices.find((v) => /^de/i.test(v.lang));
   if (!voice) return { ok: false, reason: 'no-german-voice' };
   return new Promise((resolve) => {
@@ -193,6 +194,7 @@ export async function speakGermanChecked(text, { rate = 0.92 } = {}) {
       window.speechSynthesis.speak(u);
       setTimeout(() => {
         if (settled) return;
+        if (signal?.aborted) return settle({ ok: false, reason: 'cancelled' });
         window.speechSynthesis.cancel();
         settle({ ok: false, reason: 'did-not-start' });
       }, START_TIMEOUT_MS);
