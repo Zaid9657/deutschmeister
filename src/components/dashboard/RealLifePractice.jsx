@@ -42,6 +42,10 @@ function CheckAnswer({ question, choice, onChoose }) {
 }
 
 export default function RealLifePractice({ userId, level, onAction, previewLesson }) {
+  const modal = typeof HTMLDialogElement !== 'undefined' && typeof HTMLDialogElement.prototype.showModal === 'function';
+  const Panel = modal ? 'dialog' : 'div';
+  const [expanded, setExpanded] = useState(false);
+  const opener = useRef(null);
   const dialog = useRef(null);
   const title = useRef(null);
   const request = useRef(null);
@@ -61,11 +65,12 @@ export default function RealLifePractice({ userId, level, onAction, previewLesso
   const canContinue = step !== 2 || choice === lesson?.question.correct;
 
   useEffect(() => {
-    if (dialog.current.open) {
+    if (expanded || dialog.current.open) {
       title.current.focus({ preventScroll: true });
       dialog.current.scrollTop = 0;
+      if (expanded) dialog.current.scrollIntoView({ block: 'center' });
     }
-  }, [screen, step]);
+  }, [screen, step, expanded]);
 
   useEffect(() => () => {
     if (request.current) {
@@ -113,11 +118,24 @@ export default function RealLifePractice({ userId, level, onAction, previewLesso
     else setStep(to);
   }
   function enter() {
+    if (expanded) return closePractice();
     if (previewLesson) choose('job');
-    dialog.current.showModal();
-    title.current.focus({ preventScroll: true });
-    dialog.current.scrollTop = 0;
+    if (modal) {
+      dialog.current.showModal();
+      title.current.focus({ preventScroll: true });
+      dialog.current.scrollTop = 0;
+    } else setExpanded(true);
     onAction('situation_open');
+  }
+  function resetPanel() {
+    stopAudio();
+    setQuery('');
+  }
+  function closePractice() {
+    if (modal) return dialog.current.close();
+    resetPanel();
+    setExpanded(false);
+    opener.current.focus();
   }
   return (
     <section className="mb-7 border-y border-rule py-5" aria-label="German for your life">
@@ -126,16 +144,19 @@ export default function RealLifePractice({ userId, level, onAction, previewLesso
           <h2 className="font-display text-2xl font-semibold tracking-tight text-siegel-deep">German for your life</h2>
           <p className="mt-1 text-graphite">{inLesson ? lesson.title : 'Rehearse an interview, a flat viewing or your next appointment.'}</p>
         </div>
-        <Button variant="secondary" onClick={enter} aria-haspopup="dialog">
-          {inLesson ? 'Resume practice' : 'Choose a situation'}<ArrowRight size={17} aria-hidden="true" />
+        <Button ref={opener} variant="secondary" onClick={enter} aria-haspopup={modal ? 'dialog' : undefined}
+          aria-controls="real-life-practice" aria-expanded={modal ? undefined : expanded}>
+          {expanded ? 'Hide practice' : inLesson ? 'Resume practice' : 'Choose a situation'}<ArrowRight size={17} aria-hidden="true" />
         </Button>
       </div>
-      <dialog ref={dialog} aria-labelledby="real-life-title" className="m-auto max-h-[90dvh] w-[calc(100%-1.25rem)] max-w-xl scroll-py-20 overscroll-contain rounded-2xl border border-rule bg-white p-0 font-body text-siegel-deep backdrop:bg-ink/50 [overflow-wrap:anywhere]"
-        onClose={() => { stopAudio(); setQuery(''); }}>
+      <Panel id="real-life-practice" ref={dialog} aria-labelledby="real-life-title"
+        className={'max-w-xl scroll-py-20 overscroll-contain rounded-2xl border border-rule bg-white p-0 font-body text-siegel-deep [overflow-wrap:anywhere] ' +
+          (modal ? 'm-auto max-h-[90dvh] w-[calc(100%-1.25rem)] backdrop:bg-ink/50' : 'mx-auto mt-5 max-h-[75vh] w-full overflow-y-auto')}
+        {...(modal ? { onClose: resetPanel } : { role: 'region', hidden: !expanded, onKeyDown: e => { if (e.key === 'Escape') closePractice(); } })}>
         <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-rule bg-white px-3 py-2 sm:px-5">
           {screen === 'choose' || previewLesson ? <span className={eyebrow + ' pl-2'}>German for your life</span> :
             <button type="button" className={link} onClick={() => move(-1)}><ArrowLeft size={17} aria-hidden="true" />Situations</button>}
-          <button type="button" className={link + ' w-11'} aria-label="Close practice" onClick={() => dialog.current.close()}><X size={21} aria-hidden="true" /></button>
+          <button type="button" className={link + ' w-11'} aria-label="Close practice" onClick={closePractice}><X size={21} aria-hidden="true" /></button>
         </div>
         <div className="px-5 pb-6 pt-5 sm:px-8 sm:pb-8">
           <h2 id="real-life-title" ref={title} tabIndex={-1} className={heading + ' outline-none focus:!ring-0'}>
@@ -211,11 +232,11 @@ export default function RealLifePractice({ userId, level, onAction, previewLesso
               : 'mt-5')}>
               {step > 0 && <button type="button" className={link} onClick={() => move(step - 1)}><ArrowLeft size={16} aria-hidden="true" />Back</button>}
               {step < 3 ? <Button className="ml-auto" disabled={!canContinue} onClick={() => move(step + 1)}>{stepTitles[step + 1]}<ArrowRight size={16} aria-hidden="true" /></Button>
-                : <Button variant="secondary" onClick={() => { onAction('situation_finish'); if (previewLesson) dialog.current.close(); else move(-1); }}>Finish lesson</Button>}
+                : <Button variant="secondary" onClick={() => { onAction('situation_finish'); if (previewLesson) closePractice(); else move(-1); }}>Finish lesson</Button>}
             </div>
           </>}
         </div>
-      </dialog>
+      </Panel>
     </section>
   );
 }

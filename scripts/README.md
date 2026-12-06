@@ -72,6 +72,17 @@ Always choose a new explicit output path for dated SQL generators.
 | [words-from-json.mjs](words-from-json.mjs) `--additions file --fixes file --out out.sql [--wave-label text]` | local generator | Reviewed additions/fixes with one derived level | Idempotent vocabulary INSERT/UPDATE SQL migration. |
 | [pool-corrections-sql.mjs](pool-corrections-sql.mjs) `[level]` | local generator (stdout) | Shipped pool, corrections and cache | Prints guarded exercise-text SQL; redirect into a new migration file; default A1.1. |
 
+## Real-life German practice
+
+See the [review guide](real-life/README.md) for credentials, review criteria and draft isolation.
+Both comparisons run offline by default. Each explicit `--live` run may incur charges.
+
+| Command (`node scripts/…`) | Effect | Inputs | Outputs / behavior |
+|---|---|---|---|
+| [real-life/preview.mjs](real-life/preview.mjs) `[file.json [sample candidate]]` | local generator | Authored lessons or a validated draft from a local JSON file | Standalone practice or draft HTML in `.cache/real-life/` with no live speaking calls. |
+| [real-life/lessons.mjs](real-life/lessons.mjs) `[--live]` | check by default, remote writer with `--live` | Three fixed situations and, for live runs, Gemini and Anthropic keys | Prints JSON with readiness or blinded lessons and separate measurements. |
+| [real-life/voices.mjs](real-life/voices.mjs) `[--live]` | check by default, remote writer and local generator with `--live` | Three fixed German phrases and, for live runs, Google Cloud credentials and an OpenAI key | Prints readiness or saves paired MP3s, a manifest and the provider identities in `.cache/real-life/`. |
+
 ## Remote writers
 
 These commands use network credentials and can modify production data/storage or notify

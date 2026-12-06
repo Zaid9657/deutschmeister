@@ -39,7 +39,7 @@ const entry = `
   }
   function Preview() {
     useEffect(() => {
-      const open = document.querySelector('[aria-haspopup="dialog"]');
+      const open = document.querySelector('[aria-controls="real-life-practice"]');
       open.focus();
       open.click();
     }, []);

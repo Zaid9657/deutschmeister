@@ -44,7 +44,7 @@ function readField(schema, value, path) {
       if (!value || typeof value !== 'object' || Array.isArray(value)
         || Object.keys(value).length !== schema.required.length) invalid();
       return Object.fromEntries(schema.required.map(key => {
-        if (!Object.hasOwn(value, key)) invalid();
+        if (!Object.prototype.hasOwnProperty.call(value, key)) invalid();
         return [key, readField(schema.properties[key], value[key], path + '.' + key)];
       }));
     default:
