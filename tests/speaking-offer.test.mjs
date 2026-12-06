@@ -20,6 +20,7 @@
 //      links the generic /pricing/.
 
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -41,9 +42,54 @@ test('the initial speaking setup does not quote a price or declare a limit befor
   const page = read('src/pages/SpeakingPage.jsx');
   assert.match(page, /\[metaLoading, setMetaLoading\] = useState\(true\)/);
   assert.match(page, /if \(metaLoading\) \{\s*fiveMinLabel = '5 min · Checking availability…';\s*\} else if/);
-  assert.match(page, /!metaLoading && !canAfford && !startError && !limitOffer/);
+  assert.match(page, /!metaLoading && !metaUnavailable && !canAfford && !startError && !limitOffer/);
   assert.match(page, /const startDisabled = starting \|\| metaLoading \|\|/);
   assert.match(page, /metaLoading \? 'Checking your sessions…' : selectedCost > 0/);
+});
+
+test('unavailable speaking sessions replace payment and start controls with a retry', () => {
+  const page = read('src/pages/SpeakingPage.jsx');
+  assert.ok(page.includes('const metaUnavailable = !metaLoading && usage === null'));
+  assert.ok(page.includes('starting || metaLoading || metaUnavailable || missionLocked'));
+  assert.ok(page.includes('metaUnavailable ? (') && page.includes('Try again'));
+  assert.ok(page.includes('setStartError(null); loadMeta();'));
+  assert.ok(page.includes("!metaLoading && !metaUnavailable && startError?.type === 'funds'"));
+});
+
+test('a failed check clears stale usage, a retry can recover, and a denial is a valid result', async () => {
+  const page = read('src/pages/SpeakingPage.jsx');
+  const body = page.slice(page.indexOf('const loadMeta = useCallback'), page.indexOf('}, [user?.id]);', page.indexOf('const loadMeta = useCallback')));
+  const state = { usage: { allowed: true }, loading: false };
+  let response;
+  const wallet = {
+    select() { return this; }, eq() { return this; }, abortSignal() { return this; },
+    maybeSingle: async () => ({ data: { balance_cents: 500 } }),
+  };
+  const load = runInNewContext(body.slice(body.indexOf('async () =>')) + '}', {
+    user: { id: 'learner' }, metaRequest: { current: null }, AbortController, setTimeout, clearTimeout,
+    supabase: { from: () => wallet }, getAuthHeaders: async () => ({}),
+    fetch: async () => response(), setWalletCents() {},
+    setUsage: value => { state.usage = value; }, setMetaLoading: value => { state.loading = value; },
+  });
+  for (response of [
+    () => ({ ok: false, status: 503 }),
+    () => { throw new Error('offline'); },
+    () => ({ ok: true, json: async () => ({ error: 'unavailable' }) }),
+    () => ({ ok: true, json: async () => { throw new Error('invalid JSON'); } }),
+  ]) {
+    state.usage = { allowed: true };
+    await load();
+    assert.equal(state.usage, null);
+    assert.equal(state.loading, false);
+  }
+  for (const result of [{ allowed: true, unlimited: true }, { allowed: false, tier: 'free_expired' }]) {
+    response = () => ({ ok: true, json: async () => result });
+    const retry = load();
+    assert.equal(state.loading, true);
+    await retry;
+    assert.equal(state.loading, false);
+    assert.equal(state.usage, result);
+  }
 });
 
 const allConfigured = (key) => `checkout-${key}`;
@@ -202,7 +248,7 @@ test('the speaking page renders the offer at the cap and on a locked mission, no
   assert.ok(page.includes("checkoutIdFor: (key) => LEMONSQUEEZY_CONFIG.levelCourses[key]?.variantId || ''"),
     'the checkout id must come from the same config the checkout opens');
   assert.ok(page.includes('levelsForProduct(p.product_key)'), 'owned levels must include retired band purchases');
-  assert.ok(/showLimitOffer = !subscriber && !subLoading && !metaLoading && \(missionLocked \|\| \(capped && !canAfford\)\)/.test(page),
+  assert.ok(/showLimitOffer = !subscriber && !subLoading && !metaLoading && !metaUnavailable && \(missionLocked \|\| \(capped && !canAfford\)\)/.test(page),
     'the offer must cover both the cap and the locked mission');
   assert.ok(page.includes('<SpeakingLimitOffer offer={limitOffer} moment={limitMoment} />'));
   assert.ok(!page.includes('href="/pricing/"'), 'the generic /pricing/ link is back on the speaking page');
