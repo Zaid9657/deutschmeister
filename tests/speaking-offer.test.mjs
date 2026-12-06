@@ -37,6 +37,15 @@ import {
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 
+test('the initial speaking setup does not quote a price or declare a limit before usage arrives', () => {
+  const page = read('src/pages/SpeakingPage.jsx');
+  assert.match(page, /\[metaLoading, setMetaLoading\] = useState\(true\)/);
+  assert.match(page, /if \(metaLoading\) \{\s*fiveMinLabel = '5 min · Checking availability…';\s*\} else if/);
+  assert.match(page, /!metaLoading && !canAfford && !startError && !limitOffer/);
+  assert.match(page, /const startDisabled = starting \|\| metaLoading \|\|/);
+  assert.match(page, /metaLoading \? 'Checking your sessions…' : selectedCost > 0/);
+});
+
 const allConfigured = (key) => `checkout-${key}`;
 const noneConfigured = () => '';
 

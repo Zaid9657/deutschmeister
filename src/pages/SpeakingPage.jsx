@@ -261,7 +261,9 @@ const SpeakingPage = () => {
   const selectedCost = costFor(selectedMinutes);
 
   let fiveMinLabel;
-  if (usage?.tier === 'pro') {
+  if (metaLoading) {
+    fiveMinLabel = '5 min · Checking availability…';
+  } else if (usage?.tier === 'pro') {
     fiveMinLabel = fiveMinIsFree ? `5 min · ${fiveMinFreeRemaining}/${PRO_SPEAKING_SESSIONS_PER_MONTH} free this month` : `5 min — ${euros(PRICE_CENTS[5])}`;
   } else if (usage?.unlimited) {
     fiveMinLabel = '5 min · free';
@@ -798,7 +800,7 @@ const SpeakingPage = () => {
             </span>
           </div>
         )}
-        {!canAfford && !startError && !limitOffer && (
+        {!metaLoading && !canAfford && !startError && !limitOffer && (
           fiveMinIsFree && selectedMinutes !== 5 ? (
             <Card tone="wash" className="mb-4 p-3.5 text-sm text-siegel-deep text-center">
               Longer sessions are paid from credit. A 5-minute session is free for you.{' '}
@@ -827,7 +829,7 @@ const SpeakingPage = () => {
             className="w-full"
           >
             {starting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Play className="w-5 h-5" />}
-            {selectedCost > 0 ? `Mikrofon prüfen & starten · ${euros(selectedCost)}` : 'Mikrofon prüfen & starten'}
+            {metaLoading ? 'Checking your sessions…' : selectedCost > 0 ? `Mikrofon prüfen & starten · ${euros(selectedCost)}` : 'Mikrofon prüfen & starten'}
           </Button>
         )}
         {!limitOffer && (
