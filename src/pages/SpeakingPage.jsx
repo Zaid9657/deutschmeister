@@ -17,6 +17,7 @@ import SpeakingSession, { requestSpeakingEvaluation } from '../components/speaki
 import SpeakingEvaluationResults from '../components/SpeakingEvaluationResults';
 import { LEVEL_ORDER } from '../config/levels';
 import { readCourseContext } from '../lib/courseFlow.js';
+import { realLifeTask } from '../lib/realLifePractice.js';
 import { levelsForProduct } from '../data/pricing.js';
 import { LEMONSQUEEZY_CONFIG } from '../config/lemonsqueezy';
 import { isFreeSpeakingCapped, speakingLimitMoment, speakingLimitOffer } from '../lib/speakingOffer.js';
@@ -195,6 +196,7 @@ const SpeakingPage = () => {
   // on the session row (topic/scenario) and the coach works to it every turn.
   const courseTask = useMemo(() => {
     if (wantedMission) return null;
+    if (location.state?.realLifeTopic) return realLifeTask(location.state.realLifeTopic, wantedLevel);
     const ctx = readCourseContext();
     if (!ctx || !ctx.openPrompt) return null;
     return {
@@ -205,7 +207,7 @@ const SpeakingPage = () => {
       level: String(ctx.level || '').toUpperCase(),
       anrede: ctx.anrede === 'du' ? 'du' : 'Sie',
     };
-  }, [wantedMission]);
+  }, [wantedMission, wantedLevel, location.state]);
 
   // Wallet balance + free-session allowance + trial usage (anon client / API).
   const loadMeta = useCallback(async () => {
@@ -273,6 +275,18 @@ const SpeakingPage = () => {
   // still matches the lesson the learner came from.
   const courseTaskActive = !!courseTask && !activeMission
     && (!courseTask.level || courseTask.level === selectedLevel);
+  const lessonPrompt = useRef(null);
+  const shownHandoff = useRef(null);
+  useEffect(() => {
+    if (!location.state?.realLifeTopic || !courseTaskActive || shownHandoff.current === location.key) return;
+    const frame = requestAnimationFrame(() => {
+      if (!lessonPrompt.current) return;
+      shownHandoff.current = location.key;
+      lessonPrompt.current.focus({ preventScroll: true });
+      lessonPrompt.current.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [courseTaskActive, location.key, location.state]);
   // A level's missions come with that level (the ticket lists them): the lock
   // asks hasLevelAccess, like every level lock, so a bought course keeps its
   // missions after its included AI Practice window ends. The session itself stays
@@ -696,7 +710,7 @@ const SpeakingPage = () => {
                 <Chip tone="label">{courseTask.teil}</Chip>
                 {courseTask.lektion && <Chip tone="quiet">{courseTask.lektion}</Chip>}
               </div>
-              <p className="mt-3 text-[1.0625rem] font-semibold text-ink leading-snug">{courseTask.promptDe}</p>
+              <p ref={lessonPrompt} lang="de" tabIndex={-1} className="mt-3 text-[1.0625rem] font-semibold text-ink leading-snug focus:!ring-0">{courseTask.promptDe}</p>
               {courseTask.hintWords.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 mt-3">
                   {courseTask.hintWords.map((w, i) => (
@@ -705,7 +719,7 @@ const SpeakingPage = () => {
                 </div>
               )}
               <p className="mt-3 text-sm text-graphite">
-                Start a free conversation and speak to this task — it stays on screen while you talk.
+                This task stays on screen while you talk. Choosing another mission replaces it.
               </p>
             </Card>
           </Reveal>
@@ -728,7 +742,7 @@ const SpeakingPage = () => {
                 className={`p-3.5 text-left ${selectedMissionId === null ? 'ring-2 ring-siegel ring-offset-2 ring-offset-paper' : ''}`}
               >
                 <MessageCircle className={`w-4 h-4 mb-2 ${selectedMissionId === null ? 'text-siegel-deep' : 'text-graphite'}`} />
-                <span className="block text-sm font-bold text-ink">Free Conversation</span>
+                <span className="block text-sm font-bold text-ink">{courseTask?.level === selectedLevel ? 'Lesson practice' : 'Free Conversation'}</span>
               </Card>
               {missions.map((m, i) => {
                 const locked = !m.is_free && !hasLevelAccess(m.level || selectedLevel) && !hasExamPracticeAccess(purchases, m.level || selectedLevel);
@@ -818,7 +832,7 @@ const SpeakingPage = () => {
         )}
         {!limitOffer && (
           <p className="text-center font-data text-[0.75rem] text-graphite mt-3">
-            {activeMission ? 'Guided mission' : 'Free conversation'} · {selectedMinutes} minutes
+            {activeMission ? 'Guided mission' : courseTaskActive ? 'Lesson practice' : 'Free conversation'} · {selectedMinutes} minutes
           </p>
         )}
       </div>
