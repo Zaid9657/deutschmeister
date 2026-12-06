@@ -209,27 +209,47 @@ const SpeakingPage = () => {
     };
   }, [wantedMission, wantedLevel, location.state]);
 
-  // Wallet balance + free-session allowance + trial usage (anon client / API).
+  // Unknown availability must never be interpreted as a paid session.
+  const metaRequest = useRef(null);
   const loadMeta = useCallback(async () => {
+    metaRequest.current?.abort();
+    setUsage(null);
     if (!user?.id) { setMetaLoading(false); return; }
+    const controller = new AbortController();
+    metaRequest.current = controller;
+    const { signal } = controller;
     setMetaLoading(true);
+    const timeout = setTimeout(() => {
+      if (signal.aborted) return;
+      controller.abort();
+      setMetaLoading(false);
+    }, 15000);
     try {
-      const [{ data: wallet }, usageRes] = await Promise.all([
-        supabase.from('speaking_wallet').select('balance_cents').eq('user_id', user.id).maybeSingle(),
+      const headers = await getAuthHeaders();
+      if (signal.aborted) return;
+      const [{ data: wallet, error: walletError }, response] = await Promise.all([
+        supabase.from('speaking_wallet').select('balance_cents').eq('user_id', user.id).abortSignal(signal).maybeSingle(),
         fetch('/api/speaking/check-speaking-usage', {
-          method: 'POST', headers: { 'Content-Type': 'application/json', ...(await getAuthHeaders()) }, body: '{}',
-        }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+          method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: '{}', signal,
+        }),
       ]);
+      if (walletError || !response.ok) return;
+      const usageRes = await response.json();
+      if (signal.aborted || typeof usageRes?.allowed !== 'boolean') return;
       setWalletCents(wallet?.balance_cents ?? 0);
       setUsage(usageRes);
-    } catch (err) {
-      console.error('Failed to load speaking meta:', err);
+    } catch {
+      // Network and JSON failures leave usage unknown so the learner can retry.
     } finally {
-      setMetaLoading(false);
+      clearTimeout(timeout);
+      if (!signal.aborted) setMetaLoading(false);
     }
   }, [user?.id]);
 
-  useEffect(() => { loadMeta(); }, [loadMeta]);
+  useEffect(() => {
+    loadMeta();
+    return () => metaRequest.current?.abort();
+  }, [loadMeta]);
 
   // Missions for the selected level (public read via anon client).
   useEffect(() => {
@@ -260,9 +280,12 @@ const SpeakingPage = () => {
   const costFor = (m) => (m === 5 ? (fiveMinIsFree ? 0 : PRICE_CENTS[5]) : PRICE_CENTS[m]);
   const selectedCost = costFor(selectedMinutes);
 
+  const metaUnavailable = !metaLoading && usage === null;
   let fiveMinLabel;
   if (metaLoading) {
     fiveMinLabel = '5 min · Checking availability…';
+  } else if (metaUnavailable) {
+    fiveMinLabel = '5 min · Availability unknown';
   } else if (usage?.tier === 'pro') {
     fiveMinLabel = fiveMinIsFree ? `5 min · ${fiveMinFreeRemaining}/${PRO_SPEAKING_SESSIONS_PER_MONTH} free this month` : `5 min — ${euros(PRICE_CENTS[5])}`;
   } else if (usage?.unlimited) {
@@ -296,7 +319,7 @@ const SpeakingPage = () => {
   const missionLocked = !!activeMission && !activeMission.is_free
     && !hasLevelAccess(activeMission.level || selectedLevel) && !hasExamPracticeAccess(purchases, activeMission.level || selectedLevel);
   const canAfford = selectedCost === 0 || walletCents >= selectedCost;
-  const startDisabled = starting || metaLoading || missionLocked || !canAfford || !browserSupport.supported;
+  const startDisabled = starting || metaLoading || metaUnavailable || missionLocked || !canAfford || !browserSupport.supported;
 
   // ---- the speaking limit (docs/SCORECARD.md work order #7b) ----
   // A non-subscriber with no free session left and no credit to pay with, or
@@ -306,7 +329,7 @@ const SpeakingPage = () => {
   // decision is src/lib/speakingOffer.js; a course whose checkout id is unset
   // is never offered.
   const capped = isFreeSpeakingCapped({ subscriber, usage });
-  const showLimitOffer = !subscriber && !subLoading && !metaLoading && (missionLocked || (capped && !canAfford));
+  const showLimitOffer = !subscriber && !subLoading && !metaLoading && !metaUnavailable && (missionLocked || (capped && !canAfford));
   const limitOffer = showLimitOffer
     ? speakingLimitOffer({
       profileLevel: profile?.current_level,
@@ -653,7 +676,7 @@ const SpeakingPage = () => {
             </div>
             <span className="hero-line inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill bg-white border border-rule font-data text-[0.8125rem] font-bold text-ink shadow-raise" style={{ '--d': '120ms' }}>
               <Wallet className="w-4 h-4 text-siegel" />
-              {metaLoading ? '…' : euros(walletCents)}
+              {metaLoading ? '…' : metaUnavailable ? '—' : euros(walletCents)}
             </span>
           </div>
         </div>
@@ -786,7 +809,7 @@ const SpeakingPage = () => {
         )}
 
         {/* Start error / notices */}
-        {startError?.type === 'funds' && !limitOffer && (
+        {!metaLoading && !metaUnavailable && startError?.type === 'funds' && !limitOffer && (
           <Card tone="wash" className="mb-4 p-3.5 text-sm text-siegel-deep text-center">
             Not enough credit — top-ups are coming soon.
           </Card>
@@ -800,7 +823,7 @@ const SpeakingPage = () => {
             </span>
           </div>
         )}
-        {!metaLoading && !canAfford && !startError && !limitOffer && (
+        {!metaLoading && !metaUnavailable && !canAfford && !startError && !limitOffer && (
           fiveMinIsFree && selectedMinutes !== 5 ? (
             <Card tone="wash" className="mb-4 p-3.5 text-sm text-siegel-deep text-center">
               Longer sessions are paid from credit. A 5-minute session is free for you.{' '}
@@ -818,7 +841,22 @@ const SpeakingPage = () => {
         )}
 
         {/* Start, or the offer at the speaking limit */}
-        {limitOffer ? (
+        {metaUnavailable ? (
+          <div>
+            <p role="alert" className="mb-3 text-center text-sm text-ink">
+              We couldn’t check your sessions. Try again to see what’s available.
+            </p>
+            <Button
+              type="button"
+              size="lg"
+              className="w-full"
+              onClick={() => { setStartError(null); loadMeta(); }}
+            >
+              <RotateCcw className="w-5 h-5" aria-hidden="true" />
+              Try again
+            </Button>
+          </div>
+        ) : limitOffer ? (
           <SpeakingLimitOffer offer={limitOffer} moment={limitMoment} />
         ) : (
           <Button
