@@ -43,6 +43,7 @@ delete process.env.SUPABASE_SERVICE_ROLE_KEY; // no live client in tests
 delete process.env.LIFECYCLE_LATE_TRIAL_ENABLED;
 const trial = await import('../netlify/functions/trial-lifecycle.mjs');
 const activation = await import('../netlify/functions/activation-lifecycle.mjs');
+const { LEKTION1_KIND } = await import('../netlify/functions/_shared/lektion1Done.mjs');
 const { EMAIL_LABEL, tagEmailLink } = await import('../netlify/functions/_shared/emailLinks.mjs');
 const { isSocialHref } = await import('../netlify/functions/_shared/socialLinks.mjs');
 const { FIRST_LESSON_HREF } = await import('../src/lib/firstRun.js');
@@ -65,6 +66,7 @@ const EXPECTED = {
   trial_ended: { render: trial.renderHtml, campaign: 'trial-ended', next: true, links: { cta: '/course/a1.1/l/1', footer: '/' } },
   activation_d1: { render: activation.renderHtml, campaign: 'activation-d1', links: { cta: '/course/a1.1/l/1', 'level-test': '/level-test/', footer: '/' } },
   activation_d4: { render: activation.renderHtml, campaign: 'activation-d4', next: true, links: { cta: '/course/a1.1/l/1', footer: '/' } },
+  lektion1_done: { render: activation.renderHtml, campaign: 'lektion1-done', links: { cta: '/subscription', footer: '/' } },
 };
 
 /** The page a link opens: a continue link's signed destination, else its own path. */
@@ -85,7 +87,7 @@ function attribution() {
 }
 
 test('the table above covers every lifecycle kind the two mailers send', () => {
-  const kinds = [...trial.TRIAL_KINDS, ...Object.keys(activation.TEMPLATES)].sort();
+  const kinds = [...trial.TRIAL_KINDS, ...Object.keys(activation.TEMPLATES), LEKTION1_KIND].sort();
   assert.deepEqual(kinds, Object.keys(EXPECTED).sort());
 });
 

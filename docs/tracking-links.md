@@ -145,6 +145,7 @@ campaign is the mail kind with hyphens, and the content names the link: `cta`
 | trial ended | `trial-ended` | the learner's next step, signed in (continue link, since 2026-11-15; `/pricing/` before) | |
 | activation day 1 | `activation-d1` | `/course/a1.1/l/1` (since 2026-10-25; `/level-test/` before) | `level-test` → `/level-test/` |
 | activation day 4 | `activation-d4` | the learner's next step, signed in (continue link, since 2026-11-15; `/analyze/` before) | |
+| Lektion 1 completed | `lektion1-done` | `/subscription?buy=course_a1_1` | |
 | course reminder | `course-reminder` | the step it names: `/course/<level>/l/<nr>`, `/course/<level>/checkpoint/<nr>`, the final test `/modelltest/<testSlug>`, or `/course/<level>` (since 2026-10-25) | |
 | confirmation nudge | `confirm-nudge` | (a signed function URL, never tagged) | |
 

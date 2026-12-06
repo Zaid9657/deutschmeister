@@ -22,6 +22,7 @@
 // fact the course could later contradict.
 
 import { CURRICULUM_A11 } from './a11.js';
+import { A11_FIRST_STEPS } from './a11.firstSteps.js';
 import { A11_ART } from './a11.art.js';
 import { SESSION_COUNT } from '../../lib/lesson/sessions.js';
 import { courseTestDescription, courseTestMinutes } from '../courseTests/index.js';
@@ -144,25 +145,7 @@ const characters = charactersOf(CURRICULUM_A11);
  * writes them: they are what the learner will actually say.
  */
 const lektionIntro = {
-  'a1.1-l01': {
-    situationEn: 'Greeting people, introducing yourself and the alphabet',
-    canDoEn: [
-      'I can greet someone with „Guten Tag“ and say goodbye with „Auf Wiedersehen“.',
-      'I can say what my name is.',
-      'I can spell my name.',
-      'I can ask how someone is and answer with „Mir geht es gut, danke“.',
-    ],
-  },
-  'a1.1-l02': {
-    situationEn: 'Personal details, your job and numbers',
-    canDoEn: [
-      'I can say where I come from and what my job is.',
-      'I can ask what someone’s job is.',
-      'I can understand and say the numbers from zero to ten.',
-      'I can give my phone number and say where I live.',
-      'I can give personal details in a short message.',
-    ],
-  },
+  ...A11_FIRST_STEPS,
   'a1.1-l03': {
     situationEn: 'Family and languages',
     canDoEn: [

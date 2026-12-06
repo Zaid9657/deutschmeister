@@ -37,16 +37,30 @@ test('shared sync writes only manifest destinations and preserves bytes', (t) =>
   const generated = ['astro-site', 'netlify'].flatMap((dir) =>
     readdirSync(join(root, dir), { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile())
-      .map((entry) => join(entry.parentPath, entry.name).slice(root.length + 1)));
+      .map((entry) => join(entry.parentPath, entry.name).slice(root.length + 1).replaceAll('\\', '/')));
   assert.deepEqual(generated.sort(), SHARED_FILES.map(([, to]) => to).sort());
 });
 
 test('curriculum compatibility sync excludes unused and new SPA-only files', (t) => {
   const root = fixture(t);
   assert.equal(syncCurricula(root), CURRICULA.length);
-  assert.deepEqual(readdirSync(join(root, 'astro-site/src/data/curricula')).sort(),
-    CURRICULA.map(([, destination]) => destination.split('/').at(-1)).sort());
-  assert.equal(existsSync(join(root, 'netlify')), false);
+  // Curriculum twins can belong to Astro or Netlify; neither package may get
+  // unrelated shared files or unregistered SPA-only modules.
+  for (const directory of ['astro-site', 'netlify']) {
+    const destinations = CURRICULA.map(([, destination]) => destination)
+      .filter((destination) => destination.startsWith(`${directory}/`));
+    if (destinations.length === 0) {
+      assert.equal(existsSync(join(root, directory)), false);
+      continue;
+    }
+    const generated = readdirSync(join(root, directory), { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => join(entry.parentPath, entry.name).slice(root.length + 1).replaceAll('\\', '/'));
+    assert.deepEqual(generated.sort(), destinations.sort());
+  }
+  for (const [source, destination] of CURRICULA) {
+    assert.deepEqual(readFileSync(join(root, destination)), readFileSync(join(root, source)), destination);
+  }
 });
 
 test('duplicate checker consumes the same manifest and detects byte drift', (t) => {
