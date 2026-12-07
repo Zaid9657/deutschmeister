@@ -5,6 +5,7 @@ import { isLevelFree, beyondFreeLektionen } from '../config/freeTier';
 import { useTranslation } from 'react-i18next';
 import { ownsExamProgramme, hasExamPracticeAccess } from '../data/pricing.js';
 import LockedContentOverlay from './LockedContentOverlay';
+import CourseAccessRetry from './CourseAccessRetry.jsx';
 
 const LevelSubscriptionGuard = ({ children, level: levelProp, programme }) => {
   const { level: levelParam } = useParams();
@@ -13,7 +14,7 @@ const LevelSubscriptionGuard = ({ children, level: levelProp, programme }) => {
   // band's top sublevel) passes it as a prop instead.
   const level = levelProp || levelParam;
   const { user, loading: authLoading } = useAuth();
-  const { hasLevelAccess, hasFullCourse, purchases, loading: subLoading } = useSubscription();
+  const { hasLevelAccess, hasFullCourse, purchases, loading: subLoading, accountVerified } = useSubscription();
   const location = useLocation();
   const { t } = useTranslation();
 
@@ -46,6 +47,7 @@ const LevelSubscriptionGuard = ({ children, level: levelProp, programme }) => {
   // Logged in but neither subscription/trial nor a level course covering it
   if (gated ? !hasFullCourse(level) : !hasLevelAccess(level) && !ownsExamProgramme(purchases, programme)
     && !(/^\/(?:reading|listening)\//.test(location.pathname) && hasExamPracticeAccess(purchases, level))) {
+    if (!accountVerified) return <CourseAccessRetry />;
     return <LockedContentOverlay level={level} />;
   }
 

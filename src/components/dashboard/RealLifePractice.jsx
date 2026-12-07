@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Bookmark, Briefcase, Building2, Check, ChevronRight, GraduationCap, Home, Mic, Search, Stethoscope, Volume2, X } from 'lucide-react';
 import Button from '../ui/Button.jsx';
 import { REAL_LIFE_LESSONS } from '../../data/realLifeLessons.js';
-import { SITUATIONS, bandFor, findSituations, practiceLevel, readWordKeys, storeWordKeys, wordBank } from '../../lib/realLifePractice.js';
+import {
+  SITUATIONS, bandFor, findSituations, practiceLevel, readWordKeys, storeWordKeys, wordBank,
+  practiceScreenOnOpen, rememberSpeakingReturn, readSpeakingReturn, clearSpeakingReturn,
+} from '../../lib/realLifePractice.js';
 import { speakGermanChecked } from '../../lib/lesson/speech.js';
 
 const icons = { job: Briefcase, doctor: Stethoscope, flat: Home, office: Building2, university: GraduationCap };
@@ -44,17 +48,19 @@ function CheckAnswer({ question, choice, onChoose }) {
 export default function RealLifePractice({ userId, level, onAction, previewLesson }) {
   const modal = typeof HTMLDialogElement !== 'undefined' && typeof HTMLDialogElement.prototype.showModal === 'function';
   const Panel = modal ? 'dialog' : 'div';
-  const [expanded, setExpanded] = useState(false);
+  const { key: entry } = useLocation();
+  const [resume] = useState(() => previewLesson ? null : readSpeakingReturn(userId, entry));
+  const [expanded, setExpanded] = useState(!!resume && !modal);
   const opener = useRef(null);
   const dialog = useRef(null);
   const title = useRef(null);
   const request = useRef(null);
-  const [screen, setScreen] = useState('choose');
-  const [topic, setTopic] = useState(null);
+  const [screen, setScreen] = useState(resume ? 'lesson' : 'choose');
+  const [topic, setTopic] = useState(resume?.topic ?? null);
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState(() => practiceLevel(level));
-  const [step, setStep] = useState(0);
-  const [choice, setChoice] = useState(null);
+  const [selected, setSelected] = useState(() => resume?.level ?? practiceLevel(level));
+  const [step, setStep] = useState(resume?.step ?? 0);
+  const [choice, setChoice] = useState(resume?.choice ?? null);
   const [keys, setKeys] = useState(() => readWordKeys(userId, bank));
   const [memoryOnly, setMemoryOnly] = useState(false);
   const [notice, setNotice] = useState('');
@@ -63,6 +69,15 @@ export default function RealLifePractice({ userId, level, onAction, previewLesso
   const matches = findSituations(query);
   const inLesson = screen === 'lesson';
   const canContinue = step !== 2 || choice === lesson?.question.correct;
+
+  useEffect(() => {
+    if (!resume) return;
+    clearSpeakingReturn();
+    if (modal && !dialog.current.open) {
+      opener.current.focus({ preventScroll: true });
+      dialog.current.showModal();
+    }
+  }, [resume, modal]);
 
   useEffect(() => {
     if (expanded || dialog.current.open) {
@@ -120,6 +135,7 @@ export default function RealLifePractice({ userId, level, onAction, previewLesso
   function enter() {
     if (expanded) return closePractice();
     if (previewLesson) choose('job');
+    else setScreen(practiceScreenOnOpen);
     if (modal) {
       dialog.current.showModal();
       title.current.focus({ preventScroll: true });
@@ -225,7 +241,13 @@ export default function RealLifePractice({ userId, level, onAction, previewLesso
               <p lang="de" className="mt-2">{lesson.speaking.hints.join(' · ')}</p>
               <p className="mt-4 text-sm text-graphite">Rehearse aloud now. {previewLesson ? 'This local preview does not start a live session.' : 'For feedback, open AI speaking. You’ll check your microphone and available practice time before starting.'}</p>
               {!previewLesson && <Button className="mt-4" to={'/speaking/?level=' + selected.toLowerCase()} state={{ realLifeTopic: topic }}
-                onClick={() => { stopAudio(); onAction('situation_speaking'); }}><Mic size={18} aria-hidden="true" />Open AI speaking</Button>}
+                onClick={event => {
+                  stopAudio();
+                  if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && event.button === 0) {
+                    rememberSpeakingReturn(userId, entry, topic, selected);
+                  }
+                  onAction('situation_speaking');
+                }}><Mic size={18} aria-hidden="true" />Open AI speaking</Button>}
             </div>}
             <div className={'flex flex-wrap items-center justify-between gap-2 ' + (step < 2
               ? 'sticky bottom-0 -mx-5 -mb-6 mt-3 border-t border-rule bg-white px-5 py-3 sm:-mx-8 sm:-mb-8 sm:px-8'

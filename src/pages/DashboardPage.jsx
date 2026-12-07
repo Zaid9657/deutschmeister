@@ -24,6 +24,7 @@ import { fetchExamActivity } from '../services/examActivity';
 import { listAttempts } from '../services/examService';
 import { readinessFromAttempts } from '../services/readiness';
 import SEO from '../components/SEO';
+import CourseAccessRetry from '../components/CourseAccessRetry.jsx';
 import Button from '../components/ui/Button.jsx';
 import QuickPractice from '../components/dashboard/QuickPractice.jsx';
 import RealLifePractice from '../components/dashboard/RealLifePractice.jsx';
@@ -85,7 +86,7 @@ function ExamGoal({ examTrack, date, readiness, purchases, hasFullCourse }) {
 
 function StudyTools({ level, review, cur, canPractise, canOpen }) {
   const practice = [
-    { title: 'Speaking', Icon: Mic, to: '/speaking/' },
+    { title: 'Speaking', Icon: Mic, to: `/speaking/?level=${level}` },
     { title: 'Sentence X-Ray', Icon: ScanSearch, to: '/analyze/' },
     { title: 'Listening', Icon: Headphones, to: canPractise ? `/listening/${level}` : '/listening/' },
     { title: 'Reading', Icon: FileText, to: canPractise ? `/reading/${level}` : '/reading/' },
@@ -118,10 +119,12 @@ export default function DashboardPage() {
 function LearnerDashboard({ user }) {
   const { progress, loading: progressLoading } = useProgress();
   const { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, isInFreeTrial,
-    getTrialDaysRemaining, hasActiveSubscription, billingVerified, refreshSubscription } = useSubscription();
+    getTrialDaysRemaining, hasActiveSubscription, billingVerified } = useSubscription();
   const [selected, setSelected] = useState(() => readDashboardLevel(user.id));
   const [retry, setRetry] = useState(0);
   const [stats, setStats] = useState(null);
+  const [historyRetry, setHistoryRetry] = useState(0);
+  const retryingHistory = !!stats?.retrying;
   const [exam, setExam] = useState(null);
   const [course, setCourse] = useState(null);
   const viewed = useRef(false);
@@ -136,9 +139,12 @@ function LearnerDashboard({ user }) {
 
   useEffect(() => {
     let live = true;
-    withTimeout(loadDashboardStats(user.id)).catch(() => ({ lessonActivity: null })).then((data) => { if (live) setStats(data); });
+    loadDashboardStats(user.id, withTimeout).then((data) => {
+      if (!live) return;
+      setStats(data);
+    });
     return () => { live = false; };
-  }, [user.id, retry]);
+  }, [user.id, retry, historyRetry]);
 
   useEffect(() => {
     if (!examKey) return;
@@ -178,12 +184,10 @@ function LearnerDashboard({ user }) {
     setCourse(null);
     setExam(null);
     setRetry((n) => n + 1);
-    if (uncertain) refreshSubscription();
   };
-  if (loading || uncertain) return <div className="mx-auto min-h-screen max-w-6xl px-5 pt-28">
-    {uncertain ? <><h1 className={heading}>We couldn’t check your courses</h1>
-      <p className="my-4">Try again to see the courses you own.</p><Button onClick={reload}>Try again</Button></> :
-      <p role="status">Finding your next step…</p>}
+  if (uncertain) return <CourseAccessRetry />;
+  if (loading) return <div className="mx-auto min-h-screen max-w-6xl px-5 pt-28">
+    <p role="status">Finding your next step…</p>
   </div>;
 
   const path = kind === 'unknown' ? null : dashboardPath(level, doneIds, level && hasFullCourse(level));
@@ -220,7 +224,8 @@ function LearnerDashboard({ user }) {
   const days = getTrialDaysRemaining();
   const grammarDone = studyCur.topics.filter((t) => isTopicCompleted(progress, studyCur.level, t.id)).length;
   const topicProgress = studyCur.nextTopic ? topicPercent(progress, studyCur.level, studyCur.nextTopic.id) : 0;
-  const showProgress = stats.streakForgiving || stats.activitiesToday || stats.speakingSessions || stats.xrayChecks || grammarDone || topicProgress;
+  const historyFailed = stats.incomplete || stats.speakingSessions === null || stats.xrayChecks === null;
+  const showProgress = historyFailed || stats.streakForgiving || stats.activitiesToday || stats.speakingSessions || stats.xrayChecks || grammarDone || topicProgress;
 
   return (
     <div className="mx-auto min-h-screen max-w-6xl px-4 pb-24 pt-20 font-body text-siegel-deep sm:px-8 sm:pt-24">
@@ -302,10 +307,18 @@ function LearnerDashboard({ user }) {
         {trial && <p className="mt-2 text-graphite">Your AI practice trial has {days} {days === 1 ? 'day' : 'days'} left. Course purchases are separate. <a href="/pricing/" className={quietLink}>See courses →</a></p>}
       </section>}
       {!!showProgress && <details className="mb-5 border-t border-rule pt-3">
-        <summary className="cursor-pointer py-3 font-bold">Your practice history</summary>
+        <summary className="cursor-pointer py-3 font-bold">Your practice history{historyFailed && ' · Some activity unavailable'}</summary>
+        {historyFailed && <div role="status" className="text-graphite">
+          <p>{stats.speakingSessions === null && stats.xrayChecks === null ? 'Speaking and Sentence X-Ray history is unavailable.'
+            : stats.speakingSessions === null ? 'Speaking history is unavailable.'
+            : stats.xrayChecks === null ? 'Sentence X-Ray history is unavailable.'
+            : 'We couldn’t load all your activity.'}</p>
+          <button type="button" className={quietLink} disabled={retryingHistory}
+            onClick={() => { setStats({ ...stats, retrying: true }); setHistoryRetry((n) => n + 1); }}>{retryingHistory ? 'Checking history…' : 'Retry history'}</button>
+        </div>}
         <ul className="flex flex-wrap gap-x-6 gap-y-2 py-3 text-graphite">
-          {stats.streakForgiving > 0 && <li>Day streak · {stats.streakForgiving}</li>}
-          {stats.activitiesToday > 0 && <li>Activities today · {stats.activitiesToday} (goal {goal})</li>}
+          {!stats.incomplete && stats.streakForgiving > 0 && <li>Day streak · {stats.streakForgiving}</li>}
+          {!stats.incomplete && stats.activitiesToday > 0 && <li>Activities today · {stats.activitiesToday} (goal {goal})</li>}
           {stats.speakingSessions > 0 && <li>Speaking sessions · {stats.speakingSessions}</li>}
           {stats.xrayChecks > 0 && <li>Sentence X-Ray checks · {stats.xrayChecks}</li>}
           {grammarDone > 0 && <li>{studyCur.level.toUpperCase()} grammar · {grammarDone} topics completed</li>}

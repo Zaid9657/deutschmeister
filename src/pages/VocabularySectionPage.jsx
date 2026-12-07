@@ -8,6 +8,7 @@ import { useSubscription } from '../contexts/SubscriptionContext';
 import { isLevelFree } from '../config/freeTier';
 import { mainLevels, getSubLevels, levelThemes as contentLevelThemes } from '../data/content';
 import { countWordsForLevel } from '../services/vocabularyService';
+import { withTimeout } from '../utils/withTimeout';
 import SrsTrainer from '../components/vocab/SrsTrainer';
 import SEO from '../components/SEO';
 import Button from '../components/ui/Button.jsx';
@@ -40,18 +41,31 @@ const iconMap = {
 // component, which makes a NEW component type on every render — React then
 // unmounts and remounts all eight cards, discarding their DOM and animations.
 function VocabularyLevelCard({
-  level, iconMap, contentLevelThemes, wordCounts, countsLoaded,
+  level, iconMap, contentLevelThemes, wordCounts,
   getCompletedCount, isLevelFree, user, hasLevelAccess,
 }) {
   const Icon = iconMap[level] || Sun;
   const levelInfo = contentLevelThemes[level] || {};
 
-  const wordCount = wordCounts[level] || 0;
+  const wordCount = wordCounts[level];
   const completedCount = getCompletedCount(level);
   const progressPercent = wordCount > 0 ? Math.round((completedCount / wordCount) * 100) : 0;
 
   const isFree = isLevelFree(level);
   const canAccess = isFree || (user && hasLevelAccess(level));
+  const { loading, accountVerified, refreshSubscription } = useSubscription();
+
+  if (!canAccess && (loading || (user && !accountVerified))) {
+    return (
+      <Card className="p-5">
+        <Chip tone="label">{level.toUpperCase()}</Chip>
+        <p className="mt-2 text-sm text-graphite" role="status">
+          {loading ? 'Checking access…' : 'We couldn’t check your access.'}
+        </p>
+        {!loading && <Button variant="secondary" size="sm" className="mt-2" onClick={() => refreshSubscription()}>Try again</Button>}
+      </Card>
+    );
+  }
 
   // A real link (Tab reaches it, Enter opens it — a clickable div did
   // neither): the level's word list, or the subscription page for a locked one.
@@ -83,7 +97,7 @@ function VocabularyLevelCard({
               <Stat value={wordCount} label="words" size="sm" className="text-right" />
             ) : (
               <span className="font-data text-[0.8125rem] text-graphite">
-                {countsLoaded ? 'No words yet' : 'Loading…'}
+                {wordCount === 0 ? 'No words yet' : wordCount === null ? 'Unavailable' : 'Loading…'}
               </span>
             )}
             {!canAccess ? (
@@ -126,6 +140,8 @@ function VocabularyLevelCard({
   );
 }
 
+const levels = mainLevels.flatMap((mainLevel) => getSubLevels(mainLevel));
+
 const VocabularySectionPage = () => {
   const navigate = useNavigate();
   const { progress } = useProgress();
@@ -133,32 +149,33 @@ const VocabularySectionPage = () => {
   const { hasLevelAccess } = useSubscription();
 
   const [wordCounts, setWordCounts] = useState({});
-  const [countsLoaded, setCountsLoaded] = useState(false);
+  const [requestedLevels, setRequestedLevels] = useState(levels);
   const [expandedLevel, setExpandedLevel] = useState('A1');
 
-  // Fetch word counts from DB
+  // A missing key is pending, null is unavailable and only a real zero is empty.
   useEffect(() => {
     let cancelled = false;
 
     const loadCounts = async () => {
-      // All levels at once, and only the counts — this used to run eight
-      // sequential queries that each downloaded every word row just to read
-      // `.length`, so the page showed 0s until the last one resolved.
-      const levels = mainLevels.flatMap((mainLevel) => getSubLevels(mainLevel));
-      const results = await Promise.all(
-        levels.map((level) => countWordsForLevel(level).then((n) => [level, n]))
-      );
+      const results = await Promise.all(requestedLevels.map(async (level) => {
+        const count = await withTimeout(countWordsForLevel(level)).catch(() => null);
+        return [level, count];
+      }));
       if (!cancelled) {
-        setWordCounts(Object.fromEntries(results));
-        setCountsLoaded(true);
+        setWordCounts((previous) => ({ ...previous, ...Object.fromEntries(results) }));
       }
     };
 
     loadCounts();
     return () => { cancelled = true; };
-  }, []);
+  }, [requestedLevels]);
 
-  // Calculate total words
+  const failedLevels = levels.filter((level) => wordCounts[level] === null);
+  const countsLoading = levels.some((level) => wordCounts[level] === undefined);
+  const retryCounts = () => {
+    setWordCounts(Object.fromEntries(Object.entries(wordCounts).filter(([, count]) => count !== null)));
+    setRequestedLevels(failedLevels);
+  };
   const totalWords = Object.values(wordCounts).reduce((sum, count) => sum + count, 0);
 
   // Calculate completed words for a level (from progress tracking)
@@ -200,9 +217,14 @@ const VocabularySectionPage = () => {
                   >
                     Vocabulary
                   </Reveal>
-                  <Reveal as="p" delay={60} className="mt-1 font-data text-[0.8125rem] text-graphite">
-                    {totalWords > 0 ? `${totalWords} words` : 'Loading...'} across 8 levels
-                  </Reveal>
+                  <p role="status" className="mt-1 font-data text-[0.8125rem] text-graphite">
+                    {countsLoading ? 'Loading word counts…' : failedLevels.length > 0
+                      ? 'Some word counts are unavailable.'
+                      : `${totalWords} words across ${levels.length} levels`}
+                  </p>
+                  {failedLevels.length > 0 && (
+                    <Button variant="secondary" size="sm" className="mt-2" onClick={retryCounts}>Retry word counts</Button>
+                  )}
                 </div>
               </div>
               <Reveal as="p" delay={120} className="max-w-2xl text-[0.9375rem] leading-relaxed text-graphite sm:text-base">
@@ -273,7 +295,6 @@ const VocabularySectionPage = () => {
                             iconMap={iconMap}
                             contentLevelThemes={contentLevelThemes}
                             wordCounts={wordCounts}
-                            countsLoaded={countsLoaded}
                             getCompletedCount={getCompletedCount}
                             isLevelFree={isLevelFree}
                             user={user}
@@ -294,7 +315,6 @@ const VocabularySectionPage = () => {
                             iconMap={iconMap}
                             contentLevelThemes={contentLevelThemes}
                             wordCounts={wordCounts}
-                            countsLoaded={countsLoaded}
                             getCompletedCount={getCompletedCount}
                             isLevelFree={isLevelFree}
                             user={user}

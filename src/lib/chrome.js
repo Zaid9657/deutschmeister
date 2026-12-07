@@ -23,6 +23,10 @@ const COURSE_HOME_ROUTE = /^\/course\/[^/]+\/?$/;
 // Keep the rest of the shell, but leave that action clear of floating prompts.
 export const isDashboard = (pathname) => /^\/dashboard\/?$/i.test(pathname);
 
+// Only new dashboard journeys start at the top. Preserve hash targets and Back.
+export const resetDashboardScroll = (from, to, hash, navigationType) =>
+  from !== to && !hash && navigationType !== 'POP' && (isDashboard(from) || isDashboard(to));
+
 export const chromeFor = (pathname) => {
   const p = String(pathname || '');
   if (PLAYER_ROUTE.test(p)) return 'player';

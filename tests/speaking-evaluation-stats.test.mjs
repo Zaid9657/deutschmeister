@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-function dashboard(evaluations) {
+function dashboard(evaluations, unavailable = new Set()) {
   const calls = [];
   const supabase = { from(table) {
     const filters = [];
@@ -19,6 +19,7 @@ function dashboard(evaluations) {
         return this;
       },
       then(resolve) {
+        if (unavailable.has(table)) return resolve({ error: { message: 'Failed to fetch' }, count: null });
         const rows = (table === 'speaking_evaluations' ? evaluations : []).filter(row => filters.every(filter => filter(row)));
         return Promise.resolve({ data: this.head ? null : rows, count: rows.length }).then(resolve);
       },
@@ -26,7 +27,7 @@ function dashboard(evaluations) {
     return query;
   } };
   const source = readFileSync(new URL('../src/services/dashboardStats.js', import.meta.url), 'utf8')
-    .replace(/^import .*;\n/gm, '').replace(/^export /gm, '');
+    .replace(/^import .*;\r?\n/gm, '').replace(/^export /gm, '');
   const context = vm.createContext({ supabase, console, Date });
   const load = vm.runInContext(`${source}\nloadDashboardStats;`, context);
   return { load, calls };
@@ -63,4 +64,34 @@ test('dashboard speaking stats retain completed zero scores and legacy evaluatio
   assert.equal(stats.speakingSessions, 3);
   assert.equal(stats.activitiesToday, 3);
   assert.equal(stats.streak, 1);
+});
+
+test('history keeps known counts through partial and combined outages, then recovers', async () => {
+  const unavailable = new Set(['xray_usage']);
+  const { load } = dashboard([{ user_id: 'learner', created_at: new Date().toISOString() }], unavailable);
+  let stats = await load('learner');
+  assert.equal(stats.speakingSessions, 1);
+  assert.equal(stats.xrayChecks, null);
+  assert.equal(stats.incomplete, true);
+  unavailable.add('speaking_evaluations');
+  stats = await load('learner');
+  assert.equal(stats.speakingSessions, null);
+  assert.equal(stats.xrayChecks, null);
+  unavailable.clear();
+  stats = await load('learner');
+  assert.equal(stats.speakingSessions, 1);
+  assert.equal(stats.xrayChecks, 0);
+  assert.equal(stats.incomplete, false);
+});
+
+test('a timed out count leaves the other count and lesson status usable', async () => {
+  const { load } = dashboard([]);
+  let heads = 0;
+  const stats = await load('learner', (query) => {
+    if (query.head && ++heads === 1) throw Error('timeout');
+    return query;
+  });
+  assert.equal(stats.speakingSessions, null);
+  assert.equal(stats.xrayChecks, 0);
+  assert.equal(stats.lessonActivity, false);
 });

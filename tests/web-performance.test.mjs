@@ -146,5 +146,5 @@ test('the SPA page heading is never scroll-revealed', () => {
 // ── 4. The SPA main keeps its height across a redirect ─────────────────────
 
 test('<main> reserves a viewport of height so a redirect frame cannot pull the footer up', () => {
-  assert.match(read('src/App.jsx'), /<main id="main" className="min-h-screen">/);
+  assert.match(read('src/App.jsx'), /<main id="main" tabIndex=\{-1\} className="min-h-screen">/);
 });

@@ -6,7 +6,7 @@ import { supabase } from '../utils/supabase.js';
 // ──────────────────────────────────────────────────────────────
 // Dashboard stats — Supabase-backed metrics for the dashboard.
 // Every value here comes from a real, persisted, per-user source.
-// Each query is independent and fails soft (returns a safe default)
+// A failed count stays unknown so a real zero remains distinguishable
 // so one missing table never blanks the whole dashboard.
 //
 // Sources (verified against project omqyueddktqeyrrqvnyq):
@@ -69,7 +69,7 @@ export function srsReviewStamps(cards, reviews) {
  * Gather every activity timestamp for a user across the activity tables, plus
  * whether any lesson row exists (the same two reads, no extra query).
  */
-async function fetchActivityTimestamps(userId) {
+async function fetchActivityTimestamps(userId, read) {
   const [grammar, xray, speaking, reading, listening, srs, writing, exams, lessonItems, lessons, srsLog] = await Promise.all([
     supabase
       .from('user_grammar_progress')
@@ -137,7 +137,7 @@ async function fetchActivityTimestamps(userId) {
       .select('word_id, reviewed_at')
       .eq('user_id', userId)
       .order('reviewed_at', { ascending: false }),
-  ]);
+  ].map(read));
 
   const stamps = [];
   (grammar.data || []).forEach((r) => stamps.push(...grammarRowStamps(r)));
@@ -150,7 +150,10 @@ async function fetchActivityTimestamps(userId) {
   (exams.data || []).forEach((r) => r.completed_at && stamps.push(r.completed_at));
   (lessonItems.data || []).forEach((r) => r.created_at && stamps.push(r.created_at));
   (lessons.data || []).forEach((r) => r.updated_at && stamps.push(r.updated_at));
-  return { stamps, lessonActivity: lessonActivityFrom(grammar, lessons) };
+  // A missing optional review log falls back to the card stamps (see above).
+  const incomplete = [grammar, xray, speaking, reading, listening, srs, writing, exams, lessonItems, lessons]
+    .some((result) => result.error);
+  return { stamps, incomplete, lessonActivity: lessonActivityFrom(grammar, lessons) };
 }
 
 /**
@@ -271,24 +274,28 @@ const EMPTY_STATS = {
 
 /**
  * Load all Supabase-backed dashboard stats for a user in one call.
- * Returns EMPTY_STATS on no user or on error (never throws).
+ * A failed count is null. Bound each read independently so the others survive a timeout.
  */
-export async function loadDashboardStats(userId) {
+export async function loadDashboardStats(userId, run = (query) => query) {
+  const read = async (query) => {
+    try { return await run(query); }
+    catch (error) { return { error }; }
+  };
   if (!userId) return { ...EMPTY_STATS };
 
   try {
-    const [{ stamps: timestamps, lessonActivity }, speakingCount, xrayCount] = await Promise.all([
-      fetchActivityTimestamps(userId),
-      supabase
+    const [{ stamps: timestamps, incomplete, lessonActivity }, speakingCount, xrayCount] = await Promise.all([
+      fetchActivityTimestamps(userId, read),
+      read(supabase
         .from('speaking_evaluations')
         .select('id', { count: 'exact', head: true })
         .is('scores->>_pending', null)
         .is('scores->>_failed', null)
-        .eq('user_id', userId),
-      supabase
+        .eq('user_id', userId)),
+      read(supabase
         .from('xray_usage')
         .select('id', { count: 'exact', head: true })
-        .eq('user_id', userId),
+        .eq('user_id', userId)),
     ]);
 
     const dayKeys = new Set(timestamps.map(dayKey).filter(Boolean));
@@ -296,13 +303,14 @@ export async function loadDashboardStats(userId) {
       streak: computeStreak(timestamps),
       streakForgiving: computeStreakForgiving(dayKeys),
       activitiesToday: computeActivitiesToday(timestamps),
-      speakingSessions: speakingCount.count || 0,
-      xrayChecks: xrayCount.count || 0,
+      speakingSessions: speakingCount.error ? null : speakingCount.count ?? null,
+      xrayChecks: xrayCount.error ? null : xrayCount.count ?? null,
+      incomplete,
       lessonActivity,
     };
   } catch (err) {
     console.error('[dashboardStats] loadDashboardStats error:', err);
-    return { ...EMPTY_STATS };
+    return { ...EMPTY_STATS, speakingSessions: null, xrayChecks: null, incomplete: true };
   }
 }
 

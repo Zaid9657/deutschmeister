@@ -23,6 +23,7 @@ export default function Navbar() {
   const { isInFreeTrial, getTrialDaysRemaining, hasActiveSubscription, hasLevelAccess, profile, purchases } = useSubscription();
   const location = useLocation();
   const dashboard = isDashboard(location.pathname);
+  const practiceActive = location.hash === '#practice';
   const isGerman = i18n.language === 'de';
   const [isOpen, setIsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -72,8 +73,8 @@ export default function Navbar() {
     };
   }, [dashboard]);
   const dashboardLinks = dashboard && <>
-    <a href="#main" aria-current="page" onClick={() => setIsOpen(false)}>{isGerman ? 'Heute' : 'Today'}</a>
-    <a href="#practice" onClick={() => setIsOpen(false)}>{isGerman ? 'Üben' : 'Practice'}</a>
+    <a href="#main" aria-current={!practiceActive ? 'location' : undefined} className={!practiceActive ? 'underline underline-offset-4' : undefined} onClick={() => setIsOpen(false)}>{isGerman ? 'Heute' : 'Today'}</a>
+    <a href="#practice" aria-current={practiceActive ? 'location' : undefined} className={practiceActive ? 'underline underline-offset-4' : undefined} onClick={() => setIsOpen(false)}>{isGerman ? 'Üben' : 'Practice'}</a>
     <Link to="/intro" onClick={() => setIsOpen(false)}>{isGerman ? 'Einführung ansehen' : 'Watch intro'}</Link>
     <details className="c4-nav-dropdown" ref={libraryRef}>
       <summary>{isGerman ? 'Mehr' : 'More'} <span aria-hidden="true">⌄</span></summary>
@@ -97,7 +98,7 @@ export default function Navbar() {
     <div className="c4-nav-account">{account}</div>
     <div className="c4-mobile-menu"><button type="button" className="c4-menu-toggle" onClick={() => setIsOpen(!isOpen)} aria-expanded={isOpen} aria-controls="app-mobile-menu" aria-label={isOpen ? 'Close menu' : 'Open menu'}>{isOpen ? <X size={26} /> : <Menu size={26} />}</button>{isOpen && <div id="app-mobile-menu" className={`c4-mobile-panel ${user ? 'c4-mobile-panel-authed' : ''}`}>
       {dashboard ? <>
-        <a href="#practice" onClick={() => setIsOpen(false)}>{isGerman ? 'Üben' : 'Practice'}</a>
+        <a href="#practice" aria-current={practiceActive ? 'location' : undefined} className={practiceActive ? 'underline underline-offset-4' : undefined} onClick={() => setIsOpen(false)}>{isGerman ? 'Üben' : 'Practice'}</a>
         <Link to="/intro">{isGerman ? 'Einführung ansehen' : 'Watch intro'}</Link>
         {supportLink}
         <Link to="/profile">{isGerman ? 'Profil' : 'Profile'}</Link>

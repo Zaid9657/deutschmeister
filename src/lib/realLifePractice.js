@@ -24,6 +24,30 @@ export function practiceLevel(raw) {
 
 export const bandFor = level => practiceLevel(level).startsWith('B') ? 'stretch' : 'easy';
 
+// The chooser and the saved list share one panel. Only an unfinished lesson
+// has a Resume action. Opening the chooser must always display situations.
+export const practiceScreenOnOpen = screen => screen === 'lesson' ? 'lesson' : 'choose';
+
+// The dashboard unmounts on the way to Speaking. Keep one return point in
+// this tab's memory, scoped to the learner and the exact router history entry.
+// The handoff is only reachable from step four after solving the quick check.
+let speakingReturn = null;
+export function rememberSpeakingReturn(userId, entry, topic, level) {
+  speakingReturn = userId && entry && realLifeTask(topic, level)
+    ? { userId, entry, topic, level } : null;
+}
+
+export function readSpeakingReturn(userId, entry) {
+  if (!speakingReturn || speakingReturn.userId !== userId || speakingReturn.entry !== entry) return null;
+  const { topic, level } = speakingReturn;
+  const lesson = REAL_LIFE_LESSONS[topic][bandFor(level)];
+  return { topic, level, step: 3, choice: lesson.question.correct };
+}
+
+export function clearSpeakingReturn() {
+  speakingReturn = null;
+}
+
 export function realLifeTask(id, level) {
   if (!SITUATIONS.some(topic => topic.id === id) || !LEVEL_ORDER.includes(level)) return null;
   const lesson = REAL_LIFE_LESSONS[id][bandFor(level)];
