@@ -57,7 +57,7 @@ const buildTabs = ({ hasAccess, courseHome }) => {
 const BottomNav = () => {
   const { user } = useAuth();
   const { hasAccess, hasLevelAccess, profile, purchases } = useSubscription();
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const { i18n } = useTranslation();
   const dashboard = isDashboard(pathname);
   const selected = useSyncExternalStore(watchCourseChoice, () =>
@@ -96,7 +96,7 @@ const BottomNav = () => {
     : dashboard && dashboardTabTarget({ purchases, profile, hasLevelAccess });
   const courseHome = dashboardHome || courseHomeFor({ level: profile?.current_level, hasLevelAccess, purchases });
   const tabs = buildTabs({
-    hasAccess: dashboard ? canEnterAccount({ hasAccess, purchases }) : hasAccess,
+    hasAccess: canEnterAccount({ hasAccess, purchases }),
     courseHome,
   });
 
@@ -115,7 +115,11 @@ const BottomNav = () => {
     >
       <div className={tabs.length === 6 ? 'grid grid-cols-6' : 'grid grid-cols-5'}>
         {tabs.map((tab) => {
-          const active = pathname === tab.href || pathname.startsWith(`${tab.href.replace(/\/$/, '')}/`);
+          const anchor = dashboard && tab.key === 'practice' ? '#practice'
+            : dashboard && tab.key === 'home' ? '#main'
+            : tab.href === '#learning-path' ? tab.href : null;
+          const active = anchor ? (hash || '#main') === anchor
+            : pathname === tab.href || pathname.startsWith(`${tab.href.replace(/\/$/, '')}/`);
           const cls = `relative flex flex-col items-center gap-0.5 py-2.5 text-[0.6875rem] font-semibold transition-colors ${
             active ? 'text-siegel-deep' : 'hover:text-nacht-text'
           }`;
@@ -130,13 +134,13 @@ const BottomNav = () => {
                   </span>
                 )}
               </span>
-              {tab.href === '#learning-path' ? 'Plan' : dashboard && i18n.language !== 'de' ? englishLabels[tab.key] : tab.label}
+              {tab.href === '#learning-path' ? 'Plan' : i18n.language !== 'de' ? englishLabels[tab.key] : tab.label}
             </>
           );
-          if (dashboard && tab.key === 'practice') {
-            return <a key={tab.key} href="#practice" className={cls}>{inner}</a>;
+          if (anchor) {
+            return <a key={tab.key} href={anchor} className={cls} aria-current={active ? 'location' : undefined}>{inner}</a>;
           }
-          return tab.fullLoad || tab.href === '#learning-path' ? (
+          return tab.fullLoad ? (
             <a key={tab.key} href={tab.href} className={cls} aria-current={active ? 'page' : undefined}>{inner}</a>
           ) : (
             <Link key={tab.key} to={tab.href} className={cls} aria-current={active ? 'page' : undefined}>{inner}</Link>

@@ -33,6 +33,7 @@ import { useScreenTitle } from '../hooks/useScreenTitle.js';
 import LangToggle from '../components/lesson/LangToggle.jsx';
 import SituationScene from '../components/illustrations/SituationScene.jsx';
 import CoursePrice from '../components/CoursePrice.jsx';
+import CourseAccessRetry from '../components/CourseAccessRetry.jsx';
 import { courseForLevel } from '../data/pricing.js';
 import { LEMONSQUEEZY_CONFIG } from '../config/lemonsqueezy.js';
 import { setBuyIntent } from '../lib/buyIntent.js';
@@ -119,12 +120,13 @@ export default function CurriculumHomePage({ curriculum }) {
   const [lang] = useLessonLang();
   useScreenTitle(null, lang); // SEO below carries the title
   const de = lang === 'de';
-  const { profile, hasFullCourse, loading: subLoading } = useSubscription() || {};
+  const { profile, hasFullCourse, loading: subLoading, accountVerified } = useSubscription() || {};
   const [searchParams] = useSearchParams();
   const level = curriculum.level;
   // Lektion gate (src/config/freeTier.js): say where the free part ends before the learner walks into it.
   const freeNr = freeLektionen(level);
-  const payNotice = freeNr > 0 && !subLoading && Boolean(hasFullCourse) && !hasFullCourse(level);
+  const payNotice = freeNr > 0 && Boolean(hasFullCourse) && !hasFullCourse(level);
+  const unverified = user && !accountVerified;
   const course = courseForLevel(level);
   const buyable = course && !course.comingSoon && LEMONSQUEEZY_CONFIG.levelCourses[course.key]?.variantId;
   const nextLesson = `/course/${level}/l/${freeNr + 1}`;
@@ -276,7 +278,8 @@ export default function CurriculumHomePage({ curriculum }) {
               {level !== 'a1.2' && !(welcomeMeta && welcomeOpen) && <> · {courseTestDescription(curriculum.testSlug, lang)}</>}
             </Reveal>
 
-            {payNotice && (
+            {payNotice && !subLoading && unverified && <CourseAccessRetry inline de={de} />}
+            {payNotice && !subLoading && !unverified && (
               <Reveal delay={120} data-lektion-gate className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-clay border border-rule bg-white p-4">
                 <p className="text-[0.9375rem] font-bold text-ink">
                   {de ? `Lektion ${freeNr} ist kostenlos. Den restlichen Kurs kaufen Sie einmalig.` : `Lektion ${freeNr} is free. The rest of this course is a one-time purchase.`}

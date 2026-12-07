@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { trackPaywallShown } from '../lib/funnelTracking';
 import { canEnterAccount } from '../lib/accountAccess';
 import { courseHomeFor } from '../lib/courseEntry.js';
+import CourseAccessRetry from './CourseAccessRetry.jsx';
 
 // Signup grants a 7-day trial, but the profile row (and its trial dates) is
 // written by a DB trigger + client-side backfill chain that can land AFTER the
@@ -22,7 +23,7 @@ const NEW_USER_WINDOW_MS = 10 * 60 * 1000;
 // Every other SubscriptionGuard route keeps sending them to /subscription.
 const SubscriptionGuard = ({ children, freeFallback = false }) => {
   const { user, loading: authLoading } = useAuth();
-  const { hasAccess: liveAccess, purchases, profile, hasLevelAccess, loading: subLoading, refreshSubscription } = useSubscription();
+  const { hasAccess: liveAccess, purchases, profile, hasLevelAccess, loading: subLoading, accountVerified, refreshSubscription } = useSubscription();
   const hasAccess = canEnterAccount({ hasAccess: liveAccess, purchases });
   const location = useLocation();
   const { t } = useTranslation();
@@ -41,12 +42,12 @@ const SubscriptionGuard = ({ children, freeFallback = false }) => {
       return;
     }
     // The free fallback opens the learner's course; it is not a paywall view.
-    if (freeFallback) return;
+    if (freeFallback || !accountVerified) return;
     trackPaywallShown(location.pathname);
     // refreshSubscription is not memoised in the provider; the effect's real
     // inputs are the loading/access flags.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authLoading, subLoading, user, hasAccess, isBrandNew, freeFallback, location.pathname]);
+  }, [authLoading, subLoading, user, hasAccess, isBrandNew, freeFallback, accountVerified, location.pathname]);
 
   if (authLoading || subLoading || retrying) {
     return (
@@ -72,6 +73,7 @@ const SubscriptionGuard = ({ children, freeFallback = false }) => {
         </div>
       );
     }
+    if (!accountVerified) return <CourseAccessRetry />;
     if (freeFallback) {
       return <Navigate replace to={courseHomeFor({ level: profile?.current_level, hasLevelAccess })} />;
     }

@@ -5,9 +5,36 @@ import { parseLesson } from '../src/lib/realLifeLesson.js';
 import { LEVEL_ORDER } from '../src/config/levels.js';
 import {
   SITUATIONS, findSituations, practiceLevel, bandFor, realLifeTask, wordBank, readWordKeys, storeWordKeys,
+  practiceScreenOnOpen, rememberSpeakingReturn, readSpeakingReturn, clearSpeakingReturn,
 } from '../src/lib/realLifePractice.js';
 import { parseCourseTask } from '../netlify/functions/_shared/speakingAI.mjs';
 import { speakGermanChecked } from '../src/lib/lesson/speech.js';
+
+test('Choose a situation opens the list even after closing Saved, while Resume keeps the lesson', () => {
+  assert.equal(practiceScreenOnOpen('saved'), 'choose');
+  assert.equal(practiceScreenOnOpen('choose'), 'choose');
+  assert.equal(practiceScreenOnOpen('lesson'), 'lesson');
+});
+
+test('Back from Speaking restores the exact exercise and solved check only for the original dashboard entry', () => {
+  for (const { id } of SITUATIONS) {
+    for (const level of LEVEL_ORDER) {
+      rememberSpeakingReturn('a', 'original', id, level);
+      assert.equal(readSpeakingReturn('b', 'original'), null);
+      assert.equal(readSpeakingReturn('a', 'new'), null);
+      const expected = { topic: id, level, step: 3, choice: REAL_LIFE_LESSONS[id][bandFor(level)].question.correct };
+      assert.deepEqual(readSpeakingReturn('a', 'original'), expected);
+      // React can render twice before committing the return.
+      assert.deepEqual(readSpeakingReturn('a', 'original'), expected);
+      clearSpeakingReturn();
+      assert.equal(readSpeakingReturn('a', 'original'), null);
+    }
+  }
+  rememberSpeakingReturn('a', 'original', 'arbitrary text', 'B1.1');
+  assert.equal(readSpeakingReturn('a', 'original'), null);
+  rememberSpeakingReturn('a', 'original', 'doctor', 'bad level');
+  assert.equal(readSpeakingReturn('a', 'original'), null);
+});
 
 test('leaving practice during voice startup cannot play a stale phrase', async () => {
   const previous = globalThis.window;

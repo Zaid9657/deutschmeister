@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { chromeFor, isDashboard } from '../src/lib/chrome.js';
+import { chromeFor, isDashboard, resetDashboardScroll } from '../src/lib/chrome.js';
 import { dashboardTabTarget } from '../src/lib/dashboardTab.js';
 
 const source = (name) => readFileSync(new URL('../src/components/' + name + '.jsx', import.meta.url), 'utf8');
@@ -46,4 +46,24 @@ test('desktop and mobile offer intro and practice without a second continue butt
   assert.match(bottom, /readDashboardLevel\(user\.id\)/);
   assert.match(bottom, /'dm-dashboard-level'/);
   assert.match(bottom, /dashboard && tab\.key === 'practice'/);
+});
+
+test('new dashboard journeys reset scroll while Back and explicit anchors keep their destinations', () => {
+  for (const path of ['/listening/a1.2', '/reading/a1.2', '/analyze/', '/profile', '/speaking/']) {
+    assert.equal(resetDashboardScroll('/dashboard', path, '', 'PUSH'), true);
+    assert.equal(resetDashboardScroll(path, '/dashboard', '', 'PUSH'), true);
+    assert.equal(resetDashboardScroll(path, '/dashboard', '', 'POP'), false);
+    assert.equal(resetDashboardScroll('/dashboard', path, '#task', 'PUSH'), false);
+  }
+  assert.equal(resetDashboardScroll('/dashboard', '/dashboard', '#practice', 'PUSH'), false);
+  assert.equal(resetDashboardScroll('/profile', '/vocabulary', '', 'PUSH'), false);
+});
+
+test('dashboard anchors and the speaking level follow the learner’s choice', () => {
+  const bottom = source('BottomNav');
+  assert.ok(bottom.includes("tab.key === 'home' ? '#main'"));
+  assert.ok(bottom.includes("(hash || '#main') === anchor"));
+  assert.ok(source('Navbar').includes("location.hash === '#practice'"));
+  const page = readFileSync(new URL('../src/pages/DashboardPage.jsx', import.meta.url), 'utf8');
+  assert.ok(page.includes('/speaking/?level=${level}'));
 });

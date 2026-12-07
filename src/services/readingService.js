@@ -35,9 +35,10 @@ function mapDbLessonToApp(dbRow) {
 
 /**
  * Fetch all reading lessons for a sub-level from Supabase.
- * Returns empty array if nothing found or on error.
+ * The list page needs to distinguish a failed read from an empty level.
+ * Callers using this for optional lesson navigation can keep their fallback.
  */
-export async function getReadingLessonsByLevel(level) {
+export async function getReadingLessonsByLevel(level, { throwOnError = false } = {}) {
   const dbLevel = toDbLevel(level);
 
   const { data, error } = await supabase
@@ -46,12 +47,9 @@ export async function getReadingLessonsByLevel(level) {
     .eq('level', dbLevel)
     .order('order_index');
 
-  if (error) {
+  if (error || !Array.isArray(data)) {
+    if (throwOnError) throw error || new Error('Missing reading lessons');
     console.error('[readingService] getReadingLessonsByLevel ERROR:', error);
-    return [];
-  }
-
-  if (!data || data.length === 0) {
     return [];
   }
 

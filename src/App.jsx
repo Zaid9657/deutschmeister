@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { lazy, Suspense, useLayoutEffect, useRef } from 'react';
+import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ProgressProvider } from './contexts/ProgressContext';
@@ -20,7 +20,7 @@ import TrialBanner from './components/TrialBanner';
 import FloatingIntroButton from './components/FloatingIntroButton';
 import SessionTimeoutModal from './components/SessionTimeoutModal';
 import { useSessionTimeout } from './hooks/useSessionTimeout';
-import { chromeFor } from './lib/chrome.js';
+import { chromeFor, resetDashboardScroll } from './lib/chrome.js';
 import { useLessonLang } from './lib/lesson/lessonLang.js';
 import { Loader2 } from 'lucide-react';
 
@@ -110,7 +110,18 @@ function OutsideAdmin({ children }) {
  * stable: the shell always renders, only its children vary.
  */
 function Shell() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+  const navigationType = useNavigationType();
+  const previousPath = useRef(pathname);
+  useLayoutEffect(() => {
+    const from = previousPath.current;
+    previousPath.current = pathname;
+    // A pushed dashboard link starts a new task. Leave Back, in-page links
+    // and task-specific focus (e.g. Speaking) to their own restoration.
+    if (resetDashboardScroll(from, pathname, hash, navigationType)) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [pathname, hash, navigationType]);
   const [lessonLang] = useLessonLang();
   const chrome = chromeFor(pathname);
   const focused = chrome === 'player';
@@ -138,7 +149,7 @@ function Shell() {
                     EMPTY main for a frame; without the floor the footer jumped
                     from below the fold to 80px under the navbar and back — two
                     full-viewport shifts, CLS 2.0 on /dashboard → /login. */}
-                <main id="main" className="min-h-screen">
+                <main id="main" tabIndex={-1} className="min-h-screen">
                 <Suspense fallback={<PageLoader />}>
                   <Routes>
                     {/* Public routes */}

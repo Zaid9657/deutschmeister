@@ -25,10 +25,13 @@ const ReadingLessonsPage = () => {
   const { setCurrentLevel } = useTheme();
   const { isItemLearned } = useProgress();
 
-  const [lessons, setLessons] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
+  const current = result?.level === level && result.attempt === attempt ? result : null;
+  const loading = !current;
+  const error = current?.error;
+  const lessons = current?.lessons ?? [];
+  const hasLessons = lessons.length > 0;
 
   const levelInfo = contentLevelThemes[level] || {};
   const isGerman = i18n.language === 'de';
@@ -47,15 +50,11 @@ const ReadingLessonsPage = () => {
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
-      setLoading(true);
-      setError(null);
       try {
-        const fetched = await withTimeout(getReadingLessonsByLevel(level));
-        if (!cancelled) setLessons(fetched);
-      } catch (err) {
-        if (!cancelled) setError(err.message || 'Failed to load');
-      } finally {
-        if (!cancelled) setLoading(false);
+        const fetched = await withTimeout(getReadingLessonsByLevel(level, { throwOnError: true }));
+        if (!cancelled) setResult({ level, attempt, lessons: fetched });
+      } catch {
+        if (!cancelled) setResult({ level, attempt, error: true });
       }
     };
     if (levels.includes(level)) {
@@ -108,7 +107,7 @@ const ReadingLessonsPage = () => {
                 </div>
 
                 {/* Progress */}
-                <div className="sm:text-right">
+                {hasLessons && <div className="sm:text-right">
                   <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel">
                     {isGerman ? 'Fortschritt' : 'Progress'}
                   </p>
@@ -124,7 +123,7 @@ const ReadingLessonsPage = () => {
                       style={{ width: `${progressPercent}%` }}
                     />
                   </div>
-                </div>
+                </div>}
               </div>
             </Card>
           </div>
@@ -136,51 +135,37 @@ const ReadingLessonsPage = () => {
             <h2 className="font-display text-[1.0625rem] font-semibold text-ink">
               {isGerman ? 'Leselektionen' : 'Reading Lessons'}
             </h2>
-            <div className="flex items-center gap-2 font-data text-[0.75rem] text-graphite">
+            {hasLessons && <div className="flex items-center gap-2 font-data text-[0.75rem] text-graphite">
               <CheckCircle className="w-4 h-4 text-accent-limette-ink" />
               <span>
                 {completedCount} {isGerman ? 'abgeschlossen' : 'completed'}
               </span>
-            </div>
+            </div>}
           </div>
 
-          {error && !loading && (
-            <DataState loading={false} error={error} onRetry={() => setAttempt((a) => a + 1)} />
-          )}
-          {loading && (
-            <div className="flex items-center justify-center py-12" role="status" aria-label="Loading">
-              <div className="animate-spin w-8 h-8 border-4 border-rule border-t-siegel rounded-full" aria-hidden="true" />
-            </div>
-          )}
-
-          {!loading &&
-            lessons.map((lesson, index) => {
-              const completed = isItemLearned(level, 'readingLessons', lesson.id);
-
-              return (
-                <Reveal key={lesson.id} delay={80 * index}>
-                  <ReadingLessonCard
-                    lesson={lesson}
-                    level={level}
-                    index={index}
-                    isCompleted={completed}
-                  />
-                </Reveal>
-              );
-            })}
-
-          {!loading && lessons.length === 0 && (
-            <EmptyState
-              title={isGerman ? 'Keine Lektionen gefunden' : 'No lessons found'}
-              message={isGerman
-                ? 'Leselektionen für diese Stufe werden bald hinzugefügt.'
-                : 'Reading lessons for this level will be added soon.'}
-            />
-          )}
+          <DataState loading={loading} error={error} onRetry={() => setAttempt((a) => a + 1)}>
+            {hasLessons ? lessons.map((lesson, index) => (
+              <Reveal key={lesson.id} delay={80 * index}>
+                <ReadingLessonCard
+                  lesson={lesson}
+                  level={level}
+                  index={index}
+                  isCompleted={isItemLearned(level, 'readingLessons', lesson.id)}
+                />
+              </Reveal>
+            )) : (
+              <EmptyState
+                title={isGerman ? 'Keine Lektionen gefunden' : 'No lessons found'}
+                message={isGerman
+                  ? 'Für diese Stufe sind derzeit keine Leselektionen verfügbar.'
+                  : 'There are no reading lessons for this level yet.'}
+              />
+            )}
+          </DataState>
         </div>
 
         {/* Legend */}
-        <Reveal delay={120}>
+        {hasLessons && <Reveal delay={120}>
           <Card tone="sunk" className="mt-8 p-4">
             <p className="text-xs text-graphite text-center">
               {isGerman
@@ -188,7 +173,7 @@ const ReadingLessonsPage = () => {
                 : 'Complete each lesson to unlock the next one. Each lesson includes text, vocabulary, and comprehension questions.'}
             </p>
           </Card>
-        </Reveal>
+        </Reveal>}
       </div>
     </div>
   );

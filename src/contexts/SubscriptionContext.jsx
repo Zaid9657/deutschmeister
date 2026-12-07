@@ -59,6 +59,9 @@ export const SubscriptionProvider = ({ children }) => {
   // The latest load read both billing tables (subscriptions, purchases). A page
   // that sells must not open a checkout from data that failed to load.
   const billingVerified = data.userId === userId && data.billingVerified === true;
+  // A profile can also grant access (premium, trial or a grandfathered course).
+  // Cached positive evidence is useful, but a failed read cannot establish a lock.
+  const accountVerified = billingVerified && data.profileVerified === true;
 
   useEffect(() => () => { requestRef.current.generation += 1; }, []);
 
@@ -108,6 +111,7 @@ export const SubscriptionProvider = ({ children }) => {
           subscription: subRead.ok ? subRead.value : kept.subscription,
           purchases: purchasesRead.ok ? purchasesRead.value : kept.purchases,
           profile: profile === undefined ? kept.profile : profile,
+          profileVerified: profileRead.ok,
           loading: false,
           billingVerified,
         };
@@ -305,6 +309,7 @@ export const SubscriptionProvider = ({ children }) => {
     hasFullCourse,
     loading,
     billingVerified,
+    accountVerified,
     hasAccess,
     isInFreeTrial,
     getTrialDaysRemaining,
