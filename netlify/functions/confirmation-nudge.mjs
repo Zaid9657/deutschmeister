@@ -291,7 +291,9 @@ const innerHandler = async (event) => {
   try { bodyPayload = JSON.parse(event.body || '{}'); } catch { /* ignore */ }
   const isScheduled = typeof bodyPayload.next_run === 'string';
   const secretOk = Boolean(CAMPAIGN_SECRET) && qs.secret === CAMPAIGN_SECRET;
-  if (!isScheduled && !secretOk) {
+  // SEC-001: next_run is forgeable, so it never unlocks dry/preview output; that needs the real secret.
+  const wantsDiagnostics = qs.dry !== undefined || qs.preview !== undefined;
+  if (!secretOk && (!isScheduled || wantsDiagnostics)) {
     console.warn('[confirmation-nudge] rejected unauthenticated invocation');
     return { statusCode: 401, body: JSON.stringify({ error: 'Unauthorized' }) };
   }

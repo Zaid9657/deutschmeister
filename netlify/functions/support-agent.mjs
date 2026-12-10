@@ -360,7 +360,9 @@ export async function runSupportAgent({ event = {}, env = process.env, db = serv
   try { payload = JSON.parse(event.body || '{}'); } catch { /* ignore */ }
   const isScheduled = typeof payload?.next_run === 'string';
   const secretOk = Boolean(env.CAMPAIGN_SECRET) && qs.secret === env.CAMPAIGN_SECRET;
-  if (!isScheduled && !secretOk) {
+  // SEC-001: next_run is forgeable, so it never unlocks dry/preview output; that needs the real secret.
+  const wantsDiagnostics = qs.dry !== undefined || qs.preview !== undefined;
+  if (!secretOk && (!isScheduled || wantsDiagnostics)) {
     console.warn('[support-agent] rejected unauthenticated invocation');
     return reply(401, { error: 'Unauthorized' });
   }

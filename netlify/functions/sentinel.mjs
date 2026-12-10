@@ -426,7 +426,9 @@ export async function runSentinel({ event = {}, env = process.env, db = serviceC
   try { bodyPayload = JSON.parse(event.body || '{}'); } catch { /* ignore */ }
   const isScheduled = typeof bodyPayload?.next_run === 'string';
   const secretOk = Boolean(env.CAMPAIGN_SECRET) && qs.secret === env.CAMPAIGN_SECRET;
-  if (!isScheduled && !secretOk) {
+  // SEC-001: next_run is forgeable, so it never unlocks dry/preview output; that needs the real secret.
+  const wantsDiagnostics = qs.dry !== undefined || qs.preview !== undefined;
+  if (!secretOk && (!isScheduled || wantsDiagnostics)) {
     console.warn('[sentinel] rejected unauthenticated invocation');
     return reply(401, { error: 'Unauthorized' });
   }
@@ -491,7 +493,7 @@ export function isSchedulerCall(event = {}) {
 // SENTINEL_ENABLED; scheduler calls only; after the checks, never failing them.
 export const handler = schedule('50 * * * *', async (event) => {
   const result = await runSentinel({ event });
-  if (isSchedulerCall(event)) {
+  if (isSchedulerCall(event) && result.statusCode !== 401) {
     try { await sendDunningFollowups(); } catch (e) { console.error('[sentinel] dunning follow-up failed:', e.message); }
   }
   return result;
