@@ -286,7 +286,7 @@ function LockedExercises({ level, signedIn, count, signupHref }) {
         ) : (
           <>
             <a href={signupHref} className={primary}>
-              Start free — {TRIAL_DAYS} days of AI Practice included
+              Free account: {TRIAL_DAYS} days of AI Practice, {code} not included
             </a>
             <a href={loginHref} className={secondary}>
               Log in

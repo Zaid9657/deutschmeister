@@ -421,6 +421,19 @@ test('no surface says the trial or AI Practice opens a course (FV-001)', () => {
   assert.deepEqual(failures, [], `trial / AI Practice access claims:\n  ${failures.join('\n  ')}`);
 });
 
+test('the signed-out exercise lock never offers the trial as the way into the locked level (LEARN-001)', () => {
+  // astro-site ExercisePlayer.LockedExercises is the A2.1+ lock a signed-out visitor sees.
+  // Its primary button used to read "Start free — 7 days of AI Practice included" under
+  // "The practice is part of {code}", which reads as the trial opening {code}. It must say
+  // the level stays closed (the trial is AI-only, src/lib/levelEntitlement.js).
+  const src = read('astro-site/src/components/ExercisePlayer.jsx');
+  const lock = src.slice(src.indexOf('function LockedExercises'), src.indexOf('export default function ExercisePlayer'));
+  const button = lock.match(/<a href=\{signupHref\}[^>]*>([\s\S]*?)<\/a>/);
+  assert.ok(button, 'the lock has no signup button');
+  assert.match(button[1], /\bnot included\b/i, `lock button: ${button[1].trim()}`);
+  assert.doesNotMatch(button[1], /Start free/i);
+});
+
 test('no paywall retypes the trial length', () => {
   // A paywall is any surface that reports itself as one (calls
   // trackPaywallShown). It is the moment of intent, and the place a stale
