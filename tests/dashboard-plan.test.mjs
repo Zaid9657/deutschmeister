@@ -223,3 +223,21 @@ test('DASH-002 r2: a newer purchase of a higher level never skips unfinished wor
   assert.deepEqual(dashboardCourseLevels(placed), ['a1.2']);
 });
 
+// Review round 2: a failed grammar read must not pick the course through the
+// (unknown) grammar walk either.
+test('DASH-005 r2: unread grammar progress never sends an unplaced learner to A1.1 Lesson 1', () => {
+  const premium = { subscription_tier: 'premium', current_level: null };
+  const unknown = learner({ profile: premium, progressUnknown: true, lessonActivity: true });
+  assert.deepEqual(dashboardCourseLevels(unknown), ['a1.1'], 'A1.1 course work is still read');
+  const action = dashboardPlan({ ...unknown, doneIds: new Set() });
+  assert.equal(action.kind, 'unknown');
+  assert.match(action.detail, /could not load your progress/);
+  assert.notEqual(action.href, '/course/a1.1/l/1');
+  // Real A1.1 course work is known: that course continues.
+  assert.equal(dashboardPlan({ ...unknown, doneIds: done('a1.1', 3) }).href, '/course/a1.1/checkpoint/1');
+  // Read OK, walk at B1.1: the B1.1 grammar guide, as before.
+  const cur = deriveCurrent({}, 'B1.1');
+  const known = dashboardPlan(learner({ profile: premium, cur, walkLevel: cur.level }));
+  assert.equal(known.kind, 'grammar');
+  assert.equal(known.href, `/grammar/b1.1/${cur.nextTopic.slug}/`);
+});

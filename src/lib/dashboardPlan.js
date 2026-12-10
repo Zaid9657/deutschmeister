@@ -27,7 +27,7 @@ function workingLevel(ladder, doneByLevel) {
 
 // The progress read and the recommendation must agree on the course. A saved
 // choice is only a preference. Recheck it after refunds and account changes.
-function courseChoice({ purchases, profile, selectedLevel, walkLevel, cur, hasLevelAccess, doneByLevel }) {
+function courseChoice({ purchases, profile, selectedLevel, walkLevel, cur, hasLevelAccess, doneByLevel, progressUnknown }) {
   const selected = placedSublevel(selectedLevel);
   if (selected && courseFor(selected) && hasLevelAccess(selected)) {
     return { level: selected, explicit: true };
@@ -56,6 +56,12 @@ function courseChoice({ purchases, profile, selectedLevel, walkLevel, cur, hasLe
     .find((l) => hasLevelAccess(l));
   if (grammarFloor) return { level: null, explicit: true, grammarFloor };
   const currentLevel = profile?.current_level;
+  // No placement and unread grammar progress: the walk is unknown, so it
+  // cannot choose the course (DASH-005). A1.1 is still read: real course work
+  // there may continue; anything else is "unknown" in dashboardPlan.
+  if (progressUnknown && !placedSublevel(currentLevel)) {
+    return { level: courseLevelFor({ hasLevelAccess, walkLevel: FREE_COURSE_LEVEL }), explicit: false, walkUnknown: true };
+  }
   const level = courseLevelFor({
     currentLevel, hasLevelAccess,
     walkLevel: walkLevel || cur?.level || placedSublevel(currentLevel) || FREE_COURSE_LEVEL,
@@ -73,6 +79,8 @@ export const dashboardCourseLevels = (args) => {
 const link = (href, cta, fullLoad = false) => ({ href, cta, fullLoad });
 const plan = (kind, level, target, title, detail, secondary = null, step = null) =>
   ({ kind, level, ...target, title, detail, secondary, step });
+const grammarUnknown = (level) => plan('unknown', level || null, link('/grammar/', 'Browse grammar', true),
+  'Your grammar path', 'We could not load your progress. Try again or browse the grammar library.');
 
 function examPlan({ purchases, profile, hasFullCourse, hasAccess, trialWindowOpen, examActivity }) {
   const products = ownedPurchases(purchases);
@@ -111,9 +119,10 @@ function grammarPlan(cur) {
  * null. Only a successful read may establish that no steps are complete. */
 export function dashboardPlan(args) {
   const { hasFullCourse, profile, startingPoint, lessonActivity, cur } = args;
-  const { level, explicit, grammarFloor } = courseChoice(args);
+  const { level, explicit, grammarFloor, walkUnknown } = courseChoice(args);
   const doneIds = args.doneByLevel ? args.doneByLevel[level] ?? null : args.doneIds;
   const step = level && doneIds ? courseNextStep(level, doneIds) : null;
+  if (walkUnknown && !step?.started && step?.kind !== 'complete') return examPlan(args) || grammarUnknown(null);
   if (!explicit && !step?.started && step?.kind !== 'complete') {
     const exam = examPlan(args);
     if (exam) return exam;
@@ -126,8 +135,7 @@ export function dashboardPlan(args) {
   if (!level) {
     const floor = grammarFloor || placedSublevel(profile?.current_level);
     // Unread grammar progress is unknown, never topic 1 (DASH-005).
-    if (args.progressUnknown) return plan('unknown', floor || null, link('/grammar/', 'Browse grammar', true),
-      'Your grammar path', 'We could not load your progress. Try again or browse the grammar library.');
+    if (args.progressUnknown) return grammarUnknown(floor);
     return grammarPlan(!cur || (floor && cur.level < floor) ? deriveCurrent(args.progress, floor) : cur);
   }
   const code = level.toUpperCase();
