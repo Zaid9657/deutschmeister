@@ -34,6 +34,7 @@ import {
 } from '../netlify/functions/_shared/sentinelLib.mjs';
 import { SCHEDULED_JOBS, isJobKind, jobStaleness } from '../netlify/functions/_shared/adminStatusLib.mjs';
 import { runSentinel } from '../netlify/functions/sentinel.mjs';
+import { checkSpeakingDead, checkReadAloudDead } from '../netlify/functions/_shared/sentinelLib.mjs';
 // §5: a quiet day is not an outage.
 import { LEDGER_JOB_DUE, dailyRunTimes, hourlyRunTimes, dueSpan, needsDueCheck, countDue, parseCanary } from '../netlify/functions/_shared/sentinelLib.mjs';
 import { DUE_READERS } from '../netlify/functions/sentinel.mjs';
@@ -214,7 +215,7 @@ test('the thresholds are pinned (a change is a decision, not a drive-by)', () =>
     signupMinDailyAvg: 3,
     zeroTurnRatio: 0.5,
     minSpeakingSessions: 5,
-    closeoutMissedMinutes: 90,
+    closeoutMissedMinutes: 90, deadFlowWindowDays: 7,
   });
   const src = read('scripts/check-built-html.mjs');
   assert.match(src, new RegExp(`MIN_BODY_CHARS = ${SENTINEL_THRESHOLDS.minBodyChars};`), 'same body floor as the build check');
@@ -459,6 +460,8 @@ function healthyWorld() {
     support_tickets: [{ id: 't-1', reference: 'DM-T1', status: 'open', priority: 'normal', sla_due_at: ago(-20), first_response_at: null, created_at: ago(28) }],
     speaking_sessions: sessions,
     speaking_evaluations: sessions.map((s) => ({ session_token: s.session_token, score: 75, created_at: ago(2.9) })),
+    // Read-aloud still scores: one correct attempt in the last 7 days.
+    lesson_attempts: [{ id: 1, stage: 'readaloud', correct: true, created_at: ago(30) }],
     agent_incidents: [],
     // The team is awake: the 09:50 supervisor wake wrote its heartbeat.
     agent_heartbeats: [{ id: 1, agent: 'orchestrator', wake: '2026-09-29 09:50 supervisor', note: null, created_at: ago(0.8) }],
@@ -1451,4 +1454,89 @@ test('SEC-001: the db-down 500 answers without incident titles or the database e
   const full = body(await run(down(), fakeFetch()));
   assert.equal(full.error, OUTAGE, 'with the secret the error text stays');
   assert.ok(Array.isArray(full.incidents));
+});
+
+// OPS-001/OPS-002: flows that are dead at ANY volume. Row shape = the columns the sentinel selects from
+// speaking_sessions (status, mode, user_turns, created_at) and the counts of lesson_attempts (stage, correct).
+const sess = (n, withTurn, extra = {}) => Array.from({ length: n }, (_, i) => ({
+  status: i < withTurn ? 'completed' : 'cancelled', mode: 'free', user_turns: i < withTurn ? 3 : 0, created_at: ago(24 + i), ...extra,
+}));
+
+test('speaking dead: 0 started -> not judged; 5 started with no turn -> incident; 5 started, 1 with a turn -> pass', () => {
+  const none = checkSpeakingDead([], NOW);
+  assert.deepEqual(none.incidents, []);
+  assert.deepEqual(none.passing, [], 'nothing was judged, so nothing resolves');
+  assert.equal(none.skipped[0].check, 'flow:speaking-dead');
+
+  const dead = checkSpeakingDead(sess(5, 0), NOW);
+  assert.equal(dead.incidents.length, 1);
+  assert.equal(dead.incidents[0].key, `flow:speaking-dead:${DAY}`);
+  assert.equal(dead.incidents[0].check_id, 'flow:speaking-dead');
+  assert.equal(dead.incidents[0].severity, 'high');
+  assert.equal(dead.incidents[0].owner_agent, 'product');
+  assert.deepEqual(dead.incidents[0].detail, { started: 5, withTurn: 0, windowDays: 7 });
+
+  const alive = checkSpeakingDead(sess(5, 1), NOW);
+  assert.deepEqual(alive.incidents, []);
+  assert.deepEqual(alive.passing, ['flow:speaking-dead']);
+});
+
+test('speaking dead: no volume floor (one session is judged); placement and still-active sessions are not', () => {
+  assert.equal(checkSpeakingDead(sess(1, 0), NOW).incidents.length, 1);
+  const noise = [...sess(3, 0, { mode: 'placement' }), ...sess(2, 0, { status: 'active' })];
+  const r = checkSpeakingDead(noise, NOW);
+  assert.deepEqual(r.incidents, []);
+  assert.equal(r.skipped.length, 1);
+});
+
+test('speaking dead: the October-December outage shape (4 sessions a day, none with a turn) would have fired on day one', () => {
+  const outage = Array.from({ length: 4 }, (_, i) => ({ status: 'cancelled', mode: 'free', user_turns: 0, created_at: ago(i * 5) }));
+  assert.equal(checkSpeakingDead(outage, NOW).incidents.length, 1);
+});
+
+test('read-aloud dead: 0 attempts -> not judged; attempts and none correct -> incident; any correct -> pass', () => {
+  assert.deepEqual(checkReadAloudDead({ attempts: 0, correct: 0 }, NOW).incidents, []);
+  assert.equal(checkReadAloudDead({ attempts: 0, correct: 0 }, NOW).skipped[0].check, 'flow:readaloud-dead');
+  const dead = checkReadAloudDead({ attempts: 225, correct: 0 }, NOW);
+  assert.equal(dead.incidents.length, 1);
+  assert.equal(dead.incidents[0].key, `flow:readaloud-dead:${DAY}`);
+  assert.equal(dead.incidents[0].severity, 'medium');
+  assert.equal(checkReadAloudDead({ attempts: 1, correct: 0 }, NOW).incidents.length, 1, 'no volume floor');
+  const alive = checkReadAloudDead({ attempts: 9, correct: 1 }, NOW);
+  assert.deepEqual(alive.incidents, []);
+  assert.deepEqual(alive.passing, ['flow:readaloud-dead']);
+});
+
+test('dead flows end to end: the sentinel records both incidents through the existing mechanism, mutes by check_id, resolves on recovery', async () => {
+  const world = healthyWorld();
+  world.speaking_sessions = [...world.speaking_sessions.map((r) => ({ ...r, user_turns: 0, status: 'cancelled', created_at: ago(30) }))];
+  world.speaking_evaluations = [];
+  world.lesson_attempts = [
+    { id: 1, stage: 'readaloud', correct: false, created_at: ago(40) },
+    { id: 2, stage: 'readaloud', correct: false, created_at: ago(20) },
+    { id: 3, stage: 'practice', correct: true, created_at: ago(20) },
+    { id: 4, stage: 'readaloud', correct: true, created_at: ago(24 * 9) }, // outside the 7-day window
+  ];
+  const db = fakeDb(world);
+  const f = fakeFetch();
+  const first = body(await run(db, f));
+  const keys = db.tables.agent_incidents.map((r) => r.key);
+  assert.ok(keys.includes(`flow:speaking-dead:${DAY}`), keys.join());
+  assert.ok(keys.includes(`flow:readaloud-dead:${DAY}`), keys.join());
+  assert.ok(first.claimed >= 2);
+  assert.match(f.mails.map((m) => m.text).join('\n'), /none with a learner turn/);
+
+  // muted: recorded, never mailed
+  const db2 = fakeDb(world);
+  const f2 = fakeFetch();
+  await run(db2, f2, { env: { ...ENV, SENTINEL_MUTE: 'flow:speaking-dead,flow:readaloud-dead' } });
+  assert.ok(db2.tables.agent_incidents.some((r) => r.check_id === 'flow:speaking-dead'));
+  assert.doesNotMatch(f2.mails.map((m) => m.text).join('\n'), /none with a learner turn|none scored correct/);
+
+  // recovery: a turn and a correct attempt resolve both
+  db.tables.speaking_sessions[0].user_turns = 2;
+  db.tables.lesson_attempts.push({ id: 9, stage: 'readaloud', correct: true, created_at: ago(1) });
+  await run(db, f, { now: new Date(NOW.getTime() + 3600000) });
+  const open = db.tables.agent_incidents.filter((r) => !r.resolved_at && /dead/.test(r.check_id));
+  assert.deepEqual(open, []);
 });

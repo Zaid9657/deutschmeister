@@ -58,7 +58,7 @@ import {
   KEY_PAGES, SENTINEL_THRESHOLDS, LEDGER_JOB_DUE, dayOf,
   checkPage, checkWebhooks, checkPaymentFailures, checkSignups, checkJobs,
   needsDueCheck, dueSpan, countDue, parseCanary,
-  checkSpeakingCloseout, checkSupportSla, checkSpeakingFlows, checkDatabase,
+  checkSpeakingCloseout, checkSupportSla, checkSpeakingFlows, checkSpeakingDead, checkReadAloudDead, checkDatabase,
   shouldResolve, planRecording, claimedKeysOf, CLAIMED_KEYS_KEPT, parseMute, isMuted, selectForMail, renderDigest, renderDbDownAlert, DB_DOWN_CHECK_ID,
   checkHeartbeat, isMissingRelation,
 } from './_shared/sentinelLib.mjs';
@@ -273,6 +273,21 @@ export async function runChecks({ db, fetchImpl, env, now }) {
         ? await fetchAll(() => db.from('speaking_evaluations').select('session_token, score, total_score').in('session_token', tokens).is('scores->>_pending', null).is('scores->>_failed', null).order('created_at', { ascending: true }))
         : [];
       return checkSpeakingFlows(sessions, evals, now);
+    }),
+
+    // f2. flows that are dead at any volume: speaking and read-aloud over 7 days (OPS-001/002)
+    run('flow:speaking-dead', async () => {
+      const sessions = await fetchAll(() => db.from('speaking_sessions')
+        .select('status, mode, user_turns, created_at')
+        .gte('created_at', iso(nowMs - T.deadFlowWindowDays * 24 * HOUR))
+        .order('created_at', { ascending: true }));
+      return checkSpeakingDead(sessions, now);
+    }),
+    run('flow:readaloud-dead', async () => {
+      const since = iso(nowMs - T.deadFlowWindowDays * 24 * HOUR);
+      const attempts = await exactCount(() => counting(db, 'lesson_attempts').eq('stage', 'readaloud').gte('created_at', since));
+      const correct = await exactCount(() => counting(db, 'lesson_attempts').eq('stage', 'readaloud').eq('correct', true).gte('created_at', since));
+      return checkReadAloudDead({ attempts, correct }, now);
     }),
 
     // g. the team's dead-man switch (roadmap r17): no heartbeat for 8 h → critical, owner supervisor

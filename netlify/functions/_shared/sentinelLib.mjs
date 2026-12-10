@@ -48,6 +48,9 @@ export const SENTINEL_THRESHOLDS = Object.freeze({
   minSpeakingSessions: 5,
   // speaking-closeout runs hourly at :20; a session this long past its deadline was missed.
   closeoutMissedMinutes: 90,
+  // A flow that must work at ANY volume: started over this window, none succeeded (no volume floor —
+  // 4 sessions a day was the whole site when speaking was dead from 2026-10-21 to 12-08).
+  deadFlowWindowDays: 7,
 });
 
 /** The pages the sentinel fetches. kind: astro | prerendered (exactly one h1, a real body) | spa (a shell). */
@@ -523,6 +526,50 @@ export function checkSpeakingFlows(sessions, evals, now, T = SENTINEL_THRESHOLDS
     skipped.push({ check: 'flow:eval-coverage', reason: `${cov.eligible} completed session(s) in 24 h — fewer than ${T.minSpeakingSessions}, not judged.` });
   }
   return { incidents, passing, skipped };
+}
+
+/**
+ * Speaking is dead: sessions were started in the window and not one reached a learner turn.
+ * sessions: { status, mode, user_turns, created_at } over deadFlowWindowDays. Placement sessions
+ * and sessions still active are not judged (same convention as checkSpeakingFlows). No volume floor:
+ * zero judged sessions is "not judged" (never a pass), one is enough to judge.
+ */
+export function checkSpeakingDead(sessions, now, T = SENTINEL_THRESHOLDS) {
+  const judged = sessions.filter((s) => s.status !== 'active' && s.mode !== 'placement');
+  if (judged.length === 0) {
+    return { incidents: [], passing: [], skipped: [{ check: 'flow:speaking-dead', reason: `no ended speaking session in ${T.deadFlowWindowDays} days — not judged.` }] };
+  }
+  const withTurn = judged.filter((s) => Number(s.user_turns) > 0).length;
+  if (withTurn > 0) return ok(['flow:speaking-dead']);
+  return {
+    incidents: [incident({
+      key: `flow:speaking-dead:${dayOf(now)}`, checkId: 'flow:speaking-dead', owner: 'product', severity: 'high',
+      title: `${judged.length} speaking session(s) in ${T.deadFlowWindowDays} days, none with a learner turn`,
+      detail: { started: judged.length, withTurn, windowDays: T.deadFlowWindowDays },
+      hint: 'AI provider balance and key (OpenAI/Anthropic); speaking-session and speaking-turn function logs; /admin/usage?tab=quality.',
+    })],
+    passing: [],
+  };
+}
+
+/**
+ * Read-aloud scoring is dead: attempts were reserved in the window and none was scored correct.
+ * counts: { attempts, correct } for stage 'readaloud' over deadFlowWindowDays. No volume floor.
+ */
+export function checkReadAloudDead({ attempts, correct }, now, T = SENTINEL_THRESHOLDS) {
+  if (!attempts) {
+    return { incidents: [], passing: [], skipped: [{ check: 'flow:readaloud-dead', reason: `no read-aloud attempt in ${T.deadFlowWindowDays} days — not judged.` }] };
+  }
+  if (correct > 0) return ok(['flow:readaloud-dead']);
+  return {
+    incidents: [incident({
+      key: `flow:readaloud-dead:${dayOf(now)}`, checkId: 'flow:readaloud-dead', owner: 'product', severity: 'medium',
+      title: `${attempts} read-aloud attempt(s) in ${T.deadFlowWindowDays} days, none scored correct`,
+      detail: { attempts, correct: 0, windowDays: T.deadFlowWindowDays },
+      hint: 'score-readaloud function log; the speech-to-text provider key and balance (same provider as speaking); the 80 % pass line (CORRECT_PCT).',
+    })],
+    passing: [],
+  };
 }
 
 /** One count round trip, judged against the Monitoring screen's dbLatencyMs threshold. */
