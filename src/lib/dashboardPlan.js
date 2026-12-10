@@ -7,19 +7,42 @@ import { resolveModelltestGate, trialOpensMock } from '../data/modelltestGate.js
 import { courseForProduct, COURSES, levelsForProduct, ownedPurchases, ownsExamProgramme } from '../data/pricing.js';
 import { deriveCurrent } from '../services/currentPosition.js';
 import { courseLevelFor, courseNextStep } from './courseNext.js';
-import { FREE_COURSE_LEVEL } from './courseEntry.js';
+import { COURSE_LEVELS } from '../data/courses/levels.js';
+import { FREE_COURSE_LEVEL, courseHomeFor, ownedCourseLevels } from './courseEntry.js';
 import { FIRST_LESSON_HREF, PLACEMENT_HREF, STARTING_POINTS, placedSublevel } from './firstRun.js';
+
+const rank = (level) => COURSE_LEVELS.indexOf(level);
+
+// Where on an owned ladder the learner works: the highest level with work
+// begun and not finished, else the first unfinished one. Every rung must have
+// been read; a missing or failed read keeps the entry (never guess forward).
+// ponytail: no timestamps, so "highest begun" stands in for "most recent".
+function workingLevel(ladder, doneByLevel) {
+  if (ladder.length < 2 || !doneByLevel) return ladder[0];
+  const steps = ladder.map((l) => doneByLevel[l] ? courseNextStep(l, doneByLevel[l]) : null);
+  if (steps.some((s) => !s)) return ladder[0];
+  const begun = ladder.filter((l, i) => steps[i].kind === 'step' && steps[i].started);
+  return begun.at(-1) || ladder.find((l, i) => steps[i].kind !== 'complete') || ladder.at(-1);
+}
 
 // The progress read and the recommendation must agree on the course. A saved
 // choice is only a preference. Recheck it after refunds and account changes.
-function courseChoice({ purchases, profile, selectedLevel, walkLevel, cur, hasLevelAccess }) {
+function courseChoice({ purchases, profile, selectedLevel, walkLevel, cur, hasLevelAccess, doneByLevel }) {
   const selected = placedSublevel(selectedLevel);
   if (selected && courseFor(selected) && hasLevelAccess(selected)) {
     return { level: selected, explicit: true };
   }
   const products = ownedPurchases(purchases);
   const owned = courseLevelFor({ purchases: products, hasLevelAccess });
-  if (owned) return { level: owned, explicit: true };
+  if (owned) {
+    // A bundle covers several levels (DASH-002). Start where the Kurs tab
+    // starts (courseHomeFor: the owned level at or above the placement), then
+    // follow the learner's own work up the owned ladder.
+    const entry = courseHomeFor({ level: profile?.current_level, hasLevelAccess, purchases: products }).replace('/course/', '');
+    const mine = ownedCourseLevels(products, hasLevelAccess);
+    const ladder = [entry, ...COURSE_LEVELS.filter((l) => rank(l) > rank(entry) && mine.includes(l))];
+    return { level: workingLevel(ladder, doneByLevel), explicit: true, ladder };
+  }
   // Legacy B1/B2 purchases cover library levels with no guided course.
   // A buyer without a placement must not get the default A1.1 walk.
   const grammarFloor = products
@@ -36,6 +59,11 @@ function courseChoice({ purchases, profile, selectedLevel, walkLevel, cur, hasLe
 }
 
 export const dashboardCourseLevel = (args) => courseChoice(args).level;
+/** The course levels whose progress the dashboard reads: the owned ladder, or the one level. */
+export const dashboardCourseLevels = (args) => {
+  const { level, ladder } = courseChoice({ ...args, doneByLevel: null });
+  return ladder || (level ? [level] : []);
+};
 
 const link = (href, cta, fullLoad = false) => ({ href, cta, fullLoad });
 const plan = (kind, level, target, title, detail, secondary = null, step = null) =>
@@ -73,11 +101,13 @@ function grammarPlan(cur) {
     cur.nextTopic.titleEn, cur.nextTopic.titleDe);
 }
 
-/** doneIds is the result for dashboardCourseLevel(args). A failed read is
+/** doneByLevel maps each of dashboardCourseLevels(args) to its done ids (or
+ * doneIds is the result for dashboardCourseLevel(args)). A failed read is
  * null. Only a successful read may establish that no steps are complete. */
 export function dashboardPlan(args) {
-  const { doneIds, hasFullCourse, profile, startingPoint, lessonActivity, cur } = args;
+  const { hasFullCourse, profile, startingPoint, lessonActivity, cur } = args;
   const { level, explicit, grammarFloor } = courseChoice(args);
+  const doneIds = args.doneByLevel ? args.doneByLevel[level] ?? null : args.doneIds;
   const step = level && doneIds ? courseNextStep(level, doneIds) : null;
   if (!explicit && !step?.started && step?.kind !== 'complete') {
     const exam = examPlan(args);

@@ -11,7 +11,7 @@ import { lessonPreview } from '../data/dashboardPractice.js';
 import { GRAMMAR_TOPIC_COUNT } from '../data/marketing.js';
 import { programKeyForCourse } from '../lib/courseNext.js';
 import { STARTING_POINT_KEY } from '../lib/firstRun.js';
-import { dashboardPlan, dashboardCourseLevel } from '../lib/dashboardPlan.js';
+import { dashboardPlan, dashboardCourseLevel, dashboardCourseLevels } from '../lib/dashboardPlan.js';
 import { trialOpensMock } from '../data/modelltestGate.js';
 import { dashboardPath } from '../lib/dashboardPath.js';
 import { readDashboardLevel, selectDashboardLevel } from '../lib/dashboardSelection.js';
@@ -148,7 +148,10 @@ function LearnerDashboard({ user }) {
   const selectedLevel = choices.includes(selected) ? selected : null;
   const args = { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, trialWindowOpen: trialWindowOpen(), selectedLevel, cur, progress,
     walkLevel: cur.level, startingPoint: user.user_metadata?.[STARTING_POINT_KEY] };
-  const courseLevel = dashboardCourseLevel(args);
+  // A bundle owner's ladder is read whole, so the hero can follow their work (DASH-002).
+  const readKey = dashboardCourseLevels(args).join(',');
+  const doneByLevel = readKey && course?.key === readKey ? course.byLevel : null;
+  const courseLevel = dashboardCourseLevel({ ...args, doneByLevel });
 
   useEffect(() => {
     if (!progressLoading) return undefined;
@@ -177,17 +180,18 @@ function LearnerDashboard({ user }) {
   }, [user.id, examKey, retry]);
 
   useEffect(() => {
-    if (!courseLevel) return;
+    if (!readKey) return;
     let live = true;
-    withTimeout(getProgramProgress(user.id, programKeyForCourse(courseLevel), { unknownOnError: true }))
-      .catch(() => null)
-      .then((done) => { if (live) setCourse({ level: courseLevel, done }); });
+    const levels = readKey.split(',');
+    Promise.all(levels.map((l) => withTimeout(getProgramProgress(user.id, programKeyForCourse(l), { unknownOnError: true }))
+      .catch(() => null)))
+      .then((sets) => { if (live) setCourse({ key: readKey, byLevel: Object.fromEntries(levels.map((l, i) => [l, sets[i]])) }); });
     return () => { live = false; };
-  }, [user.id, courseLevel, retry]);
+  }, [user.id, readKey, retry]);
 
-  const loading = progressLoading || !stats || (examKey && exam?.key !== examKey) || (courseLevel && course?.level !== courseLevel);
-  const doneIds = courseLevel && course?.level === courseLevel ? course.done : null;
-  const plan = loading ? null : dashboardPlan({ ...args, doneIds, lessonActivity: stats.lessonActivity, examActivity: exam?.activity });
+  const loading = progressLoading || !stats || (examKey && exam?.key !== examKey) || (readKey && !doneByLevel);
+  const doneIds = courseLevel && doneByLevel ? doneByLevel[courseLevel] ?? null : null;
+  const plan = loading ? null : dashboardPlan({ ...args, doneByLevel, lessonActivity: stats.lessonActivity, examActivity: exam?.activity });
   // The profile also decides access (premium, grandfathered A1.1), so an unread
   // profile is as unknown as unread billing: no offer, no lock, no grant.
   const uncertain = !accountVerified;

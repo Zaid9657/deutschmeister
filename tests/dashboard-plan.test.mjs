@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dashboardCourseLevel, dashboardPlan } from '../src/lib/dashboardPlan.js';
+import { dashboardCourseLevel, dashboardCourseLevels, dashboardPlan } from '../src/lib/dashboardPlan.js';
+import { courseHomeFor } from '../src/lib/courseEntry.js';
 import { courseAccessReason, fullCourseReason } from '../src/lib/levelEntitlement.js';
 import { curriculumFor, curriculumPath } from '../src/data/curricula/index.js';
 import { deriveCurrent } from '../src/services/currentPosition.js';
@@ -130,4 +131,49 @@ test('exam-only buyers go to their programme and a trial alone cannot unlock a m
     assert.equal(action.href, '/pruefung/goethe-b1/');
     assert.equal(action.secondary.href, '/modelltest/goethe-b1');
   }
+});
+
+// DASH-002: a bundle covers several levels. The hero starts where the Kurs tab
+// starts (courseHomeFor: the owned level at or above the placement) and moves
+// on only when the progress reads show that level finished or later work begun.
+const at = (level, kind, nr) => new Set(path(level).slice(0, path(level).findIndex((n) => n.kind === kind && n.nr === nr)).map((n) => n.id));
+const levelOf = (href) => href.replace('/course/', '');
+
+test('DASH-002: an all-access owner placed at A2.1 starts at A2.1, as the Kurs tab does', () => {
+  for (const key of ['all_access', 'course_alle']) {
+    const args = learner({ purchases: [bought(key)], profile: { current_level: 'A2.1' } });
+    const entry = levelOf(courseHomeFor({ level: args.profile.current_level, hasLevelAccess: args.hasLevelAccess, purchases: args.purchases }));
+    assert.equal(entry, 'a2.1');
+    assert.equal(dashboardCourseLevels(args)[0], 'a2.1');
+    assert.equal(dashboardCourseLevel(args), 'a2.1');
+    const action = dashboardPlan({ ...args, doneByLevel: { 'a2.1': new Set(), 'a2.2': new Set() } });
+    assert.equal(action.level, 'a2.1');
+    assert.doesNotMatch(action.cta, /A1\.1/);
+  }
+});
+
+test('DASH-002: a bundle owner who finished A1.1 continues A1.2 where they work', () => {
+  const args = learner({ purchases: [bought('course_a1')] });
+  assert.deepEqual(dashboardCourseLevels(args), ['a1.1', 'a1.2']);
+  const finished = { 'a1.1': done('a1.1', path('a1.1').length), 'a1.2': at('a1.2', 'lektion', 6) };
+  const action = dashboardPlan({ ...args, lessonActivity: true, doneByLevel: finished });
+  assert.equal(dashboardCourseLevel({ ...args, doneByLevel: finished }), 'a1.2');
+  assert.equal(action.kind, 'course');
+  assert.equal(action.href, '/course/a1.2/l/6');
+  // Skipped the A1.1 final test but works in A1.2: the work, not the test, decides.
+  const skipped = { ...finished, 'a1.1': done('a1.1', path('a1.1').length - 1) };
+  assert.equal(dashboardPlan({ ...args, lessonActivity: true, doneByLevel: skipped }).href, '/course/a1.2/l/6');
+  // Finished A1.1, A1.2 not begun: the first unfinished owned level.
+  const next = dashboardPlan({ ...args, lessonActivity: true, doneByLevel: { ...finished, 'a1.2': new Set() } });
+  assert.equal(next.href, '/course/a1.2/l/1');
+  // Still in A1.1: stays there.
+  assert.equal(dashboardPlan({ ...args, lessonActivity: true, doneByLevel: { 'a1.1': done('a1.1', 3), 'a1.2': new Set() } }).level, 'a1.1');
+  // A later level that could not be read never moves the learner: it stays at the entry.
+  assert.equal(dashboardCourseLevel({ ...args, doneByLevel: { ...finished, 'a1.2': null } }), 'a1.1');
+});
+
+test('DASH-002: A1.1 bought after A1.2 and finished does not hold the hero on A1.1', () => {
+  const args = learner({ purchases: [bought('course_a1_2'), { ...bought('course_a1_1'), created_at: '2026-12-05T10:00:00Z' }] });
+  const doneByLevel = { 'a1.1': done('a1.1', path('a1.1').length), 'a1.2': new Set() };
+  assert.equal(dashboardPlan({ ...args, lessonActivity: true, doneByLevel }).href, '/course/a1.2/l/1');
 });
