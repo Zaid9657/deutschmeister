@@ -8,12 +8,15 @@
 const ENTITIES = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
   mdash: '—', ndash: '–', rarr: '→', euro: '€', hellip: '…', middot: '·', rsquo: '’', lsquo: '‘',
+  ldquo: '“', rdquo: '”', bdquo: '„', sbquo: '‚', laquo: '«', raquo: '»', copy: '©', reg: '®', times: '×',
+  auml: 'ä', ouml: 'ö', uuml: 'ü', szlig: 'ß', Auml: 'Ä', Ouml: 'Ö', Uuml: 'Ü',
+  eacute: 'é', egrave: 'è', agrave: 'à', aacute: 'á', ccedil: 'ç', ntilde: 'ñ',
 };
 
 const decode = (s) => s
   .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
   .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-  .replace(/&([a-z]+);/gi, (m, name) => ENTITIES[name.toLowerCase()] ?? m);
+  .replace(/&([a-z]+);/gi, (m, name) => ENTITIES[name] ?? ENTITIES[name.toLowerCase()] ?? m);
 
 const stripTags = (s) => s.replace(/<[^>]*>/g, '');
 
@@ -24,8 +27,8 @@ export function htmlToText(html) {
     .replace(/<(head|style|script)\b[\s\S]*?<\/\1>/gi, '');
 
   // Links first: keep the address next to its label (once, if they are the same).
-  s = s.replace(/<a\b[^>]*?href\s*=\s*"([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href, inner) => {
-    const url = decode(href);
+  s = s.replace(/<a\b[^>]*?href\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>([\s\S]*?)<\/a>/gi, (_, dq, sq, inner) => {
+    const url = decode(dq ?? sq);
     const label = decode(stripTags(inner)).replace(/\s+/g, ' ').trim();
     if (!label || label === url) return url;
     return `${label} (${url})`;

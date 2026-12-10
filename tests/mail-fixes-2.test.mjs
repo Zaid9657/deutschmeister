@@ -221,3 +221,8 @@ test('MAIL-006: a confirmation between attempt and retry leaves every earlier ba
   const all = retry.flat();
   assert.equal(new Set(all).size, all.length);
 });
+
+test('MAIL-014: htmlToText keeps single-quoted links and decodes named entities, upper case included', () => {
+  const text = htmlToText("<p>Gr&uuml;&szlig;e &Uuml;bung &bdquo;Hallo&ldquo; &auml;&Ouml;</p><a href='https://x.test/s?a=1&amp;b=2' style='c'>Jetzt</a>");
+  assert.equal(text, 'Grüße Übung „Hallo“ äÖ\nJetzt (https://x.test/s?a=1&b=2)');
+});
