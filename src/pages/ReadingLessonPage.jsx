@@ -226,6 +226,7 @@ const ReadingLessonPage = () => {
                 {germanParagraphs.map((paragraph, index) => (
                   <p
                     key={index}
+                    lang="de"
                     className="text-ink leading-[1.8] mb-5 last:mb-0 font-body text-base sm:text-lg"
                   >
                     {paragraph}

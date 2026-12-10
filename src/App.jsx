@@ -20,7 +20,7 @@ import TrialBanner from './components/TrialBanner';
 import FloatingIntroButton from './components/FloatingIntroButton';
 import SessionTimeoutModal from './components/SessionTimeoutModal';
 import { useSessionTimeout } from './hooks/useSessionTimeout';
-import { chromeFor, resetDashboardScroll } from './lib/chrome.js';
+import { chromeFor, focusMainOnRouteChange, resetDashboardScroll } from './lib/chrome.js';
 import { useLessonLang } from './lib/lesson/lessonLang.js';
 import { Loader2 } from 'lucide-react';
 
@@ -120,6 +120,10 @@ function Shell() {
     // and task-specific focus (e.g. Speaking) to their own restoration.
     if (resetDashboardScroll(from, pathname, hash, navigationType)) {
       window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    // Land screen-reader and keyboard users on the new screen (NAV-001).
+    if (focusMainOnRouteChange(from, pathname, hash, navigationType)) {
+      document.getElementById('main')?.focus({ preventScroll: true });
     }
   }, [pathname, hash, navigationType]);
   const [lessonLang] = useLessonLang();

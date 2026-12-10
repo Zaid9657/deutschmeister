@@ -62,7 +62,7 @@ const VocabularyList = ({ vocabulary }) => {
                     key={index}
                     className="flex items-center gap-3 px-3 py-2 rounded-md bg-paper-sunk transition-colors hover:bg-siegel-wash"
                   >
-                    <span className="font-medium text-ink min-w-0 flex-1">
+                    <span lang="de" className="font-medium text-ink min-w-0 flex-1">
                       {item.de}
                     </span>
                     <span className="text-graphite text-sm min-w-0 flex-1 text-right">

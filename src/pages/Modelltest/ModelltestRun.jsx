@@ -22,6 +22,7 @@ import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
 import Chip from '../../components/ui/Chip.jsx';
 import { createExamAutosave } from './examAutosave.js';
+import { timerAnnouncement } from './timerAnnouncement.js';
 
 // /modelltest/:examSlug/run — the timed runner (renovation Phase 5a).
 //
@@ -77,6 +78,9 @@ const COPY = {
     finish: 'Test abschließen',
     next: (title) => `Weiter zu: ${title}`,
     time: (clock) => `Verbleibende Zeit ${clock}`,
+    timeFive: 'Noch 5 Minuten in diesem Teil.',
+    timeOne: 'Noch 1 Minute in diesem Teil.',
+    timeUp: 'Die Zeit für diesen Teil ist abgelaufen. Ihre Antworten werden übernommen.',
   },
   en: {
     part: (n, of) => `Part ${n} of ${of}`,
@@ -98,6 +102,9 @@ const COPY = {
     finish: 'Finish the test',
     next: (title) => `Continue to: ${title}`,
     time: (clock) => `Time left ${clock}`,
+    timeFive: '5 minutes left in this part.',
+    timeOne: '1 minute left in this part.',
+    timeUp: 'Time is up for this part. Your answers are being submitted.',
   },
 };
 
@@ -395,6 +402,18 @@ const ModelltestRun = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attempt, isLast, sectionIndex, answers, finish]);
 
+  // Spoken clock marks only (NAV-006): 5 min and 1 min politely, time-up once, assertively.
+  const prevRemainingRef = useRef(null);
+  const [timeNote, setTimeNote] = useState({ polite: '', alert: '' });
+  useEffect(() => {
+    const kind = timerAnnouncement(prevRemainingRef.current, remaining, mock?.sections[sectionIndex]?.minutes * 60);
+    prevRemainingRef.current = remaining;
+    if (!kind) return;
+    const c = COPY[lessonLang !== 'de' && mock?.sections.some((x) => x.instructionsEn) ? 'en' : 'de'];
+    setTimeNote(kind === 'up' ? { polite: '', alert: c.timeUp } : { polite: kind === 'five' ? c.timeFive : c.timeOne, alert: '' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [remaining]);
+
   // Time up → move on automatically (the exam does not wait either)
   useEffect(() => {
     if (remaining === 0 && !loading && !finishing) nextSection();
@@ -443,12 +462,13 @@ const ModelltestRun = () => {
               size="md"
               className="font-data tabular-nums"
               role="timer"
-              aria-live={low ? 'polite' : 'off'}
               aria-label={copy.time(`${mm}:${ss}`)}
             >
               <Clock className="w-4 h-4" /> {mm}:{ss}
             </Chip>
           </div>
+          <div role="status" className="sr-only" lang={english ? 'en' : 'de'}>{timeNote.polite}</div>
+          <div role="alert" className="sr-only" lang={english ? 'en' : 'de'}>{timeNote.alert}</div>
           <div className="h-1 w-full overflow-hidden rounded-pill bg-paper-sunk -mb-px" aria-hidden="true">
             <div
               className={`h-full rounded-pill transition-[width] duration-1000 ease-linear ${low ? 'bg-accent-himbeer' : 'bg-siegel'}`}

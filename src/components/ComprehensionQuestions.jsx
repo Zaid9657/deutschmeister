@@ -74,7 +74,7 @@ const ComprehensionQuestions = ({ questions }) => {
                     {index + 1}
                   </span>
                   <div className="flex-1">
-                    <p className="font-bold text-ink">
+                    <p lang="de" className="font-bold text-ink">
                       {q.question_de}
                     </p>
                     {q.question_en && (
@@ -107,7 +107,7 @@ const ComprehensionQuestions = ({ questions }) => {
 
                 {revealedAnswers[index] && (
                   <div className="mt-3 p-3 rounded-clay border border-accent-limette bg-accent-limette-wash animate-pop-in">
-                    <p className="text-sm font-bold text-accent-limette-ink">
+                    <p lang="de" className="text-sm font-bold text-accent-limette-ink">
                       {q.answer_de}
                     </p>
                     {q.answer_en && (
