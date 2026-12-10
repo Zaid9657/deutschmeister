@@ -338,6 +338,7 @@ const SchreibenPage = () => {
 
             <div className="mt-4">
               <textarea
+                aria-label="Your text"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 rows={12}
