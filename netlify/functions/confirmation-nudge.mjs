@@ -44,6 +44,7 @@
 // left unclaimed. Dry run: ?dry=1 with the campaign secret reports counts.
 
 import { schedule } from '@netlify/functions';
+import { recordMailFailure } from './_shared/mailFailure.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { BRAND, emailHeader, ctaCell } from './_shared/brand.mjs';
 import { isBlockedEmail } from './_shared/emailHygiene.mjs';
@@ -260,6 +261,7 @@ async function sendWelcomes(resendKey, { dry = false } = {}) {
     return { sent: claimed.length, failed: 0 };
   } catch (err) {
     console.error('[confirmation-nudge] welcome batch failed:', err.message);
+    await recordMailFailure(supabase, { job: 'confirmation-nudge', kind: WELCOME_KIND, claimed: claimed.length, error: err });
     return { sent: 0, failed: claimed.length };
   }
 }
@@ -372,6 +374,7 @@ const innerHandler = async (event) => {
   } catch (err) {
     failed = items.length;
     console.error('[confirmation-nudge] batch failed:', err.message);
+    await recordMailFailure(supabase, { job: 'confirmation-nudge', kind: 'confirm_nudge', claimed: items.length, error: err });
   }
 
   const result = { enabled: true, dry: false, sent, failed, welcome };

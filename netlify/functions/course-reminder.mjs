@@ -47,6 +47,7 @@
 // claimed or mailed. Dry run: ?dry=1 with the campaign secret reports counts,
 // sends nothing, claims nothing.
 import { schedule } from '@netlify/functions';
+import { recordMailFailure } from './_shared/mailFailure.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { BRAND, emailHeader, ctaCell } from './_shared/brand.mjs';
 import { socialFooterLine } from './_shared/socialLinks.mjs';
@@ -800,6 +801,7 @@ const innerHandler = async (event) => {
       } catch (err) {
         failed += claimed.length;
         console.error('[course-reminder] batch failed:', err.message);
+        await recordMailFailure(supabase, { job: 'course-reminder', kind, claimed: claimed.length, error: err });
       }
     }
   } catch (err) {

@@ -16,6 +16,7 @@
 import { runLateTrial, lateTrialEnabled } from './_shared/lateTrial.mjs';
 import { sendRetryableMail, retryableLifecycleUsers } from './_shared/retryableMail.mjs';
 import { schedule } from '@netlify/functions';
+import { recordMailFailure } from './_shared/mailFailure.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { reconcileUserEntitlement } from './_shared/subscriptionEntitlement.mjs';
 import { coursePriceLine } from './_shared/pricing.mjs';
@@ -375,6 +376,7 @@ async function sendKind(resendKey, kind, { dry = false, canary = new Set() } = {
     } catch (err) {
       failed += claimed.length;
       console.error(`[trial-lifecycle] ${kind} batch failed:`, err.message);
+      await recordMailFailure(supabase, { job: 'trial-lifecycle', kind, claimed: claimed.length, error: err });
     }
   }
 

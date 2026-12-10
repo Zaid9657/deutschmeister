@@ -44,6 +44,7 @@
 // Dry run: ?dry=1 with the campaign secret reports counts, sends nothing,
 // claims nothing.
 import { schedule } from '@netlify/functions';
+import { recordMailFailure } from './_shared/mailFailure.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { BRAND, emailHeader, ctaCell } from './_shared/brand.mjs';
 import { tagEmailLink } from './_shared/emailLinks.mjs';
@@ -353,6 +354,7 @@ async function sendKind(resendKey, kind, { dry, canary }) {
     } catch (err) {
       failed += claimed.length;
       console.error(`[activation-lifecycle] ${kind} batch failed:`, err.message);
+      await recordMailFailure(supabase, { job: 'activation-lifecycle', kind, claimed: claimed.length, error: err });
     }
   }
 
