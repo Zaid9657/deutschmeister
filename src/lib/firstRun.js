@@ -175,7 +175,7 @@ export const onboardingExitPath = (exitPath, preferences = {}) => {
   if (exitPath === 'return-task' && AUTH_CONTINUITY_ENABLED && isSafeReturnPath(preferences.returnTo)) return preferences.returnTo;
   if (exitPath === 'exam-task') return onboardingGoalAction(preferences)?.href || '/dashboard';
   if (exitPath === 'first-lesson') return FIRST_LESSON_HREF;
-  if (exitPath === 'level-test') return '/level-test';
+  if (exitPath === 'level-test') return PLACEMENT_HREF;
   return '/dashboard';
 };
 

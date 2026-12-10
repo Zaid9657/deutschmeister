@@ -135,7 +135,7 @@ test('onboarding exits go where their labels say, whatever exam was picked', () 
       for (const currentLevel of [undefined, 'a1', 'B1.1']) {
         const prefs = { examTrack, currentLevel, hasLevelAccess };
         assert.equal(onboardingExitPath('first-lesson', prefs), FIRST_LESSON_HREF, `${examTrack}: start Lektion 1`);
-        assert.equal(onboardingExitPath('level-test', prefs), '/level-test', `${examTrack}: find my level`);
+        assert.equal(onboardingExitPath('level-test', prefs), '/level-test/', `${examTrack}: find my level`);
         assert.equal(onboardingExitPath('dashboard', prefs), '/dashboard');
       }
     }
@@ -332,7 +332,7 @@ test('the placement test href is the prerendered, slashed form (case 2)', () => 
 
 test('onboarding exits: the beginner answer lands IN Lektion 1', () => {
   assert.equal(onboardingExitPath('first-lesson'), FIRST_LESSON_HREF);
-  assert.equal(onboardingExitPath('level-test'), '/level-test');
+  assert.equal(onboardingExitPath('level-test'), '/level-test/');
   assert.equal(onboardingExitPath('dashboard'), '/dashboard');
   assert.equal(onboardingExitPath(undefined), '/dashboard');
 });
