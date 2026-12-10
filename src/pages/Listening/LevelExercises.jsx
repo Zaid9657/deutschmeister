@@ -41,7 +41,7 @@ const LevelExercises = () => {
       />
       <div className="max-w-3xl mx-auto">
         {/* Back button */}
-        <Button variant="ghost" size="sm" onClick={() => navigate('/listening')} className="mb-4 -ml-3">
+        <Button variant="ghost" size="sm" onClick={() => navigate('/listening/')} className="mb-4 -ml-3">
           <ArrowLeft size={18} />
           {isGerman ? 'Alle Stufen' : 'All Levels'}
         </Button>

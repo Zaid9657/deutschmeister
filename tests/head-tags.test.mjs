@@ -14,7 +14,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -116,4 +116,23 @@ test('prerendered route schemas are Helmet-owned while shell schemas stay site-w
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('SPA source addresses every prerendered route with its slash (CLAUDE.md case 2)', () => {
+  // The prerendered routes are the sitemap's: their canonical ends in "/". An SEO
+  // path without it renders a second canonical (SEO.jsx is BASE_URL + path), and a
+  // navigate() without it breaks the one URL each page has.
+  const sitemap = readFileSync(new URL('../public/sitemap-spa.xml', import.meta.url), 'utf8');
+  const routes = [...sitemap.matchAll(/<loc>https:\/\/deutsch-meister\.de(\/[^<]+)\/<\/loc>/g)].map((m) => m[1]);
+  assert.ok(routes.includes('/reading') && routes.includes('/listening'), `routes read: ${routes}`);
+  // <Route path> is a router pattern, not a link: only SEO's path, to, href and navigate() count.
+  const bare = new RegExp(String.raw`(?:navigate\(\s*|<SEO\b[^>]*?\bpath=\{?\s*|\b(?:to|href)=\{?\s*)(['"\`])(${routes.join('|')})\1`, 'g');
+  const src = fileURLToPath(new URL('../src/', import.meta.url));
+  const failures = [];
+  for (const entry of readdirSync(src, { recursive: true })) {
+    const file = String(entry).replaceAll('\\', '/');
+    if (!/\.jsx?$/.test(file)) continue;
+    for (const m of readFileSync(join(src, file), 'utf8').matchAll(bare)) failures.push(`src/${file}: ${m[0]}`);
+  }
+  assert.deepEqual(failures, []);
 });
