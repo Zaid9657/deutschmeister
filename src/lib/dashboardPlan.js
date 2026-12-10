@@ -120,6 +120,9 @@ export function dashboardPlan(args) {
   }
   if (!level) {
     const floor = grammarFloor || placedSublevel(profile?.current_level);
+    // Unread grammar progress is unknown, never topic 1 (DASH-005).
+    if (args.progressUnknown) return plan('unknown', floor || null, link('/grammar/', 'Browse grammar', true),
+      'Your grammar path', 'We could not load your progress. Try again or browse the grammar library.');
     return grammarPlan(!cur || (floor && cur.level < floor) ? deriveCurrent(args.progress, floor) : cur);
   }
   const code = level.toUpperCase();

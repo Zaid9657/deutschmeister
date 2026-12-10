@@ -125,7 +125,7 @@ export default function DashboardPage() {
 }
 
 function LearnerDashboard({ user }) {
-  const { progress, loading: progressLoading } = useProgress();
+  const { progress, loading: progressLoading, progressError, retryProgress } = useProgress();
   const { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, isInFreeTrial, trialWindowOpen,
     getTrialDaysRemaining, hasActiveSubscription, accountVerified } = useSubscription();
   const [selected, setSelected] = useState(() => readDashboardLevel(user.id));
@@ -149,7 +149,7 @@ function LearnerDashboard({ user }) {
   const choices = COURSE_LEVELS.filter((level) => hasLevelAccess(level));
   const selectedLevel = choices.includes(selected) ? selected : null;
   const args = { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, trialWindowOpen: trialWindowOpen(), selectedLevel, cur, progress,
-    walkLevel: cur.level, startingPoint: user.user_metadata?.[STARTING_POINT_KEY] };
+    progressUnknown: !!progressError, walkLevel: cur.level, startingPoint: user.user_metadata?.[STARTING_POINT_KEY] };
   // A bundle owner's ladder is read whole, so the hero can follow their work (DASH-002).
   const readKey = dashboardCourseLevels(args).join(',');
   const doneByLevel = readKey && course?.key === readKey ? course.byLevel : null;
@@ -222,6 +222,7 @@ function LearnerDashboard({ user }) {
     setCourse(null);
     setExam(null);
     setRetry((n) => n + 1);
+    if (progressError) retryProgress();
   };
   if (uncertain && !verifiedOnce) return <CourseAccessRetry />;
   if (loading) return <div className="mx-auto min-h-screen max-w-6xl px-5 pt-28">
@@ -368,7 +369,8 @@ function LearnerDashboard({ user }) {
           {topicProgress > 0 && <li>{studyCur.nextTopic.titleEn} · {topicProgress}%</li>}
         </ul>
       </details>}
-      <StudyTools level={studyLevel} review={review} cur={studyCur} canPractise={canPractise} canOpen={canOpen} />
+      {/* Unread grammar progress has no "current topic": Review opens the library, not topic 1. */}
+      <StudyTools level={studyLevel} review={review} cur={progressError ? { ...studyCur, nextTopic: null } : studyCur} canPractise={canPractise} canOpen={canOpen} />
     </div>
   );
 }

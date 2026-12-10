@@ -278,14 +278,10 @@ test('DASH-005: a progress read that never settles ends in a retry, not "Finding
   assert.equal(env.reloaded, 1, 'the retry reads progress again');
 });
 
-// The progress context hands the dashboard a map with no error flag, and the
-// grammar loader returns {} for an error and for "no rows" alike, so the
-// dashboard cannot tell them apart. The fix lives in src/services/grammarService.js
-// and src/contexts/ProgressContext.jsx, outside the dashboard; proposed in
-// website-control/evidence/FIX-DASH-report.md. Kept as a todo so it stays visible.
-test('DASH-005: a failed grammar progress read is distinguishable from no progress', {
-  todo: 'needs an error signal from grammarService/ProgressContext (outside the dashboard files)',
-}, async () => {
+// The grammar loader used to return {} for an error and for "no rows" alike, so a failed read
+// restarted the grammar path at topic 1. It now throws; ProgressContext turns that into
+// progressError with retryProgress (tests/progress-identity.test.mjs), and the plan says unknown.
+test('DASH-005: a failed grammar progress read is distinguishable from no progress', async () => {
   const source = readFileSync(new URL('../src/services/grammarService.js', import.meta.url), 'utf8')
     .replace(/^import[^\n]+\n/gm, '').replace(/^export /gm, '');
   const load = (response) => vm.runInNewContext(`${source}\nloadUserGrammarProgress('learner')`, {
@@ -296,13 +292,31 @@ test('DASH-005: a failed grammar progress read is distinguishable from no progre
   const failed = await load({ data: null, error: { message: 'Failed to fetch' } }).catch((error) => ({ error }));
   // JSON: each vm realm has its own Object.prototype, which deepEqual would count as a difference.
   assert.notEqual(JSON.stringify(failed), JSON.stringify(empty), 'an error must not look like a learner with no grammar progress');
-  // What the dashboard does with it today: a B1 owner with progress restarts at topic 1.
+  // A B1 owner whose progress could not be read is not restarted at topic 1.
   const purchases = [{ product_key: 'course_b1', status: 'active', created_at: '2026-12-02T10:00:00Z' }];
   const profile = { current_level: 'B1.1', created_at: '2026-12-01T00:00:00Z' };
-  const cur = currentPosition.deriveCurrent(failed, 'B1.1');
+  const cur = currentPosition.deriveCurrent({}, 'B1.1');
   const result = plan.dashboardPlan({
-    purchases, profile, cur, walkLevel: cur.level, progress: failed, lessonActivity: true, examActivity: false, doneIds: null,
+    purchases, profile, cur, walkLevel: cur.level, progress: {}, progressUnknown: true, lessonActivity: true, examActivity: false, doneIds: null,
     hasLevelAccess: (l) => l.startsWith('b1') || l === 'a1.1', hasFullCourse: (l) => l.startsWith('b1'), hasAccess: false,
   });
+  assert.equal(result.kind, 'unknown');
   assert.notEqual(result.href, `/grammar/b1.1/${cur.topics[0].slug}/`);
+});
+
+test('DASH-005: the dashboard says a failed grammar read is unknown and its retry reads progress again', async () => {
+  const B1 = { product_key: 'course_b1', status: 'active', created_at: '2026-12-02T10:00:00Z' };
+  const ok = await account({ getPurchases: async () => [B1], getUserProfile: async () => ({ ...OLD_PROFILE, current_level: 'B1.1' }) });
+  let retried = 0;
+  const env = { sub: ok.render(), progress: { progress: {}, loading: false, progressError: true, retryProgress: () => { retried++; } }, doneIds: null };
+  const page = await dashboard(env);
+  const tree = await page.render();
+  const text = textOf(tree);
+  assert.match(text, /We could not load your progress/);
+  const first = currentPosition.deriveCurrent({}, 'B1.1').topics[0];
+  const links = [];
+  walk(tree, (n) => { if (n.props?.href) links.push(n.props.href); if (n.props?.to) links.push(n.props.to); });
+  assert.ok(!links.includes(`/grammar/b1.1/${first.slug}/`), 'no link restarts the path at topic 1');
+  find(tree, 'button').find((b) => textOf(b) === 'Retry progress').props.onClick();
+  assert.equal(retried, 1, 'the retry reads grammar progress again');
 });

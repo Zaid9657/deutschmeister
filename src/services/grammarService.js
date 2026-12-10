@@ -121,6 +121,8 @@ export async function fetchTopicsForLevel(level) {
 /**
  * Load all grammar progress for a user from user_grammar_progress table.
  * Returns a map keyed by topic legacy ID (e.g. "a1.1-gt1").
+ * A failed read THROWS: {} means "no progress", and an error must never look
+ * like that, or the dashboard restarts the learner at topic 1 (DASH-005).
  */
 export async function loadUserGrammarProgress(userId) {
   if (!userId) return {};
@@ -131,9 +133,8 @@ export async function loadUserGrammarProgress(userId) {
     .eq('user_id', userId);
 
 
-  if (error || !data || data.length === 0) {
-    return {};
-  }
+  if (error) throw new Error(error.message || 'Grammar progress could not be read');
+  if (!data || data.length === 0) return {};
 
   const progressMap = {};
   data.forEach(row => {
