@@ -89,16 +89,11 @@ const competitorComparisons = {
     heroSubheadline: `Beide Plattformen haben gute Grammatik, und beide bieten KI-Gespräche. Bei DeutschMeister sprichst du frei auf jedem Niveau und bekommst nach dem Gespräch ${EVALUATION}.`,
     comparisonTable: [
       { feature: 'KI-Sprechtraining', us: `✓ Mit AI Practice ${PRO_SPEAKING}, frei auf jedem Niveau — danach ${EVALUATION}`, them: '○ Babbel Speak: KI-Gespräche in vorgegebenen Szenarien' },
-      { feature: 'Sentence X-Ray (Satzanalyse)', us: '✓ Jeder deutsche Satz wird zerlegt — Fälle, Satzglieder, Wortarten, farbcodiert', them: 'Keine Angabe — bitte beim Anbieter prüfen' },
-      { feature: 'Prüfungsvorbereitung (Goethe/telc/DTZ)', us: '✓ Inhalte gezielt auf Goethe-, telc- und DTZ-Prüfungen abgestimmt, A1–B2', them: 'Keine Angabe — bitte beim Anbieter prüfen' },
-      { feature: 'Grammatik-Erklärungen auf Englisch', us: '✓ Jedes Thema auf Englisch erklärt — ideal für Nicht-Muttersprachler', them: 'Keine Angabe — bitte beim Anbieter prüfen' },
       { feature: 'Offline-Modus', us: '✗ Browser-basiert, Internet erforderlich', them: '✓ Lektionen offline in der App verfügbar' },
       { feature: 'Einstufungstest', us: `✓ Kostenloser CEFR-Einstufungstest in etwa ${PLACEMENT_TEST_MINUTES} Minuten`, them: '✓ Einstufungstest beim Kursstart' },
       { feature: 'Kostenlose Inhalte', us: `✓ Erste Lektion kostenlos, ohne Konto + ${TRIAL_DAYS} Tage AI Practice-Testphase`, them: '○ Erste Lektion kostenlos, danach Abo nötig' },
       { feature: 'Preis (monatlich, Stand: Mai 2026)', us: `Einmalkauf pro Kurs; ${PRO_MONTHLY}`, them: 'ab 6,99 €/Monat (12-Monats-Abo) – 12,99 €/Monat (3-Monats-Abo)' },
-      { feature: 'Wer dahintersteht', us: '✓ Von Ärzten in Deutschland entwickelt — sie kennen den Lernweg aus eigener Erfahrung', them: 'Keine Angabe — bitte beim Anbieter prüfen' },
       { feature: 'Hörübungen mit Alltagsdialogen', us: '✓ Hörverständnis auf jedem Niveau mit authentischen Dialogen', them: '✓ Dialoge und Hörübungen in jeder Lektion' },
-      { feature: 'Werbung in der kostenlosen Version', us: '✓ Keine Werbung — auch nicht in der Gratisversion', them: 'Keine Angabe — bitte beim Anbieter prüfen' },
     ],
     whyUsBlocks: [
       {
@@ -153,8 +148,6 @@ const competitorComparisons = {
     heroSubheadline: 'Duolingo motiviert mit Streaks und Punkten. Aber wenn du Deutsch für Prüfungen, Arbeit oder das echte Leben brauchst — reicht das?',
     comparisonTable: [
       { feature: 'KI-Sprechtraining', us: `✓ Mit AI Practice ${PRO_SPEAKING}, freie Gespräche auf deinem Niveau — danach ${EVALUATION}`, them: '○ Roleplay (seit 2026 kostenlos): GPT-basierte Gespräche in Alltagsszenarien, spielerisch' },
-      { feature: 'Sentence X-Ray (Satzanalyse)', us: '✓ Jeder Satz zerlegt in Fälle, Satzglieder, Wortarten', them: 'Keine Angabe — bitte beim Anbieter prüfen' },
-      { feature: 'Prüfungsvorbereitung (Goethe/telc/DTZ)', us: '✓ Inhalte auf Goethe-, telc- und DTZ-Prüfungen abgestimmt, A1–B2', them: 'Keine Angabe — bitte beim Anbieter prüfen' },
       { feature: 'Kostenlose Version', us: `✓ Erste Lektion kostenlos, ${TRIAL_DAYS} Tage AI Practice-Testphase`, them: '✓ Komplett kostenlos nutzbar (mit Werbung und Herzen-System)' },
       { feature: 'Werbung', us: '✓ Keine Werbung — auch nicht in der Gratisversion', them: 'Werbung in der Gratisversion (entfällt mit Super-Abo)' },
       { feature: 'Gamification (Streaks, XP, Liga)', us: '○ Tages-Streak und Meilensteine, aber keine XP, Ligen oder Punkte', them: '✓ Stark gamifiziert: Streaks, XP, Ligen, Achievements' },
@@ -216,9 +209,7 @@ const competitorComparisons = {
     heroSubheadline: 'Live-Unterricht ist wertvoll. Aber was, wenn du um 23 Uhr üben willst — ohne auf einen Termin zu warten?',
     comparisonTable: [
       { feature: 'Verfügbarkeit', us: '✓ 24/7 — lerne wann du willst, keine Terminbuchung nötig', them: '○ Stundenplan nötig, Kurse zu festen Zeiten' },
-      { feature: 'KI-Sprechtraining', us: `✓ Sofort verfügbar, mit AI Practice ${PRO_SPEAKING}, auf deinem Niveau`, them: 'Keine Angabe — bitte beim Anbieter prüfen' },
       { feature: 'Echte Lehrer', us: '✗ KI-basiert, keine menschlichen Lehrer', them: '✓ Zertifizierte Muttersprachler als Lehrer' },
-      { feature: 'Sentence X-Ray (Satzanalyse)', us: `✓ Jeder Satz zerlegt und erklärt — mit AI Practice ${PRO_DAILY_LIMIT} Analysen pro Tag`, them: 'Keine Angabe — bitte beim Anbieter prüfen' },
       { feature: 'Gruppenunterricht', us: '✗ Einzellernen mit KI', them: '✓ Kleine Gruppen (3–5 Teilnehmer) oder Einzelstunden' },
       { feature: 'Abschlussbescheinigung', us: '✓ Teilnahmebescheinigung nach Kursabschluss (kein Goethe-/telc-Ergebnis)', them: '✓ Lingoda-Zertifikat nach Kursabschluss' },
       { feature: 'Wartezeit bis zur nächsten Übung', us: '✓ Keine — sofort loslegen, auch nachts', them: '○ Nächster freier Slot oft Stunden oder Tage entfernt' },

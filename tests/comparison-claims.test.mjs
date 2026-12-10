@@ -188,12 +188,14 @@ test('"Was drin ist" counts what the product contains, and the page claims no fr
   assert.ok(existsSync(join(ROOT, 'astro-site/src/lib/siteMeta.js')));
 });
 
-test('no unsourced "the competitor lacks / does" statement: the file\'s own rule, enforced (PRIV-006)', () => {
-  // competitorComparisons.js says unsourced competitor claims are removed, not
-  // replaced, and that no row asserts a competitor's absence. A "them" cell may
-  // not open with ✗ (a verdict that a feature is missing), and no string may
-  // say a named competitor does not offer something. The unstamped Babbel
-  // facts removed with this rule stay out until a vendor page and a date back them.
+test('a removed competitor claim is removed, not replaced; no row sets our claim against an unknown (PRIV-006)', () => {
+  // The file's own rules (competitorComparisons.js header): unsourced claims about
+  // a competitor "were removed, not replaced"; a competitor's cell "is changed only
+  // in its symbol, never in its facts"; no uniqueness claim for Sentence X-Ray.
+  // So no cell may say a competitor lacks something, no placeholder may stand in
+  // for a removed claim, and no row may compare our ✓ with an unknown. Unstamped
+  // facts the file removed stay out until a vendor page and a date back them.
+  const UNKNOWN = /Keine Angabe|bitte beim Anbieter|nicht geprüft|unbekannt|k\.\s?A\./i;
   const LACK = /bietet das nicht|bietet (?:dies|das) nicht|Nicht verfügbar|Kein KI-Training|Kein Prüfungsfokus|nicht prüfungsspezifisch|nicht auf Prüfungen ausgerichtet/i;
   const UNSTAMPED_FACT = /14 Ausgangssprachen|Sprachwissenschaftlern in Berlin|reines Abo-Modell|Beta, nur|derzeit Beta|Duolingo finanziert sich/i;
   for (const { root, data } of twins) {
@@ -201,7 +203,12 @@ test('no unsourced "the competitor lacks / does" statement: the file\'s own rule
       for (const row of c.comparisonTable) {
         assert.ok(!row.them.startsWith('✗'), `${root} ${slug} "${row.feature}": a ✗ verdict about the competitor — "${row.them}"`);
       }
+      for (const row of c.comparisonTable) {
+        assert.doesNotMatch(row.them, UNKNOWN, `${root} ${slug} "${row.feature}": a placeholder or "unknown" cell opposite our claim — ${row.them}`);
+        assert.doesNotMatch(row.us, UNKNOWN, `${root} ${slug} "${row.feature}": a placeholder in our own cell`);
+      }
       for (const [, key, text] of cells({ [slug]: c })) {
+        assert.doesNotMatch(text, UNKNOWN, `${root} ${slug}.${key}: a placeholder string`);
         assert.doesNotMatch(text, LACK, `${root} ${slug}.${key}: says what a competitor does not offer — "${text.slice(0, 100)}"`);
         assert.doesNotMatch(text, UNSTAMPED_FACT, `${root} ${slug}.${key}: an unstamped competitor fact — "${text.slice(0, 100)}"`);
       }
