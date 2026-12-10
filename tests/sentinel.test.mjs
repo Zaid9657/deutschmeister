@@ -215,7 +215,7 @@ test('the thresholds are pinned (a change is a decision, not a drive-by)', () =>
     signupMinDailyAvg: 3,
     zeroTurnRatio: 0.5,
     minSpeakingSessions: 5,
-    closeoutMissedMinutes: 90, deadFlowWindowDays: 7,
+    closeoutMissedMinutes: 90, deadFlowWindowDays: 7, deadFlowMinSessions: 2, deadFlowMinUnscored: 3,
   });
   const src = read('scripts/check-built-html.mjs');
   assert.match(src, new RegExp(`MIN_BODY_CHARS = ${SENTINEL_THRESHOLDS.minBodyChars};`), 'same body floor as the build check');
@@ -1481,8 +1481,14 @@ test('speaking dead: 0 started -> not judged; 5 started with no turn -> incident
   assert.deepEqual(alive.passing, ['flow:speaking-dead']);
 });
 
-test('speaking dead: no volume floor (one session is judged); placement and still-active sessions are not', () => {
-  assert.equal(checkSpeakingDead(sess(1, 0), NOW).incidents.length, 1);
+test('speaking dead: one ended zero-turn session is a walk-away (not judged); two fire; placement and still-active sessions are ignored', () => {
+  const one = checkSpeakingDead(sess(1, 0), NOW);
+  assert.deepEqual(one.incidents, []);
+  assert.deepEqual(one.passing, [], 'not judged is never a pass');
+  assert.equal(one.skipped[0].check, 'flow:speaking-dead');
+  assert.equal(checkSpeakingDead(sess(2, 0), NOW).incidents.length, 1, 'two are enough, from a single learner too');
+  assert.deepEqual(checkSpeakingDead(sess(2, 1), NOW).incidents, [], 'a learner turn anywhere in the window');
+  assert.deepEqual(checkSpeakingDead([...sess(1, 0), ...sess(3, 0, { mode: 'placement' })], NOW).incidents, [], 'placement sessions do not count toward the two');
   const noise = [...sess(3, 0, { mode: 'placement' }), ...sess(2, 0, { status: 'active' })];
   const r = checkSpeakingDead(noise, NOW);
   assert.deepEqual(r.incidents, []);

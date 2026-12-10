@@ -71,7 +71,7 @@ incident, so a failed read never looks like an all-clear.
 | Support SLA (`support-sla:<ticket>`) | an open ticket past `sla_due_at` with no `first_response_at` | support | high for urgent/high priority, else medium | `support-sla:<ticket>:<day>` |
 | Zero-turn speaking (`flow:speaking-zero-turn`) | ≥ 50 % of the ended, non-placement sessions in 24 h had no learner turn (`adminUsageLib.classifyFailure`); judged only with ≥ 5 sessions | product | high | `flow:speaking-zero-turn:<day>` |
 | Evaluation coverage (`flow:eval-coverage`) | completed sessions in 24 h evaluated below the Monitoring `evalCoverage` threshold (`reconcileCoverage`); ≥ 5 sessions | product | medium, high below 0.2 | `flow:eval-coverage:<day>` |
-| Speaking dead (`flow:speaking-dead`) | speaking sessions started in the last 7 days (not placement, not still active) and not one with a learner turn. **No minimum volume**: zero sessions is not judged, one is enough | product | high | `flow:speaking-dead:<day>` |
+| Speaking dead (`flow:speaking-dead`) | speaking sessions started in the last 7 days (not placement, not still active) and not one with a learner turn. Needs at least 2 such sessions (one is a walk-away); 2 sessions, not 2 learners | product | high | `flow:speaking-dead:<day>` |
 | Read-aloud dead (`flow:readaloud-dead`) | read-aloud attempts (`lesson_attempts`, stage `readaloud`) in the last 7 days and not one scored correct. No minimum volume | product | medium | `flow:readaloud-dead:<day>` |
 | Database (`db:latency`) | one count round trip above the Monitoring `dbLatencyMs` threshold (2 s / 5 s) | product | medium / high | `db:latency:<day>` |
 

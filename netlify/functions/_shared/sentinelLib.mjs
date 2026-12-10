@@ -48,9 +48,11 @@ export const SENTINEL_THRESHOLDS = Object.freeze({
   minSpeakingSessions: 5,
   // speaking-closeout runs hourly at :20; a session this long past its deadline was missed.
   closeoutMissedMinutes: 90,
-  // A flow that must work at ANY volume: started over this window, none succeeded (no volume floor —
-  // 4 sessions a day was the whole site when speaking was dead from 2026-10-21 to 12-08).
+  // A flow that must work at small volume: over this window, at least deadFlowMinSessions started and none
+  // succeeded (4 sessions a day was the whole site when speaking was dead from 2026-10-21 to 12-08).
   deadFlowWindowDays: 7,
+  deadFlowMinSessions: 2,
+  deadFlowMinUnscored: 3,
 });
 
 /** The pages the sentinel fetches. kind: astro | prerendered (exactly one h1, a real body) | spa (a shell). */
@@ -531,13 +533,14 @@ export function checkSpeakingFlows(sessions, evals, now, T = SENTINEL_THRESHOLDS
 /**
  * Speaking is dead: sessions were started in the window and not one reached a learner turn.
  * sessions: { status, mode, user_turns, created_at } over deadFlowWindowDays. Placement sessions
- * and sessions still active are not judged (same convention as checkSpeakingFlows). No volume floor:
- * zero judged sessions is "not judged" (never a pass), one is enough to judge.
+ * and sessions still active are not judged (same convention as checkSpeakingFlows). Two ended sessions
+ * are the floor: one is a learner who walked away (about a quarter of sessions in September). It is two
+ * sessions, not two learners: the outage weeks had one learner. Below the floor is "not judged", never a pass.
  */
 export function checkSpeakingDead(sessions, now, T = SENTINEL_THRESHOLDS) {
   const judged = sessions.filter((s) => s.status !== 'active' && s.mode !== 'placement');
-  if (judged.length === 0) {
-    return { incidents: [], passing: [], skipped: [{ check: 'flow:speaking-dead', reason: `no ended speaking session in ${T.deadFlowWindowDays} days — not judged.` }] };
+  if (judged.length < T.deadFlowMinSessions) {
+    return { incidents: [], passing: [], skipped: [{ check: 'flow:speaking-dead', reason: `${judged.length} ended speaking session(s) in ${T.deadFlowWindowDays} days — fewer than ${T.deadFlowMinSessions}, not judged.` }] };
   }
   const withTurn = judged.filter((s) => Number(s.user_turns) > 0).length;
   if (withTurn > 0) return ok(['flow:speaking-dead']);
