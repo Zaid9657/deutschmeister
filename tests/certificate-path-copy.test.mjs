@@ -37,7 +37,8 @@ test('the homepage path says which guided courses are on sale, derived from pric
 test('the on-sale list reads correctly for one, two and three levels, and never says "on sale"', () => {
   const home = read('astro-site/src/pages/index.astro');
   assert.match(home, /new Intl\.ListFormat\('en', \{ type: 'conjunction' \}\)/, 'the level list is built with Intl.ListFormat');
-  assert.match(home, /Guided courses are available for \{onSale\} now/);
+  assert.match(home, /Guided courses are available for \{onSale\} now\. The grammar library already covers every level from \{LEVELS\[0\]\.code\} to \{LEVELS\.at\(-1\)\.code\}\./);
+  assert.doesNotMatch(home, /later levels are coming next/);
   assert.doesNotMatch(home, /on sale/i, 'no sentence that can read as a discount');
   const list = (levels) => new Intl.ListFormat('en', { type: 'conjunction' }).format(levels.map((l) => l.toUpperCase()));
   assert.equal(list(['a1.1']), 'A1.1');

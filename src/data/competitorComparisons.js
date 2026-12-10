@@ -57,7 +57,6 @@
 // nothing but accuracy owed to the reader. Re-check from a network that can
 // reach the vendors, then update figures and stamps together.
 import {
-  PRO_DAILY_LIMIT,
   TRIAL_DAYS,
   PLACEMENT_TEST_MINUTES,
 } from './marketing.js';
@@ -77,6 +76,18 @@ const EVALUATION = 'eine Auswertung zu Grammatik, Wortschatz und Verständlichke
  * the vendors' own pages.
  */
 export const COMPARISON_DATA_DATE = '2026-05-28';
+
+/**
+ * The page's meta description, built from the rows the table still has: a
+ * comparison may only name a topic it actually compares.
+ */
+export function comparisonDescription(c) {
+  const rows = c.comparisonTable.map((r) => r.feature).join(' | ');
+  const topics = ['Features', 'Preise'];
+  if (/KI-Sprechtraining/.test(rows)) topics.push('KI-Sprechtraining');
+  if (/Prüfungsvorbereitung/.test(rows)) topics.push('Prüfungsvorbereitung');
+  return `DeutschMeister vs ${c.displayName}: ${new Intl.ListFormat('de', { type: 'conjunction' }).format(topics)} im ehrlichen Vergleich.`;
+}
 
 const competitorComparisons = {
   babbel: {
@@ -108,14 +119,14 @@ const competitorComparisons = {
       },
       {
         icon: 'GraduationCap',
-        title: 'Prüfungsfokus, nicht nur Vokabeltraining',
+        title: 'Prüfungsvorbereitung für Goethe, telc und DTZ',
         body: 'DeutschMeister wurde von einem Team von Ärzten in Deutschland gebaut, die den Weg durch die deutschen Sprachprüfungen selbst gegangen sind. Die Inhalte sind auf Goethe, telc und DTZ abgestimmt — nicht auf allgemeines Sprachgefühl.',
       },
     ],
     faq: [
       {
         q: 'Soll ich von Babbel zu DeutschMeister wechseln?',
-        a: 'Wenn dir freies Sprechtraining und Prüfungsvorbereitung wichtig sind — ja. Babbel ist gut für strukturiertes Vokabellernen. Aber wenn du frei sprechen willst und dich auf eine Prüfung vorbereitest, bietet DeutschMeister mehr.',
+        a: 'Wenn dir freies Sprechtraining und Prüfungsvorbereitung wichtig sind — ja. Babbel ist gut für strukturiertes Vokabellernen. Aber wenn du dich auf eine Prüfung vorbereitest, ist DeutschMeister genau darauf ausgerichtet.',
       },
       {
         q: 'Kann ich Babbel und DeutschMeister zusammen nutzen?',
@@ -145,7 +156,7 @@ const competitorComparisons = {
     positioning: 'Gamifiziertes Sprachlern-Spiel mit kostenloser Stufe.',
     priceRange: 'Kostenlos / Super: ab €6,99/Monat im Jahresabo (Stand: Mai 2026)',
     heroHeadline: 'Duolingo macht Spaß. DeutschMeister bereitet gezielt auf Goethe, telc und DTZ vor.',
-    heroSubheadline: 'Duolingo motiviert mit Streaks und Punkten. Aber wenn du Deutsch für Prüfungen, Arbeit oder das echte Leben brauchst — reicht das?',
+    heroSubheadline: 'Duolingo motiviert mit Streaks und Punkten. Aber wenn du Deutsch für Arbeit oder das echte Leben brauchst — reicht das?',
     comparisonTable: [
       { feature: 'KI-Sprechtraining', us: `✓ Mit AI Practice ${PRO_SPEAKING}, freie Gespräche auf deinem Niveau — danach ${EVALUATION}`, them: '○ Roleplay (seit 2026 kostenlos): GPT-basierte Gespräche in Alltagsszenarien, spielerisch' },
       { feature: 'Kostenlose Version', us: `✓ Erste Lektion kostenlos, ${TRIAL_DAYS} Tage AI Practice-Testphase`, them: '✓ Komplett kostenlos nutzbar (mit Werbung und Herzen-System)' },

@@ -6,7 +6,7 @@ import Benefits from '../components/concept/Benefits.astro';
 import ProofCounts from '../components/concept/ProofCounts.astro';
 import RouteBand from '../components/concept/RouteBand.astro';
 import Offers from '../components/concept/Offers.astro';
-import { PROMISE_LINE, PROMISE_REASON } from '../data/marketing.js';
+import { PROMISE_LINE, PROMISE_REASON, LEVELS } from '../data/marketing.js';
 import FirstStop from '../components/linie/FirstStop.astro';
 import { SELLABLE_LEVELS } from '../data/pricing.js';
 import CourseCheckout from '../components/CourseCheckout.astro';
@@ -50,7 +50,7 @@ const jsonLd = [
       </article>)}
     </section>
     <section class="c4-wrap c4-home-path" aria-labelledby="path-h">
-      <div><h2 id="path-h">A clear path,<br /><span>one level at a time</span></h2><p>Build your German step by step, from your first words (A1.1) towards confident communication in everyday life, work, and study (B2.2). Guided courses are available for {onSale} now; the later levels are coming next.</p></div>
+      <div><h2 id="path-h">A clear path,<br /><span>one level at a time</span></h2><p>Build your German step by step, from your first words (A1.1) towards confident communication in everyday life, work, and study (B2.2). Guided courses are available for {onSale} now. The grammar library already covers every level from {LEVELS[0].code} to {LEVELS.at(-1).code}.</p></div>
       <RouteBand />
     </section>
     <div class="c4-wrap"><ProofCounts /></div>

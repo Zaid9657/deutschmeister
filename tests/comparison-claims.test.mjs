@@ -215,3 +215,28 @@ test('a removed competitor claim is removed, not replaced; no row sets our claim
     }
   }
 });
+
+test('a comparison page names only topics its table still compares (title, description, intro)', () => {
+  // The description is built from the rows (comparisonDescription); the intro and
+  // title may not name speaking training or exam preparation unless a row does.
+  const TOPICS = [['KI-Sprechtraining', /Sprechtraining/], ['Prüfungsvorbereitung', /Prüfung/]];
+  for (const { root, data, mod } of twins) {
+    assert.equal(typeof mod.comparisonDescription, 'function', `${root}: comparisonDescription is exported`);
+    for (const [slug, c] of Object.entries(data)) {
+      const rows = c.comparisonTable.map((r) => r.feature).join(' | ');
+      const description = mod.comparisonDescription(c);
+      assert.ok(description.length <= 158, `${root} ${slug}: description length ${description.length}`);
+      for (const [label, re] of TOPICS) {
+        if (re.test(rows)) continue;
+        for (const [where, text] of [['description', description], ['heroSubheadline', c.heroSubheadline]]) {
+          assert.doesNotMatch(text, re, `${root} ${slug}.${where} names ${label}, but no table row compares it`);
+        }
+      }
+    }
+  }
+  assert.match(page, /comparisonDescription\(data\)/, 'the page uses the row-derived description');
+  // Our own exam focus is a statement about us, not a comparison with Babbel.
+  for (const { root, data } of twins) {
+    assert.doesNotMatch(data.babbel.faq.map((f) => f.a).join(' '), /bietet DeutschMeister mehr/, `${root}: "mehr" with no row behind it`);
+  }
+});
