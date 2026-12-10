@@ -7,7 +7,8 @@ import { useSubscription } from '../contexts/SubscriptionContext';
 import { isLevelFree } from '../config/freeTier';
 import SEO from '../components/SEO';
 import { seoProps } from '../data/seoRoutes.js';
-import { FREE_LEVEL_LABEL, LEVEL_COUNT, PODCAST_EPISODE_COUNT, TRIAL_DAYS } from '../data/marketing.js';
+import { LEVEL_COUNT, PODCAST_EPISODE_COUNT } from '../data/marketing.js';
+import { PODCAST_ACCESS_FAQ, PODCAST_ACCESS_SERIES } from '../data/podcastAccess.js';
 import DataState from '../components/DataState';
 import Button from '../components/ui/Button.jsx';
 import Card from '../components/ui/Card.jsx';
@@ -98,7 +99,7 @@ const PodcastsPage = () => {
             "@context": "https://schema.org",
             "@type": "PodcastSeries",
             "name": "DeutschMeister German Learning Podcast",
-            "description": `German language learning podcast with ${PODCAST_EPISODE_COUNT} episodes covering levels A1 to B2. Each episode features native speaker conversations at a defined CEFR level. ${FREE_LEVEL_LABEL} is free; other levels need a purchased course for that level or a qualifying existing subscription.`,
+            "description": `German language learning podcast with ${PODCAST_EPISODE_COUNT} episodes covering levels A1 to B2. Each episode features native speaker conversations at a defined CEFR level. ${PODCAST_ACCESS_SERIES}`,
             "webFeed": "https://deutsch-meister.de/podcast-feed.xml",
             "inLanguage": ["de", "en"],
             "numberOfEpisodes": PODCAST_EPISODE_COUNT,
@@ -128,7 +129,7 @@ const PodcastsPage = () => {
                 "name": "Are the German podcasts free?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": `${FREE_LEVEL_LABEL} podcasts are free without an account. Other levels need a purchased course covering that level or a qualifying existing subscription; the ${TRIAL_DAYS}-day trial covers AI tools, not podcasts.`
+                  "text": `${PODCAST_ACCESS_FAQ}`
                 }
               },
               {
