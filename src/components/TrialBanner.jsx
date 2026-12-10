@@ -68,7 +68,7 @@ const TrialBanner = () => {
   } else {
     urgency = 'normal';
     icon = <Zap className="w-4 h-4 flex-shrink-0 text-siegel" aria-hidden="true" />;
-    message = `You have ${daysRemaining} days of full access remaining.`;
+    message = `You have ${daysRemaining} days of your AI Practice trial left.`;
     bandClass = 'bg-siegel-wash text-siegel-deep border-b border-rule';
     dismissClass = 'text-siegel-deep hover:bg-siegel/10';
   }

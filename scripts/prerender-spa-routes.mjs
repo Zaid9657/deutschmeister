@@ -196,7 +196,7 @@ const LEVEL_TEST_FAQS = [
 
 const PODCAST_FAQS = [
   { q: 'What level are the German podcasts?', a: `We have ${PODCAST_EPISODE_COUNT} podcast episodes covering all levels from A1 (complete beginner) to B2 (upper intermediate). Each episode is labeled with its CEFR level so you can find content that matches your skills.` },
-  { q: 'Are the German podcasts free?', a: `${FREE_LEVEL_LABEL} podcasts are free without an account. Higher levels are available during the ${TRIAL_DAYS}-day trial, with a purchased course covering that level, or with a qualifying existing subscription.` },
+  { q: 'Are the German podcasts free?', a: `${FREE_LEVEL_LABEL} podcasts are free without an account. Other levels need a purchased course covering that level or a qualifying existing subscription; the ${TRIAL_DAYS}-day trial covers AI tools, not podcasts.` },
   // NOTE: do not reinstate a transcript claim here. All 24 episodes in the
   // database have empty transcripts. The 2026-08-16 audit (B-04) removed this
   // claim from src/pages/PodcastsPage.jsx but missed this second, hardcoded
@@ -436,7 +436,7 @@ ${faqSection(LEVEL_TEST_FAQS)}
         '@context': 'https://schema.org',
         '@type': 'PodcastSeries',
         name: 'DeutschMeister German Learning Podcast',
-        description: `German learning podcast: ${PODCAST_EPISODE_COUNT} episodes from A1 to B2, each a natural native-speaker conversation graded to a CEFR level. ${FREE_LEVEL_LABEL} is free; higher levels require a live trial, a purchased course or a qualifying existing subscription.`,
+        description: `German learning podcast: ${PODCAST_EPISODE_COUNT} episodes from A1 to B2, each a natural native-speaker conversation graded to a CEFR level. ${FREE_LEVEL_LABEL} is free; other levels need a purchased course for that level or a qualifying existing subscription.`,
         url: 'https://deutsch-meister.de/podcasts/',
         // webFeed must be an RSS/Atom feed, not the HTML page. The feed is served
         // by netlify/functions/podcast-feed.js via the netlify.toml rewrite.

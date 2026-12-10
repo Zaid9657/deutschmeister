@@ -401,9 +401,15 @@ test('no surface says the trial or AI Practice opens a course (FV-001)', () => {
   // per sentence, so a claim wrapped across two JSX lines is still one claim.
   const TRIAL = String.raw`(?:TRIAL_DAYS|\btrial\b|Testphase|Probezeit)`;
   const ALL = String.raw`\b(?:(?:all|every)\s+(?:\$?\{\w+\}\s+|\d+\s+|of\s+the\s+|the\s+)?(?:CEFR\s+)?(?:levels?|courses?)|alle[nm]?\s+(?:\$?\{\w+\}\s+|\d+\s+)?(?:Stufen|Level|Niveaus?|Niveaustufen|Kurse)|jede[sn]?\s+(?:Stufe|Level|Niveau|Kurs))\b`;
+  const HIGHER = String.raw`\b(?:higher|other|upper|further|remaining)\s+(?:CEFR\s+)?(?:levels?|courses?)\b`;
   const CLAIMS = [
     new RegExp(`${TRIAL}[^.;!?]{0,80}?${ALL}|${ALL}[^.;!?]{0,80}?${TRIAL}`, 'i'),
     /\b(?:AI Practice|trial|Testphase)\b[^.;!?`'"<>]{0,80}\b(?:opens?|unlocks?|öffnet|schaltet)\b/i,
+    // LEARN-003: "N days of full access" (trial banner) and "higher levels are
+    // available during the trial" (podcasts FAQ and JSON-LD) say the same thing
+    // without naming "all levels". "Full access" is banned outright: no plan has it.
+    /\b(?:full|complete|unlimited)\s+access\b/i,
+    new RegExp(`${TRIAL}[^.;!?]{0,80}?${HIGHER}|${HIGHER}[^.;!?]{0,80}?${TRIAL}`, 'i'),
   ];
   const failures = [];
   for (const file of copyFiles()) {
