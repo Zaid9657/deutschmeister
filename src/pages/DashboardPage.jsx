@@ -11,11 +11,12 @@ import { lessonPreview } from '../data/dashboardPractice.js';
 import { GRAMMAR_TOPIC_COUNT } from '../data/marketing.js';
 import { programKeyForCourse } from '../lib/courseNext.js';
 import { STARTING_POINT_KEY } from '../lib/firstRun.js';
-import { dashboardPlan, dashboardCourseLevel } from '../lib/dashboardPlan.js';
+import { dashboardPlan, dashboardCourseLevel, dashboardCourseLevels } from '../lib/dashboardPlan.js';
 import { trialOpensMock } from '../data/modelltestGate.js';
 import { dashboardPath } from '../lib/dashboardPath.js';
 import { readDashboardLevel, selectDashboardLevel } from '../lib/dashboardSelection.js';
 import { readRun } from '../lib/lesson/runState.js';
+import { sendDeviceWork, withDeviceWork } from '../lib/deviceCourseWork.js';
 import { withTimeout } from '../utils/withTimeout.js';
 import { track } from '../lib/analytics';
 import { deriveCurrent, isTopicCompleted, topicPercent, reviewTopic } from '../services/currentPosition';
@@ -124,7 +125,7 @@ export default function DashboardPage() {
 }
 
 function LearnerDashboard({ user }) {
-  const { progress, loading: progressLoading } = useProgress();
+  const { progress, loading: progressLoading, progressError, retryProgress } = useProgress();
   const { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, isInFreeTrial, trialWindowOpen,
     getTrialDaysRemaining, hasActiveSubscription, accountVerified } = useSubscription();
   const [selected, setSelected] = useState(() => readDashboardLevel(user.id));
@@ -140,6 +141,7 @@ function LearnerDashboard({ user }) {
   const retryingHistory = !!stats?.retrying;
   const [exam, setExam] = useState(null);
   const [course, setCourse] = useState(null);
+  const [backOnline, setBackOnline] = useState(0);
   const viewed = useRef(false);
   const cur = useMemo(() => deriveCurrent(progress, profile?.current_level), [progress, profile?.current_level]);
   const examTrack = examTrackByKey(profile?.exam_track);
@@ -147,8 +149,11 @@ function LearnerDashboard({ user }) {
   const choices = COURSE_LEVELS.filter((level) => hasLevelAccess(level));
   const selectedLevel = choices.includes(selected) ? selected : null;
   const args = { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, trialWindowOpen: trialWindowOpen(), selectedLevel, cur, progress,
-    walkLevel: cur.level, startingPoint: user.user_metadata?.[STARTING_POINT_KEY] };
-  const courseLevel = dashboardCourseLevel(args);
+    progressUnknown: !!progressError, walkLevel: cur.level, startingPoint: user.user_metadata?.[STARTING_POINT_KEY] };
+  // A bundle owner's ladder is read whole, so the hero can follow their work (DASH-002).
+  const readKey = dashboardCourseLevels(args).join(',');
+  const doneByLevel = readKey && course?.key === readKey ? course.byLevel : null;
+  const courseLevel = dashboardCourseLevel({ ...args, doneByLevel });
 
   useEffect(() => {
     if (!progressLoading) return undefined;
@@ -176,18 +181,30 @@ function LearnerDashboard({ user }) {
     return () => { live = false; };
   }, [user.id, examKey, retry]);
 
+  // Work finished on this device counts (DASH-003): send it first, as the course home does, and
+  // count what is still waiting. Back online, send and read again.
   useEffect(() => {
-    if (!courseLevel) return;
+    if (!readKey) return;
     let live = true;
-    withTimeout(getProgramProgress(user.id, programKeyForCourse(courseLevel), { unknownOnError: true }))
-      .catch(() => null)
-      .then((done) => { if (live) setCourse({ level: courseLevel, done }); });
+    const levels = readKey.split(',');
+    withTimeout(sendDeviceWork(user.id, levels), 5000).catch(() => null)
+      .then(() => Promise.all(levels.map((l) => withTimeout(getProgramProgress(user.id, programKeyForCourse(l), { unknownOnError: true }))
+        .catch(() => null))))
+      .then((sets) => {
+        if (live) setCourse({ key: readKey, byLevel: Object.fromEntries(levels.map((l, i) => [l, withDeviceWork(sets[i], l, user.id)])) });
+      });
     return () => { live = false; };
-  }, [user.id, courseLevel, retry]);
+  }, [user.id, readKey, retry, backOnline]);
 
-  const loading = progressLoading || !stats || (examKey && exam?.key !== examKey) || (courseLevel && course?.level !== courseLevel);
-  const doneIds = courseLevel && course?.level === courseLevel ? course.done : null;
-  const plan = loading ? null : dashboardPlan({ ...args, doneIds, lessonActivity: stats.lessonActivity, examActivity: exam?.activity });
+  useEffect(() => {
+    const onOnline = () => setBackOnline((n) => n + 1);
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, []);
+
+  const loading = progressLoading || !stats || (examKey && exam?.key !== examKey) || (readKey && !doneByLevel);
+  const doneIds = courseLevel && doneByLevel ? doneByLevel[courseLevel] ?? null : null;
+  const plan = loading ? null : dashboardPlan({ ...args, doneByLevel, lessonActivity: stats.lessonActivity, examActivity: exam?.activity });
   // The profile also decides access (premium, grandfathered A1.1), so an unread
   // profile is as unknown as unread billing: no offer, no lock, no grant.
   const uncertain = !accountVerified;
@@ -205,6 +222,7 @@ function LearnerDashboard({ user }) {
     setCourse(null);
     setExam(null);
     setRetry((n) => n + 1);
+    if (progressError) retryProgress();
   };
   if (uncertain && !verifiedOnce) return <CourseAccessRetry />;
   if (loading) return <div className="mx-auto min-h-screen max-w-6xl px-5 pt-28">
@@ -351,7 +369,8 @@ function LearnerDashboard({ user }) {
           {topicProgress > 0 && <li>{studyCur.nextTopic.titleEn} · {topicProgress}%</li>}
         </ul>
       </details>}
-      <StudyTools level={studyLevel} review={review} cur={studyCur} canPractise={canPractise} canOpen={canOpen} />
+      {/* Unread grammar progress has no "current topic": Review opens the library, not topic 1. */}
+      <StudyTools level={studyLevel} review={review} cur={progressError ? { ...studyCur, nextTopic: null } : studyCur} canPractise={canPractise} canOpen={canOpen} />
     </div>
   );
 }

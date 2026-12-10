@@ -89,14 +89,18 @@ const loadReadingLessons = async () => {
 const fetchProgress = async (userId) => {
   const progress = getInitialProgress();
   const [supabaseGrammarProgress, completedLessonIds, listeningSummary, readingLessons] = await Promise.all([
-    loadUserGrammarProgress(userId),
+    // A failed grammar read is unknown (null), not "no progress" (DASH-005).
+    loadUserGrammarProgress(userId).catch((error) => {
+      console.error('Error loading grammar progress:', error);
+      return null;
+    }),
     loadUserReadingProgress(userId),
     loadListeningSummary(userId),
     loadReadingLessons(),
   ]);
 
   // supabaseGrammarProgress keys are like "a1.1-gt1"
-  Object.entries(supabaseGrammarProgress).forEach(([topicId, topicProgress]) => {
+  Object.entries(supabaseGrammarProgress || {}).forEach(([topicId, topicProgress]) => {
     // topicId format: "a1.1-gt1" → level is everything before the last "-gt"
     const levelMatch = topicId.match(/^(.+)-gt\d+$/);
     if (levelMatch && progress[levelMatch[1]]) {
@@ -114,7 +118,7 @@ const fetchProgress = async (userId) => {
     }
   });
 
-  return { progress, readingTotals, listeningSummary };
+  return { progress, readingTotals, listeningSummary, grammarFailed: supabaseGrammarProgress === null };
 };
 
 export const ProgressProvider = ({ children }) => {
@@ -129,6 +133,10 @@ export const ProgressProvider = ({ children }) => {
   const [readingTotals, setReadingTotals] = useState({});
   // { 'b1.1': { total, completed } } — listening exercises per level
   const [listeningSummary, setListeningSummary] = useState({});
+  // True when the grammar progress could not be read: the map above is then
+  // unknown, not empty. retryProgress reads again.
+  const [progressError, setProgressError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   // A change of account, sign-out included, drops the previous account's
   // numbers in the same render (React's "adjust state while rendering"
@@ -140,6 +148,7 @@ export const ProgressProvider = ({ children }) => {
     setProgress(getInitialProgress());
     setReadingTotals({});
     setListeningSummary({});
+    setProgressError(false);
     setLoading(true);
   }
 
@@ -154,8 +163,12 @@ export const ProgressProvider = ({ children }) => {
           setListeningSummary(loaded.listeningSummary);
           setReadingTotals(loaded.readingTotals);
           setProgress(loaded.progress);
+          setProgressError(loaded.grammarFailed);
         })
-        .catch((error) => console.error('Error loading progress:', error))
+        .catch((error) => {
+          console.error('Error loading progress:', error);
+          if (current) setProgressError(true);
+        })
         .finally(() => { if (current) setLoading(false); });
     } else {
       // Load from localStorage for non-authenticated users
@@ -167,7 +180,13 @@ export const ProgressProvider = ({ children }) => {
       setLoading(false);
     }
     return () => { current = false; };
-  }, [userId]);
+  }, [userId, attempt]);
+
+  const retryProgress = () => {
+    setProgressError(false);
+    setLoading(true);
+    setAttempt((n) => n + 1);
+  };
 
   // Anonymous visitors keep their marks across reloads via localStorage;
   // logged-in users' real progress lives in the per-feature tables.
@@ -307,6 +326,8 @@ export const ProgressProvider = ({ children }) => {
   const value = {
     progress,
     loading,
+    progressError,
+    retryProgress,
     markAsLearned,
     unmarkAsLearned,
     isItemLearned,
