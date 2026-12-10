@@ -20,6 +20,7 @@ import { curriculumFor, curriculumPath } from '../src/data/curricula/index.js';
 import * as pricing from '../src/data/pricing.js';
 import * as levels from '../src/data/courses/levels.js';
 import * as examTracks from '../src/data/examTracks.js';
+import * as modelltestGate from '../src/data/modelltestGate.js';
 import * as dashboardPractice from '../src/data/dashboardPractice.js';
 import * as marketing from '../src/data/marketing.js';
 import * as courseNext from '../src/lib/courseNext.js';
@@ -100,6 +101,7 @@ async function dashboard(env) {
     '../data/pricing.js': pricing,
     '../data/courses/levels.js': levels,
     '../data/examTracks.js': examTracks,
+    '../data/modelltestGate.js': modelltestGate,
     '../data/dashboardPractice.js': dashboardPractice,
     '../data/marketing.js': marketing,
     '../lib/courseNext.js': courseNext,
