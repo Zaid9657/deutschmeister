@@ -257,3 +257,49 @@ test('DASH-004: while a refresh is unverified the kept dashboard sells nothing a
   assert.equal(find(after, 'QuickPractice').length, 1);
   assert.equal(find(after, 'CourseAccessRetry')[0]?.props.inline, true);
 });
+
+test('DASH-005: a progress read that never settles ends in a retry, not "Finding your next step…" forever', async () => {
+  const ok = await account({ getPurchases: async () => [EXAM_PACK], getUserProfile: async () => OLD_PROFILE });
+  const env = { sub: ok.render(), progress: { progress: {}, loading: true }, doneIds: done('a1.1', 5) };
+  const page = await dashboard(env);
+  assert.match(textOf(await page.render()), /Finding your next step/);
+  page.elapse();
+  const stalled = await page.render();
+  const text = textOf(stalled);
+  assert.doesNotMatch(text, /Finding your next step/);
+  assert.match(text, /We could not load your progress/);
+  assert.doesNotMatch(text, /Lesson 1|topic 1/i, 'unknown progress is not a fresh start');
+  const retry = find(stalled, 'button').find((b) => textOf(b) === 'Retry progress');
+  assert.ok(retry, 'a retry button');
+  retry.props.onClick();
+  assert.equal(env.reloaded, 1, 'the retry reads progress again');
+});
+
+// The progress context hands the dashboard a map with no error flag, and the
+// grammar loader returns {} for an error and for "no rows" alike, so the
+// dashboard cannot tell them apart. The fix lives in src/services/grammarService.js
+// and src/contexts/ProgressContext.jsx, outside the dashboard; proposed in
+// website-control/evidence/FIX-DASH-report.md. Kept as a todo so it stays visible.
+test('DASH-005: a failed grammar progress read is distinguishable from no progress', {
+  todo: 'needs an error signal from grammarService/ProgressContext (outside the dashboard files)',
+}, async () => {
+  const source = readFileSync(new URL('../src/services/grammarService.js', import.meta.url), 'utf8')
+    .replace(/^import[^\n]+\n/gm, '').replace(/^export /gm, '');
+  const load = (response) => vm.runInNewContext(`${source}\nloadUserGrammarProgress('learner')`, {
+    supabase: { from: () => ({ select() { return this; }, eq: async () => response }) },
+    console, Map,
+  });
+  const empty = await load({ data: [], error: null });
+  const failed = await load({ data: null, error: { message: 'Failed to fetch' } }).catch((error) => ({ error }));
+  // JSON: each vm realm has its own Object.prototype, which deepEqual would count as a difference.
+  assert.notEqual(JSON.stringify(failed), JSON.stringify(empty), 'an error must not look like a learner with no grammar progress');
+  // What the dashboard does with it today: a B1 owner with progress restarts at topic 1.
+  const purchases = [{ product_key: 'course_b1', status: 'active', created_at: '2026-12-02T10:00:00Z' }];
+  const profile = { current_level: 'B1.1', created_at: '2026-12-01T00:00:00Z' };
+  const cur = currentPosition.deriveCurrent(failed, 'B1.1');
+  const result = plan.dashboardPlan({
+    purchases, profile, cur, walkLevel: cur.level, progress: failed, lessonActivity: true, examActivity: false, doneIds: null,
+    hasLevelAccess: (l) => l.startsWith('b1') || l === 'a1.1', hasFullCourse: (l) => l.startsWith('b1'), hasAccess: false,
+  });
+  assert.notEqual(result.href, `/grammar/b1.1/${cur.topics[0].slug}/`);
+});

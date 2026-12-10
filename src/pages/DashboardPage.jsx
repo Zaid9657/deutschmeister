@@ -32,6 +32,9 @@ import LessonScene from '../components/dashboard/LessonScene.jsx';
 
 const heading = 'font-display text-2xl font-semibold tracking-tight text-siegel-deep sm:text-[1.625rem]';
 const quietLink = 'inline-flex text-center min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-bold text-siegel hover:underline underline-offset-4';
+// The progress context has no timeout of its own. A read that never settles
+// must end in a retry, not in "Finding your next step…" forever.
+const PROGRESS_WAIT_MS = 10000;
 const target = (action) => action.fullLoad ? { href: action.href } : { to: action.href };
 
 function ActionLink({ action, ...props }) {
@@ -129,6 +132,7 @@ function LearnerDashboard({ user }) {
   // practice; only an account never verified gets the full-page retry.
   const [verifiedOnce, setVerifiedOnce] = useState(accountVerified);
   if (accountVerified && !verifiedOnce) setVerifiedOnce(true);
+  const [progressStalled, setProgressStalled] = useState(false);
   const [stats, setStats] = useState(null);
   const [historyRetry, setHistoryRetry] = useState(0);
   const retryingHistory = !!stats?.retrying;
@@ -143,6 +147,12 @@ function LearnerDashboard({ user }) {
   const args = { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, selectedLevel, cur, progress,
     walkLevel: cur.level, startingPoint: user.user_metadata?.[STARTING_POINT_KEY] };
   const courseLevel = dashboardCourseLevel(args);
+
+  useEffect(() => {
+    if (!progressLoading) return undefined;
+    const timer = setTimeout(() => setProgressStalled(true), PROGRESS_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [progressLoading]);
 
   useEffect(() => {
     let live = true;
@@ -196,7 +206,10 @@ function LearnerDashboard({ user }) {
   };
   if (uncertain && !verifiedOnce) return <CourseAccessRetry />;
   if (loading) return <div className="mx-auto min-h-screen max-w-6xl px-5 pt-28">
-    <p role="status">Finding your next step…</p>
+    {progressLoading && progressStalled ? <>
+      <p role="status">We could not load your progress.</p>
+      <button type="button" className={quietLink} onClick={() => window.location.reload()}>Retry progress</button>
+    </> : <p role="status">Finding your next step…</p>}
   </div>;
 
   const path = kind === 'unknown' ? null : dashboardPath(level, doneIds, level && hasFullCourse(level));
