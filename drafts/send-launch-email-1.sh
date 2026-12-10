@@ -69,6 +69,7 @@ PAYLOAD=$(node -e '
     subject,
     body,
     exclude: ["subscribed", "purchased:telc_b1_komplett"],
+    campaignId: "launch-telc-b1-1",
     testMode: testMode === "true",
   }));
 ' "The plan I wish existed when I was studying for my German exam" "$BODY" "$TEST_MODE")

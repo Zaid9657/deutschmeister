@@ -47,6 +47,7 @@ import { schedule } from '@netlify/functions';
 import { recordMailFailure } from './_shared/mailFailure.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { BRAND, emailHeader, ctaCell } from './_shared/brand.mjs';
+import { htmlToText } from './_shared/plainText.mjs';
 import { isBlockedEmail } from './_shared/emailHygiene.mjs';
 import { fetchOptedOutIds } from './_shared/emailOptOut.mjs';
 import { continueToken, TOKEN_TTL_DAYS } from './confirm-continue.mjs';
@@ -105,7 +106,7 @@ export const bodyHtml = (continueUrl) => `<!DOCTYPE html>
         <tr>${emailHeader()}</tr>
         <tr>
           <td style="padding:36px 32px 28px;">
-            ${P('You created a DeutschMeister account a while ago, and the last step — confirming your email — never happened. Until it does, the login page will keep turning you away, which is a frustrating way to not learn German.')}
+            ${P('You started a DeutschMeister account, and the last step — confirming your email — hasn\'t happened yet. Until it does, the login page will keep turning you away, which is a frustrating way to not learn German.')}
             ${P(`The button below finishes it: one click confirms your address and signs you straight in. No password hunt, no digging for an old email.`)}
             <table cellpadding="0" cellspacing="0" style="margin:28px 0;">
               <tr>${ctaCell(continueUrl, 'Activate my account →')}</tr>
@@ -358,13 +359,17 @@ const innerHandler = async (event) => {
     return { statusCode: 200, body: JSON.stringify({ enabled: true, dry: false, sent: 0, failed: 0, welcome }) };
   }
 
-  const items = claimed.map((r) => ({
-    from: FROM_ADDRESS,
-    to: [r.email],
-    reply_to: 'zaid@deutsch-meister.de',
-    subject: SUBJECT,
-    html: bodyHtml(continueUrl(r.id)),
-  }));
+  const items = claimed.map((r) => {
+    const html = bodyHtml(continueUrl(r.id));
+    return {
+      from: FROM_ADDRESS,
+      to: [r.email],
+      reply_to: 'zaid@deutsch-meister.de',
+      subject: SUBJECT,
+      html,
+      text: htmlToText(html),
+    };
+  });
 
   let sent = 0;
   let failed = 0;

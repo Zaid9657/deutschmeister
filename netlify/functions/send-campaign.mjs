@@ -1,5 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { unsubscribeSecret, unsubscribeUrl, unsubscribeHeaders } from './_shared/unsubscribe.mjs';
+import { BRAND } from './_shared/brand.mjs';
+import { htmlToText } from './_shared/plainText.mjs';
 
 const supabaseUrl = process.env.SUPABASE_URL || 'https://omqyueddktqeyrrqvnyq.supabase.co';
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -25,9 +27,9 @@ import { fetchOptedOutIds, withoutOptedOut } from './_shared/emailOptOut.mjs';
 // the /unsubscribe rewrite; the rewrite still serves links already delivered.
 function unsubscribeFooter(unsubUrl) {
   return `
-<p style="margin:24px 0 0;font-size:12px;color:#94a3b8;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
-  You're receiving this because you signed up at <a href="${BASE_URL}" style="color:#94a3b8;">deutsch-meister.de</a>.<br>
-  <a href="${unsubUrl}" style="color:#94a3b8;">Unsubscribe from DeutschMeister emails</a>
+<p style="margin:24px 0 0;font-size:12px;color:${BRAND.graphite};text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  You're receiving this because you signed up at <a href="${BASE_URL}" style="color:${BRAND.graphite};">deutsch-meister.de</a>.<br>
+  <a href="${unsubUrl}" style="color:${BRAND.graphite};">Unsubscribe from DeutschMeister emails</a>
 </p>`;
 }
 
@@ -35,11 +37,13 @@ function unsubscribeFooter(unsubUrl) {
 export function campaignItems(recipients, subject, body) {
   return recipients.map(({ id, email }) => {
     const unsubUrl = unsubscribeUrl(id);
+    const html = body.trim() + unsubscribeFooter(unsubUrl);
     return {
       from: FROM_ADDRESS,
       to: [email],
       subject: subject.trim(),
-      html: body.trim() + unsubscribeFooter(unsubUrl),
+      html,
+      text: htmlToText(html),
       headers: unsubscribeHeaders(unsubUrl),
     };
   });
@@ -101,7 +105,7 @@ export async function fetchAllUserEmails(client = supabase) {
       // Confirmed addresses only — unverified ones are disproportionately
       // typos and spam traps, and bounces cost the sending domain dearly.
       if (email && user.email_confirmed_at && !isBlockedEmail(email)) {
-        users.push({ id: user.id, email });
+        users.push({ id: user.id, email, confirmedAt: user.email_confirmed_at });
       }
     }
 
@@ -127,20 +131,58 @@ const BATCH_SIZE = 100;
 // Resend's batch endpoint: ~1,000 recipients in ~10 requests instead of ~1,000
 // requests spaced a second apart, which never finished inside the function
 // budget and left the operator with no idea who had received the campaign.
-async function sendBatch(resendKey, items) {
-  const res = await fetch('https://api.resend.com/emails/batch', {
+//
+// Every live batch carries a Resend Idempotency-Key built from the operator's
+// campaignId and the batch index (the pattern of daily-sentence.mjs). If the
+// request times out after some batches were accepted and the operator posts the
+// same campaign again, Resend answers the accepted batches from its cache (24 h)
+// and sends nothing for them. Recipients are put in id order so a retry rebuilds
+// the same batches; a batch whose members changed meanwhile is refused with 409
+// and counted as a conflict, never re-sent. Test sends carry no key.
+const CAMPAIGN_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$/;
+
+/** True for a usable campaign id: 3-64 characters, letters, digits, dot, underscore, hyphen. */
+export const isCampaignId = (value) => typeof value === 'string' && CAMPAIGN_ID_RE.test(value);
+
+/**
+ * Confirmation time ascending, then id (as daily-sentence.mjs): a new
+ * confirmation joins the END of the list, so every earlier batch keeps its
+ * members and a retry rebuilds it byte-identical. Returns a new array.
+ */
+export function orderRecipients(list) {
+  return [...list].sort((a, b) => {
+    const ta = Date.parse(a.confirmedAt) || 0;
+    const tb = Date.parse(b.confirmedAt) || 0;
+    if (ta !== tb) return ta - tb;
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  });
+}
+
+/** Resend Idempotency-Key for one live batch of one campaign. Stable across retries. */
+export function campaignBatchKey(campaignId, batchIndex) {
+  if (!isCampaignId(campaignId)) throw new Error(`bad campaign id: ${campaignId}`);
+  if (!Number.isInteger(batchIndex) || batchIndex < 0) throw new Error(`bad batch index: ${batchIndex}`);
+  return `campaign/${campaignId}/batch-${batchIndex}`;
+}
+
+export async function sendBatch(resendKey, items, idempotencyKey, fetchImpl = fetch) {
+  const headers = {
+    'Authorization': `Bearer ${resendKey}`,
+    'Content-Type': 'application/json',
+  };
+  if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
+  const res = await fetchImpl('https://api.resend.com/emails/batch', {
     method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${resendKey}`,
-      'Content-Type': 'application/json',
-    },
+    headers,
     body: JSON.stringify(items),
   });
 
+  if (res.status === 409 && idempotencyKey) return 'conflict';
   if (!res.ok) {
     const text = await res.text();
     throw new Error(`Resend batch ${res.status}: ${text.slice(0, 300)}`);
   }
+  return 'accepted';
 }
 
 export const handler = async (event) => {
@@ -174,9 +216,9 @@ export const handler = async (event) => {
   }
 
   // --- Parse body ---
-  let subject, body, testMode, exclude;
+  let subject, body, testMode, exclude, campaignId;
   try {
-    ({ subject, body, testMode = false, exclude = [] } = JSON.parse(event.body || '{}'));
+    ({ subject, body, testMode = false, exclude = [], campaignId } = JSON.parse(event.body || '{}'));
   } catch {
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid JSON body' }) };
   }
@@ -186,6 +228,14 @@ export const handler = async (event) => {
   }
   if (!body || typeof body !== 'string' || !body.trim()) {
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'body is required' }) };
+  }
+
+  // A live send needs a campaign id: it keys every batch, so a repeat within
+  // 24 h does not re-send the batches Resend already accepted. After 24 h the
+  // keys expire and a repeat mails the whole list again: check Resend first.
+  // Checked before the audience is read; nothing is sent on a 400.
+  if (!testMode && !isCampaignId(campaignId)) {
+    return { statusCode: 400, headers, body: JSON.stringify({ error: 'campaignId is required for a live send (3-64 characters: letters, digits, . _ -)' }) };
   }
 
   if (!UNSUB_SECRET) {
@@ -206,6 +256,7 @@ export const handler = async (event) => {
         recipients = recipients.filter((r) => !excluded.has(r.id));
         console.log(`Excluded ${before - recipients.length} recipients (${JSON.stringify(exclude)})`);
       }
+      recipients = orderRecipients(recipients);
       console.log(`Fetched ${recipients.length} eligible recipients`);
     } catch (err) {
       console.error('Failed to fetch recipients:', err.message);
@@ -215,19 +266,26 @@ export const handler = async (event) => {
   }
 
   if (recipients.length === 0) {
-    return { statusCode: 200, headers, body: JSON.stringify({ sent: 0, failed: 0, errors: [] }) };
+    return { statusCode: 200, headers, body: JSON.stringify({ sent: 0, failed: 0, conflicts: 0, errors: [] }) };
   }
 
   // --- Send ---
   let sent = 0;
   let failed = 0;
+  let conflicts = 0;
   const errors = [];
 
   for (let i = 0; i < recipients.length; i += BATCH_SIZE) {
     const slice = recipients.slice(i, i + BATCH_SIZE);
     const items = campaignItems(slice, subject, body);
+    const key = testMode ? undefined : campaignBatchKey(campaignId, Math.floor(i / BATCH_SIZE));
     try {
-      await sendBatch(resendKey, items);
+      const outcome = await sendBatch(resendKey, items, key);
+      if (outcome === 'conflict') {
+        conflicts += slice.length;
+        console.warn(`Batch ${Math.floor(i / BATCH_SIZE) + 1}: key ${key} already used with other members, not re-sent`);
+        continue;
+      }
       sent += slice.length;
       console.log(`Batch ${Math.floor(i / BATCH_SIZE) + 1}: ${sent}/${recipients.length}`);
     } catch (err) {
@@ -237,11 +295,11 @@ export const handler = async (event) => {
     }
   }
 
-  console.log(`Campaign complete — sent: ${sent}, failed: ${failed}`);
+  console.log(`Campaign complete — sent: ${sent}, failed: ${failed}, conflicts: ${conflicts}`);
 
   return {
     statusCode: 200,
     headers,
-    body: JSON.stringify({ sent, failed, errors }),
+    body: JSON.stringify({ sent, failed, conflicts, errors }),
   };
 };

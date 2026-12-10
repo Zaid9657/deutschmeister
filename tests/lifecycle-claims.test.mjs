@@ -64,6 +64,8 @@ function loadMailer(name, client, deliveries) {
     // welcome phase of confirmation-nudge run before or beside these claims;
     // tests/continue-link.test.mjs and tests/welcome-links.test.mjs cover them.
     withNextPaths: async (_kind, rows) => rows,
+    withLessonActivity: async (_kind, rows) => rows,
+    htmlToText: () => 'test',
     sendWelcomes: async () => ({ sent: 0, failed: 0 }),
     renderHtml: () => 'test', bodyHtml: () => 'test', continueUrl: () => 'https://example.test/',
     reminderKindFor: () => 'course_reminder_2026-10-22',

@@ -1,4 +1,6 @@
 import { createHmac } from 'crypto';
+import { BRAND } from './_shared/brand.mjs';
+import { htmlToText } from './_shared/plainText.mjs';
 import sentences from './data/daily-sentences.json' with { type: 'json' };
 
 const FROM_ADDRESS   = 'DeutschMeister <zaid@deutsch-meister.de>';
@@ -72,7 +74,7 @@ function buildEmail(sentence) {
               </tr>
             </table>
 
-            <p style="margin:0;font-size:13px;color:#94a3b8;line-height:1.6;">
+            <p style="margin:0;font-size:13px;color:${BRAND.graphite};line-height:1.6;">
               The X-Ray tool breaks this sentence into its grammatical parts — cases, roles, and <em>why</em> each word takes the form it does.
             </p>
           </td>
@@ -80,9 +82,9 @@ function buildEmail(sentence) {
 
         <tr>
           <td style="padding:20px 32px;border-top:1px solid #f1f5f9;background:#f8fafc;">
-            <p style="margin:0;font-size:12px;color:#94a3b8;text-align:center;">
-              You're receiving this because you signed up at <a href="${BASE_URL}" style="color:#94a3b8;">deutsch-meister.de</a>.<br>
-              <a href="${unsubUrl}" style="color:#94a3b8;">Unsubscribe from daily sentences</a>
+            <p style="margin:0;font-size:12px;color:${BRAND.graphite};text-align:center;">
+              You're receiving this because you signed up at <a href="${BASE_URL}" style="color:${BRAND.graphite};">deutsch-meister.de</a>.<br>
+              <a href="${unsubUrl}" style="color:${BRAND.graphite};">Unsubscribe from daily sentences</a>
             </p>
           </td>
         </tr>
@@ -125,7 +127,7 @@ export const handler = async (event) => {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: FROM_ADDRESS, to: [to], reply_to: 'zaid199660@gmail.com', subject, html }),
+    body: JSON.stringify({ from: FROM_ADDRESS, to: [to], reply_to: 'zaid199660@gmail.com', subject, html, text: htmlToText(html) }),
   });
 
   if (!res.ok) {

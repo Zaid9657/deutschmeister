@@ -200,7 +200,7 @@ test('the late-trial ended branch speaks Sie and keeps only Lektion 1 free', () 
   try {
     process.env.LIFECYCLE_LATE_TRIAL_ENABLED = 'true';
     process.env.LIFECYCLE_LATE_TRIAL_COHORT_START = '2026-11-01T00:00:00Z';
-    const item = trial.mailItem('trial_ended', { id: USER_ID, email: 'learner@example.test', nextPath: '/course/a1.1/l/2' }, { now: NOW });
+    const item = trial.mailItem('trial_ended', { id: USER_ID, email: 'learner@example.test', nextPath: '/course/a1.1/l/2', hasActivity: true }, { now: NOW });
     assert.equal(item.subject, 'Ihr Lernfortschritt bleibt gespeichert');
     assert.ok(item.html.includes(`<title>${item.subject}</title>`));
     assert.match(item.html, /lang="de"/);
