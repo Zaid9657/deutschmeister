@@ -185,7 +185,7 @@ const LevelTestResults = ({
               Save your results and start practicing at {finalSublevel}
             </p>
             <p className="mx-auto mt-2 max-w-prose text-[0.9375rem] leading-relaxed text-graphite">
-              Create a free account and this result is saved to it. Your first {TRIAL_DAYS} days include
+              Create a free account and this result is saved to it. Your first {TRIAL_DAYS} days include{' '}
               {TRIAL_SPEAKING_SESSIONS} AI speaking sessions.
             </p>
             {/* A plain href, not a router Link: public/attribution.js records
