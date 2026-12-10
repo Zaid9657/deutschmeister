@@ -556,20 +556,24 @@ export function checkSpeakingDead(sessions, now, T = SENTINEL_THRESHOLDS) {
 }
 
 /**
- * Read-aloud scoring is dead: attempts were reserved in the window and none was scored correct.
- * counts: { attempts, correct } for stage 'readaloud' over deadFlowWindowDays. No volume floor.
+ * Read-aloud scoring is dead: attempts were reserved and the scorer never answered. score-readaloud reserves
+ * a row (correct false, error_tag null) before the speech-to-text call and only updates it when scoring
+ * succeeds, so a provider failure leaves it unscored, while a learner's genuine miss is written as
+ * error_tag 'Aussprache'. counts: stage 'readaloud' over deadFlowWindowDays,
+ * scored = correct OR error_tag 'Aussprache', unscored = NOT correct AND error_tag IS NULL.
+ * Fires at deadFlowMinUnscored or more unscored and none scored; any scored attempt means the scorer works.
  */
-export function checkReadAloudDead({ attempts, correct }, now, T = SENTINEL_THRESHOLDS) {
-  if (!attempts) {
-    return { incidents: [], passing: [], skipped: [{ check: 'flow:readaloud-dead', reason: `no read-aloud attempt in ${T.deadFlowWindowDays} days — not judged.` }] };
+export function checkReadAloudDead({ scored, unscored }, now, T = SENTINEL_THRESHOLDS) {
+  if (scored > 0) return ok(['flow:readaloud-dead']);
+  if (unscored < T.deadFlowMinUnscored) {
+    return { incidents: [], passing: [], skipped: [{ check: 'flow:readaloud-dead', reason: `${unscored} unscored read-aloud attempt(s) and none scored in ${T.deadFlowWindowDays} days — fewer than ${T.deadFlowMinUnscored}, not judged.` }] };
   }
-  if (correct > 0) return ok(['flow:readaloud-dead']);
   return {
     incidents: [incident({
       key: `flow:readaloud-dead:${dayOf(now)}`, checkId: 'flow:readaloud-dead', owner: 'product', severity: 'medium',
-      title: `${attempts} read-aloud attempt(s) in ${T.deadFlowWindowDays} days, none scored correct`,
-      detail: { attempts, correct: 0, windowDays: T.deadFlowWindowDays },
-      hint: 'score-readaloud function log; the speech-to-text provider key and balance (same provider as speaking); the 80 % pass line (CORRECT_PCT).',
+      title: `${unscored} read-aloud attempt(s) in ${T.deadFlowWindowDays} days were never scored, none scored`,
+      detail: { unscored, scored: 0, windowDays: T.deadFlowWindowDays },
+      hint: 'score-readaloud function log; the speech-to-text provider key and balance (same provider as speaking). A learner who simply misses the 80 % line does not count: that is scored.',
     })],
     passing: [],
   };

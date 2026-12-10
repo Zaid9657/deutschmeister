@@ -285,9 +285,13 @@ export async function runChecks({ db, fetchImpl, env, now }) {
     }),
     run('flow:readaloud-dead', async () => {
       const since = iso(nowMs - T.deadFlowWindowDays * 24 * HOUR);
-      const attempts = await exactCount(() => counting(db, 'lesson_attempts').eq('stage', 'readaloud').gte('created_at', since));
-      const correct = await exactCount(() => counting(db, 'lesson_attempts').eq('stage', 'readaloud').eq('correct', true).gte('created_at', since));
-      return checkReadAloudDead({ attempts, correct }, now);
+      const rows = () => counting(db, 'lesson_attempts').eq('stage', 'readaloud').gte('created_at', since);
+      const [correct, missed, unscored] = await Promise.all([
+        exactCount(() => rows().eq('correct', true)),
+        exactCount(() => rows().eq('correct', false).eq('error_tag', 'Aussprache')),
+        exactCount(() => rows().eq('correct', false).is('error_tag', null)),
+      ]);
+      return checkReadAloudDead({ scored: correct + missed, unscored }, now);
     }),
 
     // g. the team's dead-man switch (roadmap r17): no heartbeat for 8 h → critical, owner supervisor

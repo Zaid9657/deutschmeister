@@ -461,7 +461,7 @@ function healthyWorld() {
     speaking_sessions: sessions,
     speaking_evaluations: sessions.map((s) => ({ session_token: s.session_token, score: 75, created_at: ago(2.9) })),
     // Read-aloud still scores: one correct attempt in the last 7 days.
-    lesson_attempts: [{ id: 1, stage: 'readaloud', correct: true, created_at: ago(30) }],
+    lesson_attempts: [{ id: 1, stage: 'readaloud', correct: true, error_tag: null, created_at: ago(30) }],
     agent_incidents: [],
     // The team is awake: the 09:50 supervisor wake wrote its heartbeat.
     agent_heartbeats: [{ id: 1, agent: 'orchestrator', wake: '2026-09-29 09:50 supervisor', note: null, created_at: ago(0.8) }],
@@ -1500,17 +1500,29 @@ test('speaking dead: the October-December outage shape (4 sessions a day, none w
   assert.equal(checkSpeakingDead(outage, NOW).incidents.length, 1);
 });
 
-test('read-aloud dead: 0 attempts -> not judged; attempts and none correct -> incident; any correct -> pass', () => {
-  assert.deepEqual(checkReadAloudDead({ attempts: 0, correct: 0 }, NOW).incidents, []);
-  assert.equal(checkReadAloudDead({ attempts: 0, correct: 0 }, NOW).skipped[0].check, 'flow:readaloud-dead');
-  const dead = checkReadAloudDead({ attempts: 225, correct: 0 }, NOW);
+test('read-aloud dead: 3+ never-scored attempts and none scored -> incident; a genuine miss is not a failure', () => {
+  // scored = correct OR error_tag 'Aussprache' (score-readaloud wrote it); unscored = correct false, error_tag null
+  // (the reserved row a provider failure leaves behind).
+  const quiet = checkReadAloudDead({ scored: 0, unscored: 0 }, NOW);
+  assert.deepEqual(quiet.incidents, []);
+  assert.deepEqual(quiet.passing, []);
+  assert.equal(quiet.skipped[0].check, 'flow:readaloud-dead');
+  assert.deepEqual(checkReadAloudDead({ scored: 0, unscored: 2 }, NOW).incidents, [], 'two failures are below the floor');
+
+  const dead = checkReadAloudDead({ scored: 0, unscored: 225 }, NOW);
   assert.equal(dead.incidents.length, 1);
   assert.equal(dead.incidents[0].key, `flow:readaloud-dead:${DAY}`);
   assert.equal(dead.incidents[0].severity, 'medium');
-  assert.equal(checkReadAloudDead({ attempts: 1, correct: 0 }, NOW).incidents.length, 1, 'no volume floor');
-  const alive = checkReadAloudDead({ attempts: 9, correct: 1 }, NOW);
-  assert.deepEqual(alive.incidents, []);
-  assert.deepEqual(alive.passing, ['flow:readaloud-dead']);
+  assert.equal(checkReadAloudDead({ scored: 0, unscored: 3 }, NOW).incidents.length, 1, 'three is enough');
+
+  // a weak learner: every attempt scored, all misses -> the provider works, no incident, and it is a pass
+  const weak = checkReadAloudDead({ scored: 3, unscored: 0 }, NOW);
+  assert.deepEqual(weak.incidents, []);
+  assert.deepEqual(weak.passing, ['flow:readaloud-dead']);
+  // some failures but the scorer answered at least once: working
+  const mixed = checkReadAloudDead({ scored: 1, unscored: 40 }, NOW);
+  assert.deepEqual(mixed.incidents, []);
+  assert.deepEqual(mixed.passing, ['flow:readaloud-dead']);
 });
 
 test('dead flows end to end: the sentinel records both incidents through the existing mechanism, mutes by check_id, resolves on recovery', async () => {
@@ -1518,10 +1530,12 @@ test('dead flows end to end: the sentinel records both incidents through the exi
   world.speaking_sessions = [...world.speaking_sessions.map((r) => ({ ...r, user_turns: 0, status: 'cancelled', created_at: ago(30) }))];
   world.speaking_evaluations = [];
   world.lesson_attempts = [
-    { id: 1, stage: 'readaloud', correct: false, created_at: ago(40) },
-    { id: 2, stage: 'readaloud', correct: false, created_at: ago(20) },
-    { id: 3, stage: 'practice', correct: true, created_at: ago(20) },
-    { id: 4, stage: 'readaloud', correct: true, created_at: ago(24 * 9) }, // outside the 7-day window
+    { id: 1, stage: 'readaloud', correct: false, error_tag: null, created_at: ago(40) },
+    { id: 2, stage: 'readaloud', correct: false, error_tag: null, created_at: ago(20) },
+    { id: 5, stage: 'readaloud', correct: false, error_tag: null, created_at: ago(10) },
+    { id: 3, stage: 'practice', correct: true, error_tag: null, created_at: ago(20) },
+    { id: 4, stage: 'readaloud', correct: true, error_tag: null, created_at: ago(24 * 9) }, // outside the 7-day window
+    { id: 6, stage: 'readaloud', correct: false, error_tag: 'Aussprache', created_at: ago(24 * 9) }, // outside too
   ];
   const db = fakeDb(world);
   const f = fakeFetch();
@@ -1541,8 +1555,21 @@ test('dead flows end to end: the sentinel records both incidents through the exi
 
   // recovery: a turn and a correct attempt resolve both
   db.tables.speaking_sessions[0].user_turns = 2;
-  db.tables.lesson_attempts.push({ id: 9, stage: 'readaloud', correct: true, created_at: ago(1) });
+  db.tables.lesson_attempts.push({ id: 9, stage: 'readaloud', correct: false, error_tag: 'Aussprache', created_at: ago(1) }); // the scorer answered: a genuine miss
   await run(db, f, { now: new Date(NOW.getTime() + 3600000) });
   const open = db.tables.agent_incidents.filter((r) => !r.resolved_at && /dead/.test(r.check_id));
   assert.deepEqual(open, []);
+});
+
+test('read-aloud dead end to end: genuine misses (error_tag) never raise it, three unscored rows with nothing scored do', async () => {
+  const mk = (rows) => { const w = healthyWorld(); w.lesson_attempts = rows; return fakeDb(w); };
+  const missed = mk(['a', 'b', 'c', 'd'].map((x, i) => ({ id: i, stage: 'readaloud', correct: false, error_tag: 'Aussprache', created_at: ago(5 + i) })));
+  await run(missed, fakeFetch());
+  assert.ok(!missed.tables.agent_incidents.some((r) => r.check_id === 'flow:readaloud-dead'), 'scored misses only: the scorer works');
+  const failed = mk([1, 2, 3].map((i) => ({ id: i, stage: 'readaloud', correct: false, error_tag: null, created_at: ago(5 + i) })));
+  await run(failed, fakeFetch());
+  assert.ok(failed.tables.agent_incidents.some((r) => r.check_id === 'flow:readaloud-dead'));
+  const two = mk([1, 2].map((i) => ({ id: i, stage: 'readaloud', correct: false, error_tag: null, created_at: ago(5 + i) })));
+  await run(two, fakeFetch());
+  assert.ok(!two.tables.agent_incidents.some((r) => r.check_id === 'flow:readaloud-dead'), 'below the floor');
 });
