@@ -88,6 +88,8 @@ const WHY_ICON = { Mic: '🎤', ScanSearch: '🔍', GraduationCap: '🎓', Brain
 const statusColor = (t) => (t.startsWith('✓') ? 'text-accent-limette-ink' : t.startsWith('✗') ? 'text-accent-himbeer-ink' : t.startsWith('○') ? 'text-accent-aprikose-ink' : 'text-graphite');
 const statusSymbol = (t) => (t.startsWith('✓') ? '✓' : t.startsWith('✗') ? '✗' : t.startsWith('○') ? '○' : '');
 const strip = (t) => t.replace(/^[✓✗○]\s*/, '');
+// Spoken name of the symbol (the glyph itself is aria-hidden).
+const statusWord = (t) => (t.startsWith('✓') ? 'Ja: ' : t.startsWith('✗') ? 'Nein: ' : t.startsWith('○') ? 'Teilweise: ' : '');
 
 // Accent tiles for the "why us" blocks rotate through the candy palette
 // (rule 2: energy, never meaning).
@@ -151,25 +153,25 @@ const STATS = [
         <h2 id="cmp-table-h" class="reveal mb-8 text-center font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] sm:text-[2.125rem]">Feature-Vergleich</h2>
 
         <!-- Desktop table -->
-        <div class="reveal hidden md:block" style="--rd:100ms">
-          <div class="grid grid-cols-3 border-b border-ink">
-            <div class="py-3 pr-4 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">Feature</div>
-            <div class="bg-siegel-wash px-4 py-3 font-display text-base font-semibold text-ink">DeutschMeister</div>
-            <div class="px-4 py-3 text-[0.9375rem] font-normal text-graphite">{data.displayName}</div>
+        <div class="reveal hidden md:block" style="--rd:100ms" role="table" aria-labelledby="cmp-table-h">
+          <div class="grid grid-cols-3 border-b border-ink" role="row">
+            <div role="columnheader" class="py-3 pr-4 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">Feature</div>
+            <div role="columnheader" class="bg-siegel-wash px-4 py-3 font-display text-base font-semibold text-ink">DeutschMeister</div>
+            <div role="columnheader" class="px-4 py-3 text-[0.9375rem] font-normal text-graphite">{data.displayName}</div>
           </div>
           {data.comparisonTable.map((row) => (
-            <div class="grid grid-cols-3 border-b border-rule">
-              <div class="py-3.5 pr-4 text-sm font-normal text-graphite">{row.feature}</div>
-              <div class="bg-siegel-wash px-4 py-3.5 text-sm font-semibold text-ink">
+            <div class="grid grid-cols-3 border-b border-rule" role="row">
+              <div role="rowheader" class="py-3.5 pr-4 text-sm font-normal text-graphite">{row.feature}</div>
+              <div role="cell" class="bg-siegel-wash px-4 py-3.5 text-sm font-semibold text-ink">
                 <div class="flex items-start gap-2">
-                  <span class={`${statusColor(row.us)} flex-shrink-0 font-data font-bold`}>{statusSymbol(row.us)}</span>
-                  <span>{strip(row.us)}</span>
+                  <span aria-hidden="true" class={`${statusColor(row.us)} flex-shrink-0 font-data font-bold`}>{statusSymbol(row.us)}</span>
+                  <span><span class="sr-only">{statusWord(row.us)}</span>{strip(row.us)}</span>
                 </div>
               </div>
-              <div class="px-4 py-3.5 text-sm text-graphite">
+              <div role="cell" class="px-4 py-3.5 text-sm text-graphite">
                 <div class="flex items-start gap-2">
-                  <span class={`${statusColor(row.them)} flex-shrink-0 font-data font-bold`}>{statusSymbol(row.them)}</span>
-                  <span>{strip(row.them)}</span>
+                  <span aria-hidden="true" class={`${statusColor(row.them)} flex-shrink-0 font-data font-bold`}>{statusSymbol(row.them)}</span>
+                  <span><span class="sr-only">{statusWord(row.them)}</span>{strip(row.them)}</span>
                 </div>
               </div>
             </div>
@@ -183,14 +185,14 @@ const STATS = [
               <p class="mb-3 text-sm font-semibold text-ink">{row.feature}</p>
               <div class="space-y-2">
                 <div class="flex items-start gap-2 rounded-md bg-siegel-wash px-2 py-1.5">
-                  <span class="mt-0.5 min-w-[24px] font-data text-[0.6875rem] font-bold text-siegel-deep">DM</span>
-                  <span class={`${statusColor(row.us)} flex-shrink-0 font-data font-bold`}>{statusSymbol(row.us)}</span>
-                  <span class="text-sm font-semibold text-ink">{strip(row.us)}</span>
+                  <span aria-hidden="true" class="mt-0.5 min-w-[24px] font-data text-[0.6875rem] font-bold text-siegel-deep">DM</span>
+                  <span aria-hidden="true" class={`${statusColor(row.us)} flex-shrink-0 font-data font-bold`}>{statusSymbol(row.us)}</span>
+                  <span class="text-sm font-semibold text-ink"><span class="sr-only">DeutschMeister: {statusWord(row.us)}</span>{strip(row.us)}</span>
                 </div>
                 <div class="flex items-start gap-2 px-2 py-1.5">
-                  <span class="mt-0.5 min-w-[24px] font-data text-[0.6875rem] font-bold text-graphite">{data.displayName.substring(0, 2).toUpperCase()}</span>
-                  <span class={`${statusColor(row.them)} flex-shrink-0 font-data font-bold`}>{statusSymbol(row.them)}</span>
-                  <span class="text-sm text-graphite">{strip(row.them)}</span>
+                  <span aria-hidden="true" class="mt-0.5 min-w-[24px] font-data text-[0.6875rem] font-bold text-graphite">{data.displayName.substring(0, 2).toUpperCase()}</span>
+                  <span aria-hidden="true" class={`${statusColor(row.them)} flex-shrink-0 font-data font-bold`}>{statusSymbol(row.them)}</span>
+                  <span class="text-sm text-graphite"><span class="sr-only">{data.displayName}: {statusWord(row.them)}</span>{strip(row.them)}</span>
                 </div>
               </div>
             </div>
