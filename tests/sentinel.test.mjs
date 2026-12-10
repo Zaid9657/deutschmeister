@@ -475,7 +475,10 @@ const ENV = {
   CONFIRM_NUDGE_ENABLED: 'true',
   COURSE_REMINDER_ENABLED: 'true',
 };
-const SCHEDULED = { httpMethod: 'POST', body: JSON.stringify({ next_run: '2026-09-29T11:50:00Z' }) };
+// The scheduler's own call carries no secret and gets a counts-only body (SEC-001); most tests below
+// read the full body, so their default run is the same scheduled call made with the secret.
+const SCHEDULED_BARE = { httpMethod: 'POST', body: JSON.stringify({ next_run: '2026-09-29T11:50:00Z' }) };
+const SCHEDULED = { ...SCHEDULED_BARE, queryStringParameters: { secret: ENV.CAMPAIGN_SECRET } };
 
 /** Fake fetch: the site pages (overridable per path) and the Resend API. */
 function fakeFetch(overrides = {}) {
@@ -1411,4 +1414,41 @@ test('THRESHOLD_HOURS (8) is strictly above the longest scheduled gap between or
     const r = checkHeartbeat({ last: new Date(last).toISOString() }, new Date(t));
     assert.deepEqual(r.incidents, [], `sentinel run ${new Date(t).toISOString()} saw a heartbeat ${((t - last) / 3600000).toFixed(2)} h old`);
   }
+});
+
+// SEC-001: the scheduler's own call (and a forged one) has no secret; its body is counts only.
+test('SEC-001: a normal run without the secret answers counts only (no title, skip reason, error text); with the secret unchanged', async () => {
+  const mk = () => {
+    const world = healthyWorld();
+    world.webhook_logs.push({ id: 77, event_type: 'order_created', processed: false, error: 'purchases insert failed', created_at: ago(1), data_id: '555' });
+    return fakeDb(world);
+  };
+  const pages = { '/pricing/': { status: 500, html: '' } };
+  const dbA = mk(); const fA = fakeFetch(pages);
+  const bareRes = await run(dbA, fA, { event: SCHEDULED_BARE });
+  assert.equal(bareRes.statusCode, 200);
+  const bare = body(bareRes);
+  assert.ok(bare.claimed >= 2 && bare.emailed >= 1, JSON.stringify(bare));
+  assert.equal(typeof bare.skipped, 'number');
+  assert.doesNotMatch(bareRes.body, /pricing|webhook|purchases insert|answers HTTP|title|incidents/i);
+
+  const dbB = mk(); const fB = fakeFetch(pages);
+  const full = body(await run(dbB, fB));
+  assert.ok(Array.isArray(full.skipped), 'with the secret the full body is unchanged');
+  assert.equal(full.claimed, bare.claimed);
+  assert.deepEqual(dbA.tables.agent_incidents.map((r) => r.key), dbB.tables.agent_incidents.map((r) => r.key), 'identical incident rows');
+  assert.equal(fA.mails.length, fB.mails.length, 'identical mails');
+});
+
+test('SEC-001: the db-down 500 answers without incident titles or the database error text unless the secret is present', async () => {
+  const down = () => fakeDb(healthyWorld(), { fail: '*', failMessage: OUTAGE });
+  const bare = await run(down(), fakeFetch(), { event: SCHEDULED_BARE });
+  assert.equal(bare.statusCode, 500);
+  const b = body(bare);
+  assert.equal(b.dbDown, true);
+  assert.equal(b.failed, true);
+  assert.doesNotMatch(bare.body, /paused|fetch failed|undici|incidents|"error"/);
+  const full = body(await run(down(), fakeFetch()));
+  assert.equal(full.error, OUTAGE, 'with the secret the error text stays');
+  assert.ok(Array.isArray(full.incidents));
 });

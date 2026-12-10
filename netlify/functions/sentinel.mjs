@@ -409,6 +409,16 @@ async function sendDigest(fetchImpl, { resendKey, to, subject, text }) {
 
 // ─── handler ─────────────────────────────────────────────────────────────────
 
+/** Counts only: no incident titles, no skip reasons, no error text. */
+export function briefBody({ error, incidents, skipped, dbError, ...rest }) {
+  return {
+    ...rest,
+    ...(Array.isArray(incidents) ? { found: incidents.length } : {}),
+    ...(Array.isArray(skipped) ? { skipped: skipped.length } : {}),
+    ...(error || dbError ? { failed: true } : {}),
+  };
+}
+
 /** The whole run, with every dependency injectable (tests pass a fake db and fetch). */
 export async function runSentinel({ event = {}, env = process.env, db = serviceClient, fetchImpl = globalThis.fetch, now = new Date() } = {}) {
   const headers = corsHeaders(event);
@@ -433,6 +443,8 @@ export async function runSentinel({ event = {}, env = process.env, db = serviceC
     return reply(401, { error: 'Unauthorized' });
   }
   const dry = qs.dry === '1';
+  // SEC-001: without the secret (the scheduler, or a forger) the body is counts only; the log keeps the detail.
+  const brief = (body) => (secretOk ? body : briefBody(body));
 
   const { incidents, passing, skipped, dbError } = await runChecks({ db, fetchImpl, env, now });
   const summary = incidents.map((i) => ({ key: i.key, owner_agent: i.owner_agent, severity: i.severity, title: i.title, mailed_elsewhere: i.mailed_elsewhere }));
@@ -443,7 +455,7 @@ export async function runSentinel({ event = {}, env = process.env, db = serviceC
   // only the stateless fallback.
   if (dbError) {
     const fb = await sendDbDownFallback(fetchImpl, env, dbError, now);
-    return reply(500, { enabled: true, dbDown: true, error: dbError, ...fb, incidents: summary, skipped });
+    return reply(500, brief({ enabled: true, dbDown: true, error: dbError, ...fb, incidents: summary, skipped }));
   }
 
   let recorded;
@@ -454,7 +466,7 @@ export async function runSentinel({ event = {}, env = process.env, db = serviceC
     // (or not migrated): send the fallback instead.
     console.error('[sentinel] recording failed — no digest:', e.message);
     const fb = await sendDbDownFallback(fetchImpl, env, e.message, now);
-    return reply(500, { enabled: true, dbDown: true, error: e.message, ...fb, incidents: summary, skipped });
+    return reply(500, brief({ enabled: true, dbDown: true, error: e.message, ...fb, incidents: summary, skipped }));
   }
 
   const { mail, mailedElsewhere, muted } = selectForMail(recorded.claimed, parseMute(env.SENTINEL_MUTE));
@@ -464,11 +476,11 @@ export async function runSentinel({ event = {}, env = process.env, db = serviceC
     muted: muted.length, emailed: 0, skipped,
   };
 
-  if (mail.length === 0) return reply(200, out);
+  if (mail.length === 0) return reply(200, brief(out));
   const to = String(env.OWNER_ALERT_EMAIL || '').trim();
   if (!to || !env.RESEND_API_KEY) {
     console.error(`[sentinel] ${!to ? 'OWNER_ALERT_EMAIL' : 'RESEND_API_KEY'} not set — ${mail.length} incident(s) recorded, not mailed`);
-    return reply(200, { ...out, notMailed: mail.length });
+    return reply(200, brief({ ...out, notMailed: mail.length }));
   }
 
   const { subject, text } = renderDigest(mail, now, { siteUrl: env.SITE_URL || 'https://deutsch-meister.de', muted: muted.length });
@@ -478,7 +490,7 @@ export async function runSentinel({ event = {}, env = process.env, db = serviceC
     if (error) console.error('[sentinel] notified_at update failed:', error.message);
   }
   console.log('[sentinel]', JSON.stringify({ ...out, skipped: skipped.length, emailed: sent ? mail.length : 0 }));
-  return reply(200, { ...out, emailed: sent ? mail.length : 0 });
+  return reply(200, brief({ ...out, emailed: sent ? mail.length : 0 }));
 }
 
 /** Only the scheduler's own calls carry next_run (see runSentinel). */
