@@ -74,7 +74,7 @@ const ComprehensionQuestions = ({ questions }) => {
                     {index + 1}
                   </span>
                   <div className="flex-1">
-                    <p className="font-bold text-ink">
+                    <p lang="de" className="font-bold text-ink">
                       {q.question_de}
                     </p>
                     {q.question_en && (

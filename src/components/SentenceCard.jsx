@@ -58,7 +58,7 @@ const SentenceCard = ({ sentence, level }) => {
           {/* German sentence */}
           <div className="mb-4">
             <div className="flex items-start justify-between gap-4">
-              <p className="font-body text-[1.1875rem] font-medium leading-[1.7] tracking-[0.01em] text-ink">
+              <p lang="de" className="font-body text-[1.1875rem] font-medium leading-[1.7] tracking-[0.01em] text-ink">
                 {sentence.german}
               </p>
               <button

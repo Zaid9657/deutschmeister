@@ -400,7 +400,7 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
           {currentQuestions.map((question, qIndex) => (
             <Card key={question.id} className="p-4">
               <p className="text-[0.9375rem] font-bold leading-snug text-ink">
-                {qIndex + 1}. {question.question_text}
+                {qIndex + 1}. <span lang="de">{question.question_text}</span>
               </p>
               <div className="mt-3 flex flex-col gap-2">
                 {question.options?.map((option, oIndex) => {
@@ -421,7 +421,7 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
                       className={optionClass(isSelected)}
                       onClick={() => handleAnswerSelect(question.id, option)}
                     >
-                      <span className="text-[0.9375rem] leading-snug text-ink">{option}</span>
+                      <span lang="de" className="text-[0.9375rem] leading-snug text-ink">{option}</span>
                     </button>
                   );
                 })}
