@@ -1,5 +1,6 @@
 import { AUTH_CONTINUITY_ENABLED } from './authContinuityFlag.js';
 import { isSafeReturnPath } from './returnPath.js';
+import { trialOpensMock } from '../data/modelltestGate.js';
 // The first-run decision (work order #6, docs/SCORECARD.md §3): what ONE thing
 // a signed-in learner with no lesson activity is asked to do. Pure, so
 // tests/first-run.test.mjs pins it without React; the dashboard's first-run
@@ -110,7 +111,7 @@ const placement = () => ({ kind: 'placement', href: PLACEMENT_HREF, fullLoad: fa
 export function firstRunAction(args = {}) {
   const fallback = courseFirstRunAction(args);
   if (!fallback) return null;
-  const { examTrack, hasLevelAccess, examActivity } = args;
+  const { examTrack, hasLevelAccess, inFreeTrial, examActivity } = args;
   const track = examTrackByKey(examTrack);
   if (!track) return fallback;
   // The exam task is a FIRST task. Once the learner has written a letter or
@@ -123,7 +124,9 @@ export function firstRunAction(args = {}) {
   // needs trial/paid access. Use the band's top sublevel for both task types,
   // matching ExamSubscriptionGuard and avoiding the always-free A1.1 gate.
   const gateLevel = track.sublevels[track.sublevels.length - 1];
-  const examOpen = typeof hasLevelAccess === 'function' && hasLevelAccess(gateLevel);
+  // A live trial also opens a B-level mock, the card's destination only when there is no writing task.
+  const examOpen = (typeof hasLevelAccess === 'function' && hasLevelAccess(gateLevel))
+    || (!task && trialOpensMock(track.slug, inFreeTrial));
   if (!examOpen || (!task && !track.hasMock)) return fallback;
 
   const { alternative: _alternative, ...alternative } = fallback;
@@ -183,7 +186,7 @@ export const onboardingExitPath = (exitPath, preferences = {}) => {
  * guard still decides access; a locked exam must not become a beginner course.
  * telc B1 starts with the same Kurztest as unit 1 of its training route.
  */
-export function onboardingGoalAction({ examTrack, currentLevel, startingPoint, hasLevelAccess, language = 'de' } = {}) {
+export function onboardingGoalAction({ examTrack, currentLevel, startingPoint, hasLevelAccess, inFreeTrial, language = 'de' } = {}) {
   const isGerman = String(language).startsWith('de');
   const track = examTrackByKey(examTrack);
   if (track) {
@@ -195,7 +198,8 @@ export function onboardingGoalAction({ examTrack, currentLevel, startingPoint, h
       label: isGerman
         ? `${track.nameDe} – ${track.key === 'telc_b1' ? 'Einheit 1: Kurztest' : task ? 'erste Schreibaufgabe' : 'Kurztest'} öffnen`
         : `Open ${track.nameDe} — ${task ? 'first writing task' : 'short practice test'}`,
-      locked: typeof hasLevelAccess !== 'function' || !hasLevelAccess(gateLevel),
+      locked: (typeof hasLevelAccess !== 'function' || !hasLevelAccess(gateLevel))
+        && !(!task && trialOpensMock(track.slug, inFreeTrial)),
     };
   }
   // An experienced learner without an exam choice is offered placement, never

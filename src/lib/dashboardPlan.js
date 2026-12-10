@@ -3,7 +3,7 @@ import { levelToSlug } from '../data/courseContents.js';
 import { courseFor } from '../data/courses/index.js';
 import { curriculumFor, curriculumPath } from '../data/curricula/index.js';
 import { examTrackByKey } from '../data/examTracks.js';
-import { resolveModelltestGate } from '../data/modelltestGate.js';
+import { resolveModelltestGate, trialOpensMock } from '../data/modelltestGate.js';
 import { courseForProduct, COURSES, levelsForProduct, ownedPurchases, ownsExamProgramme } from '../data/pricing.js';
 import { deriveCurrent } from '../services/currentPosition.js';
 import { courseLevelFor, courseNextStep } from './courseNext.js';
@@ -41,7 +41,7 @@ const link = (href, cta, fullLoad = false) => ({ href, cta, fullLoad });
 const plan = (kind, level, target, title, detail, secondary = null, step = null) =>
   ({ kind, level, ...target, title, detail, secondary, step });
 
-function examPlan({ purchases, profile, hasFullCourse, hasAccess, examActivity }) {
+function examPlan({ purchases, profile, hasFullCourse, hasAccess, inFreeTrial, examActivity }) {
   const products = ownedPurchases(purchases);
   const pack = products.map((p) => courseForProduct(p.product_key))
     .find((product) => product?.home && !product.levels.length && product.exams?.length);
@@ -54,7 +54,8 @@ function examPlan({ purchases, profile, hasFullCourse, hasAccess, examActivity }
   const track = examTrackByKey(profile?.exam_track);
   if (!track) return null;
   const gate = resolveModelltestGate(track.slug);
-  const open = gate && ((gate.gateLevel ? hasFullCourse(gate.gateLevel) : hasAccess) || ownsExamProgramme(products, track.slug));
+  const open = gate && ((gate.gateLevel ? hasFullCourse(gate.gateLevel) : hasAccess) || ownsExamProgramme(products, track.slug)
+    || trialOpensMock(track.slug, inFreeTrial));
   const guide = link(`/pruefung/${track.slug}/`, 'Explore the exam', true);
   const mock = link(`/modelltest/${track.slug}`, 'Open practice test');
   if (open && examActivity === false) {

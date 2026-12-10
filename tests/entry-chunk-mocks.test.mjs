@@ -50,7 +50,7 @@ test('every course test has a gate, and a track without a mock has none', () => 
 
 test('the guard and the gate import no mock content', () => {
   const guard = read('src/components/ExamSubscriptionGuard.jsx');
-  assert.match(guard, /import \{ resolveModelltestGate \} from '\.\.\/data\/modelltestGate';/);
+  assert.match(guard, /import \{ resolveModelltestGate, trialOpensMock \} from '\.\.\/data\/modelltestGate';/);
   assert.doesNotMatch(guard, /from '\.\.\/data\/modelltest'/);
   const gate = read('src/data/modelltestGate.js');
   const imports = [...gate.matchAll(/^import[\s\S]*?from '([^']+)';/gm)].map((m) => m[1]);

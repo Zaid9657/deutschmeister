@@ -12,6 +12,7 @@ import { GRAMMAR_TOPIC_COUNT } from '../data/marketing.js';
 import { programKeyForCourse } from '../lib/courseNext.js';
 import { STARTING_POINT_KEY } from '../lib/firstRun.js';
 import { dashboardPlan, dashboardCourseLevel } from '../lib/dashboardPlan.js';
+import { trialOpensMock } from '../data/modelltestGate.js';
 import { dashboardPath } from '../lib/dashboardPath.js';
 import { readDashboardLevel, selectDashboardLevel } from '../lib/dashboardSelection.js';
 import { readRun } from '../lib/lesson/runState.js';
@@ -66,9 +67,10 @@ function CoursePath({ level, path }) {
   );
 }
 
-function ExamGoal({ examTrack, date, readiness, purchases, hasFullCourse }) {
+function ExamGoal({ examTrack, date, readiness, purchases, hasFullCourse, inFreeTrial }) {
   const days = date ? Math.ceil((new Date(date) - Date.now()) / 86400000) : null;
-  const open = hasFullCourse(examTrack.sublevels.at(-1)) || ownsExamProgramme(purchases, examTrack.slug);
+  const open = hasFullCourse(examTrack.sublevels.at(-1)) || ownsExamProgramme(purchases, examTrack.slug)
+    || trialOpensMock(examTrack.slug, inFreeTrial);
   return <section className="min-w-0">
     <h2 className={heading}>Your exam goal</h2>
     <p className="mt-4 font-bold">{examTrack.nameDe}</p>
@@ -133,7 +135,7 @@ function LearnerDashboard({ user }) {
   const examKey = examTrack?.key;
   const choices = COURSE_LEVELS.filter((level) => hasLevelAccess(level));
   const selectedLevel = choices.includes(selected) ? selected : null;
-  const args = { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, selectedLevel, cur, progress,
+  const args = { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, inFreeTrial: isInFreeTrial(), selectedLevel, cur, progress,
     walkLevel: cur.level, startingPoint: user.user_metadata?.[STARTING_POINT_KEY] };
   const courseLevel = dashboardCourseLevel(args);
 
@@ -218,7 +220,7 @@ function LearnerDashboard({ user }) {
   const review = studyLevel === cur.level ? reviewTopic(progress, profile?.current_level) : reviewTopic(progress, studyLevel);
   const canOpen = hasLevelAccess(studyLevel);
   const canPractise = canOpen || hasExamPracticeAccess(purchases, studyLevel);
-  const examGoal = examTrack && <ExamGoal examTrack={examTrack} date={profile?.exam_date} readiness={exam?.readiness} purchases={purchases} hasFullCourse={hasFullCourse} />;
+  const examGoal = examTrack && <ExamGoal examTrack={examTrack} date={profile?.exam_date} readiness={exam?.readiness} purchases={purchases} hasFullCourse={hasFullCourse} inFreeTrial={isInFreeTrial()} />;
   const goal = profile?.daily_goal_target || DAILY_GOAL_TARGET;
   const trial = isInFreeTrial() && !hasActiveSubscription();
   const days = getTrialDaysRemaining();
