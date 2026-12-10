@@ -73,3 +73,50 @@ test('MAIL-005: the confirmation nudge makes no claim about how long ago signup 
   assert.doesNotMatch(html, /a while ago|never happened/i);
   assert.match(html, /confirming your email — hasn't happened yet/);
 });
+
+// ─── MAIL-006 ────────────────────────────────────────────────────────────────
+import { readFileSync } from 'node:fs';
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+
+test('MAIL-006: batch keys follow campaign/<id>/batch-<i> and reject bad input', async () => {
+  const campaign = await import('../netlify/functions/send-campaign.mjs');
+  assert.equal(campaign.campaignBatchKey('launch-2026-12', 3), 'campaign/launch-2026-12/batch-3');
+  assert.throws(() => campaign.campaignBatchKey('', 0));
+  assert.throws(() => campaign.campaignBatchKey('a/b', 0));
+  assert.throws(() => campaign.campaignBatchKey('launch', -1));
+  assert.equal(campaign.isCampaignId('ab'), false);
+  assert.equal(campaign.isCampaignId(undefined), false);
+});
+
+test('MAIL-006: sendBatch sends the key, reports a 409 as a conflict, sends no key when none is given', async () => {
+  const campaign = await import('../netlify/functions/send-campaign.mjs');
+  const seen = [];
+  const fetchWith = (status) => async (_url, init) => { seen.push(init.headers); return { status, ok: status < 300, text: async () => 'x' }; };
+  assert.equal(await campaign.sendBatch('k', [], 'campaign/x-1/batch-0', fetchWith(200)), 'accepted');
+  assert.equal(seen[0]['Idempotency-Key'], 'campaign/x-1/batch-0');
+  assert.equal(await campaign.sendBatch('k', [], 'campaign/x-1/batch-0', fetchWith(409)), 'conflict');
+  assert.equal(await campaign.sendBatch('k', [], undefined, fetchWith(200)), 'accepted');
+  assert.equal('Idempotency-Key' in seen[2], false, 'a test send carries no key');
+  await assert.rejects(campaign.sendBatch('k', [], 'campaign/x-1/batch-0', fetchWith(500)), /Resend batch 500/);
+});
+
+test('MAIL-006: a live request without a campaignId is refused with 400 before any audience read', async () => {
+  process.env.CAMPAIGN_SECRET = 'test-only-campaign-secret';
+  process.env.RESEND_API_KEY = 'test-key';
+  process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-key';
+  const mod = await import(`../netlify/functions/send-campaign.mjs?fresh=${Date.now()}`);
+  const call = (payload) => mod.handler({ httpMethod: 'POST', headers: { 'x-campaign-secret': 'test-only-campaign-secret' }, body: JSON.stringify(payload) });
+  const res = await call({ subject: 's', body: '<p>b</p>' });
+  assert.equal(res.statusCode, 400);
+  assert.match(res.body, /campaignId/);
+  assert.equal((await call({ subject: 's', body: '<p>b</p>', campaignId: 'a/b' })).statusCode, 400);
+
+  const src = read('netlify/functions/send-campaign.mjs');
+  assert.ok(src.indexOf('!isCampaignId(campaignId)') < src.indexOf('recipients = await fetchAllUserEmails()'), 'validated before the audience is read');
+  assert.ok(src.includes('campaignBatchKey(campaignId'), 'every live batch is keyed');
+});
+
+test('MAIL-006: the operator scripts pass a campaignId', () => {
+  assert.match(read('drafts/send-launch-sublevel-1.sh'), /CAMPAIGN_ID="launch-sublevel-1-\$\{HASH:0:12\}"[\s\S]*campaignId/);
+  assert.match(read('drafts/send-launch-email-1.sh'), /campaignId: "launch-telc-b1-1"/);
+});

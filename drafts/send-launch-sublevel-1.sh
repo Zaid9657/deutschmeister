@@ -183,11 +183,16 @@ fi
 TEST_MODE=true
 [[ "$MODE" == "live" ]] && TEST_MODE=false
 
+# send-campaign keys every live batch by this id, so a repeat of the same request
+# is answered from Resend's cache instead of mailing the list again. Same copy,
+# same id; changed copy (new hash), new id.
+CAMPAIGN_ID="launch-sublevel-1-${HASH:0:12}"
+
 PAYLOAD=$(node -e '
-  const [built, testMode] = process.argv.slice(1);
+  const [built, testMode, campaignId] = process.argv.slice(1);
   const { subject, body, exclude } = JSON.parse(built);
-  process.stdout.write(JSON.stringify({ subject, body, exclude, testMode: testMode === "true" }));
-' "$BUILT" "$TEST_MODE")
+  process.stdout.write(JSON.stringify({ subject, body, exclude, campaignId, testMode: testMode === "true" }));
+' "$BUILT" "$TEST_MODE" "$CAMPAIGN_ID")
 
 mkdir -p "$STATE_DIR"
 if [[ "$MODE" == "live" ]]; then
