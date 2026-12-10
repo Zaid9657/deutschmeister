@@ -40,7 +40,7 @@ const NEW_USER_WINDOW_MS = 10 * 60 * 1000;
 const ExamSubscriptionGuard = ({ children }) => {
   const { examSlug } = useParams();
   const { user, loading: authLoading } = useAuth();
-  const { hasAccess, hasFullCourse, isInFreeTrial, purchases, loading: subLoading, refreshSubscription } = useSubscription();
+  const { hasAccess, hasFullCourse, trialWindowOpen, purchases, loading: subLoading, refreshSubscription } = useSubscription();
   const location = useLocation();
   const { t } = useTranslation();
   const [retrying, setRetrying] = useState(false);
@@ -53,7 +53,7 @@ const ExamSubscriptionGuard = ({ children }) => {
   const examAccess = resolved?.gateLevel ? hasFullCourse(resolved.gateLevel) : hasAccess;
   // A live account trial also opens the mock of a B-level exam track (never a course test,
   // never an A-level track): the one rule is trialOpensMock.
-  const trialMock = trialOpensMock(examSlug, isInFreeTrial());
+  const trialMock = trialOpensMock(examSlug, trialWindowOpen());
   const canOpen = examAccess || ownsExamProgramme(purchases, examSlug) || trialMock;
 
   const isBrandNew =

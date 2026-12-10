@@ -343,7 +343,7 @@ test('onboarding exits: the beginner answer lands IN Lektion 1', () => {
 // runs the exits).
 test('every onboarding exit waits for the exam write, completes, then reloads the shared profile', () => {
   const slides = read('src/components/onboarding/IntroSlides.jsx');
-  assert.match(slides, /const \{ refreshSubscription, profile, hasLevelAccess, isInFreeTrial \} = useSubscription\(\);/);
+  assert.match(slides, /const \{ refreshSubscription, profile, hasLevelAccess, trialWindowOpen \} = useSubscription\(\);/);
   assert.match(slides, /examSave\.current = supabase\.from\('profiles'\)\.update\(\{ exam_track: key \}\)/);
   assert.match(slides, /const saved = examSave\.current \? await withTimeout\(examSave\.current, 3000\)\.catch\(\(\) => false\) : false;\n\s*if \(AUTH_CONTINUITY_ENABLED && exitPath !== 'return-task'\) clearReturnPath\(\);\s*await completeOnboarding\(exitPath, options\);\n\s*if \(saved\) await refreshSubscription\(\);/);
   assert.match(slides, /const handleSkip = \(\) => \{\n\s*trackOnboardingSkipped\(\);\n\s*return finish\('dashboard'\);/);

@@ -41,7 +41,7 @@ const link = (href, cta, fullLoad = false) => ({ href, cta, fullLoad });
 const plan = (kind, level, target, title, detail, secondary = null, step = null) =>
   ({ kind, level, ...target, title, detail, secondary, step });
 
-function examPlan({ purchases, profile, hasFullCourse, hasAccess, inFreeTrial, examActivity }) {
+function examPlan({ purchases, profile, hasFullCourse, hasAccess, trialWindowOpen, examActivity }) {
   const products = ownedPurchases(purchases);
   const pack = products.map((p) => courseForProduct(p.product_key))
     .find((product) => product?.home && !product.levels.length && product.exams?.length);
@@ -55,7 +55,7 @@ function examPlan({ purchases, profile, hasFullCourse, hasAccess, inFreeTrial, e
   if (!track) return null;
   const gate = resolveModelltestGate(track.slug);
   const open = gate && ((gate.gateLevel ? hasFullCourse(gate.gateLevel) : hasAccess) || ownsExamProgramme(products, track.slug)
-    || trialOpensMock(track.slug, inFreeTrial));
+    || trialOpensMock(track.slug, trialWindowOpen));
   const guide = link(`/pruefung/${track.slug}/`, 'Explore the exam', true);
   const mock = link(`/modelltest/${track.slug}`, 'Open practice test');
   if (open && examActivity === false) {

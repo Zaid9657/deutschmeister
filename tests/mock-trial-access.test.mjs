@@ -16,8 +16,8 @@ import { EXAM_TRACKS } from '../src/data/examTracks.js';
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 // The app's own trial definition, from its source.
-const { checkTrialStatus } = vm.runInNewContext(
-  `${read('src/services/subscriptionService.js').replace(/^import[\s\S]*?;\r?\n/gm, '').replace(/^export const /gm, 'const ')}\n({ checkTrialStatus });`,
+const { checkTrialStatus, trialWindowRunning } = vm.runInNewContext(
+  `${read('src/services/subscriptionService.js').replace(/^import[\s\S]*?;\r?\n/gm, '').replace(/^export const /gm, 'const ')}\n({ checkTrialStatus, trialWindowRunning });`,
   { supabase: {}, console, Date, subscriptionStatus },
 );
 
@@ -37,10 +37,29 @@ const STATES = {
     profile: { created_at: '2026-10-01T10:00:00Z', is_subscribed: true },
     subscription: { status: 'active', plan_type: 'monthly', subscription_start: '2026-10-01T10:00:00Z', subscription_end: iso(20) },
   },
-  'post-switch AI Practice subscriber': {
+  'live trial + AI Practice subscription (D2)': {
     profile: { ...FRESH, is_subscribed: true, trial_started_at: iso(-3), trial_ends_at: iso(4) },
     subscription: { status: 'active', plan_type: 'monthly', subscription_start: '2026-12-05T10:00:00Z', subscription_end: iso(25) },
   },
+  'post-switch AI Practice subscriber, trial window over': {
+    profile: { ...FRESH, is_subscribed: true, trial_started_at: iso(-9), trial_ends_at: iso(-2) },
+    subscription: { status: 'active', plan_type: 'monthly', subscription_start: '2026-12-05T10:00:00Z', subscription_end: iso(25) },
+  },
+  'post-switch AI Practice subscriber, no trial dates': {
+    profile: { ...FRESH, is_subscribed: true },
+    subscription: { status: 'active', plan_type: 'monthly', subscription_start: '2026-12-05T10:00:00Z', subscription_end: iso(25) },
+  },
+  'live trial + A1.1 and A1.2 course purchase (D2)': {
+    profile: { ...FRESH, is_subscribed: true, trial_started_at: iso(-2), trial_ends_at: iso(5) },
+    purchases: [bought('course_a1_1'), bought('course_a1_2')],
+  },
+  'expired window + A1.2 purchase': {
+    profile: { ...FRESH, is_subscribed: true, trial_started_at: iso(-9), trial_ends_at: iso(-2) },
+    purchases: [bought('course_a1_2')],
+  },
+  'live window but account unverified': { profile: { ...FRESH, trial_started_at: iso(-1), trial_ends_at: iso(6) }, verified: false },
+  'unparsable trial dates': { profile: { ...FRESH, trial_started_at: 'soon', trial_ends_at: 'later' } },
+  'trial start missing, end in the future': { profile: { ...FRESH, trial_ends_at: iso(6) } },
   'A1.2 course buyer': { profile: { ...FRESH }, purchases: [bought('course_a1_2')] },
   'A1 Exam Pack owner': { profile: { ...FRESH }, purchases: [bought('a1_exam_pack')] },
 };
@@ -59,8 +78,15 @@ const OPEN = {
   'unverified (profile read failed)': set(),
   'signed out': set(),
   'pre-switch subscriber': set(ALL),
-  // Paying, not in trial: gets the AI tools, no course, so no mock (open question for the owner).
-  'post-switch AI Practice subscriber': set(),
+  // D2 (owner 2026-12-10): buying during the trial keeps the B mocks until the trial's own end date.
+  'live trial + AI Practice subscription (D2)': set(B_MOCKS),
+  'post-switch AI Practice subscriber, trial window over': set(),
+  'post-switch AI Practice subscriber, no trial dates': set(),
+  'live trial + A1.1 and A1.2 course purchase (D2)': set(B_MOCKS, ['start-deutsch-1', 'abschlusstest-a1-1', 'abschlusstest-a1-2']),
+  'expired window + A1.2 purchase': set(['start-deutsch-1', 'abschlusstest-a1-2']),
+  'live window but account unverified': set(),
+  'unparsable trial dates': set(),
+  'trial start missing, end in the future': set(),
   'A1.2 course buyer': set(['start-deutsch-1', 'abschlusstest-a1-2']),
   'A1 Exam Pack owner': set(['start-deutsch-1']),
 };
@@ -71,7 +97,7 @@ const statements = ['examAccess', 'trialMock', 'canOpen']
   .map((name) => guard.match(new RegExp(`const ${name} = [^;]+;`))?.[0] ?? `const ${name} = undefined;`).join('\n');
 
 function guardOpens(state, examSlug) {
-  const { profile = null, subscription = null, purchases = [], signedOut = false } = state;
+  const { profile = null, subscription = null, purchases = [], signedOut = false, verified = true } = state;
   if (signedOut) return false; // the guard answers !user before it looks at canOpen (asserted below)
   const account = { profile, subscription, purchases };
   const inTrial = checkTrialStatus(profile).isInTrial;
@@ -79,7 +105,8 @@ function guardOpens(state, examSlug) {
     resolved: gate.resolveModelltestGate(examSlug),
     hasFullCourse: (level) => Boolean(fullCourseReason(account, level)),
     hasAccess: inTrial || subscriptionStatus(subscription).isActive,
-    isInFreeTrial: () => inTrial,
+    // SubscriptionContext.trialWindowOpen: a verified account whose trial dates are still running.
+    trialWindowOpen: () => verified && trialWindowRunning(profile),
     purchases, examSlug, ownsExamProgramme,
     trialOpensMock: gate.trialOpensMock,
   }));
@@ -139,11 +166,11 @@ test('dashboard plan and onboarding goal open a B-level mock for a live trial on
   const { dashboardPlan } = await import('../src/lib/dashboardPlan.js');
   const { onboardingGoalAction } = await import('../src/lib/firstRun.js');
   const { deriveCurrent } = await import('../src/services/currentPosition.js');
-  const plan = (slug, inFreeTrial) => {
+  const plan = (slug, trialWindowOpen) => {
     const track = EXAM_TRACKS.find((t) => t.slug === slug);
     return dashboardPlan({
       profile: { exam_track: track.key, current_level: 'a1', created_at: '2026-12-05T10:00:00Z' }, purchases: [],
-      hasLevelAccess: () => false, hasFullCourse: () => false, hasAccess: inFreeTrial, inFreeTrial,
+      hasLevelAccess: () => false, hasFullCourse: () => false, hasAccess: trialWindowOpen, trialWindowOpen,
       examActivity: false, lessonActivity: false, doneIds: new Set(), cur: deriveCurrent({}, 'a1'), walkLevel: 'a1.1',
     });
   };
@@ -155,7 +182,7 @@ test('dashboard plan and onboarding goal open a B-level mock for a live trial on
   }
   for (const slug of B_MOCKS) {
     const track = EXAM_TRACKS.find((t) => t.slug === slug);
-    const goal = (inFreeTrial) => onboardingGoalAction({ examTrack: track.key, hasLevelAccess: () => false, inFreeTrial });
+    const goal = (trialWindowOpen) => onboardingGoalAction({ examTrack: track.key, hasLevelAccess: () => false, trialWindowOpen });
     if (goal(true).href === `/modelltest/${slug}`) {
       assert.equal(goal(true).locked, false, `${slug} mock is open on a live trial`);
       assert.equal(goal(false).locked, true, `${slug} mock is locked without it`);
@@ -170,4 +197,17 @@ test('look-alike slugs stay closed on a live trial', () => {
     assert.equal(gate.trialOpensMock(slug, true), false, JSON.stringify(slug));
     // (the guard's old hasAccess fallback for an unresolved slug is untouched; the page itself is not-found)
   }
+});
+
+test('isInFreeTrial semantics are untouched; the window value is separate and read-only', () => {
+  const live = { trial_started_at: iso(-1), trial_ends_at: iso(5), is_subscribed: true };
+  assert.equal(checkTrialStatus(live).isInTrial, false, 'a subscribed account is still not "in trial" for AI quotas and banners');
+  assert.equal(trialWindowRunning(live), true);
+  assert.equal(trialWindowRunning({ ...live, trial_ends_at: iso(-1) }), false);
+  assert.equal(trialWindowRunning(null), false);
+  const service = read('src/services/subscriptionService.js');
+  assert.match(service, /if \(profile\.is_subscribed\) \{\s*return \{ isInTrial: false, daysRemaining: 0, hasTrialStarted: true \};/);
+  const ctx = read('src/contexts/SubscriptionContext.jsx');
+  assert.match(ctx, /const isInFreeTrial = \(\) => \{\s*const trialStatus = checkTrialStatus\(profile\);\s*return trialStatus\.isInTrial;\s*\};/);
+  assert.match(ctx, /const trialWindowOpen = \(\) => accountVerified && !loading && trialWindowRunning\(profile\);/);
 });
