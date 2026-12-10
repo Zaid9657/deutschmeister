@@ -233,7 +233,7 @@ test('the handler sends live runs through the keyed path', () => {
 test('the auth gate is unchanged: scheduler marker or secret — test mode is no bypass', () => {
   assert.match(SRC, /const isScheduled = typeof bodyPayload\.next_run === 'string';/);
   assert.match(SRC, /const secretOk = Boolean\(CAMPAIGN_SECRET\) && qs\.secret === CAMPAIGN_SECRET;/);
-  assert.match(SRC, /if \(!isScheduled && !secretOk\)/);
+  assert.match(SRC, /if \(\(isTest \|\| !isScheduled\) && !secretOk\)/);
   assert.match(SRC, /if \(!UNSUB_SECRET\) return \{ statusCode: 500/);
   assert.match(SRC, /schedule\('0 7 \* \* \*', innerHandler\)/);
 });
@@ -312,5 +312,39 @@ test('MAIL-004: test mode with the valid secret still sends exactly one test bat
     assert.equal(res.statusCode, 200);
     assert.equal(JSON.parse(res.body).sent, 1);
     assert.deepEqual(h.calls, ['https://api.resend.com/emails/batch']);
+  } finally { h.restore(); }
+});
+
+test('MAIL-004: a forged next_run does not unlock test mode', async () => {
+  const h = await authHarness({ secret: 'test-only-campaign-secret' });
+  try {
+    const forged = JSON.stringify({ test: true, next_run: 'x' });
+    assertRefused(await h.call({ body: forged }), h.calls);
+    assertRefused(await h.call({ body: forged, queryStringParameters: { secret: 'nope' } }), h.calls);
+    assertRefused(await h.call({ body: JSON.stringify({ next_run: 'x' }), queryStringParameters: { test: 'true' } }), h.calls);
+  } finally { h.restore(); }
+});
+
+test('MAIL-004: test mode + next_run with the valid secret is authenticated test mode', async () => {
+  const h = await authHarness({ secret: 'test-only-campaign-secret' });
+  try {
+    const res = await h.call({
+      body: JSON.stringify({ test: true, next_run: 'x' }),
+      queryStringParameters: { secret: 'test-only-campaign-secret' },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(JSON.parse(res.body).sent, 1);
+    assert.equal(h.calls.length, 1);
+  } finally { h.restore(); }
+});
+
+test('the genuine scheduler body ({next_run} only) is accepted and, with the stop flag on, sends nothing', async () => {
+  const h = await authHarness({ secret: 'test-only-campaign-secret' });
+  delete process.env.DAILY_SENTENCE_ENABLED;
+  try {
+    const res = await h.call({ body: JSON.stringify({ next_run: '2026-12-11T07:00:00Z' }) });
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(JSON.parse(res.body), { sent: 0, stopped: true });
+    assert.equal(h.calls.length, 0);
   } finally { h.restore(); }
 });
