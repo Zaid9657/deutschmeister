@@ -42,31 +42,54 @@ export class AIError extends Error {
   }
 }
 
-// Provider statuses that mean "the service is refusing us", not "your input was bad".
-const PROVIDER_REFUSAL = new Set([401, 402, 429]);
+// Provider statuses that mean "the service is refusing or failing", not "your
+// input was bad": auth/credit/rate (401/402/403/429) and every server error.
+// 400/413/415/422 stay the caller's input.
+const isProviderStatus = (status) => [401, 402, 403, 429].includes(status) || status >= 500;
 
-// Per-call ceilings. The speaking functions have no timeout of their own in
-// netlify.toml, so they run under Netlify's default synchronous limit (10 s,
-// inferred - not set anywhere in this repo). Each call must stay below it, so a
-// hung provider comes back as our JSON (and releases the allowance) instead of
-// the platform killing the function. Typical latency is 1-3 s per call.
-export const PROVIDER_TIMEOUT_MS = Object.freeze({ stt: 5000, llm: 3500, tts: 4500 });
+// Per-call ceilings. The speaking functions have no timeout in netlify.toml, so
+// Netlify's synchronous default applies (60 s, documented). The real outer bound
+// is the client, which abandons a turn after 45 s (src/lib/speakingRequest.js).
+// A turn runs stt -> llm -> tts in sequence: 15 + 10 + 12 = 37 s, leaving ~8 s
+// for auth and database. Engineering margins, not measured percentiles: log the
+// duration per stage once the provider is back and tighten from data.
+export const PROVIDER_TIMEOUT_MS = Object.freeze({ stt: 15000, llm: 10000, tts: 12000 });
 
-function providerError(stage, message, status, detail, providerStatus) {
+function unavailableError(stage, message, status, detail) {
   const err = new AIError(stage, message, status, detail);
-  err.providerUnavailable = PROVIDER_REFUSAL.has(providerStatus);
+  err.providerUnavailable = true;
   return err;
 }
 
-async function timedFetch(stage, url, init, unreachable) {
+// The provider's error code only - never its body, which can quote a key.
+function providerCode(text) {
   try {
-    return await fetch(url, { ...init, signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS[stage]) });
+    const e = JSON.parse(text)?.error;
+    const code = typeof e === 'string' ? e : (e?.code || e?.type);
+    return typeof code === 'string' ? code.slice(0, 80) : '';
+  } catch { return ''; }
+}
+
+// fetch AND read the body under one deadline: the signal stays armed while the
+// body streams, so a stall anywhere is a provider timeout, never an empty result.
+// `read(res)` parses a successful response; a non-ok response is turned into
+// `onError(res.status, code)` which must throw.
+async function guarded(stage, url, init, unreachable, label, read, onError) {
+  try {
+    const res = await fetch(url, { ...init, signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS[stage]) });
+    if (!res.ok) {
+      const code = providerCode(await res.text().catch((e) => { if (isTimeout(e)) throw e; return ''; }));
+      console.error(`${label} error:`, res.status, code);
+      return onError(res.status, code);
+    }
+    return await read(res);
   } catch (e) {
-    const err = new AIError(stage, unreachable, 502, e.message);
-    err.providerUnavailable = e?.name === 'TimeoutError' || e?.name === 'AbortError';
-    throw err;
+    if (e instanceof AIError) throw e;
+    if (isTimeout(e)) throw unavailableError(stage, unreachable, 503, e.message);
+    throw new AIError(stage, unreachable, 502, e?.message);
   }
 }
+const isTimeout = (e) => e?.name === 'TimeoutError' || e?.name === 'AbortError';
 
 // Shared conversational scaffolding: ask ONE question, then yield and wait.
 export const CONVERSATION_RULES = `WICHTIG — WIE DU SPRICHST:
@@ -252,22 +275,20 @@ export async function transcribeAudio({ audioBase64, mimeType }) {
   form.append('model', STT_MODEL);
   form.append('language', 'de');
 
-  const res = await timedFetch('stt', 'https://api.openai.com/v1/audio/transcriptions', {
+  return guarded('stt', 'https://api.openai.com/v1/audio/transcriptions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}` },
     body: form,
-  }, 'Spracherkennung nicht erreichbar');
-  if (!res.ok) {
-    const detail = await res.text().catch(() => '');
-    console.error('STT error:', res.status, detail);
-    // The provider refusing us is not the learner's recording.
-    if (PROVIDER_REFUSAL.has(res.status)) {
-      throw providerError('stt', 'Die Spracherkennung ist gerade nicht verfügbar. Das liegt nicht an deiner Aufnahme.', 503, detail, res.status);
+  }, 'Spracherkennung nicht erreichbar', 'STT', async (res) => {
+    const data = await res.json();
+    return (data.text || '').trim();
+  }, (status, code) => {
+    // The provider failing is not the learner's recording.
+    if (isProviderStatus(status)) {
+      throw unavailableError('stt', 'Die Spracherkennung ist gerade nicht verfügbar. Das liegt nicht an deiner Aufnahme.', 503, code);
     }
-    throw new AIError('stt', 'Deine Aufnahme konnte nicht verarbeitet werden.', 502, detail);
-  }
-  const data = await res.json().catch(() => ({}));
-  return (data.text || '').trim();
+    throw new AIError('stt', 'Deine Aufnahme konnte nicht verarbeitet werden.', 502, code);
+  });
 }
 
 // TTS — synthesize the teacher's reply. Throws AIError('tts') on failure.
@@ -275,18 +296,16 @@ export async function synthesizeSpeech({ text, voice = TEACHER_VOICE }) {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) throw new AIError('tts', 'OPENAI_API_KEY is not set', 500);
 
-  const res = await timedFetch('tts', 'https://api.openai.com/v1/audio/speech', {
+  return guarded('tts', 'https://api.openai.com/v1/audio/speech', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ model: TTS_MODEL, voice, input: text, response_format: 'mp3' }),
-  }, 'Sprachausgabe nicht erreichbar');
-  if (!res.ok) {
-    const detail = await res.text().catch(() => '');
-    console.error('TTS error:', res.status, detail);
-    throw providerError('tts', 'Die Sprachausgabe ist fehlgeschlagen.', 502, detail, res.status);
-  }
-  const arrayBuf = await res.arrayBuffer();
-  return Buffer.from(arrayBuf).toString('base64');
+  }, 'Sprachausgabe nicht erreichbar', 'TTS', async (res) => Buffer.from(await res.arrayBuffer()).toString('base64'),
+  (status, code) => {
+    const err = new AIError('tts', 'Die Sprachausgabe ist fehlgeschlagen.', 502, code);
+    err.providerUnavailable = isProviderStatus(status);
+    throw err;
+  });
 }
 
 // A mission opens with a fixed line (speaking_missions.ai_opening_line), and
@@ -339,7 +358,7 @@ export async function teacherReply({ system, history = [], userText = '', maxTok
   // Anthropic requires a leading user turn — seed one for the opening greeting.
   if (!messages.length) messages.push({ role: 'user', content: 'Los geht’s.' });
 
-  const res = await timedFetch('llm', ANTHROPIC_URL, {
+  return guarded('llm', ANTHROPIC_URL, {
     method: 'POST',
     headers: {
       'x-api-key': apiKey,
@@ -347,12 +366,13 @@ export async function teacherReply({ system, history = [], userText = '', maxTok
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ model: HAIKU_MODEL, max_tokens: maxTokens, system, messages }),
-  }, 'Der Sprachpartner ist nicht erreichbar');
-  if (!res.ok) {
-    const detail = await res.text().catch(() => '');
-    console.error('Claude API error:', res.status, detail);
-    throw providerError('llm', 'Der Sprachpartner konnte nicht antworten.', 502, detail, res.status);
-  }
-  const data = await res.json().catch(() => ({}));
-  return (data.content?.[0]?.text || '').trim();
+  }, 'Der Sprachpartner ist nicht erreichbar', 'Claude API', async (res) => {
+    // Malformed (non-stall) JSON keeps the old behaviour: an empty reply falls back to the stock line.
+    const data = await res.json().catch((e) => { if (isTimeout(e)) throw e; return {}; });
+    return (data.content?.[0]?.text || '').trim();
+  }, (status, code) => {
+    const err = new AIError('llm', 'Der Sprachpartner konnte nicht antworten.', 502, code);
+    err.providerUnavailable = isProviderStatus(status);
+    throw err;
+  });
 }

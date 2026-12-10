@@ -105,6 +105,12 @@ const LevelTestSpeaking = ({ onComplete, onSkip }) => {
         setStage('limit');
         return;
       }
+      if (data.code === 'provider_unavailable') {
+        // The AI service failed, not the learner's microphone or connection.
+        setError('The AI speaking partner is not available right now. This is not a problem with your microphone or connection. You can skip speaking and finish the test without it.');
+        setStage('error');
+        return;
+      }
       if (!res.ok) throw new Error(data.error || 'Failed to create speaking session');
       if (!data.session_token) throw new Error('Failed to create speaking session');
       setSession({
@@ -234,7 +240,7 @@ const LevelTestSpeaking = ({ onComplete, onSkip }) => {
         <Card tone="himbeer" className="p-6 text-center">
           <AlertCircle size={40} className="mx-auto mb-3 text-accent-himbeer-ink" aria-hidden="true" />
           <h2 className="font-display text-[1.25rem] font-semibold text-ink">Connection Error</h2>
-          <p className="mt-2 text-[0.9375rem] leading-relaxed text-accent-himbeer-ink">{error}</p>
+          <p role="alert" className="mt-2 text-[0.9375rem] leading-relaxed text-accent-himbeer-ink">{error}</p>
           <div className="mt-5 flex flex-col-reverse justify-center gap-3 sm:flex-row">
             <Button variant="secondary" onClick={onSkip}>Skip Speaking</Button>
             <Button onClick={startSession}>Try Again</Button>

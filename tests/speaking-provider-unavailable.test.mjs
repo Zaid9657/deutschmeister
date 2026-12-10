@@ -34,13 +34,13 @@ test('STT: a provider refusal is not blamed on the recording; bad audio keeps it
   assert.equal(bad.message, 'Deine Aufnahme konnte nicht verarbeitet werden.');
 });
 
-test('TTS and LLM: 401/402/429 are flagged unavailable, other errors are not', async () => {
+test('TTS and LLM: 401/402/429 are flagged unavailable, other (input) errors are not', async () => {
   for (const status of [401, 402, 429]) {
     globalThis.fetch = respond(status);
     assert.equal((await fails(() => synthesizeSpeech({ text: 'Hallo' }))).providerUnavailable, true);
     assert.equal((await fails(() => teacherReply({ system: 's' }))).providerUnavailable, true);
   }
-  globalThis.fetch = respond(500);
+  globalThis.fetch = respond(400);
   assert.equal((await fails(() => synthesizeSpeech({ text: 'Hallo' }))).providerUnavailable, false);
 });
 
@@ -57,13 +57,87 @@ test('every provider call carries a timeout, and a timeout is "unavailable"', as
   }
   assert.equal(seen.length, 3);
   assert.ok(seen.every((s) => s instanceof AbortSignal));
-  // Each ceiling stays under Netlify's default 10 s synchronous limit.
-  assert.ok(Object.values(PROVIDER_TIMEOUT_MS).every((ms) => ms > 0 && ms < 10000));
+  // One turn runs stt -> llm -> tts in sequence; the client gives up at 45 s
+  // (src/lib/speakingRequest.js), so the worst case must leave room for auth + DB.
+  const worstTurn = PROVIDER_TIMEOUT_MS.stt + PROVIDER_TIMEOUT_MS.llm + PROVIDER_TIMEOUT_MS.tts;
+  assert.ok(worstTurn <= 40000, `worst turn ${worstTurn} ms`);
 });
 
 test('a plain network failure is not reported as the provider being down', async () => {
   globalThis.fetch = async () => { throw new TypeError('fetch failed'); };
   assert.equal((await fails(() => synthesizeSpeech({ text: 'x' }))).providerUnavailable, false);
+});
+
+// ---- stalled body, 403/5xx, logging ------------------------------------------
+const realTimeout = AbortSignal.timeout;
+// A response whose headers arrive at once and whose body never finishes.
+const stalled = (status = 200) => async (url, init) => new Response(new ReadableStream({
+  start(controller) { init.signal.addEventListener('abort', () => controller.error(init.signal.reason)); },
+}), { status });
+
+test('a stalled response BODY becomes provider_unavailable for STT, LLM and TTS (never "", never a raw TimeoutError)', async () => {
+  AbortSignal.timeout = () => realTimeout.call(AbortSignal, 30);
+  try {
+    globalThis.fetch = stalled();
+    for (const [name, call] of [
+      ['stt', () => transcribeAudio(audio)],
+      ['llm', () => teacherReply({ system: 's' })],
+      ['tts', () => synthesizeSpeech({ text: 'x' })],
+    ]) {
+      const e = await fails(async () => { const r = await call(); throw new Error(`${name} returned ${JSON.stringify(r)}`); });
+      assert.ok(e instanceof AIError, `${name}: ${e.name}: ${e.message}`);
+      assert.equal(e.providerUnavailable, true, name);
+      assert.equal(e.stage, name);
+    }
+  } finally { AbortSignal.timeout = realTimeout; }
+});
+
+test('unreadable STT JSON is an error, not "no speech"', async () => {
+  globalThis.fetch = respond(200, 'not json');
+  const e = await fails(() => transcribeAudio(audio));
+  assert.ok(e instanceof AIError);
+});
+
+test('403 and 5xx are the provider; STT 5xx never blames the recording; 4xx input errors keep their wording', async () => {
+  for (const status of [403, 500, 502, 503, 529]) {
+    globalThis.fetch = respond(status);
+    const stt = await fails(() => transcribeAudio(audio));
+    assert.equal(stt.providerUnavailable, true, `stt ${status}`);
+    assert.doesNotMatch(stt.message, /Deine Aufnahme konnte nicht/);
+    assert.equal((await fails(() => teacherReply({ system: 's' }))).providerUnavailable, true, `llm ${status}`);
+    assert.equal((await fails(() => synthesizeSpeech({ text: 'x' }))).providerUnavailable, true, `tts ${status}`);
+  }
+  for (const status of [400, 413, 415, 422]) {
+    globalThis.fetch = respond(status);
+    const e = await fails(() => transcribeAudio(audio));
+    assert.equal(e.providerUnavailable, false, `stt ${status}`);
+    assert.equal(e.message, 'Deine Aufnahme konnte nicht verarbeitet werden.');
+  }
+});
+
+test('provider response bodies are not logged', async () => {
+  const logged = [];
+  const realError = console.error;
+  console.error = (...a) => logged.push(a.join(' '));
+  try {
+    globalThis.fetch = respond(401, '{"error":{"message":"Incorrect API key provided: sk-proj-****abcd","code":"invalid_api_key"}}');
+    await fails(() => transcribeAudio(audio));
+    await fails(() => synthesizeSpeech({ text: 'x' }));
+    await fails(() => teacherReply({ system: 's' }));
+  } finally { console.error = realError; }
+  assert.equal(logged.length, 3);
+  for (const line of logged) {
+    assert.doesNotMatch(line, /sk-proj|Incorrect API key/);
+    assert.match(line, /401/);
+    assert.match(line, /invalid_api_key/);
+  }
+});
+
+test('the placement screen handles provider_unavailable in English with role="alert"', () => {
+  const src = read('src/components/LevelTest/LevelTestSpeaking.jsx');
+  assert.match(src, /data\.code === 'provider_unavailable'/);
+  assert.match(src, /role="alert"/);
+  assert.match(src, /not available right now/);
 });
 
 // ---- speaking-session handler ------------------------------------------------
