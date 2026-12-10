@@ -51,7 +51,7 @@ test('exam rights survive AI expiry, include no extra paid level or course final
   const source = read('src/components/ExamSubscriptionGuard.jsx');
   const expression = source.match(/const canOpen = ([^;]+);/)[1];
   for (const examSlug of ['start-deutsch-1', 'abschlusstest-a1-2', 'telc-b1', 'no-such-exam']) {
-    const result = vm.runInNewContext(expression, { examAccess: false, ownsExamProgramme, purchases: [active('a1_exam_pack')], examSlug });
+    const result = vm.runInNewContext(expression, { examAccess: false, ownsExamProgramme, purchases: [active('a1_exam_pack')], examSlug, trialMock: false, ownResult: false });
     assert.equal(result, examSlug === 'start-deutsch-1');
   }
 });

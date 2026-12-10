@@ -66,7 +66,7 @@ export default function IntroSlides({ onComplete }) {
   const { currentStep, setCurrentStep, completeOnboarding: completeStandaloneOnboarding, needsOnboarding } = useOnboarding();
   const completeOnboarding = onComplete || completeStandaloneOnboarding;
   const { user } = useAuth();
-  const { refreshSubscription, profile, hasLevelAccess } = useSubscription();
+  const { refreshSubscription, profile, hasLevelAccess, trialWindowOpen } = useSubscription();
   const [examTrack, setExamTrack] = useState(null);
   // The exam_track write, kept so every exit can wait for it (true = saved).
   const examSave = useRef(null);
@@ -141,6 +141,7 @@ export default function IntroSlides({ onComplete }) {
     currentLevel: profile?.current_level,
     startingPoint: user?.user_metadata?.[STARTING_POINT_KEY],
     hasLevelAccess,
+    trialWindowOpen: trialWindowOpen(),
   };
   const resumePath = AUTH_CONTINUITY_ENABLED && examTrack === null ? peekReturnPath() : null;
   const resumeLabel = confirmationDestinationLabel(resumePath, language);

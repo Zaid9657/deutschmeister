@@ -12,6 +12,7 @@ import { GRAMMAR_TOPIC_COUNT } from '../data/marketing.js';
 import { programKeyForCourse } from '../lib/courseNext.js';
 import { STARTING_POINT_KEY } from '../lib/firstRun.js';
 import { dashboardPlan, dashboardCourseLevel } from '../lib/dashboardPlan.js';
+import { trialOpensMock } from '../data/modelltestGate.js';
 import { dashboardPath } from '../lib/dashboardPath.js';
 import { readDashboardLevel, selectDashboardLevel } from '../lib/dashboardSelection.js';
 import { readRun } from '../lib/lesson/runState.js';
@@ -71,9 +72,10 @@ function CoursePath({ level, path, unverified }) {
   );
 }
 
-function ExamGoal({ examTrack, date, readiness, purchases, hasFullCourse }) {
+function ExamGoal({ examTrack, date, readiness, purchases, hasFullCourse, trialWindowOpen }) {
   const days = date ? Math.ceil((new Date(date) - Date.now()) / 86400000) : null;
-  const open = hasFullCourse(examTrack.sublevels.at(-1)) || ownsExamProgramme(purchases, examTrack.slug);
+  const open = hasFullCourse(examTrack.sublevels.at(-1)) || ownsExamProgramme(purchases, examTrack.slug)
+    || trialOpensMock(examTrack.slug, trialWindowOpen);
   return <section className="min-w-0">
     <h2 className={heading}>Your exam goal</h2>
     <p className="mt-4 font-bold">{examTrack.nameDe}</p>
@@ -123,7 +125,7 @@ export default function DashboardPage() {
 
 function LearnerDashboard({ user }) {
   const { progress, loading: progressLoading } = useProgress();
-  const { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, isInFreeTrial,
+  const { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, isInFreeTrial, trialWindowOpen,
     getTrialDaysRemaining, hasActiveSubscription, accountVerified } = useSubscription();
   const [selected, setSelected] = useState(() => readDashboardLevel(user.id));
   const [retry, setRetry] = useState(0);
@@ -144,7 +146,7 @@ function LearnerDashboard({ user }) {
   const examKey = examTrack?.key;
   const choices = COURSE_LEVELS.filter((level) => hasLevelAccess(level));
   const selectedLevel = choices.includes(selected) ? selected : null;
-  const args = { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, selectedLevel, cur, progress,
+  const args = { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, trialWindowOpen: trialWindowOpen(), selectedLevel, cur, progress,
     walkLevel: cur.level, startingPoint: user.user_metadata?.[STARTING_POINT_KEY] };
   const courseLevel = dashboardCourseLevel(args);
 
@@ -241,7 +243,7 @@ function LearnerDashboard({ user }) {
   const review = studyLevel === cur.level ? reviewTopic(progress, profile?.current_level) : reviewTopic(progress, studyLevel);
   const canOpen = hasLevelAccess(studyLevel);
   const canPractise = canOpen || hasExamPracticeAccess(purchases, studyLevel);
-  const examGoal = examTrack && <ExamGoal examTrack={examTrack} date={profile?.exam_date} readiness={exam?.readiness} purchases={purchases} hasFullCourse={hasFullCourse} />;
+  const examGoal = examTrack && <ExamGoal examTrack={examTrack} date={profile?.exam_date} readiness={exam?.readiness} purchases={purchases} hasFullCourse={hasFullCourse} trialWindowOpen={trialWindowOpen()} />;
   const goal = profile?.daily_goal_target || DAILY_GOAL_TARGET;
   const trial = isInFreeTrial() && !hasActiveSubscription();
   const days = getTrialDaysRemaining();

@@ -9,6 +9,7 @@ import {
   getPurchases,
   startFreeTrial,
   checkTrialStatus,
+  trialWindowRunning,
   checkSubscriptionStatus,
 } from '../services/subscriptionService';
 import { settlePendingPlacement } from '../services/placementService';
@@ -234,6 +235,10 @@ export const SubscriptionProvider = ({ children }) => {
     return trialStatus.isInTrial;
   };
 
+  // Separate from isInFreeTrial on purpose: true while a VERIFIED account's stored trial dates are
+  // still running, even after a purchase set is_subscribed. Read only by trialOpensMock.
+  const trialWindowOpen = () => accountVerified && !loading && trialWindowRunning(profile);
+
   const getTrialDaysRemaining = () => {
     const trialStatus = checkTrialStatus(profile);
     return trialStatus.daysRemaining;
@@ -312,6 +317,7 @@ export const SubscriptionProvider = ({ children }) => {
     accountVerified,
     hasAccess,
     isInFreeTrial,
+    trialWindowOpen,
     getTrialDaysRemaining,
     hasActiveSubscription,
     refreshSubscription,

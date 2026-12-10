@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { trackPaywallShown } from '../lib/funnelTracking';
 // Only the gate: the full resolver (src/data/modelltest.js) imports every mock
 // body, and this guard is in the SPA entry chunk.
-import { resolveModelltestGate } from '../data/modelltestGate';
+import { resolveModelltestGate, trialOpensMock, isBLevelMockTrack } from '../data/modelltestGate';
 import { ownsExamProgramme } from '../data/pricing.js';
 import LockedContentOverlay from './LockedContentOverlay';
 
@@ -34,10 +34,13 @@ const NEW_USER_WINDOW_MS = 10 * 60 * 1000;
 // The Abschlusstest A1.2 (Wave 3 PR D) gates on 'a1.2' — NOT free — so it
 // opens through the course entitlement, exactly like /level/a1.2.
 // New AI Practice subscriptions do not bypass a course or its final test.
+// The one exception is the live account trial: it opens the mock exam of a B-level exam
+// TRACK (telc B1, Goethe B1, DTZ, telc B2), by trialOpensMock in ../data/modelltestGate
+// (owner approval 2026-12-10) — no course test, no A-level track, no expired trial.
 const ExamSubscriptionGuard = ({ children }) => {
-  const { examSlug } = useParams();
+  const { examSlug, attemptId } = useParams();
   const { user, loading: authLoading } = useAuth();
-  const { hasAccess, hasFullCourse, purchases, loading: subLoading, refreshSubscription } = useSubscription();
+  const { hasAccess, hasFullCourse, trialWindowOpen, purchases, loading: subLoading, refreshSubscription } = useSubscription();
   const location = useLocation();
   const { t } = useTranslation();
   const [retrying, setRetrying] = useState(false);
@@ -48,7 +51,13 @@ const ExamSubscriptionGuard = ({ children }) => {
   // free only up to its first Lektion while the Lektion gate is live: there the
   // Abschlusstest belongs to the paid rest of the course.
   const examAccess = resolved?.gateLevel ? hasFullCourse(resolved.gateLevel) : hasAccess;
-  const canOpen = examAccess || ownsExamProgramme(purchases, examSlug);
+  // A live account trial also opens the mock of a B-level exam track (never a course test,
+  // never an A-level track): the one rule is trialOpensMock.
+  const trialMock = trialOpensMock(examSlug, trialWindowOpen());
+  // The result page of a B-level mock stays viewable once the window has closed (e.g. mid-attempt):
+  // it loads the attempt through own-row RLS and renders only a completed one.
+  const ownResult = Boolean(attemptId) && isBLevelMockTrack(examSlug);
+  const canOpen = examAccess || ownsExamProgramme(purchases, examSlug) || trialMock || ownResult;
 
   const isBrandNew =
     user?.created_at && Date.now() - new Date(user.created_at).getTime() < NEW_USER_WINDOW_MS;
