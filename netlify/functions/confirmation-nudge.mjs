@@ -47,6 +47,7 @@ import { schedule } from '@netlify/functions';
 import { recordMailFailure } from './_shared/mailFailure.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { BRAND, emailHeader, ctaCell } from './_shared/brand.mjs';
+import { htmlToText } from './_shared/plainText.mjs';
 import { isBlockedEmail } from './_shared/emailHygiene.mjs';
 import { fetchOptedOutIds } from './_shared/emailOptOut.mjs';
 import { continueToken, TOKEN_TTL_DAYS } from './confirm-continue.mjs';
@@ -358,13 +359,17 @@ const innerHandler = async (event) => {
     return { statusCode: 200, body: JSON.stringify({ enabled: true, dry: false, sent: 0, failed: 0, welcome }) };
   }
 
-  const items = claimed.map((r) => ({
-    from: FROM_ADDRESS,
-    to: [r.email],
-    reply_to: 'zaid@deutsch-meister.de',
-    subject: SUBJECT,
-    html: bodyHtml(continueUrl(r.id)),
-  }));
+  const items = claimed.map((r) => {
+    const html = bodyHtml(continueUrl(r.id));
+    return {
+      from: FROM_ADDRESS,
+      to: [r.email],
+      reply_to: 'zaid@deutsch-meister.de',
+      subject: SUBJECT,
+      html,
+      text: htmlToText(html),
+    };
+  });
 
   let sent = 0;
   let failed = 0;

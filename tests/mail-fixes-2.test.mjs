@@ -134,3 +134,69 @@ test('MAIL-010: the late-trial "Lernbereich öffnen" button opens the course, no
     assert.doesNotMatch(html, /\/subscription/);
   }
 });
+
+// ─── MAIL-014 ────────────────────────────────────────────────────────────────
+import { readdirSync } from 'node:fs';
+import { htmlToText } from '../netlify/functions/_shared/plainText.mjs';
+import { BRAND } from '../netlify/functions/_shared/brand.mjs';
+
+const lum = (hex) => {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+test('MAIL-014: footer and unsubscribe text meets 4.5:1 on every footer ground; the pale grey is gone from the mailers', () => {
+  for (const ground of ['#ffffff', '#f8fafc', BRAND.paper]) assert.ok(contrast(BRAND.graphite, ground) >= 4.5, ground);
+  const files = [
+    ...readdirSync(new URL('../netlify/functions/', import.meta.url)).filter((f) => f.endsWith('.mjs')).map((f) => `netlify/functions/${f}`),
+    ...readdirSync(new URL('../netlify/functions/_shared/', import.meta.url)).filter((f) => f.endsWith('.mjs')).map((f) => `netlify/functions/_shared/${f}`),
+  ];
+  for (const f of files) assert.doesNotMatch(read(f), /#94a3b8/i, `${f} still uses the 2.56:1 grey`);
+});
+
+test('MAIL-014: htmlToText keeps the words and every link address, and drops markup', () => {
+  const text = htmlToText('<html><head><title>T</title><style>p{}</style></head><body><p>Hi &amp; welcome</p><a href="https://x.test/a?u=1&amp;v=2">Go →</a><br>— Zaid<p><a href="https://x.test/unsub">Unsubscribe</a></p></body></html>');
+  assert.equal(text, 'Hi & welcome\nGo → (https://x.test/a?u=1&v=2)\n— Zaid\nUnsubscribe (https://x.test/unsub)');
+});
+
+test('MAIL-014: lifecycle and late-trial items carry a text part with the unsubscribe URL and the button address', async () => {
+  const { unsubscribeUrl } = await import('../netlify/functions/_shared/unsubscribe.mjs');
+  const activation = await import('../netlify/functions/activation-lifecycle.mjs');
+  const { lateTrialItem } = await import('../netlify/functions/_shared/lateTrial.mjs');
+  const r = { id: USER, email: 'a@example.test' };
+  const items = [
+    trial.mailItem('trial_day3', r, { now: NOW }),
+    trial.mailItem('trial_ended', { ...r, hasActivity: true }, { now: NOW }),
+    activation.mailItem('activation_d1', r, { now: NOW }),
+    lateTrialItem('trial_followup_d14', r),
+  ];
+  for (const item of items) {
+    assert.equal(typeof item.text, 'string');
+    assert.ok(item.text.length > 40);
+    assert.doesNotMatch(item.text, /<[a-z][^>]*>/i, 'no markup');
+    assert.ok(item.text.includes(unsubscribeUrl(USER)), `${item.subject}: unsubscribe address in the text part`);
+    assert.ok(item.text.includes('/continue') || item.text.includes('/course/a1.1'), `${item.subject}: the button address`);
+  }
+});
+
+test('MAIL-014: welcome, campaign and nudge items carry a text part (no unsubscribe link is added where none existed)', async () => {
+  const welcome = await import('../netlify/functions/send-welcome-email.mjs');
+  const w = welcome.welcomeItem('a@example.test');
+  assert.ok(w.text && !/<[a-z][^>]*>/i.test(w.text));
+  assert.doesNotMatch(w.text, /unsubscribe/i);
+  const campaign = await import('../netlify/functions/send-campaign.mjs');
+  const [c] = campaign.campaignItems([{ id: USER, email: 'a@example.test' }], 'S', '<p>Body <a href="https://deutsch-meister.de/x">link</a></p>');
+  assert.match(c.text, /Body link \(https:\/\/deutsch-meister\.de\/x\)/);
+  assert.match(c.text, /Unsubscribe from DeutschMeister emails \(https?:\/\//);
+  const nudge = await import('../netlify/functions/confirmation-nudge.mjs');
+  assert.doesNotMatch(htmlToText(nudge.bodyHtml('https://deutsch-meister.de/c?x=1')), /unsubscribe/i);
+});
+
+test('MAIL-014: the dunning item and the daily sentence carry a text part', () => {
+  const hook = read('netlify/functions/lemonsqueezy-webhook.mjs');
+  assert.match(hook, /html,\r?\n\s+text: htmlToText\(html\),/);
+  const daily = read('netlify/functions/daily-sentence.mjs');
+  assert.match(daily, /text: htmlToText\(html\)/);
+});

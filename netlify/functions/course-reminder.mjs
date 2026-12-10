@@ -51,6 +51,7 @@ import { recordMailFailure } from './_shared/mailFailure.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { BRAND, emailHeader, ctaCell } from './_shared/brand.mjs';
 import { socialFooterLine } from './_shared/socialLinks.mjs';
+import { htmlToText } from './_shared/plainText.mjs';
 import { isBlockedEmail } from './_shared/emailHygiene.mjs';
 import { tagEmailLink } from './_shared/emailLinks.mjs';
 import { unsubscribeSecret, unsubscribeUrl, unsubscribeHeaders } from './_shared/unsubscribe.mjs';
@@ -393,12 +394,14 @@ const SHELL = ({ heading, body, ctaHref, ctaLabel, unsubUrl }) => `<!DOCTYPE htm
 export function reminderItem(r) {
   const msg = buildMessage({ level: r.level, nextNr: r.nextNr, checkpointNr: r.checkpointNr, finalTest: r.finalTest, vorname: r.vorname });
   const unsubUrl = unsubscribeUrl(r.id, { lang: 'de' });
+  const html = SHELL({ heading: msg.subject, body: msg.body, ctaHref: msg.ctaHref, ctaLabel: msg.ctaLabel, unsubUrl });
   return {
     from: FROM_ADDRESS,
     to: [r.email],
     reply_to: 'zaid@deutsch-meister.de',
     subject: msg.subject,
-    html: SHELL({ heading: msg.subject, body: msg.body, ctaHref: msg.ctaHref, ctaLabel: msg.ctaLabel, unsubUrl }),
+    html,
+    text: htmlToText(html),
     headers: unsubscribeHeaders(unsubUrl),
   };
 }

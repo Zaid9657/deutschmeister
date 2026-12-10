@@ -1,6 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 import { tagEmailLink } from './_shared/emailLinks.mjs';
 import { socialFooterLine } from './_shared/socialLinks.mjs';
+import { BRAND } from './_shared/brand.mjs';
+import { htmlToText } from './_shared/plainText.mjs';
 
 // AFTER CONFIRMATION (2026-11-15, plan "Stop the leaks", step 2). The database
 // trigger (migrations/2026-08-16-welcome-email-webhook.sql) calls this at
@@ -113,8 +115,8 @@ const WELCOME_HTML = (_email) => `<!DOCTYPE html>
           <!-- Footer -->
           <tr>
             <td style="padding:20px 32px;border-top:1px solid #f1f5f9;text-align:center;">
-              <p style="margin:0;font-size:12px;color:#94a3b8;line-height:1.6;">
-                DeutschMeister · <a href="${WELCOME_FOOTER_HREF}" style="color:#94a3b8;">deutsch-meister.de</a>${socialFooterLine('#94a3b8')}
+              <p style="margin:0;font-size:12px;color:${BRAND.graphite};line-height:1.6;">
+                DeutschMeister · <a href="${WELCOME_FOOTER_HREF}" style="color:${BRAND.graphite};">deutsch-meister.de</a>${socialFooterLine(BRAND.graphite)}
               </p>
             </td>
           </tr>
@@ -129,7 +131,10 @@ const WELCOME_HTML = (_email) => `<!DOCTYPE html>
 export { WELCOME_HTML as welcomeHtml };
 
 /** One Resend item for one address: the bytes both welcome paths send. */
-export const welcomeItem = (email) => ({ from: WELCOME_FROM, to: [email], subject: WELCOME_SUBJECT, html: WELCOME_HTML(email) });
+export const welcomeItem = (email) => {
+  const html = WELCOME_HTML(email);
+  return { from: WELCOME_FROM, to: [email], subject: WELCOME_SUBJECT, html, text: htmlToText(html) };
+};
 
 /** The webhook handler with its dependencies injectable (tests/welcome-links.test.mjs). */
 export async function welcomeHandler(event, { client = supabase, fetchImpl = fetch } = {}) {

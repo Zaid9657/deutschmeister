@@ -1,5 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { unsubscribeSecret, unsubscribeUrl, unsubscribeHeaders } from './_shared/unsubscribe.mjs';
+import { BRAND } from './_shared/brand.mjs';
+import { htmlToText } from './_shared/plainText.mjs';
 
 const supabaseUrl = process.env.SUPABASE_URL || 'https://omqyueddktqeyrrqvnyq.supabase.co';
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -25,9 +27,9 @@ import { fetchOptedOutIds, withoutOptedOut } from './_shared/emailOptOut.mjs';
 // the /unsubscribe rewrite; the rewrite still serves links already delivered.
 function unsubscribeFooter(unsubUrl) {
   return `
-<p style="margin:24px 0 0;font-size:12px;color:#94a3b8;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
-  You're receiving this because you signed up at <a href="${BASE_URL}" style="color:#94a3b8;">deutsch-meister.de</a>.<br>
-  <a href="${unsubUrl}" style="color:#94a3b8;">Unsubscribe from DeutschMeister emails</a>
+<p style="margin:24px 0 0;font-size:12px;color:${BRAND.graphite};text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  You're receiving this because you signed up at <a href="${BASE_URL}" style="color:${BRAND.graphite};">deutsch-meister.de</a>.<br>
+  <a href="${unsubUrl}" style="color:${BRAND.graphite};">Unsubscribe from DeutschMeister emails</a>
 </p>`;
 }
 
@@ -35,11 +37,13 @@ function unsubscribeFooter(unsubUrl) {
 export function campaignItems(recipients, subject, body) {
   return recipients.map(({ id, email }) => {
     const unsubUrl = unsubscribeUrl(id);
+    const html = body.trim() + unsubscribeFooter(unsubUrl);
     return {
       from: FROM_ADDRESS,
       to: [email],
       subject: subject.trim(),
-      html: body.trim() + unsubscribeFooter(unsubUrl),
+      html,
+      text: htmlToText(html),
       headers: unsubscribeHeaders(unsubUrl),
     };
   });

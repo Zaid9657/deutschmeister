@@ -1,5 +1,6 @@
 import { BRAND, emailHeader, ctaCell } from './brand.mjs';
 import { tagEmailLink } from './emailLinks.mjs';
+import { htmlToText } from './plainText.mjs';
 import { unsubscribeUrl, unsubscribeHeaders } from './unsubscribe.mjs';
 import { sendRetryableMail, retryableLifecycleUsers } from './retryableMail.mjs';
 
@@ -25,10 +26,7 @@ export function lateTrialItem(kind, recipient) {
   const campaign = kind.replaceAll('_', '-');
   const link = (path, content) => tagEmailLink(`https://deutsch-meister.de${path}`, { medium: 'lifecycle', campaign, content });
   const unsub = unsubscribeUrl(recipient.id);
-  return {
-    from: 'Zaid from DeutschMeister <zaid@deutsch-meister.de>', to: [recipient.email], reply_to: 'zaid@deutsch-meister.de',
-    subject: copy.subject, headers: unsubscribeHeaders(unsub),
-    html: `<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>${copy.subject}</title></head>
+  const html = `<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>${copy.subject}</title></head>
 <body style="background:${BRAND.paper};color:${BRAND.ink};font-family:Arial,sans-serif">
 <table style="max-width:520px;margin:auto;background:${BRAND.white};border:1px solid ${BRAND.rule}">
 <tr>${emailHeader()}</tr><tr><td style="padding:32px">
@@ -37,7 +35,10 @@ export function lateTrialItem(kind, recipient) {
 <p><a style="color:${BRAND.siegel}" href="${link('/course/a1.1', 'free-course')}">Kostenlos weiterlernen</a></p>
 <p>Wenn Sie mehr nutzen möchten, können Sie die <a style="color:${BRAND.siegel}" href="${link('/pricing/', 'offers')}">aktuellen Angebote ansehen</a>.</p>
 <p>— Zaid</p><p><a style="color:${BRAND.graphite}" href="${unsub}">E-Mails von DeutschMeister abbestellen</a></p>
-</td></tr></table></body></html>`,
+</td></tr></table></body></html>`;
+  return {
+    from: 'Zaid from DeutschMeister <zaid@deutsch-meister.de>', to: [recipient.email], reply_to: 'zaid@deutsch-meister.de',
+    subject: copy.subject, headers: unsubscribeHeaders(unsub), html, text: htmlToText(html),
   };
 }
 

@@ -3,6 +3,8 @@ import { createClient } from '@supabase/supabase-js';
 import sentences from './data/daily-sentences.json' with { type: 'json' };
 import { fetchOptedOutIds } from './_shared/emailOptOut.mjs';
 import { socialFooterLine } from './_shared/socialLinks.mjs';
+import { BRAND } from './_shared/brand.mjs';
+import { htmlToText } from './_shared/plainText.mjs';
 import { unsubscribeSecret, unsubscribeUrl, unsubscribeHeaders } from './_shared/unsubscribe.mjs';
 
 // ─── config ──────────────────────────────────────────────────────────────────
@@ -184,7 +186,7 @@ function buildEmail({ sentence, recipient, runDate = utcRunDate() }) {
               </tr>
             </table>
 
-            <p style="margin:0 0 16px;font-size:13px;color:#94a3b8;line-height:1.6;">
+            <p style="margin:0 0 16px;font-size:13px;color:${BRAND.graphite};line-height:1.6;">
               The X-Ray tool breaks this sentence into its grammatical parts — cases, roles, and <em>why</em> each word takes the form it does.
             </p>
 
@@ -197,9 +199,9 @@ function buildEmail({ sentence, recipient, runDate = utcRunDate() }) {
         <!-- Footer -->
         <tr>
           <td style="padding:20px 32px;border-top:1px solid #f1f5f9;background:#f8fafc;">
-            <p style="margin:0;font-size:12px;color:#94a3b8;text-align:center;">
-              You're receiving this because you signed up at <a href="${homeUrl()}" style="color:#94a3b8;">deutsch-meister.de</a>.${socialFooterLine('#94a3b8')}<br>
-              <a href="${unsubUrl}" style="color:#94a3b8;">Unsubscribe from DeutschMeister emails</a>
+            <p style="margin:0;font-size:12px;color:${BRAND.graphite};text-align:center;">
+              You're receiving this because you signed up at <a href="${homeUrl()}" style="color:${BRAND.graphite};">deutsch-meister.de</a>.${socialFooterLine(BRAND.graphite)}<br>
+              <a href="${unsubUrl}" style="color:${BRAND.graphite};">Unsubscribe from DeutschMeister emails</a>
             </p>
           </td>
         </tr>
@@ -304,14 +306,18 @@ export async function sendDailyBatches({ recipients, sentence, runDate, resendKe
     // The List-Unsubscribe headers carry the body's own unsubscribe link
     // (_shared/unsubscribe.mjs); both are fixed per recipient, so a retry still
     // rebuilds byte-identical batches for the idempotency key.
-    const items = slice.map((recipient) => ({
-      from: FROM_ADDRESS,
-      to: [recipient.email],
-      reply_to: 'zaid@deutsch-meister.de',
-      subject,
-      html: buildEmail({ sentence, recipient, runDate }),
-      headers: unsubscribeHeaders(unsubscribeUrl(recipient.id)),
-    }));
+    const items = slice.map((recipient) => {
+      const html = buildEmail({ sentence, recipient, runDate });
+      return {
+        from: FROM_ADDRESS,
+        to: [recipient.email],
+        reply_to: 'zaid@deutsch-meister.de',
+        subject,
+        html,
+        text: htmlToText(html),
+        headers: unsubscribeHeaders(unsubscribeUrl(recipient.id)),
+      };
+    });
     const key = live ? dailyBatchKey(runDate, batchIndex) : undefined;
     try {
       const outcome = await sendBatch(resendKey, items, key, fetchImpl);

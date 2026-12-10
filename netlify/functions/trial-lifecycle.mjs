@@ -22,6 +22,8 @@ import { reconcileUserEntitlement } from './_shared/subscriptionEntitlement.mjs'
 import { coursePriceLine } from './_shared/pricing.mjs';
 import { tagEmailLink } from './_shared/emailLinks.mjs';
 import { socialFooterLine } from './_shared/socialLinks.mjs';
+import { BRAND } from './_shared/brand.mjs';
+import { htmlToText } from './_shared/plainText.mjs';
 import { unsubscribeSecret, unsubscribeUrl, unsubscribeHeaders } from './_shared/unsubscribe.mjs';
 import { continueUrl } from './continue.mjs';
 import { resolveNextPaths, FIRST_STEP_PATH } from './course-reminder.mjs';
@@ -73,9 +75,9 @@ const SHELL = ({ heading, body, ctaHref, ctaLabel, footerHref, unsubUrl, lang = 
         </tr>
         <tr>
           <td style="padding:20px 32px;border-top:1px solid #f1f5f9;text-align:center;">
-            <p style="margin:0;font-size:12px;color:#94a3b8;line-height:1.6;">
-              DeutschMeister · <a href="${footerHref}" style="color:#94a3b8;">deutsch-meister.de</a>${socialFooterLine('#94a3b8')}<br>
-              <a href="${unsubUrl}" style="color:#94a3b8;">Unsubscribe from DeutschMeister emails</a>
+            <p style="margin:0;font-size:12px;color:${BRAND.graphite};line-height:1.6;">
+              DeutschMeister · <a href="${footerHref}" style="color:${BRAND.graphite};">deutsch-meister.de</a>${socialFooterLine(BRAND.graphite)}<br>
+              <a href="${unsubUrl}" style="color:${BRAND.graphite};">Unsubscribe from DeutschMeister emails</a>
             </p>
           </td>
         </tr>
@@ -187,12 +189,14 @@ export function renderHtml(kind, userId, { nextPath = FIRST_STEP_PATH, now = Dat
 
 /** One Resend item. The List-Unsubscribe headers carry the footer's own link. */
 export function mailItem(kind, recipient, { now = Date.now() } = {}) {
+  const html = renderHtml(kind, recipient.id, { nextPath: recipient.nextPath || FIRST_STEP_PATH, now, hasActivity: recipient.hasActivity });
   return {
     from: FROM_ADDRESS,
     to: [recipient.email],
     reply_to: 'zaid@deutsch-meister.de',
     subject: templateFor(kind, { hasActivity: recipient.hasActivity }).subject,
-    html: renderHtml(kind, recipient.id, { nextPath: recipient.nextPath || FIRST_STEP_PATH, now, hasActivity: recipient.hasActivity }),
+    html,
+    text: htmlToText(html),
     headers: unsubscribeHeaders(unsubscribeUrl(recipient.id)),
   };
 }
