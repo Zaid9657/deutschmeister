@@ -195,3 +195,65 @@ test('DASH-001: a dashboard built while the profile is unverified never sells, l
   assert.doesNotMatch(text, /Continue to lesson/, 'and no access decided from it either');
   assert.equal(find(tree, 'CourseAccessRetry').length, 1, 'the unknown state is shown, with a retry');
 });
+
+test('DASH-004: a failed background refresh keeps the verified dashboard and its practice, with an inline retry', async () => {
+  let clock = Date.parse('2026-12-10T10:00:00Z');
+  class Clock extends Date { static now() { return clock; } }
+  let reads = 0;
+  const h = await account({
+    Date: Clock,
+    getPurchases: async () => [EXAM_PACK],
+    getUserProfile: async () => OLD_PROFILE,
+    getSubscription: async () => { if (reads++ > 0) throw new Error('subscriptions offline'); return null; },
+  });
+  const env = { sub: h.render(), progress: { progress: {}, loading: false }, doneIds: done('a1.1', 5) };
+  assert.equal(env.sub.accountVerified, true);
+  const page = await dashboard(env);
+  const before = await page.render();
+  assert.equal(find(before, 'QuickPractice').length, 1);
+  assert.equal(find(before, 'RealLifePractice').length, 1);
+
+  // The learner comes back to the tab; the re-read of subscriptions fails.
+  clock += 6000;
+  h.visible();
+  await settle();
+  env.sub = h.render();
+  assert.equal(env.sub.billingVerified, false);
+  assert.equal(env.sub.accountVerified, false);
+  const after = await page.render();
+  assert.equal(find(after, 'RealLifePractice').length, 1, 'the practice in progress stays mounted');
+  assert.equal(find(after, 'QuickPractice').length, 1);
+  assert.match(textOf(after), /Continue to lesson|Lesson/, 'the last verified plan stays usable');
+  const notices = find(after, 'CourseAccessRetry');
+  assert.equal(notices.length, 1);
+  assert.equal(notices[0].props.inline, true, 'an unobtrusive notice, not the full-page retry');
+});
+
+test('DASH-004: while a refresh is unverified the kept dashboard sells nothing and shows no locks', async () => {
+  let clock = Date.parse('2026-12-10T10:00:00Z');
+  class Clock extends Date { static now() { return clock; } }
+  let reads = 0;
+  // A post-gate account: Lesson 2 onwards is paid, so the verified view sells.
+  const h = await account({
+    Date: Clock,
+    getPurchases: async () => [EXAM_PACK],
+    getUserProfile: async () => ({ ...OLD_PROFILE, created_at: '2026-12-01T00:00:00Z' }),
+    getSubscription: async () => { if (reads++ > 0) throw new Error('subscriptions offline'); return null; },
+  });
+  const env = { sub: h.render(), progress: { progress: {}, loading: false }, doneIds: done('a1.1', 5) };
+  const page = await dashboard(env);
+  assert.match(textOf(await page.render()), /See the full A1\.1 course/, 'control: verified, the offer is right');
+
+  clock += 6000;
+  h.visible();
+  await settle();
+  env.sub = h.render();
+  assert.equal(env.sub.accountVerified, false);
+  const after = await page.render();
+  const text = textOf(after);
+  for (const sell of SELLS) assert.doesNotMatch(text, sell, `no sell or lock while unverified (${sell})`);
+  assert.equal(find(after, 'Lock').length, 0, 'no lock icon');
+  assert.equal(find(after, 'RealLifePractice').length, 1);
+  assert.equal(find(after, 'QuickPractice').length, 1);
+  assert.equal(find(after, 'CourseAccessRetry')[0]?.props.inline, true);
+});
