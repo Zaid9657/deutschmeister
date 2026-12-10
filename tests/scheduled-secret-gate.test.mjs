@@ -109,9 +109,27 @@ for (const [job, cfg] of Object.entries(JOBS)) {
   });
 }
 
-test('SEC-001 sentinel: a refused call also skips the dunning follow-up the wrapper adds for scheduler calls', () => {
-  const src = readFileSync(join(ROOT, 'netlify/functions/sentinel.mjs'), 'utf8');
-  assert.match(src, /isSchedulerCall\(event\)\s*&&\s*result\.statusCode\s*!==\s*401/);
+// The dunning follow-up is the one extra side effect of the sentinel wrapper; its read is the only
+// request that selects raw_payload from payment_failures (lemonsqueezy-webhook.mjs sendDunningFollowups).
+const dunningRead = (c) => c.includes('payment_failures') && c.includes('raw_payload');
+
+test('SEC-001 sentinel: a refused (forged + dry/preview, no secret) call never runs the dunning follow-up', async () => {
+  const h = await harness('sentinel', { secret: SECRET });
+  try {
+    for (const q of [{ dry: '1' }, { preview: '1' }, { dry: '1', secret: 'wrong' }]) {
+      const res = await h.call({ body: forged, queryStringParameters: q });
+      assert.equal(res.statusCode, 401);
+    }
+    assert.deepEqual(h.calls, [], 'no request at all, so no dunning read');
+  } finally { h.restore(); }
+});
+
+test('SEC-001 sentinel: a plain scheduler call still runs the dunning follow-up (unchanged)', async () => {
+  const h = await harness('sentinel', { secret: SECRET });
+  try {
+    await h.call({ body: forged });
+    assert.ok(h.calls.some(dunningRead), 'dunning read expected, saw: ' + h.calls.join(' | '));
+  } finally { h.restore(); }
 });
 
 test('SEC-001 every scheduled job with a dry/preview switch carries the shared gate (source level)', () => {
