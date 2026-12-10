@@ -714,9 +714,10 @@ const SpeakingPage = () => {
 
         {/* Duration */}
         <Reveal delay={90}>
-          <label className={FIELD_LABEL}>Duration</label>
+          <label htmlFor="speaking-minutes" className={FIELD_LABEL}>Duration</label>
           <div className="relative mb-6">
             <select
+              id="speaking-minutes"
               value={selectedMinutes}
               onChange={(e) => setSelectedMinutes(Number(e.target.value))}
               className="w-full appearance-none rounded-clay border border-rule bg-white px-4 py-3.5 pr-10 text-ink font-medium focus:border-siegel"

@@ -82,7 +82,7 @@ const TrialBanner = () => {
       <div className="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2 text-sm font-semibold min-w-0">
           {icon}
-          <span className="truncate">{message}</span>
+          <span className="leading-snug">{message}</span>
         </div>
 
         <div className="flex items-center gap-3 flex-shrink-0">
