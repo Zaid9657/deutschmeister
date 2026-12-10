@@ -101,8 +101,8 @@ export const AuthProvider = ({ children }) => {
         }
 
         if (session?.user) {
+          // The user id and the signup date only: no email in the analytics tool.
           identify(session.user.id, {
-            email: session.user.email,
             signup_date: session.user.created_at,
           });
         }
