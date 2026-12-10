@@ -131,9 +131,34 @@ const GERMAN_TRIAL_ENDED = {
     P('Sie können Lektion 1 wiederholen und einen Satz laut aus dem Gedächtnis sagen. Über die Schaltfläche öffnen Sie Ihren nächsten Kursschritt; für spätere Lektionen kann ein Kurskauf nötig sein.'),
 };
 
-function templateFor(kind) {
+// MAIL-002: "your saved progress" is said only to a learner the funnel view
+// (lifecycle_customer_state.has_lesson_activity) shows with lesson activity.
+// Everyone else, and anyone whose activity could not be read, gets this neutral
+// wording, which states only what is true for every recipient.
+const NEUTRAL_TRIAL_ENDED = {
+  subject: 'Your trial has ended',
+  body:
+    P('Your trial has ended. Lektion 1 of A1.1 stays free.') +
+    P('The button below opens your next course step. Later lessons may ask you to buy the course.'),
+};
+
+const GERMAN_NEUTRAL_TRIAL_ENDED = {
+  subject: 'Ihre Testphase ist beendet',
+  body:
+    P('Ihre Testphase ist beendet. Lektion 1 von A1.1 bleibt kostenlos.') +
+    P('Über die Schaltfläche unten öffnen Sie Ihren nächsten Kursschritt. Für spätere Lektionen kann ein Kurskauf nötig sein.'),
+};
+
+// `hasActivity` is true only when the view said so; false and unknown (null /
+// undefined, a failed read) both take the neutral wording.
+function templateFor(kind, { hasActivity = null } = {}) {
   const tpl = TEMPLATES[kind];
-  return kind === 'trial_ended' && lateTrialEnabled() ? { ...tpl, ...GERMAN_TRIAL_ENDED } : tpl;
+  if (kind !== 'trial_ended') return tpl;
+  const german = lateTrialEnabled();
+  if (hasActivity === true) return german ? { ...tpl, ...GERMAN_TRIAL_ENDED } : tpl;
+  return german
+    ? { ...tpl, ...GERMAN_TRIAL_ENDED, ...GERMAN_NEUTRAL_TRIAL_ENDED }
+    : { ...tpl, ...NEUTRAL_TRIAL_ENDED };
 }
 
 // Every link into the site carries the lifecycle UTM tags, so a click reaches
@@ -144,8 +169,8 @@ function templateFor(kind) {
 // link to `nextPath` (the learner's next step, FIRST_STEP_PATH without one),
 // tagged the same way; `now` fixes its expiry for tests. Exported for
 // tests/lifecycle-links.test.mjs.
-export function renderHtml(kind, userId, { nextPath = FIRST_STEP_PATH, now = Date.now() } = {}) {
-  const tpl = templateFor(kind);
+export function renderHtml(kind, userId, { nextPath = FIRST_STEP_PATH, now = Date.now(), hasActivity = null } = {}) {
+  const tpl = templateFor(kind, { hasActivity });
   const tags = { medium: 'lifecycle', campaign: kind.replaceAll('_', '-') };
   return SHELL({
     heading: tpl.subject,
@@ -166,8 +191,8 @@ export function mailItem(kind, recipient, { now = Date.now() } = {}) {
     from: FROM_ADDRESS,
     to: [recipient.email],
     reply_to: 'zaid@deutsch-meister.de',
-    subject: templateFor(kind).subject,
-    html: renderHtml(kind, recipient.id, { nextPath: recipient.nextPath || FIRST_STEP_PATH, now }),
+    subject: templateFor(kind, { hasActivity: recipient.hasActivity }).subject,
+    html: renderHtml(kind, recipient.id, { nextPath: recipient.nextPath || FIRST_STEP_PATH, now, hasActivity: recipient.hasActivity }),
     headers: unsubscribeHeaders(unsubscribeUrl(recipient.id)),
   };
 }
@@ -184,6 +209,32 @@ export async function withNextPaths(kind, recipients, client = supabase) {
   if (!NEXT_STEP_KINDS.includes(kind) || recipients.length === 0) return recipients;
   const paths = await resolveNextPaths(client, recipients.map((r) => r.id));
   return recipients.map((r) => ({ ...r, nextPath: paths.get(r.id) || FIRST_STEP_PATH }));
+}
+
+/**
+ * trial_ended only: each recipient with `hasActivity`, from the funnel's one
+ * definition (lifecycle_customer_state.has_lesson_activity). This read only
+ * chooses the wording: if it fails or a row is missing, `hasActivity` stays
+ * null (neutral wording) and the recipient list is returned whole, so the mail
+ * is never skipped and the audience never changes.
+ */
+export async function withLessonActivity(kind, recipients, client = supabase) {
+  if (kind !== 'trial_ended' || recipients.length === 0) return recipients;
+  const active = new Map();
+  try {
+    for (let i = 0; i < recipients.length; i += 200) {
+      const { data, error } = await client
+        .from('lifecycle_customer_state')
+        .select('user_id, has_lesson_activity')
+        .in('user_id', recipients.slice(i, i + 200).map((r) => r.id));
+      if (error) throw new Error(error.message);
+      for (const row of data || []) active.set(row.user_id, row.has_lesson_activity);
+    }
+  } catch (err) {
+    console.error('[trial-lifecycle] lesson-activity read failed, neutral wording:', err.message);
+    return recipients.map((r) => ({ ...r, hasActivity: null }));
+  }
+  return recipients.map((r) => ({ ...r, hasActivity: typeof active.get(r.id) === 'boolean' ? active.get(r.id) : null }));
 }
 
 // ─── selection ───────────────────────────────────────────────────────────────
@@ -333,6 +384,7 @@ async function sendKind(resendKey, kind, { dry = false, canary = new Set() } = {
   let recipients = (await selectRecipients(kind)).filter((r) => !retryEnabled || !canary.size || canary.has(r.email));
   if (dry) return { kind, wouldSend: recipients.length, sent: 0, failed: 0 };
   recipients = await withNextPaths(kind, recipients);
+  recipients = await withLessonActivity(kind, recipients);
   if (process.env.LIFECYCLE_RETRY_ENABLED === 'true') {
     let sent = 0, failed = 0;
     for (const r of recipients) {
