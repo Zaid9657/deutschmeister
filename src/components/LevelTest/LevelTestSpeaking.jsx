@@ -30,6 +30,7 @@ const LevelTestSpeaking = ({ onComplete, onSkip }) => {
   const { user, loading: authLoading } = useAuth();
   const [stage, setStage] = useState('intro'); // intro | connecting | session | error | limit | eval_failed
   const [error, setError] = useState(null);
+  const [errorKind, setErrorKind] = useState('connection'); // 'unavailable' | 'connection'
   const [session, setSession] = useState(null);
   // The feedback request failed after the conversation: { status, code, retryable }.
   const [evalFailure, setEvalFailure] = useState(null);
@@ -52,6 +53,7 @@ const LevelTestSpeaking = ({ onComplete, onSkip }) => {
     if (!user) { setError('Please log in to take the speaking test.'); return; }
     setStage('connecting');
     setError(null);
+    setErrorKind('connection');
     // Microphone before the session exists: a denied mic used to leave an
     // 'active' placement session behind that nobody could speak in.
     let mic;
@@ -107,6 +109,7 @@ const LevelTestSpeaking = ({ onComplete, onSkip }) => {
       }
       if (data.code === 'provider_unavailable') {
         // The AI service failed, not the learner's microphone or connection.
+        setErrorKind('unavailable');
         setError('The AI speaking partner is not available right now. This is not a problem with your microphone or connection. You can skip speaking and finish the test without it.');
         setStage('error');
         return;
@@ -124,6 +127,7 @@ const LevelTestSpeaking = ({ onComplete, onSkip }) => {
     } catch (err) {
       if (cancelled) return;
       console.error('Placement speaking error:', err);
+      setErrorKind('connection');
       setError(err.message || 'Failed to start speaking session');
       setStage('error');
     } finally {
@@ -239,7 +243,7 @@ const LevelTestSpeaking = ({ onComplete, onSkip }) => {
       <div className="mx-auto max-w-2xl px-4 pt-20 pb-16">
         <Card tone="himbeer" className="p-6 text-center">
           <AlertCircle size={40} className="mx-auto mb-3 text-accent-himbeer-ink" aria-hidden="true" />
-          <h2 className="font-display text-[1.25rem] font-semibold text-ink">Connection Error</h2>
+          <h2 className="font-display text-[1.25rem] font-semibold text-ink">{errorKind === 'unavailable' ? 'Speaking is unavailable right now' : 'Connection Error'}</h2>
           <p role="alert" className="mt-2 text-[0.9375rem] leading-relaxed text-accent-himbeer-ink">{error}</p>
           <div className="mt-5 flex flex-col-reverse justify-center gap-3 sm:flex-row">
             <Button variant="secondary" onClick={onSkip}>Skip Speaking</Button>

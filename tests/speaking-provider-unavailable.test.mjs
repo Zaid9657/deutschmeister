@@ -133,8 +133,11 @@ test('provider response bodies are not logged', async () => {
   }
 });
 
-test('the placement screen handles provider_unavailable in English with role="alert"', () => {
+test('the placement screen handles provider_unavailable in English with role="alert" and a neutral heading', () => {
   const src = read('src/components/LevelTest/LevelTestSpeaking.jsx');
+  assert.match(src, /Speaking is unavailable right now/);
+  assert.match(src, /setErrorKind\('unavailable'\)/);
+  assert.match(src, /errorKind === 'unavailable' \? 'Speaking is unavailable right now' : 'Connection Error'/);
   assert.match(src, /data\.code === 'provider_unavailable'/);
   assert.match(src, /role="alert"/);
   assert.match(src, /not available right now/);
@@ -187,4 +190,70 @@ test('the page shows the unavailable state with a next step that needs no AI', (
   assert.match(page, /type: 'unavailable', released: data\.allowance_released === true/);
   assert.match(page, /startError\.released \? ' This attempt did not use one of your sessions\.'/);
   assert.match(page, /<Link to="\/listening\/"/);
+});
+
+// ---- speaking-turn handler, real helpers, stalled provider --------------------
+function loadTurn() {
+  const settled = [];
+  const rows = [];
+  const query = (table) => {
+    const q = {
+      select: () => q, eq: () => q, order: () => q, limit: () => q, maybeSingle: () => q,
+      insert: async (r) => { rows.push(...r); return { error: null }; },
+      then: (ok, bad) => Promise.resolve(table === 'speaking_sessions'
+        ? { data: { level: 'A1.1', mode: 'free', status: 'active', started_at: new Date().toISOString(), planned_minutes: 5 }, error: null }
+        : { data: [], error: null }).then(ok, bad),
+    };
+    return q;
+  };
+  const mocks = {
+    randomUUID, supabaseKey: 'configured', supabase: { from: query }, HISTORY_MESSAGES: 12,
+    getAuthenticatedUserId: async () => 'u1', unauthorizedResponse: () => ({ statusCode: 401 }), AIError,
+    buildTeacherSystemPrompt: () => 'system', taskFromSession: () => null, SESSION_GRACE_MINUTES: 2,
+    reserveTurn: async () => ({ ok: true }), settleTurn: async (...a) => { settled.push(a[4]); },
+    transcribeAudio, teacherReply, synthesizeSpeech,
+  };
+  const source = stripImports(read('netlify/functions/speaking-turn.mjs')).replace('export const handler', 'const handler');
+  return { handler: new Function(...Object.keys(mocks), `${source}; return handler;`)(...Object.values(mocks)), settled, rows };
+}
+const turnEvent = { httpMethod: 'POST', headers: { authorization: 'Bearer v' }, body: JSON.stringify({ sessionToken: 'sp_x', audioBase64: 'YWJj' }) };
+const okJson = (body) => new Response(JSON.stringify(body), { status: 200 });
+const stalledBody = (init) => new Response(new ReadableStream({
+  start(c) { init.signal.addEventListener('abort', () => c.error(init.signal.reason)); },
+}), { status: 200 });
+
+test('turn: a stalled TTS keeps the turn and delivers the text reply', async () => {
+  AbortSignal.timeout = () => realTimeout.call(AbortSignal, 30);
+  try {
+    globalThis.fetch = async (url, init) => {
+      if (String(url).includes('transcriptions')) return okJson({ text: 'Ich wohne in Köln.' });
+      if (String(url).includes('anthropic')) return okJson({ content: [{ text: 'Schön! Seit wann?' }] });
+      return stalledBody(init); // TTS
+    };
+    const { handler, settled, rows } = loadTurn();
+    const res = await handler(turnEvent);
+    const body = JSON.parse(res.body);
+    assert.equal(res.statusCode, 200, res.body);
+    assert.equal(body.replyText, 'Schön! Seit wann?');
+    assert.equal(body.replyAudioBase64, null);
+    assert.equal(body.warning, 'tts_unavailable');
+    assert.deepEqual(settled, [true]);
+    assert.equal(rows.length, 2);
+  } finally { AbortSignal.timeout = realTimeout; }
+});
+
+test('turn: a stalled STT does not count the turn and is not "no speech"', async () => {
+  AbortSignal.timeout = () => realTimeout.call(AbortSignal, 30);
+  try {
+    globalThis.fetch = async (url, init) => stalledBody(init);
+    const { handler, settled, rows } = loadTurn();
+    const res = await handler(turnEvent);
+    const body = JSON.parse(res.body);
+    assert.equal(res.statusCode, 503);
+    assert.equal(body.stage, 'stt');
+    assert.equal(body.noSpeech, undefined);
+    assert.doesNotMatch(body.error, /Aufnahme konnte nicht/);
+    assert.deepEqual(settled, [false]);
+    assert.equal(rows.length, 0);
+  } finally { AbortSignal.timeout = realTimeout; }
 });
