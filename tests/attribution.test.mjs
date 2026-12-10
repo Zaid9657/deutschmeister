@@ -184,3 +184,26 @@ test('the weekly truth mail renders the acquisition line and tolerates its absen
   assert.ok(withAq.includes('course sales 30d {"telegram":2}'));
   assert.ok(!renderSummary(base, null).includes('Acquisition'));
 });
+
+// SEO-005 (website programme, 2026-12): the Google host regex matched every
+// subdomain, so a return from "Continue with Google" (accounts.google.com) or
+// from webmail (mail.google.com) was recorded as Google organic search.
+test('Google sign-in and Gmail returns are not Google organic search', () => {
+  const { api } = load();
+  const c = (u) => api.classifyReferrer(u) && { ...api.classifyReferrer(u) };
+  assert.equal(c('https://accounts.google.com/'), null, 'a sign-in return is no acquisition touch at all');
+  assert.deepEqual(c('https://mail.google.com/'), { source: 'gmail', medium: 'email' });
+  for (const host of ['docs.google.com', 'drive.google.com', 'classroom.google.com']) {
+    assert.deepEqual(c(`https://${host}/`), { source: host, medium: 'referral' }, host);
+  }
+  // Real search hosts are unchanged.
+  for (const host of ['www.google.com', 'google.de', 'www.google.co.uk', 'encrypted.google.com']) {
+    assert.deepEqual(c(`https://${host}/`), { source: 'google', medium: 'organic' }, host);
+  }
+  // A first visit that arrives from the Google sign-in screen stores no source.
+  assert.equal(load({ referrer: 'https://accounts.google.com/', path: '/login' }).stored(), null);
+  const mail = load({ referrer: 'https://mail.google.com/', path: '/' }).stored();
+  assert.equal(mail.first.source, 'gmail');
+  assert.equal(mail.first.medium, 'email');
+  assert.ok(!/gclid|fbclid/i.test(JSON.stringify(mail)), 'no click ids');
+});

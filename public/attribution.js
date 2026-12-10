@@ -42,7 +42,9 @@
     ['pinterest.com', 'pinterest'], ['pinterest.de', 'pinterest'],
   ];
   var SEARCH_HOSTS = [
-    [/(^|\.)google\.(?:[a-z]{2,3}|(?:com|co)\.[a-z]{2})$/, 'google'],
+    // Only Google's search hosts (google.*, www., encrypted., images., news.): the other
+    // subdomains are accounts, mail, docs, drive ... and are not a search visit.
+    [/^(?:(?:www|encrypted|images|news)\.)?google\.(?:[a-z]{2,3}|(?:com|co)\.[a-z]{2})$/, 'google'],
     [/(^|\.)bing\.com$/, 'bing'],
     [/(^|\.)duckduckgo\.com$/, 'duckduckgo'],
     [/(^|\.)ecosia\.org$/, 'ecosia'],
@@ -94,6 +96,10 @@
     var pkg = androidPackage(referrer);
     var host = pkg ? pkg.split('.').reverse().join('.') : hostOf(referrer || '');
     if (!host || isOwn(host)) return null;
+    // A return from "Continue with Google" is our own sign-in, not a visit from anywhere;
+    // webmail is email, like the Gmail app below.
+    if (host === 'accounts.google.com') return null;
+    if (host === 'mail.google.com') return { source: 'gmail', medium: 'email' };
     if (pkg && endsWithHost(host, 'google.com')) {
       for (var g = 0; g < GOOGLE_APPS.length; g++) {
         if (endsWithHost(host, GOOGLE_APPS[g][0])) return { source: GOOGLE_APPS[g][1], medium: GOOGLE_APPS[g][2] };
