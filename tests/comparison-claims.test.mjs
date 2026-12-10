@@ -187,3 +187,56 @@ test('"Was drin ist" counts what the product contains, and the page claims no fr
   }
   assert.ok(existsSync(join(ROOT, 'astro-site/src/lib/siteMeta.js')));
 });
+
+test('a removed competitor claim is removed, not replaced; no row sets our claim against an unknown (PRIV-006)', () => {
+  // The file's own rules (competitorComparisons.js header): unsourced claims about
+  // a competitor "were removed, not replaced"; a competitor's cell "is changed only
+  // in its symbol, never in its facts"; no uniqueness claim for Sentence X-Ray.
+  // So no cell may say a competitor lacks something, no placeholder may stand in
+  // for a removed claim, and no row may compare our ✓ with an unknown. Unstamped
+  // facts the file removed stay out until a vendor page and a date back them.
+  const UNKNOWN = /Keine Angabe|bitte beim Anbieter|nicht geprüft|unbekannt|k\.\s?A\./i;
+  const LACK = /bietet das nicht|bietet (?:dies|das) nicht|Nicht verfügbar|Kein KI-Training|Kein Prüfungsfokus|nicht prüfungsspezifisch|nicht auf Prüfungen ausgerichtet/i;
+  const UNSTAMPED_FACT = /14 Ausgangssprachen|Sprachwissenschaftlern in Berlin|reines Abo-Modell|Beta, nur|derzeit Beta|Duolingo finanziert sich/i;
+  for (const { root, data } of twins) {
+    for (const [slug, c] of Object.entries(data)) {
+      for (const row of c.comparisonTable) {
+        assert.ok(!row.them.startsWith('✗'), `${root} ${slug} "${row.feature}": a ✗ verdict about the competitor — "${row.them}"`);
+      }
+      for (const row of c.comparisonTable) {
+        assert.doesNotMatch(row.them, UNKNOWN, `${root} ${slug} "${row.feature}": a placeholder or "unknown" cell opposite our claim — ${row.them}`);
+        assert.doesNotMatch(row.us, UNKNOWN, `${root} ${slug} "${row.feature}": a placeholder in our own cell`);
+      }
+      for (const [, key, text] of cells({ [slug]: c })) {
+        assert.doesNotMatch(text, UNKNOWN, `${root} ${slug}.${key}: a placeholder string`);
+        assert.doesNotMatch(text, LACK, `${root} ${slug}.${key}: says what a competitor does not offer — "${text.slice(0, 100)}"`);
+        assert.doesNotMatch(text, UNSTAMPED_FACT, `${root} ${slug}.${key}: an unstamped competitor fact — "${text.slice(0, 100)}"`);
+      }
+    }
+  }
+});
+
+test('a comparison page names only topics its table still compares (title, description, intro)', () => {
+  // The description is built from the rows (comparisonDescription); the intro and
+  // title may not name speaking training or exam preparation unless a row does.
+  const TOPICS = [['KI-Sprechtraining', /Sprechtraining/], ['Prüfungsvorbereitung', /Prüfung/]];
+  for (const { root, data, mod } of twins) {
+    assert.equal(typeof mod.comparisonDescription, 'function', `${root}: comparisonDescription is exported`);
+    for (const [slug, c] of Object.entries(data)) {
+      const rows = c.comparisonTable.map((r) => r.feature).join(' | ');
+      const description = mod.comparisonDescription(c);
+      assert.ok(description.length <= 158, `${root} ${slug}: description length ${description.length}`);
+      for (const [label, re] of TOPICS) {
+        if (re.test(rows)) continue;
+        for (const [where, text] of [['description', description], ['heroSubheadline', c.heroSubheadline]]) {
+          assert.doesNotMatch(text, re, `${root} ${slug}.${where} names ${label}, but no table row compares it`);
+        }
+      }
+    }
+  }
+  assert.match(page, /comparisonDescription\(data\)/, 'the page uses the row-derived description');
+  // Our own exam focus is a statement about us, not a comparison with Babbel.
+  for (const { root, data } of twins) {
+    assert.doesNotMatch(data.babbel.faq.map((f) => f.a).join(' '), /bietet DeutschMeister mehr/, `${root}: "mehr" with no row behind it`);
+  }
+});

@@ -207,8 +207,9 @@ const authAttrs = (item) =>
           {item.key === 'telegram' && <><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></>}
         </svg></a></li>)}</ul>
       </div>
-      <div class="c4-wrap c4-footer-legal">{LEGAL_LINKS.map((item) => <a href={item.href}>{item.labelEn}</a>)}<span>© {new Date().getFullYear()} DeutschMeister</span></div>
+      <div class="c4-wrap c4-footer-legal">{LEGAL_LINKS.map((item) => <a href={item.href}>{item.labelEn}</a>)}<button type="button" id="dm-cookie-settings" class="c4-cookie-settings">Cookie settings</button><span>© {new Date().getFullYear()} DeutschMeister</span></div>
     </footer>
+    <script is:inline>document.getElementById('dm-cookie-settings')?.addEventListener('click', () => window.dmCookieConsent?.manage());</script>
     <!-- Language: the SPA navbar's EN/DE toggle stores `dm_lang`, but these
          static pages are prerendered in German and used to ignore it entirely,
          so an English speaker following the "Grammar" nav link landed on an

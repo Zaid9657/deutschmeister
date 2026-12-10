@@ -1,5 +1,6 @@
 ---
 import { SELLABLE_LEVELS, courseForLevel, OFFER_PRODUCTS, eur, PRICE_TAX_NOTE } from '../../data/pricing.js';
+import { CERTIFICATE_DISCLAIMER } from '../../data/offers.js';
 import PurchaseDoor from './PurchaseDoor.astro';
 import ProductDoor from './ProductDoor.astro';
 import CoursePrice from '../CoursePrice.astro';
@@ -13,7 +14,7 @@ const pack = OFFER_PRODUCTS.a1_exam_pack;
     return <article class="c4-offer" data-c4-reveal>
       {illustrated && <Scene name="scene-cafe" alt="An everyday German conversation" sizes="350px" />}
       <h2>{course.code} course</h2><p class="c4-price"><strong><CoursePrice level={level} /></strong><span>pay once</span></p>
-      <ul class="c4-checks"><li>This course, yours to keep</li><li>Lessons, checkpoints, final test, review and certificate</li><li>{course.proDays} days of AI writing feedback, AI speaking practice and Sentence X-Ray included</li></ul>
+      <ul class="c4-checks"><li>This course, yours to keep</li><li>Lessons, checkpoints, final test, review and certificate. {CERTIFICATE_DISCLAIMER}</li><li>{course.proDays} days of AI writing feedback, AI speaking practice and Sentence X-Ray included</li></ul>
       <PurchaseDoor level={level} surface="ladder_level" /><a href={`/courses/${level.replace('.', '-')}/`} class="c4-text-link">Explore {course.code} →</a>
     </article>;
   })}

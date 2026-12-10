@@ -188,6 +188,9 @@ export const FIT_CHOICES = [
  * (linked below) states the price and whether it can be bought
  * (tests/telc-pilot-gate.test.mjs, scripts/check-built-html.mjs).
  */
+/** Same sentence as src/pages/CourseCertificatePage.jsx — wherever sales copy says "certificate". */
+export const CERTIFICATE_DISCLAIMER = 'A DeutschMeister course certificate: not an official exam result and not a CEFR certificate.';
+
 export const EXAM_ROUTE = {
   title: 'Looking ahead to B1 or B2?',
   body: "The A2, B1 and B2 guided courses are coming next. Start A1.1 with a free first Lektion or continue with A1.2. Each course is a separate one-time purchase. The separate telc B1 package is not on sale.",
@@ -225,7 +228,7 @@ export const OFFER_FAQ = [
   },
   {
     q: 'Does one purchase open other courses?',
-    a: `Each course purchase opens that course only, including its lessons, checkpoints, final test, review and certificate. It includes ${COURSE_PRO_DAYS} days of AI tools. Existing subscriptions and older purchases keep their current access.`,
+    a: `Each course purchase opens that course only, including its lessons, checkpoints, final test, review and certificate. ${CERTIFICATE_DISCLAIMER} It includes ${COURSE_PRO_DAYS} days of AI tools. Existing subscriptions and older purchases keep their current access.`,
   },
   {
     q: 'How much AI practice do I get?',

@@ -57,7 +57,6 @@
 // nothing but accuracy owed to the reader. Re-check from a network that can
 // reach the vendors, then update figures and stamps together.
 import {
-  PRO_DAILY_LIMIT,
   TRIAL_DAYS,
   PLACEMENT_TEST_MINUTES,
 } from './marketing.js';
@@ -78,6 +77,18 @@ const EVALUATION = 'eine Auswertung zu Grammatik, Wortschatz und Verständlichke
  */
 export const COMPARISON_DATA_DATE = '2026-05-28';
 
+/**
+ * The page's meta description, built from the rows the table still has: a
+ * comparison may only name a topic it actually compares.
+ */
+export function comparisonDescription(c) {
+  const rows = c.comparisonTable.map((r) => r.feature).join(' | ');
+  const topics = ['Features', 'Preise'];
+  if (/KI-Sprechtraining/.test(rows)) topics.push('KI-Sprechtraining');
+  if (/Prüfungsvorbereitung/.test(rows)) topics.push('Prüfungsvorbereitung');
+  return `DeutschMeister vs ${c.displayName}: ${new Intl.ListFormat('de', { type: 'conjunction' }).format(topics)} im ehrlichen Vergleich.`;
+}
+
 const competitorComparisons = {
   babbel: {
     slug: 'babbel',
@@ -88,39 +99,34 @@ const competitorComparisons = {
     heroHeadline: 'Babbel lehrt dich Deutsch. Bei DeutschMeister sprichst du es frei.',
     heroSubheadline: `Beide Plattformen haben gute Grammatik, und beide bieten KI-Gespräche. Bei DeutschMeister sprichst du frei auf jedem Niveau und bekommst nach dem Gespräch ${EVALUATION}.`,
     comparisonTable: [
-      { feature: 'KI-Sprechtraining', us: `✓ Mit AI Practice ${PRO_SPEAKING}, frei auf jedem Niveau — danach ${EVALUATION}`, them: '○ Babbel Speak (seit 2025): KI-Gespräche in vorgegebenen Szenarien, Beta, nur in der App' },
-      { feature: 'Sentence X-Ray (Satzanalyse)', us: '✓ Jeder deutsche Satz wird zerlegt — Fälle, Satzglieder, Wortarten, farbcodiert', them: '✗ Nicht verfügbar' },
-      { feature: 'Prüfungsvorbereitung (Goethe/telc/DTZ)', us: '✓ Inhalte gezielt auf Goethe-, telc- und DTZ-Prüfungen abgestimmt, A1–B2', them: '○ Allgemeine Sprachkurse, nicht prüfungsspezifisch' },
-      { feature: 'Grammatik-Erklärungen auf Englisch', us: '✓ Jedes Thema auf Englisch erklärt — ideal für Nicht-Muttersprachler', them: '✓ Erklärungen in 14 Ausgangssprachen verfügbar' },
+      { feature: 'KI-Sprechtraining', us: `✓ Mit AI Practice ${PRO_SPEAKING}, frei auf jedem Niveau — danach ${EVALUATION}`, them: '○ Babbel Speak: KI-Gespräche in vorgegebenen Szenarien' },
       { feature: 'Offline-Modus', us: '✗ Browser-basiert, Internet erforderlich', them: '✓ Lektionen offline in der App verfügbar' },
       { feature: 'Einstufungstest', us: `✓ Kostenloser CEFR-Einstufungstest in etwa ${PLACEMENT_TEST_MINUTES} Minuten`, them: '✓ Einstufungstest beim Kursstart' },
       { feature: 'Kostenlose Inhalte', us: `✓ Erste Lektion kostenlos, ohne Konto + ${TRIAL_DAYS} Tage AI Practice-Testphase`, them: '○ Erste Lektion kostenlos, danach Abo nötig' },
       { feature: 'Preis (monatlich, Stand: Mai 2026)', us: `Einmalkauf pro Kurs; ${PRO_MONTHLY}`, them: 'ab 6,99 €/Monat (12-Monats-Abo) – 12,99 €/Monat (3-Monats-Abo)' },
-      { feature: 'Wer dahintersteht', us: '✓ Von Ärzten in Deutschland entwickelt — sie kennen den Lernweg aus eigener Erfahrung', them: '✓ Team aus Sprachwissenschaftlern in Berlin' },
       { feature: 'Hörübungen mit Alltagsdialogen', us: '✓ Hörverständnis auf jedem Niveau mit authentischen Dialogen', them: '✓ Dialoge und Hörübungen in jeder Lektion' },
-      { feature: 'Werbung in der kostenlosen Version', us: '✓ Keine Werbung — auch nicht in der Gratisversion', them: '✓ Keine Werbung (reines Abo-Modell)' },
     ],
     whyUsBlocks: [
       {
         icon: 'Mic',
         title: 'Frei sprechen, auf jedem Niveau',
-        body: `Babbel hat mit Babbel Speak ein KI-Sprechtraining in vorgegebenen Szenarien (Beta, nur App). Bei DeutschMeister führst du mit AI Practice ${PRO_SPEAKING} frei auf jedem Niveau — und bekommst nach jedem Gespräch ${EVALUATION}. Der Unterschied liegt im freien Gespräch und in der Auswertung, nicht im Ob.`,
+        body: `Babbel hat mit Babbel Speak ein KI-Sprechtraining in vorgegebenen Szenarien. Bei DeutschMeister führst du mit AI Practice ${PRO_SPEAKING} frei auf jedem Niveau — und bekommst nach jedem Gespräch ${EVALUATION}. Der Unterschied liegt im freien Gespräch und in der Auswertung, nicht im Ob.`,
       },
       {
         icon: 'ScanSearch',
         title: 'Sentence X-Ray: jeder Satz zerlegt',
-        body: 'Gib irgendeinen deutschen Satz ein und sieh sofort: Welcher Fall? Welches Satzglied? Warum „dem" und nicht „den"? Babbel bietet das nicht.',
+        body: 'Gib irgendeinen deutschen Satz ein und sieh sofort: Welcher Fall? Welches Satzglied? Warum „dem" und nicht „den"?',
       },
       {
         icon: 'GraduationCap',
-        title: 'Prüfungsfokus, nicht nur Vokabeltraining',
+        title: 'Prüfungsvorbereitung für Goethe, telc und DTZ',
         body: 'DeutschMeister wurde von einem Team von Ärzten in Deutschland gebaut, die den Weg durch die deutschen Sprachprüfungen selbst gegangen sind. Die Inhalte sind auf Goethe, telc und DTZ abgestimmt — nicht auf allgemeines Sprachgefühl.',
       },
     ],
     faq: [
       {
         q: 'Soll ich von Babbel zu DeutschMeister wechseln?',
-        a: 'Wenn dir freies Sprechtraining und Prüfungsvorbereitung wichtig sind — ja. Babbel ist gut für strukturiertes Vokabellernen. Aber wenn du frei sprechen willst und dich auf eine Prüfung vorbereitest, bietet DeutschMeister mehr.',
+        a: 'Wenn dir freies Sprechtraining und Prüfungsvorbereitung wichtig sind — ja. Babbel ist gut für strukturiertes Vokabellernen. Aber wenn du dich auf eine Prüfung vorbereitest, ist DeutschMeister genau darauf ausgerichtet.',
       },
       {
         q: 'Kann ich Babbel und DeutschMeister zusammen nutzen?',
@@ -132,7 +138,7 @@ const competitorComparisons = {
       },
       {
         q: 'Hat Babbel auch KI-Sprechtraining?',
-        a: `Ja — Babbel hat seit 2025 „Babbel Speak", ein KI-Sprechtraining in vorgegebenen Szenarien (derzeit Beta, nur in der App). Bei DeutschMeister führst du mit AI Practice ${PRO_SPEAKING}, frei auf jedem Niveau, und bekommst nach jedem Gespräch ${EVALUATION}.`,
+        a: `Ja — Babbel hat „Babbel Speak", ein KI-Sprechtraining in vorgegebenen Szenarien. Bei DeutschMeister führst du mit AI Practice ${PRO_SPEAKING}, frei auf jedem Niveau, und bekommst nach jedem Gespräch ${EVALUATION}.`,
       },
       {
         q: 'Welche Plattform ist besser für Anfänger?',
@@ -150,11 +156,9 @@ const competitorComparisons = {
     positioning: 'Gamifiziertes Sprachlern-Spiel mit kostenloser Stufe.',
     priceRange: 'Kostenlos / Super: ab €6,99/Monat im Jahresabo (Stand: Mai 2026)',
     heroHeadline: 'Duolingo macht Spaß. DeutschMeister bereitet gezielt auf Goethe, telc und DTZ vor.',
-    heroSubheadline: 'Duolingo motiviert mit Streaks und Punkten. Aber wenn du Deutsch für Prüfungen, Arbeit oder das echte Leben brauchst — reicht das?',
+    heroSubheadline: 'Duolingo motiviert mit Streaks und Punkten. Aber wenn du Deutsch für Arbeit oder das echte Leben brauchst — reicht das?',
     comparisonTable: [
-      { feature: 'KI-Sprechtraining', us: `✓ Mit AI Practice ${PRO_SPEAKING}, freie Gespräche auf deinem Niveau — danach ${EVALUATION}`, them: '○ Roleplay (seit 2026 kostenlos): GPT-basierte Gespräche in Alltagsszenarien, spielerisch, kein Prüfungsfokus' },
-      { feature: 'Sentence X-Ray (Satzanalyse)', us: '✓ Jeder Satz zerlegt in Fälle, Satzglieder, Wortarten', them: '✗ Nicht verfügbar' },
-      { feature: 'Prüfungsvorbereitung (Goethe/telc/DTZ)', us: '✓ Inhalte auf Goethe-, telc- und DTZ-Prüfungen abgestimmt, A1–B2', them: '✗ Kein Prüfungsfokus — allgemeines Sprachtraining' },
+      { feature: 'KI-Sprechtraining', us: `✓ Mit AI Practice ${PRO_SPEAKING}, freie Gespräche auf deinem Niveau — danach ${EVALUATION}`, them: '○ Roleplay (seit 2026 kostenlos): GPT-basierte Gespräche in Alltagsszenarien, spielerisch' },
       { feature: 'Kostenlose Version', us: `✓ Erste Lektion kostenlos, ${TRIAL_DAYS} Tage AI Practice-Testphase`, them: '✓ Komplett kostenlos nutzbar (mit Werbung und Herzen-System)' },
       { feature: 'Werbung', us: '✓ Keine Werbung — auch nicht in der Gratisversion', them: 'Werbung in der Gratisversion (entfällt mit Super-Abo)' },
       { feature: 'Gamification (Streaks, XP, Liga)', us: '○ Tages-Streak und Meilensteine, aber keine XP, Ligen oder Punkte', them: '✓ Stark gamifiziert: Streaks, XP, Ligen, Achievements' },
@@ -190,7 +194,7 @@ const competitorComparisons = {
       },
       {
         q: 'Warum ist DeutschMeister nicht kostenlos wie Duolingo?',
-        a: 'Duolingo finanziert sich durch Werbung und Premium-Upsells. DeutschMeister hat keine Werbung. Die KI-Funktionen haben feste Nutzungslimits. Die erste Lektion ist kostenlos, danach kosten die Kurse — dafür bekommst du KI-Sprechtraining, Sentence X-Ray und prüfungsrelevante Tiefe.',
+        a: 'DeutschMeister hat keine Werbung. Die KI-Funktionen haben feste Nutzungslimits. Die erste Lektion ist kostenlos, danach kosten die Kurse — dafür bekommst du KI-Sprechtraining, Sentence X-Ray und prüfungsrelevante Tiefe.',
       },
       {
         q: 'Kann ich von Duolingo zu DeutschMeister wechseln?',
@@ -198,7 +202,7 @@ const competitorComparisons = {
       },
       {
         q: 'Hat Duolingo auch KI-Sprechtraining?',
-        a: `Ja — Duolingos „Roleplay" ist seit Anfang 2026 für alle kostenlos und bietet GPT-basierte Gespräche in Alltagsszenarien. Es ist spielerisch angelegt, nicht auf Prüfungen ausgerichtet. Bei DeutschMeister sprichst du frei auf jedem Niveau und bekommst nach jedem Gespräch ${EVALUATION} — mit AI Practice ${PRO_SPEAKING}.`,
+        a: `Ja — Duolingos „Roleplay" ist seit Anfang 2026 für alle kostenlos und bietet GPT-basierte Gespräche in Alltagsszenarien. Bei DeutschMeister sprichst du frei auf jedem Niveau und bekommst nach jedem Gespräch ${EVALUATION} — mit AI Practice ${PRO_SPEAKING}.`,
       },
     ],
     ctaHeadline: 'Vom Spielen zum Sprechen — teste DeutschMeister kostenlos.',
@@ -216,9 +220,7 @@ const competitorComparisons = {
     heroSubheadline: 'Live-Unterricht ist wertvoll. Aber was, wenn du um 23 Uhr üben willst — ohne auf einen Termin zu warten?',
     comparisonTable: [
       { feature: 'Verfügbarkeit', us: '✓ 24/7 — lerne wann du willst, keine Terminbuchung nötig', them: '○ Stundenplan nötig, Kurse zu festen Zeiten' },
-      { feature: 'KI-Sprechtraining', us: `✓ Sofort verfügbar, mit AI Practice ${PRO_SPEAKING}, auf deinem Niveau`, them: '✗ Kein KI-Training — nur Live-Unterricht mit Lehrern' },
       { feature: 'Echte Lehrer', us: '✗ KI-basiert, keine menschlichen Lehrer', them: '✓ Zertifizierte Muttersprachler als Lehrer' },
-      { feature: 'Sentence X-Ray (Satzanalyse)', us: `✓ Jeder Satz zerlegt und erklärt — mit AI Practice ${PRO_DAILY_LIMIT} Analysen pro Tag`, them: '✗ Nicht verfügbar' },
       { feature: 'Gruppenunterricht', us: '✗ Einzellernen mit KI', them: '✓ Kleine Gruppen (3–5 Teilnehmer) oder Einzelstunden' },
       { feature: 'Abschlussbescheinigung', us: '✓ Teilnahmebescheinigung nach Kursabschluss (kein Goethe-/telc-Ergebnis)', them: '✓ Lingoda-Zertifikat nach Kursabschluss' },
       { feature: 'Wartezeit bis zur nächsten Übung', us: '✓ Keine — sofort loslegen, auch nachts', them: '○ Nächster freier Slot oft Stunden oder Tage entfernt' },

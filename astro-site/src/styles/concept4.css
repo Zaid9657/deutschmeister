@@ -464,7 +464,8 @@ html:not(.js) .fs-form { display: none; }
 .c4-footer-socials { display: flex; align-items: start; gap: .75rem; }
 .c4-footer-socials li a { min-width: 30px; min-height: 44px; justify-content: center; }
 .c4-footer-legal { display: flex; gap: 1.25rem; align-items: center; justify-content: center; font-size: .65rem; margin-top: 1rem; padding-top: .75rem; border-top: 1px solid theme('colors.white / 20%'); }
-.c4-footer-legal a { min-height: 32px; display: inline-flex; align-items: center; }
+.c4-footer-legal a, .c4-footer-legal .c4-cookie-settings { min-height: 32px; display: inline-flex; align-items: center; }
+.c4-footer-legal .c4-cookie-settings { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
 .c4-site-footer summary { min-height: 32px; cursor: pointer; }
 /* Legacy utility names remain for library pages, with the approved type roles. */
 .sign-display, .sign-head, html[data-sign='off'] .sign-display, html[data-sign='off'] .sign-head { font-family: theme('fontFamily.display'); font-stretch: 100%; font-weight: 650; line-height: 1.08; }

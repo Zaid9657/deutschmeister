@@ -54,8 +54,26 @@
     gtag('config', GA_ID);
   }
 
+  // Google's own cookies (_ga, _ga_<id>, _gid, _gat*) outlive the disable flag, so a
+  // decline or a withdrawal also expires them, on the host and on each parent domain.
+  function deleteGaCookies() {
+    try {
+      var names = document.cookie.split(';').map(function (c) { return c.split('=')[0].trim(); })
+        .filter(function (n) { return /^_ga/.test(n) || /^_gid$/.test(n); });
+      var parts = (window.location.hostname || '').split('.');
+      var domains = [''];
+      for (var i = 0; i < parts.length - 1; i++) domains.push('; domain=.' + parts.slice(i).join('.'));
+      names.forEach(function (n) {
+        domains.forEach(function (d) {
+          document.cookie = n + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + d;
+        });
+      });
+    } catch { /* ignore */ }
+  }
+
   function declineAnalytics() {
     setAnalyticsPermission(false);
+    deleteGaCookies();
   }
 
   // The banner's height as a CSS variable, so a bottom-fixed control of the page (the lesson's
