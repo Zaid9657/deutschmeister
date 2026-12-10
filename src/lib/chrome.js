@@ -34,6 +34,14 @@ export const chromeFor = (pathname) => {
   return 'full';
 };
 
+// A pushed navigation to a different screen moves focus to <main> so keyboard
+// and screen-reader users land on the new screen instead of a dropped link.
+// Not on hash links, Back/Forward (POP), the first render (from === to), or
+// screens that manage their own focus (lesson player, speaking).
+export const focusMainOnRouteChange = (from, to, hash, navigationType) =>
+  from !== to && !hash && navigationType !== 'POP' &&
+  chromeFor(to) !== 'player' && !/^\/speaking(\/|$)/.test(String(to || ''));
+
 // Which GROUND the top of a route stands on ("Die Linie", docs/redesign-2026-10/
 // art-direction.md). The Astro Layout takes `tone="nacht"` on pages whose first
 // screen is a night ground, so the bar and the hero read as one surface; this is
