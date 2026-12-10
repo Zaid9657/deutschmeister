@@ -164,3 +164,10 @@ test('dashboard plan and onboarding goal open a B-level mock for a live trial on
     }
   }
 });
+
+test('look-alike slugs stay closed on a live trial', () => {
+  for (const slug of ['abschlusstest-b1-1', 'abschlusstest-b1-2', 'DTZ', 'Telc-B1', 'telc-b2 ', 'telc-b2/run', 'telc-b2x', 'dtz?x=1', ' dtz']) {
+    assert.equal(gate.trialOpensMock(slug, true), false, JSON.stringify(slug));
+    // (the guard's old hasAccess fallback for an unresolved slug is untouched; the page itself is not-found)
+  }
+});
