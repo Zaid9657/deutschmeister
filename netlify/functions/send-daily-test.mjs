@@ -15,7 +15,7 @@ function todaysSentence() {
 }
 
 function analyzeUrl(sentenceDe) {
-  return `${BASE_URL}/analyze?s=${encodeURIComponent(sentenceDe)}`;
+  return `${BASE_URL}/analyze/?s=${encodeURIComponent(sentenceDe)}`;
 }
 
 function unsubscribeUrl(userId) {

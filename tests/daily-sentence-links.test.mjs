@@ -105,6 +105,13 @@ test('the X-Ray link opens /analyze/ with exactly the mailed sentence, for every
   assert.ok(hrefs(html).includes(analyzeUrl(SENTENCES[0].sentence_de)), 'the button uses analyzeUrl()');
 });
 
+test('the test-send mail also links the prerendered /analyze/ with its slash', () => {
+  // send-daily-test.mjs keeps its own analyzeUrl (the handler is the only export).
+  const src = read('netlify/functions/send-daily-test.mjs');
+  assert.match(src, /\/analyze\/\?s=/);
+  assert.doesNotMatch(src, /\/analyze\?/, 'slash-less /analyze? is a 301 hop (CLAUDE.md case 2)');
+});
+
 test('a text link under the button opens the free A1.1 course, tagged, without a trailing slash (2026-10-25)', async () => {
   // The mail that reaches the most people had no way into a Lektion.
   const html = await mailedHtml();

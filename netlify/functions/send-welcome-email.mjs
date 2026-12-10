@@ -97,10 +97,6 @@ const WELCOME_HTML = (_email) => `<!DOCTYPE html>
               </table>
 
               <p style="margin:0 0 16px;font-size:16px;color:#475569;line-height:1.6;">
-                Confirm your address with the other email to save progress.
-              </p>
-
-              <p style="margin:0 0 16px;font-size:16px;color:#475569;line-height:1.6;">
                 Already reading German? Paste any sentence into <a href="${WELCOME_XRAY_HREF}" style="color:#0F766E;font-weight:600;">Sentence X-Ray</a> and it shows what each word is doing: the cases, the roles, and <em>why</em>. Everything else — grammar lessons, listening, podcasts — is there when you're ready.
               </p>
 

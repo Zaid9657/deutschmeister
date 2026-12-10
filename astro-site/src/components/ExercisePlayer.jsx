@@ -238,10 +238,11 @@ function FillBlank({ exercise, onAnswer, answered }) {
 
 // The paywall, decided 2026-09-03 (docs/HANDOFF-2026-09-03.md §11): the rule
 // text of every lesson stays public (the SEO asset), the EXERCISES above the
-// free level need a live trial, AI Practice, or a bought level course — the same
-// three doors as the SPA's hasLevelAccess. Signed-out visitors see the
-// signup door first (7 days of AI Practice), signed-in ones the course they are
-// missing. Prices derive from pricing.js; nothing here is retyped.
+// free level need a bought level course or a pre-cutoff subscription
+// (courseAccessReason in src/lib/levelEntitlement.js, the same rule as the SPA's
+// hasLevelAccess). A trial or AI Practice opens AI tools only, never a level.
+// Signed-out visitors see the signup door first, signed-in ones the course they
+// are missing. Prices derive from pricing.js; nothing here is retyped.
 function LockedExercises({ level, signedIn, count, signupHref }) {
   const course = courseForLevel(level);
   const buyable = Boolean(course) && !course.comingSoon;
@@ -286,7 +287,7 @@ function LockedExercises({ level, signedIn, count, signupHref }) {
         ) : (
           <>
             <a href={signupHref} className={primary}>
-              Start free — {TRIAL_DAYS} days of AI Practice included
+              Create a free account
             </a>
             <a href={loginHref} className={secondary}>
               Log in

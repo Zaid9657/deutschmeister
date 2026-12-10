@@ -327,8 +327,9 @@ test('no surface says the paid plans include a free trial', () => {
 // 2b. The account trial: what it opens, and for how long
 // ---------------------------------------------------------------------------
 //
-// Signup grants every level for TRIAL_DAYS; after that only FREE_LEVELS
-// (src/config/freeTier.js) stay open. Measured 2026-10-01: 152 of 152 signups
+// Signup grants a TRIAL_DAYS AI Practice trial that opens AI tools only, never a
+// level (src/lib/levelEntitlement.js, owner decision 2026-11-18). Only FREE_LEVELS
+// (src/config/freeTier.js) stay open without a purchase. Measured 2026-10-01: 152 of 152 signups
 // in 30 days got a trial of exactly 7.000 days, stamped at the signup instant
 // (including the 50 who never signed in), so the trial is the account's, it is
 // server-granted, and it ends on its own.
@@ -373,24 +374,111 @@ const RETYPED_TRIAL_LENGTH = new RegExp(
  */
 const TRIAL_CONTEXT = /\b(trial|test\w*|probe\w*|kostenlos\w*|free|gratis)\b/i;
 
-test('no surface says a free account opens every level without saying for how long', () => {
-  // The free account opens every level for TRIAL_DAYS, not for good. A line
-  // that ties the account to all levels must carry its time bound on the same
-  // line: the derived TRIAL_DAYS, or the word trial / Testphase.
+test('no surface says a free account opens every level', () => {
+  // A free account opens only the free level (FREE_LEVELS; its guided course up to
+  // the free Lektion for accounts created after the Lektion gate). Its trial is
+  // AI-only (src/lib/levelEntitlement.js, owner decision 2026-11-18). This test
+  // used to allow the claim when it carried a time bound ("for 7 days"), which
+  // pinned the false premise. No time bound makes it true; the FV-001 test below
+  // covers the trial side of the same claim.
   const ACCOUNT = /\b(free\s+account|sign(ing)?[\s-]?up|register(ing)?|registrier(en|e|st|t)|create\s+an?\s+account|kostenlos\w*\s+Konto|Konto\s+(erstellen|anlegen))\b/i;
   const ALL_LEVELS = /\b((all|every)\s+(\$\{\w+\}\s+|\d+\s+|of\s+the\s+)?(CEFR\s+)?levels?|alle\s+(\$\{\w+\}\s+|\d+\s+)?(Stufen|Level|Niveaus?|Niveaustufen)|jede\s+Stufe|jedes\s+(Level|Niveau))\b/i;
-  const BOUND = /TRIAL_DAYS|\btrial\b|Testphase|Probezeit/i;
   const files = copyFiles();
   const failures = [];
   for (const file of files) {
     for (const line of renderedCopy(read(file)).split('\n')) {
-      if (ACCOUNT.test(line) && ALL_LEVELS.test(line) && !BOUND.test(line)) {
+      if (ACCOUNT.test(line) && ALL_LEVELS.test(line)) {
         failures.push(`${file}: ${line.trim().slice(0, 120)}`);
       }
     }
   }
   assert.ok(files.length > 100, `only ${files.length} source files were walked`);
-  assert.deepEqual(failures, [], `free-account claims with no time bound:\n  ${failures.join('\n  ')}`);
+  assert.deepEqual(failures, [], `free-account claims that open every level:\n  ${failures.join('\n  ')}`);
+});
+
+/**
+ * Does one sentence say the trial / AI Practice opens a level, a course or "full
+ * access"? Since the owner decision of 2026-11-18 the trial is AI-only and a new
+ * AI Practice plan opens no course (src/lib/levelEntitlement.js fullCourseReason).
+ * A negated or limiting sentence ("does not include other levels", "AI tools
+ * only") is the true rule and passes; "full access" is only a claim when it is
+ * tied to the trial (a buyer does have full access to the course they bought).
+ */
+const TRIAL_CLAIM_LIMITED = /\b(?:not|never|nicht|kein\w*|nur)\b|n't/i;
+const AI_TOOLS_ONLY = /\bAI tools only\b/i;
+const TRIAL_WORD = String.raw`(?:TRIAL_DAYS|\btrial\b|Testphase|Probezeit)`;
+const NUMBER_WORD = String.raw`(?:two|three|four|five|six|seven|eight|nine|ten|\d+)`;
+const ALL_LEVELS_RE = String.raw`\b(?:(?:all|every)\s+(?:\$?\{\w+\}\s+|${NUMBER_WORD}\s+|of\s+the\s+|the\s+)?(?:CEFR\s+)?(?:levels?|courses?)|alle[nm]?\s+(?:\$?\{\w+\}\s+|${NUMBER_WORD}\s+|acht\s+)?(?:Stufen|Level|Niveaus?|Niveaustufen|Kurse)|jede[sn]?\s+(?:Stufe|Level|Niveau|Kurs))\b`;
+const OTHER_LEVELS_RE = String.raw`\b(?:higher|other|upper|further|remaining)\s+(?:CEFR\s+)?(?:levels?|courses?)\b`;
+const LEVEL_NAME_RE = String.raw`\b[ab][12](?:\.[12])?\b`;
+const near = (x, y) => new RegExp(`${x}[^.;!?]{0,80}?${y}|${y}[^.;!?]{0,80}?${x}`, 'i');
+const TRIAL_ACCESS_CLAIMS = [
+  near(TRIAL_WORD, ALL_LEVELS_RE),
+  near(TRIAL_WORD, OTHER_LEVELS_RE),
+  near(TRIAL_WORD, String.raw`\b(?:full|complete|unlimited)\s+access\b`),
+  /\bdays? of (?:full|complete|unlimited) access\b/i,
+  /\b(?:AI Practice|trial|Testphase)\b[^.;!?`'"<>]{0,80}\b(?:opens?|unlocks?|öffnet|schaltet)\b/i,
+  // "Your trial includes the B1 courses", "Your trial gives access to A2.1 exercises"
+  new RegExp(`\\b(?:trial|Testphase)\\b[^.;!?]{0,40}\\b(?:includes?|gives?|grants?|adds?|offers?)\\b[^.;!?]{0,40}(?:${LEVEL_NAME_RE}|\\bcourses?\\b)`, 'i'),
+];
+const tripsTrialAccessClaim = (sentence) => !TRIAL_CLAIM_LIMITED.test(sentence) && !AI_TOOLS_ONLY.test(sentence) && TRIAL_ACCESS_CLAIMS.some((re) => re.test(sentence));
+
+test('the trial-access guard flags the false claims and passes the true ones (fixtures)', () => {
+  const FALSE = [
+    'Your first ${TRIAL_DAYS} days include every level.',
+    'AI Practice or any course purchase opens the rest.',
+    'You have ${daysRemaining} days of full access remaining.',
+    'Higher levels are available during the 7-day trial.',
+    'Your trial includes the B1 courses.',
+    'Your trial gives access to A2.1 exercises.',
+    'Try all eight levels during the trial.',
+    'Your trial unlocks alle acht Stufen.',
+    'The trial gives you complete access.',
+    'No card needed, and your trial opens every level.',
+    'Only for 7 days: the trial includes all levels.',
+  ];
+  const TRUE = [
+    'The 7-day trial does not include other levels.',
+    'Other levels need a purchased course, and the trial covers AI tools only.',
+    'Your purchase gives you full access to this course.',
+    'The ${TRIAL_DAYS}-day trial adds AI tools only; it does not open more podcast levels.',
+    'You have ${daysRemaining} days of your AI Practice trial left.',
+    'Lektion 1 of A1.1 is free with no account.',
+  ];
+  for (const f of FALSE) assert.ok(tripsTrialAccessClaim(f), `should be flagged: ${f}`);
+  for (const t of TRUE) assert.ok(!tripsTrialAccessClaim(t), `should pass: ${t}`);
+});
+
+test('no surface says the trial or AI Practice opens a course (FV-001)', () => {
+  // Matched per sentence, so a claim wrapped across two JSX lines is still one
+  // claim. The prerender script carries copy of its own, so it is walked too.
+  const files = [...copyFiles(), 'scripts/prerender-spa-routes.mjs'];
+  const failures = [];
+  for (const file of files) {
+    for (const sentence of renderedCopy(read(file)).replace(/\s+/g, ' ').split(/(?<=[.!?;])\s/)) {
+      if (tripsTrialAccessClaim(sentence)) failures.push(`${file}: ${sentence.trim().slice(0, 140)}`);
+    }
+  }
+  assert.deepEqual(failures, [], `trial / AI Practice access claims:\n  ${failures.join('\n  ')}`);
+});
+
+test('the signed-out exercise lock never offers the trial as the way into the locked level (LEARN-001)', () => {
+  // astro-site ExercisePlayer.LockedExercises is the A2.1+ lock a signed-out visitor sees.
+  // Its primary button used to read "Start free — 7 days of AI Practice included" under
+  // "The practice is part of {code}", which reads as the trial opening {code}. The button
+  // is now a plain action; the paragraph above it says what the account adds and that
+  // paid courses are separate (the trial is AI-only, src/lib/levelEntitlement.js).
+  const src = read('astro-site/src/components/ExercisePlayer.jsx');
+  const lock = src.slice(src.indexOf('function LockedExercises'), src.indexOf('export default function ExercisePlayer'));
+  const button = lock.match(/<a href=\{signupHref\}[^>]*>([\s\S]*?)<\/a>/);
+  assert.ok(button, 'the lock has no signup button');
+  const label = button[1].replace(/\s+/g, ' ').trim();
+  assert.equal(label, 'Create a free account');
+  assert.doesNotMatch(label, /\b(?:includ\w*|unlock\w*|open\w*|access|Start free)\b/i);
+  assert.match(lock, /paid courses are separate/);
+  for (const sentence of lock.replace(/\s+/g, ' ').split(/(?<=[.!?;])\s/)) {
+    assert.ok(!tripsTrialAccessClaim(sentence), `lock sentence: ${sentence.slice(0, 140)}`);
+  }
 });
 
 test('no paywall retypes the trial length', () => {
