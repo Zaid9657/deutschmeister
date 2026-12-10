@@ -35,12 +35,17 @@ function courseChoice({ purchases, profile, selectedLevel, walkLevel, cur, hasLe
   const products = ownedPurchases(purchases);
   const owned = courseLevelFor({ purchases: products, hasLevelAccess });
   if (owned) {
-    // A bundle covers several levels (DASH-002). Start where the Kurs tab
-    // starts (courseHomeFor: the owned level at or above the placement), then
-    // follow the learner's own work up the owned ladder.
-    const entry = courseHomeFor({ level: profile?.current_level, hasLevelAccess, purchases: products }).replace('/course/', '');
+    // Several owned levels (DASH-002): the ladder is every owned level at or
+    // above the placement, lowest first, whatever order they were bought in,
+    // so unfinished work in a lower course is never skipped. The hero then
+    // follows the learner's own work up that ladder. Every owned level below
+    // the placement: courseHomeFor's answer, as the Kurs tab.
+    const placedRaw = String(profile?.current_level || '').toLowerCase();
+    const placed = COURSE_LEVELS.includes(placedRaw) && hasLevelAccess(placedRaw) ? placedRaw : null;
     const mine = ownedCourseLevels(products, hasLevelAccess);
-    const ladder = [entry, ...COURSE_LEVELS.filter((l) => rank(l) > rank(entry) && mine.includes(l))];
+    const owned = COURSE_LEVELS.filter((l) => mine.includes(l) && (!placed || rank(l) >= rank(placed)));
+    const ladder = owned.length ? owned
+      : [courseHomeFor({ level: profile?.current_level, hasLevelAccess, purchases: products }).replace('/course/', '')];
     return { level: workingLevel(ladder, doneByLevel), explicit: true, ladder };
   }
   // Legacy B1/B2 purchases cover library levels with no guided course.

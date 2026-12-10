@@ -200,3 +200,26 @@ test('DASH-007: the A1.1 offer text follows the learner’s real position', () =
     assert.deepEqual(action.secondary, first.secondary);
   }
 });
+
+// Review round 2 (REVIEW-DASH2): the ladder starts at the LOWEST owned level at
+// or above the placement, so work in a lower owned course is never skipped,
+// whatever order the courses were bought in.
+test('DASH-002 r2: a newer purchase of a higher level never skips unfinished work below it', () => {
+  const singles = [bought('course_a1_1'), { ...bought('course_a1_2'), created_at: '2026-12-05T10:00:00Z' }];
+  for (const profile of [{}, { current_level: 'A1.1' }]) {
+    const args = learner({ purchases: singles, profile, lessonActivity: true });
+    assert.deepEqual(dashboardCourseLevels(args), ['a1.1', 'a1.2']);
+    const working = dashboardPlan({ ...args, doneByLevel: { 'a1.1': at('a1.1', 'lektion', 6), 'a1.2': new Set() } });
+    assert.equal(working.href, '/course/a1.1/l/6', 'still in A1.1 Lesson 6');
+    const fresh = dashboardPlan({ ...args, doneByLevel: { 'a1.1': new Set(), 'a1.2': new Set() } });
+    assert.equal(fresh.href, '/course/a1.1/l/1', 'nothing begun: the lowest owned level');
+  }
+  const a2 = [bought('course_a1_1'), { ...bought('course_a2_1'), created_at: '2026-12-05T10:00:00Z' }];
+  const args = learner({ purchases: a2, lessonActivity: true });
+  assert.deepEqual(dashboardCourseLevels(args), ['a1.1', 'a2.1']);
+  assert.equal(dashboardPlan({ ...args, doneByLevel: { 'a1.1': at('a1.1', 'lektion', 7), 'a2.1': new Set() } }).level, 'a1.1');
+  // Placed above an owned level: that level is below the placement and stays out.
+  const placed = learner({ purchases: [bought('course_a1')], profile: { current_level: 'A1.2' } });
+  assert.deepEqual(dashboardCourseLevels(placed), ['a1.2']);
+});
+
