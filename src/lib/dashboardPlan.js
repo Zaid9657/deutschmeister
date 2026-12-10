@@ -143,8 +143,15 @@ export function dashboardPlan(args) {
   // A free level can include paid lessons. Final tests have their own URL
   // outside /course, but the same whole-course rule as checkpoints.
   if ((beyondFreeLektionen(step.href) || node?.kind === 'leveltest') && !hasFullCourse(level)) {
+    // The text names the learner's real position (DASH-007); the free-lesson
+    // text stays for the learner who has just finished Lesson 1.
+    const lessons = curriculum ? curriculumPath(curriculum).filter((n) => n.kind === 'lektion' && doneIds.has(n.id)).length : 0;
+    const justFirst = level === 'a1.1' && node?.kind === 'lektion' && node.nr === 2 && lessons === 1;
+    const next = node?.kind === 'lektion' ? `Lesson ${node.nr}` : node?.kind === 'checkpoint' ? `Checkpoint ${node.nr}` : 'The final test';
     return plan('offer', level, link(`/courses/${levelToSlug(level)}/`, `See the full ${code} course`, true),
-      'You introduced yourself', 'Next, learn to say where you come from and what you do. Lesson 2 is part of the paid A1.1 course.',
+      justFirst ? 'You introduced yourself' : lessons ? `You’ve finished ${lessons} ${lessons === 1 ? 'lesson' : 'lessons'}` : `Your ${code} course`,
+      justFirst ? 'Next, learn to say where you come from and what you do. Lesson 2 is part of the paid A1.1 course.'
+        : `${next} is part of the paid ${code} course.`,
       link(FIRST_LESSON_HREF, 'Repeat Lesson 1 for free'), step);
   }
   if (node?.kind === 'checkpoint') return plan('checkpoint', level,

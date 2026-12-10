@@ -177,3 +177,26 @@ test('DASH-002: A1.1 bought after A1.2 and finished does not hold the hero on A1
   const doneByLevel = { 'a1.1': done('a1.1', path('a1.1').length), 'a1.2': new Set() };
   assert.equal(dashboardPlan({ ...args, lessonActivity: true, doneByLevel }).href, '/course/a1.2/l/1');
 });
+
+// DASH-007: the offer names where the learner really is. The free-lesson text
+// stays for the learner who has just finished Lesson 1; price and target do not change.
+test('DASH-007: the A1.1 offer text follows the learner’s real position', () => {
+  const args = learner({ profile: { trial_end: '2026-12-08T00:00:00Z' }, lessonActivity: true });
+  const first = dashboardPlan({ ...args, doneIds: done('a1.1', 1) });
+  assert.equal(first.title, 'You introduced yourself');
+  assert.match(first.detail, /Lesson 2 is part of the paid A1\.1 course/);
+  const cases = [
+    [at('a1.1', 'lektion', 6), /5 lessons/, /Lesson 6 is part of the paid A1\.1 course/],
+    [done('a1.1', 3), /3 lessons/, /Checkpoint 1 is part of the paid A1\.1 course/],
+    [done('a1.1', path('a1.1').length - 1), /12 lessons/, /final test is part of the paid A1\.1 course/],
+  ];
+  for (const [doneIds, title, detail] of cases) {
+    const action = dashboardPlan({ ...args, doneIds });
+    assert.equal(action.kind, 'offer');
+    assert.match(action.title, title);
+    assert.match(action.detail, detail);
+    assert.doesNotMatch(`${action.title} ${action.detail}`, /introduced yourself|Lesson 2\b/);
+    assert.equal(action.href, first.href, 'the same offer');
+    assert.deepEqual(action.secondary, first.secondary);
+  }
+});
