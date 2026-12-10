@@ -187,3 +187,24 @@ test('"Was drin ist" counts what the product contains, and the page claims no fr
   }
   assert.ok(existsSync(join(ROOT, 'astro-site/src/lib/siteMeta.js')));
 });
+
+test('no unsourced "the competitor lacks / does" statement: the file\'s own rule, enforced (PRIV-006)', () => {
+  // competitorComparisons.js says unsourced competitor claims are removed, not
+  // replaced, and that no row asserts a competitor's absence. A "them" cell may
+  // not open with ✗ (a verdict that a feature is missing), and no string may
+  // say a named competitor does not offer something. The unstamped Babbel
+  // facts removed with this rule stay out until a vendor page and a date back them.
+  const LACK = /bietet das nicht|bietet (?:dies|das) nicht|Nicht verfügbar|Kein KI-Training|Kein Prüfungsfokus|nicht prüfungsspezifisch|nicht auf Prüfungen ausgerichtet/i;
+  const UNSTAMPED_FACT = /14 Ausgangssprachen|Sprachwissenschaftlern in Berlin|reines Abo-Modell|Beta, nur|derzeit Beta|Duolingo finanziert sich/i;
+  for (const { root, data } of twins) {
+    for (const [slug, c] of Object.entries(data)) {
+      for (const row of c.comparisonTable) {
+        assert.ok(!row.them.startsWith('✗'), `${root} ${slug} "${row.feature}": a ✗ verdict about the competitor — "${row.them}"`);
+      }
+      for (const [, key, text] of cells({ [slug]: c })) {
+        assert.doesNotMatch(text, LACK, `${root} ${slug}.${key}: says what a competitor does not offer — "${text.slice(0, 100)}"`);
+        assert.doesNotMatch(text, UNSTAMPED_FACT, `${root} ${slug}.${key}: an unstamped competitor fact — "${text.slice(0, 100)}"`);
+      }
+    }
+  }
+});
