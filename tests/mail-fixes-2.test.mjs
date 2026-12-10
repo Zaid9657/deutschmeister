@@ -64,3 +64,12 @@ test('MAIL-002: withLessonActivity reads the view, never drops or adds a recipie
   const day6 = [{ id: 'u1' }];
   assert.equal(await trial.withLessonActivity('trial_day6', day6, viewDb([], { fail: true })), day6, 'other kinds read nothing');
 });
+
+// ─── MAIL-005 ────────────────────────────────────────────────────────────────
+test('MAIL-005: the confirmation nudge makes no claim about how long ago signup was', async () => {
+  process.env.CAMPAIGN_SECRET = process.env.CAMPAIGN_SECRET || 'test-only-campaign-secret';
+  const nudge = await import('../netlify/functions/confirmation-nudge.mjs');
+  const html = nudge.bodyHtml('https://deutsch-meister.de/continue?x=1');
+  assert.doesNotMatch(html, /a while ago|never happened/i);
+  assert.match(html, /confirming your email — hasn't happened yet/);
+});
