@@ -373,24 +373,25 @@ const RETYPED_TRIAL_LENGTH = new RegExp(
  */
 const TRIAL_CONTEXT = /\b(trial|test\w*|probe\w*|kostenlos\w*|free|gratis)\b/i;
 
-test('no surface says a free account opens every level without saying for how long', () => {
-  // The free account opens every level for TRIAL_DAYS, not for good. A line
-  // that ties the account to all levels must carry its time bound on the same
-  // line: the derived TRIAL_DAYS, or the word trial / Testphase.
+test('no surface says a free account opens every level', () => {
+  // A free account opens no level beyond the free first Lektion: its trial is
+  // AI-only (src/lib/levelEntitlement.js, owner decision 2026-11-18). This test
+  // used to allow the claim when it carried a time bound ("for 7 days"), which
+  // pinned the false premise. No time bound makes it true; the FV-001 test below
+  // covers the trial side of the same claim.
   const ACCOUNT = /\b(free\s+account|sign(ing)?[\s-]?up|register(ing)?|registrier(en|e|st|t)|create\s+an?\s+account|kostenlos\w*\s+Konto|Konto\s+(erstellen|anlegen))\b/i;
   const ALL_LEVELS = /\b((all|every)\s+(\$\{\w+\}\s+|\d+\s+|of\s+the\s+)?(CEFR\s+)?levels?|alle\s+(\$\{\w+\}\s+|\d+\s+)?(Stufen|Level|Niveaus?|Niveaustufen)|jede\s+Stufe|jedes\s+(Level|Niveau))\b/i;
-  const BOUND = /TRIAL_DAYS|\btrial\b|Testphase|Probezeit/i;
   const files = copyFiles();
   const failures = [];
   for (const file of files) {
     for (const line of renderedCopy(read(file)).split('\n')) {
-      if (ACCOUNT.test(line) && ALL_LEVELS.test(line) && !BOUND.test(line)) {
+      if (ACCOUNT.test(line) && ALL_LEVELS.test(line)) {
         failures.push(`${file}: ${line.trim().slice(0, 120)}`);
       }
     }
   }
   assert.ok(files.length > 100, `only ${files.length} source files were walked`);
-  assert.deepEqual(failures, [], `free-account claims with no time bound:\n  ${failures.join('\n  ')}`);
+  assert.deepEqual(failures, [], `free-account claims that open every level:\n  ${failures.join('\n  ')}`);
 });
 
 test('no surface says the trial or AI Practice opens a course (FV-001)', () => {
