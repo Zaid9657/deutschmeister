@@ -29,7 +29,18 @@ test('the homepage path says which guided courses are on sale, derived from pric
   const home = read('astro-site/src/pages/index.astro');
   const path = home.match(/id="path-h">([\s\S]*?)<\/section>/)[1];
   assert.match(path, /\{onSale\}/, 'the path sentence renders the on-sale levels');
-  assert.match(home, /onSale = SELLABLE_LEVELS\.map/, 'on-sale levels come from pricing.js');
+  assert.match(home, /onSale = new Intl\.ListFormat[^;]*SELLABLE_LEVELS\.map/, 'on-sale levels come from pricing.js');
   assert.doesNotMatch(path, /A1\.1 to B2\.2/, 'the path heading no longer promises the whole ladder as courses');
   assert.doesNotMatch(read('astro-site/src/components/concept/Benefits.astro'), /A clear path from A1\.1 to B2\.2/);
+});
+
+test('the on-sale list reads correctly for one, two and three levels, and never says "on sale"', () => {
+  const home = read('astro-site/src/pages/index.astro');
+  assert.match(home, /new Intl\.ListFormat\('en', \{ type: 'conjunction' \}\)/, 'the level list is built with Intl.ListFormat');
+  assert.match(home, /Guided courses are available for \{onSale\} now/);
+  assert.doesNotMatch(home, /on sale/i, 'no sentence that can read as a discount');
+  const list = (levels) => new Intl.ListFormat('en', { type: 'conjunction' }).format(levels.map((l) => l.toUpperCase()));
+  assert.equal(list(['a1.1']), 'A1.1');
+  assert.equal(list(['a1.1', 'a1.2']), 'A1.1 and A1.2');
+  assert.equal(list(['a1.1', 'a1.2', 'a2.1']), 'A1.1, A1.2, and A2.1');
 });
