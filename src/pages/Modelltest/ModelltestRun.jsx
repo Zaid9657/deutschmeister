@@ -467,8 +467,8 @@ const ModelltestRun = () => {
               <Clock className="w-4 h-4" /> {mm}:{ss}
             </Chip>
           </div>
-          <div role="status" className="sr-only">{timeNote.polite}</div>
-          <div role="alert" className="sr-only">{timeNote.alert}</div>
+          <div role="status" className="sr-only" lang={english ? 'en' : 'de'}>{timeNote.polite}</div>
+          <div role="alert" className="sr-only" lang={english ? 'en' : 'de'}>{timeNote.alert}</div>
           <div className="h-1 w-full overflow-hidden rounded-pill bg-paper-sunk -mb-px" aria-hidden="true">
             <div
               className={`h-full rounded-pill transition-[width] duration-1000 ease-linear ${low ? 'bg-accent-himbeer' : 'bg-siegel'}`}
