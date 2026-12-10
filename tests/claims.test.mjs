@@ -404,7 +404,8 @@ test('no surface says a free account opens every level', () => {
  * only") is the true rule and passes; "full access" is only a claim when it is
  * tied to the trial (a buyer does have full access to the course they bought).
  */
-const TRIAL_CLAIM_LIMITED = /\b(?:not|no|never|only|nicht|kein\w*|nur)\b|n't/i;
+const TRIAL_CLAIM_LIMITED = /\b(?:not|never|nicht|kein\w*|nur)\b|n't/i;
+const AI_TOOLS_ONLY = /\bAI tools only\b/i;
 const TRIAL_WORD = String.raw`(?:TRIAL_DAYS|\btrial\b|Testphase|Probezeit)`;
 const NUMBER_WORD = String.raw`(?:two|three|four|five|six|seven|eight|nine|ten|\d+)`;
 const ALL_LEVELS_RE = String.raw`\b(?:(?:all|every)\s+(?:\$?\{\w+\}\s+|${NUMBER_WORD}\s+|of\s+the\s+|the\s+)?(?:CEFR\s+)?(?:levels?|courses?)|alle[nm]?\s+(?:\$?\{\w+\}\s+|${NUMBER_WORD}\s+|acht\s+)?(?:Stufen|Level|Niveaus?|Niveaustufen|Kurse)|jede[sn]?\s+(?:Stufe|Level|Niveau|Kurs))\b`;
@@ -420,7 +421,7 @@ const TRIAL_ACCESS_CLAIMS = [
   // "Your trial includes the B1 courses", "Your trial gives access to A2.1 exercises"
   new RegExp(`\\b(?:trial|Testphase)\\b[^.;!?]{0,40}\\b(?:includes?|gives?|grants?|adds?|offers?)\\b[^.;!?]{0,40}(?:${LEVEL_NAME_RE}|\\bcourses?\\b)`, 'i'),
 ];
-const tripsTrialAccessClaim = (sentence) => !TRIAL_CLAIM_LIMITED.test(sentence) && TRIAL_ACCESS_CLAIMS.some((re) => re.test(sentence));
+const tripsTrialAccessClaim = (sentence) => !TRIAL_CLAIM_LIMITED.test(sentence) && !AI_TOOLS_ONLY.test(sentence) && TRIAL_ACCESS_CLAIMS.some((re) => re.test(sentence));
 
 test('the trial-access guard flags the false claims and passes the true ones (fixtures)', () => {
   const FALSE = [
@@ -433,6 +434,8 @@ test('the trial-access guard flags the false claims and passes the true ones (fi
     'Try all eight levels during the trial.',
     'Your trial unlocks alle acht Stufen.',
     'The trial gives you complete access.',
+    'No card needed, and your trial opens every level.',
+    'Only for 7 days: the trial includes all levels.',
   ];
   const TRUE = [
     'The 7-day trial does not include other levels.',
