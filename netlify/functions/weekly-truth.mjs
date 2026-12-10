@@ -36,7 +36,8 @@ const delta = (now, prev, fmt = (x) => String(x)) => {
 };
 const pct = (a, b) => (Number(b) > 0 ? `${Math.round((Number(a) / Number(b)) * 100)}%` : 'n/a');
 const DAY_MS = 24 * 60 * 60 * 1000;
-const RECENT_ROW_MS = 6 * DAY_MS;
+/** Monday 00:00 UTC of the ISO week containing t. */
+export const isoWeekStart = (t) => { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); };
 const DONE = ['complete', 'gold'];
 
 /**
@@ -183,11 +184,13 @@ const innerHandler = async (event) => {
 
   if (dry) return { statusCode: 200, body: JSON.stringify({ dry: true, summary, metrics }) };
 
-  // SEC-001: the scheduler marker is forgeable, so without the secret one row a week is the limit.
-  // The genuine Monday run finds a row about 7 days old and proceeds; an unreadable table does not block it.
+  // SEC-001: the scheduler marker is forgeable, so without the secret one row per ISO week is the limit:
+  // skip only when the latest row was stored in the current week (Monday 00:00 UTC onward). The genuine
+  // Monday run finds last week's row (even after an owner's manual run on a Thursday) or none, so it
+  // proceeds; an unreadable table does not block it.
   const latest = Date.parse(prevRows?.[0]?.measured_at);
-  if (!secretOk && Number.isFinite(latest) && Date.now() - latest < RECENT_ROW_MS) {
-    console.warn('[weekly-truth] a row younger than 6 days exists — not storing or mailing another');
+  if (!secretOk && Number.isFinite(latest) && latest >= isoWeekStart(Date.now())) {
+    console.warn('[weekly-truth] a row from this ISO week exists — not storing or mailing another');
     return { statusCode: 200, body: JSON.stringify({ stored: false, emailed: false }) };
   }
 

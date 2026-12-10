@@ -8,7 +8,7 @@
 // globalThis.fetch replaced by a recorder (no network, no real keys; the Supabase client
 // captures the recorder too, so any database call is recorded as well).
 
-import { test } from 'node:test';
+import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -143,30 +143,32 @@ test('SEC-001 every scheduled job with a dry/preview switch carries the shared g
 });
 
 // SEC-001 R2: weekly-truth stored a row and mailed the owner on every forged call. Without the secret
-// it now does neither while a row younger than 6 days exists; the genuine Monday run (last row 7 days
-// old) and the owner's manual run (secret) are unaffected. Store stays before mail.
-const DAY = 24 * 60 * 60 * 1000;
-const weeklyWorld = (ageMs) => (url) => {
+// it now does neither once a row exists in the CURRENT ISO week (Monday 00:00 UTC onward). The genuine
+// Monday run therefore always finds last week's (or no) row, even after an owner's manual run on a
+// Thursday; the owner's manual run (secret) always works. Store stays before mail.
+const weeklyWorld = (rowIso) => (url) => {
   if (url.includes('rpc/weekly_truth_metrics')) return JSON.stringify({ measured_at: new Date().toISOString() });
   if (url.includes('/rest/v1/weekly_metrics') && url.includes('select=')) {
-    return JSON.stringify(ageMs == null ? [] : [{ metrics: null, measured_at: new Date(Date.now() - ageMs).toISOString() }]);
+    return JSON.stringify(rowIso == null ? [] : [{ metrics: null, measured_at: rowIso }]);
   }
   return undefined;
 };
 const stored = (calls) => calls.filter((c) => c.startsWith('POST') && c.includes('/rest/v1/weekly_metrics')).length;
 const mailed = (calls) => calls.filter((c) => c.startsWith('POST https://api.resend.com')).length;
 
-for (const [label, age, secretOnRequest, runs] of [
-  ['latest row 1 day old, forged/scheduler call', 1 * DAY, false, false],
-  ['latest row 5.9 days old, scheduler call', 5.9 * DAY, false, false],
-  ['latest row 7 days old (the genuine Monday run)', 7 * DAY, false, true],
-  ['no row at all', null, false, true],
-  ['latest row 1 day old but the owner runs it with the secret', 1 * DAY, true, true],
+for (const [label, nowIso, rowIso, withSecret, runs] of [
+  ['Thursday manual row -> the following Monday scheduled run', '2026-12-14T06:00:03Z', '2026-12-10T10:00:00Z', false, true],
+  ['second forged call the same Monday after the scheduled run', '2026-12-14T09:30:00Z', '2026-12-14T06:00:05Z', false, false],
+  ['forged call on Wednesday after the Monday run', '2026-12-16T12:00:00Z', '2026-12-14T06:00:05Z', false, false],
+  ['Sunday 23:59 UTC row vs a Monday 00:00 UTC run', '2026-12-14T00:00:00Z', '2026-12-13T23:59:00Z', false, true],
+  ['no row at all', '2026-12-14T06:00:03Z', null, false, true],
+  ['row from this week but the owner runs it with the secret', '2026-12-16T12:00:00Z', '2026-12-14T06:00:05Z', true, true],
 ]) {
-  test(`SEC-001 weekly-truth: ${label} -> ${runs ? 'stores then mails' : 'neither stores nor mails'}`, async () => {
-    const h = await harness('weekly-truth', { secret: SECRET, respond: weeklyWorld(age) });
+  test(`SEC-001 weekly-truth: ${label} -> ${runs ? 'stores then mails' : 'neither stores nor mails'}`, async (t) => {
+    mock.timers.enable({ apis: ['Date'], now: Date.parse(nowIso) });
+    const h = await harness('weekly-truth', { secret: SECRET, respond: weeklyWorld(rowIso) });
     try {
-      const res = await h.call({ body: forged, queryStringParameters: secretOnRequest ? { secret: SECRET } : {} });
+      const res = await h.call({ body: forged, queryStringParameters: withSecret ? { secret: SECRET } : {} });
       assert.equal(res.statusCode, 200, res.body);
       if (runs) {
         assert.equal(stored(h.calls), 1);
@@ -179,6 +181,6 @@ for (const [label, age, secretOnRequest, runs] of [
         assert.equal(mailed(h.calls), 0, 'no mail');
         assert.equal(JSON.parse(res.body).stored, false);
       }
-    } finally { h.restore(); }
+    } finally { h.restore(); mock.timers.reset(); }
   });
 }
