@@ -16,6 +16,7 @@ import { trialOpensMock } from '../data/modelltestGate.js';
 import { dashboardPath } from '../lib/dashboardPath.js';
 import { readDashboardLevel, selectDashboardLevel } from '../lib/dashboardSelection.js';
 import { readRun } from '../lib/lesson/runState.js';
+import { sendDeviceWork, withDeviceWork } from '../lib/deviceCourseWork.js';
 import { withTimeout } from '../utils/withTimeout.js';
 import { track } from '../lib/analytics';
 import { deriveCurrent, isTopicCompleted, topicPercent, reviewTopic } from '../services/currentPosition';
@@ -140,6 +141,7 @@ function LearnerDashboard({ user }) {
   const retryingHistory = !!stats?.retrying;
   const [exam, setExam] = useState(null);
   const [course, setCourse] = useState(null);
+  const [backOnline, setBackOnline] = useState(0);
   const viewed = useRef(false);
   const cur = useMemo(() => deriveCurrent(progress, profile?.current_level), [progress, profile?.current_level]);
   const examTrack = examTrackByKey(profile?.exam_track);
@@ -179,15 +181,26 @@ function LearnerDashboard({ user }) {
     return () => { live = false; };
   }, [user.id, examKey, retry]);
 
+  // Work finished on this device counts (DASH-003): send it first, as the course home does, and
+  // count what is still waiting. Back online, send and read again.
   useEffect(() => {
     if (!readKey) return;
     let live = true;
     const levels = readKey.split(',');
-    Promise.all(levels.map((l) => withTimeout(getProgramProgress(user.id, programKeyForCourse(l), { unknownOnError: true }))
-      .catch(() => null)))
-      .then((sets) => { if (live) setCourse({ key: readKey, byLevel: Object.fromEntries(levels.map((l, i) => [l, sets[i]])) }); });
+    withTimeout(sendDeviceWork(user.id, levels), 5000).catch(() => null)
+      .then(() => Promise.all(levels.map((l) => withTimeout(getProgramProgress(user.id, programKeyForCourse(l), { unknownOnError: true }))
+        .catch(() => null))))
+      .then((sets) => {
+        if (live) setCourse({ key: readKey, byLevel: Object.fromEntries(levels.map((l, i) => [l, withDeviceWork(sets[i], l, user.id)])) });
+      });
     return () => { live = false; };
-  }, [user.id, readKey, retry]);
+  }, [user.id, readKey, retry, backOnline]);
+
+  useEffect(() => {
+    const onOnline = () => setBackOnline((n) => n + 1);
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, []);
 
   const loading = progressLoading || !stats || (examKey && exam?.key !== examKey) || (readKey && !doneByLevel);
   const doneIds = courseLevel && doneByLevel ? doneByLevel[courseLevel] ?? null : null;

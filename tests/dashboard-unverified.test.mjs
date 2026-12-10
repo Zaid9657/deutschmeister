@@ -110,6 +110,7 @@ async function dashboard(env) {
     '../lib/dashboardPath.js': path,
     '../lib/dashboardSelection.js': { readDashboardLevel: () => null, selectDashboardLevel() {} },
     '../lib/lesson/runState.js': { readRun: () => null },
+    '../lib/deviceCourseWork.js': { sendDeviceWork: async () => null, withDeviceWork: (done) => done },
     '../utils/withTimeout.js': { withTimeout: (p) => p },
     '../lib/analytics': { track() {} },
     '../services/currentPosition': currentPosition,
@@ -138,7 +139,7 @@ async function dashboard(env) {
     module, exports: module.exports, require, h, Fragment, console, Date, Promise,
     setTimeout: (fn, ms) => timers.push({ fn, ms }) - 1,
     clearTimeout: (id) => { if (timers[id]) timers[id].fn = null; },
-    window: { location: { reload() { env.reloaded = (env.reloaded || 0) + 1; } } },
+    window: { location: { reload() { env.reloaded = (env.reloaded || 0) + 1; } }, addEventListener() {}, removeEventListener() {} },
   });
   const LearnerDashboard = module.exports.default({}).type;
   const once = () => {
