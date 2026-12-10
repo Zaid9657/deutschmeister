@@ -32,6 +32,9 @@ import LessonScene from '../components/dashboard/LessonScene.jsx';
 
 const heading = 'font-display text-2xl font-semibold tracking-tight text-siegel-deep sm:text-[1.625rem]';
 const quietLink = 'inline-flex text-center min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-bold text-siegel hover:underline underline-offset-4';
+// The progress context has no timeout of its own. A read that never settles
+// must end in a retry, not in "Finding your next step…" forever.
+const PROGRESS_WAIT_MS = 10000;
 const target = (action) => action.fullLoad ? { href: action.href } : { to: action.href };
 
 function ActionLink({ action, ...props }) {
@@ -39,7 +42,7 @@ function ActionLink({ action, ...props }) {
     : <Link to={action.href} {...props}>{action.cta}</Link>;
 }
 
-function CoursePath({ level, path }) {
+function CoursePath({ level, path, unverified }) {
   return (
     <section className="min-w-0" aria-labelledby="course-heading">
       <div className="flex flex-wrap items-center justify-between gap-x-3">
@@ -47,7 +50,9 @@ function CoursePath({ level, path }) {
         <Link to={`/course/${level}`} className={quietLink}>Full course <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div>
       <ol className="mt-1">
-        {path.visible.map((node, index) => {
+        {path.visible.map((step, index) => {
+          // Unverified access shows a closed step as a preview (no link), never as locked.
+          const node = unverified && step.locked ? { ...step, locked: false } : step;
           const status = node.locked ? 'Full course required' : node.done ? 'Completed · Review' : node.current ? 'Up next' : 'Coming up';
           const label = <><span className="block font-extrabold [overflow-wrap:anywhere]" lang={path.guided ? 'de' : undefined}>{node.title}</span>
             <span className="block text-sm text-graphite">{status}</span></>;
@@ -119,9 +124,15 @@ export default function DashboardPage() {
 function LearnerDashboard({ user }) {
   const { progress, loading: progressLoading } = useProgress();
   const { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, isInFreeTrial,
-    getTrialDaysRemaining, hasActiveSubscription, billingVerified } = useSubscription();
+    getTrialDaysRemaining, hasActiveSubscription, accountVerified } = useSubscription();
   const [selected, setSelected] = useState(() => readDashboardLevel(user.id));
   const [retry, setRetry] = useState(0);
+  // A background refresh of this account can fail (a tab return on a weak
+  // link). Once verified here, keep the last verified dashboard and its
+  // practice; only an account never verified gets the full-page retry.
+  const [verifiedOnce, setVerifiedOnce] = useState(accountVerified);
+  if (accountVerified && !verifiedOnce) setVerifiedOnce(true);
+  const [progressStalled, setProgressStalled] = useState(false);
   const [stats, setStats] = useState(null);
   const [historyRetry, setHistoryRetry] = useState(0);
   const retryingHistory = !!stats?.retrying;
@@ -136,6 +147,12 @@ function LearnerDashboard({ user }) {
   const args = { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, selectedLevel, cur, progress,
     walkLevel: cur.level, startingPoint: user.user_metadata?.[STARTING_POINT_KEY] };
   const courseLevel = dashboardCourseLevel(args);
+
+  useEffect(() => {
+    if (!progressLoading) return undefined;
+    const timer = setTimeout(() => setProgressStalled(true), PROGRESS_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [progressLoading]);
 
   useEffect(() => {
     let live = true;
@@ -169,7 +186,9 @@ function LearnerDashboard({ user }) {
   const loading = progressLoading || !stats || (examKey && exam?.key !== examKey) || (courseLevel && course?.level !== courseLevel);
   const doneIds = courseLevel && course?.level === courseLevel ? course.done : null;
   const plan = loading ? null : dashboardPlan({ ...args, doneIds, lessonActivity: stats.lessonActivity, examActivity: exam?.activity });
-  const uncertain = billingVerified === false;
+  // The profile also decides access (premium, grandfathered A1.1), so an unread
+  // profile is as unknown as unread billing: no offer, no lock, no grant.
+  const uncertain = !accountVerified;
   const kind = plan?.kind;
   const level = plan?.level;
   useEffect(() => {
@@ -185,9 +204,12 @@ function LearnerDashboard({ user }) {
     setExam(null);
     setRetry((n) => n + 1);
   };
-  if (uncertain) return <CourseAccessRetry />;
+  if (uncertain && !verifiedOnce) return <CourseAccessRetry />;
   if (loading) return <div className="mx-auto min-h-screen max-w-6xl px-5 pt-28">
-    <p role="status">Finding your next step…</p>
+    {progressLoading && progressStalled ? <>
+      <p role="status">We could not load your progress.</p>
+      <button type="button" className={quietLink} onClick={() => window.location.reload()}>Retry progress</button>
+    </> : <p role="status">Finding your next step…</p>}
   </div>;
 
   const path = kind === 'unknown' ? null : dashboardPath(level, doneIds, level && hasFullCourse(level));
@@ -203,11 +225,12 @@ function LearnerDashboard({ user }) {
   const products = [...new Set(owned.map((p) => courseForProduct(p.product_key)).filter(Boolean))];
   const hasCourse = products.some((p) => p.levels.includes(level));
   const welcomeBack = !!(stats.lessonActivity || path?.completed || exam?.activity || saved || stats.streakForgiving);
-  const freeLesson = lesson && !hasFullCourse(level);
+  // While a refresh is unverified nothing is sold: no offer, upsell or "free" label.
+  const freeLesson = lesson && !hasFullCourse(level) && !uncertain;
   const previous = path?.review;
   const alternative = lesson && previous
     ? { href: previous.href, cta: `Review lesson ${previous.nr}` }
-    : plan.secondary;
+    : uncertain && plan.secondary?.href.startsWith('/courses/') ? null : plan.secondary;
   const caption = kind === 'exam' ? 'Exam preparation' : kind === 'placement' ? 'Placement test'
     : kind === 'offer' ? 'Free lesson complete' : kind === 'grammar' ? 'Grammar' : freeLesson ? 'Free lesson'
     : lesson ? `Your course · Lesson ${lesson.nr}` : kind === 'complete' ? 'Complete' : 'Your course';
@@ -234,7 +257,8 @@ function LearnerDashboard({ user }) {
         <p className="break-words text-base font-extrabold sm:text-lg">{welcomeBack ? 'Welcome back' : 'Guten Tag'}{nameText}</p>
         {summary && <p className="text-sm font-semibold text-graphite">{summary}</p>}
       </div>
-      <section aria-labelledby="next-step" className="grid items-center overflow-hidden rounded-[1.25rem] bg-siegel-wash px-5 py-5 sm:rounded-[1.625rem] sm:px-9 sm:py-7 md:grid-cols-[1.32fr_1fr] md:gap-4 lg:px-12 lg:py-9">
+      {uncertain && <div className="mb-4"><CourseAccessRetry inline /></div>}
+      {!(uncertain && kind === 'offer') && <section aria-labelledby="next-step" className="grid items-center overflow-hidden rounded-[1.25rem] bg-siegel-wash px-5 py-5 sm:rounded-[1.625rem] sm:px-9 sm:py-7 md:grid-cols-[1.32fr_1fr] md:gap-4 lg:px-12 lg:py-9">
         <div className="min-w-0">
           <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-siegel">{label && `${label} / `}{caption}</p>
           <h1 id="next-step" className="mt-3 font-display text-[2.1rem] font-semibold leading-[1.06] tracking-tight [overflow-wrap:anywhere] sm:text-5xl lg:text-[3.5rem]">{preview?.title || plan.title}</h1>
@@ -250,11 +274,11 @@ function LearnerDashboard({ user }) {
           </div>
         </div>
         <LessonScene level={level} nr={lesson?.nr || previous?.nr} exam={kind === 'exam'} />
-      </section>
+      </section>}
 
       <div className="my-6 grid gap-7 sm:my-9 md:grid-cols-[1.3fr_1fr] md:gap-[6%]">
         <div id="learning-path" className="min-w-0 scroll-mt-24" tabIndex={-1}>
-          {path ? <CoursePath level={level} path={path} /> : kind === 'exam' && examGoal ? examGoal :
+          {path ? <CoursePath level={level} path={path} unverified={uncertain} /> : kind === 'exam' && examGoal ? examGoal :
             kind === 'grammar' ? <section>
               <h2 className={heading}>Your grammar path</h2>
               <p className="mt-2 text-graphite">{studyCur.level.toUpperCase()} · {studyCur.topics.length} topics</p>
@@ -276,7 +300,7 @@ function LearnerDashboard({ user }) {
                   record('switch');
                 }}>
                 <option value="">Recommended{!selectedLevel && path ? ` · ${label}` : ''}</option>
-                {choices.map((l) => <option key={l} value={l}>{l.toUpperCase()}{hasFullCourse(l) ? '' : ' · Free lesson'}</option>)}
+                {choices.map((l) => <option key={l} value={l}>{l.toUpperCase()}{hasFullCourse(l) || uncertain ? '' : ' · Free lesson'}</option>)}
               </select>
             </label>
           )}
@@ -304,7 +328,7 @@ function LearnerDashboard({ user }) {
           {ownsExamProgramme(owned, 'start-deutsch-1') && !products.some((p) => p.home === '/start-deutsch-1-kurs') &&
             <Link to="/start-deutsch-1-kurs" className={quietLink}>A1 exam plan →</Link>}
         </div>
-        {trial && <p className="mt-2 text-graphite">Your AI practice trial has {days} {days === 1 ? 'day' : 'days'} left. Course purchases are separate. <a href="/pricing/" className={quietLink}>See courses →</a></p>}
+        {trial && <p className="mt-2 text-graphite">Your AI practice trial has {days} {days === 1 ? 'day' : 'days'} left. Course purchases are separate. {!uncertain && <a href="/pricing/" className={quietLink}>See courses →</a>}</p>}
       </section>}
       {!!showProgress && <details className="mb-5 border-t border-rule pt-3">
         <summary className="cursor-pointer py-3 font-bold">Your practice history{historyFailed && ' · Some activity unavailable'}</summary>
