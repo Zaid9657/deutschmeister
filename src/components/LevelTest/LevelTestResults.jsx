@@ -107,7 +107,7 @@ const LevelTestResults = ({
   const courseLabel = placedAtStart ? 'Start your course at Lektion 1' : 'Open the A1.1 course';
   const courseDetail = placedAtStart
     ? `Twelve short everyday situations, from the first „Hallo“. ${FREE_LEKTION_LABEL} is free, no account needed.`
-    : `Your test suggests you are past the start. ${FREE_LEKTION_LABEL} is free; AI Practice or any course purchase opens the rest.`;
+    : `Your test suggests you are past the start. ${FREE_LEKTION_LABEL} is free; the rest opens when you buy this course.`;
 
   // Section completion status
   const sections = [
@@ -186,7 +186,7 @@ const LevelTestResults = ({
             </p>
             <p className="mx-auto mt-2 max-w-prose text-[0.9375rem] leading-relaxed text-graphite">
               Create a free account and this result is saved to it. Your first {TRIAL_DAYS} days include
-              every level and {TRIAL_SPEAKING_SESSIONS} AI speaking sessions.
+              {TRIAL_SPEAKING_SESSIONS} AI speaking sessions.
             </p>
             {/* A plain href, not a router Link: public/attribution.js records
                 ?ref=level-test only on a page load (src/lib/placement.js). */}

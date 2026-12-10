@@ -393,6 +393,27 @@ test('no surface says a free account opens every level without saying for how lo
   assert.deepEqual(failures, [], `free-account claims with no time bound:\n  ${failures.join('\n  ')}`);
 });
 
+test('no surface says the trial or AI Practice opens a course (FV-001)', () => {
+  // Since the owner decision of 2026-11-18 the trial is AI-only and a new AI
+  // Practice plan opens no course (src/lib/levelEntitlement.js fullCourseReason).
+  // The level-test result still told guests "Your first {TRIAL_DAYS} days include
+  // every level" and "AI Practice or any course purchase opens the rest". Matched
+  // per sentence, so a claim wrapped across two JSX lines is still one claim.
+  const TRIAL = String.raw`(?:TRIAL_DAYS|\btrial\b|Testphase|Probezeit)`;
+  const ALL = String.raw`\b(?:(?:all|every)\s+(?:\$?\{\w+\}\s+|\d+\s+|of\s+the\s+|the\s+)?(?:CEFR\s+)?(?:levels?|courses?)|alle[nm]?\s+(?:\$?\{\w+\}\s+|\d+\s+)?(?:Stufen|Level|Niveaus?|Niveaustufen|Kurse)|jede[sn]?\s+(?:Stufe|Level|Niveau|Kurs))\b`;
+  const CLAIMS = [
+    new RegExp(`${TRIAL}[^.;!?]{0,80}?${ALL}|${ALL}[^.;!?]{0,80}?${TRIAL}`, 'i'),
+    /\b(?:AI Practice|trial|Testphase)\b[^.;!?`'"<>]{0,80}\b(?:opens?|unlocks?|öffnet|schaltet)\b/i,
+  ];
+  const failures = [];
+  for (const file of copyFiles()) {
+    for (const sentence of renderedCopy(read(file)).replace(/\s+/g, ' ').split(/(?<=[.!?;])\s/)) {
+      if (CLAIMS.some((re) => re.test(sentence))) failures.push(`${file}: ${sentence.trim().slice(0, 140)}`);
+    }
+  }
+  assert.deepEqual(failures, [], `trial / AI Practice access claims:\n  ${failures.join('\n  ')}`);
+});
+
 test('no paywall retypes the trial length', () => {
   // A paywall is any surface that reports itself as one (calls
   // trackPaywallShown). It is the moment of intent, and the place a stale
