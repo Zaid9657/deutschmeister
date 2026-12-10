@@ -120,3 +120,17 @@ test('MAIL-006: the operator scripts pass a campaignId', () => {
   assert.match(read('drafts/send-launch-sublevel-1.sh'), /CAMPAIGN_ID="launch-sublevel-1-\$\{HASH:0:12\}"[\s\S]*campaignId/);
   assert.match(read('drafts/send-launch-email-1.sh'), /campaignId: "launch-telc-b1-1"/);
 });
+
+// ─── MAIL-010 ────────────────────────────────────────────────────────────────
+test('MAIL-010: the late-trial "Lernbereich öffnen" button opens the course, not the purchase page', async () => {
+  const { lateTrialItem, LATE_TRIAL_DAYS } = await import('../netlify/functions/_shared/lateTrial.mjs');
+  for (const kind of Object.keys(LATE_TRIAL_DAYS)) {
+    const { html } = lateTrialItem(kind, { id: USER, email: 'a@example.test' });
+    const m = html.match(/<a[^>]*href="([^"]+)"[^>]*>\s*Lernbereich öffnen\s*<\/a>/);
+    assert.ok(m, 'the button exists');
+    const url = new URL(m[1].replaceAll('&amp;', '&'));
+    assert.equal(url.pathname, '/course/a1.1');
+    assert.equal(url.searchParams.get('utm_content'), 'cta');
+    assert.doesNotMatch(html, /\/subscription/);
+  }
+});

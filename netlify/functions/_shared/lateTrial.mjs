@@ -33,7 +33,7 @@ export function lateTrialItem(kind, recipient) {
 <table style="max-width:520px;margin:auto;background:${BRAND.white};border:1px solid ${BRAND.rule}">
 <tr>${emailHeader()}</tr><tr><td style="padding:32px">
 <p>Guten Tag,</p><p>${copy.text}</p><p>Ihre kostenlosen Lektionen stehen Ihnen weiterhin offen. Falls Sie bereits Arbeit gespeichert haben, finden Sie diese in Ihrem Konto.</p>
-<table><tr>${ctaCell(link('/subscription', 'cta'), 'Lernbereich öffnen')}</tr></table>
+<table><tr>${ctaCell(link('/course/a1.1', 'cta'), 'Lernbereich öffnen')}</tr></table>
 <p><a style="color:${BRAND.siegel}" href="${link('/course/a1.1', 'free-course')}">Kostenlos weiterlernen</a></p>
 <p>Wenn Sie mehr nutzen möchten, können Sie die <a style="color:${BRAND.siegel}" href="${link('/pricing/', 'offers')}">aktuellen Angebote ansehen</a>.</p>
 <p>— Zaid</p><p><a style="color:${BRAND.graphite}" href="${unsub}">E-Mails von DeutschMeister abbestellen</a></p>
