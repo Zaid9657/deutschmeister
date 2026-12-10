@@ -44,6 +44,7 @@
 // left unclaimed. Dry run: ?dry=1 with the campaign secret reports counts.
 
 import { schedule } from '@netlify/functions';
+import { recordMailFailure } from './_shared/mailFailure.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { BRAND, emailHeader, ctaCell } from './_shared/brand.mjs';
 import { isBlockedEmail } from './_shared/emailHygiene.mjs';
@@ -260,6 +261,7 @@ async function sendWelcomes(resendKey, { dry = false } = {}) {
     return { sent: claimed.length, failed: 0 };
   } catch (err) {
     console.error('[confirmation-nudge] welcome batch failed:', err.message);
+    await recordMailFailure(supabase, { job: 'confirmation-nudge', kind: WELCOME_KIND, claimed: claimed.length, error: err });
     return { sent: 0, failed: claimed.length };
   }
 }
@@ -291,7 +293,9 @@ const innerHandler = async (event) => {
   try { bodyPayload = JSON.parse(event.body || '{}'); } catch { /* ignore */ }
   const isScheduled = typeof bodyPayload.next_run === 'string';
   const secretOk = Boolean(CAMPAIGN_SECRET) && qs.secret === CAMPAIGN_SECRET;
-  if (!isScheduled && !secretOk) {
+  // SEC-001: next_run is forgeable, so it never unlocks dry/preview output; that needs the real secret.
+  const wantsDiagnostics = qs.dry !== undefined || qs.preview !== undefined;
+  if (!secretOk && (!isScheduled || wantsDiagnostics)) {
     console.warn('[confirmation-nudge] rejected unauthenticated invocation');
     return { statusCode: 401, body: JSON.stringify({ error: 'Unauthorized' }) };
   }
@@ -370,6 +374,7 @@ const innerHandler = async (event) => {
   } catch (err) {
     failed = items.length;
     console.error('[confirmation-nudge] batch failed:', err.message);
+    await recordMailFailure(supabase, { job: 'confirmation-nudge', kind: 'confirm_nudge', claimed: items.length, error: err });
   }
 
   const result = { enabled: true, dry: false, sent, failed, welcome };

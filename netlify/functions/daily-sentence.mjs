@@ -338,11 +338,13 @@ const innerHandler = async (event) => {
   if (!UNSUB_SECRET) return { statusCode: 500, body: 'UNSUB_SECRET / CAMPAIGN_SECRET not set' };
 
   // Mode + auth detection:
-  // - Scheduler invocations carry {"next_run": ...} in the body → LIVE send.
+  // - Scheduler invocations carry {"next_run": ...} in the body → LIVE send, but
+  //   only when no test flag is present: a forged next_run never unlocks test mode.
   // - HTTP calls need ?secret=<CAMPAIGN_SECRET> to run a LIVE send.
-  // - ?test=true (or {"test":true}) sends only to the hardcoded TEST_EMAIL and
-  //   is allowed without the secret (bounded, owner-only).
-  // - Anything else is rejected — the /api/daily-sentence redirect is public.
+  // - ?test=true (or {"test":true}) sends only to the hardcoded TEST_EMAIL, but
+  //   ONLY with the valid ?secret= — the URL is public, so test mode is not a
+  //   bypass (MAIL-004). It still ignores the stop flag, as for the owner today.
+  // - Anything else is rejected before a sentence is loaded or anything is sent.
   const qs = event.queryStringParameters || {};
 
   let bodyPayload = {};
@@ -352,8 +354,8 @@ const innerHandler = async (event) => {
   const isScheduled = typeof bodyPayload.next_run === 'string';
   const secretOk = Boolean(CAMPAIGN_SECRET) && qs.secret === CAMPAIGN_SECRET;
 
-  if (!isTest && !isScheduled && !secretOk) {
-    console.warn('Rejected unauthenticated live-send attempt');
+  if ((isTest || !isScheduled) && !secretOk) {
+    console.warn('Rejected unauthenticated send attempt');
     return { statusCode: 401, body: JSON.stringify({ error: 'Unauthorized' }) };
   }
 

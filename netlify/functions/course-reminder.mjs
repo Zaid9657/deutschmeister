@@ -47,6 +47,7 @@
 // claimed or mailed. Dry run: ?dry=1 with the campaign secret reports counts,
 // sends nothing, claims nothing.
 import { schedule } from '@netlify/functions';
+import { recordMailFailure } from './_shared/mailFailure.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { BRAND, emailHeader, ctaCell } from './_shared/brand.mjs';
 import { socialFooterLine } from './_shared/socialLinks.mjs';
@@ -741,7 +742,9 @@ const innerHandler = async (event) => {
   try { bodyPayload = JSON.parse(event.body || '{}'); } catch { /* ignore */ }
   const isScheduled = typeof bodyPayload.next_run === 'string';
   const secretOk = Boolean(CAMPAIGN_SECRET) && qs.secret === CAMPAIGN_SECRET;
-  if (!isScheduled && !secretOk) {
+  // SEC-001: next_run is forgeable, so it never unlocks dry/preview output; that needs the real secret.
+  const wantsDiagnostics = qs.dry !== undefined || qs.preview !== undefined;
+  if (!secretOk && (!isScheduled || wantsDiagnostics)) {
     console.warn('[course-reminder] rejected unauthenticated invocation');
     return { statusCode: 401, body: JSON.stringify({ error: 'Unauthorized' }) };
   }
@@ -798,6 +801,7 @@ const innerHandler = async (event) => {
       } catch (err) {
         failed += claimed.length;
         console.error('[course-reminder] batch failed:', err.message);
+        await recordMailFailure(supabase, { job: 'course-reminder', kind, claimed: claimed.length, error: err });
       }
     }
   } catch (err) {

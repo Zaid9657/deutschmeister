@@ -36,6 +36,8 @@ const delta = (now, prev, fmt = (x) => String(x)) => {
 };
 const pct = (a, b) => (Number(b) > 0 ? `${Math.round((Number(a) / Number(b)) * 100)}%` : 'n/a');
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** Monday 00:00 UTC of the ISO week containing t. */
+export const isoWeekStart = (t) => { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); };
 const DONE = ['complete', 'gold'];
 
 /**
@@ -145,7 +147,9 @@ const innerHandler = async (event) => {
   try { bodyPayload = JSON.parse(event.body || '{}'); } catch { /* ignore */ }
   const isScheduled = typeof bodyPayload.next_run === 'string';
   const secretOk = Boolean(CAMPAIGN_SECRET) && qs.secret === CAMPAIGN_SECRET;
-  if (!isScheduled && !secretOk) {
+  // SEC-001: next_run is forgeable, so it never unlocks dry/preview output; that needs the real secret.
+  const wantsDiagnostics = qs.dry !== undefined || qs.preview !== undefined;
+  if (!secretOk && (!isScheduled || wantsDiagnostics)) {
     console.warn('[weekly-truth] rejected unauthenticated invocation');
     return { statusCode: 401, body: JSON.stringify({ error: 'Unauthorized' }) };
   }
@@ -179,6 +183,16 @@ const innerHandler = async (event) => {
   const summary = renderSummary(metrics, prev);
 
   if (dry) return { statusCode: 200, body: JSON.stringify({ dry: true, summary, metrics }) };
+
+  // SEC-001: the scheduler marker is forgeable, so without the secret one row per ISO week is the limit:
+  // skip only when the latest row was stored in the current week (Monday 00:00 UTC onward). The genuine
+  // Monday run finds last week's row (even after an owner's manual run on a Thursday) or none, so it
+  // proceeds; an unreadable table does not block it.
+  const latest = Date.parse(prevRows?.[0]?.measured_at);
+  if (!secretOk && Number.isFinite(latest) && latest >= isoWeekStart(Date.now())) {
+    console.warn('[weekly-truth] a row from this ISO week exists — not storing or mailing another');
+    return { statusCode: 200, body: JSON.stringify({ stored: false, emailed: false }) };
+  }
 
   // Store first — history must survive a mail failure.
   const { error: insertError } = await supabase

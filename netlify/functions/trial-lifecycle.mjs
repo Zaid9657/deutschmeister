@@ -16,6 +16,7 @@
 import { runLateTrial, lateTrialEnabled } from './_shared/lateTrial.mjs';
 import { sendRetryableMail, retryableLifecycleUsers } from './_shared/retryableMail.mjs';
 import { schedule } from '@netlify/functions';
+import { recordMailFailure } from './_shared/mailFailure.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { reconcileUserEntitlement } from './_shared/subscriptionEntitlement.mjs';
 import { coursePriceLine } from './_shared/pricing.mjs';
@@ -375,6 +376,7 @@ async function sendKind(resendKey, kind, { dry = false, canary = new Set() } = {
     } catch (err) {
       failed += claimed.length;
       console.error(`[trial-lifecycle] ${kind} batch failed:`, err.message);
+      await recordMailFailure(supabase, { job: 'trial-lifecycle', kind, claimed: claimed.length, error: err });
     }
   }
 
@@ -460,7 +462,9 @@ const innerHandler = async (event) => {
   try { bodyPayload = JSON.parse(event.body || '{}'); } catch { /* ignore */ }
   const isScheduled = typeof bodyPayload.next_run === 'string';
   const secretOk = Boolean(CAMPAIGN_SECRET) && qs.secret === CAMPAIGN_SECRET;
-  if (!isScheduled && !secretOk) {
+  // SEC-001: next_run is forgeable, so it never unlocks dry/preview output; that needs the real secret.
+  const wantsDiagnostics = qs.dry !== undefined || qs.preview !== undefined;
+  if (!secretOk && (!isScheduled || wantsDiagnostics)) {
     console.warn('[trial-lifecycle] rejected unauthenticated invocation');
     return { statusCode: 401, body: JSON.stringify({ error: 'Unauthorized' }) };
   }

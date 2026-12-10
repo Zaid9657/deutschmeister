@@ -48,6 +48,11 @@ export const SENTINEL_THRESHOLDS = Object.freeze({
   minSpeakingSessions: 5,
   // speaking-closeout runs hourly at :20; a session this long past its deadline was missed.
   closeoutMissedMinutes: 90,
+  // A flow that must work at small volume: over this window, at least deadFlowMinSessions started and none
+  // succeeded (4 sessions a day was the whole site when speaking was dead from 2026-10-21 to 12-08).
+  deadFlowWindowDays: 7,
+  deadFlowMinSessions: 2,
+  deadFlowMinUnscored: 3,
 });
 
 /** The pages the sentinel fetches. kind: astro | prerendered (exactly one h1, a real body) | spa (a shell). */
@@ -523,6 +528,55 @@ export function checkSpeakingFlows(sessions, evals, now, T = SENTINEL_THRESHOLDS
     skipped.push({ check: 'flow:eval-coverage', reason: `${cov.eligible} completed session(s) in 24 h — fewer than ${T.minSpeakingSessions}, not judged.` });
   }
   return { incidents, passing, skipped };
+}
+
+/**
+ * Speaking is dead: sessions were started in the window and not one reached a learner turn.
+ * sessions: { status, mode, user_turns, created_at } over deadFlowWindowDays. Placement sessions
+ * and sessions still active are not judged (same convention as checkSpeakingFlows). Two ended sessions
+ * are the floor: one is a learner who walked away (about a quarter of sessions in September). It is two
+ * sessions, not two learners: the outage weeks had one learner. Below the floor is "not judged", never a pass.
+ */
+export function checkSpeakingDead(sessions, now, T = SENTINEL_THRESHOLDS) {
+  const judged = sessions.filter((s) => s.status !== 'active' && s.mode !== 'placement');
+  if (judged.length < T.deadFlowMinSessions) {
+    return { incidents: [], passing: [], skipped: [{ check: 'flow:speaking-dead', reason: `${judged.length} ended speaking session(s) in ${T.deadFlowWindowDays} days — fewer than ${T.deadFlowMinSessions}, not judged.` }] };
+  }
+  const withTurn = judged.filter((s) => Number(s.user_turns) > 0).length;
+  if (withTurn > 0) return ok(['flow:speaking-dead']);
+  return {
+    incidents: [incident({
+      key: `flow:speaking-dead:${dayOf(now)}`, checkId: 'flow:speaking-dead', owner: 'product', severity: 'high',
+      title: `${judged.length} speaking session(s) in ${T.deadFlowWindowDays} days, none with a learner turn`,
+      detail: { started: judged.length, withTurn, windowDays: T.deadFlowWindowDays },
+      hint: 'AI provider balance and key (OpenAI/Anthropic); speaking-session and speaking-turn function logs; /admin/usage?tab=quality.',
+    })],
+    passing: [],
+  };
+}
+
+/**
+ * Read-aloud scoring is dead: attempts were reserved and the scorer never answered. score-readaloud reserves
+ * a row (correct false, error_tag null) before the speech-to-text call and only updates it when scoring
+ * succeeds, so a provider failure leaves it unscored, while a learner's genuine miss is written as
+ * error_tag 'Aussprache'. counts: stage 'readaloud' over deadFlowWindowDays,
+ * scored = correct OR error_tag 'Aussprache', unscored = NOT correct AND error_tag IS NULL.
+ * Fires at deadFlowMinUnscored or more unscored and none scored; any scored attempt means the scorer works.
+ */
+export function checkReadAloudDead({ scored, unscored }, now, T = SENTINEL_THRESHOLDS) {
+  if (scored > 0) return ok(['flow:readaloud-dead']);
+  if (unscored < T.deadFlowMinUnscored) {
+    return { incidents: [], passing: [], skipped: [{ check: 'flow:readaloud-dead', reason: `${unscored} unscored read-aloud attempt(s) and none scored in ${T.deadFlowWindowDays} days — fewer than ${T.deadFlowMinUnscored}, not judged.` }] };
+  }
+  return {
+    incidents: [incident({
+      key: `flow:readaloud-dead:${dayOf(now)}`, checkId: 'flow:readaloud-dead', owner: 'product', severity: 'medium',
+      title: `${unscored} read-aloud attempt(s) in ${T.deadFlowWindowDays} days were never scored, none scored`,
+      detail: { unscored, scored: 0, windowDays: T.deadFlowWindowDays },
+      hint: 'score-readaloud function log; the speech-to-text provider key and balance (same provider as speaking). A learner who simply misses the 80 % line does not count: that is scored.',
+    })],
+    passing: [],
+  };
 }
 
 /** One count round trip, judged against the Monitoring screen's dbLatencyMs threshold. */

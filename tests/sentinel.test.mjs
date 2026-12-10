@@ -34,6 +34,7 @@ import {
 } from '../netlify/functions/_shared/sentinelLib.mjs';
 import { SCHEDULED_JOBS, isJobKind, jobStaleness } from '../netlify/functions/_shared/adminStatusLib.mjs';
 import { runSentinel } from '../netlify/functions/sentinel.mjs';
+import { checkSpeakingDead, checkReadAloudDead } from '../netlify/functions/_shared/sentinelLib.mjs';
 // §5: a quiet day is not an outage.
 import { LEDGER_JOB_DUE, dailyRunTimes, hourlyRunTimes, dueSpan, needsDueCheck, countDue, parseCanary } from '../netlify/functions/_shared/sentinelLib.mjs';
 import { DUE_READERS } from '../netlify/functions/sentinel.mjs';
@@ -214,7 +215,7 @@ test('the thresholds are pinned (a change is a decision, not a drive-by)', () =>
     signupMinDailyAvg: 3,
     zeroTurnRatio: 0.5,
     minSpeakingSessions: 5,
-    closeoutMissedMinutes: 90,
+    closeoutMissedMinutes: 90, deadFlowWindowDays: 7, deadFlowMinSessions: 2, deadFlowMinUnscored: 3,
   });
   const src = read('scripts/check-built-html.mjs');
   assert.match(src, new RegExp(`MIN_BODY_CHARS = ${SENTINEL_THRESHOLDS.minBodyChars};`), 'same body floor as the build check');
@@ -459,6 +460,8 @@ function healthyWorld() {
     support_tickets: [{ id: 't-1', reference: 'DM-T1', status: 'open', priority: 'normal', sla_due_at: ago(-20), first_response_at: null, created_at: ago(28) }],
     speaking_sessions: sessions,
     speaking_evaluations: sessions.map((s) => ({ session_token: s.session_token, score: 75, created_at: ago(2.9) })),
+    // Read-aloud still scores: one correct attempt in the last 7 days.
+    lesson_attempts: [{ id: 1, stage: 'readaloud', correct: true, error_tag: null, created_at: ago(30) }],
     agent_incidents: [],
     // The team is awake: the 09:50 supervisor wake wrote its heartbeat.
     agent_heartbeats: [{ id: 1, agent: 'orchestrator', wake: '2026-09-29 09:50 supervisor', note: null, created_at: ago(0.8) }],
@@ -475,7 +478,10 @@ const ENV = {
   CONFIRM_NUDGE_ENABLED: 'true',
   COURSE_REMINDER_ENABLED: 'true',
 };
-const SCHEDULED = { httpMethod: 'POST', body: JSON.stringify({ next_run: '2026-09-29T11:50:00Z' }) };
+// The scheduler's own call carries no secret and gets a counts-only body (SEC-001); most tests below
+// read the full body, so their default run is the same scheduled call made with the secret.
+const SCHEDULED_BARE = { httpMethod: 'POST', body: JSON.stringify({ next_run: '2026-09-29T11:50:00Z' }) };
+const SCHEDULED = { ...SCHEDULED_BARE, queryStringParameters: { secret: ENV.CAMPAIGN_SECRET } };
 
 /** Fake fetch: the site pages (overridable per path) and the Resend API. */
 function fakeFetch(overrides = {}) {
@@ -1411,4 +1417,159 @@ test('THRESHOLD_HOURS (8) is strictly above the longest scheduled gap between or
     const r = checkHeartbeat({ last: new Date(last).toISOString() }, new Date(t));
     assert.deepEqual(r.incidents, [], `sentinel run ${new Date(t).toISOString()} saw a heartbeat ${((t - last) / 3600000).toFixed(2)} h old`);
   }
+});
+
+// SEC-001: the scheduler's own call (and a forged one) has no secret; its body is counts only.
+test('SEC-001: a normal run without the secret answers counts only (no title, skip reason, error text); with the secret unchanged', async () => {
+  const mk = () => {
+    const world = healthyWorld();
+    world.webhook_logs.push({ id: 77, event_type: 'order_created', processed: false, error: 'purchases insert failed', created_at: ago(1), data_id: '555' });
+    return fakeDb(world);
+  };
+  const pages = { '/pricing/': { status: 500, html: '' } };
+  const dbA = mk(); const fA = fakeFetch(pages);
+  const bareRes = await run(dbA, fA, { event: SCHEDULED_BARE });
+  assert.equal(bareRes.statusCode, 200);
+  const bare = body(bareRes);
+  assert.ok(bare.claimed >= 2 && bare.emailed >= 1, JSON.stringify(bare));
+  assert.equal(typeof bare.skipped, 'number');
+  assert.doesNotMatch(bareRes.body, /pricing|webhook|purchases insert|answers HTTP|title|incidents/i);
+
+  const dbB = mk(); const fB = fakeFetch(pages);
+  const full = body(await run(dbB, fB));
+  assert.ok(Array.isArray(full.skipped), 'with the secret the full body is unchanged');
+  assert.equal(full.claimed, bare.claimed);
+  assert.deepEqual(dbA.tables.agent_incidents.map((r) => r.key), dbB.tables.agent_incidents.map((r) => r.key), 'identical incident rows');
+  assert.equal(fA.mails.length, fB.mails.length, 'identical mails');
+});
+
+test('SEC-001: the db-down 500 answers without incident titles or the database error text unless the secret is present', async () => {
+  const down = () => fakeDb(healthyWorld(), { fail: '*', failMessage: OUTAGE });
+  const bare = await run(down(), fakeFetch(), { event: SCHEDULED_BARE });
+  assert.equal(bare.statusCode, 500);
+  const b = body(bare);
+  assert.equal(b.dbDown, true);
+  assert.equal(b.failed, true);
+  assert.doesNotMatch(bare.body, /paused|fetch failed|undici|incidents|"error"/);
+  const full = body(await run(down(), fakeFetch()));
+  assert.equal(full.error, OUTAGE, 'with the secret the error text stays');
+  assert.ok(Array.isArray(full.incidents));
+});
+
+// OPS-001/OPS-002: flows that are dead at ANY volume. Row shape = the columns the sentinel selects from
+// speaking_sessions (status, mode, user_turns, created_at) and the counts of lesson_attempts (stage, correct).
+const sess = (n, withTurn, extra = {}) => Array.from({ length: n }, (_, i) => ({
+  status: i < withTurn ? 'completed' : 'cancelled', mode: 'free', user_turns: i < withTurn ? 3 : 0, created_at: ago(24 + i), ...extra,
+}));
+
+test('speaking dead: 0 started -> not judged; 5 started with no turn -> incident; 5 started, 1 with a turn -> pass', () => {
+  const none = checkSpeakingDead([], NOW);
+  assert.deepEqual(none.incidents, []);
+  assert.deepEqual(none.passing, [], 'nothing was judged, so nothing resolves');
+  assert.equal(none.skipped[0].check, 'flow:speaking-dead');
+
+  const dead = checkSpeakingDead(sess(5, 0), NOW);
+  assert.equal(dead.incidents.length, 1);
+  assert.equal(dead.incidents[0].key, `flow:speaking-dead:${DAY}`);
+  assert.equal(dead.incidents[0].check_id, 'flow:speaking-dead');
+  assert.equal(dead.incidents[0].severity, 'high');
+  assert.equal(dead.incidents[0].owner_agent, 'product');
+  assert.deepEqual(dead.incidents[0].detail, { started: 5, withTurn: 0, windowDays: 7 });
+
+  const alive = checkSpeakingDead(sess(5, 1), NOW);
+  assert.deepEqual(alive.incidents, []);
+  assert.deepEqual(alive.passing, ['flow:speaking-dead']);
+});
+
+test('speaking dead: one ended zero-turn session is a walk-away (not judged); two fire; placement and still-active sessions are ignored', () => {
+  const one = checkSpeakingDead(sess(1, 0), NOW);
+  assert.deepEqual(one.incidents, []);
+  assert.deepEqual(one.passing, [], 'not judged is never a pass');
+  assert.equal(one.skipped[0].check, 'flow:speaking-dead');
+  assert.equal(checkSpeakingDead(sess(2, 0), NOW).incidents.length, 1, 'two are enough, from a single learner too');
+  assert.deepEqual(checkSpeakingDead(sess(2, 1), NOW).incidents, [], 'a learner turn anywhere in the window');
+  assert.deepEqual(checkSpeakingDead([...sess(1, 0), ...sess(3, 0, { mode: 'placement' })], NOW).incidents, [], 'placement sessions do not count toward the two');
+  const noise = [...sess(3, 0, { mode: 'placement' }), ...sess(2, 0, { status: 'active' })];
+  const r = checkSpeakingDead(noise, NOW);
+  assert.deepEqual(r.incidents, []);
+  assert.equal(r.skipped.length, 1);
+});
+
+test('speaking dead: the October-December outage shape (4 sessions a day, none with a turn) would have fired on day one', () => {
+  const outage = Array.from({ length: 4 }, (_, i) => ({ status: 'cancelled', mode: 'free', user_turns: 0, created_at: ago(i * 5) }));
+  assert.equal(checkSpeakingDead(outage, NOW).incidents.length, 1);
+});
+
+test('read-aloud dead: 3+ never-scored attempts and none scored -> incident; a genuine miss is not a failure', () => {
+  // scored = correct OR error_tag 'Aussprache' (score-readaloud wrote it); unscored = correct false, error_tag null
+  // (the reserved row a provider failure leaves behind).
+  const quiet = checkReadAloudDead({ scored: 0, unscored: 0 }, NOW);
+  assert.deepEqual(quiet.incidents, []);
+  assert.deepEqual(quiet.passing, []);
+  assert.equal(quiet.skipped[0].check, 'flow:readaloud-dead');
+  assert.deepEqual(checkReadAloudDead({ scored: 0, unscored: 2 }, NOW).incidents, [], 'two failures are below the floor');
+
+  const dead = checkReadAloudDead({ scored: 0, unscored: 225 }, NOW);
+  assert.equal(dead.incidents.length, 1);
+  assert.equal(dead.incidents[0].key, `flow:readaloud-dead:${DAY}`);
+  assert.equal(dead.incidents[0].severity, 'medium');
+  assert.equal(checkReadAloudDead({ scored: 0, unscored: 3 }, NOW).incidents.length, 1, 'three is enough');
+
+  // a weak learner: every attempt scored, all misses -> the provider works, no incident, and it is a pass
+  const weak = checkReadAloudDead({ scored: 3, unscored: 0 }, NOW);
+  assert.deepEqual(weak.incidents, []);
+  assert.deepEqual(weak.passing, ['flow:readaloud-dead']);
+  // some failures but the scorer answered at least once: working
+  const mixed = checkReadAloudDead({ scored: 1, unscored: 40 }, NOW);
+  assert.deepEqual(mixed.incidents, []);
+  assert.deepEqual(mixed.passing, ['flow:readaloud-dead']);
+});
+
+test('dead flows end to end: the sentinel records both incidents through the existing mechanism, mutes by check_id, resolves on recovery', async () => {
+  const world = healthyWorld();
+  world.speaking_sessions = [...world.speaking_sessions.map((r) => ({ ...r, user_turns: 0, status: 'cancelled', created_at: ago(30) }))];
+  world.speaking_evaluations = [];
+  world.lesson_attempts = [
+    { id: 1, stage: 'readaloud', correct: false, error_tag: null, created_at: ago(40) },
+    { id: 2, stage: 'readaloud', correct: false, error_tag: null, created_at: ago(20) },
+    { id: 5, stage: 'readaloud', correct: false, error_tag: null, created_at: ago(10) },
+    { id: 3, stage: 'practice', correct: true, error_tag: null, created_at: ago(20) },
+    { id: 4, stage: 'readaloud', correct: true, error_tag: null, created_at: ago(24 * 9) }, // outside the 7-day window
+    { id: 6, stage: 'readaloud', correct: false, error_tag: 'Aussprache', created_at: ago(24 * 9) }, // outside too
+  ];
+  const db = fakeDb(world);
+  const f = fakeFetch();
+  const first = body(await run(db, f));
+  const keys = db.tables.agent_incidents.map((r) => r.key);
+  assert.ok(keys.includes(`flow:speaking-dead:${DAY}`), keys.join());
+  assert.ok(keys.includes(`flow:readaloud-dead:${DAY}`), keys.join());
+  assert.ok(first.claimed >= 2);
+  assert.match(f.mails.map((m) => m.text).join('\n'), /none with a learner turn/);
+
+  // muted: recorded, never mailed
+  const db2 = fakeDb(world);
+  const f2 = fakeFetch();
+  await run(db2, f2, { env: { ...ENV, SENTINEL_MUTE: 'flow:speaking-dead,flow:readaloud-dead' } });
+  assert.ok(db2.tables.agent_incidents.some((r) => r.check_id === 'flow:speaking-dead'));
+  assert.doesNotMatch(f2.mails.map((m) => m.text).join('\n'), /none with a learner turn|none scored correct/);
+
+  // recovery: a turn and a correct attempt resolve both
+  db.tables.speaking_sessions[0].user_turns = 2;
+  db.tables.lesson_attempts.push({ id: 9, stage: 'readaloud', correct: false, error_tag: 'Aussprache', created_at: ago(1) }); // the scorer answered: a genuine miss
+  await run(db, f, { now: new Date(NOW.getTime() + 3600000) });
+  const open = db.tables.agent_incidents.filter((r) => !r.resolved_at && /dead/.test(r.check_id));
+  assert.deepEqual(open, []);
+});
+
+test('read-aloud dead end to end: genuine misses (error_tag) never raise it, three unscored rows with nothing scored do', async () => {
+  const mk = (rows) => { const w = healthyWorld(); w.lesson_attempts = rows; return fakeDb(w); };
+  const missed = mk(['a', 'b', 'c', 'd'].map((x, i) => ({ id: i, stage: 'readaloud', correct: false, error_tag: 'Aussprache', created_at: ago(5 + i) })));
+  await run(missed, fakeFetch());
+  assert.ok(!missed.tables.agent_incidents.some((r) => r.check_id === 'flow:readaloud-dead'), 'scored misses only: the scorer works');
+  const failed = mk([1, 2, 3].map((i) => ({ id: i, stage: 'readaloud', correct: false, error_tag: null, created_at: ago(5 + i) })));
+  await run(failed, fakeFetch());
+  assert.ok(failed.tables.agent_incidents.some((r) => r.check_id === 'flow:readaloud-dead'));
+  const two = mk([1, 2].map((i) => ({ id: i, stage: 'readaloud', correct: false, error_tag: null, created_at: ago(5 + i) })));
+  await run(two, fakeFetch());
+  assert.ok(!two.tables.agent_incidents.some((r) => r.check_id === 'flow:readaloud-dead'), 'below the floor');
 });
