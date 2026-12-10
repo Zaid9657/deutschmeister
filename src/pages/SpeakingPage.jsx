@@ -1,6 +1,6 @@
 import { hasExamPracticeAccess } from '../data/pricing.js';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { useSearchParams, useLocation } from 'react-router-dom';
+import { useSearchParams, useLocation, Link } from 'react-router-dom';
 import {
   Mic, ArrowRight, Loader2, AlertTriangle, Monitor, Lock, Play,
   Wallet, MessageCircle, CheckCircle2, RotateCcw, Clock,
@@ -152,7 +152,7 @@ const SpeakingPage = () => {
   const [metaLoading, setMetaLoading] = useState(true);
 
   const [starting, setStarting] = useState(false);
-  const [startError, setStartError] = useState(null); // { type:'funds'|'error', ... }
+  const [startError, setStartError] = useState(null); // { type:'funds'|'error'|'unavailable', ... }
   const [session, setSession] = useState(null);
   const [evaluation, setEvaluation] = useState(null);
   // A failed feedback request: { status, code, retryable, result } (SpeakingSession).
@@ -423,6 +423,11 @@ const SpeakingPage = () => {
         // The server priced it: the free allowance is gone. Re-read it so the
         // limit offer replaces the dead end.
         loadMeta();
+        return;
+      }
+      if (data.code === 'provider_unavailable') {
+        // The AI service refused or timed out; it is not the learner's mic or network.
+        setStartError({ type: 'unavailable', released: data.allowance_released === true });
         return;
       }
       if (!res.ok) {
@@ -813,6 +818,17 @@ const SpeakingPage = () => {
           <Card tone="wash" className="mb-4 p-3.5 text-sm text-siegel-deep text-center">
             Not enough credit — top-ups are coming soon.
           </Card>
+        )}
+        {startError?.type === 'unavailable' && (
+          <div role="alert" className="mb-4 p-3.5 rounded-clay border border-accent-himbeer/30 bg-accent-himbeer-wash text-sm text-accent-himbeer-ink flex items-start justify-center gap-2">
+            <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+            <span>
+              The AI speaking partner is not available right now. This is not a problem with your microphone or connection.
+              {startError.released ? ' This attempt did not use one of your sessions.' : ''}{' '}
+              You can keep practising without it: <Link to="/listening/" className="font-bold underline underline-offset-2">train your listening</Link>.{' '}
+              <ReportProblemLink topic="technical" />
+            </span>
+          </div>
         )}
         {startError?.type === 'error' && (
           <div className="mb-4 p-3.5 rounded-clay border border-accent-himbeer/30 bg-accent-himbeer-wash text-sm text-accent-himbeer-ink flex items-start justify-center gap-2">

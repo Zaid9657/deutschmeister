@@ -35,6 +35,36 @@ export class AIError extends Error {
     this.stage = stage; // 'stt' | 'llm' | 'tts'
     this.status = status;
     this.detail = detail;
+    // true when the PROVIDER refused or hung (credit, key, rate limit, timeout),
+    // as opposed to a bad request or bad audio. Callers show "unavailable",
+    // never blame the learner. `detail` is for logs only and never leaves the server.
+    this.providerUnavailable = false;
+  }
+}
+
+// Provider statuses that mean "the service is refusing us", not "your input was bad".
+const PROVIDER_REFUSAL = new Set([401, 402, 429]);
+
+// Per-call ceilings. The speaking functions have no timeout of their own in
+// netlify.toml, so they run under Netlify's default synchronous limit (10 s,
+// inferred - not set anywhere in this repo). Each call must stay below it, so a
+// hung provider comes back as our JSON (and releases the allowance) instead of
+// the platform killing the function. Typical latency is 1-3 s per call.
+export const PROVIDER_TIMEOUT_MS = Object.freeze({ stt: 5000, llm: 3500, tts: 4500 });
+
+function providerError(stage, message, status, detail, providerStatus) {
+  const err = new AIError(stage, message, status, detail);
+  err.providerUnavailable = PROVIDER_REFUSAL.has(providerStatus);
+  return err;
+}
+
+async function timedFetch(stage, url, init, unreachable) {
+  try {
+    return await fetch(url, { ...init, signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS[stage]) });
+  } catch (e) {
+    const err = new AIError(stage, unreachable, 502, e.message);
+    err.providerUnavailable = e?.name === 'TimeoutError' || e?.name === 'AbortError';
+    throw err;
   }
 }
 
@@ -222,19 +252,18 @@ export async function transcribeAudio({ audioBase64, mimeType }) {
   form.append('model', STT_MODEL);
   form.append('language', 'de');
 
-  let res;
-  try {
-    res = await fetch('https://api.openai.com/v1/audio/transcriptions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}` },
-      body: form,
-    });
-  } catch (e) {
-    throw new AIError('stt', 'Spracherkennung nicht erreichbar', 502, e.message);
-  }
+  const res = await timedFetch('stt', 'https://api.openai.com/v1/audio/transcriptions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}` },
+    body: form,
+  }, 'Spracherkennung nicht erreichbar');
   if (!res.ok) {
     const detail = await res.text().catch(() => '');
     console.error('STT error:', res.status, detail);
+    // The provider refusing us is not the learner's recording.
+    if (PROVIDER_REFUSAL.has(res.status)) {
+      throw providerError('stt', 'Die Spracherkennung ist gerade nicht verfügbar. Das liegt nicht an deiner Aufnahme.', 503, detail, res.status);
+    }
     throw new AIError('stt', 'Deine Aufnahme konnte nicht verarbeitet werden.', 502, detail);
   }
   const data = await res.json().catch(() => ({}));
@@ -246,20 +275,15 @@ export async function synthesizeSpeech({ text, voice = TEACHER_VOICE }) {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) throw new AIError('tts', 'OPENAI_API_KEY is not set', 500);
 
-  let res;
-  try {
-    res = await fetch('https://api.openai.com/v1/audio/speech', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: TTS_MODEL, voice, input: text, response_format: 'mp3' }),
-    });
-  } catch (e) {
-    throw new AIError('tts', 'Sprachausgabe nicht erreichbar', 502, e.message);
-  }
+  const res = await timedFetch('tts', 'https://api.openai.com/v1/audio/speech', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: TTS_MODEL, voice, input: text, response_format: 'mp3' }),
+  }, 'Sprachausgabe nicht erreichbar');
   if (!res.ok) {
     const detail = await res.text().catch(() => '');
     console.error('TTS error:', res.status, detail);
-    throw new AIError('tts', 'Die Sprachausgabe ist fehlgeschlagen.', 502, detail);
+    throw providerError('tts', 'Die Sprachausgabe ist fehlgeschlagen.', 502, detail, res.status);
   }
   const arrayBuf = await res.arrayBuffer();
   return Buffer.from(arrayBuf).toString('base64');
@@ -315,24 +339,19 @@ export async function teacherReply({ system, history = [], userText = '', maxTok
   // Anthropic requires a leading user turn — seed one for the opening greeting.
   if (!messages.length) messages.push({ role: 'user', content: 'Los geht’s.' });
 
-  let res;
-  try {
-    res = await fetch(ANTHROPIC_URL, {
-      method: 'POST',
-      headers: {
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ model: HAIKU_MODEL, max_tokens: maxTokens, system, messages }),
-    });
-  } catch (e) {
-    throw new AIError('llm', 'Der Sprachpartner ist nicht erreichbar', 502, e.message);
-  }
+  const res = await timedFetch('llm', ANTHROPIC_URL, {
+    method: 'POST',
+    headers: {
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ model: HAIKU_MODEL, max_tokens: maxTokens, system, messages }),
+  }, 'Der Sprachpartner ist nicht erreichbar');
   if (!res.ok) {
     const detail = await res.text().catch(() => '');
     console.error('Claude API error:', res.status, detail);
-    throw new AIError('llm', 'Der Sprachpartner konnte nicht antworten.', 502, detail);
+    throw providerError('llm', 'Der Sprachpartner konnte nicht antworten.', 502, detail, res.status);
   }
   const data = await res.json().catch(() => ({}));
   return (data.content?.[0]?.text || '').trim();
