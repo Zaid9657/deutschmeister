@@ -230,10 +230,10 @@ test('the handler sends live runs through the keyed path', () => {
   assert.doesNotMatch(SRC, /new Date\(\)\.toLocaleDateString/, 'the header date must come from the run date, or a retry payload can differ');
 });
 
-test('the auth gate is unchanged: scheduler marker, secret, or bounded test', () => {
+test('the auth gate is unchanged: scheduler marker or secret — test mode is no bypass', () => {
   assert.match(SRC, /const isScheduled = typeof bodyPayload\.next_run === 'string';/);
   assert.match(SRC, /const secretOk = Boolean\(CAMPAIGN_SECRET\) && qs\.secret === CAMPAIGN_SECRET;/);
-  assert.match(SRC, /if \(!isTest && !isScheduled && !secretOk\)/);
+  assert.match(SRC, /if \(!isScheduled && !secretOk\)/);
   assert.match(SRC, /if \(!UNSUB_SECRET\) return \{ statusCode: 500/);
   assert.match(SRC, /schedule\('0 7 \* \* \*', innerHandler\)/);
 });
@@ -259,4 +259,58 @@ test('the daily sentence is stopped for everyone unless its own flag says otherw
   assert.ok(!/daily sentence keep/.test(trial));
   const unsub = readFileSync(join(ROOT, 'netlify/functions/unsubscribe.mjs'), 'utf8');
   assert.ok(!/resubscribed: '[^']*(Daily sentences|Satz des Tages)/.test(unsub));
+});
+
+// MAIL-004: ?test=true used to skip the secret, so anyone could trigger a real mail to
+// the owner's address on the public URL. Behavioural: import fresh module instances with
+// env set, fetch replaced by a recorder (no network, no real keys).
+async function authHarness({ secret }) {
+  const saved = { fetch: globalThis.fetch, env: { ...process.env } };
+  const calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    return { ok: true, status: 200, json: async () => ({}), text: async () => '{}' };
+  };
+  Object.assign(process.env, {
+    RESEND_API_KEY: 'test-only-resend',
+    SUPABASE_SERVICE_ROLE_KEY: 'test-only-service-role', // client is never used
+  });
+  if (secret) process.env.CAMPAIGN_SECRET = secret; else delete process.env.CAMPAIGN_SECRET;
+  const { handler } = await import(`../netlify/functions/daily-sentence.mjs?auth-${secret ? 'set' : 'unset'}`);
+  const call = (event) => handler({ httpMethod: 'POST', queryStringParameters: {}, body: null, ...event }, {});
+  const restore = () => { globalThis.fetch = saved.fetch; process.env = saved.env; };
+  return { call, calls, restore };
+}
+
+function assertRefused(res, calls) {
+  assert.equal(res.statusCode, 401);
+  assert.deepEqual(JSON.parse(res.body), { error: 'Unauthorized' });
+  assert.equal(calls.length, 0, 'no outbound request may happen');
+}
+
+test('MAIL-004: test mode without a valid secret is refused and sends nothing', async () => {
+  const h = await authHarness({ secret: 'test-only-campaign-secret' });
+  try {
+    assertRefused(await h.call({ queryStringParameters: { test: 'true' } }), h.calls);
+    assertRefused(await h.call({ queryStringParameters: { test: 'true', secret: 'nope' } }), h.calls);
+    assertRefused(await h.call({ body: JSON.stringify({ test: true }) }), h.calls);
+  } finally { h.restore(); }
+});
+
+test('MAIL-004: CAMPAIGN_SECRET unset fails closed, even for test mode', async () => {
+  const h = await authHarness({ secret: null });
+  try {
+    assertRefused(await h.call({ queryStringParameters: { test: 'true' } }), h.calls);
+    assertRefused(await h.call({ queryStringParameters: { test: 'true', secret: undefined } }), h.calls);
+  } finally { h.restore(); }
+});
+
+test('MAIL-004: test mode with the valid secret still sends exactly one test batch', async () => {
+  const h = await authHarness({ secret: 'test-only-campaign-secret' });
+  try {
+    const res = await h.call({ queryStringParameters: { test: 'true', secret: 'test-only-campaign-secret' } });
+    assert.equal(res.statusCode, 200);
+    assert.equal(JSON.parse(res.body).sent, 1);
+    assert.deepEqual(h.calls, ['https://api.resend.com/emails/batch']);
+  } finally { h.restore(); }
 });
