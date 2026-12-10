@@ -119,7 +119,7 @@ export default function DashboardPage() {
 function LearnerDashboard({ user }) {
   const { progress, loading: progressLoading } = useProgress();
   const { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, isInFreeTrial,
-    getTrialDaysRemaining, hasActiveSubscription, billingVerified } = useSubscription();
+    getTrialDaysRemaining, hasActiveSubscription, accountVerified } = useSubscription();
   const [selected, setSelected] = useState(() => readDashboardLevel(user.id));
   const [retry, setRetry] = useState(0);
   const [stats, setStats] = useState(null);
@@ -169,7 +169,9 @@ function LearnerDashboard({ user }) {
   const loading = progressLoading || !stats || (examKey && exam?.key !== examKey) || (courseLevel && course?.level !== courseLevel);
   const doneIds = courseLevel && course?.level === courseLevel ? course.done : null;
   const plan = loading ? null : dashboardPlan({ ...args, doneIds, lessonActivity: stats.lessonActivity, examActivity: exam?.activity });
-  const uncertain = billingVerified === false;
+  // The profile also decides access (premium, grandfathered A1.1), so an unread
+  // profile is as unknown as unread billing: no offer, no lock, no grant.
+  const uncertain = !accountVerified;
   const kind = plan?.kind;
   const level = plan?.level;
   useEffect(() => {
