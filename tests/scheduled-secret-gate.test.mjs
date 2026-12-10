@@ -32,11 +32,13 @@ const JOBS = {
 };
 
 let n = 0;
-async function harness(job, { secret }) {
+async function harness(job, { secret, respond = null }) {
   const saved = { fetch: globalThis.fetch, env: { ...process.env } };
   const calls = [];
   globalThis.fetch = async (url, init) => {
     calls.push(`${init?.method || 'GET'} ${String(url)}`);
+    const custom = respond?.(String(url), init);
+    if (custom !== undefined) return new Response(custom, { status: 200, headers: { 'content-type': 'application/json' } });
     const body = String(url).includes('rpc/weekly_truth_metrics') ? JSON.stringify({ measured_at: '2026-12-10T00:00:00Z' }) : '[]';
     return new Response(body, { status: 200, headers: { 'content-type': 'application/json' } });
   };
@@ -139,3 +141,44 @@ test('SEC-001 every scheduled job with a dry/preview switch carries the shared g
     assert.match(src, gate, `${job} must refuse dry/preview without the secret`);
   }
 });
+
+// SEC-001 R2: weekly-truth stored a row and mailed the owner on every forged call. Without the secret
+// it now does neither while a row younger than 6 days exists; the genuine Monday run (last row 7 days
+// old) and the owner's manual run (secret) are unaffected. Store stays before mail.
+const DAY = 24 * 60 * 60 * 1000;
+const weeklyWorld = (ageMs) => (url) => {
+  if (url.includes('rpc/weekly_truth_metrics')) return JSON.stringify({ measured_at: new Date().toISOString() });
+  if (url.includes('/rest/v1/weekly_metrics') && url.includes('select=')) {
+    return JSON.stringify(ageMs == null ? [] : [{ metrics: null, measured_at: new Date(Date.now() - ageMs).toISOString() }]);
+  }
+  return undefined;
+};
+const stored = (calls) => calls.filter((c) => c.startsWith('POST') && c.includes('/rest/v1/weekly_metrics')).length;
+const mailed = (calls) => calls.filter((c) => c.startsWith('POST https://api.resend.com')).length;
+
+for (const [label, age, secretOnRequest, runs] of [
+  ['latest row 1 day old, forged/scheduler call', 1 * DAY, false, false],
+  ['latest row 5.9 days old, scheduler call', 5.9 * DAY, false, false],
+  ['latest row 7 days old (the genuine Monday run)', 7 * DAY, false, true],
+  ['no row at all', null, false, true],
+  ['latest row 1 day old but the owner runs it with the secret', 1 * DAY, true, true],
+]) {
+  test(`SEC-001 weekly-truth: ${label} -> ${runs ? 'stores then mails' : 'neither stores nor mails'}`, async () => {
+    const h = await harness('weekly-truth', { secret: SECRET, respond: weeklyWorld(age) });
+    try {
+      const res = await h.call({ body: forged, queryStringParameters: secretOnRequest ? { secret: SECRET } : {} });
+      assert.equal(res.statusCode, 200, res.body);
+      if (runs) {
+        assert.equal(stored(h.calls), 1);
+        assert.equal(mailed(h.calls), 1);
+        const iStore = h.calls.findIndex((c) => c.startsWith('POST') && c.includes('/rest/v1/weekly_metrics'));
+        assert.ok(iStore < h.calls.findIndex((c) => c.startsWith('POST https://api.resend.com')), 'store before email');
+        assert.deepEqual(JSON.parse(res.body), { stored: true, emailed: true });
+      } else {
+        assert.equal(stored(h.calls), 0, 'no row stored');
+        assert.equal(mailed(h.calls), 0, 'no mail');
+        assert.equal(JSON.parse(res.body).stored, false);
+      }
+    } finally { h.restore(); }
+  });
+}

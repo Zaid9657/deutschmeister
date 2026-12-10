@@ -36,6 +36,7 @@ const delta = (now, prev, fmt = (x) => String(x)) => {
 };
 const pct = (a, b) => (Number(b) > 0 ? `${Math.round((Number(a) / Number(b)) * 100)}%` : 'n/a');
 const DAY_MS = 24 * 60 * 60 * 1000;
+const RECENT_ROW_MS = 6 * DAY_MS;
 const DONE = ['complete', 'gold'];
 
 /**
@@ -181,6 +182,14 @@ const innerHandler = async (event) => {
   const summary = renderSummary(metrics, prev);
 
   if (dry) return { statusCode: 200, body: JSON.stringify({ dry: true, summary, metrics }) };
+
+  // SEC-001: the scheduler marker is forgeable, so without the secret one row a week is the limit.
+  // The genuine Monday run finds a row about 7 days old and proceeds; an unreadable table does not block it.
+  const latest = Date.parse(prevRows?.[0]?.measured_at);
+  if (!secretOk && Number.isFinite(latest) && Date.now() - latest < RECENT_ROW_MS) {
+    console.warn('[weekly-truth] a row younger than 6 days exists — not storing or mailing another');
+    return { statusCode: 200, body: JSON.stringify({ stored: false, emailed: false }) };
+  }
 
   // Store first — history must survive a mail failure.
   const { error: insertError } = await supabase
