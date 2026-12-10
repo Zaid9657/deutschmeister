@@ -117,7 +117,8 @@ test('MAIL-006: a live request without a campaignId is refused with 400 before a
 });
 
 test('MAIL-006: the operator scripts pass a campaignId', () => {
-  assert.match(read('drafts/send-launch-sublevel-1.sh'), /CAMPAIGN_ID="launch-sublevel-1-\$\{HASH:0:12\}"[\s\S]*campaignId/);
+  assert.match(read('drafts/send-launch-sublevel-1.sh'), /CAMPAIGN_ID="launch-sublevel-1"\r?\n[\s\S]*campaignId/);
+  assert.doesNotMatch(read('drafts/send-launch-sublevel-1.sh'), /CAMPAIGN_ID=.*HASH/, 'the id must not depend on the copy');
   assert.match(read('drafts/send-launch-email-1.sh'), /campaignId: "launch-telc-b1-1"/);
 });
 
@@ -199,4 +200,24 @@ test('MAIL-014: the dunning item and the daily sentence carry a text part', () =
   assert.match(hook, /html,\r?\n\s+text: htmlToText\(html\),/);
   const daily = read('netlify/functions/daily-sentence.mjs');
   assert.match(daily, /text: htmlToText\(html\)/);
+});
+
+test('MAIL-006: a confirmation between attempt and retry leaves every earlier batch unchanged (nobody twice, nobody skipped)', async () => {
+  const { orderRecipients } = await import('../netlify/functions/send-campaign.mjs');
+  const people = Array.from({ length: 250 }, (_, i) => ({
+    id: `00000000-0000-4000-8000-${String(1000 - i).padStart(12, '0')}`, // ids run against confirmation order
+    email: `u${i}@x.test`,
+    confirmedAt: new Date(Date.parse('2026-01-01T00:00:00Z') + i * 60000).toISOString(),
+  }));
+  const batches = (list) => { const o = orderRecipients(list); return [0, 100, 200].map((i) => o.slice(i, i + 100).map((r) => r.id)); };
+  const first = batches(people);
+  // lowest id of all, confirmed later than everyone: random-id order would put it in batch 0
+  const late = { id: '00000000-0000-4000-8000-000000000001', email: 'late@x.test', confirmedAt: '2026-06-01T00:00:00Z' };
+  const retry = batches([...people, late]);
+  assert.deepEqual(retry[0], first[0]);
+  assert.deepEqual(retry[1], first[1]);
+  assert.deepEqual(retry[2].slice(0, first[2].length), first[2]);
+  assert.equal(retry[2].at(-1), late.id);
+  const all = retry.flat();
+  assert.equal(new Set(all).size, all.length);
 });

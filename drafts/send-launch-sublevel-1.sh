@@ -183,10 +183,8 @@ fi
 TEST_MODE=true
 [[ "$MODE" == "live" ]] && TEST_MODE=false
 
-# send-campaign keys every live batch by this id, so a repeat of the same request
-# is answered from Resend's cache instead of mailing the list again. Same copy,
-# same id; changed copy (new hash), new id.
-CAMPAIGN_ID="launch-sublevel-1-${HASH:0:12}"
+# One campaign, one id, also after a copy edit: within 24 h Resend then refuses the batches it already accepted.
+CAMPAIGN_ID="launch-sublevel-1"
 
 PAYLOAD=$(node -e '
   const [built, testMode, campaignId] = process.argv.slice(1);

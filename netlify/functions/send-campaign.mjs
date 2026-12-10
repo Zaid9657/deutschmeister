@@ -105,7 +105,7 @@ export async function fetchAllUserEmails(client = supabase) {
       // Confirmed addresses only — unverified ones are disproportionately
       // typos and spam traps, and bounces cost the sending domain dearly.
       if (email && user.email_confirmed_at && !isBlockedEmail(email)) {
-        users.push({ id: user.id, email });
+        users.push({ id: user.id, email, confirmedAt: user.email_confirmed_at });
       }
     }
 
@@ -143,6 +143,20 @@ const CAMPAIGN_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$/;
 
 /** True for a usable campaign id: 3-64 characters, letters, digits, dot, underscore, hyphen. */
 export const isCampaignId = (value) => typeof value === 'string' && CAMPAIGN_ID_RE.test(value);
+
+/**
+ * Confirmation time ascending, then id (as daily-sentence.mjs): a new
+ * confirmation joins the END of the list, so every earlier batch keeps its
+ * members and a retry rebuilds it byte-identical. Returns a new array.
+ */
+export function orderRecipients(list) {
+  return [...list].sort((a, b) => {
+    const ta = Date.parse(a.confirmedAt) || 0;
+    const tb = Date.parse(b.confirmedAt) || 0;
+    if (ta !== tb) return ta - tb;
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  });
+}
 
 /** Resend Idempotency-Key for one live batch of one campaign. Stable across retries. */
 export function campaignBatchKey(campaignId, batchIndex) {
@@ -216,9 +230,10 @@ export const handler = async (event) => {
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'body is required' }) };
   }
 
-  // A live send needs a campaign id: it keys every batch, so a repeat of the
-  // same request cannot mail the same people twice. Checked before the audience
-  // is read; nothing is sent on a 400.
+  // A live send needs a campaign id: it keys every batch, so a repeat within
+  // 24 h does not re-send the batches Resend already accepted. After 24 h the
+  // keys expire and a repeat mails the whole list again: check Resend first.
+  // Checked before the audience is read; nothing is sent on a 400.
   if (!testMode && !isCampaignId(campaignId)) {
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'campaignId is required for a live send (3-64 characters: letters, digits, . _ -)' }) };
   }
@@ -241,8 +256,7 @@ export const handler = async (event) => {
         recipients = recipients.filter((r) => !excluded.has(r.id));
         console.log(`Excluded ${before - recipients.length} recipients (${JSON.stringify(exclude)})`);
       }
-      // A stable order, so a retry rebuilds the same batches under the same keys.
-      recipients = [...recipients].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+      recipients = orderRecipients(recipients);
       console.log(`Fetched ${recipients.length} eligible recipients`);
     } catch (err) {
       console.error('Failed to fetch recipients:', err.message);
