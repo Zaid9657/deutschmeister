@@ -13,13 +13,13 @@ export const mailFailureKey = (job, kind, now = new Date()) => `mail-failed:${jo
 export async function recordMailFailure(db, { job, kind, claimed, error, now = new Date() }) {
   try {
     if (!db) return false;
-    const reason = String(error?.message ?? error ?? 'unknown').split('\n')[0].slice(0, 200);
+    const reason = String(error?.message ?? error ?? 'unknown').split('\n')[0].replace(/\S+@\S+/g, '[address]').slice(0, 200);
     const { error: writeError } = await db.from('agent_incidents').upsert({
       key: mailFailureKey(job, kind, now),
       check_id: MAIL_FAILURE_CHECK_ID,
       owner_agent: 'retention',
       severity: 'high',
-      title: `${job} ${kind}: ${claimed} claimed recipient(s) not mailed — the send was refused`,
+      title: `${job} ${kind}: at least ${claimed} claimed recipient(s) not mailed — the send was refused`,
       detail: {
         job, kind, claimed, reason,
         what_to_check: 'Resend dashboard and API key, the sending domain, rate limits; the ledger rows for this kind and day are claimed but were not delivered and are never retried by the job.',

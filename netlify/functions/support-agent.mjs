@@ -336,7 +336,6 @@ async function handleClaimedMessage(ctx, ticket, analysis, plan) {
 
 // ─── handler ─────────────────────────────────────────────────────────────────
 
-/** The whole run, every dependency injectable (tests pass a fake db, fetch and clock). */
 /** Counts only: no ticket reference, subject, reason or error text. */
 export function briefReport(report) {
   const counts = {};
@@ -344,6 +343,7 @@ export function briefReport(report) {
   return { mode: report.mode, dry: report.dry, open: report.open, counts };
 }
 
+/** The whole run, every dependency injectable (tests pass a fake db, fetch and clock). */
 export async function runSupportAgent({ event = {}, env = process.env, db = serviceClient, fetchImpl = globalThis.fetch, now = new Date(), clock = Date.now } = {}) {
   const started = clock();
   const headers = corsHeaders(event);

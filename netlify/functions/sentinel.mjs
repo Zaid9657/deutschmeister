@@ -462,7 +462,7 @@ export async function runSentinel({ event = {}, env = process.env, db = serviceC
     return reply(401, { error: 'Unauthorized' });
   }
   const dry = qs.dry === '1';
-  // SEC-001: without the secret (the scheduler, or a forger) the body is counts only; the log keeps the detail.
+  // SEC-001: without the secret (the scheduler, or a forger) the body is counts only; detail is available to a caller with the secret (dry run or a full run).
   const brief = (body) => (secretOk ? body : briefBody(body));
 
   const { incidents, passing, skipped, dbError } = await runChecks({ db, fetchImpl, env, now });
