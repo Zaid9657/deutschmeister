@@ -93,10 +93,10 @@ const OPEN = {
 
 // The guard's own three statements, run with the real functions.
 const guard = read('src/components/ExamSubscriptionGuard.jsx');
-const statements = ['examAccess', 'trialMock', 'canOpen']
+const statements = ['examAccess', 'trialMock', 'ownResult', 'canOpen']
   .map((name) => guard.match(new RegExp(`const ${name} = [^;]+;`))?.[0] ?? `const ${name} = undefined;`).join('\n');
 
-function guardOpens(state, examSlug) {
+function guardOpens(state, examSlug, attemptId) {
   const { profile = null, subscription = null, purchases = [], signedOut = false, verified = true } = state;
   if (signedOut) return false; // the guard answers !user before it looks at canOpen (asserted below)
   const account = { profile, subscription, purchases };
@@ -107,7 +107,7 @@ function guardOpens(state, examSlug) {
     hasAccess: inTrial || subscriptionStatus(subscription).isActive,
     // SubscriptionContext.trialWindowOpen: a verified account whose trial dates are still running.
     trialWindowOpen: () => verified && trialWindowRunning(profile),
-    purchases, examSlug, ownsExamProgramme,
+    purchases, examSlug, attemptId, isBLevelMockTrack: gate.isBLevelMockTrack, ownsExamProgramme,
     trialOpensMock: gate.trialOpensMock,
   }));
 }
@@ -137,7 +137,7 @@ test('trialOpensMock: B-level tracks follow the track data, a course test never 
 
 test('the guard checks the signed-out visitor before canOpen', () => {
   assert.ok(guard.indexOf('if (!user)') < guard.indexOf('if (!canOpen)'));
-  assert.match(guard, /import \{ resolveModelltestGate, trialOpensMock \} from '\.\.\/data\/modelltestGate';/);
+  assert.match(guard, /import \{ resolveModelltestGate, trialOpensMock, isBLevelMockTrack \} from '\.\.\/data\/modelltestGate';/);
 });
 
 // Every place that decides or shows whether a mock is open reads the one function.
@@ -210,4 +210,25 @@ test('isInFreeTrial semantics are untouched; the window value is separate and re
   const ctx = read('src/contexts/SubscriptionContext.jsx');
   assert.match(ctx, /const isInFreeTrial = \(\) => \{\s*const trialStatus = checkTrialStatus\(profile\);\s*return trialStatus\.isInTrial;\s*\};/);
   assert.match(ctx, /const trialWindowOpen = \(\) => accountVerified && !loading && trialWindowRunning\(profile\);/);
+});
+
+// D4: the trial window ends while a learner is mid-attempt. Their OWN finished attempt's
+// result page stays viewable (the page loads the attempt through own-row RLS and only
+// renders a completed one); running or starting a mock does not.
+test('result route of a B-level mock stays viewable after the window; run and overview do not', () => {
+  assert.equal(typeof gate.isBLevelMockTrack, 'function');
+  for (const slug of ALL) assert.equal(gate.isBLevelMockTrack(slug), B_MOCKS.includes(slug), slug);
+  assert.match(guard, /const ownResult = Boolean\(attemptId\) && isBLevelMockTrack\(examSlug\);/);
+  assert.match(guard, /const canOpen = [^;]*\|\| ownResult;/);
+  // /result/:attemptId is the only route with an attemptId param.
+  const app = read('src/App.jsx');
+  assert.match(app, /path="\/modelltest\/:examSlug\/result\/:attemptId"/);
+  assert.equal((app.match(/\/modelltest\/:examSlug[^"]*:attemptId/g) || []).length, 1);
+});
+
+test('with an attempt id (result page) an ended window still opens B mocks only', () => {
+  for (const slug of ALL) {
+    assert.equal(guardOpens(STATES['expired trial'], slug, 'abc'), B_MOCKS.includes(slug), slug);
+    assert.equal(guardOpens(STATES['expired trial'], slug, undefined), false, `${slug} run/overview`);
+  }
 });

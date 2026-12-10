@@ -41,8 +41,10 @@ export function resolveModelltestGate(slug) {
  * isInFreeTrial() is not used, it ends at purchase. Anything but `true` (unverified, expired,
  * signed out) is closed. Every guard, plan and lock badge asks this function.
  */
+export function isBLevelMockTrack(slug) {
+  return EXAM_TRACKS.some((t) => t.slug === slug) && /^b/.test(resolveModelltestGate(slug)?.gateLevel || '');
+}
+
 export function trialOpensMock(slug, trialWindowOpen) {
-  if (trialWindowOpen !== true) return false;
-  const track = EXAM_TRACKS.find((t) => t.slug === slug);
-  return Boolean(track) && /^b/.test(resolveModelltestGate(slug)?.gateLevel || '');
+  return trialWindowOpen === true && isBLevelMockTrack(slug);
 }
