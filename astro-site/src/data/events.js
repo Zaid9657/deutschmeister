@@ -14,7 +14,8 @@
 // THREE RULES.
 //   1. Events go out only after the visitor accepted analytics
 //      (dm_cookie_consent === 'accepted', set by public/consent.js). Before
-//      that they are dropped, never queued.
+//      that they are dropped, never queued; after it, the app keeps a small
+//      in-memory backlog only while PostHog's chunk is still downloading.
 //   2. No personal data and no learner text: properties pass through
 //      sanitizeProps(), which keeps only the ALLOWED_PROPS keys and drops any
 //      value that could be an email address or free text.
@@ -71,6 +72,24 @@ export const EVENTS = {
     when: 'The browser observes a successful checkout once (overlay success, or access appearing after a pending checkout). Not revenue.',
     once: true,
   },
+
+  // --- Fired by the funnelTracking helpers; registered 2026-12 (AN-002) so the GA mirror sees them too.
+  landing_viewed: { when: 'The landing page is viewed in the app.', once: false },
+  pricing_viewed: { when: 'The pricing screen is viewed in the app.', once: false },
+  verification_page_viewed: { when: 'The check-your-email screen is shown after a signup.', once: false },
+  verification_email_resent: { when: 'The learner asks for the confirmation email again.', once: false },
+  onboarding_started: { when: 'The onboarding slides are opened.', once: false },
+  onboarding_slide_viewed: { when: 'An onboarding slide is shown (slide = its number).', once: false },
+  onboarding_skipped: { when: 'The onboarding slides are skipped.', once: false },
+  speaking_session_started: { when: 'An AI speaking session starts.', once: false },
+  speaking_session_completed: { when: 'An AI speaking session ends with a score.', once: false },
+  paywall_dismissed: { when: 'A lock, paywall or speaking-limit offer is closed without a purchase.', once: false },
+  faq_viewed: { when: 'The FAQ page is viewed.', once: false },
+  about_viewed: { when: 'The about page is viewed.', once: false },
+  comparison_hub_viewed: { when: 'The competitor comparison hub is viewed.', once: false },
+  comparison_page_viewed: { when: 'A single competitor comparison page is viewed (competitor = its slug).', once: false },
+  comparison_cta_clicked: { when: 'A call to action on a comparison page is clicked (competitor, cta_type).', once: false },
+  leitfaden_viewed: { when: 'A Leitfaden (exam guide) page is viewed (topic = its slug).', once: false },
 };
 
 /** The only property keys any event may carry. Anything else is dropped. */
@@ -102,6 +121,9 @@ export const ALLOWED_PROPS = [
   // product's list price from pricing.js by product key; currency = CURRENCY.
   'value', 'currency',
   'transaction_id', // a Lemon Squeezy order id, only once the browser can know it (today it cannot)
+  'score', // speaking_session_completed: the session score, a number
+  'competitor', // comparison events: the competitor slug of the page
+  'cta_type', // comparison_cta_clicked: which call to action
 ];
 
 /**

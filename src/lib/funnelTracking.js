@@ -31,7 +31,7 @@ export const trackSpeakingSessionStarted = () => track('speaking_session_started
 export const trackSpeakingSessionCompleted = (score) => track('speaking_session_completed', { score });
 
 export const trackPricingViewed = () => track('pricing_viewed');
-export const trackCheckoutStarted = () => track('checkout_started');
+export const trackCheckoutStarted = (product) => track('checkout_started', { product });
 // value/currency make GA4's purchase twin count revenue. The value is the list
 // price pricing.js gives the bought key (never the stored flag's number); a
 // coupon can make the paid amount lower. No transaction_id: the browser never
@@ -43,7 +43,7 @@ export const trackCheckoutCompleted = (plan, amount) => {
 
 /** Call when a checkout is opened: tracks the start and arms the completion flag. */
 export const markCheckoutStarted = (plan, amount) => {
-  trackCheckoutStarted();
+  trackCheckoutStarted(plan);
   safeSetJSON(CHECKOUT_FLAG, { plan, amount }, { session: true });
 };
 
