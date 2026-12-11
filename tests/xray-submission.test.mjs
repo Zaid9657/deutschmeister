@@ -11,12 +11,13 @@ function analysisHarness() {
   const errors = [];
   const pending = [];
   const calls = [];
+  const ours = [];
   const source = page.slice(page.indexOf('  const analyze = async'), page.indexOf('  const handleKeyDown ='));
   assert.ok(source, 'the page analysis handler was not found');
   const bindings = {
     sentence: 'Die Mutter gibt dem Kind einen Apfel.',
     analysisInFlight: { current: false },
-    setLoading: () => {}, setError: (value) => errors.push(value), setResult: (value) => result.push(value),
+    setLoading: () => {}, setError: (value) => errors.push(value), setErrorOurs: (value) => ours.push(value), setResult: (value) => result.push(value),
     setLimitReached: () => {}, setSelectedWord: () => {}, setSentence: () => {}, setUsage: () => {},
     getAuthHeaders: async () => ({}), user: null, anonId: 'anon-test', document: { referrer: '' },
     xraySource: () => ({}), getAttribution: () => null, withTimeout: (promise) => promise,
@@ -27,7 +28,7 @@ function analysisHarness() {
     },
   };
   const analyze = new Function(...Object.keys(bindings), `${source}\nreturn analyze;`)(...Object.values(bindings));
-  return { analyze, calls, pending, result, errors };
+  return { analyze, calls, pending, result, errors, ours };
 }
 
 test('X-Ray treats a 200 without a word list as a failed analysis, never a result (AI-20)', async () => {
@@ -109,4 +110,22 @@ test('every grammar topic slug the X-Ray prompt offers resolves to a published g
   assert.deepEqual(dead, [], 'offered by the prompt but not a published page');
   // Main-clause word order (verb second) needs its own target; subordinate-word-order is verb-final only.
   assert.ok(slugs.includes('basic-sentence-structure') && slugs.includes('subordinate-word-order'));
+});
+
+test('X-Ray marks a failure as ours unless the learner can change the sentence (OPS-006)', async () => {
+  const cases = [
+    [(p) => p.reject(new Error('network down')), true, 'a network failure'],
+    [(p) => p.resolve({ status: 502, ok: false, json: async () => ({ code: 'upstream_timeout' }) }), true, 'a provider failure'],
+    [(p) => p.resolve({ status: 400, ok: false, json: async () => ({ code: 'upstream_refused' }) }), true, 'an upstream code on a 4xx'],
+    [(p) => p.resolve({ status: 200, ok: true, json: async () => ({}) }), true, 'a 200 without a word list'],
+    [(p) => p.resolve({ status: 400, ok: false, json: async () => ({ error: 'Please enter a German sentence.' }) }), false, 'a sentence the learner can change'],
+  ];
+  for (const [settle, expected, label] of cases) {
+    const h = analysisHarness();
+    const run = h.analyze();
+    await Promise.resolve();
+    settle(h.pending[0]);
+    await run;
+    assert.equal(h.ours.at(-1), expected, label);
+  }
 });

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import ReportProblemLink from '../components/ReportProblemLink.jsx';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { PenTool, Loader2, CheckCircle, XCircle, Sparkles, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -375,6 +376,10 @@ const SchreibenPage = () => {
             <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
             <span>{errorMsg}</span>
           </Card>
+        )}
+        {/* A failed evaluation is ours, not a limit: one click to tell us (OPS-006). */}
+        {errorMsg && !paywallKind && (
+          <p className="mt-2"><ReportProblemLink topic="technical" /></p>
         )}
         {/* The trial is over, or at its limit: the alert used to recommend an offer with no way to it. */}
         {errorMsg && paywallKind && (
