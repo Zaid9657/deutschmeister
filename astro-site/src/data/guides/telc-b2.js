@@ -57,7 +57,7 @@ export const telcB2 = {
         },
         {
           type: 'p',
-          text: 'telc Deutsch B2 wird von Arbeitgebern und Hochschulen häufig verlangt. In vielen Berufen — besonders im Gesundheitswesen — ist B2 die Schwelle für die Anerkennung. Welcher Nachweis für deinen Fall gilt, sagt dir die zuständige Stelle.',
+          text: 'telc Deutsch B2 wird von Arbeitgebern und Behörden häufig verlangt; für ein Studium verlangen Hochschulen meist C1 (zum Beispiel DSH-2, TestDaF oder telc C1 Hochschule). In vielen Berufen — besonders im Gesundheitswesen — ist B2 die Schwelle für die Anerkennung. Welcher Nachweis für deinen Fall gilt, sagt dir die zuständige Stelle.',
         },
       ],
     },
@@ -75,7 +75,7 @@ export const telcB2 = {
           rows: [
             ['Leseverstehen', 'Längere Sach- und Meinungstexte, Detail- und Hauptaussagen', 'max. 75'],
             ['Sprachbausteine', 'Grammatik und Wortschatz im Kontext, Lückentext', 'max. 30'],
-            ['Hörverstehen', 'Gespräche, Interviews, Berichte — auch mit mehreren Sprechern', 'max. 75'],
+            ['Hörverstehen', 'Nachrichten, ein Radiointerview und kurze Ansagen — jeder Text läuft nur einmal', 'max. 75'],
             ['Schriftlicher Ausdruck', 'Eine halbformelle E-Mail (Bitte um Informationen oder Beschwerde), mindestens 150 Wörter', 'max. 45'],
             ['Mündliche Prüfung', 'Paarprüfung: darstellen, diskutieren, gemeinsam planen', 'max. 75'],
           ],
@@ -105,7 +105,7 @@ export const telcB2 = {
         },
         {
           type: 'p',
-          text: 'Hast du nur einen der beiden Teile nicht bestanden, musst du nur diesen Teil wiederholen: nach den telc Prüfungsregularien innerhalb von zwölf Monaten nach der ersten Prüfung. Es zählt dann das Ergebnis der Wiederholung. Die Anrechnung des bestandenen Teils meldest du bei der Anmeldung an. Einzelne Teile wie nur Lesen oder nur Hören kannst du nicht wiederholen.',
+          text: 'Hast du nur einen der beiden Teile nicht bestanden, kannst du nach den telc Prüfungsregularien nur diesen Teil wiederholen — innerhalb von zwölf Monaten nach dem Datum deines Ergebnisbogens. Es zählt dann das Ergebnis der Wiederholung. Dass der bestandene Teil angerechnet werden soll, teilst du dem Prüfungszentrum bei der Anmeldung mit. Einzelne Teile wie nur Lesen oder nur Hören kannst du nicht wiederholen.',
         },
         {
           type: 'callout',
@@ -223,7 +223,7 @@ export const telcB2 = {
             },
             {
               title: 'Beim Schreiben die E-Mail-Form vergessen',
-              body: 'Du wählst eine von zwei Aufgaben (Bitte um Informationen oder Beschwerde) und schreibst eine halbformelle E-Mail mit mindestens 150 Wörtern. Bearbeite mindestens drei der vier Leitpunkte oder zwei Leitpunkte und einen eigenen Aspekt, jeweils ausführlich. Dazu gehören Betreff, Anrede, Einleitung, Schluss und Grußformel und eine Gliederung in Absätze. Fehlt die E-Mail-Form, wirkt auch sprachlich korrekter Text unfertig und verliert Punkte in der Bewertung.',
+              body: 'Du wählst eine von zwei Aufgaben (Bitte um Informationen oder Beschwerde) und schreibst eine halbformelle E-Mail mit mindestens 150 Wörtern. Bearbeite mindestens drei der vier Leitpunkte oder zwei Leitpunkte und einen eigenen Aspekt, jeweils ausführlich. Dazu gehören Betreff, Anrede, Einleitung, Schluss und Grußformel sowie eine Gliederung in Absätze. Fehlt die E-Mail-Form, wirkt auch sprachlich korrekter Text unfertig und verliert Punkte in der Bewertung.',
             },
           ],
         },
@@ -289,7 +289,7 @@ export const telcB2 = {
     },
     {
       q: 'Kann ich einen Teil der telc B2 Prüfung wiederholen?',
-      a: 'Ja, wenn du einen der beiden Teile nicht bestanden hast: Dann wiederholst du nur die schriftliche oder nur die mündliche Prüfung, nach den telc Prüfungsregularien innerhalb von zwölf Monaten nach der ersten Prüfung. Es zählt das Ergebnis der Wiederholung. Einzelne Teile wie Lesen oder Hören kannst du nicht allein wiederholen.',
+      a: 'Ja, wenn du einen der beiden Teile nicht bestanden hast: Dann wiederholst du nur die schriftliche oder nur die mündliche Prüfung, nach den telc Prüfungsregularien innerhalb von zwölf Monaten nach dem Datum deines Ergebnisbogens. Es zählt das Ergebnis der Wiederholung. Einzelne Teile wie Lesen oder Hören kannst du nicht allein wiederholen.',
     },
     {
       q: 'Brauche ich B2 für die Arbeit in Deutschland?',
