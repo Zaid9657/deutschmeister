@@ -26,7 +26,7 @@ export const briefSchreibenB1 = {
     'Brief schreiben B1, B1 Brief schreiben Beispiel, telc B1 Brief schreiben, DTZ Brief schreiben, halbformeller Brief B1, E-Mail B1 Prüfung',
   badge: 'Leitfaden',
   lead:
-    'Über den Schreibteil entscheidet nicht die perfekte Grammatik — sondern ob du die <strong>Leitpunkte</strong> triffst und den <strong>richtigen Ton</strong> wählst. Genau das kannst du lernen. Dieser Leitfaden gibt dir einen Aufbau, der in telc B1, Goethe B1 und DTZ gleich gut funktioniert, ein komplettes Beispiel und die Redemittel, die du wirklich brauchst.',
+    'Im Schreibteil zählt nicht nur die Grammatik: Genauso wichtig ist, dass du alle <strong>Leitpunkte</strong> triffst und den <strong>richtigen Ton</strong> wählst. Genau das kannst du lernen. Dieser Leitfaden gibt dir einen Aufbau für die E-Mails und Briefe in telc B1, Goethe B1 und DTZ, ein komplettes Beispiel und die Redemittel, die du wirklich brauchst.',
   datePublished: '2026-09-02',
   answer:
     'Ein B1-Prüfungsbrief folgt immer demselben Aufbau: passende Anrede, ein Einleitungssatz zum Anlass, ein Absatz pro Leitpunkt aus der Aufgabe, Schlusssatz und Grußformel. Bewertet wird vor allem, ob alle Leitpunkte behandelt sind und ob Anrede und Ton zur Situation passen — halbformell an den Kundenservice, informell an Freunde. Wer einen Leitpunkt auslässt, kann im Kriterium Aufgabenbewältigung nicht mehr die volle Punktzahl bekommen. Eine feste Wortzahl gibt es nicht überall: telc und der DTZ nennen keine, beim Goethe-Zertifikat B1 steht sie in der Aufgabe.',
