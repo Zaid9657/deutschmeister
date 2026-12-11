@@ -126,7 +126,7 @@ export const modelltestDeutschB1 = {
         },
         {
           type: 'p',
-          text: '<strong>DTZ:</strong> Der DTZ kennt kein einfaches Bestehen oder Durchfallen — er ist skaliert und weist pro Prüfungsteil aus, ob du A2- oder B1-Niveau erreicht hast. Werte deinen Modelltest deshalb pro Teil aus und frag dich: Reicht das in jedem Teil für B1? Der <a href="/leitfaden/dtz/">DTZ-Leitfaden</a> erklärt die Skalierung.',
+          text: '<strong>DTZ:</strong> Der DTZ prüft A2 und B1 in einer Prüfung. Du bekommst drei Teilergebnisse (B1, A2 oder unter A2) und daraus ein Zertifikat A2 oder B1; liegt dein Gesamtergebnis unter A2, bekommst du kein Zertifikat, sondern einen Ergebnisbogen. Werte deinen Modelltest deshalb pro Teil aus und frag dich: Reicht das in „Sprechen" und in mindestens einem weiteren Teil für B1? Der <a href="/leitfaden/dtz/">DTZ-Leitfaden</a> erklärt die Regeln.',
         },
         {
           type: 'callout',

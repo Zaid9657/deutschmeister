@@ -34,7 +34,7 @@ export const dtz = {
   factsCheckedOn: '2026-12-11',
   sources: [
     {
-      label: 'BAMF: Abschlussprüfung des Integrationskurses (Seite „Was erwartet mich im DTZ?“)',
+      label: 'BAMF: Seite „Abschlussprüfung“ (Abschnitt „Was erwartet mich im DTZ?“, ohne Datum)',
       url: 'https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Integrationskurse/Abschlusspruefung/abschlusspruefung-node.html',
     },
     {
@@ -80,7 +80,7 @@ export const dtz = {
         },
         {
           type: 'p',
-          text: 'Praktisch heißt das: Du kannst zum Beispiel in „Hören und Lesen" B1 erreichen und im „Schreiben" A2. Hören und Lesen werden zusammen gewertet (45 Aufgaben). Ein Ergebnis unter B1 ist nicht automatisch ein Misserfolg: Auch mit A2 bekommst du ein Zertifikat. Liegt dein Gesamtergebnis unter A2, bekommst du kein Zertifikat, sondern einen Ergebnisbogen. Nach g.a.s.t. ist das schon der Fall, wenn du im Prüfungsteil „Sprechen" unter A2 bleibst.',
+          text: 'Praktisch heißt das: Du kannst zum Beispiel in „Hören und Lesen" B1 erreichen und im „Schreiben" A2. Hören und Lesen werden zusammen gewertet (45 Aufgaben). Ein Ergebnis unter B1 ist nicht automatisch ein Misserfolg: Auch mit A2 bekommst du ein Zertifikat. Liegt dein Gesamtergebnis unter A2, bekommst du kein Zertifikat, sondern einen Ergebnisbogen. Das ist immer der Fall, wenn du im Prüfungsteil „Sprechen" unter A2 bleibst.',
         },
         {
           type: 'p',
@@ -102,7 +102,7 @@ export const dtz = {
       blocks: [
         {
           type: 'p',
-          text: 'Der DTZ besteht aus einem schriftlichen und einem mündlichen Teil. Der schriftliche Teil dauert insgesamt rund 100 Minuten, der mündliche wird als Paarprüfung abgenommen.',
+          text: 'Der DTZ besteht aus einem schriftlichen und einem mündlichen Teil. Der schriftliche Teil dauert insgesamt rund 100 Minuten, der mündliche wird in der Regel als Paarprüfung abgenommen.',
         },
         {
           type: 'table',
@@ -116,7 +116,7 @@ export const dtz = {
         },
         {
           type: 'p',
-          text: 'Die Zeiten für Lesen (45 Minuten) und Schreiben (30 Minuten) sind fest vorgegeben; Hören dauert ca. 25 Minuten, weil die Aufnahme den Takt bestimmt. Für den mündlichen Teil nennt g.a.s.t., der Anbieter des DTZ, ca. 16 Minuten, das BAMF rund 15 Minuten. Eine Vorbereitungszeit gibt es nicht.',
+          text: 'Die Zeiten für Lesen (45 Minuten) und Schreiben (30 Minuten) sind fest vorgegeben, Hören dauert ca. 25 Minuten. Für den mündlichen Teil nennt g.a.s.t., der Anbieter des DTZ, ca. 16 Minuten, das BAMF rund 15 Minuten. Eine Vorbereitungszeit gibt es nicht.',
         },
         { type: 'h3', text: 'Der mündliche Teil im Detail' },
         {
@@ -175,7 +175,7 @@ export const dtz = {
                 'Auf klare Struktur achten: Anlass, Anliegen, Bitte',
                 'Eigene Texte korrigieren lassen oder mit dem Sentence X-Ray prüfen',
               ],
-              tip: 'Ein kurzer, klar gegliederter Brief ohne Fehler ist besser bewertet als ein langer mit komplizierten Sätzen.',
+              tip: 'Ein klar gegliederter Brief, der alle vier Leitpunkte mit Begründungen und Beispielen behandelt, schneidet besser ab als eine Liste kurzer Hauptsätze. Schreib möglichst viel, aber nur Sätze, die du sicher bilden kannst.',
             },
             {
               label: 'Woche 4',
@@ -223,7 +223,7 @@ export const dtz = {
           items: [
             {
               title: 'Nur auf B1 schauen und „Sprechen" vernachlässigen',
-              body: 'Der DTZ ist skaliert. Für das Gesamtergebnis brauchst du die jeweilige Stufe (A2 oder B1) immer auch im Prüfungsteil „Sprechen". Bleibst du dort unter A2, gibt es nach g.a.s.t. kein Zertifikat. Verteile die Lernzeit deshalb nicht gleichmäßig, sondern investiere dort, wo ein Teilergebnis noch zwischen A2 und B1 kippen kann.',
+              body: 'Der DTZ ist skaliert. Für das Gesamtergebnis brauchst du die jeweilige Stufe (A2 oder B1) immer auch im Prüfungsteil „Sprechen". Bleibst du dort unter A2, gibt es kein Zertifikat. Verteile die Lernzeit deshalb nicht gleichmäßig, sondern investiere dort, wo ein Teilergebnis noch zwischen A2 und B1 kippen kann.',
             },
             {
               title: 'Erst nach der Prüfung klären, was verlangt wird',
@@ -239,7 +239,7 @@ export const dtz = {
             },
             {
               title: 'Beim Schreiben zu kompliziert werden',
-              body: 'Manche versuchen, mit langen Nebensatzketten Niveau zu zeigen, und produzieren dabei Fehler. Bewertet wird, ob dein Anliegen klar ankommt. Einfache, korrekte Sätze mit passender Anrede schneiden besser ab.',
+              body: 'Manche versuchen, mit langen Nebensatzketten Niveau zu zeigen, und produzieren dabei Fehler. Bewertet wird, ob dein Anliegen klar ankommt. Korrekte Sätze mit passender Anrede, verbunden durch Konnektoren und einzelne Nebensätze (weil, dass, wenn), sind sicherer als lange Satzketten mit vielen Fehlern.',
             },
           ],
         },
@@ -293,7 +293,7 @@ export const dtz = {
     },
     {
       q: 'Kann man beim DTZ durchfallen?',
-      a: 'Ein Ergebnis unter B1 ist nicht automatisch ein Misserfolg: Auch mit A2 bekommst du ein Zertifikat. Liegt dein Gesamtergebnis unter A2, bekommst du kein Zertifikat, sondern einen Ergebnisbogen; nach g.a.s.t. ist das schon der Fall, wenn du im Prüfungsteil „Sprechen" unter A2 bleibst. Ob dein Ergebnis für deinen Zweck ausreicht — Einbürgerung, Aufenthalt, Kursabschluss —, entscheidet die zuständige Stelle. Kläre das vorher.',
+      a: 'Ein Ergebnis unter B1 ist nicht automatisch ein Misserfolg: Auch mit A2 bekommst du ein Zertifikat. Liegt dein Gesamtergebnis unter A2, bekommst du kein Zertifikat, sondern einen Ergebnisbogen; das ist immer der Fall, wenn du im Prüfungsteil „Sprechen" unter A2 bleibst. Ob dein Ergebnis für deinen Zweck ausreicht — Einbürgerung, Aufenthalt, Kursabschluss —, entscheidet die zuständige Stelle. Kläre das vorher.',
     },
     {
       q: 'Wie lange dauert die DTZ Prüfung?',

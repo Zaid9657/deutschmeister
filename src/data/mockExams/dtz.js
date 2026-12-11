@@ -50,7 +50,7 @@ export const dtzMock = {
       title: 'Noch unter dem B1-Richtwert',
       body:
         'In den automatisch ausgewerteten Teilen liegst du unter dem 60%-Richtwert dieses Trainers für das B1-Band. Kein Urteil: Auch mit einem Ergebnis unter B1 kannst du im echten DTZ noch ein ' +
-        'A2-Zertifikat bekommen. Unter A2 — nach g.a.s.t. auch bei „Sprechen" unter A2 — gibt es kein Zertifikat. Sieh dir unten an, welcher Teil die meisten Punkte gekostet hat.',
+        'A2-Zertifikat bekommen. Unter A2 — und immer, wenn „Sprechen" unter A2 liegt — gibt es kein Zertifikat. Sieh dir unten an, welcher Teil die meisten Punkte gekostet hat.',
     },
   },
 

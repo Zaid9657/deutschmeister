@@ -29,7 +29,7 @@ export const briefSchreibenB1 = {
     'Über den Schreibteil entscheidet nicht die perfekte Grammatik — sondern ob du die <strong>Leitpunkte</strong> triffst und den <strong>richtigen Ton</strong> wählst. Genau das kannst du lernen. Dieser Leitfaden gibt dir einen Aufbau, der in telc B1, Goethe B1 und DTZ gleich gut funktioniert, ein komplettes Beispiel und die Redemittel, die du wirklich brauchst.',
   datePublished: '2026-09-02',
   answer:
-    'Ein B1-Prüfungsbrief folgt immer demselben Aufbau: passende Anrede, ein Einleitungssatz zum Anlass, ein Absatz pro Leitpunkt aus der Aufgabe, Schlusssatz und Grußformel. Bewertet wird vor allem, ob alle Leitpunkte behandelt sind und ob Anrede und Ton zur Situation passen — halbformell an den Kundenservice, informell an Freunde. Wer einen Leitpunkt auslässt, verliert mehr Punkte als durch mehrere Grammatikfehler zusammen. Eine feste Wortzahl gibt es nicht überall: telc und der DTZ nennen keine, beim Goethe-Zertifikat B1 steht sie in der Aufgabe.',
+    'Ein B1-Prüfungsbrief folgt immer demselben Aufbau: passende Anrede, ein Einleitungssatz zum Anlass, ein Absatz pro Leitpunkt aus der Aufgabe, Schlusssatz und Grußformel. Bewertet wird vor allem, ob alle Leitpunkte behandelt sind und ob Anrede und Ton zur Situation passen — halbformell an den Kundenservice, informell an Freunde. Wer einen Leitpunkt auslässt, kann im Kriterium Aufgabenbewältigung nicht mehr die volle Punktzahl bekommen. Eine feste Wortzahl gibt es nicht überall: telc und der DTZ nennen keine, beim Goethe-Zertifikat B1 steht sie in der Aufgabe.',
   factsCheckedOn: '2026-12-11',
   sources: [
     {
@@ -68,13 +68,13 @@ export const briefSchreibenB1 = {
           head: ['Prüfung', 'Aufgabe', 'Typischer Ton'],
           rows: [
             ['telc Deutsch B1', 'Antwort auf eine E-Mail, 30 Minuten, vier Leitpunkte', 'halbformell oder informell'],
-            ['Goethe-Zertifikat B1', 'Drei Aufgaben in 60 Minuten: E-Mail an Freunde (ca. 80 Wörter), Meinungsbeitrag (ca. 80 Wörter), höfliche E-Mail, z. B. an die Kursleitung (ca. 40 Wörter)', 'wechselt je nach Aufgabe'],
+            ['Goethe-Zertifikat B1', 'Drei Aufgaben in 60 Minuten: E-Mail an eine Freundin oder einen Freund (ca. 80 Wörter), Meinungsbeitrag (ca. 80 Wörter), höfliche E-Mail, z. B. an die Kursleitung (ca. 40 Wörter)', 'wechselt je nach Aufgabe'],
             ['DTZ', 'Brief oder E-Mail, 30 Minuten, vier Leitpunkte — du wählst eine von zwei Aufgaben', 'halbformell oder formell (Sie oder du, je nach Aufgabe)'],
           ],
         },
         {
           type: 'p',
-          text: 'Die gute Nachricht: Der Aufbau unten funktioniert in allen drei Prüfungen. Was sich ändert, ist nur der Ton — und den bestimmst du über Anrede und Grußformel. Details zu den Prüfungen selbst findest du in den Leitfäden zu <a href="/leitfaden/telc-b1/">telc B1</a>, <a href="/leitfaden/goethe-b1/">Goethe B1</a> und <a href="/leitfaden/dtz/">DTZ</a>.',
+          text: 'Die gute Nachricht: Der Aufbau unten funktioniert für jede E-Mail und jeden Brief in diesen Prüfungen. Nur für den Meinungsbeitrag im Goethe-Zertifikat (Aufgabe 2) gilt er bloß teilweise: Dort schreibst du deine Meinung zu einem Thema. Sonst ändert sich vor allem der Ton — und den bestimmst du über Anrede und Grußformel. Details zu den Prüfungen selbst findest du in den Leitfäden zu <a href="/leitfaden/telc-b1/">telc B1</a>, <a href="/leitfaden/goethe-b1/">Goethe B1</a> und <a href="/leitfaden/dtz/">DTZ</a>.',
         },
         {
           type: 'callout',
@@ -117,7 +117,7 @@ export const briefSchreibenB1 = {
               title: 'Hauptteil — ein Absatz pro Leitpunkt',
               tasks: [
                 'Bei telc und beim DTZ darfst du die Reihenfolge der Leitpunkte selbst wählen; wichtig ist ein zusammenhängender Text, in dem kein Punkt fehlt. Beim Goethe-Zertifikat gehört die Reihenfolge der Inhaltspunkte zum Textaufbau',
-                'Pro Leitpunkt zwei bis drei Sätze — mehr braucht niemand',
+                'Pro Leitpunkt zwei bis drei Sätze, mit Begründung oder Beispiel',
                 'Verbinde die Absätze mit Konnektoren: weil, deshalb, trotzdem, außerdem',
               ],
               tip: 'Hak nach jedem Absatz die Aufgabenstellung ab. Am Ende müssen alle Leitpunkte einen Haken haben.',
@@ -230,7 +230,7 @@ export const briefSchreibenB1 = {
           items: [
             {
               title: 'Einen Leitpunkt auslassen',
-              body: 'Der teuerste Fehler von allen. Die Leitpunkte sind die Aufgabe — ein fehlender Punkt kostet mehr als mehrere Grammatikfehler zusammen. Mach aus der Aufgabenstellung eine Checkliste und hak nach jedem Absatz ab.',
+              body: 'Der teuerste Fehler von allen. Die Leitpunkte sind die Aufgabe — wer einen Leitpunkt auslässt, kann im Kriterium Aufgabenbewältigung nicht mehr die volle Punktzahl bekommen. Mach aus der Aufgabenstellung eine Checkliste und hak nach jedem Absatz ab.',
             },
             {
               title: 'Das falsche Register',
@@ -303,7 +303,7 @@ export const briefSchreibenB1 = {
     },
     {
       q: 'Zählen Grammatikfehler im B1-Brief viel?',
-      a: 'Sie zählen, aber weniger, als viele denken. Aufgabenerfüllung (alle Leitpunkte) und passendes Register wiegen schwerer. Ein verständlicher Brief mit ein paar Fehlern schneidet besser ab als ein fehlerfreier Brief, der die Aufgabe verfehlt.',
+      a: 'Sie zählen, aber nicht allein. Bei telc und beim DTZ ist die Korrektheit eines von mehreren gleich gewichteten Kriterien; Aufgabenbewältigung (alle Leitpunkte) und kommunikative Gestaltung (Aufbau, Konnektoren, Register) zählen genauso viel. Ein verständlicher Brief mit ein paar Fehlern, der alle Leitpunkte behandelt, schneidet deshalb oft besser ab als ein fehlerfreier Brief, der die Aufgabe verfehlt.',
     },
     {
       q: 'Darf ich im Brief Sätze aus der Aufgabe übernehmen?',
@@ -311,7 +311,7 @@ export const briefSchreibenB1 = {
     },
     {
       q: 'Ist der DTZ-Brief anders als der telc-Brief?',
-      a: 'Der Aufbau ist derselbe. Der DTZ bleibt thematisch näher am Behörden- und Wohnalltag (Vermieter, Ämter, Nachbarn) und ist fast immer halbformell. Bei telc kommen auch informelle Anlässe wie Einladungen vor. Details zu beiden Prüfungen stehen in den jeweiligen Leitfäden.',
+      a: 'Der Aufbau ist derselbe. Der DTZ bleibt thematisch näher am Behörden- und Wohnalltag (Vermieter, Ämter, Nachbarn) und ist halbformell oder formell. Bei telc kommen auch informelle Anlässe wie Einladungen vor. Details zu beiden Prüfungen stehen in den jeweiligen Leitfäden.',
     },
     {
       q: 'Wie übe ich Briefe schreiben ohne Lehrer?',

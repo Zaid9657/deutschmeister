@@ -1,7 +1,7 @@
 // Goethe-Zertifikat B1 — written 2026-08-22.
 //
 // FACT SOURCING. Checked on 2026-12-11 against three Goethe-Institut PDFs that were
-// read in full: the Durchführungsbestimmungen B1 (Stand 1. September 2025), the
+// read: the Durchführungsbestimmungen B1 (Stand 1. September 2025), the
 // Modellsatz Erwachsene (2. überarbeitete Auflage, Januar 2015) and the
 // Prüfungsordnung (Stand 1. September 2025). The goethe.de HTML pages returned
 // HTTP 403, so they were not read. The word counts and the minutes per writing task
@@ -75,7 +75,7 @@ export const goetheB1 = {
           rows: [
             ['Lesen', 'Anzeigen, E-Mails, Meinungstexte, Anleitungen verstehen', 'ca. 65 Min.'],
             ['Hören', 'Alltagsgespräche, Durchsagen, Radiobeiträge verstehen', 'ca. 40 Min.'],
-            ['Schreiben', 'Drei Aufgaben: E-Mail an Freunde (ca. 80 Wörter, 20 Min.), Meinungsbeitrag (ca. 80 Wörter, 25 Min.), höfliche E-Mail, z. B. an die Kursleitung (ca. 40 Wörter, 15 Min.)', '60 Min. insgesamt'],
+            ['Schreiben', 'Drei Aufgaben: E-Mail an eine Freundin oder einen Freund (ca. 80 Wörter, 20 Min.), Meinungsbeitrag (ca. 80 Wörter, 25 Min.), höfliche E-Mail, z. B. an die Kursleitung (ca. 40 Wörter, 15 Min.)', '60 Min. insgesamt'],
             ['Sprechen', 'Paarprüfung: gemeinsam planen, ein Thema präsentieren, Rückmeldung geben und eine Frage stellen', 'ca. 15 Min. (plus 15 Min. Vorbereitung)'],
           ],
         },
@@ -89,7 +89,7 @@ export const goetheB1 = {
         },
         {
           type: 'callout',
-          text: 'Nutze die Module strategisch: Wenn ein Fertigkeitsbereich klar schwächer ist, leg die drei starken Module zuerst ab und nimm dir für das vierte mehr Zeit. Du wiederholst dann nur dieses eine — nicht die ganze Prüfung.',
+          text: 'Nutze die Module strategisch: Wenn ein Fertigkeitsbereich klar schwächer ist, leg die drei starken Module zuerst ab und nimm dir für das vierte mehr Zeit. Du wiederholst dann nur dieses eine — nicht die ganze Prüfung. Ein Gesamtzeugnis über alle vier Module gibt es dann nur auf Antrag, wenn das Prüfungszentrum es anbietet, und nur für Ergebnisse innerhalb eines Jahres.',
         },
       ],
     },
@@ -158,7 +158,7 @@ export const goetheB1 = {
               title: 'Schreiben und Sprechen — die teuren Module',
               tasks: [
                 'Pro Woche zwei vollständige Schreibaufgaben unter Zeitlimit',
-                'Textsorten trennen üben: kurze Mitteilung vs. längerer Meinungstext',
+                'Textsorten trennen üben: persönliche E-Mail, Meinungsbeitrag und höfliche E-Mail',
                 'Täglich 10 Minuten frei sprechen, ohne Skript',
                 'Die Präsentationsform üben: Thema vorstellen, Meinung begründen, Beispiel geben',
               ],
@@ -276,7 +276,7 @@ export const goetheB1 = {
   faq: [
     {
       q: 'Kann ich die Module des Goethe-Zertifikats B1 einzeln ablegen?',
-      a: 'Ja. Lesen, Hören, Schreiben und Sprechen können einzeln oder gemeinsam an einem Termin abgelegt werden, und jedes Modul wird separat bewertet. Für jedes bestandene Modul gibt es ein Zertifikat. Module, die du später ablegst oder wiederholst, lassen sich mit früher bestandenen Modulen kombinieren. Auf Antrag und wenn das Prüfungszentrum es organisieren kann, stellt es ein Gesamtzeugnis aus. Darauf stehen die besten Ergebnisse, die du innerhalb eines Jahres in den vier Modulen erreicht hast. Frag im Prüfungszentrum nach, bevor du die Prüfung aufteilst.',
+      a: 'Ja. Lesen, Hören, Schreiben und Sprechen können einzeln oder gemeinsam an einem Termin abgelegt werden, und jedes Modul wird separat bewertet. Für jedes bestandene Modul gibt es ein Zertifikat. Module, die du später ablegst oder wiederholst, lassen sich mit früher bestandenen Modulen kombinieren. Auf Antrag und wenn das Prüfungszentrum es organisieren kann, stellt es ein Gesamtzeugnis aus. Darauf stehen die besten Ergebnisse, die du innerhalb eines Jahres in den vier Modulen erreicht hast. Legst du alle vier Module an einem Ort und Termin ab und bestehst sie, hast du Anspruch auf ein Gesamtzeugnis. Frag im Prüfungszentrum nach, bevor du die Prüfung aufteilst.',
     },
     {
       q: 'Wie viele Punkte braucht man beim Goethe-Zertifikat B1?',
