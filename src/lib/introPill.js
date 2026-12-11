@@ -6,4 +6,6 @@
 // tests/intro-pill.test.mjs checks every route in src/App.jsx against this list.
 export const INTRO_PILL_ROUTES = ['/podcasts', '/reading', '/listening', '/vocabulary', '/video-library'];
 
-export const showsIntroPill = (pathname) => INTRO_PILL_ROUTES.includes(String(pathname).replace(/\/+$/, '') || '/');
+// The pill is an introduction for visitors: a signed-in learner never sees it, on any route.
+export const showsIntroPill = (pathname, signedIn = false) =>
+  !signedIn && INTRO_PILL_ROUTES.includes(String(pathname).replace(/\/+$/, '') || '/');

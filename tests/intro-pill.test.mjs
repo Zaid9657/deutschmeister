@@ -29,6 +29,16 @@ test('every other route in src/App.jsx gets no pill, including the purchase and 
 
 test('the component asks the list and keeps no suppression list of its own', () => {
   const c = read('src/components/FloatingIntroButton.jsx');
-  assert.match(c, /!showsIntroPill\(location\.pathname\)/);
+  assert.match(c, /!showsIntroPill\(location\.pathname, Boolean\(user\)\)/);
   assert.doesNotMatch(c, /SUPPRESSED_ROUTES/);
+});
+
+test('a signed-in learner gets no pill on any route, including the five public ones', () => {
+  for (const r of INTRO_PILL_ROUTES) {
+    assert.equal(showsIntroPill(r, false), true, `${r}: a visitor sees it`);
+    assert.equal(showsIntroPill(r, true), false, `${r}: a signed-in learner does not`);
+    assert.equal(showsIntroPill(`${r}/`, true), false, `${r}/`);
+  }
+  for (const r of appRoutes) assert.equal(showsIntroPill(sample(r), true), false, r);
+  assert.equal(showsIntroPill('/reading'), true, 'the default is a visitor');
 });
