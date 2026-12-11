@@ -22,6 +22,8 @@ const OnboardingGate = ({ children }) => {
   const { user } = useAuth();
   const location = useLocation();
   const { needsOnboarding, profileLoaded, completeOnboarding } = useOnboarding();
+  // The page the learner opened. /dashboard is the normal sign-up landing and keeps today's exits.
+  const requestedPath = location.pathname === '/dashboard' ? null : `${location.pathname}${location.search}`;
 
   // Consume an email's task only after its onboarding gate has opened. A
   // fresh account must retain it throughout the intro; later logins should
@@ -46,7 +48,7 @@ const OnboardingGate = ({ children }) => {
   if (needsOnboarding) {
     return (
       <Suspense fallback={<Spinner />}>
-        <IntroSlides onComplete={completeOnboarding} />
+        <IntroSlides onComplete={completeOnboarding} requestedPath={requestedPath} />
       </Suspense>
     );
   }

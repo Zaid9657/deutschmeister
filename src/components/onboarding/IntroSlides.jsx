@@ -59,7 +59,8 @@ const slideVariants = {
 // The prev/next arrows: a round secondary key (raised, depresses on press).
 const ARROW = 'h-10 w-10 !p-0 rounded-pill';
 
-export default function IntroSlides({ onComplete }) {
+// requestedPath: the page the learner opened when the gate put these cards in front of it.
+export default function IntroSlides({ onComplete, requestedPath = null }) {
   const { i18n } = useTranslation();
   const language = i18n.resolvedLanguage || i18n.language;
   const copy = introCopy(language);
@@ -214,17 +215,22 @@ export default function IntroSlides({ onComplete }) {
 
               {slide.isFinal && (
                 <div className="flex flex-col gap-3 mt-2">
+                  {requestedPath && (
+                    <Button onClick={() => finish('requested', { returnTo: requestedPath })} shimmer size="lg" className="w-full">
+                      {copy.continueRequested}
+                    </Button>
+                  )}
                   {goalAction ? (
                     <>
                       <Button onClick={resumePath && resumeLabel
                         ? () => finish('return-task', { returnTo: resumePath })
-                        : () => finish('exam-task', goalPreferences)} shimmer size="lg" className="w-full">
+                        : () => finish('exam-task', goalPreferences)} shimmer={!requestedPath} variant={requestedPath ? 'secondary' : undefined} size="lg" className="w-full">
                         {goalAction.label}
                       </Button>
                       {goalAction.locked && <p className="text-sm text-graphite">{copy.locked}</p>}
                     </>
                   ) : (
-                    <Button onClick={() => chooseStart(STARTING_POINTS.NEW)} shimmer size="lg" className="w-full">
+                    <Button onClick={() => chooseStart(STARTING_POINTS.NEW)} shimmer={!requestedPath} variant={requestedPath ? 'secondary' : undefined} size="lg" className="w-full">
                       {copy.beginner}
                     </Button>
                   )}
