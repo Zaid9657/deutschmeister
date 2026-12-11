@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { useLocation } from 'react-router-dom';
 
 const BASE_URL = 'https://deutsch-meister.de';
 
@@ -14,6 +15,11 @@ const SEO = ({
   noindex = false,
   lang, // set 'de' on German-language pages (FAQ, Über uns) — default keeps index.html's en
 }) => {
+  // Keyed by the pathname: a route that keeps this component mounted with an unchanged title
+  // (/reading/:level, /modelltest/:slug/result/:id) would otherwise never re-emit after the shell's
+  // tab-title reset on navigation, and the tab would stay on the neutral title (CMP-006). SEO is
+  // only ever rendered under the BrowserRouter in App.jsx.
+  const { pathname } = useLocation();
   const siteTitle = 'DeutschMeister';
   // Idempotent: several pages already end their title with the brand, which
   // produced "… | DeutschMeister | DeutschMeister" in the tab and in og:title.
@@ -35,7 +41,7 @@ const SEO = ({
   const structuredDataArray = Array.isArray(structuredData) ? structuredData : structuredData ? [structuredData] : [];
 
   return (
-    <Helmet {...(lang ? { htmlAttributes: { lang } } : {})}>
+    <Helmet key={pathname} {...(lang ? { htmlAttributes: { lang } } : {})}>
       {/* Page content is English (explanations for English speakers learning
           German) — must match index.html's lang="en" to avoid conflicting
           language signals. */}
