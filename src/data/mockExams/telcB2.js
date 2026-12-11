@@ -29,12 +29,12 @@ export const telcB2Mock = {
       title: 'Leseverstehen',
       minutes: 25,
       instructions:
-        'Teil 1: Welche Überschrift passt zu welchem Text? Zwei Überschriften bleiben übrig. Teil 2: Lies den Kommentar und wähl die Antwort, die dem Text entspricht.',
+        'Überschriften zuordnen: Welche Überschrift passt zu welchem Text? Zwei Überschriften bleiben übrig. Detailverstehen: Lesen Sie den Kommentar und wählen Sie die Antwort, die dem Text entspricht.',
       parts: [
         {
           key: 'lesen-1',
           type: 'matching',
-          label: 'Teil 1 · Überschriften zuordnen',
+          label: 'Überschriften zuordnen (in der Prüfung: Leseverstehen Teil 1)',
           options: [
             { key: 'a', label: 'Immer weniger Freiwillige: Vereine schlagen Alarm' },
             { key: 'b', label: 'Studie: Homeoffice verändert die Innenstädte' },
@@ -71,7 +71,7 @@ export const telcB2Mock = {
         {
           key: 'lesen-2',
           type: 'mc-group',
-          label: 'Teil 2 · Einen Kommentar verstehen',
+          label: 'Einen Kommentar verstehen (in der Prüfung: Leseverstehen Teil 2)',
           text:
             'Lernen ohne Lehrer?\n\nSprachlern-Apps versprechen viel: zehn Minuten am Tag, spielerisch, jederzeit. Und tatsächlich — für den Einstieg leisten sie Erstaunliches. Wer aber glaubt, allein durch tägliches Tippen auf bunte Kärtchen eine Prüfung auf B2-Niveau zu erreichen, unterschätzt, was Sprache ist: ein Handeln zwischen Menschen. Argumentieren, widersprechen, einen Gedanken über drei Sätze tragen — das lernt niemand im Multiple-Choice-Modus. Die Konsequenz daraus ist allerdings nicht, die Technik zu verteufeln. Kluge Lernende kombinieren: die App für Wortschatz und Routine, echte Gespräche und geschriebene Texte für alles, was darüber hinausgeht. Nicht das Werkzeug entscheidet, sondern die Mischung.',
           items: [
@@ -114,7 +114,7 @@ export const telcB2Mock = {
       title: 'Sprachbausteine',
       minutes: 15,
       instructions:
-        'Lies den formellen Brief und wähl für jede Lücke die richtige Möglichkeit — Konnektoren, Präpositionen und feste Wendungen im Kontext.',
+        'Lesen Sie den formellen Brief und wählen Sie für jede Lücke die richtige Möglichkeit — Konnektoren, Präpositionen und feste Wendungen im Kontext.',
       parts: [
         {
           key: 'sb-1',
@@ -164,7 +164,7 @@ export const telcB2Mock = {
       title: 'Hörverstehen',
       minutes: 15,
       instructions:
-        'Zwei Hörübungen mit Muttersprachler-Dialogen auf B2-Niveau. Du kannst jede Aufnahme wie in der Prüfung nur begrenzt oft abspielen.',
+        'Zwei Hörübungen mit Muttersprachler-Dialogen auf B2-Niveau. Sie können jede Aufnahme wie in der Prüfung nur begrenzt oft abspielen.',
       parts: [
         {
           key: 'hoeren-1',
@@ -191,7 +191,7 @@ export const telcB2Mock = {
       title: 'Schriftlicher Ausdruck',
       minutes: 30,
       instructions:
-        'Schreib einen formellen Brief (ca. 150–180 Wörter) und behandle alle vier Leitpunkte. Dieser Teil wird nicht automatisch bewertet — nutze den Selbstcheck.',
+        'Schreiben Sie einen formellen Brief (ca. 150–180 Wörter) und behandeln Sie alle vier Leitpunkte. Dieser Teil wird nicht automatisch bewertet — nutzen Sie den Selbstcheck.',
       parts: [
         {
           key: 'schreiben-1',

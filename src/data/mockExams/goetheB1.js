@@ -20,7 +20,7 @@ export const goetheB1Mock = {
   title: 'Goethe B1 Übungstest (Kurzversion)',
   intro:
     'Drei Module wie in der Prüfung: Lesen und Hören werden automatisch ausgewertet, der Schreibteil kommt mit ' +
-    'Aufgabe und Selbstcheck. Denk an die Modullogik der echten Prüfung: Jedes Modul zählt für sich — ' +
+    'Aufgabe und Selbstcheck. Denken Sie an die Modullogik der echten Prüfung: Jedes Modul zählt für sich — ' +
     'ein starkes Lesen rettet kein schwaches Schreiben.',
   passPercent: 60,
 
@@ -30,12 +30,12 @@ export const goetheB1Mock = {
       title: 'Lesen',
       minutes: 25,
       instructions:
-        'Teil 1: Welche Anzeige passt zu welcher Situation? Zwei Anzeigen bleiben übrig. Teil 2: Lies den Text und wähl die richtige Antwort.',
+        'Anzeigen zuordnen: Welche Anzeige passt zu welcher Situation? Zwei Anzeigen bleiben übrig. Detailverstehen: Lesen Sie den Text und wählen Sie die richtige Antwort.',
       parts: [
         {
           key: 'lesen-1',
           type: 'matching',
-          label: 'Teil 1 · Anzeigen zuordnen',
+          label: 'Anzeigen zuordnen (in der Prüfung: Lesen Teil 3)',
           options: [
             { key: 'a', label: 'Sprachcafé International — jeden Samstag 15–17 Uhr, Deutsch üben bei Kaffee und Kuchen, Eintritt frei, keine Anmeldung nötig.' },
             { key: 'b', label: 'Umzugshelfer gesucht! Am 12. Oktober, 4 Stunden, 15 € pro Stunde. Kräftige Hände willkommen.' },
@@ -72,7 +72,7 @@ export const goetheB1Mock = {
         {
           key: 'lesen-2',
           type: 'mc-group',
-          label: 'Teil 2 · Detailverstehen',
+          label: 'Detailverstehen (in der Prüfung: Lesen Teil 2)',
           text:
             'Die Bibliothek der Dinge\n\nSeit einem Jahr kann man in der Stadtbibliothek nicht nur Bücher ausleihen, sondern auch Dinge: eine Bohrmaschine, ein Zelt, eine Nähmaschine oder ein Waffeleisen. „Viele Geräte braucht man nur zwei- oder dreimal im Jahr. Warum soll sie jeder selbst kaufen?", erklärt Bibliotheksleiterin Carola Menz die Idee. Die Ausleihe ist im normalen Bibliotheksausweis enthalten und kostet nichts extra. Am beliebtesten sind Werkzeuge, direkt danach kommen Küchengeräte. Wer etwas ausleihen möchte, reserviert es am besten vorher auf der Website, denn die beliebten Geräte sind oft wochenlang vergriffen. Kaputte Geräte repariert ein Team von Freiwilligen — nur was gar nicht mehr zu retten ist, wird ersetzt.',
           items: [
@@ -115,7 +115,7 @@ export const goetheB1Mock = {
       title: 'Hören',
       minutes: 15,
       instructions:
-        'Zwei Hörübungen mit Muttersprachler-Dialogen auf B1-Niveau. Du kannst jede Aufnahme wie in der Prüfung nur begrenzt oft abspielen.',
+        'Zwei Hörübungen mit Muttersprachler-Dialogen auf B1-Niveau. Sie können jede Aufnahme wie in der Prüfung nur begrenzt oft abspielen.',
       parts: [
         {
           key: 'hoeren-1',
@@ -142,16 +142,16 @@ export const goetheB1Mock = {
       title: 'Schreiben',
       minutes: 20,
       instructions:
-        'Schreib eine informelle E-Mail (ca. 80 Wörter) und behandle alle drei Leitpunkte. Dieser Teil wird nicht automatisch bewertet — nutze den Selbstcheck.',
+        'Schreiben Sie eine informelle E-Mail (ca. 80 Wörter) und behandeln Sie alle drei Leitpunkte. Dieser Teil wird nicht automatisch bewertet — nutzen Sie den Selbstcheck.',
       parts: [
         {
           key: 'schreiben-1',
           type: 'writing',
-          label: 'E-Mail an eine Freundin',
+          label: 'E-Mail an eine Freundin (in der Prüfung: Schreiben Aufgabe 1)',
           task:
-            'Du bist vor zwei Wochen für einen neuen Job in eine andere Stadt gezogen. Schreib deiner Freundin Lena: ' +
-            'Erzähl, wie der Umzug war, beschreib, was dir an der neuen Stadt gefällt oder noch schwerfällt, ' +
-            'und lade sie zu einem Besuch ein — mit einem konkreten Terminvorschlag.',
+            'Sie sind vor zwei Wochen für einen neuen Job in eine andere Stadt gezogen. Schreiben Sie Ihrer Freundin Lena: ' +
+            'Erzählen Sie, wie der Umzug war, beschreiben Sie, was Ihnen an der neuen Stadt gefällt oder noch schwerfällt, ' +
+            'und laden Sie sie zu einem Besuch ein — mit einem konkreten Terminvorschlag.',
           criteria: [
             'Passende Anrede und Schlussformel (informell)',
             'Alle drei Leitpunkte behandelt',

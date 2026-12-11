@@ -43,12 +43,12 @@ export const telcB1Mock = {
       title: 'Leseverstehen',
       minutes: 25,
       instructions:
-        'Teil 1: Welche Überschrift passt zu welchem Text? Zwei Überschriften bleiben übrig. Teil 2: Lesen Sie die Texte und wählen Sie die richtige Antwort.',
+        'Überschriften zuordnen: Welche Überschrift passt zu welchem Text? Zwei Überschriften bleiben übrig. Detailverstehen: Lesen Sie die Texte und wählen Sie die richtige Antwort.',
       parts: [
         {
           key: 'lesen-1',
           type: 'matching',
-          label: 'Teil 1 · Überschriften zuordnen',
+          label: 'Überschriften zuordnen (in der Prüfung: Leseverstehen Teil 1)',
           options: [
             { key: 'a', label: 'Weniger Autos in der Innenstadt geplant' },
             { key: 'b', label: 'Neue Öffnungszeiten in der Stadtbibliothek' },
@@ -85,7 +85,7 @@ export const telcB1Mock = {
         {
           key: 'lesen-2',
           type: 'mc-group',
-          label: 'Teil 2 · Detailverstehen',
+          label: 'Detailverstehen (in der Prüfung: Leseverstehen Teil 2)',
           text:
             'Liebe Kolleginnen und Kollegen,\n\nwie ihr wisst, ziehen wir Ende November in das neue Bürogebäude in der Lindenstraße um. Bitte packt eure persönlichen Sachen bis Freitag, den 22. November, in die Kartons, die ab Montag in der Teeküche bereitstehen. Die Computer werden von der IT-Abteilung abgebaut — bitte lasst die Kabel stecken! Wer am Umzugswochenende helfen möchte, trägt sich bitte bis zum 15. November in die Liste im Intranet ein. Als Dankeschön gibt es für alle Helferinnen und Helfer einen zusätzlichen freien Tag.\n\nViele Grüße\nMartina Krebs, Verwaltung',
           items: [
