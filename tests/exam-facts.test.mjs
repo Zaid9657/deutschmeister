@@ -96,3 +96,79 @@ test('the telc and DTZ practice tests say what the real exam asks and that the w
     assert.match(ins, /Übungsziel/, `${name}: word figure is not marked as a practice target`);
   }
 });
+
+// ── Form of address and part numbers in the practice tests (CMP-014, CMP-015) ──
+// Official model papers read 2026-12-11 (Goethe A1, A2, B1 Modellsätze; telc B1 and B2 Übungstest 1;
+// g.a.s.t. DTZ Übungssatz 1): every one addresses the candidate with Sie, and numbers its parts as below.
+// Evidence and links: website-control/evidence/EXAM-ADDRESS-PARTS-report.md.
+const ALL_MOCKS = [...Object.entries(MOCK_EXAMS), ['telc_b1_form2', telcB1Form2Mock]];
+const partsOf = (mock) => mock.sections.flatMap((s) => s.parts.map((p) => ({ section: s, part: p })));
+
+// The fields that speak to the candidate: intro, the verdict copy, section and part instructions, the writing
+// task and its self-check criteria, item prompts and the Situationen of a matching part. NOT checked: a reading
+// text, an advertisement, a cloze letter or an answer option (letters between friends keep their du).
+const candidateFields = (mock) => [
+  mock.intro,
+  ...Object.values(mock.verdictCopyDe || {}).flatMap((v) => [v.title, v.body]),
+  ...mock.sections.flatMap((s) => [
+    s.instructions,
+    ...s.parts.flatMap((p) => [
+      p.instructions, p.task, ...(p.criteria || []),
+      ...(p.items || []).map((i) => i.prompt),
+      ...(p.texts || []).map((t) => t.text),
+    ]),
+  ]),
+].filter(Boolean);
+
+const DU_FORMS = 'du|dir|dich|dein|deine[mnrs]?|kannst|musst|hast|willst|machst|hörst|schreibst|wählst|ordnest|findest|brauchst|bestehst|trainierst|liegst|freust|suchst|kommst|gehst|bist|'
+  + 'Lies|Schreib|Hör|Wähl|Nutze|nutze|Übe|übe|Sieh|Nenne|Erzähl|Beschreib|Entscheide|entscheide|Vergiss|Sprich|Halte|halte|Lade|lade|wähle|Bring';
+const DU_RE = new RegExp(`(?<![\\p{L}-])(?:${DU_FORMS})(?![\\p{L}-])`, 'iu');
+
+test('every practice test speaks to the candidate with Sie, as the official model papers do (candidate fields only)', () => {
+  for (const [key, mock] of ALL_MOCKS) {
+    for (const field of candidateFields(mock)) {
+      // „Sie benutzen die du-Form" names the form a task needs; it is not addressed to the candidate in du.
+      assert.doesNotMatch(field.replace(/du-Form/g, ''), DU_RE, `${key}: du-form towards the candidate in: ${field}`);
+    }
+  }
+});
+
+// Confirmed official part of each Lesen/Schreiben part of the practice tests: [module word, term, number].
+const OFFICIAL_PART = {
+  goethe_b1: { 'lesen-1': ['Lesen', 'Teil', 3], 'lesen-2': ['Lesen', 'Teil', 2], 'schreiben-1': ['Schreiben', 'Aufgabe', 1] },
+  dtz: { 'lesen-1': ['Lesen', 'Teil', 2] },
+  telc_b1: { 'lesen-1': ['Leseverstehen', 'Teil', 1], 'lesen-2': ['Leseverstehen', 'Teil', 2] },
+  telc_b1_form2: { 'f2-lesen-1': ['Leseverstehen', 'Teil', 1], 'f2-lesen-2': ['Leseverstehen', 'Teil', 2] },
+  telc_b2: { 'lesen-1': ['Leseverstehen', 'Teil', 1], 'lesen-2': ['Leseverstehen', 'Teil', 2] },
+  goethe_a1: {
+    'lesen-1a': ['Lesen', 'Teil', 1], 'lesen-1b': ['Lesen', 'Teil', 1], 'lesen-2': ['Lesen', 'Teil', 2], 'lesen-3': ['Lesen', 'Teil', 3],
+    'schreiben-1': ['Schreiben', 'Teil', 1], 'schreiben-2': ['Schreiben', 'Teil', 2],
+  },
+  goethe_a2: {
+    'lesen-1': ['Lesen', 'Teil', 1], 'lesen-2': ['Lesen', 'Teil', 2], 'lesen-3': ['Lesen', 'Teil', 3], 'lesen-4': ['Lesen', 'Teil', 4],
+    'schreiben-1': ['Schreiben', 'Teil', 1], 'schreiben-2': ['Schreiben', 'Teil', 2],
+  },
+};
+const OFFICIAL_LABEL = /\(in der Prüfung: (Lesen|Leseverstehen|Schreiben) (Teil|Aufgabe) (\d)\)$/;
+
+test('no practice-test part states a part number that differs from the official exam', () => {
+  for (const [key, mock] of ALL_MOCKS) {
+    for (const { part } of partsOf(mock)) {
+      const m = part.label.match(OFFICIAL_LABEL);
+      const confirmed = (OFFICIAL_PART[key] || {})[part.key];
+      if (confirmed) {
+        assert.ok(m, `${key}/${part.key}: label must carry „(in der Prüfung: ${confirmed[0]} ${confirmed[1]} ${confirmed[2]})": ${part.label}`);
+        assert.deepEqual([m[1], m[2], Number(m[3])], confirmed, `${key}/${part.key}: wrong official part in: ${part.label}`);
+      }
+      // A "Teil N" or "Aufgabe N" anywhere else in a label would be a running number that can be mistaken for the exam's.
+      assert.doesNotMatch(part.label.replace(OFFICIAL_LABEL, ''), /\b(?:Teil|Aufgabe)\s*\d/, `${key}/${part.key}: unconfirmed part number in label: ${part.label}`);
+    }
+  }
+});
+
+test('the Goethe B1 and DTZ Lesen instructions no longer number the parts the labels used to number wrongly', () => {
+  for (const mock of [MOCK_EXAMS.goethe_b1, MOCK_EXAMS.dtz]) {
+    const lesen = mock.sections.find((s) => s.key === 'lesen');
+    assert.doesNotMatch(lesen.instructions, /\bTeil\s*\d/, `${mock.examKey}: Lesen instructions still number the parts`);
+  }
+});
