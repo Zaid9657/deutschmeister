@@ -5,11 +5,6 @@ import { useSubscription } from '../contexts/SubscriptionContext';
 import { supabase } from '../utils/supabase';
 import { trackOnboardingCompleted } from '../lib/funnelTracking';
 import { onboardingExitPath } from '../lib/firstRun.js';
-import { safeGet, safeSet } from '../utils/safeStorage.js';
-
-// A finished onboarding is also remembered on the device, per account: the server write below only
-// logs its failure, and a write that is lost (or never lands) must not bring the cards back.
-export const onboardingDoneKey = (userId) => `dm_onboarding_done_${userId}`;
 
 export function useOnboarding() {
   const { user, isEmailVerified } = useAuth();
@@ -43,15 +38,7 @@ export function useOnboarding() {
           setProfileLoaded(true);
           return;
         }
-        const stored = data?.onboarding_completed_at ?? null;
-        if (stored === null && safeGet(onboardingDoneKey(userId))) {
-          // Done on this device, but the server never kept it: treat as done and write it again.
-          setOnboardingCompletedAt(new Date().toISOString());
-          supabase.from('profiles').update({ onboarding_completed_at: new Date().toISOString() }).eq('id', userId)
-            .then(() => {}, () => {});
-        } else {
-          setOnboardingCompletedAt(stored);
-        }
+        setOnboardingCompletedAt(data?.onboarding_completed_at ?? null);
         setProfileLoaded(true);
       });
 
@@ -71,7 +58,6 @@ export function useOnboarding() {
       const dest = onboardingExitPath(exitPath, { examTrack, currentLevel: profile?.current_level, hasLevelAccess, startingPoint, returnTo });
 
       if (user) {
-        safeSet(onboardingDoneKey(user.id), '1');
         const { error } = await supabase
           .from('profiles')
           .update({ onboarding_completed_at: new Date().toISOString() })

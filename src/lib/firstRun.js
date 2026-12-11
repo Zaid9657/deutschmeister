@@ -174,6 +174,16 @@ function courseFirstRunAction({ hasLessonActivity, startingPoint, currentLevel, 
  * The goal button uses the local exam selection, including while its profile
  * write is pending or failed. Skipping still opens the dashboard.
  */
+/**
+ * The page a learner opened when the onboarding gate put the welcome cards in front of it:
+ * path, query and hash. /dashboard is the normal sign-up landing and keeps the cards' own exits.
+ */
+export const requestedPathFor = (location) => {
+  const pathname = location?.pathname || '';
+  if (!pathname || pathname.replace(/\/+$/, '') === '/dashboard') return null;
+  return `${pathname}${location.search || ''}${location.hash || ''}`;
+};
+
 export const onboardingExitPath = (exitPath, preferences = {}) => {
   if (exitPath === 'return-task' && AUTH_CONTINUITY_ENABLED && isSafeReturnPath(preferences.returnTo)) return preferences.returnTo;
   // The page the learner opened (the gate's own route), taken from the router, never from outside.
