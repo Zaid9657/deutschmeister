@@ -5,14 +5,17 @@
 // 2026-10-26): "goethe b1 speaking presentation", "goethe b1 sprechen teil 2
 // example", "goethe b1 presentation phrases", "goethe b1 speaking topics".
 //
-// FACTS (checked 2026-10-26 on goethe.de): Speaking is a pair exam of about 15
-// minutes with 15 minutes of individual preparation; notes allowed, speak
-// freely (Modellsatz, Durchführungsbestimmungen). Teil 1: plan something
-// together (~3 min); Teil 2: present one of two topics (~3 min) along five
-// given slides — introduce topic and structure, personal experience, situation
+// FACTS (checked 2026-12-11 against the Durchführungsbestimmungen B1, Stand
+// 1.9.2025, and the Modellsatz Erwachsene; the goethe.de exam page answers 403
+// and was not read): Speaking is a pair exam of about 15 minutes with 15
+// minutes of individual preparation; notes allowed, speak freely. Timing per
+// the Durchführungsbestimmungen: Teil 1 about 2-3 min, Teil 2 about 3-4 min per
+// participant, Teil 3 about 1-2 min per participant (the Modellsatz says ~3 / ~3
+// / ~2). Teil 1: plan something together; Teil 2: present one of two topics
+// along five given slides — introduce topic and structure, personal experience, situation
 // in your home country, advantages/disadvantages and opinion, conclusion and
 // thanks; Teil 3: respond to feedback and questions, give feedback on the
-// partner's presentation and ask a question (~2 min). The topic, the model
+// partner's presentation and ask a question. The topic, the model
 // presentation and the phrase lists are our own material.
 
 export const goetheB1SpeakingEn = {
@@ -27,13 +30,12 @@ export const goetheB1SpeakingEn = {
     'Goethe B1 speaking, Goethe B1 presentation example, Goethe B1 Sprechen Teil 2, Goethe B1 speaking phrases, Goethe Zertifikat B1 oral exam',
   badge: 'Guide · Goethe B1',
   lead:
-    'The Speaking module of the <strong>Goethe-Zertifikat B1</strong> is short — about 15 minutes with a partner — but tightly structured. You plan something together, give a three-minute presentation along five slides, and react to your partner\'s presentation. This guide walks through each part in English, with a complete German model presentation.',
+    'The Speaking module of the <strong>Goethe-Zertifikat B1</strong> is short — about 15 minutes with a partner — but tightly structured. You plan something together, give a presentation of about three to four minutes along five slides, and react to your partner\'s presentation. This guide walks through each part in English, with a complete German model presentation.',
   datePublished: '2026-10-26',
   answer:
-    'The Goethe-Zertifikat B1 Speaking module is a pair exam of about 15 minutes, after 15 minutes of preparation on your own. In Part 1 you plan something together with your partner for about three minutes. In Part 2 you present one of two topics for about three minutes, following five slides: introduce the topic, your experience, the situation in your home country, pros and cons with your opinion, and a conclusion. In Part 3 you give feedback on your partner\'s presentation, ask a question and answer questions about your own.',
-  factsCheckedOn: '2026-10-26',
+    'The Goethe-Zertifikat B1 Speaking module is a pair exam of about 15 minutes, after 15 minutes of preparation on your own. In Part 1 you plan something together with your partner for about two to three minutes. In Part 2 you present one of two topics for about three to four minutes, following five slides: introduce the topic, your experience, the situation in your home country, pros and cons with your opinion, and a conclusion. In Part 3 you give feedback on your partner\'s presentation, ask a question and answer questions about your own.',
+  factsCheckedOn: '2026-12-11',
   sources: [
-    { label: 'Goethe-Institut — Goethe-Zertifikat B1', url: 'https://www.goethe.de/ins/de/en/prf/gzb1.cfm' },
     { label: 'Goethe-Institut — Modellsatz Zertifikat B1 (PDF)', url: 'https://www.goethe.de/pro/relaunch/prf/materialien/B1/b1_modellsatz_erwachsene.pdf' },
     { label: 'Goethe-Institut — Durchführungsbestimmungen B1 (PDF)', url: 'https://www.goethe.de/pro/relaunch/prf/de/Durchfuehrungsbestimmungen_B1.pdf' },
   ],
@@ -51,14 +53,14 @@ export const goetheB1SpeakingEn = {
           type: 'table',
           head: ['Part', 'Task', 'Time (approx.)'],
           rows: [
-            ['Teil 1', 'Plan something together with your partner', '3 minutes'],
-            ['Teil 2', 'Present a topic (you choose one of two), using five slides', '3 minutes each'],
-            ['Teil 3', 'Feedback and questions on both presentations', '2 minutes each'],
+            ['Teil 1', 'Plan something together with your partner', '2-3 minutes'],
+            ['Teil 2', 'Present a topic (you choose one of two), using five slides', '3-4 minutes each'],
+            ['Teil 3', 'Feedback and questions on both presentations', '1-2 minutes each'],
           ],
         },
         {
           type: 'callout',
-          text: 'Use the preparation time mostly for Part 2. The planning task and the feedback are conversations; the presentation is the one part where three minutes of your own structured speech are expected.',
+          text: 'Use the preparation time mostly for Part 2. The planning task and the feedback are conversations; the presentation is the one part where three to four minutes of your own structured speech are expected.',
         },
       ],
     },
@@ -78,7 +80,7 @@ export const goetheB1SpeakingEn = {
             'B: Ja, gern! Wann passt es dir? Ich würde Freitagnachmittag vorschlagen.',
             'A: Freitag ist gut, aber ich arbeite bis drei. Wie wäre es mit vier Uhr?',
             'B: Einverstanden. Ich kümmere mich um den Kuchen. Kannst du ein Geschenk besorgen?',
-            'A: Ja, das mache ich. Wir sammeln von allen fünf Euro, okay?',
+            'A: Ja, das mache ich. Wir sammeln von jedem fünf Euro, okay?',
             'B: Gute Idee. Dann sind wir uns einig: Freitag um vier, ich bringe Kuchen, du kaufst das Geschenk.',
           ],
         },
@@ -108,17 +110,17 @@ export const goetheB1SpeakingEn = {
         },
         {
           type: 'p',
-          text: 'Our practice topic: <em>Ein Leben ohne Auto?</em> (Life without a car?). Here is a full model presentation of about three minutes:',
+          text: 'Our practice topic: <em>Ein Leben ohne Auto?</em> (Life without a car?). Here is a model presentation of about 270 words. It is somewhat shorter than the three to four minutes the exam asks for, so in the exam add an example or one more sentence to a slide or two:',
         },
         {
           type: 'model',
           label: 'Model presentation',
           lines: [
             'Folie 1: Ich möchte heute über das Thema „Ein Leben ohne Auto" sprechen. Zuerst erzähle ich von meinen eigenen Erfahrungen, dann berichte ich über die Situation in meinem Heimatland. Danach spreche ich über Vor- und Nachteile, und am Ende sage ich meine Meinung.',
-            'Folie 2: Ich lebe seit zwei Jahren in Leipzig und habe kein Auto. Zur Arbeit fahre ich mit dem Fahrrad, und am Wochenende nehme ich oft die Straßenbahn. Am Anfang war das ungewohnt, besonders beim Einkaufen, aber inzwischen vermisse ich das Auto nicht mehr.',
-            'Folie 3: In meinem Heimatland, in Brasilien, ist das ganz anders. Dort haben fast alle Familien ein Auto, weil die Busse in vielen Städten nicht regelmäßig fahren. Meine Eltern zum Beispiel fahren sogar zum Bäcker mit dem Auto.',
-            'Folie 4: Ein Leben ohne Auto hat viele Vorteile. Man spart viel Geld für Benzin, Versicherung und Parkplätze, und man tut etwas für die Umwelt. Ein Nachteil ist aber, dass man auf dem Land oft lange auf den Bus warten muss. Meiner Meinung nach braucht man in der Stadt kein Auto, auf dem Land ist es aber oft notwendig.',
-            'Folie 5: Damit bin ich am Ende meiner Präsentation. Vielen Dank für Ihre Aufmerksamkeit! Haben Sie noch Fragen?',
+            'Folie 2: Ich lebe seit zwei Jahren in Leipzig und habe kein Auto. Zur Arbeit fahre ich mit dem Fahrrad, und am Wochenende nehme ich oft die Straßenbahn. Am Anfang war das ungewohnt, besonders beim Einkaufen, aber inzwischen vermisse ich das Auto nicht mehr. Für große Einkäufe leihe ich mir manchmal ein Lastenrad, oder ich bestelle die Sachen online.',
+            'Folie 3: In meinem Heimatland, in Brasilien, ist das ganz anders. Dort haben fast alle Familien ein Auto, weil die Busse in vielen Städten nicht regelmäßig fahren. Meine Eltern zum Beispiel fahren sogar mit dem Auto zum Bäcker. Auf dem Land gibt es oft gar keine Busse, und viele Menschen fahren jeden Tag weit zur Arbeit.',
+            'Folie 4: Ein Leben ohne Auto hat viele Vorteile. Man spart viel Geld für Benzin, Versicherung und Parkplätze, und man tut etwas für die Umwelt. Außerdem bewegt man sich mehr, und das ist gut für die Gesundheit. Ein Nachteil ist aber, dass man auf dem Land oft lange auf den Bus warten muss. Ein weiterer Nachteil ist, dass man bei Regen nass wird. Meiner Meinung nach braucht man in der Stadt kein Auto, auf dem Land ist es aber oft notwendig.',
+            'Folie 5: Zusammenfassend kann ich sagen: In der Stadt ist ein Leben ohne Auto leicht, auf dem Land ist es schwierig. Damit bin ich am Ende meiner Präsentation. Vielen Dank für Ihre Aufmerksamkeit! Haben Sie noch Fragen?',
           ],
         },
       ],
@@ -220,7 +222,7 @@ export const goetheB1SpeakingEn = {
       blocks: [
         {
           type: 'p',
-          text: 'Pick everyday topics with two sides — working from home, online shopping, social media for children, living in the city, learning languages online — and prepare five-slide notes for each in 15 minutes. Then present with a timer: three minutes, no reading.',
+          text: 'Pick everyday topics with two sides — working from home, online shopping, social media for children, living in the city, learning languages online — and prepare five-slide notes for each in 15 minutes. Then present with a timer: three to four minutes, no reading.',
         },
         {
           type: 'p',
@@ -237,7 +239,7 @@ export const goetheB1SpeakingEn = {
     },
     {
       q: 'How long should my presentation be?',
-      a: 'About three minutes. That is enough for two or three sentences per slide. Practise with a timer so you neither rush nor run out of material.',
+      a: 'About three to four minutes per participant, according to the Goethe-Institut\'s exam regulations. That means four or five sentences per slide, with an example on slides 2 to 4. Practise with a timer so you neither rush nor run out of material.',
     },
     {
       q: 'Can I choose my presentation topic?',

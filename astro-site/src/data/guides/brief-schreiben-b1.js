@@ -234,7 +234,7 @@ export const briefSchreibenB1 = {
             },
             {
               title: 'Das falsche Register',
-              body: 'Eine Beschwerde an den Kundenservice mit „Hallo Leute" — oder eine Nachricht an die beste Freundin mit „Sehr geehrte Damen und Herren". Der passende Ton (das Register) wird mitbewertet: Bei telc und beim DTZ gehört er zum Kriterium „Kommunikative Gestaltung". Der DTZ bewertet daneben Inhalt, Korrektheit und Wortschatz. Entscheide VOR dem ersten Wort: Sie oder du?',
+              body: 'Eine Beschwerde an den Kundenservice mit „Hallo Leute" — oder eine Nachricht an die beste Freundin mit „Sehr geehrte Damen und Herren". Der passende Ton (das Register) wird mitbewertet: Bei telc gehört er zum Kriterium „Kommunikative Gestaltung". Im DTZ-Übungssatz von g.a.s.t. heißen die Kriterien Aufgabenbewältigung, Kommunikative Gestaltung, Korrektheit und Wortschatz; zur Kommunikativen Gestaltung zählt dort der Gebrauch üblicher Redemittel wie Höflichkeitsformeln. Entscheide VOR dem ersten Wort: Sie oder du?',
             },
             {
               title: 'Auswendig gelernte Briefe abschreiben',

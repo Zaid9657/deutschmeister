@@ -6,7 +6,7 @@
 // absagen", "informelle e-mail b1 beispiel". telc's own Übungstest 1 uses
 // exactly this task shape (an informal reply to a friend's e-mail).
 //
-// FACTS (checked 2026-10-26 on telc's own pages): one writing task, 30 minutes,
+// FACTS (checked 2026-12-11 on telc's own pages): one writing task, 30 minutes,
 // informal or semi-formal e-mail with four Leitpunkte (telc.net, Übungstest 1).
 // The task, model e-mail and Redemittel are our own material. Model texts to
 // friends use "du" because the task register does; the guidance speaks Sie.
@@ -26,8 +26,8 @@ export const telcB1EmailEinladung = {
     'Nicht jede Schreibaufgabe in telc B1 ist eine Beschwerde. Häufig antworten Sie einer Freundin oder einem Freund — auf eine Einladung, eine Frage oder einen Besuchsplan. Die <strong>informelle E-Mail</strong> wirkt leichter, hat aber eigene Fallen: das Register, die Grußformel und Leitpunkte, die man im lockeren Ton schnell überspringt.',
   datePublished: '2026-10-26',
   answer:
-    'Die informelle E-Mail in telc Deutsch B1 ist eine Antwort an eine Person, die Sie duzen — meist auf eine Einladung oder eine Frage. Sie haben 30 Minuten und eine Aufgabe mit vier Leitpunkten. Der sichere Aufbau: „Liebe …" oder „Lieber …", ein Dank für die Nachricht, je ein kurzer Absatz pro Leitpunkt, ein freundlicher Schluss und „Viele Grüße". Bewertet werden Aufgabenbewältigung, kommunikative Gestaltung und formale Richtigkeit; ein durchgehend passendes Du-Register gehört zur kommunikativen Gestaltung.',
-  factsCheckedOn: '2026-10-26',
+    'Die informelle E-Mail in telc Deutsch B1 ist eine Antwort an eine Person, die Sie duzen — meist auf eine Einladung oder eine Frage. Sie haben 30 Minuten und eine Aufgabe mit vier Leitpunkten. Der sichere Aufbau: ein kurzer Betreff, „Liebe …" oder „Lieber …", ein Dank für die Nachricht, je ein kurzer Absatz pro Leitpunkt, ein freundlicher Schluss und „Viele Grüße". Bewertet werden Aufgabenbewältigung, kommunikative Gestaltung und formale Richtigkeit; ein durchgehend passendes Du-Register gehört zur kommunikativen Gestaltung.',
+  factsCheckedOn: '2026-12-11',
   sources: [
     { label: 'telc — Zertifikat Deutsch / telc Deutsch B1', url: 'https://www.telc.net/sprachpruefungen/deutsch/zertifikat-deutsch-telc-deutsch-b1/' },
     { label: 'telc — Übungstest 1 telc Deutsch B1 (PDF)', url: 'https://shop.telc.net/media/catalog/product/file/telc_deutsch_b1_zd_uebungstest_1.pdf' },
@@ -50,6 +50,7 @@ export const telcB1EmailEinladung = {
           type: 'table',
           head: ['Element', 'Informell (Freunde)', 'Halbformell (Firma, Vermieter)'],
           rows: [
+            ['Betreff', 'Deine Einladung am Samstag', 'Ihre Rechnung vom 2. März'],
             ['Anrede', 'Liebe Lena, / Lieber Jonas, / Hallo Sam,', 'Sehr geehrte Frau …, / Sehr geehrte Damen und Herren,'],
             ['Anredepronomen', 'du, dich, dir, dein', 'Sie, Ihnen, Ihr'],
             ['Einstieg', 'danke für deine Nachricht!', 'vielen Dank für Ihre E-Mail vom …'],
@@ -80,6 +81,8 @@ export const telcB1EmailEinladung = {
           type: 'model',
           label: 'Musterbrief (ca. 130 Wörter)',
           lines: [
+            'Betreff: Deine Einladung zur Einweihungsparty',
+            '',
             'Lieber Jonas,',
             'vielen Dank für deine Einladung! Ich freue mich sehr, dass du endlich eine schöne Wohnung gefunden hast.',
             'Leider kann ich am Samstag nicht zu deiner Party kommen. Meine Schwester heiratet an diesem Wochenende in Hamburg, und ich fahre schon am Freitag dorthin. Das tut mir wirklich leid!',
@@ -99,7 +102,7 @@ export const telcB1EmailEinladung = {
             '<strong>Leitpunkte:</strong> Grund (Hochzeit der Schwester), Geschenk (Pflanze, mit Begründung), Vorschlag (Mittwochabend), Frage (Zimmer, Balkon) — alle vier stehen klar im Text.',
             '<strong>Register:</strong> du, dich, dir, dein — durchgehend. Anrede und Gruß passen dazu.',
             '<strong>Textlogik:</strong> leider, aber, ja, dann verbinden die Absätze; der Text liest sich wie eine echte Nachricht.',
-            '<strong>Strukturen:</strong> Nebensätze mit dass, wenn und weil, ein Konjunktiv („hätte ich Zeit") — B1-typisch und gut kontrollierbar.',
+            '<strong>Strukturen:</strong> Nebensätze mit dass und wenn, ein Konjunktiv („hätte ich Zeit") — B1-typisch und gut kontrollierbar.',
           ],
         },
       ],
@@ -196,7 +199,7 @@ export const telcB1EmailEinladung = {
   faq: [
     {
       q: 'Schreibe ich in telc B1 immer eine E-Mail an Freunde?',
-      a: 'Nein. telc beschreibt die Aufgabe als informelle oder halbformelle E-Mail. Es kann also auch eine Nachricht an eine Firma, eine Kursleitung oder einen Vermieter sein. Üben Sie beide Register.',
+      a: 'Nein. telc beschreibt die Aufgabe als persönliche oder halbformelle E-Mail. Es kann also auch eine Nachricht an eine Firma, eine Kursleitung oder einen Vermieter sein. Üben Sie beide Register.',
     },
     {
       q: 'Wie beginne ich eine informelle E-Mail richtig?',

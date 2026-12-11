@@ -7,14 +7,14 @@
 //
 // FACTS (checked 2026-12-11 against documents read in full: the BAMF page
 // "Abschlussprüfung", the g.a.s.t. page "Der DTZ auf einen Blick" and the g.a.s.t.
-// DTZ Übungssatz 1 Erwachsene, Oktober 2026; the telc Übungstest 2 DTZ only as a
-// preview of its overview pages; the "Auf jeden Fall" PDF was read on 2026-10-26
-// and not opened again): BAMF (oral part about 15 minutes, with the examiners and
-// another candidate); g.a.s.t. (about 16 minutes, Teil 3 about 6 minutes; the
-// sources differ, so the page names both); telc DTZ Übungstest (Teil 3
-// "Gemeinsam etwas planen" on a task sheet with Leitpunkte); telc's "Auf jeden
-// Fall" DTZ practice test (a Teil 3 situation — a Volkshochschule course — with
-// idea prompts such as which course, when, cost, how to get there, sign-up).
+// DTZ Übungssatz 1 Erwachsene, Oktober 2026): g.a.s.t. has been commissioned with
+// the administration and conduct of the DTZ since 2023 (Übungssatz, Impressum).
+// BAMF: oral part about 15 minutes, with the examiners and another candidate.
+// g.a.s.t.: about 16 minutes, no preparation time; Teil 3 "Gemeinsam etwas planen"
+// about 6 minutes; both candidates get the same Aufgabenblatt ("Aufgabenblatt mit
+// Leitpunkte", "Stichpunkte", "Notizen"); the Übungssatz situation is a hike with
+// the Deutschkurs (Wohin? Was besichtigen? Übernachten? Essen? Wer soll kommen?
+// …?). The earlier telc DTZ practice tests are no longer the source.
 // The scenario, dialogue and Redemittel below are our own material.
 
 export const dtzGemeinsamPlanen = {
@@ -24,7 +24,7 @@ export const dtzGemeinsamPlanen = {
   title: 'DTZ Gemeinsam etwas planen: Beispiel & Redemittel',
   h1: 'DTZ Sprechen Teil 3: gemeinsam etwas planen — Beispieldialog und Redemittel',
   description:
-    'DTZ Sprechen Teil 3: mit der Partnerin oder dem Partner etwas planen, Vorschläge machen und reagieren. Ablauf laut telc, Beispieldialog und Redemittel.',
+    'DTZ Sprechen Teil 3: mit der Partnerin oder dem Partner etwas planen, Vorschläge machen und reagieren. Ablauf laut g.a.s.t., Beispieldialog und Redemittel.',
   keywords:
     'DTZ gemeinsam etwas planen, DTZ Sprechen Teil 3, DTZ planen Redemittel, DTZ Sprechen Beispiel, DTZ mündliche Prüfung Teil 3',
   badge: 'Sprechen · DTZ',
@@ -32,7 +32,7 @@ export const dtzGemeinsamPlanen = {
     'Am Ende der mündlichen DTZ-Prüfung planen Sie mit Ihrer Partnerin oder Ihrem Partner etwas <strong>gemeinsam</strong> — einen Kursbesuch, ein Fest, eine Hilfe für Nachbarn. Auf dem Aufgabenblatt stehen Leitpunkte als Ideen. Wer Vorschläge macht, auf die andere Person eingeht und am Ende zu einem Plan kommt, löst die Aufgabe. Hier sehen Sie, wie das konkret klingt.',
   datePublished: '2026-10-26',
   answer:
-    'Im DTZ Sprechen Teil 3 planen Sie zusammen mit einer anderen Person eine Alltagsaktivität, zum Beispiel einen Kurs an der Volkshochschule oder ein Fest. Das Aufgabenblatt nennt die Situation und Leitpunkte wie Wann?, Wo?, Kosten? oder Wer macht was?. Sie machen Vorschläge, reagieren auf die Ideen der Partnerin oder des Partners und einigen sich auf einen Plan. Die ganze mündliche Prüfung dauert nach g.a.s.t., dem Anbieter des DTZ, ca. 16 Minuten, nach dem BAMF rund 15 Minuten. Teil 3 dauert ca. 6 Minuten und ist ihr Abschluss.',
+    'Im DTZ Sprechen Teil 3 planen Sie zusammen mit einer anderen Person eine Alltagsaktivität, zum Beispiel einen Ausflug mit dem Deutschkurs oder ein Fest. Beide bekommen dasselbe Aufgabenblatt mit der Situation und Leitpunkten wie Wohin?, Übernachten?, Essen? oder Wer soll kommen?. Sie machen Vorschläge, reagieren auf die Ideen der Partnerin oder des Partners und einigen sich auf einen Plan. Die ganze mündliche Prüfung dauert nach g.a.s.t., die den DTZ seit 2023 durchführt, ca. 16 Minuten, nach dem BAMF rund 15 Minuten. Teil 3 dauert ca. 6 Minuten und ist der Abschluss.',
   factsCheckedOn: '2026-12-11',
   sources: [
     { label: 'BAMF — Abschlussprüfung (DTZ)', url: 'https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Integrationskurse/Abschlusspruefung/abschlusspruefung-node.html' },
@@ -44,8 +44,6 @@ export const dtzGemeinsamPlanen = {
       label: 'g.a.s.t.: DTZ Übungssatz 1 Erwachsene (Oktober 2026)',
       url: 'https://gast.de/fileadmin/gast.de/GAST/5_DTZ/PDF/DTZ_UEbungssatz_1_Erwachsene.pdf',
     },
-    { label: 'telc — Übungstest 2 DTZ (PDF, Vorschau mit den Übersichtsseiten)', url: 'https://shop.telc.net/media/catalog/product/file//5/0/5010-b00-030101_barrierefrei_bib.pdf' },
-    { label: 'telc — Übungstest DTZ, Auf jeden Fall B1.2 (PDF, am 2026-10-26 gelesen, nicht erneut geprüft)', url: 'https://www.telc.net/fileadmin/user_upload/Downloads_Verlag/Auf_jeden_Fall/Uebungstests/Auf_jeden_Fall_B1.2_UEbungstest_DTZ.pdf' },
   ],
 
   sections: [
@@ -55,7 +53,7 @@ export const dtzGemeinsamPlanen = {
       blocks: [
         {
           type: 'p',
-          text: 'Der dritte Teil heißt bei telc <strong>„Gemeinsam etwas planen"</strong>. Sie bekommen ein Aufgabenblatt mit einer Situation und einigen <strong>Leitpunkten</strong>. In telcs eigenem Übungsmaterial möchten zwei Personen zusammen einen Kurs an der Volkshochschule besuchen; die Ideen auf dem Blatt fragen nach dem Kurs, nach Tag und Uhrzeit, nach den Kosten, nach dem Weg dorthin und nach der Anmeldung.',
+          text: 'Der dritte Teil heißt bei g.a.s.t. <strong>„Gemeinsam etwas planen"</strong>. Beide Teilnehmenden bekommen dasselbe Aufgabenblatt mit einer Situation und einigen <strong>Leitpunkten</strong>. Im DTZ-Übungssatz von g.a.s.t. möchten zwei Personen mit ihrem Deutschkurs am Wochenende eine Wanderung organisieren; die Notizen auf dem Blatt fragen: Wohin? Was besichtigen? Übernachten? Essen? Wer soll kommen?',
         },
         {
           type: 'p',
@@ -224,7 +222,7 @@ export const dtzGemeinsamPlanen = {
   faq: [
     {
       q: 'Was steht auf dem Aufgabenblatt für Teil 3?',
-      a: 'Laut telc ein Aufgabenblatt mit Leitpunkten: eine kurze Situation, eine Aufgabe („Planen Sie, was Sie tun möchten") und einige Ideen als Stichwörter, oft mit „…?" am Ende für eigene Ideen.',
+      a: 'Laut g.a.s.t. ein Aufgabenblatt mit Leitpunkten, das beide Teilnehmenden bekommen: eine kurze Situation, eine Aufgabe („Planen Sie gemeinsam, was Sie tun wollen.") und einige Notizen als Stichpunkte, am Ende „…?" für eigene Ideen.',
     },
     {
       q: 'Muss ich alle Leitpunkte besprechen?',
@@ -236,7 +234,7 @@ export const dtzGemeinsamPlanen = {
     },
     {
       q: 'Wie ist Teil 3 im DTZ im Vergleich zu telc B1?',
-      a: 'Sehr ähnlich: Auch in telc Deutsch B1 gibt es den Teil „Gemeinsam etwas planen". Die Situationen im DTZ kommen stärker aus dem Alltag in Deutschland, etwa Volkshochschule, Nachbarschaft oder Kinder.',
+      a: 'Sehr ähnlich: Auch in telc Deutsch B1 gibt es den Teil „Gemeinsam etwas planen". Im DTZ gibt es keine Vorbereitungszeit, und die Situationen kommen stärker aus dem Alltag in Deutschland, etwa ein Ausflug mit dem Deutschkurs.',
     },
     {
       q: 'Was passiert, wenn meine Partnerin sehr schwach ist?',

@@ -7,22 +7,24 @@
 //
 // FACTS (checked 2026-12-11 against documents read in full: the BAMF page
 // "Abschlussprüfung", the g.a.s.t. page "Der DTZ auf einen Blick" and the g.a.s.t.
-// DTZ Übungssatz 1 Erwachsene, Oktober 2026; the telc Übungstest 2 DTZ only as a
-// preview of its overview pages. The "Auf jeden Fall" PDF was read on 2026-10-26
-// and not opened again. g.a.s.t. has run the DTZ since 2023.):
+// DTZ Übungssatz 1 Erwachsene, Oktober 2026):
+//   - g.a.s.t. has been commissioned with the administration and conduct of the
+//     DTZ since 2023 (Übungssatz, Impressum).
 //   - BAMF: the oral part takes about 15 minutes; you introduce yourself and
 //     talk about given topics with the examiners and another candidate.
 //   - g.a.s.t.: about 16 minutes, no preparation time; Teil 2 about 6 minutes for
 //     both candidates together. The sources differ, so the page names both.
 //   - Overall result: the level is needed in Sprechen and in at least one further
 //     part; for B1 g.a.s.t. also asks for at least A2 in the remaining part.
-//   - telc DTZ Übungstest: Teil 1A Über sich
-//     sprechen (task sheet with keywords), 1B Auf Nachfragen reagieren, Teil 2A
-//     Über Erfahrungen sprechen (task sheet with a picture), 2B Auf Nachfragen
-//     reagieren (examiner questions), Teil 3 Gemeinsam etwas planen.
-//   - telc's "Auf jeden Fall" DTZ practice test quotes the Teil 2 prompts: what
-//     do you see on the photo, what situation does it show, what experience
-//     have you had with it — with examiner questions at A2 and B1.
+//   - g.a.s.t. Übungssatz (overview table, Information "Mündliche Prüfung", task
+//     sheets): Teil 1A Über sich sprechen (Aufgabenblatt mit Stichworten), 1B Auf
+//     Nachfragen reagieren (Prüferfragen), Teil 2A Über Erfahrungen sprechen
+//     (Aufgabenblatt mit Bildimpuls; the two pictures differ), 2B Auf Nachfragen
+//     reagieren (Prüferfragen at level A2 and B1), Teil 3 Gemeinsam etwas planen.
+//     The Teil 2 prompts: Sie haben in einer Zeitschrift ein Foto gefunden. Was
+//     sehen Sie auf dem Foto? Was für eine Situation zeigt dieses Bild? Welche
+//     Erfahrungen haben Sie damit? The earlier telc DTZ practice tests are no
+//     longer the source.
 // The picture situation, model answer and Redemittel are our own material.
 
 export const dtzSprechenBild = {
@@ -40,7 +42,7 @@ export const dtzSprechenBild = {
     'Im zweiten Teil der mündlichen DTZ-Prüfung bekommen Sie <strong>ein Foto</strong>. Sie beschreiben, was Sie sehen, sagen, welche Situation das Bild zeigt, und erzählen dann von <strong>Ihren eigenen Erfahrungen</strong>. Danach stellen die Prüfenden Fragen. Dieser Leitfaden zeigt, wie Sie Ihre Redezeit von etwa drei Minuten (einschließlich der Nachfragen) sinnvoll füllen.',
   datePublished: '2026-10-26',
   answer:
-    'Im DTZ Sprechen Teil 2 sprechen Sie anhand eines Fotos über ein Alltagsthema. Laut telc beschreiben Sie zuerst, was auf dem Foto zu sehen ist und welche Situation es zeigt, dann erzählen Sie von Ihren eigenen Erfahrungen damit. Anschließend reagieren Sie auf Fragen der Prüfenden. Ein sicheres Schema: Was sehe ich? Was passiert hier? Was habe ich selbst erlebt? Was ist in meinem Heimatland anders? Die ganze mündliche Prüfung dauert nach g.a.s.t., dem Anbieter des DTZ, ca. 16 Minuten, nach dem BAMF rund 15 Minuten.',
+    'Im DTZ Sprechen Teil 2 sprechen Sie anhand eines Fotos über ein Alltagsthema. Laut g.a.s.t., die den DTZ seit 2023 durchführt, beschreiben Sie zuerst, was auf dem Foto zu sehen ist und welche Situation es zeigt, dann erzählen Sie von Ihren eigenen Erfahrungen damit. Anschließend reagieren Sie auf Fragen der Prüfenden. Ein sicheres Schema: Was sehe ich? Was passiert hier? Was habe ich selbst erlebt? Was ist in meinem Heimatland anders? Die ganze mündliche Prüfung dauert nach g.a.s.t. ca. 16 Minuten, nach dem BAMF rund 15 Minuten.',
   factsCheckedOn: '2026-12-11',
   sources: [
     { label: 'BAMF — Abschlussprüfung (DTZ)', url: 'https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Integrationskurse/Abschlusspruefung/abschlusspruefung-node.html' },
@@ -52,8 +54,6 @@ export const dtzSprechenBild = {
       label: 'g.a.s.t.: DTZ Übungssatz 1 Erwachsene (Oktober 2026)',
       url: 'https://gast.de/fileadmin/gast.de/GAST/5_DTZ/PDF/DTZ_UEbungssatz_1_Erwachsene.pdf',
     },
-    { label: 'telc — Übungstest 2 DTZ (PDF, Vorschau mit den Übersichtsseiten)', url: 'https://shop.telc.net/media/catalog/product/file//5/0/5010-b00-030101_barrierefrei_bib.pdf' },
-    { label: 'telc — Übungstest DTZ, Auf jeden Fall B1.2 (PDF, am 2026-10-26 gelesen, nicht erneut geprüft)', url: 'https://www.telc.net/fileadmin/user_upload/Downloads_Verlag/Auf_jeden_Fall/Uebungstests/Auf_jeden_Fall_B1.2_UEbungstest_DTZ.pdf' },
   ],
 
   sections: [
@@ -63,7 +63,7 @@ export const dtzSprechenBild = {
       blocks: [
         {
           type: 'p',
-          text: 'Die mündliche Prüfung des DTZ dauert laut BAMF rund 15 Minuten, laut g.a.s.t. (dem Anbieter des DTZ) ca. 16 Minuten. Eine Vorbereitungszeit gibt es nicht. Sie sprechen mit den Prüfenden und einer anderen Person, die die Prüfung ablegt. Die Teile laut telc:',
+          text: 'Die mündliche Prüfung des DTZ dauert laut BAMF rund 15 Minuten, laut g.a.s.t., die den DTZ seit 2023 durchführt, ca. 16 Minuten. Eine Vorbereitungszeit gibt es nicht. Sie sprechen mit den Prüfenden und einer anderen Person, die die Prüfung ablegt. Die Teile laut g.a.s.t.:',
         },
         {
           type: 'table',
@@ -71,14 +71,14 @@ export const dtzSprechenBild = {
           rows: [
             ['Teil 1A', 'Über sich sprechen', 'Aufgabenblatt mit Stichworten'],
             ['Teil 1B', 'Auf Nachfragen reagieren', 'Fragen der Prüfenden'],
-            ['Teil 2A', 'Über Erfahrungen sprechen', 'Aufgabenblatt mit einem Foto'],
+            ['Teil 2A', 'Über Erfahrungen sprechen', 'Aufgabenblatt mit Bildimpuls (einem Foto)'],
             ['Teil 2B', 'Auf Nachfragen reagieren', 'Fragen der Prüfenden'],
             ['Teil 3', 'Gemeinsam etwas planen', 'Aufgabenblatt mit Leitpunkten'],
           ],
         },
         {
           type: 'p',
-          text: 'In Teil 2 bekommen Sie und Ihre Partnerin unterschiedliche Fotos. In telcs Übungsmaterial lautet die Aufgabe sinngemäß: Sie haben in einer Zeitschrift ein Foto gefunden. Berichten Sie kurz, was Sie auf dem Foto sehen und was für eine Situation das Bild zeigt. Danach erzählen Sie, welche Erfahrungen Sie damit haben.',
+          text: 'In Teil 2 bekommen Sie und Ihre Partnerin unterschiedliche Fotos. Im DTZ-Übungssatz von g.a.s.t. lautet die Aufgabe sinngemäß: Sie haben in einer Zeitschrift ein Foto gefunden. Berichten Sie kurz, was Sie auf dem Foto sehen und was für eine Situation das Bild zeigt. Danach erzählen Sie, welche Erfahrungen Sie damit haben.',
         },
         {
           type: 'callout',
@@ -260,7 +260,7 @@ export const dtzSprechenBild = {
     },
     {
       q: 'Bekommen beide Teilnehmenden dasselbe Foto?',
-      a: 'In den telc-Übungstests haben Teilnehmende A und B unterschiedliche Aufgabenblätter mit eigenen Fotos zum Thema. Jede Person spricht über ihr eigenes Bild.',
+      a: 'Nein. Laut g.a.s.t. erhalten beide Teilnehmenden ein Bild zu einem Thema, die Bilder sind aber unterschiedlich. Jede Person spricht über ihr eigenes Bild.',
     },
     {
       q: 'Was mache ich, wenn ich das Foto nicht verstehe?',
