@@ -58,22 +58,22 @@ test('every door follows its trailing-slash case', () => {
   assert.throws(() => onsiteHref('signup', 'instagram', 'x'), /unknown source/, 'channels are tagged links, not on-site doors');
 });
 
-test('an on-site door is never an acquisition touch: no first, no last, an earlier touch is kept (AN-004)', () => {
-  // Superseded 2026-12 (AN-004): the door used to be filed as surface / onsite / slug,
-  // which recorded a direct visitor as coming from an internal source. A ref or utm on a
-  // navigation from our own site now attributes nothing (public/attribution.js).
+test('the classifier files a door as surface / onsite / slug and keeps an earlier first touch', () => {
   for (const source of ONSITE_SOURCES) {
     for (const door of Object.keys(DOORS)) {
       const href = onsiteHref(door, source, 'modal-verbs');
-      assert.equal(land(href), null, `${href}: a direct visitor stays untracked`);
-      const earlier = { first: { source: 'google', medium: 'organic', landing: '/grammar/a1.2/modal-verbs/' }, last: { source: 'google', medium: 'organic' } };
-      const googler = land(href, { stored: earlier });
-      assert.deepEqual(googler, earlier, 'first and last touch are both left alone');
+      const fresh = land(href);
+      assert.equal(fresh.first.source, source, href);
+      assert.equal(fresh.first.medium, ONSITE_MEDIUM, `${href}: a bare ?ref= would default to "social"`);
+      assert.equal(fresh.first.content, 'modal-verbs', `${href}: the page that converted must be kept`);
+      assert.equal(fresh.first.referrer, null, 'our own host is never a referrer');
+      const googler = land(href, { stored: { first: { source: 'google', medium: 'organic', landing: '/grammar/a1.2/modal-verbs/' }, last: { source: 'google', medium: 'organic' } } });
+      assert.equal(googler.first.source, 'google', 'first touch is never overwritten');
+      assert.equal(googler.first.landing, '/grammar/a1.2/modal-verbs/');
+      assert.equal(googler.last.source, source);
+      assert.equal(googler.last.content, 'modal-verbs');
     }
   }
-  // The same label arriving from outside (a link the owner posted) is still a touch.
-  const posted = land(onsiteHref('signup', 'leitfaden', 'x'), { referrer: 'https://t.me/deutschmeister' });
-  assert.equal(posted.first.source, 'leitfaden');
 });
 
 test('the surface is read from the page path for grammar, guides and the Arabic start page', () => {
@@ -169,13 +169,11 @@ test('the grammar hub and the nav carry the surface', () => {
   assert.doesNotMatch(layout, /href="\/signup"/, 'a nav signup button bypasses the surface tag');
 });
 
-test('a campaign label travels with the door; filed as a touch only when the link arrives from outside', () => {
+test('a campaign label travels with the door and is filed as the touch campaign', () => {
   // The exam long-tail guides (d2, 2026-10-26) count each waitlist by
-  // utm_campaign on an attributed door. Since AN-004 an on-site click is no touch,
-  // so the label is filed only when the same link is opened from outside.
+  // utm_campaign on an attributed door, so profiles.acquisition_campaign holds it.
   const href = onsiteHref('signup', 'leitfaden', 'dtz-brief-vermieter', 'dtz-waitlist');
-  assert.equal(land(href), null);
-  const fresh = land(href, { referrer: '' });
+  const fresh = land(href);
   assert.equal(fresh.first.source, 'leitfaden');
   assert.equal(fresh.first.medium, ONSITE_MEDIUM);
   assert.equal(fresh.first.campaign, 'dtz-waitlist');

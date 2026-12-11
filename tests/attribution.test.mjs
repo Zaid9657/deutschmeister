@@ -238,29 +238,33 @@ test('a Google sign-in return never overwrites an existing first or last touch',
   assert.equal(after.last.source, 'telegram');
 });
 
-// AN-004: an on-site door label (?ref=level-test, ?ref=save-progress-first) arrives on a
-// navigation from our own site. That is not an acquisition touch, whatever the label says.
-test('a ref or utm on a same-origin navigation is an on-site door, not a touch', () => {
-  for (const [search, referrer] of [
-    ['?ref=level-test', 'https://deutsch-meister.de/dashboard'],
-    ['?ref=save-progress-first', 'https://www.deutsch-meister.de/course/a1.1'],
-    ['?utm_source=level-test&utm_medium=onsite', 'https://deutsch-meister.de/'],
-    ['?ref=level-test', 'http://localhost:5173/pricing'],
-  ]) {
-    const { stored } = load({ search, referrer, path: '/signup' });
-    assert.equal(stored(), null, `${search} from ${referrer} must not create a touch`);
-  }
+// AN-004 (round 2): a ref without a medium that is followed on our own site is an
+// on-site door (medium onsite), not a social channel. Everything else is as before.
+test('own-site referrer + a bare ref is filed as medium onsite, with the label as source', () => {
+  const s = load({ search: '?ref=level-test', referrer: 'https://deutsch-meister.de/dashboard', path: '/signup' }).stored();
+  assert.equal(s.first.source, 'level-test');
+  assert.equal(s.first.medium, 'onsite');
+  assert.equal(s.first.referrer, null);
+  assert.equal(load({ search: '?ref=save-progress-first', referrer: 'https://www.deutsch-meister.de/course/a1.1' }).stored().first.medium, 'onsite');
 });
 
-test('an on-site door never overwrites first or last touch', () => {
+test('an explicit utm_medium always wins, on our site or off it', () => {
+  const s = load({ search: '?ref=grammar&utm_medium=onsite&utm_content=modal-verbs', referrer: 'https://deutsch-meister.de/grammar/a1.2/modal-verbs/' }).stored();
+  assert.equal(s.first.source, 'grammar');
+  assert.equal(s.first.medium, 'onsite');
+  assert.equal(s.first.content, 'modal-verbs');
+  assert.equal(load({ search: '?ref=telegram&utm_medium=email', referrer: 'https://deutsch-meister.de/x' }).stored().first.medium, 'email');
+});
+
+test('a ref from outside or with no referrer keeps the social default', () => {
+  assert.equal(load({ search: '?ref=telegram', referrer: 'https://t.me/x' }).stored().first.medium, 'social');
+  assert.equal(load({ search: '?ref=telegram' }).stored().first.medium, 'social');
+});
+
+test('an on-site door never overwrites the first touch; it refreshes last as before', () => {
   const touch = { source: 'google', medium: 'organic', at: '2026-12-01T00:00:00.000Z' };
   const after = load({ search: '?ref=level-test', referrer: 'https://deutsch-meister.de/x', stored: { first: touch, last: touch } }).stored();
   assert.equal(after.first.source, 'google');
-  assert.equal(after.last.source, 'google');
-});
-
-test('a ref from outside or with no referrer stays a touch', () => {
-  assert.equal(load({ search: '?ref=telegram' }).stored().first.source, 'telegram');
-  assert.equal(load({ search: '?ref=telegram', referrer: 'https://t.me/x' }).stored().first.source, 'telegram');
-  assert.equal(load({ search: '?ref=newsletter', referrer: 'https://mail.example.org/' }).stored().first.source, 'newsletter');
+  assert.equal(after.last.source, 'level-test');
+  assert.equal(after.last.medium, 'onsite');
 });

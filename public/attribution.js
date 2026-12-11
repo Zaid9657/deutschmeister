@@ -131,17 +131,15 @@
   function parse(search, referrer, path, now) {
     var params;
     try { params = new URLSearchParams(search || ''); } catch { params = new URLSearchParams(); }
-    // A ref/utm that arrives on a navigation from our own site is an on-site door
-    // (?ref=level-test, ?ref=save-progress-first), not a link that brought the visitor.
-    // Rule, not a list of labels: same-origin referrer means no touch.
     var fromOwnSite = !!referrer && isOwn(hostOf(referrer));
-    if (fromOwnSite) return null;
     var source = clean(params.get('utm_source')) || clean(params.get('ref'));
     var touch = null;
     if (source) {
       touch = {
         source: source,
-        medium: clean(params.get('utm_medium')) || (params.get('utm_source') ? null : 'social'),
+        // No medium given: a link followed on our own site is an on-site door, never "social"
+        // (?ref=level-test). From outside or with no referrer a bare ?ref= stays social.
+        medium: clean(params.get('utm_medium')) || (params.get('utm_source') ? null : (fromOwnSite ? 'onsite' : 'social')),
         campaign: clean(params.get('utm_campaign')),
         content: clean(params.get('utm_content')),
         term: clean(params.get('utm_term')),
