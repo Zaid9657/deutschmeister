@@ -94,3 +94,19 @@ test('X-Ray omits nonexistent, unpublished and non-string grammar suggestions', 
   }
   assert.equal(grammarTopicLink('hidden-topic', [{ slug: 'hidden-topic', sub_level: 'A1.1', is_published: false }]), null);
 });
+
+// LEARN-007 (website programme, 2026-12): the prompt's slug list was written
+// against an older slug set, so 6 of its 14 slugs never resolved and those words
+// got no "Learn more" link. Every slug the model may suggest must be a published page.
+test('every grammar topic slug the X-Ray prompt offers resolves to a published grammar page', () => {
+  const fn = readFileSync(new URL('../netlify/functions/analyze-sentence.mjs', import.meta.url), 'utf8');
+  const list = fn.match(/grammar topic slug from this list: \[([^\]]+)\]/);
+  assert.ok(list, 'the prompt carries its slug list');
+  const slugs = list[1].split(',').map((s) => s.trim()).filter(Boolean);
+  assert.ok(slugs.length >= 14, 'the list was parsed');
+  assert.equal(new Set(slugs).size, slugs.length, 'no duplicate slug');
+  const dead = slugs.filter((slug) => grammarTopicLink(slug, topics) === null);
+  assert.deepEqual(dead, [], 'offered by the prompt but not a published page');
+  // Main-clause word order (verb second) needs its own target; subordinate-word-order is verb-final only.
+  assert.ok(slugs.includes('basic-sentence-structure') && slugs.includes('subordinate-word-order'));
+});

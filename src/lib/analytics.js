@@ -21,6 +21,22 @@ let loading = null; // in-flight import, so concurrent callers share one fetch
 // event (about an hour later). Kept in memory only, applied right after init
 // (which itself requires consent), cleared on sign-out and on withdrawal.
 let pendingIdentity = null;
+// Events fired while the lazy posthog-js import is still downloading (a
+// confirmation link, a fast reload). Queued only while the visitor has accepted
+// analytics, in memory only, bounded, sent right after init, discarded on
+// sign-out, on withdrawal and when init finds no consent.
+const MAX_QUEUED = 50;
+let pendingEvents = [];
+// identify() carries the user id plus these non-personal traits and nothing else:
+// never the email, a name or any other personal data.
+const IDENTIFY_TRAITS = ['signup_date'];
+
+function safeTraits(traits) {
+  const out = {};
+  if (!traits || typeof traits !== 'object') return out;
+  for (const k of IDENTIFY_TRAITS) if (traits[k] !== undefined && traits[k] !== null) out[k] = traits[k];
+  return out;
+}
 
 // Same consent flag the cookie banner (public/consent.js) writes for GA.
 function hasConsent() {
@@ -42,7 +58,10 @@ export async function initAnalytics() {
 
   loading = import('posthog-js')
     .then((mod) => {
-      if (!hasConsent()) return;
+      if (!hasConsent()) {
+        pendingEvents = [];
+        return;
+      }
       posthog = mod.default;
       posthog.init(key, {
         api_host: host || 'https://us.i.posthog.com',
@@ -63,6 +82,9 @@ export async function initAnalytics() {
       const identity = pendingIdentity;
       pendingIdentity = null;
       if (identity && hasConsent()) posthog.identify(identity.userId, identity.traits);
+      const queued = pendingEvents;
+      pendingEvents = [];
+      if (hasConsent()) for (const e of queued) posthog.capture(e.event, e.props);
     })
     .catch((err) => {
       // Analytics must never break the app — a blocked or failed chunk is fine.
@@ -75,7 +97,8 @@ export async function initAnalytics() {
   return loading;
 }
 
-export function identify(userId, traits) {
+export function identify(userId, rawTraits) {
+  const traits = safeTraits(rawTraits);
   if (!initialized || !posthog) {
     // Not sent anywhere: initAnalytics applies it once consent has loaded PostHog.
     pendingIdentity = { userId, traits };
@@ -112,18 +135,30 @@ function mirrorToGa(event, props) {
 
 export function track(event, props) {
   mirrorToGa(event, props);
-  if (!hasConsent() || !initialized || !posthog) return;
-  posthog.capture(event, props);
+  if (!hasConsent()) {
+    pendingEvents = [];
+    return;
+  }
+  // The same sanitising the GA copy gets: allowed keys, short non-personal values.
+  const safe = sanitizeProps(props);
+  if (!initialized || !posthog) {
+    // Consent is given but the chunk has not arrived: keep a bounded backlog.
+    if (key && pendingEvents.length < MAX_QUEUED) pendingEvents.push({ event, props: safe });
+    return;
+  }
+  posthog.capture(event, safe);
 }
 
 export function resetAnalytics() {
   pendingIdentity = null;
+  pendingEvents = [];
   if (!initialized || !posthog) return;
   posthog.reset();
 }
 
 export function withdrawAnalytics() {
   pendingIdentity = null;
+  pendingEvents = [];
   if (!initialized || !posthog) return;
   posthog.reset();
   posthog.opt_out_capturing?.();

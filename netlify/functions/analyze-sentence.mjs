@@ -41,7 +41,7 @@ For each meaningful unit (words that belong together like "dem Kind", "die Mutte
 - Identify its case if applicable (nominative, accusative, dative, genitive, or null)
 - Provide a brief English translation
 - Explain WHY it has that role/case in 1-2 sentences
-- Suggest a relevant grammar topic slug from this list: [nominative-case, accusative-case, dative-case, genitive-case, word-order, articles, verb-conjugation, prepositions-accusative, prepositions-dative, two-way-prepositions, modal-verbs, separable-verbs, negation, adjective-endings]
+- Suggest a relevant grammar topic slug from this list: [nominative-case, accusative-intro, dative-case, genitive-case, basic-sentence-structure, subordinate-word-order, definite-articles, indefinite-articles, present-tense-regular, prepositions-accusative, prepositions-dative, two-way-prepositions, modal-verbs-intro, separable-verbs, negation, adjective-endings-intro]
 
 Also provide:
 - One key insight about the sentence (something interesting about word order, emphasis, or grammar)
