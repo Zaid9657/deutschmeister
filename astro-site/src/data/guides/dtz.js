@@ -30,7 +30,7 @@ export const dtz = {
     'Der <strong>Deutsch-Test für Zuwanderer</strong> ist die Abschlussprüfung des Integrationskurses — und funktioniert anders als telc oder Goethe. Er ist <strong>skaliert</strong>: Er prüft A2 und B1 in einer Prüfung. Du erhältst drei Teilergebnisse – „Hören und Lesen", „Schreiben" und „Sprechen" –, jeweils B1, A2 oder unter A2. Daraus ergibt sich ein Zertifikat A2 oder B1 oder, wenn die Voraussetzungen nicht erfüllt sind, kein Zertifikat. Dieser Leitfaden erklärt, was das praktisch heißt, wie die Prüfung abläuft und wie du dich gezielt vorbereitest.',
   datePublished: '2026-08-22',
   answer:
-    'Der Deutsch-Test für Zuwanderer (DTZ) prüft A2 und B1 in einer Prüfung. Du erhältst drei Teilergebnisse (Hören und Lesen, Schreiben, Sprechen), jeweils B1, A2 oder unter A2. Daraus ergibt sich ein Zertifikat A2 oder B1. Liegt dein Ergebnis unter A2, bekommst du kein Zertifikat, sondern einen Ergebnisbogen. Der schriftliche Teil dauert insgesamt rund 100 Minuten. Für die mündliche Paarprüfung nennt g.a.s.t., der Anbieter des DTZ, ca. 16 Minuten, das BAMF rund 15 Minuten.',
+    'Der Deutsch-Test für Zuwanderer (DTZ) prüft A2 und B1 in einer Prüfung. Du erhältst drei Teilergebnisse (Hören und Lesen, Schreiben, Sprechen), jeweils B1, A2 oder unter A2. Daraus ergibt sich ein Zertifikat A2 oder B1. Liegt dein Gesamtergebnis unter A2, bekommst du kein Zertifikat, sondern einen Ergebnisbogen. Der schriftliche Teil dauert insgesamt rund 100 Minuten. Für die mündliche Paarprüfung nennt g.a.s.t., der Anbieter des DTZ, ca. 16 Minuten, das BAMF rund 15 Minuten.',
   factsCheckedOn: '2026-12-11',
   sources: [
     {
@@ -80,11 +80,11 @@ export const dtz = {
         },
         {
           type: 'p',
-          text: 'Praktisch heißt das: Du kannst zum Beispiel in „Hören und Lesen" B1 erreichen und im „Schreiben" A2. Hören und Lesen werden zusammen gewertet (45 Aufgaben). Ein Ergebnis unter B1 ist nicht automatisch ein Misserfolg: Auch mit A2 bekommst du ein Zertifikat. Liegt dein Ergebnis unter A2, bekommst du kein Zertifikat, sondern einen Ergebnisbogen. Nach g.a.s.t. ist das schon der Fall, wenn du im Prüfungsteil „Sprechen" unter A2 bleibst.',
+          text: 'Praktisch heißt das: Du kannst zum Beispiel in „Hören und Lesen" B1 erreichen und im „Schreiben" A2. Hören und Lesen werden zusammen gewertet (45 Aufgaben). Ein Ergebnis unter B1 ist nicht automatisch ein Misserfolg: Auch mit A2 bekommst du ein Zertifikat. Liegt dein Gesamtergebnis unter A2, bekommst du kein Zertifikat, sondern einen Ergebnisbogen. Nach g.a.s.t. ist das schon der Fall, wenn du im Prüfungsteil „Sprechen" unter A2 bleibst.',
         },
         {
           type: 'p',
-          text: 'Für das Gesamtergebnis brauchst du die Stufe immer im Prüfungsteil „Sprechen" und in mindestens einem weiteren Teil. Für B1 verlangt g.a.s.t. außerdem mindestens A2 im verbleibenden Teil.',
+          text: 'Für das Gesamtergebnis brauchst du die jeweilige Stufe (A2 oder B1) immer im Prüfungsteil „Sprechen" und in mindestens einem weiteren Teil. Für B1 verlangt g.a.s.t. außerdem mindestens A2 im verbleibenden Teil.',
         },
         {
           type: 'p',
@@ -223,7 +223,7 @@ export const dtz = {
           items: [
             {
               title: 'Nur auf B1 schauen und „Sprechen" vernachlässigen',
-              body: 'Der DTZ ist skaliert. Für das Gesamtergebnis brauchst du die Stufe immer im Prüfungsteil „Sprechen"; bleibst du dort nach g.a.s.t. unter A2, gibt es kein Zertifikat. Verteile die Lernzeit deshalb nicht gleichmäßig, sondern investiere dort, wo ein Teilergebnis noch zwischen A2 und B1 kippen kann.',
+              body: 'Der DTZ ist skaliert. Für das Gesamtergebnis brauchst du die jeweilige Stufe (A2 oder B1) immer auch im Prüfungsteil „Sprechen". Bleibst du dort unter A2, gibt es nach g.a.s.t. kein Zertifikat. Verteile die Lernzeit deshalb nicht gleichmäßig, sondern investiere dort, wo ein Teilergebnis noch zwischen A2 und B1 kippen kann.',
             },
             {
               title: 'Erst nach der Prüfung klären, was verlangt wird',
@@ -251,7 +251,7 @@ export const dtz = {
       blocks: [
         {
           type: 'p',
-          text: 'Der DTZ prüft Hören, Lesen, Schreiben und Sprechen. Bewertet werden drei Teilergebnisse: Hören und Lesen zusammen, Schreiben und Sprechen. Genau dafür lässt sich gezielt üben — mit einer Plattform, die von einem Team von Ärzten in Deutschland gebaut wurde, die den Weg durch die deutschen Sprachprüfungen selbst gegangen sind:',
+          text: 'Der DTZ prüft Hören, Lesen, Schreiben und Sprechen. Daraus ergeben sich drei Teilergebnisse: „Hören und Lesen" (zusammen), „Schreiben" und „Sprechen". Genau dafür lässt sich gezielt üben — mit einer Plattform, die von einem Team von Ärzten in Deutschland gebaut wurde, die den Weg durch die deutschen Sprachprüfungen selbst gegangen sind:',
         },
         {
           type: 'cards',
@@ -293,7 +293,7 @@ export const dtz = {
     },
     {
       q: 'Kann man beim DTZ durchfallen?',
-      a: 'Ein Ergebnis unter B1 ist nicht automatisch ein Misserfolg: Auch mit A2 bekommst du ein Zertifikat. Liegt dein Ergebnis unter A2, bekommst du kein Zertifikat, sondern einen Ergebnisbogen; nach g.a.s.t. ist das schon der Fall, wenn du im Prüfungsteil „Sprechen" unter A2 bleibst. Ob dein Ergebnis für deinen Zweck ausreicht — Einbürgerung, Aufenthalt, Kursabschluss —, entscheidet die zuständige Stelle. Kläre das vorher.',
+      a: 'Ein Ergebnis unter B1 ist nicht automatisch ein Misserfolg: Auch mit A2 bekommst du ein Zertifikat. Liegt dein Gesamtergebnis unter A2, bekommst du kein Zertifikat, sondern einen Ergebnisbogen; nach g.a.s.t. ist das schon der Fall, wenn du im Prüfungsteil „Sprechen" unter A2 bleibst. Ob dein Ergebnis für deinen Zweck ausreicht — Einbürgerung, Aufenthalt, Kursabschluss —, entscheidet die zuständige Stelle. Kläre das vorher.',
     },
     {
       q: 'Wie lange dauert die DTZ Prüfung?',

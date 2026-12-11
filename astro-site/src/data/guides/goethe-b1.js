@@ -276,7 +276,7 @@ export const goetheB1 = {
   faq: [
     {
       q: 'Kann ich die Module des Goethe-Zertifikats B1 einzeln ablegen?',
-      a: 'Ja. Lesen, Hören, Schreiben und Sprechen können einzeln oder gemeinsam an einem Termin abgelegt werden, und jedes Modul wird separat bewertet. Für jedes bestandene Modul gibt es ein Zertifikat. Module, die du später ablegst oder wiederholst, lassen sich mit früher bestandenen Modulen kombinieren. Auf Antrag und wenn das Prüfungszentrum es organisieren kann, stellt es ein Gesamtzeugnis aus, das deine besten Ergebnisse der vier Module innerhalb eines Jahres aufführt. Frag im Prüfungszentrum nach, bevor du die Prüfung aufteilst.',
+      a: 'Ja. Lesen, Hören, Schreiben und Sprechen können einzeln oder gemeinsam an einem Termin abgelegt werden, und jedes Modul wird separat bewertet. Für jedes bestandene Modul gibt es ein Zertifikat. Module, die du später ablegst oder wiederholst, lassen sich mit früher bestandenen Modulen kombinieren. Auf Antrag und wenn das Prüfungszentrum es organisieren kann, stellt es ein Gesamtzeugnis aus. Darauf stehen die besten Ergebnisse, die du innerhalb eines Jahres in den vier Modulen erreicht hast. Frag im Prüfungszentrum nach, bevor du die Prüfung aufteilst.',
     },
     {
       q: 'Wie viele Punkte braucht man beim Goethe-Zertifikat B1?',
@@ -304,7 +304,7 @@ export const goetheB1 = {
     },
     {
       q: 'Wie läuft die mündliche Prüfung ab?',
-      a: 'Sprechen wird in der Regel als Paarprüfung abgenommen und dauert etwa 15 Minuten, mit rund 15 Minuten Vorbereitungszeit davor. Ihr plant gemeinsam etwas, präsentiert jeweils ein Thema und gebt euch Rückmeldung mit einer Frage. In Ausnahmefällen ist eine Einzelprüfung von etwa 10 Minuten möglich. Bewertet wird auch, wie ihr aufeinander eingeht.',
+      a: 'Sprechen wird in der Regel als Paarprüfung abgenommen und dauert etwa 15 Minuten, mit rund 15 Minuten Vorbereitungszeit davor. Ihr plant gemeinsam etwas, präsentiert jeweils ein Thema, gebt euch gegenseitig eine Rückmeldung und stellt eine Frage dazu. In Ausnahmefällen ist eine Einzelprüfung von etwa 10 Minuten möglich. Bewertet wird auch, wie ihr aufeinander eingeht.',
     },
   ],
 

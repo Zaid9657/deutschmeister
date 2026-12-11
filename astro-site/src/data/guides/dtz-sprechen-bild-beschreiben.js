@@ -272,7 +272,7 @@ export const dtzSprechenBild = {
     },
     {
       q: 'Zählt Sprechen beim DTZ besonders viel?',
-      a: 'Ja. Für das Gesamtergebnis brauchen Sie die Stufe immer im Prüfungsteil „Sprechen" und in mindestens einem weiteren Teil. Für B1 verlangt g.a.s.t. außerdem mindestens A2 im verbleibenden Teil. Sprechen ist also immer dabei.',
+      a: 'Ja. Für das Gesamtergebnis brauchen Sie die jeweilige Stufe (A2 oder B1) immer im Prüfungsteil „Sprechen" und in mindestens einem weiteren Teil. Für B1 verlangt g.a.s.t. außerdem mindestens A2 im verbleibenden Teil. Sprechen ist also immer dabei.',
     },
   ],
 
