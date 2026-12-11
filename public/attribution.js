@@ -131,6 +131,11 @@
   function parse(search, referrer, path, now) {
     var params;
     try { params = new URLSearchParams(search || ''); } catch { params = new URLSearchParams(); }
+    // A ref/utm that arrives on a navigation from our own site is an on-site door
+    // (?ref=level-test, ?ref=save-progress-first), not a link that brought the visitor.
+    // Rule, not a list of labels: same-origin referrer means no touch.
+    var fromOwnSite = !!referrer && isOwn(hostOf(referrer));
+    if (fromOwnSite) return null;
     var source = clean(params.get('utm_source')) || clean(params.get('ref'));
     var touch = null;
     if (source) {

@@ -237,3 +237,30 @@ test('a Google sign-in return never overwrites an existing first or last touch',
   assert.equal(after.first.source, 'telegram');
   assert.equal(after.last.source, 'telegram');
 });
+
+// AN-004: an on-site door label (?ref=level-test, ?ref=save-progress-first) arrives on a
+// navigation from our own site. That is not an acquisition touch, whatever the label says.
+test('a ref or utm on a same-origin navigation is an on-site door, not a touch', () => {
+  for (const [search, referrer] of [
+    ['?ref=level-test', 'https://deutsch-meister.de/dashboard'],
+    ['?ref=save-progress-first', 'https://www.deutsch-meister.de/course/a1.1'],
+    ['?utm_source=level-test&utm_medium=onsite', 'https://deutsch-meister.de/'],
+    ['?ref=level-test', 'http://localhost:5173/pricing'],
+  ]) {
+    const { stored } = load({ search, referrer, path: '/signup' });
+    assert.equal(stored(), null, `${search} from ${referrer} must not create a touch`);
+  }
+});
+
+test('an on-site door never overwrites first or last touch', () => {
+  const touch = { source: 'google', medium: 'organic', at: '2026-12-01T00:00:00.000Z' };
+  const after = load({ search: '?ref=level-test', referrer: 'https://deutsch-meister.de/x', stored: { first: touch, last: touch } }).stored();
+  assert.equal(after.first.source, 'google');
+  assert.equal(after.last.source, 'google');
+});
+
+test('a ref from outside or with no referrer stays a touch', () => {
+  assert.equal(load({ search: '?ref=telegram' }).stored().first.source, 'telegram');
+  assert.equal(load({ search: '?ref=telegram', referrer: 'https://t.me/x' }).stored().first.source, 'telegram');
+  assert.equal(load({ search: '?ref=newsletter', referrer: 'https://mail.example.org/' }).stored().first.source, 'newsletter');
+});
