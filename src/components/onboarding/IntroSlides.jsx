@@ -179,9 +179,10 @@ export default function IntroSlides({ onComplete, requestedPath = null }) {
                 <slide.icon className="w-8 h-8 text-white" aria-hidden="true" />
               </div>
 
-              <h2 className="font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] text-ink mb-4">
+              {/* The tour is the whole page, so its title is the page heading (NAV-012). */}
+              <h1 className="font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] text-ink mb-4">
                 {slide.isFinal && goalAction ? copy.nextTitle : copy[slide.headline]}
-              </h2>
+              </h1>
 
               {slide.body && (
                 <p className="text-[0.9375rem] leading-relaxed text-graphite sm:text-base mb-6">{slide.isFinal && goalAction ? goalAction.href === '/level-test/' ? copy.placementBody : copy.taskBody : copy[slide.body]}</p>
