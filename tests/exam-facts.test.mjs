@@ -62,7 +62,8 @@ test('a DTZ oral time is never given with one figure only (g.a.s.t. 16, BAMF 15)
 
 test('the telc B1 guide states the retake rule, not a deferral to the centre', () => {
   const blob = text(getGuide('telc-b1'));
-  assert.match(blob, /Kalenderjahr/, 'telc retake rule (same or following calendar year) missing');
+  assert.match(blob, /zwölf Monaten nach dem Datum (des|deines) Ergebnisbogens/, 'telc retake rule (twelve months from the Ergebnisbogen, Prüfungsregularien 2025 § 7.3) missing');
+  assert.doesNotMatch(blob, /Kalenderjahr/, 'telc retake rule is the pre-2025 calendar-year rule again');
   assert.doesNotMatch(blob, /legt dein Prüfungszentrum fest/, 'telc retake rule is deferred to the centre again');
 });
 
