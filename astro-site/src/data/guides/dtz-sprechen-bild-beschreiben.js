@@ -5,10 +5,18 @@
 // 2026-10-26): "dtz bildbeschreibung", "dtz sprechen teil 2", "dtz bild
 // beschreiben redemittel", "dtz über erfahrungen sprechen".
 //
-// FACTS (checked 2026-10-26 on the vendors' own pages):
+// FACTS (checked 2026-12-11 against documents read in full: the BAMF page
+// "Abschlussprüfung", the g.a.s.t. page "Der DTZ auf einen Blick" and the g.a.s.t.
+// DTZ Übungssatz 1 Erwachsene, Oktober 2026; the telc Übungstest 2 DTZ only as a
+// preview of its overview pages. The "Auf jeden Fall" PDF was read on 2026-10-26
+// and not opened again. g.a.s.t. has run the DTZ since 2023.):
 //   - BAMF: the oral part takes about 15 minutes; you introduce yourself and
 //     talk about given topics with the examiners and another candidate.
-//   - telc DTZ Übungstest: Sprechen about 16 minutes; Teil 1A Über sich
+//   - g.a.s.t.: about 16 minutes, no preparation time; Teil 2 about 6 minutes for
+//     both candidates together. The sources differ, so the page names both.
+//   - Overall result: the level is needed in Sprechen and in at least one further
+//     part; for B1 g.a.s.t. also asks for at least A2 in the remaining part.
+//   - telc DTZ Übungstest: Teil 1A Über sich
 //     sprechen (task sheet with keywords), 1B Auf Nachfragen reagieren, Teil 2A
 //     Über Erfahrungen sprechen (task sheet with a picture), 2B Auf Nachfragen
 //     reagieren (examiner questions), Teil 3 Gemeinsam etwas planen.
@@ -29,15 +37,23 @@ export const dtzSprechenBild = {
     'DTZ Bildbeschreibung, DTZ Sprechen Teil 2, DTZ Bild beschreiben Redemittel, DTZ über Erfahrungen sprechen, DTZ mündliche Prüfung',
   badge: 'Sprechen · DTZ',
   lead:
-    'Im zweiten Teil der mündlichen DTZ-Prüfung bekommen Sie <strong>ein Foto</strong>. Sie beschreiben, was Sie sehen, sagen, welche Situation das Bild zeigt, und erzählen dann von <strong>Ihren eigenen Erfahrungen</strong>. Danach stellen die Prüfenden Fragen. Dieser Leitfaden zeigt, wie Sie Ihre zwei, drei Minuten sinnvoll füllen.',
+    'Im zweiten Teil der mündlichen DTZ-Prüfung bekommen Sie <strong>ein Foto</strong>. Sie beschreiben, was Sie sehen, sagen, welche Situation das Bild zeigt, und erzählen dann von <strong>Ihren eigenen Erfahrungen</strong>. Danach stellen die Prüfenden Fragen. Dieser Leitfaden zeigt, wie Sie Ihre Redezeit von etwa drei Minuten (einschließlich der Nachfragen) sinnvoll füllen.',
   datePublished: '2026-10-26',
   answer:
-    'Im DTZ Sprechen Teil 2 sprechen Sie anhand eines Fotos über ein Alltagsthema. Laut telc beschreiben Sie zuerst, was auf dem Foto zu sehen ist und welche Situation es zeigt, dann erzählen Sie von Ihren eigenen Erfahrungen damit. Anschließend reagieren Sie auf Fragen der Prüfenden. Ein sicheres Schema: Was sehe ich? Was passiert hier? Was habe ich selbst erlebt? Was ist in meinem Heimatland anders? Die ganze mündliche Prüfung dauert etwa 15 bis 16 Minuten.',
-  factsCheckedOn: '2026-10-26',
+    'Im DTZ Sprechen Teil 2 sprechen Sie anhand eines Fotos über ein Alltagsthema. Laut telc beschreiben Sie zuerst, was auf dem Foto zu sehen ist und welche Situation es zeigt, dann erzählen Sie von Ihren eigenen Erfahrungen damit. Anschließend reagieren Sie auf Fragen der Prüfenden. Ein sicheres Schema: Was sehe ich? Was passiert hier? Was habe ich selbst erlebt? Was ist in meinem Heimatland anders? Die ganze mündliche Prüfung dauert nach g.a.s.t., dem Anbieter des DTZ, ca. 16 Minuten, nach dem BAMF rund 15 Minuten.',
+  factsCheckedOn: '2026-12-11',
   sources: [
     { label: 'BAMF — Abschlussprüfung (DTZ)', url: 'https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Integrationskurse/Abschlusspruefung/abschlusspruefung-node.html' },
-    { label: 'telc — Übungstest 2 DTZ (PDF)', url: 'https://shop.telc.net/media/catalog/product/file//5/0/5010-b00-030101_barrierefrei_bib.pdf' },
-    { label: 'telc — Übungstest DTZ, Auf jeden Fall B1.2 (PDF)', url: 'https://www.telc.net/fileadmin/user_upload/Downloads_Verlag/Auf_jeden_Fall/Uebungstests/Auf_jeden_Fall_B1.2_UEbungstest_DTZ.pdf' },
+    {
+      label: 'g.a.s.t.: Der DTZ auf einen Blick',
+      url: 'https://www.gast.de/de/forschung-entwicklung/entwicklung/auftraege/deutsch-test-fuer-zuwanderer-dtz/der-dtz-auf-einen-blick',
+    },
+    {
+      label: 'g.a.s.t.: DTZ Übungssatz 1 Erwachsene (Oktober 2026)',
+      url: 'https://gast.de/fileadmin/gast.de/GAST/5_DTZ/PDF/DTZ_UEbungssatz_1_Erwachsene.pdf',
+    },
+    { label: 'telc — Übungstest 2 DTZ (PDF, Vorschau mit den Übersichtsseiten)', url: 'https://shop.telc.net/media/catalog/product/file//5/0/5010-b00-030101_barrierefrei_bib.pdf' },
+    { label: 'telc — Übungstest DTZ, Auf jeden Fall B1.2 (PDF, am 2026-10-26 gelesen, nicht erneut geprüft)', url: 'https://www.telc.net/fileadmin/user_upload/Downloads_Verlag/Auf_jeden_Fall/Uebungstests/Auf_jeden_Fall_B1.2_UEbungstest_DTZ.pdf' },
   ],
 
   sections: [
@@ -47,7 +63,7 @@ export const dtzSprechenBild = {
       blocks: [
         {
           type: 'p',
-          text: 'Die mündliche Prüfung des DTZ dauert laut BAMF rund 15 Minuten, laut telc-Übungstest etwa 16 Minuten. Sie sprechen mit den Prüfenden und einer anderen Person, die die Prüfung ablegt. Die Teile laut telc:',
+          text: 'Die mündliche Prüfung des DTZ dauert laut BAMF rund 15 Minuten, laut g.a.s.t. (dem Anbieter des DTZ) ca. 16 Minuten. Eine Vorbereitungszeit gibt es nicht. Sie sprechen mit den Prüfenden und einer anderen Person, die die Prüfung ablegt. Die Teile laut telc:',
         },
         {
           type: 'table',
@@ -240,7 +256,7 @@ export const dtzSprechenBild = {
   faq: [
     {
       q: 'Wie lange spreche ich in DTZ Teil 2?',
-      a: 'Eine feste Zeit pro Teil nennen die telc-Übungstests nicht; die ganze mündliche Prüfung dauert etwa 15 bis 16 Minuten. Planen Sie für Ihre Bildbeschreibung mit Erfahrung etwa eine bis zwei Minuten, danach folgen die Fragen.',
+      a: 'Für Teil 2 nennt g.a.s.t. ca. 6 Minuten für beide Teilnehmenden zusammen, also etwa 3 Minuten pro Person einschließlich der Nachfragen. Die ganze mündliche Prüfung dauert nach g.a.s.t. ca. 16 Minuten, nach dem BAMF rund 15 Minuten. Planen Sie für Ihre Bildbeschreibung mit Erfahrung etwa eine bis zwei Minuten, danach folgen die Fragen.',
     },
     {
       q: 'Bekommen beide Teilnehmenden dasselbe Foto?',
@@ -256,7 +272,7 @@ export const dtzSprechenBild = {
     },
     {
       q: 'Zählt Sprechen beim DTZ besonders viel?',
-      a: 'Ja. Laut BAMF erreichen Sie das Gesamtergebnis B1 oder A2 nur, wenn Sie das jeweilige Niveau im Prüfungsteil Sprechen und zusätzlich in „Hören und Lesen" oder „Schreiben" erreichen. Sprechen ist also immer dabei.',
+      a: 'Ja. Für das Gesamtergebnis brauchen Sie die jeweilige Stufe (A2 oder B1) immer im Prüfungsteil „Sprechen" und in mindestens einem weiteren Teil. Für B1 verlangt g.a.s.t. außerdem mindestens A2 im verbleibenden Teil. Sprechen ist also immer dabei.',
     },
   ],
 

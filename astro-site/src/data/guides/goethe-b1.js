@@ -1,16 +1,16 @@
 // Goethe-Zertifikat B1 — written 2026-08-22.
 //
-// FACT SOURCING. goethe.de is blocked by this environment's egress proxy, so
-// the official Durchführungsbestimmungen PDF could not be fetched directly.
-// The module structure, per-module durations and the 60-point pass mark below
-// come from a web search whose summary cited those official PDFs, corroborated
-// across independent exam-centre descriptions. They are the stable, long-
-// standing facts of this exam rather than anything volatile.
+// FACT SOURCING. Checked on 2026-12-11 against three Goethe-Institut PDFs that were
+// read: the Durchführungsbestimmungen B1 (Stand 1. September 2025), the
+// Modellsatz Erwachsene (2. überarbeitete Auflage, Januar 2015) and the
+// Prüfungsordnung (Stand 1. September 2025). The goethe.de HTML pages returned
+// HTTP 403, so they were not read. The word counts and the minutes per writing task
+// exist only in the 2015 Modellsatz; the 2025 Durchführungsbestimmungen give none,
+// and the page says so. The Prüfungsordnung names no expiry date for a certificate.
 //
 // What is deliberately NOT stated: exam fees (set per centre, change without
-// notice), pass rates, and how long a module result stays valid for a
-// combination attempt — that last one varies and belongs to the exam centre.
-// The page renders `factsCheckedOn` and links goethe.de so a reader can check.
+// notice) and pass rates. The page renders `factsCheckedOn` and links the PDFs
+// so a reader can check.
 
 export const goetheB1 = {
   slug: 'goethe-b1',
@@ -26,8 +26,21 @@ export const goetheB1 = {
   datePublished: '2026-08-22',
   answer:
     'Das Goethe-Zertifikat B1 besteht aus vier Modulen: Lesen, Hören, Schreiben und Sprechen. In jedem Modul sind maximal 100 Punkte erreichbar, bestanden ist ein Modul ab 60 Punkten, also 60 %. Die Module lassen sich einzeln ablegen und einzeln wiederholen, und zwischen ihnen wird nicht verrechnet: 95 Punkte im Lesen retten kein Schreiben mit 55 Punkten.',
-  factsCheckedOn: '2026-08-22',
-  sources: [{ label: 'Goethe-Institut', url: 'https://www.goethe.de/de/spr/prf/gzb1.html' }],
+  factsCheckedOn: '2026-12-11',
+  sources: [
+    {
+      label: 'Goethe-Institut: Goethe-Zertifikat B1, Durchführungsbestimmungen (Stand 1. September 2025)',
+      url: 'https://www.goethe.de/pro/relaunch/prf/en/Durchfuehrungsbestimmungen_B1.pdf',
+    },
+    {
+      label: 'Goethe-Institut: Goethe-Zertifikat B1, Modellsatz Erwachsene (2. überarbeitete Auflage, Januar 2015)',
+      url: 'https://www.goethe.de/pro/relaunch/prf/materialien/B1/b1_modellsatz_erwachsene.pdf',
+    },
+    {
+      label: 'Goethe-Institut: Prüfungsordnung (Stand 1. September 2025)',
+      url: 'https://www.goethe.de/pro/relaunch/prf/de/Pruefungsordnung.pdf',
+    },
+  ],
 
   sections: [
     {
@@ -44,7 +57,7 @@ export const goetheB1 = {
         },
         {
           type: 'p',
-          text: 'Das Zertifikat ist zeitlich unbegrenzt gültig. Ob eine Behörde oder ein Arbeitgeber einen Nachweis akzeptiert, der älter als ein oder zwei Jahre ist, entscheidet allerdings die jeweilige Stelle — frag dort nach, bevor du dich auf ein altes Zertifikat verlässt.',
+          text: 'Die Prüfungsordnung des Goethe-Instituts nennt für das Zertifikat kein Ablaufdatum. Ob eine Behörde oder ein Arbeitgeber einen Nachweis akzeptiert, der älter als ein oder zwei Jahre ist, entscheidet allerdings die jeweilige Stelle — frag dort nach, bevor du dich auf ein altes Zertifikat verlässt.',
         },
       ],
     },
@@ -62,9 +75,13 @@ export const goetheB1 = {
           rows: [
             ['Lesen', 'Anzeigen, E-Mails, Meinungstexte, Anleitungen verstehen', 'ca. 65 Min.'],
             ['Hören', 'Alltagsgespräche, Durchsagen, Radiobeiträge verstehen', 'ca. 40 Min.'],
-            ['Schreiben', 'Kurze Mitteilungen und einen längeren Text verfassen', 'ca. 60 Min.'],
-            ['Sprechen', 'Paarprüfung: gemeinsam planen und ein Thema präsentieren', 'ca. 15 Min. (plus ca. 15 Min. Vorbereitung)'],
+            ['Schreiben', 'Drei Aufgaben: E-Mail an eine Freundin oder einen Freund (ca. 80 Wörter, 20 Min.), Meinungsbeitrag (ca. 80 Wörter, 25 Min.), höfliche E-Mail, z. B. an die Kursleitung (ca. 40 Wörter, 15 Min.)', '60 Min. insgesamt'],
+            ['Sprechen', 'Paarprüfung: gemeinsam planen, ein Thema präsentieren, Rückmeldung geben und eine Frage stellen', 'ca. 15 Min. (plus 15 Min. Vorbereitung)'],
           ],
+        },
+        {
+          type: 'p',
+          text: 'Die Wortzahlen und die Zeiten pro Schreibaufgabe stehen im Modellsatz des Goethe-Instituts (2. überarbeitete Auflage, Januar 2015). Die Durchführungsbestimmungen von 2025 nennen sie nicht.',
         },
         {
           type: 'p',
@@ -72,7 +89,7 @@ export const goetheB1 = {
         },
         {
           type: 'callout',
-          text: 'Nutze die Module strategisch: Wenn ein Fertigkeitsbereich klar schwächer ist, leg die drei starken Module zuerst ab und nimm dir für das vierte mehr Zeit. Du wiederholst dann nur dieses eine — nicht die ganze Prüfung.',
+          text: 'Nutze die Module strategisch: Wenn ein Fertigkeitsbereich klar schwächer ist, leg die drei starken Module zuerst ab und nimm dir für das vierte mehr Zeit. Du wiederholst dann nur dieses eine — nicht die ganze Prüfung. Ein Gesamtzeugnis über alle vier Module gibt es dann nur auf Antrag, wenn das Prüfungszentrum es anbietet, und nur für Ergebnisse innerhalb eines Jahres.',
         },
       ],
     },
@@ -141,7 +158,7 @@ export const goetheB1 = {
               title: 'Schreiben und Sprechen — die teuren Module',
               tasks: [
                 'Pro Woche zwei vollständige Schreibaufgaben unter Zeitlimit',
-                'Textsorten trennen üben: kurze Mitteilung vs. längerer Meinungstext',
+                'Textsorten trennen üben: persönliche E-Mail, Meinungsbeitrag und höfliche E-Mail',
                 'Täglich 10 Minuten frei sprechen, ohne Skript',
                 'Die Präsentationsform üben: Thema vorstellen, Meinung begründen, Beispiel geben',
               ],
@@ -259,7 +276,7 @@ export const goetheB1 = {
   faq: [
     {
       q: 'Kann ich die Module des Goethe-Zertifikats B1 einzeln ablegen?',
-      a: 'Ja. Lesen, Hören, Schreiben und Sprechen können einzeln oder gemeinsam an einem Termin abgelegt werden, und jedes Modul wird separat bewertet. Bis wann einzeln bestandene Module zu einem Gesamtzertifikat kombiniert werden können, regelt dein Prüfungszentrum — frag dort nach, bevor du die Prüfung aufteilst.',
+      a: 'Ja. Lesen, Hören, Schreiben und Sprechen können einzeln oder gemeinsam an einem Termin abgelegt werden, und jedes Modul wird separat bewertet. Für jedes bestandene Modul gibt es ein Zertifikat. Module, die du später ablegst oder wiederholst, lassen sich mit früher bestandenen Modulen kombinieren. Auf Antrag und wenn das Prüfungszentrum es organisieren kann, stellt es ein Gesamtzeugnis aus. Darauf stehen die besten Ergebnisse, die du innerhalb eines Jahres in den vier Modulen erreicht hast. Legst du alle vier Module an einem Ort und Termin ab und bestehst sie, hast du Anspruch auf ein Gesamtzeugnis. Frag im Prüfungszentrum nach, bevor du die Prüfung aufteilst.',
     },
     {
       q: 'Wie viele Punkte braucht man beim Goethe-Zertifikat B1?',
@@ -282,12 +299,12 @@ export const goetheB1 = {
       a: 'Die Gebühr setzt das jeweilige Prüfungszentrum fest und unterscheidet sich je nach Land und Ort; bei modularer Ablegung wird meist pro Modul abgerechnet. Die aktuellen Preise stehen beim Goethe-Institut oder Prüfungszentrum in deiner Nähe.',
     },
     {
-      q: 'Ist das Goethe-Zertifikat B1 unbegrenzt gültig?',
-      a: 'Das Zertifikat selbst hat kein Ablaufdatum. Behörden und Arbeitgeber verlangen aber teils einen aktuellen Nachweis — ob ein älteres Zertifikat akzeptiert wird, entscheidet die jeweilige Stelle.',
+      q: 'Hat das Goethe-Zertifikat B1 ein Ablaufdatum?',
+      a: 'In der Prüfungsordnung des Goethe-Instituts steht kein Ablaufdatum für das Zertifikat. Behörden und Arbeitgeber verlangen aber teils einen aktuellen Nachweis — ob ein älteres Zertifikat akzeptiert wird, entscheidet die jeweilige Stelle.',
     },
     {
       q: 'Wie läuft die mündliche Prüfung ab?',
-      a: 'Sprechen wird in der Regel als Paarprüfung abgenommen und dauert etwa 15 Minuten, mit rund 15 Minuten Vorbereitungszeit davor. Ihr plant gemeinsam etwas und präsentiert jeweils ein Thema. Bewertet wird auch, wie ihr aufeinander eingeht.',
+      a: 'Sprechen wird in der Regel als Paarprüfung abgenommen und dauert etwa 15 Minuten, mit rund 15 Minuten Vorbereitungszeit davor. Ihr plant gemeinsam etwas, präsentiert jeweils ein Thema, gebt euch gegenseitig eine Rückmeldung und stellt eine Frage dazu. In Ausnahmefällen ist eine Einzelprüfung von etwa 10 Minuten möglich. Bewertet wird auch, wie ihr aufeinander eingeht.',
     },
   ],
 

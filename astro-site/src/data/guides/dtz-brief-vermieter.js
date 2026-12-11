@@ -97,7 +97,7 @@ export const dtzBriefVermieter = {
               label: 'Hauptteil',
               title: 'Die vier Leitpunkte',
               tasks: [
-                'In der Reihenfolge der Aufgabe, je zwei bis drei Sätze',
+                'In einer sinnvollen Reihenfolge — die Reihenfolge der Leitpunkte darfst du frei wählen —, je zwei bis drei verbundene Sätze',
                 'Mit Konnektoren verbinden: seit, leider, deshalb, außerdem',
               ],
             },
