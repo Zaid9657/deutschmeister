@@ -171,7 +171,7 @@ export const goetheA2 = {
         },
         {
           type: 'p',
-          text: 'Im Hören gibt es eine Falle, die man vorher kennen sollte: Nicht jeder Text läuft zweimal. In den <strong>Teilen 1, 3 und 4</strong> hörst du zweimal, im <strong>Teil 2 nur einmal</strong>. Genau dort verlieren viele Punkte, weil sie an einem unbekannten Wort hängen bleiben und den Rest der Aufnahme verpassen. Wer weiß, dass dieser Teil nur einmal läuft, liest die Aufgaben vorher und hört gezielt.',
+          text: 'Im Hören gibt es eine Falle, die man vorher kennen sollte: Nicht jeder Text läuft zweimal. In den <strong>Teilen 1 und 4</strong> hörst du zweimal, in den <strong>Teilen 2 und 3 nur einmal</strong>. Genau dort verlieren viele Punkte, weil sie an einem unbekannten Wort hängen bleiben und den Rest der Aufnahme verpassen. Wer weiß, dass diese Teile nur einmal laufen, liest die Aufgaben vorher und hört gezielt.',
         },
         {
           type: 'p',
@@ -421,7 +421,7 @@ export const goetheA2 = {
     },
     {
       q: 'Wie viele Aufgaben haben Lesen und Hören?',
-      a: 'Lesen und Hören haben je vier Teile mit zusammen 20 Aufgaben. Im Lesen kreuzt du in den Teilen 1 bis 3 an und ordnest in Teil 4 zu. Im Hören hörst du die Teile 1, 3 und 4 zweimal, Teil 2 dagegen nur einmal — das ist die Stelle, an der ein unbekanntes Wort am meisten kostet.',
+      a: 'Lesen und Hören haben je vier Teile mit zusammen 20 Aufgaben. Im Lesen kreuzt du in den Teilen 1 bis 3 an und ordnest in Teil 4 zu. Im Hören hörst du die Teile 1 und 4 zweimal, die Teile 2 und 3 dagegen nur einmal — das ist die Stelle, an der ein unbekanntes Wort am meisten kostet.',
     },
     {
       q: 'Wo finde ich kostenloses Übungsmaterial für A2?',
