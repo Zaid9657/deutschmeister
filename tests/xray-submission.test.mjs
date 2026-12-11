@@ -107,4 +107,6 @@ test('every grammar topic slug the X-Ray prompt offers resolves to a published g
   assert.equal(new Set(slugs).size, slugs.length, 'no duplicate slug');
   const dead = slugs.filter((slug) => grammarTopicLink(slug, topics) === null);
   assert.deepEqual(dead, [], 'offered by the prompt but not a published page');
+  // Main-clause word order (verb second) needs its own target; subordinate-word-order is verb-final only.
+  assert.ok(slugs.includes('basic-sentence-structure') && slugs.includes('subordinate-word-order'));
 });
