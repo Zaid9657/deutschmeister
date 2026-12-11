@@ -10,6 +10,7 @@ import { resolveModelltestGate, trialOpensMock, isBLevelMockTrack } from '../dat
 import { examTrackBySlug } from '../data/examTracks.js';
 import { ownsExamProgramme } from '../data/pricing.js';
 import LockedContentOverlay from './LockedContentOverlay';
+import { lockCardKind } from '../lib/examTrialLock.js';
 
 // Same brand-new-user race as SubscriptionGuard (see there for the full note).
 const NEW_USER_WINDOW_MS = 10 * 60 * 1000;
@@ -59,6 +60,10 @@ const ExamSubscriptionGuard = ({ children }) => {
   // it loads the attempt through own-row RLS and renders only a completed one.
   const ownResult = Boolean(attemptId) && isBLevelMockTrack(examSlug);
   const canOpen = examAccess || ownsExamProgramme(purchases, examSlug) || trialMock || ownResult;
+  // Nothing on sale opens this test (its course is "coming next"). A signed-in learner then gets the
+  // same honest card the signed-out lock shows, not a plan page that cannot open it either
+  // (EXAM-009, 2026-12-11). Wording only: canOpen is unchanged.
+  const notOnSale = lockCardKind({ level: resolved?.gateLevel }) === 'not-on-sale';
 
   const isBrandNew =
     user?.created_at && Date.now() - new Date(user.created_at).getTime() < NEW_USER_WINDOW_MS;
@@ -71,7 +76,7 @@ const ExamSubscriptionGuard = ({ children }) => {
       refreshSubscription().finally(() => setRetrying(false));
       return;
     }
-    trackPaywallShown(location.pathname);
+    if (!notOnSale) trackPaywallShown(location.pathname); // the not-on-sale card reports itself
     // refreshSubscription is not memoised in the provider; the effect's real
     // inputs are the loading/access flags.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -104,6 +109,7 @@ const ExamSubscriptionGuard = ({ children }) => {
         </div>
       );
     }
+    if (notOnSale) return <LockedContentOverlay level={resolved.gateLevel} isTest />;
     return <Navigate to="/subscription" state={{ from: location }} replace />;
   }
 

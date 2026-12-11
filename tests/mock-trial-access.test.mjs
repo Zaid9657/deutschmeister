@@ -140,6 +140,17 @@ test('the guard checks the signed-out visitor before canOpen', () => {
   assert.match(guard, /import \{ resolveModelltestGate, trialOpensMock, isBLevelMockTrack \} from '\.\.\/data\/modelltestGate';/);
 });
 
+// EXAM-009: where nothing on sale opens the test, a signed-in learner gets the not-on-sale card,
+// not a redirect to a plan page that cannot open it either; the card reports the paywall itself.
+test('a signed-in learner sees the not-on-sale card before any redirect to the plan page', () => {
+  const locked = guard.slice(guard.indexOf('if (!canOpen)'));
+  const card = locked.indexOf('if (notOnSale) return <LockedContentOverlay level={resolved.gateLevel} isTest />;');
+  assert.ok(card > -1 && card < locked.indexOf('<Navigate to="/subscription"'), 'the card comes before the redirect');
+  assert.match(guard, /const notOnSale = lockCardKind\(\{ level: resolved\?\.gateLevel \}\) === 'not-on-sale';/);
+  assert.match(guard, /if \(!notOnSale\) trackPaywallShown\(location\.pathname\);/);
+  assert.match(guard, /const canOpen = examAccess \|\| ownsExamProgramme\(purchases, examSlug\) \|\| trialMock \|\| ownResult;/);
+});
+
 // Every place that decides or shows whether a mock is open reads the one function.
 const SITES = ['src/components/ExamSubscriptionGuard.jsx', 'src/lib/dashboardPlan.js', 'src/pages/DashboardPage.jsx', 'src/lib/firstRun.js'];
 for (const file of SITES) {
