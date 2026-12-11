@@ -5,16 +5,17 @@
 // "dtz brief schreiben beispiel", "brief an hausverwaltung b1". "dtz brief
 // schreiben" measured 140/month on 2026-09-02 (brief-schreiben-b1.js).
 //
-// FACTS (checked 2026-10-26 on the vendors' own pages):
+// FACTS (checked 2026-12-11 on the providers' own pages):
 //   - BAMF: the DTZ has a written and an oral part; the written part takes 100
 //     minutes with listening and reading tasks and a short letter; for an
 //     overall B1 (or A2) the candidate must reach it in Sprechen and in at
 //     least one of "Hören und Lesen" or "Schreiben".
-//   - telc DTZ Übungstest: Schreiben = "Halbformelle und formelle Mitteilungen
-//     verfassen", 1 Schreibaufgabe, 30 Min.; rated on Aufgabenbewältigung
-//     (four Leitpunkte), Kommunikative Gestaltung, Korrektheit, Wortschatz.
-//   - telc's DTZ practice test in "Auf jeden Fall" (telc.net): choose task A
-//     or task B; do not forget the greeting and the closing.
+//   - g.a.s.t. (runs the DTZ for the BAMF), DTZ-Übungssatz 1 Erwachsene:
+//     Schreiben = "Halbformelle und formelle Mitteilungen verfassen", 1
+//     Schreibaufgabe, 30 Min.; choose task A or task B; four Leitpunkte; do not
+//     forget the greeting and the closing; rated on Aufgabenbewältigung,
+//     Kommunikative Gestaltung, Korrektheit, Wortschatz. The earlier telc DTZ
+//     practice tests are no longer the source.
 // The task, model letter and Redemittel are our own material.
 
 export const dtzBriefVermieter = {
@@ -32,12 +33,12 @@ export const dtzBriefVermieter = {
     'Die Heizung ist kalt, das Fenster schließt nicht, die Nachbarn sind laut: Briefe an den Vermieter oder die Hausverwaltung gehören zu den typischen Alltagssituationen im <strong>Deutsch-Test für Zuwanderer</strong>. Dieser Leitfaden zeigt Ihnen den Aufbau, einen vollständigen Musterbrief und die Redemittel, mit denen Sie alle vier Leitpunkte sicher bearbeiten.',
   datePublished: '2026-10-26',
   answer:
-    'Im DTZ schreiben Sie in 30 Minuten eine halbformelle oder formelle Mitteilung, zum Beispiel einen Brief an den Vermieter. In den Übungstests von telc wählen Sie zwischen zwei Aufgaben und bearbeiten vier Leitpunkte. Ein sicherer Aufbau: „Sehr geehrte …", ein Satz zum Anlass, ein kurzer Absatz pro Leitpunkt, eine klare Bitte, „Mit freundlichen Grüßen" und Ihr Name. Bewertet werden Aufgabenbewältigung, kommunikative Gestaltung, Korrektheit und Wortschatz.',
-  factsCheckedOn: '2026-10-26',
+    'Im DTZ schreiben Sie in 30 Minuten eine halbformelle oder formelle Mitteilung, zum Beispiel einen Brief an den Vermieter. Im DTZ-Übungssatz von g.a.s.t., dem Anbieter des DTZ, wählen Sie zwischen zwei Aufgaben und bearbeiten vier Leitpunkte. Ein sicherer Aufbau: „Sehr geehrte …", ein Satz zum Anlass, ein kurzer Absatz pro Leitpunkt, eine klare Bitte, „Mit freundlichen Grüßen" und Ihr Name. Bewertet werden Aufgabenbewältigung, kommunikative Gestaltung, Korrektheit und Wortschatz.',
+  factsCheckedOn: '2026-12-11',
   sources: [
     { label: 'BAMF — Abschlussprüfung (DTZ)', url: 'https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Integrationskurse/Abschlusspruefung/abschlusspruefung-node.html' },
-    { label: 'telc — Übungstest 2 DTZ (PDF)', url: 'https://shop.telc.net/media/catalog/product/file//5/0/5010-b00-030101_barrierefrei_bib.pdf' },
-    { label: 'telc — Übungstest DTZ, Auf jeden Fall B1.2 (PDF)', url: 'https://www.telc.net/fileadmin/user_upload/Downloads_Verlag/Auf_jeden_Fall/Uebungstests/Auf_jeden_Fall_B1.2_UEbungstest_DTZ.pdf' },
+    { label: 'g.a.s.t. — DTZ-Übungssatz 1 Erwachsene (PDF)', url: 'https://gast.de/fileadmin/gast.de/GAST/5_DTZ/PDF/DTZ_UEbungssatz_1_Erwachsene.pdf' },
+    { label: 'g.a.s.t. — Der DTZ auf einen Blick', url: 'https://www.gast.de/de/forschung-entwicklung/entwicklung/auftraege/deutsch-test-fuer-zuwanderer-dtz/der-dtz-auf-einen-blick' },
   ],
 
   sections: [
@@ -47,11 +48,11 @@ export const dtzBriefVermieter = {
       blocks: [
         {
           type: 'p',
-          text: 'Der schriftliche Teil des DTZ dauert laut BAMF <strong>100 Minuten</strong>: Hören, Lesen und ein kurzer Brief. Für das Schreiben haben Sie <strong>30 Minuten</strong>. Die Aufgabe heißt bei telc „Halbformelle und formelle Mitteilungen verfassen" — also Briefe oder E-Mails an Vermieter, Ämter, Schulen, Arbeitgeber oder Firmen.',
+          text: 'Der schriftliche Teil des DTZ dauert laut BAMF <strong>100 Minuten</strong>: Hören, Lesen und ein kurzer Brief. Für das Schreiben haben Sie <strong>30 Minuten</strong>. Die Aufgabe heißt bei g.a.s.t., dem Anbieter des DTZ, „Halbformelle und formelle Mitteilungen verfassen" — also Briefe oder E-Mails an Vermieter, Ämter, Schulen, Arbeitgeber oder Firmen.',
         },
         {
           type: 'table',
-          head: ['Kriterium (laut telc)', 'Was geprüft wird'],
+          head: ['Kriterium (laut g.a.s.t.)', 'Was geprüft wird'],
           rows: [
             ['Aufgabenbewältigung', 'Sind alle vier Leitpunkte bearbeitet und passt der Text zur Situation?'],
             ['Kommunikative Gestaltung', 'Anrede, Gruß, Register und ein zusammenhängender Text'],
@@ -61,7 +62,7 @@ export const dtzBriefVermieter = {
         },
         {
           type: 'p',
-          text: 'In den Übungstests von telc wählen Sie zwischen <strong>Aufgabe A und Aufgabe B</strong>. Nehmen Sie die Aufgabe, zu der Ihnen zu allen vier Leitpunkten sofort etwas einfällt — nicht die, deren Thema Ihnen zuerst sympathischer ist.',
+          text: 'Im DTZ-Übungssatz von g.a.s.t. wählen Sie zwischen <strong>Aufgabe A und Aufgabe B</strong>. Nehmen Sie die Aufgabe, zu der Ihnen zu allen vier Leitpunkten sofort etwas einfällt — nicht die, deren Thema Ihnen zuerst sympathischer ist.',
         },
         {
           type: 'callout',
@@ -208,7 +209,7 @@ export const dtzBriefVermieter = {
           items: [
             {
               title: 'Anrede oder Gruß fehlt',
-              body: 'In den telc-Übungstests steht ausdrücklich: Vergessen Sie nicht die Anrede und den Gruß. Das sind die leichtesten Punkte im Schreibteil — lassen Sie sie nicht liegen.',
+              body: 'Im DTZ-Übungssatz von g.a.s.t. steht ausdrücklich: Vergessen Sie nicht die Anrede und den Gruß. Das sind die leichtesten Punkte im Schreibteil — lassen Sie sie nicht liegen.',
             },
             {
               title: 'Leitpunkte nur abschreiben',
@@ -245,11 +246,11 @@ export const dtzBriefVermieter = {
   faq: [
     {
       q: 'Wie lange habe ich im DTZ für den Brief Zeit?',
-      a: 'Laut telc 30 Minuten. Der ganze schriftliche Teil mit Hören, Lesen und Schreiben dauert laut BAMF 100 Minuten.',
+      a: 'Laut g.a.s.t. 30 Minuten. Der ganze schriftliche Teil mit Hören, Lesen und Schreiben dauert laut BAMF 100 Minuten.',
     },
     {
       q: 'Wie viele Leitpunkte hat die DTZ-Schreibaufgabe?',
-      a: 'In den telc-Übungstests und in den Bewertungskriterien sind es vier Leitpunkte. Jeder Leitpunkt sollte im Brief mit mindestens einem eigenen Satz bearbeitet werden.',
+      a: 'Im DTZ-Übungssatz von g.a.s.t. und in den Bewertungskriterien sind es vier Leitpunkte. Jeder Leitpunkt sollte im Brief mit mindestens einem eigenen Satz bearbeitet werden.',
     },
     {
       q: 'Muss ich im DTZ Datum und Adresse schreiben?',

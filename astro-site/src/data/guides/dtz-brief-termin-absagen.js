@@ -4,11 +4,12 @@
 // 2026-10-26): "dtz brief termin absagen", "dtz brief entschuldigung schule",
 // "brief termin verschieben b1", "dtz brief beispiele".
 //
-// FACTS (checked 2026-10-26 on the vendors' own pages): same as
+// FACTS (checked 2026-12-11 on the providers' own pages): same as
 // dtz-brief-vermieter.js — BAMF (100 written minutes incl. a short letter; the
-// B1 overall rule), telc DTZ Übungstest (semi-formal and formal messages, one
-// writing task, 30 minutes, four Leitpunkte, four rating criteria), telc's
-// "Auf jeden Fall" DTZ practice test (choose task A or B; greeting and closing).
+// B1 overall rule) and g.a.s.t., who run the DTZ for the BAMF: DTZ-Übungssatz 1
+// Erwachsene (semi-formal and formal messages, one writing task, choose task A
+// or B, 30 minutes, four Leitpunkte, four rating criteria, greeting and closing).
+// The earlier telc DTZ practice tests are no longer the source.
 // Task, model letter and Redemittel are our own material.
 
 export const dtzBriefTerminAbsagen = {
@@ -26,12 +27,12 @@ export const dtzBriefTerminAbsagen = {
     'Ein Termin beim Amt, ein Elternabend, ein Gespräch mit der Kursleiterin — und Sie können nicht kommen. Solche Absagen sind ein typischer Anlass im Schreibteil des <strong>Deutsch-Tests für Zuwanderer</strong>. Hier lernen Sie, wie Sie höflich absagen, einen Grund nennen und einen neuen Termin vorschlagen, ohne einen Leitpunkt zu vergessen.',
   datePublished: '2026-10-26',
   answer:
-    'Eine Terminabsage im DTZ ist eine halbformelle oder formelle Mitteilung, für die Sie 30 Minuten haben. Sie bearbeiten vier Leitpunkte, meistens: sich entschuldigen, den Grund nennen, einen neuen Termin vorschlagen und eine Frage oder Bitte. Der sichere Aufbau: „Sehr geehrte Frau …", ein Satz zum Anlass, ein Absatz pro Leitpunkt, „Mit freundlichen Grüßen". Bewertet werden laut telc Aufgabenbewältigung, kommunikative Gestaltung, Korrektheit und Wortschatz.',
-  factsCheckedOn: '2026-10-26',
+    'Eine Terminabsage im DTZ ist eine halbformelle oder formelle Mitteilung, für die Sie 30 Minuten haben. Sie bearbeiten vier Leitpunkte, meistens: sich entschuldigen, den Grund nennen, einen neuen Termin vorschlagen und eine Frage oder Bitte. Der sichere Aufbau: „Sehr geehrte Frau …", ein Satz zum Anlass, ein Absatz pro Leitpunkt, „Mit freundlichen Grüßen". Bewertet werden laut g.a.s.t., dem Anbieter des DTZ, Aufgabenbewältigung, kommunikative Gestaltung, Korrektheit und Wortschatz.',
+  factsCheckedOn: '2026-12-11',
   sources: [
     { label: 'BAMF — Abschlussprüfung (DTZ)', url: 'https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Integrationskurse/Abschlusspruefung/abschlusspruefung-node.html' },
-    { label: 'telc — Übungstest 2 DTZ (PDF)', url: 'https://shop.telc.net/media/catalog/product/file//5/0/5010-b00-030101_barrierefrei_bib.pdf' },
-    { label: 'telc — Übungstest DTZ, Auf jeden Fall B1.2 (PDF)', url: 'https://www.telc.net/fileadmin/user_upload/Downloads_Verlag/Auf_jeden_Fall/Uebungstests/Auf_jeden_Fall_B1.2_UEbungstest_DTZ.pdf' },
+    { label: 'g.a.s.t. — DTZ-Übungssatz 1 Erwachsene (PDF)', url: 'https://gast.de/fileadmin/gast.de/GAST/5_DTZ/PDF/DTZ_UEbungssatz_1_Erwachsene.pdf' },
+    { label: 'g.a.s.t. — Der DTZ auf einen Blick', url: 'https://www.gast.de/de/forschung-entwicklung/entwicklung/auftraege/deutsch-test-fuer-zuwanderer-dtz/der-dtz-auf-einen-blick' },
   ],
 
   sections: [
@@ -41,7 +42,7 @@ export const dtzBriefTerminAbsagen = {
       blocks: [
         {
           type: 'p',
-          text: 'Im DTZ haben Sie für das Schreiben <strong>30 Minuten</strong>. telc beschreibt die Aufgabe als „Halbformelle und formelle Mitteilungen verfassen". Eine Absage passt genau dazu: Sie schreiben an eine Person oder Stelle, die Sie siezen — Schule, Kita, Arztpraxis, Jobcenter, Kursleitung oder Arbeitgeber.',
+          text: 'Im DTZ haben Sie für das Schreiben <strong>30 Minuten</strong>. g.a.s.t., der Anbieter des DTZ, beschreibt die Aufgabe als „Halbformelle und formelle Mitteilungen verfassen". Eine Absage passt genau dazu: Sie schreiben an eine Person oder Stelle, die Sie siezen — Schule, Kita, Arztpraxis, Jobcenter, Kursleitung oder Arbeitgeber.',
         },
         {
           type: 'p',
@@ -197,7 +198,7 @@ export const dtzBriefTerminAbsagen = {
             },
             {
               title: 'Gruß oder Anrede vergessen',
-              body: 'telc erinnert in den Übungstests ausdrücklich an Anrede und Gruß. Beides kostet Sie zehn Sekunden — und fehlt trotzdem oft.',
+              body: 'Im DTZ-Übungssatz von g.a.s.t. steht ausdrücklich: Vergessen Sie nicht die Anrede und den Gruß. Beides kostet Sie zehn Sekunden — und fehlt trotzdem oft.',
             },
             {
               title: 'Zu viel erzählen',
@@ -226,7 +227,7 @@ export const dtzBriefTerminAbsagen = {
   faq: [
     {
       q: 'Ist eine Absage im DTZ formell oder informell?',
-      a: 'Laut telc schreiben Sie im DTZ halbformelle oder formelle Mitteilungen. Eine Absage an Schule, Arzt, Amt oder Kursleitung schreiben Sie deshalb in der Sie-Form mit „Sehr geehrte …" und „Mit freundlichen Grüßen".',
+      a: 'Laut g.a.s.t. schreiben Sie im DTZ halbformelle oder formelle Mitteilungen. Eine Absage an Schule, Arzt, Amt oder Kursleitung schreiben Sie deshalb in der Sie-Form mit „Sehr geehrte …" und „Mit freundlichen Grüßen".',
     },
     {
       q: 'Wie lang muss mein Brief sein?',
@@ -242,7 +243,7 @@ export const dtzBriefTerminAbsagen = {
     },
     {
       q: 'Kann ich im DTZ zwischen zwei Schreibaufgaben wählen?',
-      a: 'In den Übungstests von telc wählen Sie zwischen Aufgabe A und Aufgabe B. Die verbindlichen Angaben für Ihren Termin bekommen Sie beim Prüfungszentrum.',
+      a: 'Im DTZ-Übungssatz von g.a.s.t. wählen Sie zwischen Aufgabe A und Aufgabe B. Die verbindlichen Angaben für Ihren Termin bekommen Sie beim Prüfungszentrum.',
     },
   ],
 
