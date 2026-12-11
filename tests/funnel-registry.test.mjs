@@ -3,7 +3,7 @@
 // events) and PostHog see the same funnel; checkout_started names its product.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,11 +12,39 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8').replace(/\r\n/g, '\n');
 const { EVENTS, ALLOWED_PROPS, sanitizeProps } = await import(pathToFileURL(join(ROOT, 'src/data/events.js')).href);
 
-test('every event name fired by a funnelTracking helper is defined in the registry', () => {
-  const fired = [...read('src/lib/funnelTracking.js').matchAll(/\btrack\('([a-z_]+)'/g)].map((m) => m[1]);
-  assert.ok(fired.length >= 20, 'the helper file was parsed');
-  const missing = [...new Set(fired)].filter((n) => !Object.hasOwn(EVENTS, n));
+const walk = (dir, out = []) => {
+  for (const name of readdirSync(join(ROOT, dir))) {
+    const rel = join(dir, name);
+    if (statSync(join(ROOT, rel)).isDirectory()) walk(rel, out);
+    else out.push(rel);
+  }
+  return out;
+};
+
+/** Every event name a source fires with a string literal: track('x'), emit('x'). */
+const firedNames = (source) => [...source.matchAll(/\b(?:track|emit)\(\s*'([a-z][a-z0-9_]*)'/g)].map((m) => m[1]);
+
+test('every event name fired anywhere in the SPA or the static site is defined in the registry', () => {
+  const files = [
+    ...walk('src').filter((f) => /\.(js|jsx)$/.test(f)),
+    ...walk('astro-site/src').filter((f) => /\.(astro|js|jsx)$/.test(f)),
+  ];
+  const missing = [];
+  let seen = 0;
+  for (const f of files) {
+    for (const name of firedNames(read(f))) {
+      seen += 1;
+      if (!Object.hasOwn(EVENTS, name)) missing.push(`${f}: ${name}`);
+    }
+  }
+  assert.ok(seen >= 25, `the scan found the call sites (${seen})`);
   assert.deepEqual(missing, [], 'fired but not in src/data/events.js');
+  assert.ok(read('src/lib/funnelTracking.js').includes("track('landing_viewed'"), 'the helper file is part of the scan');
+});
+
+test('the scanner flags an unregistered name in either call form', () => {
+  assert.deepEqual(firedNames("track('made_up_event', {}); emit('another_fake');"), ['made_up_event', 'another_fake']);
+  assert.ok(!Object.hasOwn(EVENTS, 'made_up_event'));
 });
 
 test('the events that were already registered keep their names', () => {
