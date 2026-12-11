@@ -191,7 +191,7 @@ export const telcB2Mock = {
       title: 'Schriftlicher Ausdruck',
       minutes: 30,
       instructions:
-        'Schreiben Sie einen formellen Brief (ca. 150–180 Wörter) und behandeln Sie alle vier Leitpunkte. Dieser Teil wird nicht automatisch bewertet — nutzen Sie den Selbstcheck.',
+        'Schreiben Sie eine halbformelle E-Mail (mindestens 150 Wörter). Behandeln Sie drei der vier Punkte oder zwei Punkte und einen weiteren Aspekt Ihrer Wahl. Denken Sie an Betreff, Anrede, Einleitung und Schluss. In der Prüfung wählen Sie zwischen zwei Aufgaben. Dieser Teil wird nicht automatisch bewertet — nutzen Sie den Selbstcheck.',
       parts: [
         {
           key: 'schreiben-1',
@@ -200,15 +200,15 @@ export const telcB2Mock = {
           task:
             'Sie haben an einer zweitägigen beruflichen Fortbildung teilgenommen, die deutlich schlechter war als angekündigt: ' +
             'Der angekündigte Fachdozent wurde ersetzt, Unterlagen fehlten, und der zweite Tag endete drei Stunden früher. ' +
-            'Schreiben Sie an den Veranstalter: Erläutern Sie, was Sie erwartet hatten, beschreiben Sie, was tatsächlich passiert ist, ' +
-            'erklären Sie die Folgen für Sie, und formulieren Sie eine konkrete Forderung mit Frist.',
+            'Die vier Punkte: (1) was Sie erwartet hatten, (2) was tatsächlich passiert ist, (3) welche Folgen das für Sie hat, (4) Ihre konkrete Forderung mit Frist. ' +
+            'Schreiben Sie eine E-Mail an den Veranstalter.',
           criteria: [
-            'Passende Anrede und Schlussformel (formell)',
-            'Alle vier Leitpunkte behandelt',
+            'Betreff, passende Anrede und Schlussformel',
+            'Drei Punkte behandelt (oder zwei Punkte und ein eigener Aspekt)',
             'Erkennbarer Aufbau: Anlass → Sachverhalt → Folgen → Forderung',
             'B2-Konnektoren und Nominalstil verwendet (aufgrund, infolgedessen, dennoch …)',
             'Sachlicher, höflicher Ton trotz Beschwerde',
-            'Ungefähr 150–180 Wörter',
+            'Mindestens 150 Wörter',
           ],
         },
       ],

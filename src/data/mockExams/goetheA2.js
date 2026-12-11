@@ -25,8 +25,8 @@
 //     Sprechen ca. 15 Min. zu zweit ......................... guide, sections table
 //   * bestanden ab 60/100, dabei mind. 45/75 schriftlich
 //     und mind. 15/25 im Sprechen ........................... guide, answer + faq
-//   * Hören: Teile 1, 3 und 4 laufen zweimal, Teil 2 nur
-//     einmal ................................................ guide, "Im Hören gibt es eine Falle"
+//   * Hören: Teile 1 und 4 laufen zweimal, Teile 2 und 3 nur
+//     einmal ................................................ Modellsatz Vs5.1_050525 (the guide said Teil 3 twice; fixed)
 //   * Schreiben Teil 1 = kurze persönliche Nachricht (SMS),
 //     20-30 Wörter; Teil 2 = halbformelle E-Mail, 30-40
 //     Wörter; je 3 Leitpunkte ............................... guide, table + faq
@@ -149,7 +149,7 @@
 //     the two-play default) — 992 s of audio, worst case;
 //   * Hören `minutes: 20`, so the section total is 60 min, not 55;
 //   * the intro and the Hören instructions say plainly that the real exam plays
-//     Teile 1, 3 und 4 twice and Teil 2 once (guide), and that this Kurzversion
+//     Teile 1 und 4 twice and Teile 2 und 3 once (Modellsatz Vs5.1_050525), and that this Kurzversion
 //     plays every Hörtext once because its time is shorter. No sentence in the
 //     module now promises a second play.
 // A stop control in ModelltestRun.jsx would be the better long-term fix, but it
@@ -220,8 +220,8 @@ export const goetheA2Mock = {
     'Der Test ist kürzer als die echte Prüfung. In Lesen und Hören hat er 20 Aufgaben. ' +
     'Die echte Prüfung hat dort 40 Aufgaben. ' +
     'Sie haben 20 Minuten für Hören, 20 Minuten für Lesen und 20 Minuten für Schreiben. ' +
-    'In der echten Prüfung hören Sie die Teile 1, 3 und 4 zweimal. ' +
-    'Teil 2 hören Sie dort nur einmal. ' +
+    'In der echten Prüfung hören Sie Teil 1 und Teil 4 zweimal. ' +
+    'Teil 2 und Teil 3 hören Sie dort nur einmal. ' +
     'Hier hören Sie jeden Hörtext nur einmal, weil die Zeit kürzer ist. ' +
     'Beim Goethe-Institut gibt es einen kostenlosen Modellsatz und einen Übungssatz. ' +
     'Üben Sie vor der Prüfung auch mit dem Modellsatz.',
@@ -236,8 +236,8 @@ export const goetheA2Mock = {
         'Sie hören zwei Übungen mit Gesprächen aus dem Alltag. ' +
         'Zu jedem Hörtext gibt es fünf Aufgaben. ' +
         'Die Antworten kommen in den ersten fünf Gesprächen. ' +
-        'In der echten Prüfung hören Sie die Teile 1, 3 und 4 zweimal. ' +
-        'Teil 2 hören Sie dort nur einmal. ' +
+        'In der echten Prüfung hören Sie Teil 1 und Teil 4 zweimal. ' +
+        'Teil 2 und Teil 3 hören Sie dort nur einmal. ' +
         'Hier hören Sie jeden Hörtext nur einmal, weil die Zeit kürzer ist. ' +
         'Lesen Sie die Aufgaben zuerst. Dann finden Sie die Antworten schneller. ' +
         'Für diesen Teil haben Sie 20 Minuten Zeit.',
@@ -276,7 +276,7 @@ export const goetheA2Mock = {
       minutes: 20,
       instructions:
         'Wie in der Prüfung hat Lesen vier Teile. ' +
-        'Teil 1: ein Text aus dem Internet. Teil 2: ein Programm. ' +
+        'Teil 1: ein Text aus der Zeitung. Teil 2: ein Programm. ' +
         'Teil 3: eine E-Mail. Teil 4: Anzeigen. ' +
         'In Teil 1 bis Teil 3 wählen Sie a, b oder c. ' +
         'In Teil 4 ordnen Sie zu. ' +
@@ -286,7 +286,7 @@ export const goetheA2Mock = {
         {
           key: 'lesen-1',
           type: 'mc-group',
-          label: 'Text aus dem Internet (in der Prüfung: Lesen Teil 1)',
+          label: 'Zeitungstext (in der Prüfung: Lesen Teil 1)',
           text:
             'Der neue Wochenmarkt am Rathausplatz\n' +
             'Seit dem 1. April gibt es einen neuen Wochenmarkt am Rathausplatz. ' +
@@ -361,7 +361,7 @@ export const goetheA2Mock = {
             },
             {
               id: 'a2-l2-2',
-              prompt: 'Sie kommen um 15 Uhr mit Ihrer Tochter. Sie ist fünf Jahre alt. Wohin gehen Sie?',
+              prompt: 'Sie kommen um 15 Uhr mit Ihrer Tochter. Ihre Tochter ist fünf Jahre alt. Wohin gehen Sie?',
               options: [
                 { key: 'a', label: 'In Raum 1.' },
                 { key: 'b', label: 'In Raum 3.' },
@@ -467,7 +467,7 @@ export const goetheA2Mock = {
               id: 's1',
               text:
                 'Ihre Nachbarin fährt zwei Wochen weg. ' +
-                'Ihre Katze soll zu Hause bleiben. Sie suchen Hilfe für die Katze.',
+                'Die Katze von Ihrer Nachbarin soll zu Hause bleiben. Sie suchen Hilfe für die Katze.',
             },
             {
               id: 's2',

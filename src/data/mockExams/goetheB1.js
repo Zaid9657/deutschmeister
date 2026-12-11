@@ -30,7 +30,7 @@ export const goetheB1Mock = {
       title: 'Lesen',
       minutes: 25,
       instructions:
-        'Anzeigen zuordnen: Welche Anzeige passt zu welcher Situation? Zwei Anzeigen bleiben übrig. Detailverstehen: Lesen Sie den Text und wählen Sie die richtige Antwort.',
+        'Anzeigen zuordnen: Welche Anzeige passt zu welcher Situation? Zwei Anzeigen bleiben übrig. In der Prüfung passt für eine Situation keine Anzeige. Detailverstehen: Lesen Sie den Text und wählen Sie die richtige Antwort.',
       parts: [
         {
           key: 'lesen-1',

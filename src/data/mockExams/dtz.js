@@ -60,7 +60,7 @@ export const dtzMock = {
       title: 'Lesen',
       minutes: 25,
       instructions:
-        'Anzeigen zuordnen: Welche Anzeige passt zu welcher Situation? Zwei Anzeigen bleiben übrig. Brief vom Amt: Lesen Sie den Brief und wählen Sie die richtige Antwort.',
+        'Anzeigen zuordnen: Welche Anzeige passt zu welcher Situation? Zwei Anzeigen bleiben übrig. In der Prüfung passt für eine Situation keine Anzeige. Brief der Stadtwerke: Lesen Sie den Brief und wählen Sie die richtige Antwort.',
       parts: [
         {
           key: 'lesen-1',
@@ -102,7 +102,7 @@ export const dtzMock = {
         {
           key: 'lesen-2',
           type: 'mc-group',
-          label: 'Ein Brief vom Amt',
+          label: 'Ein Brief der Stadtwerke',
           text:
             'Stadtwerke Musterstadt\n\nSehr geehrter Herr Rahimi,\n\nam Dienstag, den 14. November, lesen wir zwischen 8 und 16 Uhr die Wasserzähler in Ihrem Haus ab. Bitte sorgen Sie dafür, dass unser Mitarbeiter den Zähler in Ihrer Wohnung erreichen kann. Wenn Sie an diesem Tag nicht zu Hause sind, können Sie den Zählerstand auch selbst ablesen und uns bis zum 21. November über unser Online-Formular mitteilen. Bitte beachten Sie: Wenn wir bis zu diesem Datum keinen Zählerstand haben, müssen wir Ihren Verbrauch schätzen. Das kann zu einer höheren Rechnung führen.\n\nMit freundlichen Grüßen\nIhre Stadtwerke',
           items: [

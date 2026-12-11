@@ -43,7 +43,7 @@ export const telcB1Mock = {
       title: 'Leseverstehen',
       minutes: 25,
       instructions:
-        'Überschriften zuordnen: Welche Überschrift passt zu welchem Text? Zwei Überschriften bleiben übrig. Detailverstehen: Lesen Sie die Texte und wählen Sie die richtige Antwort.',
+        'Überschriften zuordnen: Welche Überschrift passt zu welchem Text? Zwei Überschriften bleiben übrig. Detailverstehen: Lesen Sie den Text und wählen Sie die richtige Antwort.',
       parts: [
         {
           key: 'lesen-1',

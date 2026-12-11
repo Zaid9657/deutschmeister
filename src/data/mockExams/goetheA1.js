@@ -86,7 +86,7 @@ export const goetheA1Mock = {
         {
           key: 'lesen-1a',
           type: 'mc-group',
-          label: 'Notiz 1 (in der Prüfung: Lesen Teil 1)',
+          label: 'Notiz (in der Prüfung: Lesen Teil 1)',
           text:
             'Hallo Peter, ich arbeite bis 18 Uhr. Kannst du bitte einkaufen gehen? Wir brauchen Milch, ' +
             'Brot und Äpfel. Das Geld liegt auf dem Tisch. Bitte koch heute Abend, ich habe keine Zeit. Danke! ' +
@@ -124,7 +124,7 @@ export const goetheA1Mock = {
         {
           key: 'lesen-1b',
           type: 'mc-group',
-          label: 'Notiz 2 (in der Prüfung: Lesen Teil 1)',
+          label: 'E-Mail (in der Prüfung: Lesen Teil 1)',
           text:
             'Betreff: Ihr Termin beim Zahnarzt. Guten Tag Frau Keller, Ihr Termin ist am Montag um 9 Uhr. Bitte ' +
             'kommen Sie 10 Minuten früher. Bringen Sie Ihre Versichertenkarte mit. Wenn Sie nicht kommen können, ' +
@@ -153,7 +153,7 @@ export const goetheA1Mock = {
         {
           key: 'lesen-2',
           type: 'mc-group',
-          label: 'Welche Anzeige passt? (in der Prüfung: Lesen Teil 2)',
+          label: 'Anzeigen auswählen (in der Prüfung: Lesen Teil 2)',
           items: [
             {
               id: 'a1-l2-1',
