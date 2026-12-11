@@ -15,6 +15,7 @@ import Card from './ui/Card.jsx';
 import { examTrialLockCopy, lockCardKind, notOnSaleCopy } from '../lib/examTrialLock.js';
 import { FREE_COURSE_HOME } from '../lib/courseEntry.js';
 import ExamTrialSignup from './ExamTrialSignup.jsx';
+import { useScreenTitle } from '../hooks/useScreenTitle.js';
 
 export default function LockedContentOverlay({ level, examTrack = null, isTest = false }) {
   const { i18n } = useTranslation();
@@ -36,6 +37,10 @@ export default function LockedContentOverlay({ level, examTrack = null, isTest =
   const loginButton = !user && <Button to="/login" state={{ from: location }} variant="secondary" className="mt-3">{loginLabel}</Button>;
   const trialCopy = kind === 'trial' ? examTrialLockCopy(examTrack.nameDe, lang) : null;
   const saleCopy = kind === 'not-on-sale' ? notOnSaleCopy(course.code, lang, isTest ? 'test' : 'course') : null;
+  // The tab says what the card says: a lock screen had no title of its own, so the tab kept the
+  // site's generic one (in-app) or the shell default (direct load).
+  const offerHeading = course ? `${course.code} ${isGerman ? 'Kurs' : 'course'}` : null;
+  useScreenTitle(trialCopy?.title || saleCopy?.title || offerHeading);
   return <div className="min-h-screen flex items-center justify-center bg-paper px-4 py-12">
     <Card className="p-8 max-w-md w-full text-center">
       {trialCopy && <>
@@ -51,7 +56,7 @@ export default function LockedContentOverlay({ level, examTrack = null, isTest =
         <Button to={FREE_COURSE_HOME} className="mt-5">{saleCopy.free}</Button>
       </>}
       {kind === 'offer' && <>
-      <h2 className="font-display text-2xl">{course?.code} {isGerman ? 'Kurs' : 'course'}</h2>
+      <h2 className="font-display text-2xl">{offerHeading}</h2>
       {course && <>
         {curriculum && <p className="mt-4 leading-relaxed">{isGerman
           ? `Lektion ${free} bleibt für Sie kostenlos zugänglich; mit dem Kauf öffnen Sie die übrigen ${paidLessons} Lektionen und ${curriculum.checkpoints.length} Checkpoints${curriculum.testSlug ? ' sowie den Abschlusstest' : ''}.`

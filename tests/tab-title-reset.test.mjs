@@ -86,3 +86,14 @@ test('SEO re-asserts on every pathname change (Helmet keyed by the pathname), un
   const outside = ['src/main.jsx', 'src/components/ErrorBoundary.jsx'].filter((f) => /<SEO\b/.test(read(f)));
   assert.deepEqual(outside, []);
 });
+
+test('a lock screen names itself in the tab: the title is the heading the card shows', () => {
+  const lock = read('src/components/LockedContentOverlay.jsx');
+  // One source for the visible heading and the tab title, for all three kinds of card.
+  assert.match(lock, /useScreenTitle\(trialCopy\?\.title \|\| saleCopy\?\.title \|\| offerHeading\);/);
+  assert.match(lock, /<h2 className="font-display text-2xl">\{offerHeading\}<\/h2>/);
+  assert.match(lock, /<h2 className="font-display text-2xl">\{trialCopy\.title\}<\/h2>/);
+  assert.match(lock, /<h2 className="font-display text-2xl">\{saleCopy\.title\}<\/h2>/);
+  // No course, no title: the hook leaves the tab alone instead of writing "undefined course".
+  assert.match(lock, /const offerHeading = course \? `\$\{course\.code\} \$\{isGerman \? 'Kurs' : 'course'\}` : null;/);
+});
