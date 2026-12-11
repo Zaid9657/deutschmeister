@@ -80,7 +80,7 @@ export const goetheB1SpeakingEn = {
             'B: Ja, gern! Wann passt es dir? Ich würde Freitagnachmittag vorschlagen.',
             'A: Freitag ist gut, aber ich arbeite bis drei. Wie wäre es mit vier Uhr?',
             'B: Einverstanden. Ich kümmere mich um den Kuchen. Kannst du ein Geschenk besorgen?',
-            'A: Ja, das mache ich. Wir sammeln von allen fünf Euro, okay?',
+            'A: Ja, das mache ich. Wir sammeln von jedem fünf Euro, okay?',
             'B: Gute Idee. Dann sind wir uns einig: Freitag um vier, ich bringe Kuchen, du kaufst das Geschenk.',
           ],
         },
@@ -110,17 +110,17 @@ export const goetheB1SpeakingEn = {
         },
         {
           type: 'p',
-          text: 'Our practice topic: <em>Ein Leben ohne Auto?</em> (Life without a car?). Here is a full model presentation of about 200 words:',
+          text: 'Our practice topic: <em>Ein Leben ohne Auto?</em> (Life without a car?). Here is a model presentation of about 270 words. It is somewhat shorter than the three to four minutes the exam asks for, so in the exam add an example or one more sentence to a slide or two:',
         },
         {
           type: 'model',
           label: 'Model presentation',
           lines: [
             'Folie 1: Ich möchte heute über das Thema „Ein Leben ohne Auto" sprechen. Zuerst erzähle ich von meinen eigenen Erfahrungen, dann berichte ich über die Situation in meinem Heimatland. Danach spreche ich über Vor- und Nachteile, und am Ende sage ich meine Meinung.',
-            'Folie 2: Ich lebe seit zwei Jahren in Leipzig und habe kein Auto. Zur Arbeit fahre ich mit dem Fahrrad, und am Wochenende nehme ich oft die Straßenbahn. Am Anfang war das ungewohnt, besonders beim Einkaufen, aber inzwischen vermisse ich das Auto nicht mehr.',
-            'Folie 3: In meinem Heimatland, in Brasilien, ist das ganz anders. Dort haben fast alle Familien ein Auto, weil die Busse in vielen Städten nicht regelmäßig fahren. Meine Eltern zum Beispiel fahren sogar zum Bäcker mit dem Auto.',
-            'Folie 4: Ein Leben ohne Auto hat viele Vorteile. Man spart viel Geld für Benzin, Versicherung und Parkplätze, und man tut etwas für die Umwelt. Ein Nachteil ist aber, dass man auf dem Land oft lange auf den Bus warten muss. Meiner Meinung nach braucht man in der Stadt kein Auto, auf dem Land ist es aber oft notwendig.',
-            'Folie 5: Damit bin ich am Ende meiner Präsentation. Vielen Dank für Ihre Aufmerksamkeit! Haben Sie noch Fragen?',
+            'Folie 2: Ich lebe seit zwei Jahren in Leipzig und habe kein Auto. Zur Arbeit fahre ich mit dem Fahrrad, und am Wochenende nehme ich oft die Straßenbahn. Am Anfang war das ungewohnt, besonders beim Einkaufen, aber inzwischen vermisse ich das Auto nicht mehr. Für große Einkäufe leihe ich mir manchmal ein Lastenrad, oder ich bestelle die Sachen online.',
+            'Folie 3: In meinem Heimatland, in Brasilien, ist das ganz anders. Dort haben fast alle Familien ein Auto, weil die Busse in vielen Städten nicht regelmäßig fahren. Meine Eltern zum Beispiel fahren sogar mit dem Auto zum Bäcker. Auf dem Land gibt es oft gar keine Busse, und viele Menschen fahren jeden Tag weit zur Arbeit.',
+            'Folie 4: Ein Leben ohne Auto hat viele Vorteile. Man spart viel Geld für Benzin, Versicherung und Parkplätze, und man tut etwas für die Umwelt. Außerdem bewegt man sich mehr, und das ist gut für die Gesundheit. Ein Nachteil ist aber, dass man auf dem Land oft lange auf den Bus warten muss. Ein weiterer Nachteil ist, dass man bei Regen nass wird. Meiner Meinung nach braucht man in der Stadt kein Auto, auf dem Land ist es aber oft notwendig.',
+            'Folie 5: Zusammenfassend kann ich sagen: In der Stadt ist ein Leben ohne Auto leicht, auf dem Land ist es schwierig. Damit bin ich am Ende meiner Präsentation. Vielen Dank für Ihre Aufmerksamkeit! Haben Sie noch Fragen?',
           ],
         },
       ],
@@ -222,7 +222,7 @@ export const goetheB1SpeakingEn = {
       blocks: [
         {
           type: 'p',
-          text: 'Pick everyday topics with two sides — working from home, online shopping, social media for children, living in the city, learning languages online — and prepare five-slide notes for each in 15 minutes. Then present with a timer: three minutes, no reading.',
+          text: 'Pick everyday topics with two sides — working from home, online shopping, social media for children, living in the city, learning languages online — and prepare five-slide notes for each in 15 minutes. Then present with a timer: three to four minutes, no reading.',
         },
         {
           type: 'p',
@@ -239,7 +239,7 @@ export const goetheB1SpeakingEn = {
     },
     {
       q: 'How long should my presentation be?',
-      a: 'About three to four minutes per participant. That is enough for two or three sentences per slide. Practise with a timer so you neither rush nor run out of material.',
+      a: 'About three to four minutes per participant, according to the Goethe-Institut\'s exam regulations. That means four or five sentences per slide, with an example on slides 2 to 4. Practise with a timer so you neither rush nor run out of material.',
     },
     {
       q: 'Can I choose my presentation topic?',

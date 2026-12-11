@@ -31,7 +31,7 @@ export const telcB1BriefBeschwerde = {
     'Eine Beschwerde ist der Klassiker unter den <strong>halbformellen E-Mails</strong>: Sie schreiben an eine Firma, die Sie nicht persönlich kennen, schildern ein Problem und verlangen eine Lösung. Dieser Leitfaden zeigt Ihnen den Aufbau, einen kompletten Musterbrief zu einer Aufgabe im telc-Stil und die Redemittel, mit denen Sie jeden der vier Leitpunkte sicher abdecken.',
   datePublished: '2026-10-26',
   answer:
-    'In telc Deutsch B1 schreiben Sie in 30 Minuten eine informelle oder halbformelle E-Mail zu einer Aufgabe mit vier Leitpunkten. Für eine Beschwerde heißt das: halbformelle Anrede, ein Satz zum Anlass, zu jedem Leitpunkt mindestens ein klarer Satz, eine konkrete Bitte und eine passende Grußformel. Bewertet werden laut telc die Aufgabenbewältigung, die kommunikative Gestaltung und die formale Richtigkeit. Ein Leitpunkt gilt schon als erfüllt, wenn er verständlich bearbeitet ist — ein fehlender Leitpunkt kostet dagegen Punkte.',
+    'In telc Deutsch B1 schreiben Sie in 30 Minuten eine persönliche oder halbformelle E-Mail zu einer Aufgabe mit vier Leitpunkten. Für eine Beschwerde heißt das: halbformelle Anrede, ein Satz zum Anlass, zu jedem Leitpunkt mindestens ein klarer Satz, eine konkrete Bitte und eine passende Grußformel. Bewertet werden laut telc die Aufgabenbewältigung, die kommunikative Gestaltung und die formale Richtigkeit. Ein Leitpunkt gilt schon als erfüllt, wenn er verständlich bearbeitet ist — ein fehlender Leitpunkt kostet dagegen Punkte.',
   factsCheckedOn: '2026-12-11',
   sources: [
     { label: 'telc — Zertifikat Deutsch / telc Deutsch B1', url: 'https://www.telc.net/sprachpruefungen/deutsch/zertifikat-deutsch-telc-deutsch-b1/' },
@@ -45,7 +45,7 @@ export const telcB1BriefBeschwerde = {
       blocks: [
         {
           type: 'p',
-          text: 'Der Prüfungsteil Schreiben besteht bei telc Deutsch B1 aus <strong>einer Aufgabe</strong>, für die Sie <strong>30 Minuten</strong> Zeit haben. Sie lesen eine kurze Situation und schreiben dazu eine informelle oder halbformelle E-Mail. Die Aufgabe nennt <strong>vier Leitpunkte</strong> — das sind die Inhalte, die in Ihrer E-Mail vorkommen müssen.',
+          text: 'Der Prüfungsteil Schreiben besteht bei telc Deutsch B1 aus <strong>einer Aufgabe</strong>, für die Sie <strong>30 Minuten</strong> Zeit haben. Sie lesen eine kurze Situation und schreiben dazu eine persönliche oder halbformelle E-Mail. Die Aufgabe nennt <strong>vier Leitpunkte</strong> — das sind die Inhalte, die in Ihrer E-Mail vorkommen müssen.',
         },
         {
           type: 'table',
@@ -58,7 +58,7 @@ export const telcB1BriefBeschwerde = {
         },
         {
           type: 'p',
-          text: 'Zwei Details aus den telc-Bewertungshinweisen lohnen sich besonders: Ein Leitpunkt gilt auch dann als erfüllt, wenn Sie ihn nur in einem kurzen Satz behandeln. Und Absender, Empfänger, Datum oder Betreffzeile werden in den Bewertungshinweisen bei der E-Mail <strong>nicht</strong> verlangt. Die Aufgabenstellung nennt aber ausdrücklich einen passenden Betreff, eine Anrede, eine Einleitung und einen Schluss. Eine kurze Betreffzeile schadet daher nicht und ordnet Ihre Gedanken.',
+          text: 'Zwei Details lohnen sich besonders: Laut den telc-Bewertungshinweisen gilt ein Leitpunkt auch dann als erfüllt, wenn Sie ihn nur in einem kurzen Satz behandeln. Absender, Empfänger und Datum wie in einem Brief werden bei der E-Mail <strong>nicht</strong> verlangt. Die Aufgabe selbst bittet Sie aber, sich eine passende Reihenfolge der Punkte, einen passenden Betreff, eine Anrede, eine Einleitung und einen Schluss zu überlegen. Schreiben Sie deshalb eine kurze Betreffzeile — sie kostet wenige Sekunden und ordnet Ihre Gedanken.',
         },
         {
           type: 'p',
@@ -136,7 +136,7 @@ export const telcB1BriefBeschwerde = {
         },
         {
           type: 'model',
-          label: 'Musterbrief (ca. 140 Wörter)',
+          label: 'Musterbrief (ca. 125 Wörter)',
           lines: [
             'Betreff: Defekte Kaffeemaschine – Bestellung Nr. 48213',
             '',
@@ -267,7 +267,7 @@ export const telcB1BriefBeschwerde = {
   faq: [
     {
       q: 'Wie viele Wörter braucht die Beschwerde in telc B1?',
-      a: 'telc nennt für die E-Mail vier Leitpunkte und 30 Minuten Zeit. Entscheidend ist, dass jeder Leitpunkt verständlich bearbeitet ist. Der Musterbrief auf dieser Seite hat rund 140 Wörter; eine deutlich kürzere E-Mail lässt meist einen Leitpunkt zu knapp.',
+      a: 'telc nennt für die E-Mail vier Leitpunkte und 30 Minuten Zeit. Entscheidend ist, dass jeder Leitpunkt verständlich bearbeitet ist. Der Musterbrief auf dieser Seite hat rund 125 Wörter; eine deutlich kürzere E-Mail lässt meist einen Leitpunkt zu knapp.',
     },
     {
       q: 'Muss ich in telc B1 eine Betreffzeile schreiben?',
@@ -283,7 +283,7 @@ export const telcB1BriefBeschwerde = {
     },
     {
       q: 'Kommt in telc B1 immer eine Beschwerde?',
-      a: 'Nein. Die Aufgabe kann eine informelle oder eine halbformelle E-Mail verlangen — zum Beispiel eine Antwort an Freunde, eine Anfrage oder eine Beschwerde. Üben Sie deshalb beide Register.',
+      a: 'Nein. Die Aufgabe kann eine persönliche oder eine halbformelle E-Mail verlangen — zum Beispiel eine Antwort an Freunde, eine Anfrage oder eine Beschwerde. Üben Sie deshalb beide Register.',
     },
   ],
 

@@ -28,7 +28,7 @@ export const modelltestDeutschB1 = {
     'Jeder Prüfungsanbieter stellt mindestens einen kompletten Modelltest <strong>kostenlos</strong> zur Verfügung — mit echten Aufgaben, Antwortbögen und Lösungen. Trotzdem gehen die meisten Kandidaten falsch damit um: Sie machen ihn häppchenweise, werten ihn falsch aus oder lassen das Sprechen weg. Dieser Leitfaden zeigt, wo du die offiziellen Tests findest und wie du aus einem Modelltest das Maximum herausholst.',
   datePublished: '2026-09-02',
   answer:
-    'Offizielle Modelltests gibt es kostenlos direkt beim jeweiligen Anbieter: telc veröffentlicht Übungstests für telc Deutsch B1 und B2 auf telc.net, das Goethe-Institut stellt Modellsätze für das Goethe-Zertifikat B1 auf goethe.de bereit, und für den DTZ gibt es kostenlose Übungssätze beim DTZ-Anbieter g.a.s.t., auf die das BAMF verweist. Entscheidend ist die Durchführung: ein kompletter Durchgang in einer Sitzung, mit Stoppuhr und Antwortbogen, danach ehrlich ausgewertet — bei telc zählt die 60-Prozent-Grenze in beiden Teilen getrennt, beim Goethe-Zertifikat pro Modul, der DTZ vergibt Niveaustufen statt einer Bestehensgrenze.',
+    'Offizielle Modelltests gibt es kostenlos direkt beim jeweiligen Anbieter: telc veröffentlicht Übungstests für telc Deutsch B1 und B2 auf telc.net, das Goethe-Institut stellt Modellsätze für das Goethe-Zertifikat B1 auf goethe.de bereit, und für den DTZ gibt es kostenlose Übungssätze bei g.a.s.t., das den DTZ seit 2023 durchführt; das BAMF verweist darauf. Entscheidend ist die Durchführung: ein kompletter Durchgang in einer Sitzung, mit Stoppuhr und Antwortbogen, danach ehrlich ausgewertet — bei telc zählt die 60-Prozent-Grenze in beiden Teilen getrennt, beim Goethe-Zertifikat pro Modul, der DTZ vergibt Niveaustufen statt einer Bestehensgrenze.',
   factsCheckedOn: '2026-12-11',
   sources: [
     { label: 'telc — Zertifikat Deutsch / telc Deutsch B1 (mit Übungstest)', url: 'https://www.telc.net/sprachpruefungen/deutsch/zertifikat-deutsch-telc-deutsch-b1/' },
@@ -130,7 +130,7 @@ export const modelltestDeutschB1 = {
         },
         {
           type: 'p',
-          text: '<strong>DTZ:</strong> Der DTZ prüft A2 und B1 in einer Prüfung. Du bekommst drei Teilergebnisse (B1, A2 oder unter A2) und daraus ein Zertifikat A2 oder B1; liegt dein Gesamtergebnis unter A2, bekommst du kein Zertifikat, sondern einen Ergebnisbogen. Werte deinen Modelltest deshalb pro Teil aus und frag dich: Reicht das in „Sprechen" und in mindestens einem weiteren Teil für B1? Der <a href="/leitfaden/dtz/">DTZ-Leitfaden</a> erklärt die Regeln.',
+          text: '<strong>DTZ:</strong> Der DTZ prüft A2 und B1 in einer Prüfung. Du bekommst drei Teilergebnisse (B1, A2 oder unter A2) und daraus ein Zertifikat A2 oder B1; liegt dein Gesamtergebnis unter A2, bekommst du kein Zertifikat, sondern nur eine Mitteilung über dein Ergebnis. Werte deinen Modelltest deshalb pro Teil aus und frag dich: Reicht das in „Sprechen" und in mindestens einem weiteren Teil für B1, und im dritten Teil mindestens für A2? Der <a href="/leitfaden/dtz/">DTZ-Leitfaden</a> erklärt die Regeln.',
         },
         {
           type: 'callout',

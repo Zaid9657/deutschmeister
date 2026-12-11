@@ -26,7 +26,7 @@ export const telcB1SprechenThema = {
     'telc B1 Sprechen Teil 2, telc B1 über ein Thema sprechen, telc B1 Sprechen Themen, telc B1 Sprechen Redemittel, telc B1 mündliche Prüfung',
   badge: 'Sprechen · telc B1',
   lead:
-    'Teil 2 der mündlichen telc-B1-Prüfung ist der Teil, in dem Sie am längsten am Stück sprechen. Sie bekommen <strong>eine Meinung zu einem Alltagsthema</strong>, Ihre Partnerin oder Ihr Partner eine andere. Daraus sollen Sie ein echtes Gespräch machen: Meinungen wiedergeben, eigene Erfahrungen erzählen, nachfragen. Hier sehen Sie, wie das abläuft und welche Sätze Sie dafür brauchen.',
+    'Teil 2 der mündlichen telc-B1-Prüfung ist ein Gespräch über ein Alltagsthema. Sie bekommen <strong>eine Meinung zu einem Alltagsthema</strong>, Ihre Partnerin oder Ihr Partner eine andere. Daraus sollen Sie ein echtes Gespräch machen: Meinungen wiedergeben, eigene Erfahrungen erzählen, nachfragen. Hier sehen Sie, wie das abläuft und welche Sätze Sie dafür brauchen.',
   datePublished: '2026-10-26',
   answer:
     'In telc Deutsch B1 Sprechen Teil 2 sprechen Sie etwa sechs Minuten mit einer anderen Person über ein Thema. Jede Person hat ein eigenes Aufgabenblatt mit einer anderen, oft gegensätzlichen Meinung. Zuerst informieren Sie sich gegenseitig über diese Meinungen, dann tauschen Sie sich aus und berichten von eigenen Erfahrungen und Ansichten. Vorher haben Sie 20 Minuten Vorbereitungszeit für Notizen. Nachfragen und gegenseitige Hilfe werden laut telc positiv bewertet.',
@@ -128,7 +128,7 @@ export const telcB1SprechenThema = {
             'B: Bei mir ist es fast das Gegenteil. Ein Lehrer, Herr Brandt, sagt, dass Handys die Kinder im Unterricht ablenken. Er findet, dass sie in der Grundschule nichts zu suchen haben.',
             'A: Ich verstehe beide Seiten. Meine Tochter ist neun, und seit diesem Jahr hat sie ein einfaches Handy. Sie fährt allein mit dem Bus zur Schule, deshalb fühle ich mich damit sicherer.',
             'B: Das kann ich gut verstehen. Aber braucht sie wirklich ein Smartphone mit Internet?',
-            'A: Nein, das stimmt. Ein Smartphone würde ich ihr noch nicht geben. Und wie ist das bei Ihnen?',
+            'A: Nein, wirklich nicht. Ein Smartphone würde ich ihr noch nicht geben. Und wie ist das bei Ihnen?',
             'B: Ich habe keine Kinder, aber mein Neffe hat schon mit acht ein Smartphone bekommen. Er hat jeden Tag stundenlang gespielt. Deshalb bin ich eher der Meinung von Herrn Brandt: In der Schule sollten Handys ausgeschaltet bleiben.',
             'A: Da haben Sie recht. Vielleicht ist das ein guter Kompromiss: ein Handy für den Schulweg, aber nicht im Klassenzimmer.',
             'B: Ja, damit bin ich einverstanden.',

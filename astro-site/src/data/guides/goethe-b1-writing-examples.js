@@ -156,7 +156,7 @@ export const goetheB1WritingEn = {
           lines: [
             'Sehr geehrter Herr Wagner,',
             'leider kann ich am Donnerstag nicht zu Hause sein, weil ich an diesem Tag einen wichtigen Arzttermin habe. Das tut mir leid.',
-            'Wäre es auch am Freitagnachmittag oder am Montag ab 16 Uhr möglich?',
+            'Wäre ein Besuch auch am Freitagnachmittag oder am Montag ab 16 Uhr möglich?',
             '',
             'Mit freundlichen Grüßen',
             'Marco Rossi',

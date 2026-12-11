@@ -6,7 +6,7 @@
 //
 // FACTS (checked 2026-12-11 on the providers' own pages): same as
 // dtz-brief-vermieter.js — BAMF (100 written minutes incl. a short letter; the
-// B1 overall rule) and g.a.s.t., who run the DTZ for the BAMF: DTZ-Übungssatz 1
+// B1 overall rule) and g.a.s.t., who have run the DTZ since 2023 (Impressum of the Übungssatz): DTZ-Übungssatz 1
 // Erwachsene (semi-formal and formal messages, one writing task, choose task A
 // or B, 30 minutes, four Leitpunkte, four rating criteria, greeting and closing).
 // The earlier telc DTZ practice tests are no longer the source.
@@ -27,7 +27,7 @@ export const dtzBriefTerminAbsagen = {
     'Ein Termin beim Amt, ein Elternabend, ein Gespräch mit der Kursleiterin — und Sie können nicht kommen. Solche Absagen sind ein typischer Anlass im Schreibteil des <strong>Deutsch-Tests für Zuwanderer</strong>. Hier lernen Sie, wie Sie höflich absagen, einen Grund nennen und einen neuen Termin vorschlagen, ohne einen Leitpunkt zu vergessen.',
   datePublished: '2026-10-26',
   answer:
-    'Eine Terminabsage im DTZ ist eine halbformelle oder formelle Mitteilung, für die Sie 30 Minuten haben. Sie bearbeiten vier Leitpunkte, meistens: sich entschuldigen, den Grund nennen, einen neuen Termin vorschlagen und eine Frage oder Bitte. Der sichere Aufbau: „Sehr geehrte Frau …", ein Satz zum Anlass, ein Absatz pro Leitpunkt, „Mit freundlichen Grüßen". Bewertet werden laut g.a.s.t., dem Anbieter des DTZ, Aufgabenbewältigung, kommunikative Gestaltung, Korrektheit und Wortschatz.',
+    'Eine Terminabsage im DTZ ist eine halbformelle oder formelle Mitteilung, für die Sie 30 Minuten haben. Sie bearbeiten vier Leitpunkte; bei einer Absage sind das oft: sich entschuldigen, den Grund nennen, einen neuen Termin vorschlagen und eine Frage oder Bitte. Der sichere Aufbau: „Sehr geehrte Frau …", ein Satz zum Anlass, ein Absatz pro Leitpunkt, „Mit freundlichen Grüßen". Bewertet werden laut DTZ-Übungssatz von g.a.s.t., das den DTZ seit 2023 durchführt, Aufgabenbewältigung, kommunikative Gestaltung, Korrektheit und Wortschatz.',
   factsCheckedOn: '2026-12-11',
   sources: [
     { label: 'BAMF — Abschlussprüfung (DTZ)', url: 'https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Integrationskurse/Abschlusspruefung/abschlusspruefung-node.html' },
@@ -202,7 +202,7 @@ export const dtzBriefTerminAbsagen = {
             },
             {
               title: 'Zu viel erzählen',
-              body: 'Eine lange Geschichte über den Grund kostet Zeit, die dann bei den anderen Leitpunkten fehlt. Zwei Sätze pro Leitpunkt reichen.',
+              body: 'Eine lange Geschichte über den Grund kostet Zeit, die dann bei den anderen Leitpunkten fehlt. Verteilen Sie Ihre Sätze auf alle vier Leitpunkte.',
             },
           ],
         },
@@ -231,7 +231,7 @@ export const dtzBriefTerminAbsagen = {
     },
     {
       q: 'Wie lang muss mein Brief sein?',
-      a: 'Sie haben 30 Minuten und vier Leitpunkte. Der Musterbrief hier hat rund 110 Wörter. Wichtiger als die Länge ist, dass jeder Leitpunkt mit eigenen Sätzen bearbeitet ist.',
+      a: 'Eine feste Wortzahl gibt es nicht. Im DTZ-Übungssatz von g.a.s.t. steht: „Schreiben Sie möglichst viel." Der Musterbrief hier hat rund 110 Wörter. Schreiben Sie so viel, wie Sie in 30 Minuten sicher und korrekt schaffen, und bearbeiten Sie jeden Leitpunkt mit eigenen Sätzen.',
     },
     {
       q: 'Was ist der Unterschied zwischen „absagen" und „verschieben"?',
@@ -243,7 +243,7 @@ export const dtzBriefTerminAbsagen = {
     },
     {
       q: 'Kann ich im DTZ zwischen zwei Schreibaufgaben wählen?',
-      a: 'Im DTZ-Übungssatz von g.a.s.t. wählen Sie zwischen Aufgabe A und Aufgabe B. Die verbindlichen Angaben für Ihren Termin bekommen Sie beim Prüfungszentrum.',
+      a: 'Ja. Laut g.a.s.t. wählen Sie im DTZ zwischen zwei Schreibaufgaben, Aufgabe A und Aufgabe B. Auf dem Antwortbogen kreuzen Sie an, welche Sie bearbeitet haben. Die verbindlichen Angaben für Ihren Termin bekommen Sie beim Prüfungszentrum.',
     },
   ],
 

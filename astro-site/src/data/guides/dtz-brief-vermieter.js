@@ -10,7 +10,7 @@
 //     minutes with listening and reading tasks and a short letter; for an
 //     overall B1 (or A2) the candidate must reach it in Sprechen and in at
 //     least one of "Hören und Lesen" or "Schreiben".
-//   - g.a.s.t. (runs the DTZ for the BAMF), DTZ-Übungssatz 1 Erwachsene:
+//   - g.a.s.t. (has run the DTZ since 2023, per the Impressum of the Übungssatz), DTZ-Übungssatz 1 Erwachsene:
 //     Schreiben = "Halbformelle und formelle Mitteilungen verfassen", 1
 //     Schreibaufgabe, 30 Min.; choose task A or task B; four Leitpunkte; do not
 //     forget the greeting and the closing; rated on Aufgabenbewältigung,
@@ -33,7 +33,7 @@ export const dtzBriefVermieter = {
     'Die Heizung ist kalt, das Fenster schließt nicht, die Nachbarn sind laut: Briefe an den Vermieter oder die Hausverwaltung gehören zu den typischen Alltagssituationen im <strong>Deutsch-Test für Zuwanderer</strong>. Dieser Leitfaden zeigt Ihnen den Aufbau, einen vollständigen Musterbrief und die Redemittel, mit denen Sie alle vier Leitpunkte sicher bearbeiten.',
   datePublished: '2026-10-26',
   answer:
-    'Im DTZ schreiben Sie in 30 Minuten eine halbformelle oder formelle Mitteilung, zum Beispiel einen Brief an den Vermieter. Im DTZ-Übungssatz von g.a.s.t., dem Anbieter des DTZ, wählen Sie zwischen zwei Aufgaben und bearbeiten vier Leitpunkte. Ein sicherer Aufbau: „Sehr geehrte …", ein Satz zum Anlass, ein kurzer Absatz pro Leitpunkt, eine klare Bitte, „Mit freundlichen Grüßen" und Ihr Name. Bewertet werden Aufgabenbewältigung, kommunikative Gestaltung, Korrektheit und Wortschatz.',
+    'Im DTZ schreiben Sie in 30 Minuten eine halbformelle oder formelle Mitteilung, zum Beispiel einen Brief an den Vermieter. Laut g.a.s.t., das den DTZ seit 2023 durchführt, wählen Sie im DTZ zwischen zwei Schreibaufgaben; im DTZ-Übungssatz bearbeiten Sie dazu vier Leitpunkte. Ein sicherer Aufbau: „Sehr geehrte …", ein Satz zum Anlass, ein kurzer Absatz pro Leitpunkt, eine klare Bitte, „Mit freundlichen Grüßen" und Ihr Name. Bewertet werden Aufgabenbewältigung, kommunikative Gestaltung, Korrektheit und Wortschatz.',
   factsCheckedOn: '2026-12-11',
   sources: [
     { label: 'BAMF — Abschlussprüfung (DTZ)', url: 'https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Integrationskurse/Abschlusspruefung/abschlusspruefung-node.html' },
@@ -52,7 +52,7 @@ export const dtzBriefVermieter = {
         },
         {
           type: 'table',
-          head: ['Kriterium (laut g.a.s.t.)', 'Was geprüft wird'],
+          head: ['Kriterium (laut DTZ-Übungssatz)', 'Was geprüft wird'],
           rows: [
             ['Aufgabenbewältigung', 'Sind alle vier Leitpunkte bearbeitet und passt der Text zur Situation?'],
             ['Kommunikative Gestaltung', 'Anrede, Gruß, Register und ein zusammenhängender Text'],
@@ -62,11 +62,11 @@ export const dtzBriefVermieter = {
         },
         {
           type: 'p',
-          text: 'Im DTZ-Übungssatz von g.a.s.t. wählen Sie zwischen <strong>Aufgabe A und Aufgabe B</strong>. Nehmen Sie die Aufgabe, zu der Ihnen zu allen vier Leitpunkten sofort etwas einfällt — nicht die, deren Thema Ihnen zuerst sympathischer ist.',
+          text: 'Laut g.a.s.t. wählen Sie im DTZ zwischen zwei Schreibaufgaben, <strong>Aufgabe A und Aufgabe B</strong>. Nehmen Sie die Aufgabe, zu der Ihnen zu allen vier Leitpunkten sofort etwas einfällt — nicht die, deren Thema Ihnen zuerst sympathischer ist.',
         },
         {
           type: 'callout',
-          text: 'Warum der Brief so wichtig ist: Laut BAMF erreichen Sie das Gesamtergebnis B1 nur, wenn Sie B1 im Sprechen und zusätzlich in „Hören und Lesen" oder im „Schreiben" erreichen. Ein guter Brief kann also den Ausschlag geben.',
+          text: 'Warum der Brief so wichtig ist: Das Gesamtergebnis B1 bekommen Sie, wenn Sie im Sprechen B1 erreichen, in „Hören und Lesen" oder im „Schreiben" ebenfalls B1 und im verbleibenden Teil mindestens A2 (BAMF, g.a.s.t.). Ein guter Brief kann also den Ausschlag geben.',
         },
       ],
     },
@@ -98,7 +98,7 @@ export const dtzBriefVermieter = {
               label: 'Hauptteil',
               title: 'Die vier Leitpunkte',
               tasks: [
-                'In einer sinnvollen Reihenfolge — die Reihenfolge der Leitpunkte darfst du frei wählen —, je zwei bis drei verbundene Sätze',
+                'In einer sinnvollen Reihenfolge, je zwei bis drei verbundene Sätze',
                 'Mit Konnektoren verbinden: seit, leider, deshalb, außerdem',
               ],
             },
@@ -209,7 +209,7 @@ export const dtzBriefVermieter = {
           items: [
             {
               title: 'Anrede oder Gruß fehlt',
-              body: 'Im DTZ-Übungssatz von g.a.s.t. steht ausdrücklich: Vergessen Sie nicht die Anrede und den Gruß. Das sind die leichtesten Punkte im Schreibteil — lassen Sie sie nicht liegen.',
+              body: 'Im DTZ-Übungssatz von g.a.s.t. steht ausdrücklich: Vergessen Sie nicht die Anrede und den Gruß. Beides kostet Sie zehn Sekunden — lassen Sie es nicht weg.',
             },
             {
               title: 'Leitpunkte nur abschreiben',
@@ -254,15 +254,15 @@ export const dtzBriefVermieter = {
     },
     {
       q: 'Muss ich im DTZ Datum und Adresse schreiben?',
-      a: 'Wichtig sind vor allem Anrede, die vier Leitpunkte und der Gruß. Wenn die Aufgabe nichts anderes verlangt, können Sie Datum und Adresse weglassen und die Zeit für den Inhalt nutzen.',
+      a: 'Der DTZ-Übungssatz von g.a.s.t. erinnert nur an Anrede und Gruß. Datum und Adresse verlangt er nicht. Nutzen Sie die Zeit deshalb lieber für die vier Leitpunkte.',
     },
     {
       q: 'Zählt der Brief für das B1-Ergebnis?',
-      a: 'Ja. Laut BAMF brauchen Sie für das Gesamtergebnis B1 das Niveau B1 im Sprechen und zusätzlich in „Hören und Lesen" oder im „Schreiben". Welches Ergebnis Sie für Ihren Zweck brauchen, klären Sie am besten mit Ihrer Behörde oder Ihrem Kursträger.',
+      a: 'Ja. Für das Gesamtergebnis B1 brauchen Sie B1 im Sprechen, B1 in „Hören und Lesen" oder im „Schreiben" und im dritten Teil mindestens A2. Welches Ergebnis Sie für Ihren Zweck brauchen, klären Sie am besten mit Ihrer Behörde oder Ihrem Kursträger.',
     },
     {
       q: 'Darf ich im DTZ ein Wörterbuch benutzen?',
-      a: 'Fragen Sie dazu Ihr Prüfungszentrum. In Sprachprüfungen sind Hilfsmittel wie Wörterbücher und Handys üblicherweise nicht erlaubt — üben Sie deshalb immer ohne.',
+      a: 'Nein. Laut g.a.s.t. sind Hilfsmittel wie Wörterbücher und Mobiltelefone in der Prüfung nicht erlaubt. Üben Sie deshalb immer ohne.',
     },
   ],
 
