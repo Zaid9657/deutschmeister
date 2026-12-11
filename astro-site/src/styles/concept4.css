@@ -207,7 +207,9 @@ html:not(.js) .fs-form { display: none; }
   [data-c4-parallax] { transform: none !important; }
 }
 .c4-pricing-hero { display: grid; grid-template-columns: 29% 71%; min-height: 345px; position: relative; align-items: center; }
-.c4-pricing-hero > img { position: absolute; left: -4rem; width: 43%; height: 100%; object-fit: cover; object-position: 30% 28%; }
+/* The photo must end before the text column starts: column 1 is 29% and the photo begins 4rem left of it,
+   so its width is 29% + 4rem minus a 1rem gap. At 43% it covered the first 70-115px of the headline on every desktop width. */
+.c4-pricing-hero > img { position: absolute; left: -4rem; width: calc(29% + 3rem); height: 100%; object-fit: cover; object-position: 30% 28%; }
 .c4-pricing-hero > div { grid-column: 2; position: relative; padding-block: 2rem; }
 .c4-pricing-hero h1 { font-size: clamp(2.2rem, 3.5vw, 3.5rem); }
 .c4-pricing-hero p { font-size: 1.15rem; margin-top: 2rem; }
