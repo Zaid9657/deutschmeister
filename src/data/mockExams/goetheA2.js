@@ -25,8 +25,8 @@
 //     Sprechen ca. 15 Min. zu zweit ......................... guide, sections table
 //   * bestanden ab 60/100, dabei mind. 45/75 schriftlich
 //     und mind. 15/25 im Sprechen ........................... guide, answer + faq
-//   * Hören: Teile 1, 3 und 4 laufen zweimal, Teil 2 nur
-//     einmal ................................................ guide, "Im Hören gibt es eine Falle"
+//   * Hören: Teile 1 und 4 laufen zweimal, Teile 2 und 3 nur
+//     einmal ................................................ Modellsatz Vs5.1_050525 (the guide said Teil 3 twice; fixed)
 //   * Schreiben Teil 1 = kurze persönliche Nachricht (SMS),
 //     20-30 Wörter; Teil 2 = halbformelle E-Mail, 30-40
 //     Wörter; je 3 Leitpunkte ............................... guide, table + faq
@@ -149,7 +149,7 @@
 //     the two-play default) — 992 s of audio, worst case;
 //   * Hören `minutes: 20`, so the section total is 60 min, not 55;
 //   * the intro and the Hören instructions say plainly that the real exam plays
-//     Teile 1, 3 und 4 twice and Teil 2 once (guide), and that this Kurzversion
+//     Teile 1 und 4 twice and Teile 2 und 3 once (Modellsatz Vs5.1_050525), and that this Kurzversion
 //     plays every Hörtext once because its time is shorter. No sentence in the
 //     module now promises a second play.
 // A stop control in ModelltestRun.jsx would be the better long-term fix, but it
@@ -208,23 +208,23 @@ export const goetheA2Mock = {
   intro:
     'Das ist ein Übungstest von DeutschMeister im Stil vom Goethe-Zertifikat A2. ' +
     'Er ist kein offizielles Prüfungsmaterial. ' +
-    'Dein Ergebnis ist ein Richtwert und keine offizielle Bewertung. ' +
+    'Ihr Ergebnis ist ein Richtwert und keine offizielle Bewertung. ' +
     'Die echte Prüfung hat vier Teile: Lesen, Hören, Schreiben und Sprechen. ' +
     'Jeder Teil zählt 25 Punkte, zusammen sind das 100 Punkte. ' +
-    'Du bestehst ab 60 von 100 Punkten. ' +
-    'Dabei brauchst du mindestens 45 von 75 Punkten in den drei schriftlichen Teilen. ' +
-    'Im Sprechen brauchst du mindestens 15 von 25 Punkten. ' +
+    'Sie bestehen ab 60 von 100 Punkten. ' +
+    'Dabei brauchen Sie mindestens 45 von 75 Punkten in den drei schriftlichen Teilen. ' +
+    'Im Sprechen brauchen Sie mindestens 15 von 25 Punkten. ' +
     'Dieser Übungstest hat kein Sprechen. ' +
     'Diese zweite Grenze im Sprechen kann er also nicht testen. ' +
-    'Sprechen trainierst du im Speaking-Missions-Trainer, nicht hier. ' +
+    'Sprechen trainieren Sie im Speaking-Missions-Trainer, nicht hier. ' +
     'Der Test ist kürzer als die echte Prüfung. In Lesen und Hören hat er 20 Aufgaben. ' +
     'Die echte Prüfung hat dort 40 Aufgaben. ' +
-    'Du hast 20 Minuten für Hören, 20 Minuten für Lesen und 20 Minuten für Schreiben. ' +
-    'In der echten Prüfung hörst du die Teile 1, 3 und 4 zweimal. ' +
-    'Teil 2 hörst du dort nur einmal. ' +
-    'Hier hörst du jeden Hörtext nur einmal, weil die Zeit kürzer ist. ' +
+    'Sie haben 20 Minuten für Hören, 20 Minuten für Lesen und 20 Minuten für Schreiben. ' +
+    'In der echten Prüfung hören Sie Teil 1 und Teil 4 zweimal. ' +
+    'Teil 2 und Teil 3 hören Sie dort nur einmal. ' +
+    'Hier hören Sie jeden Hörtext nur einmal, weil die Zeit kürzer ist. ' +
     'Beim Goethe-Institut gibt es einen kostenlosen Modellsatz und einen Übungssatz. ' +
-    'Übe vor der Prüfung auch mit dem Modellsatz.',
+    'Üben Sie vor der Prüfung auch mit dem Modellsatz.',
   passPercent: 60,
 
   sections: [
@@ -233,14 +233,14 @@ export const goetheA2Mock = {
       title: 'Hören',
       minutes: 20,
       instructions:
-        'Du hörst zwei Übungen mit Gesprächen aus dem Alltag. ' +
+        'Sie hören zwei Übungen mit Gesprächen aus dem Alltag. ' +
         'Zu jedem Hörtext gibt es fünf Aufgaben. ' +
         'Die Antworten kommen in den ersten fünf Gesprächen. ' +
-        'In der echten Prüfung hörst du die Teile 1, 3 und 4 zweimal. ' +
-        'Teil 2 hörst du dort nur einmal. ' +
-        'Hier hörst du jeden Hörtext nur einmal, weil die Zeit kürzer ist. ' +
-        'Lies die Aufgaben zuerst. Dann findest du die Antworten schneller. ' +
-        'Für diesen Teil hast du 20 Minuten Zeit.',
+        'In der echten Prüfung hören Sie Teil 1 und Teil 4 zweimal. ' +
+        'Teil 2 und Teil 3 hören Sie dort nur einmal. ' +
+        'Hier hören Sie jeden Hörtext nur einmal, weil die Zeit kürzer ist. ' +
+        'Lesen Sie die Aufgaben zuerst. Dann finden Sie die Antworten schneller. ' +
+        'Für diesen Teil haben Sie 20 Minuten Zeit.',
       parts: [
         {
           key: 'hoeren-1',
@@ -276,17 +276,17 @@ export const goetheA2Mock = {
       minutes: 20,
       instructions:
         'Wie in der Prüfung hat Lesen vier Teile. ' +
-        'Teil 1: ein Text aus dem Internet. Teil 2: ein Programm. ' +
+        'Teil 1: ein Text aus der Zeitung. Teil 2: ein Programm. ' +
         'Teil 3: eine E-Mail. Teil 4: Anzeigen. ' +
-        'In Teil 1 bis Teil 3 wählst du a, b oder c. ' +
-        'In Teil 4 ordnest du zu. ' +
-        'Manchmal passt keine Anzeige. Dann wählst du x. ' +
-        'Für diesen Teil hast du 20 Minuten Zeit.',
+        'In Teil 1 bis Teil 3 wählen Sie a, b oder c. ' +
+        'In Teil 4 ordnen Sie zu. ' +
+        'Manchmal passt keine Anzeige. Dann wählen Sie x. ' +
+        'Für diesen Teil haben Sie 20 Minuten Zeit.',
       parts: [
         {
           key: 'lesen-1',
           type: 'mc-group',
-          label: 'Teil 1 · Text aus dem Internet',
+          label: 'Zeitungstext (in der Prüfung: Lesen Teil 1)',
           text:
             'Der neue Wochenmarkt am Rathausplatz\n' +
             'Seit dem 1. April gibt es einen neuen Wochenmarkt am Rathausplatz. ' +
@@ -339,7 +339,7 @@ export const goetheA2Mock = {
         {
           key: 'lesen-2',
           type: 'mc-group',
-          label: 'Teil 2 · Programm im Bürgerzentrum',
+          label: 'Programm im Bürgerzentrum (in der Prüfung: Lesen Teil 2)',
           text:
             'Bürgerzentrum Nordstadt — Programm am Samstag\n' +
             '10.00 Uhr, Raum 1: Deutsch-Café. Sprechen und Kaffee trinken. Ohne Anmeldung.\n' +
@@ -351,7 +351,7 @@ export const goetheA2Mock = {
           items: [
             {
               id: 'a2-l2-1',
-              prompt: 'Du möchtest dein Fahrrad reparieren. Wohin gehst du?',
+              prompt: 'Sie möchten Ihr Fahrrad reparieren. Wohin gehen Sie?',
               options: [
                 { key: 'a', label: 'In den Garten.' },
                 { key: 'b', label: 'In den Hof.' },
@@ -361,7 +361,7 @@ export const goetheA2Mock = {
             },
             {
               id: 'a2-l2-2',
-              prompt: 'Du kommst um 15 Uhr mit deiner Tochter. Sie ist fünf Jahre alt. Wohin gehst du?',
+              prompt: 'Sie kommen um 15 Uhr mit Ihrer Tochter. Ihre Tochter ist fünf Jahre alt. Wohin gehen Sie?',
               options: [
                 { key: 'a', label: 'In Raum 1.' },
                 { key: 'b', label: 'In Raum 3.' },
@@ -374,7 +374,7 @@ export const goetheA2Mock = {
         {
           key: 'lesen-3',
           type: 'mc-group',
-          label: 'Teil 3 · E-Mail von der Werkstatt',
+          label: 'E-Mail von der Werkstatt (in der Prüfung: Lesen Teil 3)',
           text:
             'Von: Werkstatt Radhaus\n' +
             'An: Frau Berger\n' +
@@ -418,10 +418,10 @@ export const goetheA2Mock = {
         {
           key: 'lesen-4',
           type: 'matching',
-          label: 'Teil 4 · Anzeigen zuordnen',
+          label: 'Anzeigen zuordnen (in der Prüfung: Lesen Teil 4)',
           instructions:
-            'Lies die drei Situationen und die Anzeigen a bis f. ' +
-            'Welche Anzeige passt? Wenn keine Anzeige passt, wähle x.',
+            'Lesen Sie die drei Situationen und die Anzeigen a bis f. ' +
+            'Welche Anzeige passt? Wenn keine Anzeige passt, wählen Sie x.',
           options: [
             {
               key: 'a',
@@ -466,19 +466,19 @@ export const goetheA2Mock = {
             {
               id: 's1',
               text:
-                'Deine Nachbarin fährt zwei Wochen weg. ' +
-                'Ihre Katze soll zu Hause bleiben. Du suchst Hilfe für die Katze.',
+                'Ihre Nachbarin fährt zwei Wochen weg. ' +
+                'Die Katze von Ihrer Nachbarin soll zu Hause bleiben. Sie suchen Hilfe für die Katze.',
             },
             {
               id: 's2',
               text:
-                'Du möchtest am Wochenende in einer Gruppe wandern. ' +
-                'Du hast noch keine Erfahrung.',
+                'Sie möchten am Wochenende in einer Gruppe wandern. ' +
+                'Sie haben noch keine Erfahrung.',
             },
             {
               id: 's3',
               text:
-                'Dein Sohn hat Probleme in Englisch. ' +
+                'Ihr Sohn hat Probleme in Englisch. ' +
                 'Er braucht nach der Schule Hilfe von einem Lehrer.',
             },
           ],
@@ -491,46 +491,46 @@ export const goetheA2Mock = {
       title: 'Schreiben',
       minutes: 20,
       instructions:
-        'Du schreibst zwei Texte. ' +
+        'Sie schreiben zwei Texte. ' +
         'Teil 1 ist eine SMS mit 20 bis 30 Wörtern. ' +
         'Teil 2 ist eine halbformelle E-Mail mit 30 bis 40 Wörtern. ' +
-        'Beide Aufgaben haben drei Leitpunkte. Schreib zu jedem Leitpunkt etwas. ' +
-        'Der Computer bewertet diese Aufgaben nicht. Nutze den Selbstcheck. ' +
-        'Für diesen Teil hast du 20 Minuten Zeit.',
+        'Beide Aufgaben haben drei Leitpunkte. Schreiben Sie zu jedem Leitpunkt etwas. ' +
+        'Der Computer bewertet diese Aufgaben nicht. Nutzen Sie den Selbstcheck. ' +
+        'Für diesen Teil haben Sie 20 Minuten Zeit.',
       parts: [
         {
           key: 'schreiben-1',
           type: 'writing',
-          label: 'Teil 1 · SMS an eine Freundin',
+          label: 'SMS an eine Freundin (in der Prüfung: Schreiben Teil 1)',
           task:
-            'Du hast eine neue Wohnung gefunden. Schreib deiner Freundin Mira eine SMS. ' +
-            'Schreib 20 bis 30 Wörter. Nenne diese drei Punkte: ' +
-            'Wie ist die neue Wohnung? Warum freust du dich? ' +
-            'Wann kann Mira dir beim Umzug helfen?',
+            'Sie haben eine neue Wohnung gefunden. Schreiben Sie Ihrer Freundin Mira eine SMS. ' +
+            'Schreiben Sie 20 bis 30 Wörter. Nennen Sie diese drei Punkte: ' +
+            'Wie ist die neue Wohnung? Warum freuen Sie sich? ' +
+            'Wann kann Mira Ihnen beim Umzug helfen?',
           criteria: [
-            'Du hast alle drei Leitpunkte geschrieben: Wohnung, Freude und Bitte um Hilfe.',
-            'Du hast eine Anrede und einen Gruß geschrieben.',
-            'Du benutzt die du-Form. Mira ist deine Freundin.',
-            'Dein Text hat 20 bis 30 Wörter.',
-            'Man versteht deinen Text ohne Probleme.',
+            'Sie haben alle drei Leitpunkte geschrieben: Wohnung, Freude und Bitte um Hilfe.',
+            'Sie haben eine Anrede und einen Gruß geschrieben.',
+            'Sie benutzen die du-Form. Mira ist Ihre Freundin.',
+            'Ihr Text hat 20 bis 30 Wörter.',
+            'Man versteht Ihren Text ohne Probleme.',
           ],
         },
         {
           key: 'schreiben-2',
           type: 'writing',
-          label: 'Teil 2 · E-Mail an die Bibliothek',
+          label: 'E-Mail an die Bibliothek (in der Prüfung: Schreiben Teil 2)',
           task:
-            'Du hast ein Buch aus der Stadtbibliothek verloren. ' +
-            'Schreib eine E-Mail an die Bibliothek. Schreib 30 bis 40 Wörter. ' +
-            'Nenne diese drei Punkte: Was ist passiert? Was kostet ein neues Buch? ' +
-            'Wann kommst du in die Bibliothek? ' +
-            'Vergiss die Anrede und den Gruß nicht.',
+            'Sie haben ein Buch aus der Stadtbibliothek verloren. ' +
+            'Schreiben Sie eine E-Mail an die Bibliothek. Schreiben Sie 30 bis 40 Wörter. ' +
+            'Nennen Sie diese drei Punkte: Was ist passiert? Was kostet ein neues Buch? ' +
+            'Wann kommen Sie in die Bibliothek? ' +
+            'Vergessen Sie die Anrede und den Gruß nicht.',
           criteria: [
-            'Du hast alle drei Leitpunkte geschrieben: Grund, Frage nach den Kosten und Termin.',
-            'Du hast eine Anrede und einen Gruß geschrieben.',
-            'Du benutzt die Sie-Form. So schreibt man an eine Bibliothek.',
-            'Dein Text hat 30 bis 40 Wörter.',
-            'Man versteht deinen Text ohne Probleme.',
+            'Sie haben alle drei Leitpunkte geschrieben: Grund, Frage nach den Kosten und Termin.',
+            'Sie haben eine Anrede und einen Gruß geschrieben.',
+            'Sie benutzen die Sie-Form. So schreibt man an eine Bibliothek.',
+            'Ihr Text hat 30 bis 40 Wörter.',
+            'Man versteht Ihren Text ohne Probleme.',
           ],
         },
       ],

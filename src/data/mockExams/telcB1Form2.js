@@ -36,12 +36,12 @@ export const telcB1Form2Mock = {
       title: 'Leseverstehen',
       minutes: 25,
       instructions:
-        'Teil 1: Welche Überschrift passt zu welchem Text? Zwei Überschriften bleiben übrig. Teil 2: Lesen Sie die Texte und wählen Sie die richtige Antwort.',
+        'Überschriften zuordnen: Welche Überschrift passt zu welchem Text? Zwei Überschriften bleiben übrig. Detailverstehen: Lesen Sie den Text und wählen Sie die richtige Antwort.',
       parts: [
         {
           key: 'f2-lesen-1',
           type: 'matching',
-          label: 'Teil 1 · Überschriften zuordnen',
+          label: 'Überschriften zuordnen (in der Prüfung: Leseverstehen Teil 1)',
           options: [
             { key: 'a', label: 'Hallenbad bleibt wegen Sanierung geschlossen' },
             { key: 'b', label: 'Mehr Busse am Abend und am Wochenende' },
@@ -78,7 +78,7 @@ export const telcB1Form2Mock = {
         {
           key: 'f2-lesen-2',
           type: 'mc-group',
-          label: 'Teil 2 · Detailverstehen',
+          label: 'Detailverstehen (in der Prüfung: Leseverstehen Teil 2)',
           text:
             'Liebe Mieterinnen und Mieter,\n\nin der Woche vom 10. bis 14. März werden in unserem Haus die alten Wasserleitungen erneuert. Von Montag bis Mittwoch gibt es deshalb jeweils zwischen 8 und 14 Uhr kein warmes Wasser. Am Donnerstag müssen die Handwerker in jede Wohnung, um die Wasserzähler im Bad auszutauschen. Wenn Sie an diesem Tag nicht zu Hause sein können, geben Sie Ihren Schlüssel bitte bis Mittwochabend beim Hausmeister, Herrn Yilmaz, ab. Und noch eine Bitte: Stellen Sie Ihre Fahrräder bis zum 7. März aus dem Keller in den Hof, damit die Arbeiter Platz haben.\n\nVielen Dank für Ihr Verständnis\nIhre Hausverwaltung Berger',
           items: [

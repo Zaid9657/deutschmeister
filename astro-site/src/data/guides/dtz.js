@@ -30,7 +30,7 @@ export const dtz = {
     'Der <strong>Deutsch-Test für Zuwanderer</strong> ist die Abschlussprüfung des Integrationskurses — und funktioniert anders als telc oder Goethe. Er ist <strong>skaliert</strong>: Er prüft A2 und B1 in einer Prüfung. Du erhältst drei Teilergebnisse – „Hören und Lesen", „Schreiben" und „Sprechen" –, jeweils B1, A2 oder unter A2. Daraus ergibt sich ein Zertifikat A2 oder B1 oder, wenn die Voraussetzungen nicht erfüllt sind, kein Zertifikat. Dieser Leitfaden erklärt, was das praktisch heißt, wie die Prüfung abläuft und wie du dich gezielt vorbereitest.',
   datePublished: '2026-08-22',
   answer:
-    'Der Deutsch-Test für Zuwanderer (DTZ) prüft A2 und B1 in einer Prüfung. Du erhältst drei Teilergebnisse (Hören und Lesen, Schreiben, Sprechen), jeweils B1, A2 oder unter A2. Daraus ergibt sich ein Zertifikat A2 oder B1. Liegt dein Gesamtergebnis unter A2, bekommst du kein Zertifikat, sondern einen Ergebnisbogen. Der schriftliche Teil dauert insgesamt rund 100 Minuten. Für die mündliche Paarprüfung nennt g.a.s.t., der Anbieter des DTZ, ca. 16 Minuten, das BAMF rund 15 Minuten.',
+    'Der Deutsch-Test für Zuwanderer (DTZ) prüft A2 und B1 in einer Prüfung. Es gibt drei Teilergebnisse (Hören und Lesen, Schreiben, Sprechen), jeweils B1, A2 oder unter A2. Daraus ergibt sich ein Zertifikat A2 oder B1. Liegt das Gesamtergebnis unter A2, gibt es kein Zertifikat, sondern einen Ergebnisbogen. Der schriftliche Teil dauert insgesamt rund 100 Minuten. Für die mündliche Paarprüfung nennt g.a.s.t., der Anbieter des DTZ, ca. 16 Minuten, das BAMF rund 15 Minuten.',
   factsCheckedOn: '2026-12-11',
   sources: [
     {

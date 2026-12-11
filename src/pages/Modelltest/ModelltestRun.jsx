@@ -49,6 +49,13 @@ const optionClass = (selected) =>
   `shadow-raise transition-all duration-100 ease-snap active:translate-y-1 active:shadow-none ` +
   (selected ? 'border-siegel bg-siegel-wash text-ink' : 'border-rule text-graphite hover:border-siegel');
 
+// A part label may end in „ (in der Prüfung: Lesen Teil 3)": the first piece is the task type, the second the
+// official reference, which is shown on its own line in normal case.
+const splitLabel = (label) => {
+  const i = label.indexOf(' (in der Prüfung:');
+  return i < 0 ? [label, null] : [label.slice(0, i), label.slice(i + 2, -1)];
+};
+
 // What the writing field asks for, by the part's own task: „Ihre E-Mail" stood over a form to fill in.
 const writingPlaceholder = (label) =>
   /Formular/.test(label) ? 'Füllen Sie das Formular hier aus …'
@@ -59,7 +66,7 @@ const writingPlaceholder = (label) =>
 // in the language the course is read in; every other test speaks German only, like the exam.
 const COPY = {
   de: {
-    part: (n, of) => `Teil ${n} von ${of}`,
+    part: (n, of) => `Abschnitt ${n} von ${of}`,
     loading: 'Hörtext wird geladen…',
     loadFailed: 'Dieser Hörtext konnte nicht geladen werden. Bitte prüfen Sie die Verbindung und laden Sie ihn erneut.',
     reload: 'Erneut laden',
@@ -83,7 +90,7 @@ const COPY = {
     timeUp: 'Die Zeit für diesen Teil ist abgelaufen. Ihre Antworten werden übernommen.',
   },
   en: {
-    part: (n, of) => `Part ${n} of ${of}`,
+    part: (n, of) => `Section ${n} of ${of}`,
     loading: 'Loading the recording…',
     loadFailed: 'The recording could not be loaded. Please check your connection and load it again.',
     reload: 'Load again',
@@ -483,9 +490,12 @@ const ModelltestRun = () => {
         <div className="mt-6 space-y-8">
           {section.parts.map((part) => (
             <div key={part.key}>
-              <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel mb-3">
-                {part.label}
-              </p>
+              <div className="mb-3">
+                <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel">
+                  {splitLabel(part.label)[0]}
+                </p>
+                {splitLabel(part.label)[1] && <p className="mt-1 text-sm text-graphite">{splitLabel(part.label)[1]}</p>}
+              </div>
 
               {part.type === 'matching' && (
                 <div className="space-y-4">

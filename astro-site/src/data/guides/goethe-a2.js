@@ -87,7 +87,7 @@ export const goetheA2 = {
     'Das <strong>Goethe-Zertifikat A2</strong> ist die erste Prüfung, bei der zwei Grenzen gleichzeitig gelten: Du brauchst genug Punkte <strong>im schriftlichen Teil</strong> und genug Punkte <strong>im Sprechen</strong>. Eine starke Lesenote rettet eine schwache mündliche Prüfung hier nicht mehr — anders als noch auf A1. Dieser Leitfaden zeigt dir den Aufbau der vier Teile, die genaue Punkterechnung, wie du dich anmeldest und einen realistischen Lernplan für 8 bis 12 Wochen.',
   datePublished: '2026-09-06',
   answer:
-    'Das Goethe-Zertifikat A2 ist die A2-Deutschprüfung des Goethe-Instituts für Erwachsene; empfohlen wird sie ab 16 Jahren, ein Mindestalter gibt es nicht. Sie besteht aus vier Teilen: Lesen (30 Minuten), Hören (ca. 30 Minuten), Schreiben (30 Minuten) und Sprechen (ca. 15 Minuten, als Paarprüfung zu zweit). Jeder Teil zählt 25 Punkte, zusammen also 100. Bestanden ist die Prüfung ab 60 Punkten insgesamt — dabei brauchst du mindestens 45 von 75 Punkten in den drei schriftlichen Teilen und mindestens 15 von 25 Punkten im Sprechen. Wer eine dieser beiden Grenzen verfehlt, hat die gesamte Prüfung nicht bestanden, auch bei 60 Punkten in der Summe.',
+    'Das Goethe-Zertifikat A2 ist die A2-Deutschprüfung des Goethe-Instituts für Erwachsene; empfohlen wird sie ab 16 Jahren, ein Mindestalter gibt es nicht. Sie besteht aus vier Teilen: Lesen (30 Minuten), Hören (ca. 30 Minuten), Schreiben (30 Minuten) und Sprechen (ca. 15 Minuten, als Paarprüfung zu zweit). Jeder Teil zählt 25 Punkte, zusammen also 100. Bestanden ist die Prüfung ab 60 Punkten insgesamt — dabei sind mindestens 45 von 75 Punkten in den drei schriftlichen Teilen und mindestens 15 von 25 Punkten im Sprechen nötig. Wer eine dieser beiden Grenzen verfehlt, hat die gesamte Prüfung nicht bestanden, auch bei 60 Punkten in der Summe.',
   factsCheckedOn: '2026-09-05',
   sources: [
     {
@@ -171,7 +171,7 @@ export const goetheA2 = {
         },
         {
           type: 'p',
-          text: 'Im Hören gibt es eine Falle, die man vorher kennen sollte: Nicht jeder Text läuft zweimal. In den <strong>Teilen 1, 3 und 4</strong> hörst du zweimal, im <strong>Teil 2 nur einmal</strong>. Genau dort verlieren viele Punkte, weil sie an einem unbekannten Wort hängen bleiben und den Rest der Aufnahme verpassen. Wer weiß, dass dieser Teil nur einmal läuft, liest die Aufgaben vorher und hört gezielt.',
+          text: 'Im Hören gibt es eine Falle, die man vorher kennen sollte: Nicht jeder Text läuft zweimal. In den <strong>Teilen 1 und 4</strong> hörst du zweimal, in den <strong>Teilen 2 und 3 nur einmal</strong>. Genau dort verlieren viele Punkte, weil sie an einem unbekannten Wort hängen bleiben und den Rest der Aufnahme verpassen. Wer weiß, dass diese Teile nur einmal laufen, liest die Aufgaben vorher und hört gezielt.',
         },
         {
           type: 'p',
@@ -421,7 +421,7 @@ export const goetheA2 = {
     },
     {
       q: 'Wie viele Aufgaben haben Lesen und Hören?',
-      a: 'Lesen und Hören haben je vier Teile mit zusammen 20 Aufgaben. Im Lesen kreuzt du in den Teilen 1 bis 3 an und ordnest in Teil 4 zu. Im Hören hörst du die Teile 1, 3 und 4 zweimal, Teil 2 dagegen nur einmal — das ist die Stelle, an der ein unbekanntes Wort am meisten kostet.',
+      a: 'Lesen und Hören haben je vier Teile mit zusammen 20 Aufgaben. Im Lesen kreuzt du in den Teilen 1 bis 3 an und ordnest in Teil 4 zu. Im Hören hörst du die Teile 1 und 4 zweimal, die Teile 2 und 3 dagegen nur einmal — das ist die Stelle, an der ein unbekanntes Wort am meisten kostet.',
     },
     {
       q: 'Wo finde ich kostenloses Übungsmaterial für A2?',

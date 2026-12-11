@@ -29,12 +29,12 @@ export const telcB2Mock = {
       title: 'Leseverstehen',
       minutes: 25,
       instructions:
-        'Teil 1: Welche Überschrift passt zu welchem Text? Zwei Überschriften bleiben übrig. Teil 2: Lies den Kommentar und wähl die Antwort, die dem Text entspricht.',
+        'Überschriften zuordnen: Welche Überschrift passt zu welchem Text? Zwei Überschriften bleiben übrig. Detailverstehen: Lesen Sie den Kommentar und wählen Sie die Antwort, die dem Text entspricht.',
       parts: [
         {
           key: 'lesen-1',
           type: 'matching',
-          label: 'Teil 1 · Überschriften zuordnen',
+          label: 'Überschriften zuordnen (in der Prüfung: Leseverstehen Teil 1)',
           options: [
             { key: 'a', label: 'Immer weniger Freiwillige: Vereine schlagen Alarm' },
             { key: 'b', label: 'Studie: Homeoffice verändert die Innenstädte' },
@@ -71,7 +71,7 @@ export const telcB2Mock = {
         {
           key: 'lesen-2',
           type: 'mc-group',
-          label: 'Teil 2 · Einen Kommentar verstehen',
+          label: 'Einen Kommentar verstehen (in der Prüfung: Leseverstehen Teil 2)',
           text:
             'Lernen ohne Lehrer?\n\nSprachlern-Apps versprechen viel: zehn Minuten am Tag, spielerisch, jederzeit. Und tatsächlich — für den Einstieg leisten sie Erstaunliches. Wer aber glaubt, allein durch tägliches Tippen auf bunte Kärtchen eine Prüfung auf B2-Niveau zu erreichen, unterschätzt, was Sprache ist: ein Handeln zwischen Menschen. Argumentieren, widersprechen, einen Gedanken über drei Sätze tragen — das lernt niemand im Multiple-Choice-Modus. Die Konsequenz daraus ist allerdings nicht, die Technik zu verteufeln. Kluge Lernende kombinieren: die App für Wortschatz und Routine, echte Gespräche und geschriebene Texte für alles, was darüber hinausgeht. Nicht das Werkzeug entscheidet, sondern die Mischung.',
           items: [
@@ -114,7 +114,7 @@ export const telcB2Mock = {
       title: 'Sprachbausteine',
       minutes: 15,
       instructions:
-        'Lies den formellen Brief und wähl für jede Lücke die richtige Möglichkeit — Konnektoren, Präpositionen und feste Wendungen im Kontext.',
+        'Lesen Sie den formellen Brief und wählen Sie für jede Lücke die richtige Möglichkeit — Konnektoren, Präpositionen und feste Wendungen im Kontext.',
       parts: [
         {
           key: 'sb-1',
@@ -164,7 +164,7 @@ export const telcB2Mock = {
       title: 'Hörverstehen',
       minutes: 15,
       instructions:
-        'Zwei Hörübungen mit Muttersprachler-Dialogen auf B2-Niveau. Du kannst jede Aufnahme wie in der Prüfung nur begrenzt oft abspielen.',
+        'Zwei Hörübungen mit Muttersprachler-Dialogen auf B2-Niveau. Sie können jede Aufnahme wie in der Prüfung nur begrenzt oft abspielen.',
       parts: [
         {
           key: 'hoeren-1',
@@ -191,7 +191,7 @@ export const telcB2Mock = {
       title: 'Schriftlicher Ausdruck',
       minutes: 30,
       instructions:
-        'Schreib einen formellen Brief (ca. 150–180 Wörter) und behandle alle vier Leitpunkte. Dieser Teil wird nicht automatisch bewertet — nutze den Selbstcheck.',
+        'Schreiben Sie eine halbformelle E-Mail (mindestens 150 Wörter). Behandeln Sie drei der vier Punkte oder zwei Punkte und einen weiteren Aspekt Ihrer Wahl. Denken Sie an Betreff, Anrede, Einleitung und Schluss. In der Prüfung wählen Sie zwischen zwei Aufgaben. Dieser Teil wird nicht automatisch bewertet — nutzen Sie den Selbstcheck.',
       parts: [
         {
           key: 'schreiben-1',
@@ -200,15 +200,15 @@ export const telcB2Mock = {
           task:
             'Sie haben an einer zweitägigen beruflichen Fortbildung teilgenommen, die deutlich schlechter war als angekündigt: ' +
             'Der angekündigte Fachdozent wurde ersetzt, Unterlagen fehlten, und der zweite Tag endete drei Stunden früher. ' +
-            'Schreiben Sie an den Veranstalter: Erläutern Sie, was Sie erwartet hatten, beschreiben Sie, was tatsächlich passiert ist, ' +
-            'erklären Sie die Folgen für Sie, und formulieren Sie eine konkrete Forderung mit Frist.',
+            'Die vier Punkte: (1) was Sie erwartet hatten, (2) was tatsächlich passiert ist, (3) welche Folgen das für Sie hat, (4) Ihre konkrete Forderung mit Frist. ' +
+            'Schreiben Sie eine E-Mail an den Veranstalter.',
           criteria: [
-            'Passende Anrede und Schlussformel (formell)',
-            'Alle vier Leitpunkte behandelt',
+            'Betreff, passende Anrede und Schlussformel',
+            'Drei Punkte behandelt (oder zwei Punkte und ein eigener Aspekt)',
             'Erkennbarer Aufbau: Anlass → Sachverhalt → Folgen → Forderung',
             'B2-Konnektoren und Nominalstil verwendet (aufgrund, infolgedessen, dennoch …)',
             'Sachlicher, höflicher Ton trotz Beschwerde',
-            'Ungefähr 150–180 Wörter',
+            'Mindestens 150 Wörter',
           ],
         },
       ],

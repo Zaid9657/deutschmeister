@@ -40,7 +40,7 @@ export const goetheA1Mock = {
     'Teile: Hören (3 Teile, 15 Aufgaben, Teil 2 wird nur einmal vorgespielt), Lesen (3 Teile), Schreiben (ein ' +
     'Formular und eine kurze Mitteilung mit ca. 30 Wörtern) und Sprechen (mündlich, separat geprüft). Bestanden ist ' +
     'die Prüfung ab 60 von 100 Punkten insgesamt — anders als beim B1 gibt es keine Mindestpunktzahl pro Teil. ' +
-    'Sprechen trainierst du im Speaking-Missions-Trainer, nicht hier. Für die echte Prüfung übe zusätzlich mit ' +
+    'Sprechen trainieren Sie im Speaking-Missions-Trainer, nicht hier. Für die echte Prüfung üben Sie zusätzlich mit ' +
     'einem offiziellen Modellsatz von goethe.de — diese Kurzversion ist eigenes Übungsmaterial im gleichen Stil, ' +
     'mit weniger Aufgaben pro Teil.',
   passPercent: 60,
@@ -51,8 +51,8 @@ export const goetheA1Mock = {
       title: 'Hören',
       minutes: 15,
       instructions:
-        'Zwei Hörübungen mit Alltagsdialogen auf A1-Niveau. Im echten Teil 2 der Prüfung hörst du den Text nur ' +
-        'einmal; hier wie im übrigen Hörtraining kannst du die Aufnahme mehrfach abspielen.',
+        'Zwei Hörübungen mit Alltagsdialogen auf A1-Niveau. Im echten Teil 2 der Prüfung hören Sie den Text nur ' +
+        'einmal; hier wie im übrigen Hörtraining können Sie die Aufnahme mehrfach abspielen.',
       parts: [
         {
           key: 'hoeren-1',
@@ -79,14 +79,14 @@ export const goetheA1Mock = {
       title: 'Lesen',
       minutes: 25,
       instructions:
-        'Teil 1: Lies die zwei kurzen Texte (eine Notiz und eine E-Mail) und entscheide: richtig oder falsch? ' +
-        '(5 Punkte) Teil 2: Lies die Situation und die zwei Anzeigen. Welche Anzeige passt? (5 Punkte) ' +
-        'Teil 3: Lies die Schilder und Aushänge und entscheide: richtig oder falsch? (5 Punkte)',
+        'Teil 1: Lesen Sie die zwei kurzen Texte (eine Notiz und eine E-Mail) und entscheiden Sie: richtig oder falsch? ' +
+        '(5 Punkte) Teil 2: Lesen Sie die Situation und die zwei Anzeigen. Welche Anzeige passt? (5 Punkte) ' +
+        'Teil 3: Lesen Sie die Schilder und Aushänge und entscheiden Sie: richtig oder falsch? (5 Punkte)',
       parts: [
         {
           key: 'lesen-1a',
           type: 'mc-group',
-          label: 'Teil 1 · Notiz 1',
+          label: 'Notiz (in der Prüfung: Lesen Teil 1)',
           text:
             'Hallo Peter, ich arbeite bis 18 Uhr. Kannst du bitte einkaufen gehen? Wir brauchen Milch, ' +
             'Brot und Äpfel. Das Geld liegt auf dem Tisch. Bitte koch heute Abend, ich habe keine Zeit. Danke! ' +
@@ -124,7 +124,7 @@ export const goetheA1Mock = {
         {
           key: 'lesen-1b',
           type: 'mc-group',
-          label: 'Teil 1 · Notiz 2',
+          label: 'E-Mail (in der Prüfung: Lesen Teil 1)',
           text:
             'Betreff: Ihr Termin beim Zahnarzt. Guten Tag Frau Keller, Ihr Termin ist am Montag um 9 Uhr. Bitte ' +
             'kommen Sie 10 Minuten früher. Bringen Sie Ihre Versichertenkarte mit. Wenn Sie nicht kommen können, ' +
@@ -153,7 +153,7 @@ export const goetheA1Mock = {
         {
           key: 'lesen-2',
           type: 'mc-group',
-          label: 'Teil 2 · Welche Anzeige passt?',
+          label: 'Anzeigen auswählen (in der Prüfung: Lesen Teil 2)',
           items: [
             {
               id: 'a1-l2-1',
@@ -220,7 +220,7 @@ export const goetheA1Mock = {
         {
           key: 'lesen-3',
           type: 'mc-group',
-          label: 'Teil 3 · Schilder und Aushänge',
+          label: 'Schilder und Aushänge (in der Prüfung: Lesen Teil 3)',
           items: [
             {
               id: 'a1-l3-1',
@@ -283,7 +283,7 @@ export const goetheA1Mock = {
         {
           key: 'schreiben-1',
           type: 'writing',
-          label: 'Teil 1 · Formular',
+          label: 'Formular (in der Prüfung: Schreiben Teil 1)',
           task:
             'Sie möchten sich für einen Deutschkurs an der Volkshochschule anmelden. Füllen Sie das Anmeldeformular mit ' +
             'Ihren Angaben aus: Name, Straße und Hausnummer, Postleitzahl und Wohnort, Geburtsdatum und ' +
@@ -299,7 +299,7 @@ export const goetheA1Mock = {
         {
           key: 'schreiben-2',
           type: 'writing',
-          label: 'Teil 2 · Mitteilung',
+          label: 'Mitteilung (in der Prüfung: Schreiben Teil 2)',
           task:
             'Sie können morgen nicht zum Deutschkurs kommen. Schreiben Sie eine kurze Mitteilung (ca. 30 Wörter) an Ihre ' +
             'Lehrerin: Sagen Sie, warum Sie nicht kommen können, wann Sie wiederkommen, und bitten Sie um die Hausaufgabe.',
