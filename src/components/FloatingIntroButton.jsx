@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play, X } from 'lucide-react';
 import { showsIntroPill } from '../lib/introPill.js';
+import { useAuth } from '../contexts/AuthContext';
 
 const DISMISS_KEY = 'dm_intro_dismissed';
 const DISMISS_DAYS = 7;
@@ -12,8 +13,9 @@ const FloatingIntroButton = () => {
   const [dismissed, setDismissed] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
-  // An explicit list of public pages (src/lib/introPill.js); any other route has no pill.
-  const isSuppressedRoute = !showsIntroPill(location.pathname);
+  const { user } = useAuth();
+  // An explicit list of public pages (src/lib/introPill.js), for visitors only; any other route, and every signed-in learner, has no pill.
+  const isSuppressedRoute = !showsIntroPill(location.pathname, Boolean(user));
 
   // Check dismissal state on mount
   useEffect(() => {
