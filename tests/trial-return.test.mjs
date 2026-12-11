@@ -64,3 +64,24 @@ test('only a configured live course is offered; prices and free door come from c
   assert.match(card, /href=\{offer.href\}/, 'offer anchor scrolls natively, including on the subscription page');
   assert.doesNotMatch(card, /countdown|setInterval|\bdu\b|\bdein\b/i);
 });
+test('the expired-trial card speaks the page language and has one link per offer, not a doubled pair', async () => {
+  const { returnCopy } = await import('../src/lib/trialReturn.js');
+  const de = returnCopy('de'); const en = returnCopy('en');
+  assert.equal(de.title, 'Willkommen zurück');
+  assert.equal(en.title, 'Welcome back');
+  assert.deepEqual(Object.keys(de), Object.keys(en), 'every sentence exists in both languages');
+  for (const [k, v] of Object.entries(en)) if (k !== 'lang') assert.ok(!/Testphase|zurück|Lernstand|Kurs-|ausblenden|Lektion/.test(v), `${k} is English`);
+  // Offer labels in English, with the real course name; no German left.
+  assert.equal(returnOffer('b1.1', {}, 'en').label, 'View courses');
+  assert.equal(returnOffer('b1.1', {}).label, 'Kurse ansehen', 'German stays the default');
+  const bought = returnOffer('a1.2', { course_a1_2: { variantId: 'x' } }, 'en').label;
+  assert.ok(bought.includes(LEVEL_COURSES.course_a1_2.name) && bought.endsWith('one-time purchase'), bought);
+  // The saved-work line is English too.
+  const task = savedWork({ writing: [{ created_at: new Date(now).toISOString() }] });
+  assert.deepEqual([task.labelEn, task.detailEn, task.nextEn], ['Writing task', 'Saved', 'See your saved writing tasks.']);
+  // The card follows i18n.language and renders the offer label once.
+  const card = readFileSync(new URL('../src/components/TrialReturnCard.jsx', import.meta.url), 'utf8');
+  assert.match(card, /i18n\.language === 'de'/);
+  assert.doesNotMatch(card, /Ansehen/, 'no appended second link word');
+  assert.doesNotMatch(card, />Willkommen zurück<|>Gespeicherte Arbeit öffnen</, 'copy comes from returnCopy');
+});
