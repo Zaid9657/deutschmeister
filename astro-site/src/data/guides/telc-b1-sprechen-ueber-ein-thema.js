@@ -5,7 +5,7 @@
 // 2026-10-26): "telc b1 sprechen teil 2", "telc b1 über ein thema sprechen",
 // "telc b1 sprechen themen", "telc b1 sprechen redemittel".
 //
-// FACTS (checked 2026-10-26 on telc's own pages): Sprechen has three parts,
+// FACTS (checked 2026-12-11 on telc's own pages): Sprechen has three parts,
 // about 15 minutes, usually two candidates, 20 minutes of preparation
 // (telc.net). telc's Übungstest 1 describes Teil 2 (about 6 minutes): the two
 // candidates hold different task sheets with opposing opinions on one topic,
@@ -30,7 +30,7 @@ export const telcB1SprechenThema = {
   datePublished: '2026-10-26',
   answer:
     'In telc Deutsch B1 Sprechen Teil 2 sprechen Sie etwa sechs Minuten mit einer anderen Person über ein Thema. Jede Person hat ein eigenes Aufgabenblatt mit einer anderen, oft gegensätzlichen Meinung. Zuerst informieren Sie sich gegenseitig über diese Meinungen, dann tauschen Sie sich aus und berichten von eigenen Erfahrungen und Ansichten. Vorher haben Sie 20 Minuten Vorbereitungszeit für Notizen. Nachfragen und gegenseitige Hilfe werden laut telc positiv bewertet.',
-  factsCheckedOn: '2026-10-26',
+  factsCheckedOn: '2026-12-11',
   sources: [
     { label: 'telc — Zertifikat Deutsch / telc Deutsch B1', url: 'https://www.telc.net/sprachpruefungen/deutsch/zertifikat-deutsch-telc-deutsch-b1/' },
     { label: 'telc — Übungstest 1 telc Deutsch B1 (PDF)', url: 'https://shop.telc.net/media/catalog/product/file/telc_deutsch_b1_zd_uebungstest_1.pdf' },

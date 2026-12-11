@@ -5,7 +5,7 @@
 // 2026-10-26): "telc b1 gemeinsam etwas planen", "telc b1 sprechen teil 3",
 // "gemeinsam etwas planen redemittel", "telc b1 planen beispiel".
 //
-// FACTS (checked 2026-10-26 on telc's own pages): Sprechen has three parts,
+// FACTS (checked 2026-12-11 on telc's own pages): Sprechen has three parts,
 // about 15 minutes, 20 minutes of preparation (telc.net). telc's Übungstest 1:
 // Teil 3 lasts about 6 minutes; the candidates organise a given project
 // (event, party, concert, exhibition, sports event), bring in their own ideas
@@ -29,7 +29,7 @@ export const telcB1GemeinsamPlanen = {
   datePublished: '2026-10-26',
   answer:
     'In telc Deutsch B1 Sprechen Teil 3 planen Sie etwa sechs Minuten lang mit einer anderen Person ein vorgegebenes Vorhaben, zum Beispiel eine Feier, ein Konzert oder einen Ausflug. Sie bringen eigene Ideen und Vorschläge ein, reagieren auf die Vorschläge der Partnerin oder des Partners und klären, was zu tun ist und wer welche Aufgabe übernimmt. Die Aufgabe kennen Sie schon aus der 20-minütigen Vorbereitungszeit. Wichtig ist ein echtes Hin und Her, kein vorbereiteter Monolog.',
-  factsCheckedOn: '2026-10-26',
+  factsCheckedOn: '2026-12-11',
   sources: [
     { label: 'telc — Zertifikat Deutsch / telc Deutsch B1', url: 'https://www.telc.net/sprachpruefungen/deutsch/zertifikat-deutsch-telc-deutsch-b1/' },
     { label: 'telc — Übungstest 1 telc Deutsch B1 (PDF)', url: 'https://shop.telc.net/media/catalog/product/file/telc_deutsch_b1_zd_uebungstest_1.pdf' },
@@ -244,7 +244,7 @@ export const telcB1GemeinsamPlanen = {
     },
     {
       q: 'Was ist der Unterschied zum DTZ?',
-      a: 'Im Deutsch-Test für Zuwanderer gibt es ebenfalls einen Teil „Gemeinsam etwas planen" mit Leitpunkten. Die Aufgabe ist ähnlich, die Situationen kommen stärker aus dem Alltag in Deutschland, zum Beispiel ein Kurs an der Volkshochschule.',
+      a: 'Im Deutsch-Test für Zuwanderer gibt es ebenfalls einen Teil „Gemeinsam etwas planen" mit Stichpunkten auf dem Aufgabenblatt. Die Aufgabe ist ähnlich, die Situationen kommen stärker aus dem Alltag in Deutschland, zum Beispiel ein Kurs an der Volkshochschule.',
     },
     {
       q: 'Welche Grammatik brauche ich für Teil 3?',

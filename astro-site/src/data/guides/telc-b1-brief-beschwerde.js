@@ -6,11 +6,14 @@
 // family "brief schreiben b1" measured 1,900/month and "telc b1 brief
 // schreiben" 140/month on 2026-09-02 (brief-schreiben-b1.js).
 //
-// FACTS (checked 2026-10-26 on telc's own pages): telc.net lists Schreiben as
+// FACTS (checked 2026-12-11 on telc's own pages): telc.net lists Schreiben as
 // one part of 30 minutes; telc's Übungstest 1 (Zertifikat Deutsch / telc
 // Deutsch B1) describes it as an informal or semi-formal e-mail with four
 // Leitpunkte, rated on Aufgabenbewältigung, Kommunikative Gestaltung and
-// Formale Richtigkeit, and states when a Leitpunkt counts as covered. The task,
+// Formale Richtigkeit, and states when a Leitpunkt counts as covered. The criteria do not
+// require sender, recipient, date or subject line, but the task sheet tells
+// candidates to think of a suitable Betreff, greeting, introduction and closing.
+// The task,
 // the model e-mail and the Redemittel are our own material.
 
 export const telcB1BriefBeschwerde = {
@@ -29,7 +32,7 @@ export const telcB1BriefBeschwerde = {
   datePublished: '2026-10-26',
   answer:
     'In telc Deutsch B1 schreiben Sie in 30 Minuten eine informelle oder halbformelle E-Mail zu einer Aufgabe mit vier Leitpunkten. Für eine Beschwerde heißt das: halbformelle Anrede, ein Satz zum Anlass, zu jedem Leitpunkt mindestens ein klarer Satz, eine konkrete Bitte und eine passende Grußformel. Bewertet werden laut telc die Aufgabenbewältigung, die kommunikative Gestaltung und die formale Richtigkeit. Ein Leitpunkt gilt schon als erfüllt, wenn er verständlich bearbeitet ist — ein fehlender Leitpunkt kostet dagegen Punkte.',
-  factsCheckedOn: '2026-10-26',
+  factsCheckedOn: '2026-12-11',
   sources: [
     { label: 'telc — Zertifikat Deutsch / telc Deutsch B1', url: 'https://www.telc.net/sprachpruefungen/deutsch/zertifikat-deutsch-telc-deutsch-b1/' },
     { label: 'telc — Übungstest 1 telc Deutsch B1 (PDF)', url: 'https://shop.telc.net/media/catalog/product/file/telc_deutsch_b1_zd_uebungstest_1.pdf' },
@@ -55,7 +58,7 @@ export const telcB1BriefBeschwerde = {
         },
         {
           type: 'p',
-          text: 'Zwei Details aus den telc-Bewertungshinweisen lohnen sich besonders: Ein Leitpunkt gilt auch dann als erfüllt, wenn Sie ihn nur in einem kurzen Satz behandeln. Und Absender, Empfänger, Datum oder Betreffzeile werden bei der E-Mail <strong>nicht</strong> verlangt. Eine Betreffzeile schadet aber nicht und ordnet Ihre Gedanken.',
+          text: 'Zwei Details aus den telc-Bewertungshinweisen lohnen sich besonders: Ein Leitpunkt gilt auch dann als erfüllt, wenn Sie ihn nur in einem kurzen Satz behandeln. Und Absender, Empfänger, Datum oder Betreffzeile werden in den Bewertungshinweisen bei der E-Mail <strong>nicht</strong> verlangt. Die Aufgabenstellung nennt aber ausdrücklich einen passenden Betreff, eine Anrede, eine Einleitung und einen Schluss. Eine kurze Betreffzeile schadet daher nicht und ordnet Ihre Gedanken.',
         },
         {
           type: 'p',
@@ -268,7 +271,7 @@ export const telcB1BriefBeschwerde = {
     },
     {
       q: 'Muss ich in telc B1 eine Betreffzeile schreiben?',
-      a: 'Nein. Laut den telc-Bewertungshinweisen werden Absender, Empfänger, Datum und Betreffzeile bei der E-Mail nicht verlangt. Eine kurze Betreffzeile ist aber erlaubt und kann helfen, den Anlass klar zu machen.',
+      a: 'Die telc-Bewertungshinweise verlangen Absender, Empfänger, Datum und Betreffzeile bei der E-Mail nicht. Die Aufgabenstellung fordert Sie aber auf, sich einen passenden Betreff, eine Anrede, eine Einleitung und einen Schluss zu überlegen. Schreiben Sie deshalb eine kurze Betreffzeile; sie hilft, den Anlass klar zu machen.',
     },
     {
       q: 'Reicht ein Satz pro Leitpunkt?',

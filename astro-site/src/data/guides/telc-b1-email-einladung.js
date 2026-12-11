@@ -6,7 +6,7 @@
 // absagen", "informelle e-mail b1 beispiel". telc's own Übungstest 1 uses
 // exactly this task shape (an informal reply to a friend's e-mail).
 //
-// FACTS (checked 2026-10-26 on telc's own pages): one writing task, 30 minutes,
+// FACTS (checked 2026-12-11 on telc's own pages): one writing task, 30 minutes,
 // informal or semi-formal e-mail with four Leitpunkte (telc.net, Übungstest 1).
 // The task, model e-mail and Redemittel are our own material. Model texts to
 // friends use "du" because the task register does; the guidance speaks Sie.
@@ -27,7 +27,7 @@ export const telcB1EmailEinladung = {
   datePublished: '2026-10-26',
   answer:
     'Die informelle E-Mail in telc Deutsch B1 ist eine Antwort an eine Person, die Sie duzen — meist auf eine Einladung oder eine Frage. Sie haben 30 Minuten und eine Aufgabe mit vier Leitpunkten. Der sichere Aufbau: „Liebe …" oder „Lieber …", ein Dank für die Nachricht, je ein kurzer Absatz pro Leitpunkt, ein freundlicher Schluss und „Viele Grüße". Bewertet werden Aufgabenbewältigung, kommunikative Gestaltung und formale Richtigkeit; ein durchgehend passendes Du-Register gehört zur kommunikativen Gestaltung.',
-  factsCheckedOn: '2026-10-26',
+  factsCheckedOn: '2026-12-11',
   sources: [
     { label: 'telc — Zertifikat Deutsch / telc Deutsch B1', url: 'https://www.telc.net/sprachpruefungen/deutsch/zertifikat-deutsch-telc-deutsch-b1/' },
     { label: 'telc — Übungstest 1 telc Deutsch B1 (PDF)', url: 'https://shop.telc.net/media/catalog/product/file/telc_deutsch_b1_zd_uebungstest_1.pdf' },
