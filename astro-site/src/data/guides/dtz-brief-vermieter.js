@@ -33,7 +33,7 @@ export const dtzBriefVermieter = {
     'Die Heizung ist kalt, das Fenster schließt nicht, die Nachbarn sind laut: Briefe an den Vermieter oder die Hausverwaltung gehören zu den typischen Alltagssituationen im <strong>Deutsch-Test für Zuwanderer</strong>. Dieser Leitfaden zeigt Ihnen den Aufbau, einen vollständigen Musterbrief und die Redemittel, mit denen Sie alle vier Leitpunkte sicher bearbeiten.',
   datePublished: '2026-10-26',
   answer:
-    'Im DTZ schreiben Sie in 30 Minuten eine halbformelle oder formelle Mitteilung, zum Beispiel einen Brief an den Vermieter. Laut g.a.s.t., das den DTZ seit 2023 durchführt, wählen Sie im DTZ zwischen zwei Schreibaufgaben; im DTZ-Übungssatz bearbeiten Sie dazu vier Leitpunkte. Ein sicherer Aufbau: „Sehr geehrte …", ein Satz zum Anlass, ein kurzer Absatz pro Leitpunkt, eine klare Bitte, „Mit freundlichen Grüßen" und Ihr Name. Bewertet werden Aufgabenbewältigung, kommunikative Gestaltung, Korrektheit und Wortschatz.',
+    'Im DTZ schreiben Sie in 30 Minuten eine halbformelle oder formelle Mitteilung, zum Beispiel einen Brief an den Vermieter. Laut g.a.s.t., die den DTZ seit 2023 durchführt, wählen Sie im DTZ zwischen zwei Schreibaufgaben; im DTZ-Übungssatz bearbeiten Sie dazu vier Leitpunkte. Ein sicherer Aufbau: „Sehr geehrte …", ein Satz zum Anlass, ein kurzer Absatz pro Leitpunkt, eine klare Bitte, „Mit freundlichen Grüßen" und Ihr Name. Bewertet werden Aufgabenbewältigung, kommunikative Gestaltung, Korrektheit und Wortschatz.',
   factsCheckedOn: '2026-12-11',
   sources: [
     { label: 'BAMF — Abschlussprüfung (DTZ)', url: 'https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Integrationskurse/Abschlusspruefung/abschlusspruefung-node.html' },

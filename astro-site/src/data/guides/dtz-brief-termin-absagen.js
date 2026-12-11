@@ -27,7 +27,7 @@ export const dtzBriefTerminAbsagen = {
     'Ein Termin beim Amt, ein Elternabend, ein Gespräch mit der Kursleiterin — und Sie können nicht kommen. Solche Absagen sind ein typischer Anlass im Schreibteil des <strong>Deutsch-Tests für Zuwanderer</strong>. Hier lernen Sie, wie Sie höflich absagen, einen Grund nennen und einen neuen Termin vorschlagen, ohne einen Leitpunkt zu vergessen.',
   datePublished: '2026-10-26',
   answer:
-    'Eine Terminabsage im DTZ ist eine halbformelle oder formelle Mitteilung, für die Sie 30 Minuten haben. Sie bearbeiten vier Leitpunkte; bei einer Absage sind das oft: sich entschuldigen, den Grund nennen, einen neuen Termin vorschlagen und eine Frage oder Bitte. Der sichere Aufbau: „Sehr geehrte Frau …", ein Satz zum Anlass, ein Absatz pro Leitpunkt, „Mit freundlichen Grüßen". Bewertet werden laut DTZ-Übungssatz von g.a.s.t., das den DTZ seit 2023 durchführt, Aufgabenbewältigung, kommunikative Gestaltung, Korrektheit und Wortschatz.',
+    'Eine Terminabsage im DTZ ist eine halbformelle oder formelle Mitteilung, für die Sie 30 Minuten haben. Sie bearbeiten vier Leitpunkte; bei einer Absage sind das oft: sich entschuldigen, den Grund nennen, einen neuen Termin vorschlagen und eine Frage oder Bitte. Der sichere Aufbau: „Sehr geehrte Frau …", ein Satz zum Anlass, ein Absatz pro Leitpunkt, „Mit freundlichen Grüßen". Bewertet werden laut DTZ-Übungssatz von g.a.s.t., die den DTZ seit 2023 durchführt, Aufgabenbewältigung, kommunikative Gestaltung, Korrektheit und Wortschatz.',
   factsCheckedOn: '2026-12-11',
   sources: [
     { label: 'BAMF — Abschlussprüfung (DTZ)', url: 'https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Integrationskurse/Abschlusspruefung/abschlusspruefung-node.html' },

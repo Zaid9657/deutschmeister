@@ -42,7 +42,7 @@ export const dtzSprechenBild = {
     'Im zweiten Teil der mündlichen DTZ-Prüfung bekommen Sie <strong>ein Foto</strong>. Sie beschreiben, was Sie sehen, sagen, welche Situation das Bild zeigt, und erzählen dann von <strong>Ihren eigenen Erfahrungen</strong>. Danach stellen die Prüfenden Fragen. Dieser Leitfaden zeigt, wie Sie Ihre Redezeit von etwa drei Minuten (einschließlich der Nachfragen) sinnvoll füllen.',
   datePublished: '2026-10-26',
   answer:
-    'Im DTZ Sprechen Teil 2 sprechen Sie anhand eines Fotos über ein Alltagsthema. Laut g.a.s.t., das den DTZ seit 2023 durchführt, beschreiben Sie zuerst, was auf dem Foto zu sehen ist und welche Situation es zeigt, dann erzählen Sie von Ihren eigenen Erfahrungen damit. Anschließend reagieren Sie auf Fragen der Prüfenden. Ein sicheres Schema: Was sehe ich? Was passiert hier? Was habe ich selbst erlebt? Was ist in meinem Heimatland anders? Die ganze mündliche Prüfung dauert nach g.a.s.t. ca. 16 Minuten, nach dem BAMF rund 15 Minuten.',
+    'Im DTZ Sprechen Teil 2 sprechen Sie anhand eines Fotos über ein Alltagsthema. Laut g.a.s.t., die den DTZ seit 2023 durchführt, beschreiben Sie zuerst, was auf dem Foto zu sehen ist und welche Situation es zeigt, dann erzählen Sie von Ihren eigenen Erfahrungen damit. Anschließend reagieren Sie auf Fragen der Prüfenden. Ein sicheres Schema: Was sehe ich? Was passiert hier? Was habe ich selbst erlebt? Was ist in meinem Heimatland anders? Die ganze mündliche Prüfung dauert nach g.a.s.t. ca. 16 Minuten, nach dem BAMF rund 15 Minuten.',
   factsCheckedOn: '2026-12-11',
   sources: [
     { label: 'BAMF — Abschlussprüfung (DTZ)', url: 'https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Integrationskurse/Abschlusspruefung/abschlusspruefung-node.html' },
@@ -63,7 +63,7 @@ export const dtzSprechenBild = {
       blocks: [
         {
           type: 'p',
-          text: 'Die mündliche Prüfung des DTZ dauert laut BAMF rund 15 Minuten, laut g.a.s.t., das den DTZ seit 2023 durchführt, ca. 16 Minuten. Eine Vorbereitungszeit gibt es nicht. Sie sprechen mit den Prüfenden und einer anderen Person, die die Prüfung ablegt. Die Teile laut g.a.s.t.:',
+          text: 'Die mündliche Prüfung des DTZ dauert laut BAMF rund 15 Minuten, laut g.a.s.t., die den DTZ seit 2023 durchführt, ca. 16 Minuten. Eine Vorbereitungszeit gibt es nicht. Sie sprechen mit den Prüfenden und einer anderen Person, die die Prüfung ablegt. Die Teile laut g.a.s.t.:',
         },
         {
           type: 'table',
