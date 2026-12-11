@@ -27,7 +27,7 @@ export const telcB1 = {
     'Du bereitest dich auf die <strong>telc Deutsch B1 Prüfung</strong> vor? Egal ob für den Aufenthaltstitel, die Einbürgerung oder den Beruf — dieser Leitfaden gibt dir alles, was du brauchst. Du erfährst, wie die Prüfung aufgebaut ist, was du Woche für Woche lernen solltest, und welche Fehler du vermeiden musst. Keine Theorie, keine Umwege.',
   datePublished: '2026-05-28',
   answer:
-    'Die telc Deutsch B1 Prüfung besteht aus einem schriftlichen Teil (maximal 225 Punkte) und einer mündlichen Paarprüfung (maximal 75 Punkte), zusammen 300. Bestanden ist sie mit mindestens 60 % in beiden Teilen getrennt — also 135 der 225 Punkte schriftlich und 45 der 75 mündlich. Zwischen den Teilen wird nicht verrechnet, und einen nicht bestandenen oder nicht abgelegten Teil kann man im Kalenderjahr der Prüfung oder im folgenden Kalenderjahr allein wiederholen bzw. nachholen. Dann zählt nur das Ergebnis der Wiederholung.',
+    'Die telc Deutsch B1 Prüfung besteht aus einem schriftlichen Teil (maximal 225 Punkte) und einer mündlichen Paarprüfung (maximal 75 Punkte), zusammen 300. Bestanden ist sie mit mindestens 60 % in beiden Teilen getrennt — also 135 der 225 Punkte schriftlich und 45 der 75 mündlich. Zwischen den Teilen wird nicht verrechnet, und einen nicht bestandenen Teil kann man nach den telc Prüfungsregularien innerhalb von zwölf Monaten nach dem Datum des Ergebnisbogens allein wiederholen. Dann zählt nur das Ergebnis der Wiederholung.',
   factsCheckedOn: '2026-12-11',
   sources: [
     {
@@ -133,7 +133,7 @@ export const telcB1 = {
         },
         {
           type: 'p',
-          text: 'Hast du den schriftlichen oder den mündlichen Teil nicht bestanden oder nicht abgelegt, kannst du diesen Teil im Kalenderjahr der Prüfung oder im folgenden Kalenderjahr allein wiederholen bzw. nachholen. Dann zählt nur das Ergebnis der Wiederholung.',
+          text: 'Hast du den schriftlichen oder den mündlichen Teil nicht bestanden, kannst du nach den telc Prüfungsregularien nur diesen Teil wiederholen — innerhalb von zwölf Monaten nach dem Datum deines Ergebnisbogens. Dann zählt nur das Ergebnis der Wiederholung. Dass der bestandene Teil angerechnet werden soll, teilst du dem Prüfungszentrum bei der Anmeldung mit.',
         },
         {
           type: 'callout',
@@ -304,7 +304,7 @@ export const telcB1 = {
     },
     {
       q: 'Was passiert, wenn ich einen Teil der Prüfung nicht bestehe?',
-      a: 'Bei telc kannst du den nicht bestandenen Teil, schriftlich oder mündlich, im Kalenderjahr der Prüfung oder im folgenden Kalenderjahr allein wiederholen. Du musst nicht die gesamte Prüfung noch einmal machen. Es zählt nur das Ergebnis der Wiederholung.',
+      a: 'Bei telc kannst du den nicht bestandenen Teil, schriftlich oder mündlich, nach den telc Prüfungsregularien innerhalb von zwölf Monaten nach dem Datum deines Ergebnisbogens allein wiederholen. Du musst nicht die gesamte Prüfung noch einmal machen. Es zählt nur das Ergebnis der Wiederholung.',
     },
     {
       q: 'Was kostet die telc B1 Prüfung?',

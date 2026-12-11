@@ -1,11 +1,12 @@
 // telc Deutsch B2 — written 2026-08-22. Companion to the B1 guide.
 //
-// FACT SOURCING: telc.net could not be fetched from this environment. The
-// structure below (schriftlich 225 points split 75/30/75/45, mündlich 75, 60 %
-// per part) is the long-standing telc format and mirrors the B1 exam's own
-// 225/75 split, corroborated across independent exam-centre descriptions.
-// Durations are given as "ca." because telc has revised timings between
-// versions. Fees are not stated — each centre sets its own.
+// Exam facts were checked on 2026-12-11 against the telc Übungstest 1 Deutsch B2
+// (Überarbeitete Auflage 2019, 2021), the telc "Tipps zur Prüfungsvorbereitung Deutsch B2"
+// (6th ed. 2020), the telc exam page for telc Deutsch B2 and the telc Prüfungsregularien
+// (valid from 15.04.2025). The Übungstest still states the old retake window (calendar year
+// of the exam or the next one); the newer Prüfungsregularien say twelve months, which is
+// what the copy uses. Not verified: whether a newer Übungstest exists. Fees are not
+// stated — each centre sets its own.
 
 export const telcB2 = {
   slug: 'telc-b2',
@@ -21,8 +22,25 @@ export const telcB2 = {
   datePublished: '2026-08-22',
   answer:
     'Die telc Deutsch B2 Prüfung besteht aus einem schriftlichen Teil (maximal 225 Punkte) und einer mündlichen Paarprüfung (maximal 75 Punkte). Zum Bestehen sind mindestens 60 % in beiden Teilen getrennt nötig: 135 der 225 Punkte schriftlich und 45 der 75 mündlich. Lesen und Hören bringen zusammen 150 der 225 schriftlichen Punkte, die Sprachbausteine nur 30 — der kleinste Posten der Prüfung.',
-  factsCheckedOn: '2026-08-22',
-  sources: [{ label: 'telc gGmbH', url: 'https://www.telc.net/' }],
+  factsCheckedOn: '2026-12-11',
+  sources: [
+    {
+      label: 'telc gGmbH: Übungstest 1 Deutsch B2 (Überarbeitete Auflage 2019, 2021)',
+      url: 'https://shop.telc.net/media/catalog/product/file/2/0/20201223_5023-b00-010201_web.pdf',
+    },
+    {
+      label: 'telc gGmbH: Tipps zur Prüfungsvorbereitung Deutsch B2 (6. Auflage 2020)',
+      url: 'https://www.telc.net/fileadmin/user_upload/pdfs/Handbuch_und_Tipps_fuer_Pruefungsvorbereitung/Deutsch_B2_tipps_zur_Pruefungsvorbereitung.pdf',
+    },
+    {
+      label: 'telc gGmbH: Prüfungsseite „telc Deutsch B2“',
+      url: 'https://www.telc.net/sprachpruefungen/zertifikatspruefung/deutsch/telc-deutsch-b2/',
+    },
+    {
+      label: 'telc gGmbH: Prüfungsregularien (gültig ab 15.04.2025)',
+      url: 'https://www.telc.net/fileadmin/user_upload/pdfs/AGB_Pruefungsordnung/9994-P00-150010.pdf',
+    },
+  ],
 
   sections: [
     {
@@ -39,7 +57,7 @@ export const telcB2 = {
         },
         {
           type: 'p',
-          text: 'telc Deutsch B2 wird von Arbeitgebern und Hochschulen häufig verlangt. In vielen Berufen — besonders im Gesundheitswesen — ist B2 die Schwelle für die Anerkennung. Welcher Nachweis für deinen Fall gilt, sagt dir die zuständige Stelle.',
+          text: 'telc Deutsch B2 wird von Arbeitgebern und Behörden häufig verlangt; für ein Studium verlangen Hochschulen meist C1 (zum Beispiel DSH-2, TestDaF oder telc C1 Hochschule). In vielen Berufen — besonders im Gesundheitswesen — ist B2 die Schwelle für die Anerkennung. Welcher Nachweis für deinen Fall gilt, sagt dir die zuständige Stelle.',
         },
       ],
     },
@@ -49,7 +67,7 @@ export const telcB2 = {
       blocks: [
         {
           type: 'p',
-          text: 'Wie auf B1 besteht die Prüfung aus einem schriftlichen und einem mündlichen Teil. Der schriftliche Teil läuft am Stück und dauert insgesamt rund zweieinhalb Stunden.',
+          text: 'Wie auf B1 besteht die Prüfung aus einem schriftlichen und einem mündlichen Teil. Der schriftliche Teil läuft am Stück und dauert insgesamt 140 Minuten.',
         },
         {
           type: 'table',
@@ -57,8 +75,8 @@ export const telcB2 = {
           rows: [
             ['Leseverstehen', 'Längere Sach- und Meinungstexte, Detail- und Hauptaussagen', 'max. 75'],
             ['Sprachbausteine', 'Grammatik und Wortschatz im Kontext, Lückentext', 'max. 30'],
-            ['Hörverstehen', 'Gespräche, Interviews, Berichte — auch mit mehreren Sprechern', 'max. 75'],
-            ['Schriftlicher Ausdruck', 'Ein zusammenhängender Text zu einer vorgegebenen Frage', 'max. 45'],
+            ['Hörverstehen', 'Nachrichten, ein Radiointerview und kurze Ansagen — jeder Text läuft nur einmal', 'max. 75'],
+            ['Schriftlicher Ausdruck', 'Eine halbformelle E-Mail (Bitte um Informationen oder Beschwerde), mindestens 150 Wörter', 'max. 45'],
             ['Mündliche Prüfung', 'Paarprüfung: darstellen, diskutieren, gemeinsam planen', 'max. 75'],
           ],
         },
@@ -87,7 +105,7 @@ export const telcB2 = {
         },
         {
           type: 'p',
-          text: 'Wie auf B1 lassen sich die beiden Teile in der Regel getrennt wiederholen. Die Bedingungen und Fristen legt dein Prüfungszentrum fest.',
+          text: 'Hast du nur einen der beiden Teile nicht bestanden, kannst du nach den telc Prüfungsregularien nur diesen Teil wiederholen — innerhalb von zwölf Monaten nach dem Datum deines Ergebnisbogens. Es zählt dann das Ergebnis der Wiederholung. Dass der bestandene Teil angerechnet werden soll, teilst du dem Prüfungszentrum bei der Anmeldung mit. Einzelne Teile wie nur Lesen oder nur Hören kannst du nicht wiederholen.',
         },
         {
           type: 'callout',
@@ -128,7 +146,7 @@ export const telcB2 = {
                 'Pro-und-Contra-Struktur üben: These, Begründung, Gegenargument, Fazit',
                 'Redemittel sammeln: einerseits/andererseits, dagegen spricht, letztlich halte ich',
                 'Zu einer Frage täglich fünf Minuten frei sprechen — mit Position, nicht nur Beschreibung',
-                'Zwei Meinungstexte pro Woche schreiben',
+                'Zwei halbformelle E-Mails pro Woche schreiben (Bitte um Informationen oder Beschwerde)',
               ],
               tip: 'Das ist der eigentliche B2-Inhalt. Wer nur Vokabeln erweitert, bleibt sprachlich auf B1 und klingt nur belesener.',
             },
@@ -204,8 +222,8 @@ export const telcB2 = {
               body: 'Im Diskussionsteil wird bewertet, ob du auf Argumente eingehst — zustimmst, einschränkst, widersprichst. Ein auswendig gelernter Vortrag neben einem zweiten Vortrag erfüllt die Aufgabe nicht.',
             },
             {
-              title: 'Beim Schreiben keine Struktur setzen',
-              body: 'Ein B2-Text braucht einen erkennbaren Aufbau: Einleitung, Argumente mit Beispielen, Gegenposition, Schluss. Ohne Gliederung wirkt auch sprachlich korrekter Text unfertig und verliert Punkte in der Bewertung.',
+              title: 'Beim Schreiben die E-Mail-Form vergessen',
+              body: 'Du wählst eine von zwei Aufgaben (Bitte um Informationen oder Beschwerde) und schreibst eine halbformelle E-Mail mit mindestens 150 Wörtern. Bearbeite mindestens drei der vier Leitpunkte oder zwei Leitpunkte und einen eigenen Aspekt, jeweils ausführlich. Dazu gehören Betreff, Anrede, Einleitung, Schluss und Grußformel sowie eine Gliederung in Absätze. Fehlt die E-Mail-Form, wirkt auch sprachlich korrekter Text unfertig und verliert Punkte in der Bewertung.',
             },
           ],
         },
@@ -271,7 +289,7 @@ export const telcB2 = {
     },
     {
       q: 'Kann ich einen Teil der telc B2 Prüfung wiederholen?',
-      a: 'In der Regel lassen sich schriftlicher und mündlicher Teil getrennt wiederholen, sodass nicht die gesamte Prüfung noch einmal abgelegt werden muss. Die genauen Bedingungen und Fristen legt dein Prüfungszentrum fest.',
+      a: 'Ja, wenn du einen der beiden Teile nicht bestanden hast: Dann wiederholst du nur die schriftliche oder nur die mündliche Prüfung, nach den telc Prüfungsregularien innerhalb von zwölf Monaten nach dem Datum deines Ergebnisbogens. Es zählt das Ergebnis der Wiederholung. Einzelne Teile wie Lesen oder Hören kannst du nicht allein wiederholen.',
     },
     {
       q: 'Brauche ich B2 für die Arbeit in Deutschland?',

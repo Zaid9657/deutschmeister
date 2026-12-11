@@ -5,19 +5,19 @@
 // template (an A-level Goethe exam) and this module deliberately copies its SHAPE
 // — hero → answer → sections → faq → cta — and none of its content.
 //
-// FACT SOURCING (see exam/notes.md for the full table). goethe.de is blocked by
-// this sandbox's egress proxy AND WebFetch is blocked for every domain in this
-// environment, so NOT ONE source URL below was opened directly. Every figure was
-// established from at least two independent retrieval channels (WebSearch result
-// extraction + Firecrawl index + a Perplexity grounding run restricted to
-// non-goethe.de domains), and each channel resolved to a distinct document:
-//   - the Durchführungsbestimmungen A2 (Goethe PDF, plus third-party mirrors at
-//     goethe.al, goethe-kathmandu.edu.np and vhs-saar.de) for the pass rule;
-//   - the Modellsatz/Übungssatz Erwachsene (Goethe PDFs, plus Scribd/Studocu
-//     copies) for parts, item counts, minutes and the Sprechen pair format;
-//   - the A2-Wortliste PDF, whose own Vorwort ("circa 1300 lexikalische
-//     Einheiten") was returned verbatim by the Firecrawl index.
-// The reviewer should re-verify from an unrestricted network before merge.
+// FACT SOURCING. Checked on 2026-12-11 against documents read in full (text
+// extracted from the PDFs): the Durchführungsbestimmungen A2 (Stand 1. September
+// 2025, §§ 1–7), the Modellsatz Erwachsene (Vs5.1_050525) and the Wortliste
+// (circa 1300 lexikalische Einheiten). Parts, order, items, minutes, replays,
+// word counts, Sprechen format, the 60/45/15 pass rule and the Teilwiederholung
+// rule all match. goethe.de HTML pages answer 403 to automated fetches, so the
+// age recommendation (ab 16, Prüfungsordnung § 3) was confirmed only from a
+// search-result summary of a goethe.de page. No Unterrichtseinheiten (UE) range
+// is stated anywhere in this guide: it could not be read at goethe.de, so it
+// stays out until it is. Not re-read on 2026-12-11: the Übungssatz, the HRK page, the Goethe
+// "Weitere Informationen" page. Corrected on 2026-12-11: Schreiben has two
+// criteria (Aufgabenerfüllung, Sprache), not three; Hören Teil 2 AND 3 run once;
+// § 25a AufenthG names no A2 requirement (only § 25b does).
 //
 // ROUND 2 (2026-09-06), after the adversarial review. Corrected here:
 //   - the schriftliche Umrechnung is 20 MESSPUNKTE x 1,25, not "20 Antworten".
@@ -25,11 +25,12 @@
 //     are criterion-rated (Aufgabenerfüllung / kommunikative Gestaltung /
 //     sprachliche Korrektheit). The prose said "eine richtige Antwort" for all
 //     three, which mis-models the Schreiben score for the reader.
-//   - "ab 16 Jahren" was an eligibility bar we invented. The Durchführungs-
-//     bestimmungen RECOMMEND 16 and state the exams "können unabhängig vom
-//     Erreichen eines Mindestalters ... abgelegt werden". Fixed in `answer`,
-//     in ueberblick and in the FAQ (whose question was reworded, because a
-//     question about eligibility cannot be answered with a recommendation).
+//   - "ab 16 Jahren" was an eligibility bar we invented. 16 is a RECOMMENDATION
+//     (Prüfungsordnung § 3, via search summary only); the sentence that no minimum
+//     age applies is NOT sourced from any text read, so it is not quoted any more.
+//     Fixed in `answer`, in ueberblick and in the FAQ (whose question was
+//     reworded, because a question about eligibility cannot be answered with a
+//     recommendation).
 //   - the Studium/Ausbildung aside was unsourced and wrong for Studium
 //     (admission is DSH-2 / TestDaF 4xTDN4, i.e. far above B2). Now split and
 //     sourced to the HRK.
@@ -48,17 +49,20 @@
 //   - plus register/precision fixes: § 20a also accepts English B2; "an zwei
 //     Stellen" -> "unter anderem"; no invented Bewertung arithmetic; the
 //     Wortliste is an orientation, not full exam coverage; Goethe's own
-//     200-350 UE figure now anchors the Lernplan; no Volkshochschule claim.
+//     no Volkshochschule claim. (A Goethe UE figure that once anchored the
+//     Lernplan was taken out again on 2026-12-11: unconfirmed.)
 //
 // WHAT IS DELIBERATELY NOT STATED:
 //   - exam fees (per-centre, change without notice — banned by CLAUDE.md and by
 //     tests/guides.test.mjs);
 //   - pass-rate or outcome promises;
-//   - repetition/Teilwiederholung rules. Sources CONTRADICTED each other on
-//     whether single parts of A2 may be repeated; the guide points at the
-//     Prüfungszentrum and the Durchführungsbestimmungen instead of guessing.
-//   - visa law beyond what the statute itself says. § 25a and § 25b AufenthG name
-//     A2 explicitly and only for *mündliche* Deutschkenntnisse; the Chancenkarte
+//   - repetition beyond what the Durchführungsbestimmungen say: only the mündliche
+//     or the whole schriftliche Prüfung, only in Ausnahmefällen, within one year
+//     and at the same centre (checked 2026-12-11); the guide points at the
+//     Prüfungszentrum for the rest instead of guessing.
+//   - visa law beyond what the statute itself says. § 25b AufenthG names
+//     A2 explicitly and only for *mündliche* Deutschkenntnisse (§ 25a has no
+//     language requirement); the Chancenkarte
 //     scores A2 in the Anlage zu § 20b, not in § 20a. Everything else (Ausbildung,
 //     Einbürgerung, Niederlassungserlaubnis) sits at other levels, so the guide
 //     says "frag die Ausländerbehörde" rather than inventing a rule.
@@ -88,7 +92,7 @@ export const goetheA2 = {
   datePublished: '2026-09-06',
   answer:
     'Das Goethe-Zertifikat A2 ist die A2-Deutschprüfung des Goethe-Instituts für Erwachsene; empfohlen wird sie ab 16 Jahren, ein Mindestalter gibt es nicht. Sie besteht aus vier Teilen: Lesen (30 Minuten), Hören (ca. 30 Minuten), Schreiben (30 Minuten) und Sprechen (ca. 15 Minuten, als Paarprüfung zu zweit). Jeder Teil zählt 25 Punkte, zusammen also 100. Bestanden ist die Prüfung ab 60 Punkten insgesamt — dabei sind mindestens 45 von 75 Punkten in den drei schriftlichen Teilen und mindestens 15 von 25 Punkten im Sprechen nötig. Wer eine dieser beiden Grenzen verfehlt, hat die gesamte Prüfung nicht bestanden, auch bei 60 Punkten in der Summe.',
-  factsCheckedOn: '2026-09-05',
+  factsCheckedOn: '2026-12-11',
   sources: [
     {
       label: 'Goethe-Institut — Durchführungsbestimmungen Goethe-Zertifikat A2 (PDF, deutsch)',
@@ -118,10 +122,6 @@ export const goetheA2 = {
       label: '§ 25b AufenthG (A2 als mündliche Voraussetzung), gesetze-im-internet.de',
       url: 'https://www.gesetze-im-internet.de/aufenthg_2004/__25b.html',
     },
-    {
-      label: '§ 25a AufenthG (A2 als mündliche Voraussetzung), gesetze-im-internet.de',
-      url: 'https://www.gesetze-im-internet.de/aufenthg_2004/__25a.html',
-    },
   ],
 
   sections: [
@@ -135,11 +135,11 @@ export const goetheA2 = {
         },
         {
           type: 'p',
-          text: 'Es gibt zwei Fassungen der Prüfung. Für die hier beschriebene Erwachsenenfassung wird ein Alter <strong>ab 16 Jahren empfohlen</strong> — eine Altersgrenze ist das nicht: Die Prüfungen des Goethe-Instituts können unabhängig vom Erreichen eines Mindestalters abgelegt werden. Für Jugendliche gibt es die inhaltlich passend zugeschnittene Variante <strong>Goethe-Zertifikat A2: Fit in Deutsch</strong>. Format, Punkte und Bestehensregel sind bei beiden gleich aufgebaut, die Themen und Textsorten unterscheiden sich. Die Erwachsenenprüfung hat die ältere Prüfung „Start Deutsch 2“ abgelöst — wenn dir dieser Name in älteren Kursbüchern begegnet, ist dieselbe Stufe gemeint.',
+          text: 'Es gibt zwei Fassungen der Prüfung. Für die hier beschriebene Erwachsenenfassung wird ein Alter <strong>ab 16 Jahren empfohlen</strong> — eine Altersgrenze ist das nicht. Für Jugendliche gibt es die inhaltlich passend zugeschnittene Variante <strong>Goethe-Zertifikat A2: Fit in Deutsch</strong>. Format, Punkte und Bestehensregel sind bei beiden gleich aufgebaut, die Themen und Textsorten unterscheiden sich. Die Erwachsenenprüfung hat die ältere Prüfung „Start Deutsch 2“ abgelöst — wenn dir dieser Name in älteren Kursbüchern begegnet, ist dieselbe Stufe gemeint.',
         },
         {
           type: 'p',
-          text: 'Wer braucht A2? Im deutschen Aufenthaltsrecht wird das Niveau A2 unter anderem in <strong>§ 25a</strong> und <strong>§ 25b AufenthG</strong> ausdrücklich genannt. Beide verlangen jeweils „hinreichende mündliche Deutschkenntnisse im Sinne des Niveaus A2“ — für gut integrierte Jugendliche und junge Volljährige beziehungsweise für die Aufenthaltserlaubnis bei nachhaltiger Integration. Beachte das Wort <strong>mündlich</strong>: Der Gesetzestext knüpft dort an das Sprechen an, nicht an ein bestimmtes Zertifikat. Für die <strong>Chancenkarte</strong> wiederum verlangt § 20a AufenthG nur „mindestens einfache deutsche Sprachkenntnisse“ <strong>oder</strong> Englischkenntnisse auf Niveau B2; A2 bringt zusätzlich einen Punkt in der Punktetabelle der Anlage zu § 20b.',
+          text: 'Wer braucht A2? Im deutschen Aufenthaltsrecht wird das Niveau A2 unter anderem in <strong>§ 25b AufenthG</strong> ausdrücklich genannt: Die Aufenthaltserlaubnis bei nachhaltiger Integration setzt in der Regel „hinreichende mündliche Deutschkenntnisse im Sinne des Niveaus A2“ voraus; Ausnahmen sind möglich. Beachte das Wort <strong>mündlich</strong>: Der Gesetzestext knüpft dort an das Sprechen an, nicht an ein bestimmtes Zertifikat. Für die <strong>Chancenkarte</strong> wiederum verlangt § 20a AufenthG nur „mindestens einfache deutsche Sprachkenntnisse“ <strong>oder</strong> Englischkenntnisse auf Niveau B2; A2 bringt zusätzlich einen Punkt in der Punktetabelle der Anlage zu § 20b.',
         },
         {
           type: 'callout',
@@ -189,7 +189,7 @@ export const goetheA2 = {
       blocks: [
         {
           type: 'p',
-          text: 'Jeder der vier Teile zählt maximal <strong>25 Punkte</strong>. Zusammen ergibt das <strong>100 Punkte</strong>: 75 aus der schriftlichen Prüfung (Lesen, Hören, Schreiben) und 25 aus dem Sprechen. Jeder der drei schriftlichen Teile wird auf <strong>20 Messpunkte</strong> bezogen, die mit dem Faktor 1,25 auf 25 Prüfungspunkte umgerechnet werden. In Lesen und Hören sind das 20 richtige Antworten — eine richtige Antwort ist dort also 1,25 Punkte wert. <strong>Schreiben wird dagegen nach Kriterien bewertet</strong>, nicht durch Abzählen richtiger Antworten: Es zählt, ob die Aufgabe erfüllt ist (alle drei Leitpunkte), wie der Text kommunikativ gestaltet ist und wie korrekt er sprachlich ist. Auch das <strong>Sprechen wird nach Kriterien bewertet</strong> — dort zählen unter anderem die Erfüllung der Aufgabe, die Verständigung mit der Partnerin oder dem Partner, der Wortschatz und die Aussprache.',
+          text: 'Jeder der vier Teile zählt maximal <strong>25 Punkte</strong>. Zusammen ergibt das <strong>100 Punkte</strong>: 75 aus der schriftlichen Prüfung (Lesen, Hören, Schreiben) und 25 aus dem Sprechen. Jeder der drei schriftlichen Teile wird auf <strong>20 Messpunkte</strong> bezogen, die mit dem Faktor 1,25 auf 25 Prüfungspunkte umgerechnet werden. In Lesen und Hören sind das 20 richtige Antworten — eine richtige Antwort ist dort also 1,25 Punkte wert. <strong>Schreiben wird dagegen nach Kriterien bewertet</strong>, nicht durch Abzählen richtiger Antworten: Es zählt, ob die Aufgabe erfüllt ist (alle drei Leitpunkte, im passenden Ton für die Situation) und wie gut die Sprache ist (Zusammenhang, Wortschatz, Strukturen). Auch das <strong>Sprechen wird nach Kriterien bewertet</strong> — dort zählen unter anderem die Erfüllung der Aufgabe, die Verständigung mit der Partnerin oder dem Partner, der Wortschatz und die Aussprache.',
         },
         {
           type: 'p',
@@ -205,7 +205,7 @@ export const goetheA2 = {
         },
         {
           type: 'p',
-          text: 'Wie oft und in welcher Form du die Prüfung wiederholen kannst, regeln die Durchführungsbestimmungen. Wiederholen lässt sich dort entweder die <strong>mündliche</strong> oder die <strong>gesamte schriftliche</strong> Prüfung — nie ein einzelner Prüfungsteil, also zum Beispiel nicht Lesen allein. Und auch das nur in Ausnahmefällen und nur, wenn die organisatorischen Bedingungen am Prüfungszentrum es zulassen; verlass dich also nicht darauf. Frag dein Prüfungszentrum, bevor du dich zum zweiten Mal anmeldest.',
+          text: 'Wie oft und in welcher Form du die Prüfung wiederholen kannst, regeln die Durchführungsbestimmungen. Wiederholen lässt sich dort entweder die <strong>mündliche</strong> oder die <strong>gesamte schriftliche</strong> Prüfung — nie ein einzelner Prüfungsteil, also zum Beispiel nicht Lesen allein. Und auch das nur in Ausnahmefällen, innerhalb eines Jahres und nur am selben Prüfungszentrum, und nur, wenn die organisatorischen Bedingungen dort es zulassen; verlass dich also nicht darauf. Frag dein Prüfungszentrum, bevor du dich zum zweiten Mal anmeldest.',
         },
       ],
     },
@@ -242,7 +242,7 @@ export const goetheA2 = {
       blocks: [
         {
           type: 'p',
-          text: 'Das Goethe-Institut rechnet je nach Vorkenntnissen und Lernbedingungen mit <strong>200 bis 350 Unterrichtseinheiten à 45 Minuten</strong> bis zum Niveau A2 — das ist der Weg von null, nicht der Weg von A1. Dieser Plan setzt ein <strong>abgeschlossenes A1-Niveau</strong> voraus und deckt nur die letzte Etappe ab. Bei 45 bis 60 Minuten Lernzeit am Tag sind dafür 8 bis 12 Wochen realistisch. Wenn du weniger als vier Tage pro Woche lernst, plane eher am oberen Ende — und wenn du bei null anfängst, ist A1 der richtige Startpunkt, nicht dieser Plan.',
+          text: 'Wie lange du brauchst, hängt stark von deinen Vorkenntnissen und Lernbedingungen ab. Dieser Plan setzt ein <strong>abgeschlossenes A1-Niveau</strong> voraus und deckt nur die letzte Etappe ab. Bei 45 bis 60 Minuten Lernzeit am Tag sind dafür 8 bis 12 Wochen realistisch. Wenn du weniger als vier Tage pro Woche lernst, plane eher am oberen Ende — und wenn du bei null anfängst, ist A1 der richtige Startpunkt, nicht dieser Plan.',
         },
         {
           type: 'p',
@@ -290,10 +290,10 @@ export const goetheA2 = {
               tasks: [
                 'SMS schreiben: 20–30 Wörter, alle drei Leitpunkte, passende Anrede und passender Gruß',
                 'Halbformelle E-Mail schreiben: 30–40 Wörter, höflicher Ton, alle drei Leitpunkte',
-                'Hören Teil 2 gezielt üben — der Teil, der nur einmal läuft',
+                'Hören Teil 2 und 3 gezielt üben — die Teile, die nur einmal laufen',
                 'Lesen Teil 4 üben: zuordnen statt ankreuzen, das ist ein anderer Lesevorgang',
               ],
-              tip: 'Über die Punkte im Schreiben entscheidet nicht nur die Grammatik: Ein fehlender Leitpunkt trifft ein eigenes Bewertungskriterium — kleine Grammatikfehler tun das nicht.',
+              tip: 'Über die Punkte im Schreiben entscheidet nicht nur die Grammatik: Ein fehlender Leitpunkt kostet im Kriterium „Aufgabenerfüllung“ sofort Punkte — mehr als ein paar kleine Grammatikfehler im Kriterium „Sprache“.',
             },
             {
               label: 'Woche 9–10',
@@ -338,11 +338,11 @@ export const goetheA2 = {
             },
             {
               title: 'Einen Leitpunkt im Schreiben auslassen',
-              body: 'SMS und E-Mail haben je drei Leitpunkte, und alle drei müssen vorkommen. Ein ausgelassener Leitpunkt trifft das Kriterium „Erfüllung der Aufgabenstellung“ direkt — auch dann, wenn der Text sonst gut klingt.',
+              body: 'SMS und E-Mail haben je drei Leitpunkte, und alle drei müssen vorkommen. Ein ausgelassener Leitpunkt trifft das Kriterium „Aufgabenerfüllung“ direkt — auch dann, wenn der Text sonst gut klingt.',
             },
             {
-              title: 'Hören Teil 2 wie die anderen Teile behandeln',
-              body: 'Dieser Teil läuft nur einmal. Wer wie in Teil 1 auf den zweiten Durchgang wartet, verliert fünf Aufgaben auf einmal. Die Aufgaben vorher lesen und gezielt auf die gesuchte Information hören ist hier wichtiger als jedes Vokabeltraining.',
+              title: 'Hören Teil 2 und 3 wie Teil 1 und 4 behandeln',
+              body: 'Diese beiden Teile laufen nur einmal. Wer wie in Teil 1 auf den zweiten Durchgang wartet, kann bis zu zehn Aufgaben verlieren. Die Aufgaben vorher lesen und gezielt auf die gesuchte Information hören ist hier wichtiger als jedes Vokabeltraining.',
             },
             {
               title: 'Mit A1-Mitteln zur A2-Prüfung gehen',
@@ -429,15 +429,15 @@ export const goetheA2 = {
     },
     {
       q: 'Für welches Alter ist die Prüfung gedacht?',
-      a: 'Für die Erwachsenenfassung wird ein Alter ab 16 Jahren empfohlen. Ein Mindestalter gibt es aber nicht: Die Prüfungen des Goethe-Instituts können unabhängig vom Erreichen eines Mindestalters abgelegt werden. Wer jünger ist, ist mit dem Goethe-Zertifikat A2: Fit in Deutsch oft besser bedient — dieselben vier Prüfungsteile, aber Themen und Textsorten für Jugendliche. Das Goethe-Zertifikat A2 hat die frühere Prüfung Start Deutsch 2 abgelöst.',
+      a: 'Für die Erwachsenenfassung wird ein Alter ab 16 Jahren empfohlen. Eine Altersgrenze ist das aber nicht. Wer jünger ist, ist mit dem Goethe-Zertifikat A2: Fit in Deutsch oft besser bedient — dieselben vier Prüfungsteile, aber Themen und Textsorten für Jugendliche. Das Goethe-Zertifikat A2 hat die frühere Prüfung Start Deutsch 2 abgelöst.',
     },
     {
       q: 'Reicht ein A2-Zeugnis für meinen Aufenthaltstitel?',
-      a: 'Das hängt vom Aufenthaltstitel ab und entscheidet die zuständige Behörde. Im Aufenthaltsgesetz wird A2 unter anderem in § 25a und § 25b ausdrücklich genannt, dort jeweils als „hinreichende mündliche Deutschkenntnisse im Sinne des Niveaus A2“. Für die Chancenkarte verlangt § 20a nur mindestens einfache Deutschkenntnisse oder Englisch auf B2; A2 bringt einen zusätzlichen Punkt in der Punktetabelle. Kläre deinen Fall vor der Anmeldung mit der Ausländerbehörde oder der Auslandsvertretung.',
+      a: 'Das hängt vom Aufenthaltstitel ab und entscheidet die zuständige Behörde. Im Aufenthaltsgesetz wird A2 unter anderem in § 25b ausdrücklich genannt, dort als „hinreichende mündliche Deutschkenntnisse im Sinne des Niveaus A2“. Für die Chancenkarte verlangt § 20a nur mindestens einfache Deutschkenntnisse oder Englisch auf B2; A2 bringt einen zusätzlichen Punkt in der Punktetabelle. Kläre deinen Fall vor der Anmeldung mit der Ausländerbehörde oder der Auslandsvertretung.',
     },
     {
       q: 'Wie lange dauert die Vorbereitung von A1 auf A2?',
-      a: 'Das Goethe-Institut rechnet mit 200 bis 350 Unterrichtseinheiten à 45 Minuten bis zum Niveau A2 — von null gerechnet. Mit abgeschlossenem A1 und 45 bis 60 Minuten Lernzeit am Tag sind für die letzte Etappe 8 bis 12 Wochen realistisch, davon die letzten zwei bis vier Wochen als reine Prüfungsphase mit Modellsatz und Übungssatz. Wer seltener als viermal pro Woche lernt, sollte eher mit dem oberen Ende planen. Der Einstufungstest zeigt dir vorher, ob A1 wirklich sitzt.',
+      a: 'Das hängt stark von den Vorkenntnissen ab. Mit abgeschlossenem A1 und 45 bis 60 Minuten Lernzeit am Tag sind für die letzte Etappe 8 bis 12 Wochen realistisch, davon die letzten zwei bis vier Wochen als reine Prüfungsphase mit Modellsatz und Übungssatz. Wer seltener als viermal pro Woche lernt, sollte eher mit dem oberen Ende planen. Der Einstufungstest zeigt dir vorher, ob A1 wirklich sitzt.',
     },
   ],
 
