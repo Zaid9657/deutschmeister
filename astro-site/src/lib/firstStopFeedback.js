@@ -17,7 +17,7 @@ const bare = (s) => String(s ?? '').trim().replace(/[.!?…\s]+$/u, '');
  */
 export function standardSpellingHtml(input, answer) {
   if (!answer || fold(input) !== fold(answer) || bare(input) === bare(answer)) return '';
-  return ` In standard German it is written <strong lang="de">${answer}</strong>.`;
+  return ` In standard German it is written <strong lang="de">${answer}</strong>${stopAfter(answer)}`;
 }
 
 /** HTML for the feedback box after a wrong answer. `explanation` is trusted markup from the pool. */

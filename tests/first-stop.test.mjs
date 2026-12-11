@@ -172,6 +172,9 @@ test('an accepted answer in loose spelling shows the standard spelling once, in 
 
 test('the spelling note fires for ß/ss and capitals only, never for closing punctuation or other words', () => {
   assert.match(standardSpellingHtml('Ich heisse Ana.', 'Ich heiße Ana.'), /Ich heiße Ana\./);
+  // One full stop, whether or not the model answer brings its own (the CMP-018 class).
+  assert.doesNotMatch(standardSpellingHtml('ich heisse ana', 'Ich heiße Ana.').replace(/<[^>]+>/g, ''), /\.\./);
+  assert.match(standardSpellingHtml('ich heisse ana', 'Ich heiße Ana').replace(/<[^>]+>/g, ''), /Ich heiße Ana\.$/);
   assert.match(standardSpellingHtml('ich heiße ana', 'Ich heiße Ana.'), /standard German/);
   assert.equal(standardSpellingHtml('Ich heiße Ana', 'Ich heiße Ana.'), '');
   assert.equal(standardSpellingHtml('Ich heiße Ana.', 'Ich heiße Ana.'), '');
