@@ -5,19 +5,18 @@
 // template (an A-level Goethe exam) and this module deliberately copies its SHAPE
 // — hero → answer → sections → faq → cta — and none of its content.
 //
-// FACT SOURCING (see exam/notes.md for the full table). goethe.de is blocked by
-// this sandbox's egress proxy AND WebFetch is blocked for every domain in this
-// environment, so NOT ONE source URL below was opened directly. Every figure was
-// established from at least two independent retrieval channels (WebSearch result
-// extraction + Firecrawl index + a Perplexity grounding run restricted to
-// non-goethe.de domains), and each channel resolved to a distinct document:
-//   - the Durchführungsbestimmungen A2 (Goethe PDF, plus third-party mirrors at
-//     goethe.al, goethe-kathmandu.edu.np and vhs-saar.de) for the pass rule;
-//   - the Modellsatz/Übungssatz Erwachsene (Goethe PDFs, plus Scribd/Studocu
-//     copies) for parts, item counts, minutes and the Sprechen pair format;
-//   - the A2-Wortliste PDF, whose own Vorwort ("circa 1300 lexikalische
-//     Einheiten") was returned verbatim by the Firecrawl index.
-// The reviewer should re-verify from an unrestricted network before merge.
+// FACT SOURCING. Checked on 2026-12-11 against documents read in full (text
+// extracted from the PDFs): the Durchführungsbestimmungen A2 (Stand 1. September
+// 2025, §§ 1–7), the Modellsatz Erwachsene (Vs5.1_050525) and the Wortliste
+// (circa 1300 lexikalische Einheiten). Parts, order, items, minutes, replays,
+// word counts, Sprechen format, the 60/45/15 pass rule and the Teilwiederholung
+// rule all match. goethe.de HTML pages answer 403 to automated fetches, so the
+// age recommendation (ab 16, Prüfungsordnung § 3) and the 200-350 Unterrichts-
+// einheiten figure were confirmed only from search-result summaries of goethe.de
+// pages. Not re-read on 2026-12-11: the Übungssatz, the HRK page, the Goethe
+// "Weitere Informationen" page. Corrected on 2026-12-11: Schreiben has two
+// criteria (Aufgabenerfüllung, Sprache), not three; Hören Teil 2 AND 3 run once;
+// § 25a AufenthG names no A2 requirement (only § 25b does).
 //
 // ROUND 2 (2026-09-06), after the adversarial review. Corrected here:
 //   - the schriftliche Umrechnung is 20 MESSPUNKTE x 1,25, not "20 Antworten".
@@ -57,8 +56,9 @@
 //   - repetition/Teilwiederholung rules. Sources CONTRADICTED each other on
 //     whether single parts of A2 may be repeated; the guide points at the
 //     Prüfungszentrum and the Durchführungsbestimmungen instead of guessing.
-//   - visa law beyond what the statute itself says. § 25a and § 25b AufenthG name
-//     A2 explicitly and only for *mündliche* Deutschkenntnisse; the Chancenkarte
+//   - visa law beyond what the statute itself says. § 25b AufenthG names
+//     A2 explicitly and only for *mündliche* Deutschkenntnisse (§ 25a has no
+//     language requirement); the Chancenkarte
 //     scores A2 in the Anlage zu § 20b, not in § 20a. Everything else (Ausbildung,
 //     Einbürgerung, Niederlassungserlaubnis) sits at other levels, so the guide
 //     says "frag die Ausländerbehörde" rather than inventing a rule.
@@ -88,7 +88,7 @@ export const goetheA2 = {
   datePublished: '2026-09-06',
   answer:
     'Das Goethe-Zertifikat A2 ist die A2-Deutschprüfung des Goethe-Instituts für Erwachsene; empfohlen wird sie ab 16 Jahren, ein Mindestalter gibt es nicht. Sie besteht aus vier Teilen: Lesen (30 Minuten), Hören (ca. 30 Minuten), Schreiben (30 Minuten) und Sprechen (ca. 15 Minuten, als Paarprüfung zu zweit). Jeder Teil zählt 25 Punkte, zusammen also 100. Bestanden ist die Prüfung ab 60 Punkten insgesamt — dabei sind mindestens 45 von 75 Punkten in den drei schriftlichen Teilen und mindestens 15 von 25 Punkten im Sprechen nötig. Wer eine dieser beiden Grenzen verfehlt, hat die gesamte Prüfung nicht bestanden, auch bei 60 Punkten in der Summe.',
-  factsCheckedOn: '2026-09-05',
+  factsCheckedOn: '2026-12-11',
   sources: [
     {
       label: 'Goethe-Institut — Durchführungsbestimmungen Goethe-Zertifikat A2 (PDF, deutsch)',
@@ -118,10 +118,6 @@ export const goetheA2 = {
       label: '§ 25b AufenthG (A2 als mündliche Voraussetzung), gesetze-im-internet.de',
       url: 'https://www.gesetze-im-internet.de/aufenthg_2004/__25b.html',
     },
-    {
-      label: '§ 25a AufenthG (A2 als mündliche Voraussetzung), gesetze-im-internet.de',
-      url: 'https://www.gesetze-im-internet.de/aufenthg_2004/__25a.html',
-    },
   ],
 
   sections: [
@@ -139,7 +135,7 @@ export const goetheA2 = {
         },
         {
           type: 'p',
-          text: 'Wer braucht A2? Im deutschen Aufenthaltsrecht wird das Niveau A2 unter anderem in <strong>§ 25a</strong> und <strong>§ 25b AufenthG</strong> ausdrücklich genannt. Beide verlangen jeweils „hinreichende mündliche Deutschkenntnisse im Sinne des Niveaus A2“ — für gut integrierte Jugendliche und junge Volljährige beziehungsweise für die Aufenthaltserlaubnis bei nachhaltiger Integration. Beachte das Wort <strong>mündlich</strong>: Der Gesetzestext knüpft dort an das Sprechen an, nicht an ein bestimmtes Zertifikat. Für die <strong>Chancenkarte</strong> wiederum verlangt § 20a AufenthG nur „mindestens einfache deutsche Sprachkenntnisse“ <strong>oder</strong> Englischkenntnisse auf Niveau B2; A2 bringt zusätzlich einen Punkt in der Punktetabelle der Anlage zu § 20b.',
+          text: 'Wer braucht A2? Im deutschen Aufenthaltsrecht wird das Niveau A2 unter anderem in <strong>§ 25b AufenthG</strong> ausdrücklich genannt. Er verlangt „hinreichende mündliche Deutschkenntnisse im Sinne des Niveaus A2“ — für die Aufenthaltserlaubnis bei nachhaltiger Integration. Beachte das Wort <strong>mündlich</strong>: Der Gesetzestext knüpft dort an das Sprechen an, nicht an ein bestimmtes Zertifikat. Für die <strong>Chancenkarte</strong> wiederum verlangt § 20a AufenthG nur „mindestens einfache deutsche Sprachkenntnisse“ <strong>oder</strong> Englischkenntnisse auf Niveau B2; A2 bringt zusätzlich einen Punkt in der Punktetabelle der Anlage zu § 20b.',
         },
         {
           type: 'callout',
@@ -189,7 +185,7 @@ export const goetheA2 = {
       blocks: [
         {
           type: 'p',
-          text: 'Jeder der vier Teile zählt maximal <strong>25 Punkte</strong>. Zusammen ergibt das <strong>100 Punkte</strong>: 75 aus der schriftlichen Prüfung (Lesen, Hören, Schreiben) und 25 aus dem Sprechen. Jeder der drei schriftlichen Teile wird auf <strong>20 Messpunkte</strong> bezogen, die mit dem Faktor 1,25 auf 25 Prüfungspunkte umgerechnet werden. In Lesen und Hören sind das 20 richtige Antworten — eine richtige Antwort ist dort also 1,25 Punkte wert. <strong>Schreiben wird dagegen nach Kriterien bewertet</strong>, nicht durch Abzählen richtiger Antworten: Es zählt, ob die Aufgabe erfüllt ist (alle drei Leitpunkte), wie der Text kommunikativ gestaltet ist und wie korrekt er sprachlich ist. Auch das <strong>Sprechen wird nach Kriterien bewertet</strong> — dort zählen unter anderem die Erfüllung der Aufgabe, die Verständigung mit der Partnerin oder dem Partner, der Wortschatz und die Aussprache.',
+          text: 'Jeder der vier Teile zählt maximal <strong>25 Punkte</strong>. Zusammen ergibt das <strong>100 Punkte</strong>: 75 aus der schriftlichen Prüfung (Lesen, Hören, Schreiben) und 25 aus dem Sprechen. Jeder der drei schriftlichen Teile wird auf <strong>20 Messpunkte</strong> bezogen, die mit dem Faktor 1,25 auf 25 Prüfungspunkte umgerechnet werden. In Lesen und Hören sind das 20 richtige Antworten — eine richtige Antwort ist dort also 1,25 Punkte wert. <strong>Schreiben wird dagegen nach Kriterien bewertet</strong>, nicht durch Abzählen richtiger Antworten: Es zählt, ob die Aufgabe erfüllt ist (alle drei Leitpunkte, im passenden Ton für die Situation) und wie gut die Sprache ist (Zusammenhang, Wortschatz, Strukturen). Auch das <strong>Sprechen wird nach Kriterien bewertet</strong> — dort zählen unter anderem die Erfüllung der Aufgabe, die Verständigung mit der Partnerin oder dem Partner, der Wortschatz und die Aussprache.',
         },
         {
           type: 'p',
@@ -290,7 +286,7 @@ export const goetheA2 = {
               tasks: [
                 'SMS schreiben: 20–30 Wörter, alle drei Leitpunkte, passende Anrede und passender Gruß',
                 'Halbformelle E-Mail schreiben: 30–40 Wörter, höflicher Ton, alle drei Leitpunkte',
-                'Hören Teil 2 gezielt üben — der Teil, der nur einmal läuft',
+                'Hören Teil 2 und 3 gezielt üben — die Teile, die nur einmal laufen',
                 'Lesen Teil 4 üben: zuordnen statt ankreuzen, das ist ein anderer Lesevorgang',
               ],
               tip: 'Über die Punkte im Schreiben entscheidet nicht nur die Grammatik: Ein fehlender Leitpunkt trifft ein eigenes Bewertungskriterium — kleine Grammatikfehler tun das nicht.',
@@ -338,7 +334,7 @@ export const goetheA2 = {
             },
             {
               title: 'Einen Leitpunkt im Schreiben auslassen',
-              body: 'SMS und E-Mail haben je drei Leitpunkte, und alle drei müssen vorkommen. Ein ausgelassener Leitpunkt trifft das Kriterium „Erfüllung der Aufgabenstellung“ direkt — auch dann, wenn der Text sonst gut klingt.',
+              body: 'SMS und E-Mail haben je drei Leitpunkte, und alle drei müssen vorkommen. Ein ausgelassener Leitpunkt trifft das Kriterium „Aufgabenerfüllung“ direkt — auch dann, wenn der Text sonst gut klingt.',
             },
             {
               title: 'Hören Teil 2 wie die anderen Teile behandeln',
@@ -433,7 +429,7 @@ export const goetheA2 = {
     },
     {
       q: 'Reicht ein A2-Zeugnis für meinen Aufenthaltstitel?',
-      a: 'Das hängt vom Aufenthaltstitel ab und entscheidet die zuständige Behörde. Im Aufenthaltsgesetz wird A2 unter anderem in § 25a und § 25b ausdrücklich genannt, dort jeweils als „hinreichende mündliche Deutschkenntnisse im Sinne des Niveaus A2“. Für die Chancenkarte verlangt § 20a nur mindestens einfache Deutschkenntnisse oder Englisch auf B2; A2 bringt einen zusätzlichen Punkt in der Punktetabelle. Kläre deinen Fall vor der Anmeldung mit der Ausländerbehörde oder der Auslandsvertretung.',
+      a: 'Das hängt vom Aufenthaltstitel ab und entscheidet die zuständige Behörde. Im Aufenthaltsgesetz wird A2 unter anderem in § 25b ausdrücklich genannt, dort als „hinreichende mündliche Deutschkenntnisse im Sinne des Niveaus A2“. Für die Chancenkarte verlangt § 20a nur mindestens einfache Deutschkenntnisse oder Englisch auf B2; A2 bringt einen zusätzlichen Punkt in der Punktetabelle. Kläre deinen Fall vor der Anmeldung mit der Ausländerbehörde oder der Auslandsvertretung.',
     },
     {
       q: 'Wie lange dauert die Vorbereitung von A1 auf A2?',
