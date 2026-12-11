@@ -176,6 +176,8 @@ function courseFirstRunAction({ hasLessonActivity, startingPoint, currentLevel, 
  */
 export const onboardingExitPath = (exitPath, preferences = {}) => {
   if (exitPath === 'return-task' && AUTH_CONTINUITY_ENABLED && isSafeReturnPath(preferences.returnTo)) return preferences.returnTo;
+  // The page the learner opened (the gate's own route), taken from the router, never from outside.
+  if (exitPath === 'requested' && /^\/(?![/\\])/.test(preferences.returnTo || '')) return preferences.returnTo;
   if (exitPath === 'exam-task') return onboardingGoalAction(preferences)?.href || '/dashboard';
   if (exitPath === 'first-lesson') return FIRST_LESSON_HREF;
   if (exitPath === 'level-test') return PLACEMENT_HREF;

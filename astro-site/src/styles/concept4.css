@@ -515,7 +515,7 @@ html:not(.js) .fs-form { display: none; }
 .c4-mobile-account .c4-button { display: none; }
 .c4-mobile-panel-authed { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
 
-.c4-course-card-body .c4-button-coral, .c4-offer .c4-button-coral, .c4-level-close .c4-button-coral { color: theme('colors.ink'); }
+.c4-course-card-body .c4-button-coral, .c4-offer .c4-button-coral, .c4-level-close .c4-button-coral, .c4-mobile-panel > .c4-button-coral { color: theme('colors.ink'); }
 @media (max-width: 640px) { .c4-home-copy .c4-button-coral { font-size: 1.2rem; } }
 
 /* The offer ladder shares the concept-4 type, scenes, doors and surfaces. */
@@ -624,3 +624,20 @@ html:not(.js) .fs-form { display: none; }
 .c4-promise h2 { margin-inline: auto; max-width: 46rem; }
 .c4-promise p:not(.c4-eyebrow) { margin: .9rem auto 0; max-width: 40rem; color: theme('colors.graphite'); }
 .c4-promise-line strong { display: block; font-size: 1.15rem; margin-bottom: .4rem; }
+
+/* Header and footer fit and target-size rules (CMP-008). At 320 px the bar was 305 px of content in
+   288 px of room, so the menu button ran 17 px past the edge: the fixed 1.5rem gaps and the 1.2rem
+   brand are the cause. Below 400 px the gaps, brand and language link shrink and no item may be
+   wider than its row; at every width a visible link or control in the bar or the footer is at
+   least 24 px in both directions (WCAG 2.5.8). */
+.c4-site-nav a, .c4-site-nav summary, .c4-site-nav button,
+.c4-site-footer a, .c4-site-footer summary, .c4-site-footer button { min-width: 24px; min-height: 24px; }
+.c4-site-footer a { display: inline-flex; align-items: center; }
+.c4-site-nav, .c4-nav-inner { max-width: 100%; }
+@media (max-width: 400px) {
+  .c4-nav-inner { gap: .5rem; }
+  .c4-nav-inner > * { min-width: 0; }
+  .c4-brand { font-size: 1.1rem; gap: .4rem; }
+  .c4-brand-mark { width: 30px; height: 30px; font-size: 1rem; }
+  .c4-language-link { font-size: .85rem; }
+}

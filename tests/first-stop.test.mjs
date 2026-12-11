@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';
 import { checkAnswer, checkOptionsFor, RESULT } from '../src/lib/lesson/check.js';
 import { DEMO_ITEM_IDS } from '../astro-site/src/data/firstStop.js';
 import { FREE_COURSE_HREF } from '../src/data/offers.js';
-import { wrongFeedbackHtml } from '../astro-site/src/lib/firstStopFeedback.js';
+import { wrongFeedbackHtml, standardSpellingHtml } from '../astro-site/src/lib/firstStopFeedback.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -110,7 +110,7 @@ function demoRuntime({ reduced = false, unavailable = false } = {}) {
   let fail = unavailable;
   const source = read('astro-site/src/components/linie/FirstStop.astro').split('<script>')[1].split('</script>')[0]
     .replace(/^\s*import .*;$/gm, '').replace("import('../../../../src/lib/lesson/check.js')", 'loadCheckerModule()');
-  vm.runInNewContext(source, { document: { querySelector: () => root, activeElement: null }, window: { matchMedia: () => ({ matches: reduced }) }, motionLinie, DEMO_ITEM_LABELS, wrongFeedbackHtml, track: (name, props) => events.push({ name, props }), loadCheckerModule: async () => {
+  vm.runInNewContext(source, { document: { querySelector: () => root, activeElement: null }, window: { matchMedia: () => ({ matches: reduced }) }, motionLinie, DEMO_ITEM_LABELS, wrongFeedbackHtml, standardSpellingHtml, track: (name, props) => events.push({ name, props }), loadCheckerModule: async () => {
     if (fail) { fail = false; throw new Error('chunk failed'); } return { checkAnswer, checkOptionsFor };
   } });
   return { items, events, animations, elements, root,
@@ -154,4 +154,30 @@ test('the wrong-answer line never doubles the closing full stop', async () => {
   assert.equal(stopAfter('Hallo'), '.');
   assert.match(read('astro-site/src/components/linie/FirstStop.astro'), /wrongFeedbackHtml\(grade\.answer, explanation\)/);
   assert.ok(!/The answer is <strong lang="de">\$\{grade\.answer\}<\/strong>\./.test(read('astro-site/src/components/linie/FirstStop.astro')), 'no hand-assembled sentence left');
+});
+
+// CMP-007: an accepted answer that differs from the model only in ß/ss or capitals gets the
+// standard spelling once; what is accepted is still the course checker's decision.
+test('an accepted answer in loose spelling shows the standard spelling once, in one sentence', async () => {
+  const demo = demoRuntime();
+  await demo.answer(0, 'ich heisse ana');
+  const html = demo.items[0].parts['[data-fs-feedback]'].innerHTML;
+  assert.match(html, /Richtig/, 'still accepted');
+  assert.equal((html.match(/standard German/g) || []).length, 1);
+  assert.match(html, /<strong lang="de">Ich heiße Ana\.<\/strong>/);
+  const exact = demoRuntime();
+  await exact.answer(0, 'Ich heiße Ana.');
+  assert.doesNotMatch(exact.items[0].parts['[data-fs-feedback]'].innerHTML, /standard German/);
+});
+
+test('the spelling note fires for ß/ss and capitals only, never for closing punctuation or other words', () => {
+  assert.match(standardSpellingHtml('Ich heisse Ana.', 'Ich heiße Ana.'), /Ich heiße Ana\./);
+  // One full stop, whether or not the model answer brings its own (the CMP-018 class).
+  assert.doesNotMatch(standardSpellingHtml('ich heisse ana', 'Ich heiße Ana.').replace(/<[^>]+>/g, ''), /\.\./);
+  assert.match(standardSpellingHtml('ich heisse ana', 'Ich heiße Ana').replace(/<[^>]+>/g, ''), /Ich heiße Ana\.$/);
+  assert.match(standardSpellingHtml('ich heiße ana', 'Ich heiße Ana.'), /standard German/);
+  assert.equal(standardSpellingHtml('Ich heiße Ana', 'Ich heiße Ana.'), '');
+  assert.equal(standardSpellingHtml('Ich heiße Ana.', 'Ich heiße Ana.'), '');
+  assert.equal(standardSpellingHtml('Ich heiße Eva.', 'Ich heiße Ana.'), '');
+  assert.equal(standardSpellingHtml('Ihnen', ''), '');
 });

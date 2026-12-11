@@ -7,6 +7,7 @@ import { trackPaywallShown } from '../lib/funnelTracking';
 // Only the gate: the full resolver (src/data/modelltest.js) imports every mock
 // body, and this guard is in the SPA entry chunk.
 import { resolveModelltestGate, trialOpensMock, isBLevelMockTrack } from '../data/modelltestGate';
+import { examTrackBySlug } from '../data/examTracks.js';
 import { ownsExamProgramme } from '../data/pricing.js';
 import LockedContentOverlay from './LockedContentOverlay';
 
@@ -88,6 +89,9 @@ const ExamSubscriptionGuard = ({ children }) => {
   }
 
   if (!user) {
+    // Where a live trial opens this test, say so (wording only; canOpen is unchanged).
+    const examTrack = trialOpensMock(examSlug, true) ? examTrackBySlug(examSlug) : null;
+    if (examTrack) return <LockedContentOverlay level={resolved?.gateLevel} examTrack={examTrack} />;
     return <LockedContentOverlay level={resolved?.gateLevel} />;
   }
 

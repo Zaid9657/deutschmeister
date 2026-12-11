@@ -12,8 +12,9 @@ import CourseBuyAction from './course/CourseBuyAction.jsx';
 import CoursePrice from './CoursePrice.jsx';
 import Button from './ui/Button';
 import Card from './ui/Card.jsx';
+import { examTrialLockCopy } from '../lib/examTrialLock.js';
 
-export default function LockedContentOverlay({ level }) {
+export default function LockedContentOverlay({ level, examTrack = null }) {
   const { i18n } = useTranslation();
   const { user } = useAuth();
   const location = useLocation();
@@ -24,6 +25,19 @@ export default function LockedContentOverlay({ level }) {
   const free = freeLektionen(level);
   const paidLessons = curriculum?.lektionen.filter((l) => l.nr > free).length;
   useEffect(() => { trackPaywallShown(level || 'unknown', { surface: 'lock' }); }, [level]);
+  // A signed-out visitor on an exam test a trial opens: the true way in, no course, no price.
+  if (examTrack) {
+    const copy = examTrialLockCopy(examTrack.nameDe, isGerman ? 'de' : 'en');
+    return <div className="min-h-screen flex items-center justify-center bg-paper px-4 py-12">
+      <Card className="p-8 max-w-md w-full text-center">
+        <h2 className="font-display text-2xl">{copy.title}</h2>
+        <p className="mt-4 leading-relaxed">{copy.body}</p>
+        <p className="mt-3 text-sm">{copy.note}</p>
+        <Button to="/signup" state={{ from: location }} className="mt-5">{copy.primary}</Button>
+        <div><Button to="/login" state={{ from: location }} variant="secondary" className="mt-3">{copy.secondary}</Button></div>
+      </Card>
+    </div>;
+  }
   return <div className="min-h-screen flex items-center justify-center bg-paper px-4 py-12">
     <Card className="p-8 max-w-md w-full text-center">
       <h2 className="font-display text-2xl">{course?.code} {isGerman ? 'Kurs' : 'course'}</h2>
