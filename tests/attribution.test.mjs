@@ -207,3 +207,33 @@ test('Google sign-in and Gmail returns are not Google organic search', () => {
   assert.equal(mail.first.medium, 'email');
   assert.ok(!/gclid|fbclid/i.test(JSON.stringify(mail)), 'no click ids');
 });
+
+// SEO-005 review: close the class with a rule, not two host ids. A sign-in
+// return from any accounts.<search host> is no touch; webmail on a search-engine
+// domain (mail.<search host>) is email, never organic search.
+test('accounts.* and mail.* subdomains of the search hosts are never organic search', () => {
+  const { api } = load();
+  const c = (u) => (api.classifyReferrer(u) ? { ...api.classifyReferrer(u) } : null);
+  for (const u of ['https://accounts.google.de/', 'https://accounts.google.co.uk/signin', 'https://ACCOUNTS.GOOGLE.COM/o/oauth2', 'https://accounts.google.com.au/']) {
+    assert.equal(c(u), null, u);
+  }
+  assert.deepEqual(c('https://mail.google.de/'), { source: 'gmail', medium: 'email' });
+  assert.deepEqual(c('https://mail.google.com/mail/u/0/'), { source: 'gmail', medium: 'email' });
+  assert.deepEqual(c('https://mail.yahoo.com/d/folders/1'), { source: 'yahoo-mail', medium: 'email' });
+  assert.deepEqual(c('https://mail.yahoo.co.jp/'), { source: 'yahoo-mail', medium: 'email' });
+  assert.deepEqual(c('https://mail.yandex.ru/'), { source: 'yandex-mail', medium: 'email' });
+  // Real search hosts stay organic.
+  for (const [u, source] of [['https://www.google.de/', 'google'], ['https://search.yahoo.com/search', 'yahoo'], ['https://yandex.ru/search', 'yandex'], ['https://www.bing.com/', 'bing'], ['https://duckduckgo.com/', 'duckduckgo']]) {
+    assert.deepEqual(c(u), { source, medium: 'organic' }, u);
+  }
+  // Look-alikes are plain referrals, not engines.
+  assert.deepEqual(c('https://accounts.google.com.evil.example/'), { source: 'accounts.google.com.evil.example', medium: 'referral' });
+  assert.deepEqual(c('https://mail.google.com.evil.example/'), { source: 'mail.google.com.evil.example', medium: 'referral' });
+});
+
+test('a Google sign-in return never overwrites an existing first or last touch', () => {
+  const stored = { first: { source: 'telegram', medium: 'social', at: '2026-12-01T00:00:00.000Z' }, last: { source: 'telegram', medium: 'social', at: '2026-12-01T00:00:00.000Z' } };
+  const after = load({ referrer: 'https://accounts.google.de/', path: '/login', stored }).stored();
+  assert.equal(after.first.source, 'telegram');
+  assert.equal(after.last.source, 'telegram');
+});
