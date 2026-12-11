@@ -57,3 +57,11 @@ export const groundFor = (pathname) => {
   const p = String(pathname || '').replace(/\/+$/, '') || '/';
   return NACHT_ROUTES.has(p) ? 'nacht' : 'paper';
 };
+
+// react-helmet-async never resets the tab title when a page unmounts: a screen that renders no
+// <SEO> (the welcome cards, a gate, a spinner) keeps the previous page's title, so a learner on
+// /dashboard after sign-up read "Verify Your Email" (CMP-006). On every real navigation the
+// shell sets this neutral title first; the page's own <SEO> / useScreenTitle then replaces it.
+// Same text as the SEO component's fallback.
+export const DEFAULT_TAB_TITLE = 'DeutschMeister - Learn German';
+export const tabTitleAfterNavigation = (from, to) => (from === to ? null : DEFAULT_TAB_TITLE);
