@@ -88,7 +88,7 @@ for (const [name, profile] of [['trial', TRIAL], ['Pro', PRO]]) {
       return;
     }
     assert.equal(continueLink(lineA12).textContent, 'Continue course A1.2 →');
-    assert.equal(continueLink(lineA12).href, 'https://deutsch-meister.de/course/a1.2');
+    assert.equal(continueLink(lineA12).href, '/course/a1.2');
     assert.equal(continueLink(lineA12).className, 'dm-link-nacht', 'the night ground gets its link style');
     assert.equal(continueLink(pricingA21).className, 'dm-link');
     assert.equal(continueLink(barA12), undefined, 'the ride-along bar keeps one key');
@@ -102,7 +102,7 @@ test('an owner gets Open instead of Buy; the levels they do not own keep Buy', a
   const run = runCourseCheckout({ body, snapshot: snap(ENDED, [{ product_key: 'course_a1_2' }]) });
   await run.settle();
   for (const d of [lineA12, barA12]) {
-    assert.match(d.innerHTML, /^<a href="https:\/\/deutsch-meister\.de\/course\/a1\.2" class="dm-key">Continue course A1\.2 →<\/a>$/);
+    assert.match(d.innerHTML, /^<a href="\/course\/a1\.2" class="dm-key">Continue course A1\.2 →<\/a>$/);
   }
   assert.ok(buyIn(pricingA21), 'A2.1 is not owned: Buy stays');
   assert.equal(continueLink(pricingA21), undefined, 'and no access to it, so no continue link');

@@ -112,10 +112,10 @@ test('a click before the lookup lands cannot open a checkout: Buy waits, aria-bu
 
 test('an owner who clicks Buy goes to the course, never to a second checkout', async () => {
   for (const [purchase, product, home] of [
-    ['course_a1_2', 'course_a1_2', 'https://deutsch-meister.de/course/a1.2'],
-    ['course_a1', 'course_a1_2', 'https://deutsch-meister.de/course/a1.2'],
-    ['course_alle', 'course_a1_2', 'https://deutsch-meister.de/course/a1.2'],
-    ['telc_b1_komplett', 'telc_b1_komplett', 'https://deutsch-meister.de/telc-b1-kurs'],
+    ['course_a1_2', 'course_a1_2', '/course/a1.2'],
+    ['course_a1', 'course_a1_2', '/course/a1.2'],
+    ['course_alle', 'course_a1_2', '/course/a1.2'],
+    ['telc_b1_komplett', 'telc_b1_komplett', '/telc-b1-kurs'],
   ]) {
     const buy = buyButton(product);
     const body = new FakeElement('body', {}, [buy]); // no door: the click itself must hold
@@ -149,7 +149,7 @@ test('an unanswerable lookup sends the click to the app\'s resume, which checks 
     assert.equal(buy.disabled, false, 'a failed lookup never leaves Buy dead');
     await buy.click();
     assert.equal(page.opened.length, 0, String(snapshot && (snapshot.message || JSON.stringify(snapshot))));
-    assert.equal(page.location.href, 'https://deutsch-meister.de/subscription?buy=course_a1_2');
+    assert.equal(page.location.href, '/subscription?buy=course_a1_2');
   }
   // That resume applies ownsCheckoutProduct before opening anything (tests/checkout-access.test.mjs).
   const resume = read('src/pages/SubscriptionPage.jsx');
@@ -181,7 +181,7 @@ test('a stalled lookup cannot hold Buy: after a few seconds it returns and a cli
   page.runTimers();
   await clicked;
   assert.equal(page.opened.length, 0, 'an unknown answer opens no checkout');
-  assert.equal(page.location.href, 'https://deutsch-meister.de/subscription?buy=course_a1_2');
+  assert.equal(page.location.href, '/subscription?buy=course_a1_2');
 });
 
 test('a lookup that answers in time clears its timer', async () => {
@@ -211,7 +211,7 @@ test('A opens the page, B signs in elsewhere, Buy: ownership is B\'s, so no seco
   page.signIn('B'); // another tab signs in as B, who owns A1.1
   await buy.click();
   assert.equal(page.opened.length, 0, 'no checkout for a course B owns');
-  assert.equal(page.location.href, 'https://deutsch-meister.de/course/a1.1', 'B continues in the course');
+  assert.equal(page.location.href, '/course/a1.1', 'B continues in the course');
   assert.equal(page.snapshotCalls, 2, 'ownership was read again, for B');
 });
 
@@ -233,7 +233,7 @@ test('a snapshot that answers for another account than the one signed in never o
   page.signIn('B');
   await buy.click();
   assert.equal(page.opened.length, 0);
-  assert.equal(page.location.href, 'https://deutsch-meister.de/subscription?buy=course_a1_2', 'the app resolves who is signed in');
+  assert.equal(page.location.href, '/subscription?buy=course_a1_2', 'the app resolves who is signed in');
 });
 
 test('an account switch while the click waits for its read sends it to the guarded resume', async () => {
@@ -247,7 +247,7 @@ test('an account switch while the click waits for its read sends it to the guard
   release();
   await clicked;
   assert.equal(page.opened.length, 0, 'A\'s answer is not used for B');
-  assert.equal(page.location.href, 'https://deutsch-meister.de/subscription?buy=course_a1_2');
+  assert.equal(page.location.href, '/subscription?buy=course_a1_2');
 });
 
 test('the doors show only the snapshot of the account still signed in', async () => {
@@ -269,7 +269,7 @@ test('a signed-out visitor still takes the signup detour with the intent stored'
   const page = runCourseCheckout({ body, signedIn: false, snapshot: OWNER_A12 });
   assert.equal(buy.disabled, false, 'no lookup for a signed-out visitor');
   await buy.click();
-  assert.equal(page.location.href, 'https://deutsch-meister.de/signup');
+  assert.equal(page.location.href, '/signup');
   assert.equal(page.stored.get('dm_buy_intent'), 'course_a1_2');
   assert.equal(page.opened.length, 0);
 });

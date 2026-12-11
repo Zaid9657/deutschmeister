@@ -69,7 +69,7 @@
     track('checkout_intent', { product: intentKey, surface, signed_in: Boolean(u) });
     if (!u) {
       try { localStorage.setItem('dm_buy_intent', intentKey); } catch (e) { /* private mode */ }
-      window.location.href = 'https://deutsch-meister.de/signup';
+      window.location.href = '/signup';
       return;
     }
     // Ownership is read again at the click, for the account signed in now (the
@@ -83,7 +83,7 @@
     const snapshot = loaded && loaded.snapshot;
     const still = currentUser();
     if (!snapshot || !snapshot.signedIn || !snapshot.verified || snapshot.userId !== u.id || !still || still.id !== u.id) {
-      window.location.href = 'https://deutsch-meister.de/subscription?buy=' + encodeURIComponent(intentKey);
+      window.location.href = '/subscription?buy=' + encodeURIComponent(intentKey);
       return;
     }
     const home = loaded.lib.ownedProductHome(snapshot, intentKey);
@@ -141,7 +141,7 @@
           window.LemonSqueezy && window.LemonSqueezy.Setup && window.LemonSqueezy.Setup({
             eventHandler: (evt) => {
               if (evt && evt.event === 'Checkout.Success') {
-                window.location.href = 'https://deutsch-meister.de/subscription/success';
+                window.location.href = '/subscription/success';
               }
             },
           });

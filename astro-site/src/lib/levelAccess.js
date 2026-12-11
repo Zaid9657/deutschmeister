@@ -23,7 +23,8 @@ import { courseAccessReason } from '../../../src/lib/levelEntitlement.js';
 import { supabase } from './supabase.js';
 import { levelsForProduct, ownsProduct, OFFER_PRODUCTS } from '../data/pricing.js';
 
-const SITE = 'https://deutsch-meister.de';
+// Root-relative on purpose: a preview or staging build must stay on its own origin.
+const SITE = '';
 
 /** The levels with a guided course (/course/<level>); every other level opens its level page. */
 export const GUIDED_LEVELS = ['a1.1', 'a1.2', 'a2.1', 'a2.2'];
