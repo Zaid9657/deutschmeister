@@ -5,9 +5,13 @@
 // 2026-10-26): "dtz gemeinsam etwas planen", "dtz sprechen teil 3", "dtz
 // planen redemittel", "dtz sprechen beispiel".
 //
-// FACTS (checked 2026-10-26 on the vendors' own pages): BAMF (oral part about
-// 15 minutes, with the examiners and another candidate; the B1 overall rule
-// needs Sprechen); telc DTZ Übungstest (Sprechen about 16 minutes; Teil 3
+// FACTS (checked 2026-12-11 against documents read in full: the BAMF page
+// "Abschlussprüfung", the g.a.s.t. page "Der DTZ auf einen Blick" and the g.a.s.t.
+// DTZ Übungssatz 1 Erwachsene, Oktober 2026; the telc Übungstest 2 DTZ only as a
+// preview of its overview pages; the "Auf jeden Fall" PDF was read on 2026-10-26
+// and not opened again): BAMF (oral part about 15 minutes, with the examiners and
+// another candidate); g.a.s.t. (about 16 minutes, Teil 3 about 6 minutes; the
+// sources differ, so the page names both); telc DTZ Übungstest (Teil 3
 // "Gemeinsam etwas planen" on a task sheet with Leitpunkte); telc's "Auf jeden
 // Fall" DTZ practice test (a Teil 3 situation — a Volkshochschule course — with
 // idea prompts such as which course, when, cost, how to get there, sign-up).
@@ -28,12 +32,20 @@ export const dtzGemeinsamPlanen = {
     'Am Ende der mündlichen DTZ-Prüfung planen Sie mit Ihrer Partnerin oder Ihrem Partner etwas <strong>gemeinsam</strong> — einen Kursbesuch, ein Fest, eine Hilfe für Nachbarn. Auf dem Aufgabenblatt stehen Leitpunkte als Ideen. Wer Vorschläge macht, auf die andere Person eingeht und am Ende zu einem Plan kommt, löst die Aufgabe. Hier sehen Sie, wie das konkret klingt.',
   datePublished: '2026-10-26',
   answer:
-    'Im DTZ Sprechen Teil 3 planen Sie zusammen mit einer anderen Person eine Alltagsaktivität, zum Beispiel einen Kurs an der Volkshochschule oder ein Fest. Das Aufgabenblatt nennt die Situation und Leitpunkte wie Wann?, Wo?, Kosten? oder Wer macht was?. Sie machen Vorschläge, reagieren auf die Ideen der Partnerin oder des Partners und einigen sich auf einen Plan. Die ganze mündliche Prüfung dauert etwa 15 bis 16 Minuten, Teil 3 ist ihr Abschluss.',
-  factsCheckedOn: '2026-10-26',
+    'Im DTZ Sprechen Teil 3 planen Sie zusammen mit einer anderen Person eine Alltagsaktivität, zum Beispiel einen Kurs an der Volkshochschule oder ein Fest. Das Aufgabenblatt nennt die Situation und Leitpunkte wie Wann?, Wo?, Kosten? oder Wer macht was?. Sie machen Vorschläge, reagieren auf die Ideen der Partnerin oder des Partners und einigen sich auf einen Plan. Die ganze mündliche Prüfung dauert nach g.a.s.t., dem Anbieter des DTZ, ca. 16 Minuten, nach dem BAMF rund 15 Minuten. Teil 3 dauert ca. 6 Minuten und ist ihr Abschluss.',
+  factsCheckedOn: '2026-12-11',
   sources: [
     { label: 'BAMF — Abschlussprüfung (DTZ)', url: 'https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Integrationskurse/Abschlusspruefung/abschlusspruefung-node.html' },
-    { label: 'telc — Übungstest 2 DTZ (PDF)', url: 'https://shop.telc.net/media/catalog/product/file//5/0/5010-b00-030101_barrierefrei_bib.pdf' },
-    { label: 'telc — Übungstest DTZ, Auf jeden Fall B1.2 (PDF)', url: 'https://www.telc.net/fileadmin/user_upload/Downloads_Verlag/Auf_jeden_Fall/Uebungstests/Auf_jeden_Fall_B1.2_UEbungstest_DTZ.pdf' },
+    {
+      label: 'g.a.s.t.: Der DTZ auf einen Blick',
+      url: 'https://www.gast.de/de/forschung-entwicklung/entwicklung/auftraege/deutsch-test-fuer-zuwanderer-dtz/der-dtz-auf-einen-blick',
+    },
+    {
+      label: 'g.a.s.t.: DTZ Übungssatz 1 Erwachsene (Oktober 2026)',
+      url: 'https://gast.de/fileadmin/gast.de/GAST/5_DTZ/PDF/DTZ_UEbungssatz_1_Erwachsene.pdf',
+    },
+    { label: 'telc — Übungstest 2 DTZ (PDF, Vorschau mit den Übersichtsseiten)', url: 'https://shop.telc.net/media/catalog/product/file//5/0/5010-b00-030101_barrierefrei_bib.pdf' },
+    { label: 'telc — Übungstest DTZ, Auf jeden Fall B1.2 (PDF, am 2026-10-26 gelesen, nicht erneut geprüft)', url: 'https://www.telc.net/fileadmin/user_upload/Downloads_Verlag/Auf_jeden_Fall/Uebungstests/Auf_jeden_Fall_B1.2_UEbungstest_DTZ.pdf' },
   ],
 
   sections: [
