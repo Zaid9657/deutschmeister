@@ -27,12 +27,40 @@ export async function loadSavedWork(client, userId) {
   return load(client, userId);
 }
 
-export function returnOffer(level, levelCourses = {}) {
+// `lang` is the interface language of the rest of the page (i18n.language): the card
+// speaks it, German or English. Anything but 'de' reads English, like Footer and BottomNav.
+export function returnOffer(level, levelCourses = {}, lang = 'de') {
+  const de = lang === 'de';
   const course = courseForLevel(level);
   if (course && !course.comingSoon && levelCourses[course.key]?.variantId) {
-    return { label: `${course.nameDe} · einmalig kaufen`, href: '/subscription#return-offers' };
+    return { label: de ? `${course.nameDe} · einmalig kaufen` : `${course.name} · one-time purchase`, href: '/subscription#return-offers' };
   }
-  return { label: 'Kurse ansehen', href: '/courses/' };
+  return { label: de ? 'Kurse ansehen' : 'View courses', href: '/courses/' };
 }
 
-export const freeReturnOption = { href: FREE_COURSE_HREF, label: 'Kostenlos weiterlernen' };
+export const freeReturnOption = { href: FREE_COURSE_HREF, label: 'Kostenlos weiterlernen', labelEn: 'Keep learning for free' };
+
+/** The fixed words of the expired-trial card, in the page's interface language. */
+export function returnCopy(lang = 'de') {
+  return lang === 'de' ? {
+    lang: 'de',
+    dismiss: 'Für sieben Tage ausblenden',
+    title: 'Willkommen zurück',
+    body: 'Ihre Testphase ist beendet. Sie können kostenlos weiterlernen oder ein passendes Angebot ansehen.',
+    open: 'Gespeicherte Arbeit öffnen',
+    loading: 'Ihr gespeicherter Lernstand wird geladen.',
+    error: 'Ihr gespeicherter Lernstand konnte gerade nicht geladen werden.',
+    empty: 'Hier ist noch kein gespeicherter Kurs-, Grammatik- oder Schreibstand verfügbar. Beginnen Sie mit der kostenlosen ersten Lektion.',
+    free: freeReturnOption.label,
+  } : {
+    lang: 'en',
+    dismiss: 'Hide for seven days',
+    title: 'Welcome back',
+    body: 'Your trial has ended. You can keep learning for free or look at an offer that fits.',
+    open: 'Open your saved work',
+    loading: 'Loading your saved progress.',
+    error: 'Your saved progress could not be loaded right now.',
+    empty: 'There is no saved course, grammar or writing progress here yet. Start with the free first lesson.',
+    free: freeReturnOption.labelEn,
+  };
+}

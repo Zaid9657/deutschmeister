@@ -99,6 +99,7 @@ const items = DEMO_ITEM_IDS.map((id) => {
 
 <script>
   import { track } from '../../lib/track.js';
+  import { wrongFeedbackHtml } from '../../lib/firstStopFeedback.js';
   import { DEMO_ITEM_LABELS } from '../../data/firstStop.js';
   import { motionLinie } from '../../data/design-tokens.js';
 
@@ -205,7 +206,7 @@ const items = DEMO_ITEM_IDS.map((id) => {
         } else {
           allRight = false;
           input.classList.add('is-wrong');
-          feedback(el, 'wrong', `<strong>Not quite.</strong> The answer is <strong lang="de">${grade.answer}</strong>. ${explanation}`);
+          feedback(el, 'wrong', wrongFeedbackHtml(grade.answer, explanation));
           reached = Math.max(reached, i + 1);
           moveTo(reached, false);
           if (i + 1 < total) nav.hidden = false;

@@ -30,6 +30,9 @@ export const trackLessonSyncFailed = (level, topic, step) => track('lesson_sync_
 export const trackSpeakingSessionStarted = () => track('speaking_session_started');
 export const trackSpeakingSessionCompleted = (score) => track('speaking_session_completed', { score });
 
+export const trackLevelTestStarted = () => track('level_test_started');
+export const trackLevelTestCompleted = (level) => track('level_test_completed', { level });
+
 export const trackPricingViewed = () => track('pricing_viewed');
 export const trackCheckoutStarted = (product) => track('checkout_started', { product });
 // value/currency make GA4's purchase twin count revenue. The value is the list
