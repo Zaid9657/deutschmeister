@@ -6,11 +6,15 @@
 // schreiben" 140) — and the site had no page for any of it, while the AI
 // writing trainer is precisely the product feature for this searcher.
 //
-// FACT DISCIPLINE: exam-format statements (which letter type, which part of
-// which exam) restate facts already verified in the telc-b1/goethe-b1/dtz
-// guide modules on 2026-08-22 — factsCheckedOn carries THAT date, because
-// that is when the facts were checked. The letter teaching itself (structure,
-// Redemittel, the example letter) is our own original material.
+// FACT DISCIPLINE: exam-format statements (task type, number of Leitpunkte, word
+// counts, minutes) were checked on 2026-12-11 against documents read in full: the
+// telc Übungstest 1 Zertifikat Deutsch B1 (2019/2021), the Goethe-Zertifikat B1
+// Modellsatz Erwachsene (2015) and Durchführungsbestimmungen (Stand 1. September
+// 2025), the g.a.s.t. DTZ Übungssatz 1 (Oktober 2026) and the g.a.s.t. DTZ FAQ.
+// The Goethe word counts exist only in the 2015 Modellsatz. The letter teaching
+// itself (structure, Redemittel, the example letter) is our own original material.
+// Not verified and left as own advice: the practice topics (Beschwerde, Anfrage,
+// Einladung) and the "vier Kriterien" of the AI trainer.
 
 export const briefSchreibenB1 = {
   slug: 'brief-schreiben-b1',
@@ -25,12 +29,29 @@ export const briefSchreibenB1 = {
     'Über den Schreibteil entscheidet nicht die perfekte Grammatik — sondern ob du die <strong>Leitpunkte</strong> triffst und den <strong>richtigen Ton</strong> wählst. Genau das kannst du lernen. Dieser Leitfaden gibt dir einen Aufbau, der in telc B1, Goethe B1 und DTZ gleich gut funktioniert, ein komplettes Beispiel und die Redemittel, die du wirklich brauchst.',
   datePublished: '2026-09-02',
   answer:
-    'Ein B1-Prüfungsbrief folgt immer demselben Aufbau: passende Anrede, ein Einleitungssatz zum Anlass, ein Absatz pro Leitpunkt aus der Aufgabe, Schlusssatz und Grußformel. Bewertet wird vor allem, ob alle Leitpunkte behandelt sind und ob Anrede und Ton zur Situation passen — halbformell an den Kundenservice, informell an Freunde. Wer einen Leitpunkt auslässt, verliert mehr Punkte als durch mehrere Grammatikfehler zusammen. Üblich sind je nach Prüfung etwa 80 bis 120 Wörter in rund 30 Minuten.',
-  factsCheckedOn: '2026-08-22',
+    'Ein B1-Prüfungsbrief folgt immer demselben Aufbau: passende Anrede, ein Einleitungssatz zum Anlass, ein Absatz pro Leitpunkt aus der Aufgabe, Schlusssatz und Grußformel. Bewertet wird vor allem, ob alle Leitpunkte behandelt sind und ob Anrede und Ton zur Situation passen — halbformell an den Kundenservice, informell an Freunde. Wer einen Leitpunkt auslässt, verliert mehr Punkte als durch mehrere Grammatikfehler zusammen. Eine feste Wortzahl gibt es nicht überall: telc und der DTZ nennen keine, beim Goethe-Zertifikat B1 steht sie in der Aufgabe.',
+  factsCheckedOn: '2026-12-11',
   sources: [
-    { label: 'telc gGmbH', url: 'https://www.telc.net/' },
-    { label: 'Goethe-Institut', url: 'https://www.goethe.de/' },
-    { label: 'BAMF (DTZ)', url: 'https://www.bamf.de/' },
+    {
+      label: 'telc gGmbH: Übungstest 1 Zertifikat Deutsch B1 (Überarbeitete Auflage 2019, 14. Auflage 2021)',
+      url: 'https://shop.telc.net/media/catalog/product/file//2/0/20201225_5061-b00-010301_web.pdf',
+    },
+    {
+      label: 'Goethe-Institut: Goethe-Zertifikat B1, Modellsatz Erwachsene (2. überarbeitete Auflage, Januar 2015)',
+      url: 'https://www.goethe.de/pro/relaunch/prf/materialien/B1/b1_modellsatz_erwachsene.pdf',
+    },
+    {
+      label: 'Goethe-Institut: Goethe-Zertifikat B1, Durchführungsbestimmungen (Stand 1. September 2025)',
+      url: 'https://www.goethe.de/pro/relaunch/prf/en/Durchfuehrungsbestimmungen_B1.pdf',
+    },
+    {
+      label: 'g.a.s.t.: DTZ Übungssatz 1 Erwachsene (Oktober 2026)',
+      url: 'https://gast.de/fileadmin/gast.de/GAST/5_DTZ/PDF/DTZ_UEbungssatz_1_Erwachsene.pdf',
+    },
+    {
+      label: 'g.a.s.t.: DTZ, häufige Fragen (FAQ)',
+      url: 'https://www.gast.de/de/forschung-entwicklung/entwicklung/auftraege/deutsch-test-fuer-zuwanderer-dtz/faq',
+    },
   ],
 
   sections: [
@@ -40,15 +61,15 @@ export const briefSchreibenB1 = {
       blocks: [
         {
           type: 'p',
-          text: 'Alle drei großen B1-Prüfungen testen das Schreiben mit einem Brief oder einer E-Mail zu einer Alltagssituation — mit Leitpunkten, die du abarbeiten musst. Die Unterschiede liegen im Detail:',
+          text: 'telc Deutsch B1 und der DTZ prüfen das Schreiben mit einer E-Mail bzw. einem Brief mit vier Leitpunkten. Das Goethe-Zertifikat B1 hat drei Aufgaben: zwei E-Mails und einen Meinungsbeitrag. Die Unterschiede liegen im Detail:',
         },
         {
           type: 'table',
           head: ['Prüfung', 'Aufgabe', 'Typischer Ton'],
           rows: [
-            ['telc Deutsch B1', 'Ein Brief oder eine E-Mail, ca. 30 Minuten — oft Beschwerde, Anfrage oder Antwort auf eine Einladung', 'halbformell oder informell'],
-            ['Goethe-Zertifikat B1', 'Modul Schreiben mit mehreren Aufgaben und unterschiedlichen Textsorten — von der Nachricht an Freunde bis zur halbformellen E-Mail', 'wechselt je nach Aufgabe'],
-            ['DTZ', 'Ein Alltagsbrief oder eine E-Mail, ca. 30 Minuten — oft an Vermieter, Ämter oder Nachbarn', 'meist halbformell (Sie-Form)'],
+            ['telc Deutsch B1', 'Antwort auf eine E-Mail, 30 Minuten, vier Leitpunkte', 'halbformell oder informell'],
+            ['Goethe-Zertifikat B1', 'Drei Aufgaben in 60 Minuten: E-Mail an Freunde (ca. 80 Wörter), Meinungsbeitrag (ca. 80 Wörter), höfliche E-Mail, z. B. an die Kursleitung (ca. 40 Wörter)', 'wechselt je nach Aufgabe'],
+            ['DTZ', 'Brief oder E-Mail, 30 Minuten, vier Leitpunkte — du wählst eine von zwei Aufgaben', 'halbformell oder formell (Sie oder du, je nach Aufgabe)'],
           ],
         },
         {
@@ -95,7 +116,7 @@ export const briefSchreibenB1 = {
               label: 'Baustein 3',
               title: 'Hauptteil — ein Absatz pro Leitpunkt',
               tasks: [
-                'Nimm die Leitpunkte in der Reihenfolge der Aufgabe',
+                'Bei telc und beim DTZ darfst du die Reihenfolge der Leitpunkte selbst wählen; wichtig ist ein zusammenhängender Text, in dem kein Punkt fehlt. Beim Goethe-Zertifikat gehört die Reihenfolge der Inhaltspunkte zum Textaufbau',
                 'Pro Leitpunkt zwei bis drei Sätze — mehr braucht niemand',
                 'Verbinde die Absätze mit Konnektoren: weil, deshalb, trotzdem, außerdem',
               ],
@@ -138,7 +159,7 @@ export const briefSchreibenB1 = {
         {
           type: 'list',
           items: [
-            'Alle drei Leitpunkte sind da: Problem (nicht angekommen), Versuche (Hotline, E-Mail), Forderung (schicken oder Geld zurück — mit Frist)',
+            'Alle drei Leitpunkte dieser Übungsaufgabe sind da: Problem (nicht angekommen), Versuche (Hotline, E-Mail), Forderung (schicken oder Geld zurück — mit Frist). In der Prüfung sind es bei telc und beim DTZ vier Leitpunkte',
             'Der Ton passt: Sie-Form, sachlich, höflich — eine Beschwerde, kein Wutbrief',
             'Konnektoren verbinden die Sätze: weil, aber, auch, deshalb',
             'Anrede, Schlusssatz und Grußformel sitzen — die einfachsten Punkte der ganzen Prüfung',
@@ -213,7 +234,7 @@ export const briefSchreibenB1 = {
             },
             {
               title: 'Das falsche Register',
-              body: 'Eine Beschwerde an den Kundenservice mit „Hallo Leute" — oder eine Nachricht an die beste Freundin mit „Sehr geehrte Damen und Herren". Der Ton ist ein eigenes Bewertungskriterium. Entscheide VOR dem ersten Wort: Sie oder du?',
+              body: 'Eine Beschwerde an den Kundenservice mit „Hallo Leute" — oder eine Nachricht an die beste Freundin mit „Sehr geehrte Damen und Herren". Der passende Ton (das Register) wird mitbewertet: Bei telc gehört er zum Kriterium „Kommunikative Gestaltung", beim DTZ ebenfalls zur „Kommunikativen Gestaltung", neben Inhalt, Korrektheit und Wortschatz. Entscheide VOR dem ersten Wort: Sie oder du?',
             },
             {
               title: 'Auswendig gelernte Briefe abschreiben',
@@ -274,11 +295,11 @@ export const briefSchreibenB1 = {
   faq: [
     {
       q: 'Wie viele Wörter muss ein B1-Brief haben?',
-      a: 'Je nach Prüfung sind etwa 80 bis 120 Wörter üblich; die genaue Vorgabe steht in deiner Aufgabe. Deutlich zu kurz heißt meist: Leitpunkte fehlen. Deutlich zu lang heißt: mehr Fehlerchancen ohne mehr Punkte. Halte dich an die Vorgabe der Aufgabe.',
+      a: 'Das hängt von der Prüfung ab. telc Deutsch B1 nennt keine Wortzahl (30 Minuten, vier Leitpunkte). Der DTZ nennt ebenfalls keine (30 Minuten); die Aufgabe sagt nur, dass du möglichst viel schreiben sollst. Beim Goethe-Zertifikat B1 stehen die Wortzahlen in der Aufgabe: ca. 80, ca. 80 und ca. 40 Wörter für drei Aufgaben in zusammen 60 Minuten. Ein sehr kurzer Text, zum Beispiel unter 40 Wörtern, kann beim DTZ in Korrektheit und Wortschatz kaum B1 erreichen. Deutlich zu kurz heißt meist: Leitpunkte fehlen.',
     },
     {
       q: 'Was ist ein halbformeller Brief?',
-      a: 'Ein Brief in der Sie-Form an Personen oder Stellen, die du nicht privat kennst — Kundenservice, Vermieter, Ämter, Kursleitung. Anrede „Sehr geehrte/r …", sachlicher Ton, Grußformel „Mit freundlichen Grüßen". Er ist die häufigste Textsorte in B1-Prüfungen.',
+      a: 'Ein Brief in der Sie-Form an Personen oder Stellen, die du nicht privat kennst — Kundenservice, Vermieter, Ämter, Kursleitung. Anrede „Sehr geehrte/r …", sachlicher Ton, Grußformel „Mit freundlichen Grüßen". Er ist eine typische Textsorte in B1-Prüfungen.',
     },
     {
       q: 'Zählen Grammatikfehler im B1-Brief viel?',
