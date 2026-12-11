@@ -18,6 +18,11 @@
 // cited in the same research file and now also listed directly in `sources`
 // below (previously only in this comment). factsCheckedOn reflects the date
 // those documents were read.
+// RE-CHECK 2026-12-11 against the Durchführungsbestimmungen (Stand 1.9.2025),
+// the Modellsatz (8th ed.), Übungssatz 01, the Wortliste, telc Übungstest 1 and
+// Drucksache 21/175. Corrected: Goethe-only points (telc counts 60, pass 36),
+// Teil-1 keywords (Alter/Beruf are telc), 80-200 UE à 45 min, § 30 wording.
+// Not read: the goethe.de HTML pages (403); the 80-200 UE range is from a search summary.
 //
 // URL VERIFICATION (2026-09-05, via unrestricted egress — goethe.de is
 // blocked by this sandbox's own proxy): re-checked every goethe.de URL with
@@ -51,14 +56,16 @@ export const startDeutsch1 = {
     'Für die meisten, die diese Seite lesen, ist <strong>Start Deutsch 1</strong> keine akademische Übung, sondern ein Termin mit einem festen Datum davor — meist der <strong>Ehegattennachzug</strong>. Diese Prüfung unterscheidet sich von B1-Prüfungen in einem wichtigen Punkt: Es gibt <strong>keine Module und keine Mindestpunktzahl pro Teil</strong> — wer insgesamt durchfällt, wiederholt alles. Dieser Leitfaden zeigt dir den genauen Ablauf, die Punkteregel, wie du dich anmeldest und einen ehrlichen Lernplan.',
   datePublished: '2026-09-04',
   answer:
-    'Start Deutsch 1 ist die A1-Prüfung von Goethe-Institut und telc und besteht aus vier Teilen: Hören (ca. 20 Min.), Lesen (25 Min.), Schreiben (20 Min.) und Sprechen (15 Min., in der Gruppe). Insgesamt sind 100 Punkte erreichbar, bestanden ist die Prüfung ab 60 Punkten. Es gibt keine Mindestpunktzahl pro Teil, aber auch keine Module: Wer insgesamt unter 60 bleibt, muss die komplette Prüfung wiederholen. Für den Ehegattennachzug ist dieses A1-Zeugnis eines Goethe-Instituts, von telc oder ÖSD die anerkannte Nachweisform — nicht ein Kursabschluss oder eine App.',
-  factsCheckedOn: '2026-09-03',
+    'Start Deutsch 1 ist die A1-Prüfung von Goethe-Institut und telc und besteht aus vier Teilen: Hören (ca. 20 Min.), Lesen (25 Min.), Schreiben (20 Min.) und Sprechen (15 Min., in der Gruppe). Beim Goethe-Institut sind insgesamt 100 Punkte erreichbar, bestanden ist die Prüfung ab 60 Punkten (bei telc zählt sie 60 Punkte, bestanden ab 36). Es gibt keine Mindestpunktzahl pro Teil, aber auch keine Module: Wer insgesamt unter 60 bleibt, muss die komplette Prüfung wiederholen. Für den Ehegattennachzug ist dieses A1-Zeugnis eines Goethe-Instituts, von telc oder ÖSD die anerkannte Nachweisform — nicht ein Kursabschluss oder eine App.',
+  factsCheckedOn: '2026-12-11',
   sources: [
     { label: 'Goethe-Institut — Start Deutsch 1', url: 'https://www.goethe.de/ins/de/de/prf/prf/gzsd1.html' },
     { label: 'Goethe-Institut — Durchführungsbestimmungen A1', url: 'https://www.goethe.de/pro/relaunch/prf/de/Durchfuehrungsbestimmungen_A1_Start_Deutsch_1.pdf' },
     { label: 'Goethe-Institut — Prüfungsziele/Testbeschreibung A1', url: 'https://www.goethe.de/pro/relaunch/prf/de/Pruefungsziele_Testbeschreibung_A1_SD1.pdf' },
     { label: 'Goethe-Institut — Wortliste A1', url: 'https://www.goethe.de/pro/relaunch/prf/de/A1_SD1_Wortliste_02.pdf' },
     { label: 'Goethe-Institut — Modellsätze und Übungsmaterial', url: 'https://www.goethe.de/ins/de/de/prf/prf/gzsd1/ueb.html' },
+    { label: 'Goethe-Institut — Modellsatz Start Deutsch 1 (8. Auflage, 2024)', url: 'https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_modellsatz.pdf' },
+    { label: 'telc — Übungstest 1 Start Deutsch 1', url: 'https://shop.telc.net/media/catalog/product/file/2/0/20210103_5070-b00-010106_web_1.pdf' },
     { label: 'Bundestag — Drucksache 21/175 (Ehegattennachzug, SD1-Zahlen)', url: 'https://dserver.bundestag.de/btd/21/001/2100175.pdf' },
   ],
 
@@ -69,11 +76,11 @@ export const startDeutsch1 = {
       blocks: [
         {
           type: 'p',
-          text: 'Start Deutsch 1 ist die gemeinsam entwickelte A1-Prüfung von Goethe-Institut und telc — inhaltlich und im Format identisch, nur der Name auf dem Zertifikat unterscheidet sich. Beim Goethe-Institut heißt sie offiziell <strong>Goethe-Zertifikat A1: Start Deutsch 1</strong>. Sie weist die erste Stufe des Gemeinsamen Europäischen Referenzrahmens (GER) nach: einfache, unmittelbar relevante Alltagssprache.',
+          text: 'Start Deutsch 1 ist die gemeinsam entwickelte A1-Prüfung von Goethe-Institut und telc — mit denselben vier Teilen und Aufgabentypen; Punktezählung und Bewertung unterscheiden sich. Beim Goethe-Institut heißt sie offiziell <strong>Goethe-Zertifikat A1: Start Deutsch 1</strong>. Sie weist die erste Stufe des Gemeinsamen Europäischen Referenzrahmens (GER) nach: einfache, unmittelbar relevante Alltagssprache.',
         },
         {
           type: 'p',
-          text: 'Der mit Abstand häufigste Grund, warum Menschen außerhalb Deutschlands diese Prüfung ablegen, ist der <strong>Ehegattennachzug</strong>: Wer als ausländischer Ehepartner eines deutschen Staatsangehörigen (oder unter bestimmten Bedingungen eines hier lebenden Ausländers) ein Visum zum Familiennachzug beantragt, muss nach dem Aufenthaltsgesetz (§ 28 bzw. § 30 AufenthG) vorher „einfache Deutschkenntnisse“ nachweisen — das entspricht Niveau A1, und die deutsche Auslandsvertretung akzeptiert dafür in der Praxis das Zeugnis von Start Deutsch 1. Nach Angaben der Bundesregierung wurden 2023 rund 41.900 und 2024 rund 35.700 Start-Deutsch-1-Prüfungen im Rahmen des Ehegattennachzugs abgelegt, mit Bestehensquoten um 62–65 %.',
+          text: 'Der mit Abstand häufigste Grund, warum Menschen außerhalb Deutschlands diese Prüfung ablegen, ist der <strong>Ehegattennachzug</strong>: Wer als ausländischer Ehepartner eines deutschen Staatsangehörigen (oder unter bestimmten Bedingungen eines hier lebenden Ausländers) ein Visum zum Familiennachzug beantragt, muss nach dem Aufenthaltsgesetz (§ 28 bzw. § 30 AufenthG) vorher nachweisen, dass er sich „zumindest auf einfache Art in deutscher Sprache verständigen“ kann — das entspricht Niveau A1, und die deutsche Auslandsvertretung akzeptiert dafür in der Praxis das Zeugnis von Start Deutsch 1. Nach Angaben der Bundesregierung wurden 2023 rund 41.900 und 2024 rund 35.700 Start-Deutsch-1-Prüfungen im Rahmen des Ehegattennachzugs abgelegt, mit Bestehensquoten um 62–65 %.',
         },
         {
           type: 'p',
@@ -100,7 +107,7 @@ export const startDeutsch1 = {
             ['Hören', '3 Teile, 15 Aufgaben. Teil 1 und 3 werden zweimal vorgespielt, Teil 2 nur einmal.', 'ca. 20 Min.'],
             ['Lesen', '3 Teile, 15 Aufgaben: kurze Mitteilungen, Anzeigen, Aushänge/Schilder verstehen.', '25 Min.'],
             ['Schreiben', 'Teil 1: ein Formular mit 5 Feldern ausfüllen. Teil 2: eine kurze Mitteilung (Anrede, 3 Leitpunkte, Gruß) schreiben.', '20 Min.'],
-            ['Sprechen', 'In der Gruppe (bis zu 4 Personen), ohne Vorbereitungszeit: sich vorstellen (Name, Alter, Land, Wohnort, Sprachen, Beruf, Hobby), buchstabieren und Telefonnummer nennen, Informationen mit Wortkarten erfragen, Bitten mit Bildkarten formulieren.', 'ca. 15 Min.'],
+            ['Sprechen', 'In der Gruppe (bis zu 4 Personen), ohne Vorbereitungszeit: sich vorstellen (Name, Land, Wohnort, Sprachen, Hobby), buchstabieren und Telefonnummer nennen, Informationen mit Wortkarten erfragen, Bitten mit Bildkarten formulieren.', 'ca. 15 Min.'],
           ],
         },
         {
@@ -109,7 +116,7 @@ export const startDeutsch1 = {
         },
         {
           type: 'p',
-          text: 'Im Sprechteil laufen die drei Aufgaben in fester Reihenfolge ab: Zuerst stellst du dich vor — Name, Alter, Land, Wohnort, Sprachen, Beruf, Hobby — und buchstabierst dabei einen Namen sowie eine Telefonnummer — genau das übst du am besten separat und laut, bis es automatisch sitzt. Danach erfragt und gibt ihr in der Gruppe Informationen anhand von Wortkarten, und zum Schluss formuliert und reagiert ihr auf Bitten anhand von Bildkarten (zum Beispiel: „Kannst du bitte das Fenster schließen?“).',
+          text: 'Im Sprechteil laufen die drei Aufgaben in fester Reihenfolge ab: Zuerst stellst du dich vor — Name, Land, Wohnort, Sprachen, Hobby (bei telc stehen auch Alter und Beruf auf dem Stichwortblatt) — und buchstabierst dabei einen Namen sowie eine Telefonnummer — genau das übst du am besten separat und laut, bis es automatisch sitzt. Danach erfragt und gibt ihr in der Gruppe Informationen anhand von Wortkarten, und zum Schluss formuliert und reagiert ihr auf Bitten anhand von Bildkarten (zum Beispiel: „Kannst du bitte das Fenster schließen?“).',
         },
       ],
     },
@@ -159,7 +166,7 @@ export const startDeutsch1 = {
       blocks: [
         {
           type: 'p',
-          text: 'Von null Vorkenntnissen rechnen Sprachschulen und das Goethe-Institut selbst mit insgesamt etwa <strong>60–80 Lernstunden à 60 Minuten</strong> bis A1. Bei täglich 45–60 Minuten Lernzeit sind das realistisch <strong>8 bis 12 Wochen</strong> — davon fließen die letzten <strong>rund 25–30 Stunden</strong> in die reine Prüfungsphase: Modelltests, gezieltes Schließen von Lücken, Generalprobe (Woche 8–12 im Plan unten). Wenn deine Muttersprache nicht das lateinische Alphabet verwendet (zum Beispiel Arabisch, Urdu, Persisch oder Kyrillisch), plane für dieselbe Stundenzahl <strong>etwa die doppelte Zeit</strong> ein — nicht weil Deutsch schwerer wird, sondern weil Lesen und Schreiben selbst noch automatisiert werden müssen.',
+          text: 'Das Goethe-Institut rechnet je nach Vorkenntnissen mit <strong>80 bis 200 Unterrichtseinheiten à 45 Minuten</strong> bis A1 (also 60 bis 150 Stunden). Für den Plan unten gehen wir vom unteren Ende aus: Bei täglich 45–60 Minuten Lernzeit sind das realistisch <strong>8 bis 12 Wochen</strong> — davon fließen die letzten <strong>rund 25–30 Stunden</strong> in die reine Prüfungsphase: Modelltests, gezieltes Schließen von Lücken, Generalprobe (Woche 8–12 im Plan unten). Wenn deine Muttersprache nicht das lateinische Alphabet verwendet (zum Beispiel Arabisch, Urdu, Persisch oder Kyrillisch), plane für dieselbe Stundenzahl <strong>etwa die doppelte Zeit</strong> ein — nicht weil Deutsch schwerer wird, sondern weil Lesen und Schreiben selbst noch automatisiert werden müssen.',
         },
         {
           type: 'p',
@@ -312,19 +319,19 @@ export const startDeutsch1 = {
   faq: [
     {
       q: 'Ist Start Deutsch 1 dasselbe wie das Goethe-Zertifikat A1?',
-      a: 'Ja. Start Deutsch 1 wurde gemeinsam von Goethe-Institut und telc entwickelt und ist inhaltlich sowie im Format identisch. Beim Goethe-Institut trägt das Zertifikat den Namen „Goethe-Zertifikat A1: Start Deutsch 1“, telc stellt sein eigenes Zertifikat aus. Für den Ehegattennachzug werden beide anerkannt.',
+      a: 'Ja. Start Deutsch 1 wurde gemeinsam von Goethe-Institut und telc entwickelt und hat dieselben vier Teile und Aufgabentypen; die Punktezählung unterscheidet sich. Beim Goethe-Institut trägt das Zertifikat den Namen „Goethe-Zertifikat A1: Start Deutsch 1“, telc stellt sein eigenes Zertifikat aus. Für den Ehegattennachzug werden beide anerkannt.',
     },
     {
       q: 'Wie viele Punkte braucht man bei Start Deutsch 1?',
-      a: 'Insgesamt sind 100 Punkte erreichbar, bestanden ist die Prüfung ab 60 Punkten. Es gibt keine Mindestpunktzahl pro Teil, aber auch keine Module — wer unter 60 Punkten bleibt, muss bei der Wiederholung alle vier Teile erneut ablegen.',
+      a: 'Beim Goethe-Institut sind insgesamt 100 Punkte erreichbar, bestanden ist die Prüfung ab 60 Punkten (bei telc zählt sie 60 Punkte, bestanden ab 36). Es gibt keine Mindestpunktzahl pro Teil, aber auch keine Module — wer unter 60 Punkten bleibt, muss bei der Wiederholung alle vier Teile erneut ablegen.',
     },
     {
       q: 'Reicht Start Deutsch 1 für den Ehegattennachzug?',
-      a: 'Für den Sprachnachweis im Rahmen des Ehegattennachzugs verlangt das Aufenthaltsgesetz (§ 28 bzw. § 30 AufenthG) „einfache Deutschkenntnisse“ auf Niveau A1, und ein Zeugnis von Goethe-Institut, telc oder ÖSD wird dafür anerkannt. Ob im Einzelfall weitere Unterlagen nötig sind und welche Ausnahmen gelten, klärt die zuständige deutsche Auslandsvertretung — sie entscheidet über den konkreten Antrag, nicht diese Seite.',
+      a: 'Für den Sprachnachweis im Rahmen des Ehegattennachzugs verlangt das Aufenthaltsgesetz (§ 28 bzw. § 30 AufenthG), dass sich der Ehegatte „zumindest auf einfache Art in deutscher Sprache verständigen“ kann (Niveau A1), und ein Zeugnis von Goethe-Institut, telc oder ÖSD wird dafür anerkannt. Ob im Einzelfall weitere Unterlagen nötig sind und welche Ausnahmen gelten, klärt die zuständige deutsche Auslandsvertretung — sie entscheidet über den konkreten Antrag, nicht diese Seite.',
     },
     {
       q: 'Wie lange dauert die Vorbereitung von null auf A1?',
-      a: 'Sprachschulen und das Goethe-Institut rechnen mit insgesamt etwa 60–80 Lernstunden à 60 Minuten bis A1, davon rund 25–30 Stunden reine Prüfungsphase am Ende. Bei täglich 45–60 Minuten Lernzeit sind das realistisch 8 bis 12 Wochen. Wer eine Sprache mit einem anderen Schriftsystem spricht, sollte für dieselbe Stundenzahl etwa die doppelte Zeit einplanen, weil Lesen und Schreiben im lateinischen Alphabet zusätzlich automatisiert werden müssen.',
+      a: 'Das Goethe-Institut rechnet je nach Vorkenntnissen mit 80 bis 200 Unterrichtseinheiten à 45 Minuten bis A1 (also 60 bis 150 Stunden); im Plan gehen wir vom unteren Ende aus, davon rund 25–30 Stunden reine Prüfungsphase am Ende. Bei täglich 45–60 Minuten Lernzeit sind das realistisch 8 bis 12 Wochen. Wer eine Sprache mit einem anderen Schriftsystem spricht, sollte für dieselbe Stundenzahl etwa die doppelte Zeit einplanen, weil Lesen und Schreiben im lateinischen Alphabet zusätzlich automatisiert werden müssen.',
     },
     {
       q: 'Kann man Start Deutsch 1 beliebig oft wiederholen?',
@@ -336,7 +343,7 @@ export const startDeutsch1 = {
     },
     {
       q: 'Was wird im Sprechteil genau geprüft?',
-      a: 'Der Sprechteil läuft in der Gruppe (bis zu 4 Personen) ohne Vorbereitungszeit und dauert etwa 15 Minuten: sich mit Name, Alter, Land, Wohnort, Sprachen, Beruf und Hobby vorstellen sowie einen Namen und eine Telefonnummer nennen/buchstabieren, Informationen mit Wortkarten erfragen und geben, und Bitten anhand von Bildkarten formulieren und darauf reagieren.',
+      a: 'Der Sprechteil läuft in der Gruppe (bis zu 4 Personen) ohne Vorbereitungszeit und dauert etwa 15 Minuten: sich mit Name, Land, Wohnort, Sprachen und Hobby vorstellen sowie einen Namen und eine Telefonnummer nennen/buchstabieren, Informationen mit Wortkarten erfragen und geben, und Bitten anhand von Bildkarten formulieren und darauf reagieren.',
     },
     {
       q: 'Zählt ein DeutschMeister-Zertifikat für die Botschaft?',
