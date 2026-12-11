@@ -199,7 +199,7 @@ export const telcB1Form2Mock = {
       title: 'Schriftlicher Ausdruck',
       minutes: 30,
       instructions:
-        'Schreiben Sie eine halbformelle E-Mail (ca. 80–120 Wörter). Dieser Teil wird nicht automatisch bewertet — nutzen Sie den Selbstcheck.',
+        'Schreiben Sie eine halbformelle E-Mail (ca. 80–120 Wörter). In der echten telc-Prüfung antworten Sie auf eine E-Mail und behandeln vier Leitpunkte; eine Wortzahl nennt telc nicht. Die Wortzahl hier ist nur ein Übungsziel. Dieser Teil wird nicht automatisch bewertet — nutzen Sie den Selbstcheck.',
       parts: [
         {
           key: 'f2-schreiben-1',
