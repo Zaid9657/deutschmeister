@@ -5,14 +5,17 @@
 // 2026-10-26): "goethe b1 speaking presentation", "goethe b1 sprechen teil 2
 // example", "goethe b1 presentation phrases", "goethe b1 speaking topics".
 //
-// FACTS (checked 2026-10-26 on goethe.de): Speaking is a pair exam of about 15
-// minutes with 15 minutes of individual preparation; notes allowed, speak
-// freely (Modellsatz, Durchführungsbestimmungen). Teil 1: plan something
-// together (~3 min); Teil 2: present one of two topics (~3 min) along five
-// given slides — introduce topic and structure, personal experience, situation
+// FACTS (checked 2026-12-11 against the Durchführungsbestimmungen B1, Stand
+// 1.9.2025, and the Modellsatz Erwachsene; the goethe.de exam page answers 403
+// and was not read): Speaking is a pair exam of about 15 minutes with 15
+// minutes of individual preparation; notes allowed, speak freely. Timing per
+// the Durchführungsbestimmungen: Teil 1 about 2-3 min, Teil 2 about 3-4 min per
+// participant, Teil 3 about 1-2 min per participant (the Modellsatz says ~3 / ~3
+// / ~2). Teil 1: plan something together; Teil 2: present one of two topics
+// along five given slides — introduce topic and structure, personal experience, situation
 // in your home country, advantages/disadvantages and opinion, conclusion and
 // thanks; Teil 3: respond to feedback and questions, give feedback on the
-// partner's presentation and ask a question (~2 min). The topic, the model
+// partner's presentation and ask a question. The topic, the model
 // presentation and the phrase lists are our own material.
 
 export const goetheB1SpeakingEn = {
@@ -27,13 +30,12 @@ export const goetheB1SpeakingEn = {
     'Goethe B1 speaking, Goethe B1 presentation example, Goethe B1 Sprechen Teil 2, Goethe B1 speaking phrases, Goethe Zertifikat B1 oral exam',
   badge: 'Guide · Goethe B1',
   lead:
-    'The Speaking module of the <strong>Goethe-Zertifikat B1</strong> is short — about 15 minutes with a partner — but tightly structured. You plan something together, give a three-minute presentation along five slides, and react to your partner\'s presentation. This guide walks through each part in English, with a complete German model presentation.',
+    'The Speaking module of the <strong>Goethe-Zertifikat B1</strong> is short — about 15 minutes with a partner — but tightly structured. You plan something together, give a presentation of about three to four minutes along five slides, and react to your partner\'s presentation. This guide walks through each part in English, with a complete German model presentation.',
   datePublished: '2026-10-26',
   answer:
-    'The Goethe-Zertifikat B1 Speaking module is a pair exam of about 15 minutes, after 15 minutes of preparation on your own. In Part 1 you plan something together with your partner for about three minutes. In Part 2 you present one of two topics for about three minutes, following five slides: introduce the topic, your experience, the situation in your home country, pros and cons with your opinion, and a conclusion. In Part 3 you give feedback on your partner\'s presentation, ask a question and answer questions about your own.',
-  factsCheckedOn: '2026-10-26',
+    'The Goethe-Zertifikat B1 Speaking module is a pair exam of about 15 minutes, after 15 minutes of preparation on your own. In Part 1 you plan something together with your partner for about two to three minutes. In Part 2 you present one of two topics for about three to four minutes, following five slides: introduce the topic, your experience, the situation in your home country, pros and cons with your opinion, and a conclusion. In Part 3 you give feedback on your partner\'s presentation, ask a question and answer questions about your own.',
+  factsCheckedOn: '2026-12-11',
   sources: [
-    { label: 'Goethe-Institut — Goethe-Zertifikat B1', url: 'https://www.goethe.de/ins/de/en/prf/gzb1.cfm' },
     { label: 'Goethe-Institut — Modellsatz Zertifikat B1 (PDF)', url: 'https://www.goethe.de/pro/relaunch/prf/materialien/B1/b1_modellsatz_erwachsene.pdf' },
     { label: 'Goethe-Institut — Durchführungsbestimmungen B1 (PDF)', url: 'https://www.goethe.de/pro/relaunch/prf/de/Durchfuehrungsbestimmungen_B1.pdf' },
   ],
@@ -51,14 +53,14 @@ export const goetheB1SpeakingEn = {
           type: 'table',
           head: ['Part', 'Task', 'Time (approx.)'],
           rows: [
-            ['Teil 1', 'Plan something together with your partner', '3 minutes'],
-            ['Teil 2', 'Present a topic (you choose one of two), using five slides', '3 minutes each'],
-            ['Teil 3', 'Feedback and questions on both presentations', '2 minutes each'],
+            ['Teil 1', 'Plan something together with your partner', '2-3 minutes'],
+            ['Teil 2', 'Present a topic (you choose one of two), using five slides', '3-4 minutes each'],
+            ['Teil 3', 'Feedback and questions on both presentations', '1-2 minutes each'],
           ],
         },
         {
           type: 'callout',
-          text: 'Use the preparation time mostly for Part 2. The planning task and the feedback are conversations; the presentation is the one part where three minutes of your own structured speech are expected.',
+          text: 'Use the preparation time mostly for Part 2. The planning task and the feedback are conversations; the presentation is the one part where three to four minutes of your own structured speech are expected.',
         },
       ],
     },
@@ -108,7 +110,7 @@ export const goetheB1SpeakingEn = {
         },
         {
           type: 'p',
-          text: 'Our practice topic: <em>Ein Leben ohne Auto?</em> (Life without a car?). Here is a full model presentation of about three minutes:',
+          text: 'Our practice topic: <em>Ein Leben ohne Auto?</em> (Life without a car?). Here is a full model presentation of about 200 words:',
         },
         {
           type: 'model',
@@ -237,7 +239,7 @@ export const goetheB1SpeakingEn = {
     },
     {
       q: 'How long should my presentation be?',
-      a: 'About three minutes. That is enough for two or three sentences per slide. Practise with a timer so you neither rush nor run out of material.',
+      a: 'About three to four minutes per participant. That is enough for two or three sentences per slide. Practise with a timer so you neither rush nor run out of material.',
     },
     {
       q: 'Can I choose my presentation topic?',

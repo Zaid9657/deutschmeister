@@ -7,9 +7,10 @@
 // 2026-10-26): "goethe b1 writing examples", "goethe b1 schreiben teil 1
 // example", "goethe b1 email example", "goethe b1 forum post example".
 //
-// FACTS (checked 2026-10-26 on goethe.de): Writing module 60 minutes —
-// personal and formal e-mails or letters plus an opinion in a forum post
-// (goethe.de exam page); the Modellsatz: task 1 e-mail ~80 words in 20 min
+// FACTS (checked 2026-12-11 against the Modellsatz Erwachsene and the
+// Durchführungsbestimmungen B1, Stand 1.9.2025; the goethe.de exam page answers
+// 403 and was not read): Writing module 60 minutes — two e-mails plus an
+// opinion in a discussion post; the Modellsatz: task 1 e-mail ~80 words in 20 min
 // covering three points, task 2 discussion post ~80 words in 25 min, task 3
 // e-mail ~40 words in 15 min, any order; written modules ≈165 min in total and
 // modules can be taken separately (Durchführungsbestimmungen). The model texts
@@ -35,9 +36,8 @@ export const goetheB1WritingEn = {
   datePublished: '2026-10-26',
   answer:
     'The Goethe-Zertifikat B1 Writing module lasts 60 minutes and has three tasks. Task 1 is an informal e-mail of about 80 words in 20 minutes, covering three given points. Task 2 is an opinion post for an online discussion, about 80 words in 25 minutes. Task 3 is a short, polite e-mail of about 40 words in 15 minutes, for example apologising to a teacher. You may do the tasks in any order. Writing is one of four modules that can be taken separately.',
-  factsCheckedOn: '2026-10-26',
+  factsCheckedOn: '2026-12-11',
   sources: [
-    { label: 'Goethe-Institut — Goethe-Zertifikat B1', url: 'https://www.goethe.de/ins/de/en/prf/gzb1.cfm' },
     { label: 'Goethe-Institut — Modellsatz Zertifikat B1 (PDF)', url: 'https://www.goethe.de/pro/relaunch/prf/materialien/B1/b1_modellsatz_erwachsene.pdf' },
     { label: 'Goethe-Institut — Durchführungsbestimmungen B1 (PDF)', url: 'https://www.goethe.de/pro/relaunch/prf/de/Durchfuehrungsbestimmungen_B1.pdf' },
   ],
