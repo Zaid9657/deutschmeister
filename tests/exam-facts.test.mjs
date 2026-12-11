@@ -254,4 +254,6 @@ test('the telc B2 writing task is a halbformelle E-Mail of at least 150 words wi
   assert.match(ins, /drei der vier Punkte oder zwei Punkte und einen weiteren Aspekt/);
   assert.doesNotMatch(text(MOCK_EXAMS.telc_b2.sections.find((s) => s.key === 'schreiben')), /150\s?[–-]\s?180|alle vier Leitpunkte|formellen Brief/i, 'the old letter / all-four / 150-180 wording is back');
   assert.match(text(MOCK_EXAMS.telc_b2.sections.find((s) => s.key === 'schreiben')), /Mindestens 150 Wörter/);
+  // Seen in the browser: the task was still titled „Formelle Beschwerde“ above the semi-formal instruction.
+  for (const part of MOCK_EXAMS.telc_b2.sections.find((s) => s.key === 'schreiben').parts) assert.doesNotMatch(part.label, /^Formell/i, 'the writing task label contradicts the halbformelle E-Mail');
 });

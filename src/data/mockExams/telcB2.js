@@ -196,7 +196,7 @@ export const telcB2Mock = {
         {
           key: 'schreiben-1',
           type: 'writing',
-          label: 'Formelle Beschwerde',
+          label: 'Halbformelle E-Mail: Beschwerde',
           task:
             'Sie haben an einer zweitägigen beruflichen Fortbildung teilgenommen, die deutlich schlechter war als angekündigt: ' +
             'Der angekündigte Fachdozent wurde ersetzt, Unterlagen fehlten, und der zweite Tag endete drei Stunden früher. ' +
