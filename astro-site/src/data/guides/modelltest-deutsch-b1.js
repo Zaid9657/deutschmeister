@@ -10,9 +10,10 @@
 // a substitute for the official Modelltest.
 //
 // FACT DISCIPLINE: pass-mark statements restate facts verified in the
-// telc-b1/goethe-b1/dtz guide modules on 2026-08-22 — factsCheckedOn carries
-// that date. The official bodies publish their model tests on their own
-// sites; we link the bodies, not deep PDF URLs (those move).
+// telc-b1/goethe-b1/dtz guide modules on 2026-08-22 and re-checked on 2026-12-11
+// against telc's Übungstest 1, the Goethe Modellsatz and Durchführungsbestimmungen
+// and the g.a.s.t. DTZ-Übungssatz 1 — factsCheckedOn carries that date. The official bodies publish their model tests on their own
+// sites; the sources below are the pages and documents read on 2026-12-11.
 
 export const modelltestDeutschB1 = {
   slug: 'modelltest-deutsch-b1',
@@ -27,12 +28,15 @@ export const modelltestDeutschB1 = {
     'Jeder Prüfungsanbieter stellt mindestens einen kompletten Modelltest <strong>kostenlos</strong> zur Verfügung — mit echten Aufgaben, Antwortbögen und Lösungen. Trotzdem gehen die meisten Kandidaten falsch damit um: Sie machen ihn häppchenweise, werten ihn falsch aus oder lassen das Sprechen weg. Dieser Leitfaden zeigt, wo du die offiziellen Tests findest und wie du aus einem Modelltest das Maximum herausholst.',
   datePublished: '2026-09-02',
   answer:
-    'Offizielle Modelltests gibt es kostenlos direkt beim jeweiligen Anbieter: telc veröffentlicht Übungstests für telc Deutsch B1 und B2 auf telc.net, das Goethe-Institut stellt Modellsätze für das Goethe-Zertifikat B1 auf goethe.de bereit, und für den DTZ gibt es einen Modelltest über das BAMF. Entscheidend ist die Durchführung: ein kompletter Durchgang in einer Sitzung, mit Stoppuhr und Antwortbogen, danach ehrlich ausgewertet — bei telc zählt die 60-Prozent-Grenze in beiden Teilen getrennt, beim Goethe-Zertifikat pro Modul, der DTZ vergibt Niveaustufen statt einer Bestehensgrenze.',
-  factsCheckedOn: '2026-08-22',
+    'Offizielle Modelltests gibt es kostenlos direkt beim jeweiligen Anbieter: telc veröffentlicht Übungstests für telc Deutsch B1 und B2 auf telc.net, das Goethe-Institut stellt Modellsätze für das Goethe-Zertifikat B1 auf goethe.de bereit, und für den DTZ gibt es kostenlose Übungssätze beim DTZ-Anbieter g.a.s.t., auf die das BAMF verweist. Entscheidend ist die Durchführung: ein kompletter Durchgang in einer Sitzung, mit Stoppuhr und Antwortbogen, danach ehrlich ausgewertet — bei telc zählt die 60-Prozent-Grenze in beiden Teilen getrennt, beim Goethe-Zertifikat pro Modul, der DTZ vergibt Niveaustufen statt einer Bestehensgrenze.',
+  factsCheckedOn: '2026-12-11',
   sources: [
-    { label: 'telc gGmbH', url: 'https://www.telc.net/' },
-    { label: 'Goethe-Institut', url: 'https://www.goethe.de/' },
-    { label: 'BAMF (DTZ)', url: 'https://www.bamf.de/' },
+    { label: 'telc — Zertifikat Deutsch / telc Deutsch B1 (mit Übungstest)', url: 'https://www.telc.net/sprachpruefungen/deutsch/zertifikat-deutsch-telc-deutsch-b1/' },
+    { label: 'telc — telc Deutsch B2 (mit Übungstest)', url: 'https://www.telc.net/sprachpruefungen/zertifikatspruefung/deutsch/telc-deutsch-b2/' },
+    { label: 'Goethe-Institut — Modellsatz Zertifikat B1 (PDF)', url: 'https://www.goethe.de/pro/relaunch/prf/materialien/B1/b1_modellsatz_erwachsene.pdf' },
+    { label: 'Goethe-Institut — Durchführungsbestimmungen B1 (PDF)', url: 'https://www.goethe.de/pro/relaunch/prf/de/Durchfuehrungsbestimmungen_B1.pdf' },
+    { label: 'BAMF — Abschlussprüfung (DTZ)', url: 'https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Integrationskurse/Abschlusspruefung/abschlusspruefung-node.html' },
+    { label: 'g.a.s.t. — Deutsch-Test für Zuwanderer (DTZ)', url: 'https://www.gast.de/de/forschung-entwicklung/entwicklung/auftraege/deutsch-test-fuer-zuwanderer-dtz/der-dtz-auf-einen-blick' },
   ],
 
   sections: [
@@ -51,12 +55,12 @@ export const modelltestDeutschB1 = {
             ['telc Deutsch B1', 'telc.net — im Bereich der jeweiligen Prüfung als „Übungstest" zum Download', 'Kompletter Testsatz mit Aufgaben, Antwortbogen, Lösungen und Hörtexten'],
             ['telc Deutsch B2', 'telc.net — gleiches Prinzip, eigener Übungstest für B2', 'Kompletter Testsatz inklusive Sprachbausteine'],
             ['Goethe-Zertifikat B1', 'goethe.de — als „Modellsatz" bzw. Übungsmaterialien zur Prüfung', 'Aufgaben für alle vier Module, mit Lösungen und Audios'],
-            ['DTZ', 'Über das BAMF bzw. die Prüfungsstelle — als Modelltest zum DTZ', 'Kompletter Durchlauf inklusive Antwortbogen'],
+            ['DTZ', 'gast.de — als „DTZ-Übungssatz" (PDF mit Audio) zum Download; das BAMF verweist darauf', 'Kompletter Durchlauf inklusive Antwortbogen'],
           ],
         },
         {
           type: 'p',
-          text: 'Die Links zu den Anbietern stehen unten bei den Quellen dieses Leitfadens. Such auf der Anbieterseite nach „Übungstest" oder „Modellsatz" plus deiner Prüfung — die Anbieter ändern gelegentlich die genauen Seitenpfade, die Materialien selbst bleiben kostenlos verfügbar.',
+          text: 'Die Links zu den Anbietern stehen unten bei den Quellen dieses Leitfadens. Such auf der Anbieterseite nach „Übungstest", „Modellsatz" oder „Übungssatz" plus deiner Prüfung — die Anbieter ändern gelegentlich die genauen Seitenpfade, die Materialien selbst bleiben kostenlos verfügbar.',
         },
         {
           type: 'callout',
@@ -209,7 +213,7 @@ export const modelltestDeutschB1 = {
   faq: [
     {
       q: 'Sind die offiziellen Modelltests wirklich kostenlos?',
-      a: 'Ja. telc, das Goethe-Institut und das BAMF stellen Übungstests bzw. Modellsätze zu ihren Prüfungen kostenlos bereit, inklusive Lösungen und Hörmaterialien. Bezahlen musst du erst für die Prüfung selbst — nicht für das offizielle Übungsmaterial.',
+      a: 'Ja. telc, das Goethe-Institut und g.a.s.t. (der Anbieter des DTZ) stellen Übungstests, Modellsätze bzw. Übungssätze zu ihren Prüfungen kostenlos bereit, inklusive Lösungen und Hörmaterialien. Bezahlen musst du erst für die Prüfung selbst — nicht für das offizielle Übungsmaterial.',
     },
     {
       q: 'Wie viele Modelltests sollte ich machen?',
