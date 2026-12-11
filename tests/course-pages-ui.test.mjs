@@ -384,9 +384,9 @@ test('while steps are open the course comes first and carries the primary button
   assert.match(src, /<Button to=\{courseHome\(level\)\} variant="primary"/);
 });
 
-test('the intro pill stays off every course page, where it covered their buttons on a phone', () => {
-  const routes = read('src/components/FloatingIntroButton.jsx').match(/SUPPRESSED_ROUTES = \[([\s\S]*?)\];/)[1];
-  assert.match(routes, /'\/course',/);
+test('the intro pill stays off every course page, where it covered their buttons on a phone', async () => {
+  const { showsIntroPill } = await import('../src/lib/introPill.js');
+  for (const p of ['/course/a1.1', '/course/a1.1/complete', '/course/a1.1/certificate']) assert.equal(showsIntroPill(p), false, p);
 });
 
 test('Phase 2b: Arabic task help sits under typed, read-aloud and writing checkpoint tasks in either interface mode', async () => {

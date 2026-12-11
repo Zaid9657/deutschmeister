@@ -21,7 +21,7 @@ test('mobile navigation follows non-course plans instead of pointing to the free
   assert.equal(target([], { exam_track: 'none' }), null);
 });
 
-test('the dashboard retains the site shell but owns its next action', () => {
+test('the dashboard retains the site shell but owns its next action', async () => {
   for (const path of ['/dashboard', '/dashboard/']) {
     assert.equal(isDashboard(path), true);
     assert.equal(chromeFor(path), 'full');
@@ -33,7 +33,7 @@ test('the dashboard retains the site shell but owns its next action', () => {
   assert.match(source('TrialBanner'), /courseHome=\{chromeFor\(location\.pathname\) === 'course'\}/);
   assert.match(source('TrialReturnCard'), /courseHome \? 'mt-\[calc\(4rem\+env\(safe-area-inset-top\)\)\]'/);
   assert.match(source('CourseReturnBar'), /isDashboard\(pathname\)/);
-  assert.match(source('FloatingIntroButton'), /SUPPRESSED_ROUTES = \[[^\]]*'\/dashboard'/);
+  assert.equal((await import('../src/lib/introPill.js')).showsIntroPill('/dashboard'), false);
 });
 
 test('desktop and mobile offer intro and practice without a second continue button', () => {

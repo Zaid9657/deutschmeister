@@ -2,37 +2,18 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play, X } from 'lucide-react';
+import { showsIntroPill } from '../lib/introPill.js';
 
 const DISMISS_KEY = 'dm_intro_dismissed';
 const DISMISS_DAYS = 7;
-const SUPPRESSED_ROUTES = [
-  '/faq',
-  '/ueber-uns',
-  '/intro',
-  '/dashboard',
-  '/telc-b1-kurs',
-  '/signup',
-  '/login',
-  '/reset-password',
-  '/update-password',
-  '/verify-email',
-  '/level-test',
-  '/analyze',
-  '/speaking',
-  '/schreiben',
-  '/modelltest',
-  // The course pages: on a phone the pill covered the button of the completion page and the certificate.
-  '/course',
-];
 
 const FloatingIntroButton = () => {
   const [visible, setVisible] = useState(false);
   const [dismissed, setDismissed] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
-  const isSuppressedRoute = SUPPRESSED_ROUTES.some((route) => (
-    location.pathname === route || location.pathname.startsWith(`${route}/`)
-  ));
+  // An explicit list of public pages (src/lib/introPill.js); any other route has no pill.
+  const isSuppressedRoute = !showsIntroPill(location.pathname);
 
   // Check dismissal state on mount
   useEffect(() => {

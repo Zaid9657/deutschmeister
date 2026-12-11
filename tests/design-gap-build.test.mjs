@@ -45,8 +45,9 @@ test('shared presentation uses soft surfaces, token timings and no animation vis
     assert.match(read(css), /\.reveal \{\s*opacity: 1;\s*transform: none;/);
     assert.doesNotMatch(read(css), /content-visibility: auto/);
   }
-  const floating = read('src/components/FloatingIntroButton.jsx');
-  assert.match(floating, /SUPPRESSED_ROUTES = \[\s*'\/faq',\s*'\/ueber-uns'/);
+  const { showsIntroPill } = await import('../src/lib/introPill.js');
+  assert.equal(showsIntroPill('/faq'), false);
+  assert.equal(showsIntroPill('/ueber-uns'), false);
 });
 
 
