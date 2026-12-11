@@ -92,7 +92,7 @@ const ExamSubscriptionGuard = ({ children }) => {
     // Where a live trial opens this test, say so (wording only; canOpen is unchanged).
     const examTrack = trialOpensMock(examSlug, true) ? examTrackBySlug(examSlug) : null;
     if (examTrack) return <LockedContentOverlay level={resolved?.gateLevel} examTrack={examTrack} />;
-    return <LockedContentOverlay level={resolved?.gateLevel} />;
+    return <LockedContentOverlay level={resolved?.gateLevel} isTest />;
   }
 
   if (!canOpen) {
