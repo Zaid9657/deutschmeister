@@ -99,7 +99,7 @@ const items = DEMO_ITEM_IDS.map((id) => {
 
 <script>
   import { track } from '../../lib/track.js';
-  import { wrongFeedbackHtml } from '../../lib/firstStopFeedback.js';
+  import { wrongFeedbackHtml, standardSpellingHtml } from '../../lib/firstStopFeedback.js';
   import { DEMO_ITEM_LABELS } from '../../data/firstStop.js';
   import { motionLinie } from '../../data/design-tokens.js';
 
@@ -189,7 +189,7 @@ const items = DEMO_ITEM_IDS.map((id) => {
         void input.offsetWidth;
         if (verdict === 'correct') {
           input.classList.add('is-correct');
-          feedback(el, 'correct', `<strong>Richtig.</strong> ${explanation}`);
+          feedback(el, 'correct', `<strong>Richtig.</strong>${standardSpellingHtml(value, grade.answer)} ${explanation}`);
           el.querySelector('.fs-answer')?.setAttribute('hidden', '');
           reached = Math.max(reached, i + 1);
           moveTo(reached);
