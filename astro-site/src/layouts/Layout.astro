@@ -337,7 +337,7 @@ const authAttrs = (item) =>
     <script>
       // Funnel events for the static pages (src/data/events.js). Consent-gated
       // inside track(); before Accept every call is a no-op.
-      import { autoTrack } from '../lib/track.js';
+      import { autoTrack, trackLanding } from '../lib/track.js';
       import { courseHomeFor } from '../../../src/lib/courseEntry.js';
       import { subscriptionStatus } from '../../../src/lib/subscriptionStatus.js';
       import { courseAccessReason } from '../../../src/lib/levelEntitlement.js';
@@ -400,6 +400,7 @@ const authAttrs = (item) =>
 
       updateContinueLinks().catch(() => { /* keep the free course when account data is unavailable */ });
       autoTrack();
+      trackLanding();
     </script>
   </body>
 </html>

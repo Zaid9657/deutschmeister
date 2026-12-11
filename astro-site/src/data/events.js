@@ -74,7 +74,12 @@ export const EVENTS = {
   },
 
   // --- Fired by the funnelTracking helpers; registered 2026-12 (AN-002) so the GA mirror sees them too.
-  landing_viewed: { when: 'The landing page is viewed in the app.', once: false },
+  landing_viewed: {
+    when: 'The first static (Astro) page of a browser session is viewed, once per session; surface = the kind of page (home, pricing, courses, course, grammar, comparison, guide, other).',
+    once: true,
+  },
+  level_test_started: { when: 'A new run of the level test is started (not a resume).', once: false },
+  level_test_completed: { when: 'The level test reaches its result screen (level = the placed sub-level, lowercase; no answers, no score).', once: false },
   pricing_viewed: { when: 'The pricing screen is viewed in the app.', once: false },
   verification_page_viewed: { when: 'The check-your-email screen is shown after a signup.', once: false },
   verification_email_resent: { when: 'The learner asks for the confirmation email again.', once: false },

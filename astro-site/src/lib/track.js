@@ -114,6 +114,44 @@ const propsFrom = (el) => ({
 });
 
 /** Wire every data-track / data-track-view element on the page. Idempotent. */
+const LANDING_FLAG = 'dm_landing_sent';
+
+/** The kind of page, never the path or a slug: home, pricing, courses, course, grammar, comparison, guide, other. */
+export function pageType(pathname) {
+  const p = String(pathname || '/');
+  if (p === '/') return 'home';
+  if (p.startsWith('/pricing')) return 'pricing';
+  if (/^\/courses\/?$/.test(p)) return 'courses';
+  if (p.startsWith('/courses/')) return 'course';
+  if (p.startsWith('/grammar')) return 'grammar';
+  if (p.startsWith('/vergleich')) return 'comparison';
+  if (p.startsWith('/leitfaden')) return 'guide';
+  return 'other';
+}
+
+/**
+ * landing_viewed for the first static page of this browser session. Consent-gated
+ * through track(): without consent nothing is sent and the flag is not set, so a
+ * visitor who accepts later is counted on their next landing, not retroactively.
+ */
+export function trackLanding() {
+  if (typeof window === 'undefined') return false;
+  try {
+    if (window.sessionStorage.getItem(LANDING_FLAG)) return false;
+  } catch {
+    return false;
+  }
+  const sentOk = track('landing_viewed', { surface: pageType(window.location.pathname) });
+  if (sentOk) {
+    try {
+      window.sessionStorage.setItem(LANDING_FLAG, '1');
+    } catch {
+      /* private mode */
+    }
+  }
+  return sentOk;
+}
+
 export function autoTrack(root = document) {
   root.querySelectorAll('[data-track]:not([data-track-wired])').forEach((el) => {
     el.setAttribute('data-track-wired', '');
