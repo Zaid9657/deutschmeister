@@ -17,6 +17,7 @@ import Reveal from '../components/ui/Reveal.jsx';
 import Stat from '../components/ui/Stat.jsx';
 import { examFeedbackOffer, writingOfferMoment } from '../lib/examFeedbackOffer.js';
 import { levelsForProduct } from '../data/pricing.js';
+import { writingFailureIsOurs } from '../lib/aiFailure.js';
 import { trackPaywallShown } from '../lib/funnelTracking.js';
 import { LEMONSQUEEZY_CONFIG } from '../config/lemonsqueezy.js';
 
@@ -98,6 +99,7 @@ const SchreibenPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);
+  const [errorOurs, setErrorOurs] = useState(false); // the failure is ours (network, 5xx, failed evaluation), not the learner's input or limit
   const [errorBody, setErrorBody] = useState(null); // the refusal behind errorMsg, if the server sent one
   const [history, setHistory] = useState([]);
 
@@ -164,6 +166,7 @@ const SchreibenPage = () => {
     if (!activeTask || submitting) return;
     setSubmitting(true);
     setErrorMsg(null);
+    setErrorOurs(false);
     setErrorBody(null);
     setResult(null);
     try {
@@ -184,14 +187,17 @@ const SchreibenPage = () => {
               ? `Ihre Testphase ist abgelaufen – weitere Bewertungen gibt es mit „${shown.title}“.`
               : 'Die Bewertung ist fehlgeschlagen. Bitte versuchen Sie es noch einmal.'
         );
+        setErrorOurs(writingFailureIsOurs({ status: res.status, data }));
       } else if (data.evaluation_failed) {
         setErrorMsg(data.message);
+        setErrorOurs(writingFailureIsOurs({ status: res.status, data }));
       } else {
         setResult(data);
       }
     } catch (e) {
       console.error('evaluate-writing call failed:', e);
       setErrorMsg('Netzwerkfehler – bitte versuchen Sie es noch einmal.');
+      setErrorOurs(writingFailureIsOurs({ thrown: true }));
     } finally {
       setSubmitting(false);
     }
@@ -377,8 +383,8 @@ const SchreibenPage = () => {
             <span>{errorMsg}</span>
           </Card>
         )}
-        {/* A failed evaluation is ours, not a limit: one click to tell us (OPS-006). */}
-        {errorMsg && !paywallKind && (
+        {/* Only a failure that is ours (network, 5xx, failed evaluation) offers one click to tell us (OPS-006); a limit, an ended trial or invalid input does not. */}
+        {errorMsg && errorOurs && (
           <p className="mt-2"><ReportProblemLink topic="technical" /></p>
         )}
         {/* The trial is over, or at its limit: the alert used to recommend an offer with no way to it. */}

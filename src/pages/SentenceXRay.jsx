@@ -12,6 +12,7 @@ import { FREE_LEKTION_LABEL, FREE_LEVEL_LABEL } from '../data/marketing.js';
 import { getAttribution } from '../lib/attribution';
 import { getOrCreateAnonId, isLikelyCrawler, xraySource, XRAY_OFFER } from '../lib/xray.js';
 import { grammarTopicLink } from '../lib/xrayTopics.js';
+import { xrayFailureIsOurs } from '../lib/aiFailure.js';
 import { topics as grammarTopics } from '../../grammar-content-cache.json';
 import { withTimeout } from '../utils/withTimeout';
 import Button from '../components/ui/Button.jsx';
@@ -397,7 +398,7 @@ const SentenceXRay = () => {
     if (data?.code?.startsWith('upstream_')) {
       return 'Sentence X-Ray is temporarily unavailable — this one is on us, not your sentence. Please try again in a few minutes.';
     }
-    if (status >= 500) {
+    if (xrayFailureIsOurs(status, data)) {
       return 'Sentence X-Ray is temporarily unavailable. Please try again in a few minutes.';
     }
     return data?.error || 'Analysis failed. Please try again.';
@@ -449,7 +450,7 @@ const SentenceXRay = () => {
 
       if (!res.ok) {
         const failure = new Error(failureMessage(res.status, data));
-        failure.learner = res.status < 500 && !data?.code?.startsWith('upstream_');
+        failure.learner = !xrayFailureIsOurs(res.status, data);
         throw failure;
       }
       // A 200 without a word list is not a result: rendering it would crash

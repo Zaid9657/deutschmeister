@@ -12,8 +12,11 @@ test('Sentence X-Ray: the link shows for our failures only, never for a sentence
   assert.match(s, /\{error && errorOurs && \(\s*<p[^>]*><ReportProblemLink topic="technical" \/><\/p>/);
 });
 
-test('Writing: the link shows for a failed evaluation, not for a limit or an ended trial', () => {
+test('Writing: the link shows for our failures only, not for a limit, an ended trial or invalid input', () => {
   const s = read('src/pages/SchreibenPage.jsx');
   assert.match(s, /import ReportProblemLink from '\.\.\/components\/ReportProblemLink\.jsx'/);
-  assert.match(s, /\{errorMsg && !paywallKind && \(\s*<p[^>]*><ReportProblemLink topic="technical" \/><\/p>/);
+  assert.match(s, /\{errorMsg && errorOurs && \(\s*<p[^>]*><ReportProblemLink topic="technical" \/><\/p>/);
+  assert.doesNotMatch(s, /errorMsg && !paywallKind && \(\s*<p[^>]*><ReportProblemLink/, 'the old condition shows the link for limits and invalid input');
+  assert.match(s, /import \{ writingFailureIsOurs \} from '\.\.\/lib\/aiFailure\.js'/);
+  assert.equal((s.match(/setErrorOurs\(writingFailureIsOurs\(/g) || []).length, 3, 'all three error paths classify the failure');
 });
