@@ -515,7 +515,7 @@ html:not(.js) .fs-form { display: none; }
 .c4-mobile-account .c4-button { display: none; }
 .c4-mobile-panel-authed { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
 
-.c4-course-card-body .c4-button-coral, .c4-offer .c4-button-coral, .c4-level-close .c4-button-coral { color: theme('colors.ink'); }
+.c4-course-card-body .c4-button-coral, .c4-offer .c4-button-coral, .c4-level-close .c4-button-coral, .c4-mobile-panel > .c4-button-coral { color: theme('colors.ink'); }
 @media (max-width: 640px) { .c4-home-copy .c4-button-coral { font-size: 1.2rem; } }
 
 /* The offer ladder shares the concept-4 type, scenes, doors and surfaces. */
