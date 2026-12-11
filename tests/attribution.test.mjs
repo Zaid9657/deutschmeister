@@ -132,7 +132,12 @@ test('our own site, empty referrers and direct visits never attribute', () => {
   assert.equal(stored(), null, 'an internal navigation must not write a record');
   assert.equal(api.classifyReferrer(''), null);
   assert.equal(api.classifyReferrer('https://www.deutsch-meister.de/'), null);
-  assert.equal(api.classifyReferrer('https://deploy-preview-1--dm.netlify.app/'), null);
+  assert.equal(api.classifyReferrer('https://deutschmeister-zaid.netlify.app/'), null);
+  assert.equal(api.classifyReferrer('https://deploy-preview-1--deutschmeister-zaid.netlify.app/'), null);
+  assert.equal(api.classifyReferrer('https://main--deutschmeister-zaid.netlify.app/pricing/'), null);
+  // Another site on netlify.app is not ours: it is a referral like any other host.
+  assert.deepEqual({ ...api.classifyReferrer('https://some-blog.netlify.app/post') }, { source: 'some-blog.netlify.app', medium: 'referral' });
+  assert.deepEqual({ ...api.classifyReferrer('https://xdeutschmeister-zaid.netlify.app/') }, { source: 'xdeutschmeister-zaid.netlify.app', medium: 'referral' });
   assert.equal(api.parse('', '', '/'), null);
   assert.equal(api.parse('?utm_medium=social', '', '/'), null, 'a medium without a source is not an attribution');
 });

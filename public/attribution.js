@@ -51,7 +51,10 @@
     [/(^|\.)yahoo\.(?:[a-z]{2,3}|(?:com|co)\.[a-z]{2})$/, 'yahoo'],
     [/(^|\.)yandex\.(?:[a-z]{2,3}|com\.[a-z]{2})$/, 'yandex'],
   ];
-  var OWN_HOSTS = ['deutsch-meister.de', 'localhost', '127.0.0.1', 'netlify.app'];
+  var OWN_HOSTS = ['deutsch-meister.de', 'localhost', '127.0.0.1'];
+  // Our own Netlify host and its branch and preview builds (main--<site>, deploy-preview-12--<site>).
+  // Any OTHER site on netlify.app is somebody else's page and counts as a referral.
+  var OWN_NETLIFY_SITE = 'deutschmeister-zaid.netlify.app';
 
   // An Android app that opens a link sends the referrer android-app://<package>,
   // and a package is a reversed domain (com.instagram.android, org.telegram.messenger).
@@ -82,6 +85,7 @@
   }
   function isOwn(host) {
     for (var i = 0; i < OWN_HOSTS.length; i++) if (endsWithHost(host, OWN_HOSTS[i])) return true;
+    if (host === OWN_NETLIFY_SITE || host.slice(-(OWN_NETLIFY_SITE.length + 2)) === '--' + OWN_NETLIFY_SITE) return true;
     return false;
   }
 
