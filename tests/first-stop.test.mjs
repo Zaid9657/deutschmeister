@@ -15,6 +15,7 @@ import { dirname, join } from 'node:path';
 import { checkAnswer, checkOptionsFor, RESULT } from '../src/lib/lesson/check.js';
 import { DEMO_ITEM_IDS } from '../astro-site/src/data/firstStop.js';
 import { FREE_COURSE_HREF } from '../src/data/offers.js';
+import { wrongFeedbackHtml } from '../astro-site/src/lib/firstStopFeedback.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -109,7 +110,7 @@ function demoRuntime({ reduced = false, unavailable = false } = {}) {
   let fail = unavailable;
   const source = read('astro-site/src/components/linie/FirstStop.astro').split('<script>')[1].split('</script>')[0]
     .replace(/^\s*import .*;$/gm, '').replace("import('../../../../src/lib/lesson/check.js')", 'loadCheckerModule()');
-  vm.runInNewContext(source, { document: { querySelector: () => root, activeElement: null }, window: { matchMedia: () => ({ matches: reduced }) }, motionLinie, DEMO_ITEM_LABELS, track: (name, props) => events.push({ name, props }), loadCheckerModule: async () => {
+  vm.runInNewContext(source, { document: { querySelector: () => root, activeElement: null }, window: { matchMedia: () => ({ matches: reduced }) }, motionLinie, DEMO_ITEM_LABELS, wrongFeedbackHtml, track: (name, props) => events.push({ name, props }), loadCheckerModule: async () => {
     if (fail) { fail = false; throw new Error('chunk failed'); } return { checkAnswer, checkOptionsFor };
   } });
   return { items, events, animations, elements, root,
@@ -140,4 +141,17 @@ test('wrong answers do not get a success tick; a failed checker chunk can be ret
   assert.equal(failed.elements['[data-fs-nav]'].hidden, true);
   await failed.answer(0, 'Ich heiße Ana.');
   assert.match(failed.items[0].parts['[data-fs-feedback]'].innerHTML, /Richtig/);
+});
+
+// A wrong answer that already ends in a full stop ("Ich heiße Ana.") must not get a second one.
+test('the wrong-answer line never doubles the closing full stop', async () => {
+  const { wrongFeedbackHtml, stopAfter } = await import('../astro-site/src/lib/firstStopFeedback.js');
+  const html = wrongFeedbackHtml('Ich heiße Ana.', 'Heißen.');
+  assert.ok(!html.includes('..'), html);
+  assert.match(html, /<strong lang="de">Ich heiße Ana\.<\/strong> Heißen\./);
+  assert.match(wrongFeedbackHtml('Ana', 'x'), /<strong lang="de">Ana<\/strong>\. x/);
+  assert.equal(stopAfter('Wie geht es dir?'), '');
+  assert.equal(stopAfter('Hallo'), '.');
+  assert.match(read('astro-site/src/components/linie/FirstStop.astro'), /wrongFeedbackHtml\(grade\.answer, explanation\)/);
+  assert.ok(!/The answer is <strong lang="de">\$\{grade\.answer\}<\/strong>\./.test(read('astro-site/src/components/linie/FirstStop.astro')), 'no hand-assembled sentence left');
 });
