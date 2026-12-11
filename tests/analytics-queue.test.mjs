@@ -128,7 +128,7 @@ test('the queue is bounded', async () => {
   finishImport();
   await loading;
   const n = captured(calls).length;
-  assert.ok(n > 0 && n <= 100, `bounded queue, got ${n}`);
+  assert.equal(n, 50, 'the backlog is capped at exactly 50 events');
 });
 
 test('properties sent to PostHog pass through sanitizeProps', async () => {
