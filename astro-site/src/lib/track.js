@@ -152,6 +152,18 @@ export function trackLanding() {
   return sentOk;
 }
 
+/**
+ * Count the landing at page load and, for a visitor who answers the cookie banner on this
+ * page, again the moment they accept. public/consent.js dispatches `dm-consent-accepted`
+ * BEFORE it defines window.gtag, so the call is deferred one tick. Nothing is queued or
+ * stored before consent; a decline fires nothing; the session flag keeps it to one count.
+ */
+export function startLanding() {
+  if (typeof window === 'undefined') return;
+  trackLanding();
+  window.addEventListener('dm-consent-accepted', () => setTimeout(trackLanding, 0));
+}
+
 export function autoTrack(root = document) {
   root.querySelectorAll('[data-track]:not([data-track-wired])').forEach((el) => {
     el.setAttribute('data-track-wired', '');

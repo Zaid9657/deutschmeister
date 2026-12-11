@@ -10,7 +10,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8').replace(/\r\n/g, '\n');
 const { EVENTS, sanitizeProps } = await import(pathToFileURL(join(ROOT, 'src/data/events.js')).href);
 
-function fakeWindow({ consent, pathname = '/' }) {
+function fakeWindow({ consent, pathname = '/', gtag = true }) {
   const mk = () => {
     const m = new Map();
     return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), key: () => null, length: 0 };
@@ -18,7 +18,9 @@ function fakeWindow({ consent, pathname = '/' }) {
   const calls = [];
   const localStorage = mk();
   if (consent) localStorage.setItem('dm_cookie_consent', 'accepted');
-  globalThis.window = { localStorage, location: { pathname }, gtag: (...a) => calls.push(a) };
+  const listeners = {};
+  globalThis.window = { localStorage, location: { pathname }, gtag: gtag ? (...a) => calls.push(a) : undefined, addEventListener: (n, f) => { (listeners[n] ||= []).push(f); } };
+  calls.fire = (n) => (listeners[n] || []).forEach((f) => f());
   globalThis.sessionStorage = mk();
   globalThis.window.sessionStorage = globalThis.sessionStorage;
   return calls;
@@ -72,8 +74,58 @@ test('level-test events: the app fires them, with a level at most', () => {
   assert.deepEqual(sanitizeProps({ level: 'b1.2', score: undefined }), { level: 'b1.2' });
 });
 
-test('the static layout calls trackLanding after autoTrack, nowhere else', () => {
+test('the static layout calls startLanding after autoTrack, nowhere else', () => {
   const layout = read('astro-site/src/layouts/Layout.astro');
-  assert.match(layout, /import \{ autoTrack, trackLanding \} from '..\/lib\/track\.js'/);
-  assert.match(layout, /trackLanding\(\);/);
+  assert.match(layout, /import \{ autoTrack, startLanding \} from '..\/lib\/track\.js'/);
+  assert.match(layout, /startLanding\(\);/);
+});
+
+const tick = () => new Promise((r) => setTimeout(r, 5));
+const landings = (calls) => calls.filter((c) => c[1] === 'landing_viewed');
+
+// Each test uses its own page kind: track.js keeps its once-per-page-load set at module level.
+// consent.js writes the choice, dispatches dm-consent-accepted, THEN defines window.gtag.
+function accept(calls) {
+  window.localStorage.setItem('dm_cookie_consent', 'accepted');
+  calls.fire('dm-consent-accepted');
+  window.gtag = (...a) => calls.push(a);
+}
+
+test('(a) no consent at load, accepted on the same page: one landing_viewed with that page\'s surface', async () => {
+  const calls = fakeWindow({ consent: false, pathname: '/vergleich/babbel/', gtag: false });
+  trackMod.startLanding();
+  assert.equal(calls.length, 0, 'nothing at load');
+  assert.equal(globalThis.sessionStorage.getItem('dm_landing_sent'), null, 'nothing stored before consent');
+  accept(calls); await tick();
+  assert.equal(landings(calls).length, 1);
+  assert.equal(landings(calls)[0][2].surface, 'comparison');
+  calls.fire('dm-consent-accepted'); await tick();
+  assert.equal(landings(calls).length, 1, 'a repeated accept event does not count twice');
+});
+
+test('(b) consent already given at load: exactly one', async () => {
+  const calls = fakeWindow({ consent: true, pathname: '/grammar/a1.1/x/' });
+  trackMod.startLanding();
+  calls.fire('dm-consent-accepted'); await tick();
+  assert.equal(landings(calls).length, 1);
+  assert.equal(landings(calls)[0][2].surface, 'grammar');
+});
+
+test('(c) declined: never counted', async () => {
+  const calls = fakeWindow({ consent: false, pathname: '/' });
+  trackMod.startLanding();
+  calls.fire('dm-consent-declined'); await tick();
+  assert.equal(calls.length, 0);
+  assert.equal(globalThis.sessionStorage.getItem('dm_landing_sent'), null);
+});
+
+test('(d) a second static page in the same session is not a landing', async () => {
+  const calls = fakeWindow({ consent: true, pathname: '/' });
+  trackMod.startLanding();
+  const session = globalThis.sessionStorage;
+  assert.equal(landings(calls).length, 1);
+  const second = fakeWindow({ consent: true, pathname: '/pricing/' });
+  globalThis.sessionStorage = session; window.sessionStorage = session;
+  trackMod.startLanding(); second.fire('dm-consent-accepted'); await tick();
+  assert.equal(landings(second).length, 0);
 });

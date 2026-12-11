@@ -219,7 +219,7 @@ test('the app mirrors only registered, sanitised, consented events to GA4', () =
   assert.match(a, /if \(!hasConsent\(\) \|\| !isFunnelEvent\(event\)\) return;/);
   assert.match(a, /const payload = sanitizeProps\(/);
   assert.match(a, /window\.gtag\('event', event, payload\);/);
-  assert.match(read('astro-site/src/layouts/Layout.astro'), /import \{ autoTrack, trackLanding \} from '\.\.\/lib\/track\.js';/);
+  assert.match(read('astro-site/src/layouts/Layout.astro'), /import \{ autoTrack, startLanding \} from '\.\.\/lib\/track\.js';/);
 });
 
 test('guided scene telemetry carries only fixed item labels and the run id', async () => {
