@@ -125,6 +125,7 @@ test('"Retake Test" starts a new run with a new draw and no old snapshot', () =>
   const run = new Function(
     'safeRemove', 'PLACEMENT_PROGRESS_KEY', 'SESSION', 'newDraw', 'setStoredRun', 'setRunOwner', 'authLoading', 'userId',
     'setQuestions', 'setTestState', 'setCurrentQuestionIndex', 'setAnswers', 'setListeningScore', 'setListeningAnswers', 'setSpeakingScore',
+    'trackLevelTestStarted',
     body,
   );
   const args = [
@@ -132,9 +133,11 @@ test('"Retake Test" starts a new run with a new draw and no old snapshot', () =>
     () => { const d = drawQuestions(BANK, { random: seeded(++seed) }); draws.push(d); return d; },
     set('storedRun'), set('owner'), false, 'learner-a',
     set('questions'), set('state'), set('index'), set('answers'), set('listening'), set('listeningAnswers'), set('speaking'),
+    () => calls.push(['started']),
   ];
   run(...args);
   run(...args);
+  assert.equal(calls.filter(([n]) => n === 'started').length, 2, 'level_test_started fires once per run, retake included');
   assert.deepEqual(calls.filter(([n]) => n === 'owner').map(([, v]) => v), ['learner-a', 'learner-a'], 'each run belongs to whoever is signed in when it starts');
   const given = calls.filter(([n]) => n === 'questions').map(([, v]) => v);
   assert.equal(given.length, 2);
