@@ -164,7 +164,7 @@ for (const [label, nowIso, rowIso, withSecret, runs] of [
   ['no row at all', '2026-12-14T06:00:03Z', null, false, true],
   ['row from this week but the owner runs it with the secret', '2026-12-16T12:00:00Z', '2026-12-14T06:00:05Z', true, true],
 ]) {
-  test(`SEC-001 weekly-truth: ${label} -> ${runs ? 'stores then mails' : 'neither stores nor mails'}`, async (t) => {
+  test(`SEC-001 weekly-truth: ${label} -> ${runs ? 'stores then mails' : 'neither stores nor mails'}`, async () => {
     mock.timers.enable({ apis: ['Date'], now: Date.parse(nowIso) });
     const h = await harness('weekly-truth', { secret: SECRET, respond: weeklyWorld(rowIso) });
     try {
