@@ -33,6 +33,38 @@ test('banner is absent on all billing routes; expiry card has its own seven-day 
   assert.equal(returnDismissed('a', now), false);
   delete globalThis.window;
 });
+test('the expired-trial banner keeps its space from the first paint instead of pushing the page down (LEARN-012)', async () => {
+  const { reservedReturnSlot, rememberReturnSlot, forgetReturnSlot, RETURN_SLOT_MIN, RETURN_SLOT_MAX } = await import('../src/lib/trialReturn.js');
+  const values = new Map();
+  globalThis.window = { localStorage: { getItem: (k) => values.get(k) ?? null, setItem: (k, v) => values.set(k, String(v)), removeItem: (k) => values.delete(k) } };
+  assert.equal(reservedReturnSlot('a', now), 0, 'nothing kept: nothing reserved');
+  rememberReturnSlot('a', 287.6);
+  assert.equal(reservedReturnSlot('a', now), 288);
+  assert.equal(reservedReturnSlot('b', now), 0, 'kept per account');
+  assert.equal(reservedReturnSlot(null, now), 0);
+  for (const h of [RETURN_SLOT_MIN - 1, RETURN_SLOT_MAX + 1, 'x', 0]) { rememberReturnSlot('c', h); assert.equal(reservedReturnSlot('c', now), 0, String(h)); }
+  values.set('dm_trial_return_slot:d', '5000');
+  assert.equal(reservedReturnSlot('d', now), 0, 'an out-of-range stored value reserves nothing');
+  dismissReturn('a', now);
+  assert.equal(reservedReturnSlot('a', now), 0, 'hiding the card releases its space');
+  rememberReturnSlot('e', 300); forgetReturnSlot('e');
+  assert.equal(reservedReturnSlot('e', now), 0);
+  globalThis.window = { get localStorage() { throw new Error('blocked'); } };
+  assert.equal(reservedReturnSlot('a', now), 0, 'blocked storage reserves nothing and does not throw');
+  rememberReturnSlot('a', 300); forgetReturnSlot('a');
+  delete globalThis.window;
+
+  const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+  const banner = read('src/components/TrialBanner.jsx');
+  assert.match(banner, /if \(loading\) return <ReturnCardSlot userId=\{user\.id\}/, 'the slot is drawn while the account loads');
+  assert.match(banner, /useEffect\(\(\) => \{ if \(noReturnCard\) forgetReturnSlot\(user\.id\); \}/, 'an account without the card releases the space');
+  const card = read('src/components/TrialReturnCard.jsx');
+  assert.match(card, /settledAway = banner && !loading && billingVerified === true && \(!eligible \|\| hidden\)/, 'only an answered billing read releases the space');
+  assert.match(card, /reserved = banner && !loaded \? reservedReturnSlot\(userId\) : 0/, 'the card holds the space until its saved work has loaded');
+  assert.match(card, /rememberReturnSlot\(userId, box\.current\.offsetHeight\)/);
+  // Who sees the card is unchanged: the slot is presentation only.
+  assert.match(card, /const eligible = showTrialReturn\(\{ userId, profile, purchases, subscription, loading, billingVerified, subscribed: hasActiveSubscription\(\) \}\);/);
+});
 test('saved work uses actual recognized rows and dates, never invented completions', () => {
   const lesson = CURRICULA['a1.1'].lektionen[2];
   const task = savedWork({ lessons: [{ level: 'A1.1', lektion_id: lesson.id, status: 'started', updated_at: new Date(now).toISOString() }] });

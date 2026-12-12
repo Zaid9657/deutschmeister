@@ -1,7 +1,7 @@
 import { courseForLevel } from '../data/pricing.js';
 import { FREE_COURSE_HREF } from '../data/offers.js';
 import { hasRecurringBilling } from './checkoutAccess.js';
-import { safeGet, safeSet } from '../utils/safeStorage.js';
+import { safeGet, safeSet, safeRemove } from '../utils/safeStorage.js';
 
 export const RETURN_DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
 const dismissKey = (userId) => `dm_trial_return_dismissed:${userId}`;
@@ -9,7 +9,29 @@ export function returnDismissed(userId, now = Date.now()) {
   const at = Number(safeGet(dismissKey(userId)));
   return at > 0 && at <= now && now - at < RETURN_DISMISS_MS;
 }
-export const dismissReturn = (userId, now = Date.now()) => safeSet(dismissKey(userId), String(now));
+export const dismissReturn = (userId, now = Date.now()) => {
+  const kept = safeSet(dismissKey(userId), String(now));
+  forgetReturnSlot(userId);
+  return kept;
+};
+
+// The card can only appear once the billing read has answered, so it used to drop into the top of a page that
+// was already painted and push everything down: a layout shift of 0.43 on the A1.1 course home at 390 px
+// (finding LEARN-012, 2026-12-12). The banner's last height is kept per learner; the next load reserves that space
+// from the first paint and the card fills it. Presentation only: who sees the card is still showTrialReturn.
+export const RETURN_SLOT_MIN = 120;
+export const RETURN_SLOT_MAX = 900;
+const slotKey = (userId) => `dm_trial_return_slot:${userId}`;
+export function reservedReturnSlot(userId, now = Date.now()) {
+  if (!userId || returnDismissed(userId, now)) return 0;
+  const h = Math.round(Number(safeGet(slotKey(userId))));
+  return h >= RETURN_SLOT_MIN && h <= RETURN_SLOT_MAX ? h : 0;
+}
+export function rememberReturnSlot(userId, height) {
+  const h = Math.round(Number(height));
+  if (userId && h >= RETURN_SLOT_MIN && h <= RETURN_SLOT_MAX) safeSet(slotKey(userId), String(h));
+}
+export function forgetReturnSlot(userId) { if (userId) safeRemove(slotKey(userId)); }
 export const hideReturnBanner = (path) => /^\/(subscription|pricing)(\/|$)/.test(path);
 
 // Presentation only. An unread billing state is never evidence of no purchase.

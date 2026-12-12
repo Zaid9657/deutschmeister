@@ -1,12 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { X, Zap, AlertTriangle, Clock } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { safeGet, safeSet } from '../utils/safeStorage';
 import Button from './ui/Button.jsx';
-import TrialReturnCard from './TrialReturnCard.jsx';
-import { hideReturnBanner } from '../lib/trialReturn.js';
+import TrialReturnCard, { ReturnCardSlot } from './TrialReturnCard.jsx';
+import { hideReturnBanner, forgetReturnSlot } from '../lib/trialReturn.js';
 import { chromeFor, isDashboard } from '../lib/chrome.js';
 
 const DISMISS_KEY = 'dm_trial_banner_dismissed';
@@ -18,8 +18,16 @@ const TrialBanner = () => {
   const [dismissed, setDismissed] = useState(
     () => safeGet(DISMISS_KEY, { session: true }) === '1'
   );
+  // A read profile that can no longer carry the expired-trial card (subscribed, another tier, trial not over)
+  // releases the space kept for it; otherwise every load would open a gap and close it again.
+  const noReturnCard = Boolean(user && !loading && profile && (
+    profile.is_subscribed || (profile.subscription_tier != null && profile.subscription_tier !== 'free') ||
+    !(Date.parse(profile.trial_ends_at) <= Date.now())));
+  useEffect(() => { if (noReturnCard) forgetReturnSlot(user.id); }, [noReturnCard, user?.id]);
 
-  if (loading || !user || isDashboard(location.pathname) || hideReturnBanner(location.pathname)) return null;
+  if (!user || isDashboard(location.pathname) || hideReturnBanner(location.pathname)) return null;
+  // A learner who saw the expired-trial card last time gets its space now, before the account has loaded (LEARN-012).
+  if (loading) return <ReturnCardSlot userId={user.id} courseHome={chromeFor(location.pathname) === 'course'} />;
 
   // Only show for free-tier users (not subscribed)
   if (profile?.subscription_tier !== 'free' && profile?.subscription_tier != null) return null;
