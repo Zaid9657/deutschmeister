@@ -6,13 +6,13 @@ import { useSubscription } from '../contexts/SubscriptionContext';
 import { safeGet, safeSet } from '../utils/safeStorage';
 import Button from './ui/Button.jsx';
 import TrialReturnCard, { ReturnCardSlot } from './TrialReturnCard.jsx';
-import { hideReturnBanner, forgetReturnSlot } from '../lib/trialReturn.js';
+import { hideReturnBanner, forgetReturnSlot, lastReturnSlotUser, syncLastReturnSlot } from '../lib/trialReturn.js';
 import { chromeFor, isDashboard } from '../lib/chrome.js';
 
 const DISMISS_KEY = 'dm_trial_banner_dismissed';
 
 const TrialBanner = () => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { profile, loading } = useSubscription();
   const location = useLocation();
   const [dismissed, setDismissed] = useState(
@@ -24,10 +24,14 @@ const TrialBanner = () => {
     profile.is_subscribed || (profile.subscription_tier != null && profile.subscription_tier !== 'free') ||
     !(Date.parse(profile.trial_ends_at) <= Date.now())));
   useEffect(() => { if (noReturnCard) forgetReturnSlot(user.id); }, [noReturnCard, user?.id]);
+  useEffect(() => { if (!authLoading) syncLastReturnSlot(user?.id); }, [authLoading, user?.id]);
 
-  if (!user || isDashboard(location.pathname) || hideReturnBanner(location.pathname)) return null;
-  // A learner who saw the expired-trial card last time gets its space now, before the account has loaded (LEARN-012).
-  if (loading) return <ReturnCardSlot userId={user.id} courseHome={chromeFor(location.pathname) === 'course'} />;
+  if (isDashboard(location.pathname) || hideReturnBanner(location.pathname)) return null;
+  // A learner who saw the expired-trial card last time gets its space from the first frame, before the sign-in
+  // check and the account have answered; the card then fills it instead of pushing the page down (LEARN-012).
+  const courseHome = chromeFor(location.pathname) === 'course';
+  if (!user) return authLoading ? <ReturnCardSlot userId={lastReturnSlotUser()} courseHome={courseHome} /> : null;
+  if (loading) return <ReturnCardSlot userId={user.id} courseHome={courseHome} />;
 
   // Only show for free-tier users (not subscribed)
   if (profile?.subscription_tier !== 'free' && profile?.subscription_tier != null) return null;

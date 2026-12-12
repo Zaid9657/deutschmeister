@@ -49,6 +49,20 @@ test('the expired-trial banner keeps its space from the first paint instead of p
   assert.equal(reservedReturnSlot('a', now), 0, 'hiding the card releases its space');
   rememberReturnSlot('e', 300); forgetReturnSlot('e');
   assert.equal(reservedReturnSlot('e', now), 0);
+  // Before the sign-in check answers, the space belongs to the last learner who saw the card on this device.
+  const { lastReturnSlotUser, syncLastReturnSlot } = await import('../src/lib/trialReturn.js');
+  rememberReturnSlot('f', 315);
+  assert.equal(lastReturnSlotUser(now), 'f');
+  syncLastReturnSlot('g', now);
+  assert.equal(lastReturnSlotUser(now), null, 'another learner without a kept space clears the pointer');
+  syncLastReturnSlot('f', now);
+  assert.equal(lastReturnSlotUser(now), 'f', 'the learner with a kept space takes it back');
+  syncLastReturnSlot(null, now);
+  assert.equal(lastReturnSlotUser(now), null, 'a signed-out visitor gets no space');
+  syncLastReturnSlot('f', now); forgetReturnSlot('f');
+  assert.equal(lastReturnSlotUser(now), null, 'forgetting a learner also drops the pointer to them');
+  rememberReturnSlot('h', 300); dismissReturn('h', now);
+  assert.equal(lastReturnSlotUser(now), null, 'a dismissed card keeps no space, even through the pointer');
   globalThis.window = { get localStorage() { throw new Error('blocked'); } };
   assert.equal(reservedReturnSlot('a', now), 0, 'blocked storage reserves nothing and does not throw');
   rememberReturnSlot('a', 300); forgetReturnSlot('a');
@@ -56,7 +70,9 @@ test('the expired-trial banner keeps its space from the first paint instead of p
 
   const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
   const banner = read('src/components/TrialBanner.jsx');
+  assert.match(banner, /if \(!user\) return authLoading \? <ReturnCardSlot userId=\{lastReturnSlotUser\(\)\}/, 'the slot is drawn from the first frame, before the sign-in check answers');
   assert.match(banner, /if \(loading\) return <ReturnCardSlot userId=\{user\.id\}/, 'the slot is drawn while the account loads');
+  assert.match(banner, /if \(!authLoading\) syncLastReturnSlot\(user\?\.id\)/, 'the device pointer follows whoever is signed in');
   assert.match(banner, /useEffect\(\(\) => \{ if \(noReturnCard\) forgetReturnSlot\(user\.id\); \}/, 'an account without the card releases the space');
   const card = read('src/components/TrialReturnCard.jsx');
   assert.match(card, /settledAway = banner && !loading && billingVerified === true && \(!eligible \|\| hidden\)/, 'only an answered billing read releases the space');

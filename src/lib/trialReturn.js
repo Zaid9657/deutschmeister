@@ -19,19 +19,36 @@ export const dismissReturn = (userId, now = Date.now()) => {
 // was already painted and push everything down: a layout shift of 0.43 on the A1.1 course home at 390 px
 // (finding LEARN-012, 2026-12-12). The banner's last height is kept per learner; the next load reserves that space
 // from the first paint and the card fills it. Presentation only: who sees the card is still showTrialReturn.
+// The sign-in check itself answers just after the first paint, so the space must be drawn before anyone is known:
+// a device pointer names the last learner who saw the card here, and follows whoever turns out to be signed in.
 export const RETURN_SLOT_MIN = 120;
 export const RETURN_SLOT_MAX = 900;
 const slotKey = (userId) => `dm_trial_return_slot:${userId}`;
+const LAST_KEY = 'dm_trial_return_slot_last';
 export function reservedReturnSlot(userId, now = Date.now()) {
   if (!userId || returnDismissed(userId, now)) return 0;
   const h = Math.round(Number(safeGet(slotKey(userId))));
   return h >= RETURN_SLOT_MIN && h <= RETURN_SLOT_MAX ? h : 0;
 }
+/** The learner whose space to keep while the sign-in check is still running, or null. */
+export function lastReturnSlotUser(now = Date.now()) {
+  const id = safeGet(LAST_KEY);
+  return id && reservedReturnSlot(id, now) ? id : null;
+}
 export function rememberReturnSlot(userId, height) {
   const h = Math.round(Number(height));
-  if (userId && h >= RETURN_SLOT_MIN && h <= RETURN_SLOT_MAX) safeSet(slotKey(userId), String(h));
+  if (userId && h >= RETURN_SLOT_MIN && h <= RETURN_SLOT_MAX) { safeSet(slotKey(userId), String(h)); safeSet(LAST_KEY, userId); }
 }
-export function forgetReturnSlot(userId) { if (userId) safeRemove(slotKey(userId)); }
+export function forgetReturnSlot(userId) {
+  if (!userId) return;
+  safeRemove(slotKey(userId));
+  if (safeGet(LAST_KEY) === userId) safeRemove(LAST_KEY);
+}
+/** After the sign-in check: the pointer names the signed-in learner if they have a kept space, otherwise nobody. */
+export function syncLastReturnSlot(userId, now = Date.now()) {
+  if (userId && reservedReturnSlot(userId, now)) safeSet(LAST_KEY, userId);
+  else safeRemove(LAST_KEY);
+}
 export const hideReturnBanner = (path) => /^\/(subscription|pricing)(\/|$)/.test(path);
 
 // Presentation only. An unread billing state is never evidence of no purchase.
