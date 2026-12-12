@@ -1,17 +1,35 @@
 // Turn-based cascade helpers shared by the two speaking functions:
-//   ears  → OpenAI STT   (gpt-4o-mini-transcribe)
+//   ears  → OpenAI STT   (gpt-transcribe)
 //   brain → Anthropic    (Claude Haiku — same client shape as evaluate-speaking)
-//   voice → OpenAI TTS   (gpt-4o-mini-tts)
+//   voice → Azure Neural TTS (de-DE-KatjaNeural) when AZURE_SPEECH_KEY/_REGION are set,
+//           else OpenAI TTS (gpt-4o-mini-tts) until it shuts down on 2027-01-06
 // Plus the shared teacher system-prompt scaffolding (CONVERSATION_RULES etc.).
 import { createHash } from 'node:crypto';
 
 const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
 const HAIKU_MODEL = 'claude-haiku-4-5-20251001';
-const STT_MODEL = 'gpt-4o-mini-transcribe';
+// OpenAI shuts down gpt-4o-mini-transcribe on 2027-02-26 and every /v1/audio/speech model on
+// 2027-01-06. Its named TTS replacement, gpt-realtime-2.1-mini, is Realtime-only and not a
+// speech-endpoint model (developers.openai.com/api/docs/deprecations + guides/text-to-speech,
+// read 2026-12-12). gpt-transcribe is the drop-in on the same transcription endpoint.
+const STT_MODEL = 'gpt-transcribe';
 const TTS_MODEL = 'gpt-4o-mini-tts';
 
 // Warm, teacher-suited OpenAI voice.
 export const TEACHER_VOICE = 'coral';
+
+// The teacher's voice moves to Azure Neural TTS: the account, env names and voice the course
+// audio already uses (scripts/generate-course-audio.mjs). MP3, so the player is unchanged.
+const AZURE_VOICE = 'de-DE-KatjaNeural';
+const AZURE_FORMAT = 'audio-24khz-48kbitrate-mono-mp3';
+const azureSpeech = () => {
+  const key = process.env.AZURE_SPEECH_KEY;
+  const region = process.env.AZURE_SPEECH_REGION;
+  return key && region ? { key, region } : null;
+};
+export const teacherVoice = () => (azureSpeech() ? AZURE_VOICE : TEACHER_VOICE);
+const escapeXml = (s) => String(s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 
 // The levels a speaking session may carry — the speaking_sessions_level_check
 // values (migrations/2026-08-17-audit-remediation.sql). speaking-session.mjs
@@ -273,7 +291,8 @@ export async function transcribeAudio({ audioBase64, mimeType }) {
   const form = new FormData();
   form.append('file', new Blob([buffer], { type: mimeType || 'audio/webm' }), `audio.${mimeToExt(mimeType)}`);
   form.append('model', STT_MODEL);
-  form.append('language', 'de');
+  // gpt-transcribe takes `languages` (a list), not `language`; the API refuses both together.
+  form.append('languages[]', 'de');
 
   return guarded('stt', 'https://api.openai.com/v1/audio/transcriptions', {
     method: 'POST',
@@ -291,21 +310,39 @@ export async function transcribeAudio({ audioBase64, mimeType }) {
   });
 }
 
-// TTS — synthesize the teacher's reply. Throws AIError('tts') on failure.
-export async function synthesizeSpeech({ text, voice = TEACHER_VOICE }) {
+// TTS — synthesize the teacher's reply as base64 MP3. Throws AIError('tts') on failure.
+export async function synthesizeSpeech({ text, voice = teacherVoice() }) {
+  const mp3 = async (res) => Buffer.from(await res.arrayBuffer()).toString('base64');
+  const failed = (status, code) => {
+    const err = new AIError('tts', 'Die Sprachausgabe ist fehlgeschlagen.', 502, code);
+    err.providerUnavailable = isProviderStatus(status);
+    throw err;
+  };
+
+  const azure = azureSpeech();
+  if (azure) {
+    return guarded('tts', `https://${azure.region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+      method: 'POST',
+      headers: {
+        'Ocp-Apim-Subscription-Key': azure.key,
+        'Content-Type': 'application/ssml+xml',
+        'X-Microsoft-OutputFormat': AZURE_FORMAT,
+        'User-Agent': 'deutsch-meister-speaking',
+      },
+      body: '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="de-DE">'
+        + `<voice name="${escapeXml(voice)}">${escapeXml(text)}</voice></speak>`,
+    }, 'Sprachausgabe nicht erreichbar', 'TTS', mp3, failed);
+  }
+
+  // ponytail: OpenAI's speech endpoint shuts down 2027-01-06; delete this branch once
+  // AZURE_SPEECH_KEY/_REGION are set in production.
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) throw new AIError('tts', 'OPENAI_API_KEY is not set', 500);
-
   return guarded('tts', 'https://api.openai.com/v1/audio/speech', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ model: TTS_MODEL, voice, input: text, response_format: 'mp3' }),
-  }, 'Sprachausgabe nicht erreichbar', 'TTS', async (res) => Buffer.from(await res.arrayBuffer()).toString('base64'),
-  (status, code) => {
-    const err = new AIError('tts', 'Die Sprachausgabe ist fehlgeschlagen.', 502, code);
-    err.providerUnavailable = isProviderStatus(status);
-    throw err;
-  });
+  }, 'Sprachausgabe nicht erreichbar', 'TTS', mp3, failed);
 }
 
 // A mission opens with a fixed line (speaking_missions.ai_opening_line), and
@@ -315,7 +352,7 @@ export async function synthesizeSpeech({ text, voice = TEACHER_VOICE }) {
 const FIXED_LINE_AUDIO_MAX = 50;
 const fixedLineAudio = new Map();
 
-export async function synthesizeFixedLine({ text, voice = TEACHER_VOICE, synthesize = synthesizeSpeech }) {
+export async function synthesizeFixedLine({ text, voice = teacherVoice(), synthesize = synthesizeSpeech }) {
   const key = createHash('sha256').update(`${text}|${voice}|${TTS_MODEL}`).digest('hex');
   if (fixedLineAudio.has(key)) {
     const audio = fixedLineAudio.get(key);
