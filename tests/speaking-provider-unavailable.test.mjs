@@ -70,15 +70,22 @@ test('a plain network failure is not reported as the provider being down', async
 
 // ---- stalled body, 403/5xx, logging ------------------------------------------
 const realTimeout = AbortSignal.timeout;
-// A response whose headers arrive at once and whose body never finishes.
-const stalled = (status = 200) => async (url, init) => new Response(new ReadableStream({
-  start(controller) { init.signal.addEventListener('abort', () => controller.error(init.signal.reason)); },
-}), { status });
+// AbortSignal.timeout is unref'ed. Our fake body has no socket to keep Node
+// alive, so bound the wait with a referenced timer that fails if abort is lost.
+const stalledBody = ({ signal }) => new Response(new ReadableStream({
+  start(controller) {
+    const guard = setTimeout(() => controller.error(new Error('Expected the provider signal to abort')), 2000);
+    signal.addEventListener('abort', () => {
+      clearTimeout(guard);
+      controller.error(signal.reason);
+    }, { once: true });
+  },
+}));
 
 test('a stalled response BODY becomes provider_unavailable for STT, LLM and TTS (never "", never a raw TimeoutError)', async () => {
   AbortSignal.timeout = () => realTimeout.call(AbortSignal, 30);
   try {
-    globalThis.fetch = stalled();
+    globalThis.fetch = async (url, init) => stalledBody(init);
     for (const [name, call] of [
       ['stt', () => transcribeAudio(audio)],
       ['llm', () => teacherReply({ system: 's' })],
@@ -218,9 +225,6 @@ function loadTurn() {
 }
 const turnEvent = { httpMethod: 'POST', headers: { authorization: 'Bearer v' }, body: JSON.stringify({ sessionToken: 'sp_x', audioBase64: 'YWJj' }) };
 const okJson = (body) => new Response(JSON.stringify(body), { status: 200 });
-const stalledBody = (init) => new Response(new ReadableStream({
-  start(c) { init.signal.addEventListener('abort', () => c.error(init.signal.reason)); },
-}), { status: 200 });
 
 test('turn: a stalled TTS keeps the turn and delivers the text reply', async () => {
   AbortSignal.timeout = () => realTimeout.call(AbortSignal, 30);
