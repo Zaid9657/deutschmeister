@@ -14,6 +14,7 @@ import {
 } from '../components/LevelTest/drawQuestions.js';
 import { safeGetJSON, safeSetJSON, safeRemove } from '../utils/safeStorage';
 import { supabase } from '../utils/supabase';
+import { trackLevelTestStarted, trackLevelTestCompleted } from '../lib/funnelTracking.js';
 import LevelTestLanding from '../components/LevelTest/LevelTestLanding';
 import LevelTestQuestion from '../components/LevelTest/LevelTestQuestion';
 import LevelTestListening from '../components/LevelTest/LevelTestListening';
@@ -140,6 +141,7 @@ const LevelTest = () => {
   const startTest = () => {
     safeRemove(PLACEMENT_PROGRESS_KEY, SESSION);
     setStoredRun(null);
+    trackLevelTestStarted();
     setRunOwner(authLoading ? undefined : userId);
     setQuestions(newDraw());
     setTestState('testing');
@@ -166,6 +168,14 @@ const LevelTest = () => {
   const resumeAt = !resumable ? null
     : resumable.testState === 'testing' ? `question ${resumable.currentQuestionIndex + 1} of ${resumable.questions.length}`
       : `the ${resumable.testState} section`;
+
+  // One level_test_completed per arrival on the results screen: the placed level
+  // only, never an answer, a score or who took it.
+  const finalLevelRef = useRef(finalSublevel);
+  finalLevelRef.current = finalSublevel;
+  useEffect(() => {
+    if (testState === 'results') trackLevelTestCompleted(String(finalLevelRef.current).toLowerCase());
+  }, [testState]);
 
   // Persist the placement result. Without this the whole test was decorative:
   // profiles.current_level stayed at its 'a1' default for every account, and

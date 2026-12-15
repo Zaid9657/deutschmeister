@@ -4,7 +4,7 @@ import Scene from '../components/concept/Scene.astro';
 import Ladder from '../components/concept/Ladder.astro';
 import PromiseBand from '../components/concept/PromiseBand.astro';
 import CourseCheckout from '../components/CourseCheckout.astro';
-import { OFFER_FAQ, FREE_COURSE_HREF } from '../data/offers.js';
+import { OFFER_FAQ, FREE_COURSE_HREF, CERTIFICATE_DISCLAIMER } from '../data/offers.js';
 import { COURSE_PRO_DAYS } from '../data/pricing.js';
 import { BILLING_PORTAL_URL } from '../lib/billingPortal.js';
 import '../styles/global.css';
@@ -14,7 +14,7 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntit
 ---
 <Layout title={title} description={description} canonical="https://deutsch-meister.de/pricing/" jsonLd={jsonLd}>
   <section class="c4-wrap c4-pricing-hero" aria-labelledby="pricing-h">
-    <div><h1 id="pricing-h">Pay once for<br /><span class="c4-underline">your next course.</span></h1><p>Each purchase opens that course only: lessons, checkpoints, final test, review and certificate. AI tools are included for {COURSE_PRO_DAYS} days.</p></div>
+    <div><h1 id="pricing-h">Pay once for<br /><span class="c4-underline">your next course.</span></h1><p>Each purchase opens that course only: lessons, checkpoints, final test, review and certificate. {CERTIFICATE_DISCLAIMER} AI tools are included for {COURSE_PRO_DAYS} days.</p></div>
     <Scene name="pricing-hero" alt="A learner planning her German course" hero sizes="600px" />
   </section>
   <PromiseBand />

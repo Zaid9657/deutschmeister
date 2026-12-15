@@ -145,6 +145,17 @@ export const checkTrialStatus = (profile) => {
   };
 };
 
+// Is the trial WINDOW still running by its stored dates, whether or not the account has
+// since bought something? checkTrialStatus (above) ends the trial the moment is_subscribed
+// is set; this does not, and is read only by trialOpensMock (the B-level mock exams, owner
+// decision 2026-12-10: a buyer keeps them until the trial's original end date). Missing or
+// unparsable dates are closed; nothing here extends a trial.
+export const trialWindowRunning = (profile, now = Date.now()) => {
+  const started = Date.parse(profile?.trial_started_at);
+  const ends = Date.parse(profile?.trial_ends_at);
+  return Number.isFinite(started) && Number.isFinite(ends) && ends > now;
+};
+
 // subscription_end is the last confirmed paid-through deadline. In past_due,
 // Lemon Squeezy's renews_at is a retry attempt, so it never extends this date.
 // Cancelled/paused/past_due retain that period, with no extra unpaid grace.

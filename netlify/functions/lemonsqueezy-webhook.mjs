@@ -1,6 +1,8 @@
 import { sendRetryableMail } from './_shared/retryableMail.mjs';
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
+import { BRAND } from './_shared/brand.mjs';
+import { htmlToText } from './_shared/plainText.mjs';
 import { COURSE_PRO_DAYS, OFFER_PRODUCTS } from './_shared/pricing.mjs';
 import { BILLING_PORTAL_URL, SIGNED_URL_MAX_AGE_MS, pickUpdatePaymentUrl } from './_shared/dunningLink.mjs';
 import { courseAccessUntil, profileIdForEmail, reconcileSubscriptionEvent, reconcileUserEntitlement } from './_shared/subscriptionEntitlement.mjs';
@@ -817,12 +819,16 @@ async function handlePaymentFailed(data, meta, payload) {
 }
 
 // The one dunning mail. The 3-day follow-up below sends exactly this again.
-const dunningMessage = (customerEmail, updateUrl) => ({
-  from: 'Zaid from DeutschMeister <zaid@deutsch-meister.de>',
-  to: [customerEmail],
-  subject: 'Your DeutschMeister payment didn’t go through',
-  html: DUNNING_HTML(updateUrl, BILLING_PORTAL_URL),
-});
+const dunningMessage = (customerEmail, updateUrl) => {
+  const html = DUNNING_HTML(updateUrl, BILLING_PORTAL_URL);
+  return {
+    from: 'Zaid from DeutschMeister <zaid@deutsch-meister.de>',
+    to: [customerEmail],
+    subject: 'Your DeutschMeister payment didn’t go through',
+    html,
+    text: htmlToText(html),
+  };
+};
 
 // ─── 3-day follow-up (owner-gated: PAYMENT_RECOVERY_RETRY_ENABLED) ──────────
 // One reminder per unrecovered failed renewal: the same dunning mail, with the
@@ -995,8 +1001,8 @@ const DUNNING_HTML = (updateUrl, portalUrl) => `<!DOCTYPE html>
 
           <tr>
             <td style="padding:20px 32px;border-top:1px solid #f1f5f9;text-align:center;">
-              <p style="margin:0;font-size:12px;color:#94a3b8;line-height:1.6;">
-                DeutschMeister · <a href="https://deutsch-meister.de" style="color:#94a3b8;">deutsch-meister.de</a>
+              <p style="margin:0;font-size:12px;color:${BRAND.graphite};line-height:1.6;">
+                DeutschMeister · <a href="https://deutsch-meister.de" style="color:${BRAND.graphite};">deutsch-meister.de</a>
               </p>
             </td>
           </tr>

@@ -32,3 +32,19 @@ export function resolveModelltestGate(slug) {
   const level = COURSE_TEST_LEVELS.get(slug);
   return level ? { gateLevel: level } : null;
 }
+
+/**
+ * Does a LIVE account trial open this mock exam? The one rule (owner, 2026-12-10):
+ * the mock of an exam TRACK whose gate level is a B level. Never a course test,
+ * never an A-level track. `trialWindowOpen` is SubscriptionContext.trialWindowOpen(): the
+ * verified account's stored trial dates are still running, also after a purchase (owner, 2026-12-10);
+ * isInFreeTrial() is not used, it ends at purchase. Anything but `true` (unverified, expired,
+ * signed out) is closed. Every guard, plan and lock badge asks this function.
+ */
+export function isBLevelMockTrack(slug) {
+  return EXAM_TRACKS.some((t) => t.slug === slug) && /^b/.test(resolveModelltestGate(slug)?.gateLevel || '');
+}
+
+export function trialOpensMock(slug, trialWindowOpen) {
+  return trialWindowOpen === true && isBLevelMockTrack(slug);
+}

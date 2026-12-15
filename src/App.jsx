@@ -20,7 +20,7 @@ import TrialBanner from './components/TrialBanner';
 import FloatingIntroButton from './components/FloatingIntroButton';
 import SessionTimeoutModal from './components/SessionTimeoutModal';
 import { useSessionTimeout } from './hooks/useSessionTimeout';
-import { chromeFor, resetDashboardScroll } from './lib/chrome.js';
+import { chromeFor, focusMainOnRouteChange, resetDashboardScroll, tabTitleAfterNavigation } from './lib/chrome.js';
 import { useLessonLang } from './lib/lesson/lessonLang.js';
 import { Loader2 } from 'lucide-react';
 
@@ -116,10 +116,17 @@ function Shell() {
   useLayoutEffect(() => {
     const from = previousPath.current;
     previousPath.current = pathname;
+    // A screen with no <SEO> must not keep the previous page's tab title (CMP-006).
+    const tabTitle = tabTitleAfterNavigation(from, pathname);
+    if (tabTitle) document.title = tabTitle;
     // A pushed dashboard link starts a new task. Leave Back, in-page links
     // and task-specific focus (e.g. Speaking) to their own restoration.
     if (resetDashboardScroll(from, pathname, hash, navigationType)) {
       window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    // Land screen-reader and keyboard users on the new screen (NAV-001).
+    if (focusMainOnRouteChange(from, pathname, hash, navigationType)) {
+      document.getElementById('main')?.focus({ preventScroll: true });
     }
   }, [pathname, hash, navigationType]);
   const [lessonLang] = useLessonLang();

@@ -74,14 +74,14 @@ const HUB_COPY = {
     intro:
       'Das Goethe-Zertifikat B1 besteht aus vier einzeln ablegbaren Modulen — Sie können also gezielt das Modul trainieren, das Ihnen fehlt. So decken Sie jedes Modul mit DeutschMeister ab.',
     focus:
-      `Die Modulstruktur ist Ihre Chance: Wer weiß, welches Modul wackelt, übt effizienter. Der Einstufungstest zeigt Ihnen in etwa ${PLACEMENT_TEST_MINUTES} Minuten, wo Sie ungefähr stehen.`,
+      `Die Modulstruktur ist eine Chance: Wer weiß, welches Modul wackelt, übt effizienter. Der Einstufungstest zeigt in etwa ${PLACEMENT_TEST_MINUTES} Minuten, wo man ungefähr steht.`,
   },
   dtz: {
     title: 'DTZ Vorbereitung online | DeutschMeister',
     description:
       'DTZ (Deutsch-Test für Zuwanderer) online vorbereiten: Alltagsdeutsch A2–B1, Hörtraining mit Dialogen, Brieftraining und KI-Sprechen — Einstufungstest kostenlos.',
     intro:
-      'Der DTZ prüft Alltagsdeutsch auf zwei Niveaus gleichzeitig (A2–B1) — Ihr Ergebnis hängt davon ab, wie sicher Sie auf B1 antwortest. Dieser Weg durch DeutschMeister zielt genau darauf.',
+      'Der DTZ prüft Alltagsdeutsch auf zwei Niveaus gleichzeitig (A2–B1) — Ihr Ergebnis hängt davon ab, wie sicher Sie auf B1 antworten. Dieser Weg durch DeutschMeister zielt genau darauf.',
     focus:
       'Der DTZ belohnt Alltagsroutine: Ansagen verstehen, Briefe schreiben, über den eigenen Alltag sprechen. Genau diese Situationen enthalten die Hör-Dialoge und Sprechmissionen.',
   },
@@ -140,7 +140,7 @@ function buildPath(track) {
       ? [{
           eyebrow: 'Schritt 5 · Schreiben',
           title: 'Der Brief, den die Prüfung will',
-          body: 'Schreib die Prüfungsaufgabe (Brief/E-Mail mit Leitpunkten) und die KI bewertet nach den vier Kriterien — Aufgabe, Aufbau, Korrektheit, Wortschatz — mit konkreten Korrekturen.',
+          body: 'Schreiben Sie die Prüfungsaufgabe (Brief/E-Mail mit Leitpunkten); die KI bewertet nach den vier Kriterien — Aufgabe, Aufbau, Korrektheit, Wortschatz — mit konkreten Korrekturen.',
           href: `/schreiben/${track.slug}`,
           linkLabel: 'Schreibtraining öffnen',
         }]

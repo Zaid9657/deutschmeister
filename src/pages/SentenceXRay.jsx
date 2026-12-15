@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import ReportProblemLink from '../components/ReportProblemLink.jsx';
 import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Scan, ArrowRight, Loader2, AlertCircle, ChevronDown, ChevronUp, Type, Sparkles, Eye, Crown } from 'lucide-react';
@@ -11,6 +12,7 @@ import { FREE_LEKTION_LABEL, FREE_LEVEL_LABEL } from '../data/marketing.js';
 import { getAttribution } from '../lib/attribution';
 import { getOrCreateAnonId, isLikelyCrawler, xraySource, XRAY_OFFER } from '../lib/xray.js';
 import { grammarTopicLink } from '../lib/xrayTopics.js';
+import { xrayFailureIsOurs } from '../lib/aiFailure.js';
 import { topics as grammarTopics } from '../../grammar-content-cache.json';
 import { withTimeout } from '../utils/withTimeout';
 import Button from '../components/ui/Button.jsx';
@@ -370,6 +372,8 @@ const SentenceXRay = () => {
   const [result, setResult]           = useState(null);
   const [loading, setLoading]         = useState(false);
   const [error, setError]             = useState(null);
+  // True when the failure is ours (server, provider, network), not a sentence the learner can change.
+  const [errorOurs, setErrorOurs] = useState(false);
   const [selectedWord, setSelectedWord] = useState(null);
   const [limitReached, setLimitReached] = useState(null); // { tier, limit }
   const [usage, setUsage]             = useState(null);   // { tier, limit, usedToday, remaining }
@@ -394,7 +398,7 @@ const SentenceXRay = () => {
     if (data?.code?.startsWith('upstream_')) {
       return 'Sentence X-Ray is temporarily unavailable — this one is on us, not your sentence. Please try again in a few minutes.';
     }
-    if (status >= 500) {
+    if (xrayFailureIsOurs(status, data)) {
       return 'Sentence X-Ray is temporarily unavailable. Please try again in a few minutes.';
     }
     return data?.error || 'Analysis failed. Please try again.';
@@ -445,7 +449,9 @@ const SentenceXRay = () => {
       }
 
       if (!res.ok) {
-        throw new Error(failureMessage(res.status, data));
+        const failure = new Error(failureMessage(res.status, data));
+        failure.learner = !xrayFailureIsOurs(res.status, data);
+        throw failure;
       }
       // A 200 without a word list is not a result: rendering it would crash
       // the page on result.words.map (cross-check AI-20).
@@ -457,6 +463,7 @@ const SentenceXRay = () => {
       if (data.usage) setUsage(data.usage);
     } catch (err) {
       setError(err.message || 'Something went wrong. Please try again.');
+      setErrorOurs(!err.learner);
     } finally {
       analysisInFlight.current = false;
       setLoading(false);
@@ -617,6 +624,11 @@ const SentenceXRay = () => {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Our failure: one click to tell us (OPS-006). Outside the alert card, on the page ground. */}
+        {error && errorOurs && (
+          <p className="-mt-3 mb-6"><ReportProblemLink topic="technical" /></p>
+        )}
 
         {/* Limit reached */}
         <AnimatePresence>

@@ -6,6 +6,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { FREE_LEVEL_LABEL, LEVEL_COUNT, LEVELS, PODCAST_EPISODE_COUNT, TRIAL_DAYS } from '../src/data/marketing.js';
+import { PODCAST_ACCESS_FAQ, PODCAST_ACCESS_SERIES } from '../src/data/podcastAccess.js';
+import { SELLABLE_LEVELS } from '../src/data/pricing.js';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
@@ -28,6 +30,7 @@ const reactData = reactSource.match(/structuredData=\{([\s\S]*?)\}\s*\/>/);
 assert.ok(reactData, 'expected the podcast page to pass structuredData to SEO');
 const reactSchemas = runInNewContext(`(${reactData[1]})`, {
   FREE_LEVEL_LABEL, LEVEL_COUNT, LEVEL_ORDER: LEVELS.map((level) => level.code), PODCAST_EPISODE_COUNT, TRIAL_DAYS,
+  PODCAST_ACCESS_FAQ, PODCAST_ACCESS_SERIES,
 });
 
 function checkAccessClaim(text) {
@@ -36,7 +39,11 @@ function checkAccessClaim(text) {
   assert.ok(text.includes(`${TRIAL_DAYS}-day trial`), 'derive the trial period from marketing.js');
   assert.match(text, /qualifying existing subscription/);
   assert.match(text, /course covering (?:that|the) level/);
-  assert.doesNotMatch(text, /all podcasts are free|other levels require a free account/i);
+  assert.match(text, /adds AI tools only; it does not open more podcast levels/);
+  assert.equal(text, PODCAST_ACCESS_FAQ, 'one derived sentence on every path');
+  assert.ok(text.includes('A1.2') && SELLABLE_LEVELS.includes('a1.2'), 'the on-sale level is derived, not typed');
+  assert.ok(!text.includes('A2.1'), 'a level that is not on sale is not offered');
+  assert.doesNotMatch(text, /all podcasts are free|other levels require a free account|available during the/i);
 }
 
 test('podcast FAQ and metadata explain free and entitled access on both render paths', () => {
@@ -48,7 +55,8 @@ test('podcast FAQ and metadata explain free and entitled access on both render p
     assert.equal(series.isAccessibleForFree, false, 'the whole catalogue is not free');
     assert.equal(series.numberOfEpisodes, PODCAST_EPISODE_COUNT);
     assert.ok(series.description.includes(`${FREE_LEVEL_LABEL} is free`));
-    assert.match(series.description, /higher levels require a live trial, a purchased course or a qualifying existing subscription/);
+    assert.ok(series.description.endsWith(PODCAST_ACCESS_SERIES), series.description);
+    assert.match(series.description, /other levels need a purchased course covering that level \(on sale today: [A-B0-9., ]+\) or a qualifying existing subscription that started before 10 November 2026/i);
   }
   const accessAnswer = prerenderSchemas.find((schema) => schema['@type'] === 'FAQPage')
     .mainEntity.find((entry) => entry.name === 'Are the German podcasts free?').acceptedAnswer.text;

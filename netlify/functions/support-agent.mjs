@@ -336,6 +336,13 @@ async function handleClaimedMessage(ctx, ticket, analysis, plan) {
 
 // ─── handler ─────────────────────────────────────────────────────────────────
 
+/** Counts only: no ticket reference, subject, reason or error text. */
+export function briefReport(report) {
+  const counts = {};
+  for (const [k, v] of Object.entries(report)) if (Array.isArray(v)) counts[k] = v.length;
+  return { mode: report.mode, dry: report.dry, open: report.open, counts };
+}
+
 /** The whole run, every dependency injectable (tests pass a fake db, fetch and clock). */
 export async function runSupportAgent({ event = {}, env = process.env, db = serviceClient, fetchImpl = globalThis.fetch, now = new Date(), clock = Date.now } = {}) {
   const started = clock();
@@ -360,7 +367,9 @@ export async function runSupportAgent({ event = {}, env = process.env, db = serv
   try { payload = JSON.parse(event.body || '{}'); } catch { /* ignore */ }
   const isScheduled = typeof payload?.next_run === 'string';
   const secretOk = Boolean(env.CAMPAIGN_SECRET) && qs.secret === env.CAMPAIGN_SECRET;
-  if (!isScheduled && !secretOk) {
+  // SEC-001: next_run is forgeable, so it never unlocks dry/preview output; that needs the real secret.
+  const wantsDiagnostics = qs.dry !== undefined || qs.preview !== undefined;
+  if (!secretOk && (!isScheduled || wantsDiagnostics)) {
     console.warn('[support-agent] rejected unauthenticated invocation');
     return reply(401, { error: 'Unauthorized' });
   }
@@ -388,7 +397,7 @@ export async function runSupportAgent({ event = {}, env = process.env, db = serv
       : [];
   } catch (e) {
     console.error('[support-agent] could not read tickets:', e.message);
-    return reply(500, { mode: gates.mode, error: e.message });
+    return reply(500, secretOk ? { mode: gates.mode, error: e.message } : { mode: gates.mode, failed: true });
   }
 
   const report = {
@@ -426,7 +435,8 @@ export async function runSupportAgent({ event = {}, env = process.env, db = serv
 
   const { previews, ...logged } = report;
   console.log('[support-agent]', JSON.stringify({ ...logged, previews: previews.length }));
-  return reply(200, report);
+  // SEC-001: ticket references, reasons and error text only for a caller who holds the secret.
+  return reply(200, secretOk ? report : briefReport(report));
 }
 
 // A literal on purpose: Netlify reads the cron out of this call statically.

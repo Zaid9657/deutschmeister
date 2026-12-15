@@ -44,8 +44,10 @@
 // left unclaimed. Dry run: ?dry=1 with the campaign secret reports counts.
 
 import { schedule } from '@netlify/functions';
+import { recordMailFailure } from './_shared/mailFailure.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { BRAND, emailHeader, ctaCell } from './_shared/brand.mjs';
+import { htmlToText } from './_shared/plainText.mjs';
 import { isBlockedEmail } from './_shared/emailHygiene.mjs';
 import { fetchOptedOutIds } from './_shared/emailOptOut.mjs';
 import { continueToken, TOKEN_TTL_DAYS } from './confirm-continue.mjs';
@@ -104,7 +106,7 @@ export const bodyHtml = (continueUrl) => `<!DOCTYPE html>
         <tr>${emailHeader()}</tr>
         <tr>
           <td style="padding:36px 32px 28px;">
-            ${P('You created a DeutschMeister account a while ago, and the last step — confirming your email — never happened. Until it does, the login page will keep turning you away, which is a frustrating way to not learn German.')}
+            ${P('You started a DeutschMeister account, and the last step — confirming your email — hasn\'t happened yet. Until it does, the login page will keep turning you away, which is a frustrating way to not learn German.')}
             ${P(`The button below finishes it: one click confirms your address and signs you straight in. No password hunt, no digging for an old email.`)}
             <table cellpadding="0" cellspacing="0" style="margin:28px 0;">
               <tr>${ctaCell(continueUrl, 'Activate my account →')}</tr>
@@ -260,6 +262,7 @@ async function sendWelcomes(resendKey, { dry = false } = {}) {
     return { sent: claimed.length, failed: 0 };
   } catch (err) {
     console.error('[confirmation-nudge] welcome batch failed:', err.message);
+    await recordMailFailure(supabase, { job: 'confirmation-nudge', kind: WELCOME_KIND, claimed: claimed.length, error: err });
     return { sent: 0, failed: claimed.length };
   }
 }
@@ -291,7 +294,9 @@ const innerHandler = async (event) => {
   try { bodyPayload = JSON.parse(event.body || '{}'); } catch { /* ignore */ }
   const isScheduled = typeof bodyPayload.next_run === 'string';
   const secretOk = Boolean(CAMPAIGN_SECRET) && qs.secret === CAMPAIGN_SECRET;
-  if (!isScheduled && !secretOk) {
+  // SEC-001: next_run is forgeable, so it never unlocks dry/preview output; that needs the real secret.
+  const wantsDiagnostics = qs.dry !== undefined || qs.preview !== undefined;
+  if (!secretOk && (!isScheduled || wantsDiagnostics)) {
     console.warn('[confirmation-nudge] rejected unauthenticated invocation');
     return { statusCode: 401, body: JSON.stringify({ error: 'Unauthorized' }) };
   }
@@ -354,13 +359,17 @@ const innerHandler = async (event) => {
     return { statusCode: 200, body: JSON.stringify({ enabled: true, dry: false, sent: 0, failed: 0, welcome }) };
   }
 
-  const items = claimed.map((r) => ({
-    from: FROM_ADDRESS,
-    to: [r.email],
-    reply_to: 'zaid@deutsch-meister.de',
-    subject: SUBJECT,
-    html: bodyHtml(continueUrl(r.id)),
-  }));
+  const items = claimed.map((r) => {
+    const html = bodyHtml(continueUrl(r.id));
+    return {
+      from: FROM_ADDRESS,
+      to: [r.email],
+      reply_to: 'zaid@deutsch-meister.de',
+      subject: SUBJECT,
+      html,
+      text: htmlToText(html),
+    };
+  });
 
   let sent = 0;
   let failed = 0;
@@ -370,6 +379,7 @@ const innerHandler = async (event) => {
   } catch (err) {
     failed = items.length;
     console.error('[confirmation-nudge] batch failed:', err.message);
+    await recordMailFailure(supabase, { job: 'confirmation-nudge', kind: 'confirm_nudge', claimed: items.length, error: err });
   }
 
   const result = { enabled: true, dry: false, sent, failed, welcome };

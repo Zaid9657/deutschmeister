@@ -5,13 +5,13 @@
 // renders MOCK_DISCLAIMER_DE; "Kurzversion" stays in the title; scores are
 // Richtwert only.
 //
-// THE SCALED-EXAM CAVEAT, which the intro must always carry: the DTZ has no
-// simple pass mark. It tests A2 and B1 at once and the certificate states a
-// level PER SECTION (see astro-site/src/data/guides/dtz.js, factsCheckedOn
-// there). The 60% line below is therefore only this trainer's Richtwert for
-// "on track for the B1 band" — the result screen already labels every score
-// Richtwert, and the intro says explicitly that the real exam reports levels,
-// not pass/fail.
+// THE SCALED-EXAM CAVEAT, which the intro must always carry: the DTZ tests A2
+// and B1 at once. The real exam gives three partial results (Hören und Lesen
+// together, Schreiben, Sprechen), each B1, A2 or below A2, and from them a
+// certificate A2 or B1; below A2 there is no certificate but an Ergebnisbogen
+// (see astro-site/src/data/guides/dtz.js, factsCheckedOn there). The 60% line
+// below is therefore only this trainer's Richtwert for "on track for the B1
+// band" — the result screen already labels every score Richtwert.
 //
 // Shape notes: task styles mirror the DTZ's everyday-Germany register —
 // situation→ad matching (Kataloge/Anzeigen), detail questions on an official
@@ -22,32 +22,35 @@ export const dtzMock = {
   title: 'DTZ Übungstest (Kurzversion)',
   intro:
     'Lesen und Hören werden automatisch ausgewertet, der Brief kommt mit Aufgabe und Selbstcheck. ' +
-    'Wichtig: Der echte DTZ kennt kein einfaches Bestehen — er weist pro Prüfungsteil aus, ob du A2- oder ' +
-    'B1-Niveau erreicht hast. Die Prozentgrenze hier ist nur ein Richtwert dafür, ob du auf B1-Kurs bist.',
+    'Wichtig: Der echte DTZ ermittelt drei Teilergebnisse (B1, A2 oder unter A2) und daraus ein Zertifikat A2 oder B1. ' +
+    'Unter A2 gibt es kein Zertifikat. Die Prozentgrenze hier ist nur ein Richtwert dafür, ob Sie auf B1-Kurs sind.',
   passPercent: 60,
 
-  // The DTZ is scaled — the certificate states A2 or B1 per section, there is
-  // no documented pass mark. The generic result copy speaks of the
-  // "dokumentierte 60%-Grenze", which would be a false claim here, so this
-  // module overrides the verdict wording (rendered by ModelltestResult).
+  // The DTZ is scaled — three partial results (B1, A2 or below A2) give a
+  // certificate A2 or B1. The thresholds are published by g.a.s.t. (Hören und
+  // Lesen 20/33 of 45 items, Schreiben 7/15 of 20 points, Sprechen 35/75 of 100
+  // points: DTZ Übungssatz 1, Oktober 2026), but none of them is this trainer's
+  // 60% line. The generic result copy speaks of the "dokumentierte 60%-Grenze",
+  // which would be a false claim here, so this module overrides the verdict
+  // wording (rendered by ModelltestResult).
   verdictCopyDe: {
     solide: {
       title: 'Auf B1-Kurs — mit Puffer',
       body:
-        'In den automatisch ausgewerteten Teilen liegst du deutlich über dem 60%-Richtwert dieses Trainers für das B1-Band. ' +
-        'Der echte DTZ vergibt pro Prüfungsteil ein Niveau (A2 oder B1) statt einer Bestehensgrenze — halte das Niveau und übe weiter Schreiben und Sprechen.',
+        'In den automatisch ausgewerteten Teilen liegen Sie deutlich über dem 60%-Richtwert dieses Trainers für das B1-Band. ' +
+        'Der echte DTZ ermittelt drei Teilergebnisse (B1, A2 oder unter A2) und daraus ein Zertifikat A2 oder B1 — halten Sie das Niveau und üben Sie weiter Schreiben und Sprechen.',
     },
     knapp: {
       title: 'Auf B1-Kurs — aber ohne Puffer',
       body:
-        'Du liegst über dem 60%-Richtwert dieses Trainers für das B1-Band, aber knapp. Der echte DTZ vergibt pro Prüfungsteil ein Niveau (A2 oder B1) — ' +
+        'Sie liegen über dem 60%-Richtwert dieses Trainers für das B1-Band, aber knapp. Der echte DTZ ermittelt drei Teilergebnisse (B1, A2 oder unter A2) — ' +
         'mehr Puffer heißt: eher B1 in jedem Teil, auch an einem schwachen Tag.',
     },
     'nicht-bereit': {
       title: 'Noch unter dem B1-Richtwert',
       body:
-        'In den automatisch ausgewerteten Teilen liegst du unter dem 60%-Richtwert dieses Trainers für das B1-Band. Kein Urteil: Der echte DTZ vergibt pro ' +
-        'Prüfungsteil ein Niveau (A2 oder B1), und ein Ergebnis unter B1 ist kein Durchfallen — sieh dir unten an, welcher Teil die meisten Punkte gekostet hat.',
+        'In den automatisch ausgewerteten Teilen liegen Sie unter dem 60%-Richtwert dieses Trainers für das B1-Band. Kein Urteil: Auch mit einem Ergebnis unter B1 können Sie im echten DTZ noch ein ' +
+        'A2-Zertifikat bekommen. Unter A2 — und immer, wenn „Sprechen" unter A2 liegt — gibt es kein Zertifikat. Sehen Sie sich unten an, welcher Teil die meisten Punkte gekostet hat.',
     },
   },
 
@@ -57,12 +60,12 @@ export const dtzMock = {
       title: 'Lesen',
       minutes: 25,
       instructions:
-        'Teil 1: Welche Anzeige passt zu welcher Situation? Zwei Anzeigen bleiben übrig. Teil 2: Lies den Brief und wähl die richtige Antwort.',
+        'Anzeigen zuordnen: Welche Anzeige passt zu welcher Situation? Zwei Anzeigen bleiben übrig. In der Prüfung passt für eine Situation keine Anzeige. Brief der Stadtwerke: Lesen Sie den Brief und wählen Sie die richtige Antwort.',
       parts: [
         {
           key: 'lesen-1',
           type: 'matching',
-          label: 'Teil 1 · Anzeigen zuordnen',
+          label: 'Anzeigen zuordnen (in der Prüfung: Lesen Teil 2)',
           options: [
             { key: 'a', label: 'Bürgeramt: Termine jetzt bequem online buchen unter www.stadt.example/termine — ohne Wartezeit am Schalter.' },
             { key: 'b', label: 'Deutschkurs mit Kinderbetreuung: vormittags 9–12 Uhr, Betreuung für Kinder ab 1 Jahr im Haus. Jetzt anmelden.' },
@@ -99,7 +102,7 @@ export const dtzMock = {
         {
           key: 'lesen-2',
           type: 'mc-group',
-          label: 'Teil 2 · Ein Brief vom Amt',
+          label: 'Ein Brief der Stadtwerke',
           text:
             'Stadtwerke Musterstadt\n\nSehr geehrter Herr Rahimi,\n\nam Dienstag, den 14. November, lesen wir zwischen 8 und 16 Uhr die Wasserzähler in Ihrem Haus ab. Bitte sorgen Sie dafür, dass unser Mitarbeiter den Zähler in Ihrer Wohnung erreichen kann. Wenn Sie an diesem Tag nicht zu Hause sind, können Sie den Zählerstand auch selbst ablesen und uns bis zum 21. November über unser Online-Formular mitteilen. Bitte beachten Sie: Wenn wir bis zu diesem Datum keinen Zählerstand haben, müssen wir Ihren Verbrauch schätzen. Das kann zu einer höheren Rechnung führen.\n\nMit freundlichen Grüßen\nIhre Stadtwerke',
           items: [
@@ -142,7 +145,7 @@ export const dtzMock = {
       title: 'Hören',
       minutes: 15,
       instructions:
-        'Zwei Hörübungen mit Muttersprachler-Dialogen — eine auf A2-, eine auf B1-Niveau, wie die gestufte Prüfung selbst. Du kannst jede Aufnahme nur begrenzt oft abspielen.',
+        'Zwei Hörübungen mit Muttersprachler-Dialogen — eine auf A2-, eine auf B1-Niveau, wie die gestufte Prüfung selbst. Sie können jede Aufnahme nur begrenzt oft abspielen.',
       parts: [
         {
           key: 'hoeren-1',
@@ -169,7 +172,7 @@ export const dtzMock = {
       title: 'Schreiben',
       minutes: 25,
       instructions:
-        'Schreib einen halbformellen Brief (ca. 80–100 Wörter) und behandle alle drei Leitpunkte. Dieser Teil wird nicht automatisch bewertet — nutze den Selbstcheck.',
+        'Schreiben Sie einen halbformellen Brief (ca. 80–100 Wörter) und behandeln Sie alle drei Leitpunkte. Im echten DTZ wählen Sie eine von zwei Aufgaben mit vier Leitpunkten; eine Wortzahl nennt die Prüfung nicht. Die Wortzahl hier ist nur ein Übungsziel. Dieser Teil wird nicht automatisch bewertet — nutzen Sie den Selbstcheck.',
       parts: [
         {
           key: 'schreiben-1',

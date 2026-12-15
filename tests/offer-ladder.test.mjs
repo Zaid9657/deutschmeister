@@ -51,7 +51,7 @@ test('exam rights survive AI expiry, include no extra paid level or course final
   const source = read('src/components/ExamSubscriptionGuard.jsx');
   const expression = source.match(/const canOpen = ([^;]+);/)[1];
   for (const examSlug of ['start-deutsch-1', 'abschlusstest-a1-2', 'telc-b1', 'no-such-exam']) {
-    const result = vm.runInNewContext(expression, { examAccess: false, ownsExamProgramme, purchases: [active('a1_exam_pack')], examSlug });
+    const result = vm.runInNewContext(expression, { examAccess: false, ownsExamProgramme, purchases: [active('a1_exam_pack')], examSlug, trialMock: false, ownResult: false });
     assert.equal(result, examSlug === 'start-deutsch-1');
   }
 });
@@ -78,7 +78,7 @@ test('bundle ownership requires the exam pack too, and a legacy all-level purcha
   for (const key of ['a1_exam_pack', 'a1_complete', 'course_a1_2']) assert.equal(ownsCheckoutProduct(key, [active('all_access')]), true);
   const lib = loadLevelAccess();
   for (const p of Object.values(OFFER_PRODUCTS)) {
-    assert.equal(lib.ownedProductHome(snapshot([active(p.key)]), p.key), `https://deutsch-meister.de${p.home}`);
+    assert.equal(lib.ownedProductHome(snapshot([active(p.key)]), p.key), p.home);
     assert.equal(lib.ownedProductHome(snapshot([active('course_alle')]), p.key), null);
   }
 });
@@ -91,15 +91,15 @@ test('static product doors protect owners before load and at click time, and sig
     const page = runCourseCheckout({ body, snapshot: snapshot([active(p.key)]) });
     assert.equal(buy.disabled, true);
     await page.settle();
-    assert.equal(wrapper.children[0].href, `https://deutsch-meister.de${p.home}`);
+    assert.equal(wrapper.children[0].href, p.home);
     await buy.click();
     assert.equal(page.opened.length, 0);
-    assert.equal(page.location.href, `https://deutsch-meister.de${p.home}`);
+    assert.equal(page.location.href, p.home);
     const guestBuy = buyButton(p.key);
     const guest = runCourseCheckout({ body: new FakeElement('body', {}, [guestBuy]), signedIn: false });
     await guest.settle(); await guestBuy.click();
     assert.equal(guest.stored.get('dm_buy_intent'), p.key);
-    assert.equal(guest.location.href, 'https://deutsch-meister.de/signup');
+    assert.equal(guest.location.href, '/signup');
   }
 });
 

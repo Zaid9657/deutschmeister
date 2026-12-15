@@ -45,7 +45,7 @@ function startup(path, name, { delayMic = false, delayAuth = false } = {}) {
     },
     console: { error() {}, warn() {} }, loadMeta() {},
   };
-  for (const key of ['setStarting', 'setStartError', 'setSession', 'setPhase', 'setStage', 'setError', 'setEvaluation']) {
+  for (const key of ['setStarting', 'setStartError', 'setSession', 'setPhase', 'setStage', 'setError', 'setErrorKind', 'setEvaluation']) {
     context[key] = (value) => updates.push({ key, value });
   }
   const run = vm.runInNewContext(`${action}; ${name}`, context);

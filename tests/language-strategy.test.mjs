@@ -87,7 +87,7 @@ test('a guide is German unless it says otherwise', async () => {
 });
 
 // Both walks of 2026-11-25: every course screen had the site's title, `lang` stayed "en" in Deutsch-Modus and the skip link was English.
-test('a course screen names itself in the tab, says its language, and its skip link follows Deutsch-Modus', () => {
+test('a course screen names itself in the tab, says its language, and its skip link follows Deutsch-Modus', async () => {
   const titled = {
     'src/pages/lesson/LessonPlayerPage.jsx': /useScreenTitle\(lektion && /,
     'src/pages/lesson/CheckpointPage.jsx': /useScreenTitle\(checkpoint && /,
@@ -98,7 +98,11 @@ test('a course screen names itself in the tab, says its language, and its skip l
   };
   for (const [file, call] of Object.entries(titled)) assert.match(read(file), call, file);
   const hook = read('src/hooks/useScreenTitle.js');
-  assert.match(hook, /document\.title = `\$\{title\} \| DeutschMeister`/);
+  // The title text is built by a pure helper since the tab-title hardening (CMP-006); pin the result, not the source line.
+  assert.match(hook, /document\.title = set;/);
+  assert.match(hook, /const set = screenTitleOf\(title\);/);
+  const { screenTitleOf } = await import('../src/lib/screenTitle.js');
+  assert.equal(screenTitleOf('Lektion 3'), 'Lektion 3 | DeutschMeister');
   assert.match(hook, /document\.documentElement\.lang = lang/);
   assert.equal(hook.match(/return \(\) => \{/g).length, 2, 'both are put back when the screen goes');
   const app = read('src/App.jsx');

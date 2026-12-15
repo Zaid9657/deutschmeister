@@ -58,7 +58,7 @@ function slides({ onComplete, write = () => Promise.resolve({ error: null }), wi
 }
 
 test('show me around completes the state controlling the onboarding gate', async () => {
-  assert.match(read('src/components/onboarding/OnboardingGate.jsx'), /<IntroSlides onComplete=\{completeOnboarding\} \/>/);
+  assert.match(read('src/components/onboarding/OnboardingGate.jsx'), /<IntroSlides onComplete=\{completeOnboarding\}( requestedPath=\{requestedPath\})? \/>/);
   const exits = [];
   const s = slides({ onComplete: async (destination) => { exits.push(destination); } });
   await s.handleSkip();

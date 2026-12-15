@@ -76,7 +76,7 @@ test('the lines that were wrong are caught, the true ones are not', () => {
   ]) assert.ok(caught(t), t);
   for (const t of [
     'Start A1.1 free — no account', 'Start {FREE_LEVEL_LABEL} free', 'Lektion 1 of the A1.1 course is free', 'A1.1 podcasts are free', 'all A1.1 grammar topics free',
-    'A1.1 course (Lektion 1 free)', 'Lektion 1 of A1.1 is free; AI Practice or any course purchase opens the rest.', 'Alle Lektionen', 'Lektion 1 of A1.1 stays free after the trial.',
+    'A1.1 course (Lektion 1 free)', 'Lektion 1 of A1.1 is free; the rest opens when you buy this course.', 'Alle Lektionen', 'Lektion 1 of A1.1 stays free after the trial.',
   ]) assert.ok(!caught(t), t);
 });
 

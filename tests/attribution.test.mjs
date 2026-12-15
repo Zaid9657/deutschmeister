@@ -132,7 +132,12 @@ test('our own site, empty referrers and direct visits never attribute', () => {
   assert.equal(stored(), null, 'an internal navigation must not write a record');
   assert.equal(api.classifyReferrer(''), null);
   assert.equal(api.classifyReferrer('https://www.deutsch-meister.de/'), null);
-  assert.equal(api.classifyReferrer('https://deploy-preview-1--dm.netlify.app/'), null);
+  assert.equal(api.classifyReferrer('https://deutschmeister-zaid.netlify.app/'), null);
+  assert.equal(api.classifyReferrer('https://deploy-preview-1--deutschmeister-zaid.netlify.app/'), null);
+  assert.equal(api.classifyReferrer('https://main--deutschmeister-zaid.netlify.app/pricing/'), null);
+  // Another site on netlify.app is not ours: it is a referral like any other host.
+  assert.deepEqual({ ...api.classifyReferrer('https://some-blog.netlify.app/post') }, { source: 'some-blog.netlify.app', medium: 'referral' });
+  assert.deepEqual({ ...api.classifyReferrer('https://xdeutschmeister-zaid.netlify.app/') }, { source: 'xdeutschmeister-zaid.netlify.app', medium: 'referral' });
   assert.equal(api.parse('', '', '/'), null);
   assert.equal(api.parse('?utm_medium=social', '', '/'), null, 'a medium without a source is not an attribution');
 });
@@ -183,4 +188,88 @@ test('the weekly truth mail renders the acquisition line and tolerates its absen
   assert.ok(withAq.includes('Acquisition (first-touch source): signups 7d {"telegram":12,"untracked":3}'));
   assert.ok(withAq.includes('course sales 30d {"telegram":2}'));
   assert.ok(!renderSummary(base, null).includes('Acquisition'));
+});
+
+// SEO-005 (website programme, 2026-12): the Google host regex matched every
+// subdomain, so a return from "Continue with Google" (accounts.google.com) or
+// from webmail (mail.google.com) was recorded as Google organic search.
+test('Google sign-in and Gmail returns are not Google organic search', () => {
+  const { api } = load();
+  const c = (u) => api.classifyReferrer(u) && { ...api.classifyReferrer(u) };
+  assert.equal(c('https://accounts.google.com/'), null, 'a sign-in return is no acquisition touch at all');
+  assert.deepEqual(c('https://mail.google.com/'), { source: 'gmail', medium: 'email' });
+  for (const host of ['docs.google.com', 'drive.google.com', 'classroom.google.com']) {
+    assert.deepEqual(c(`https://${host}/`), { source: host, medium: 'referral' }, host);
+  }
+  // Real search hosts are unchanged.
+  for (const host of ['www.google.com', 'google.de', 'www.google.co.uk', 'encrypted.google.com']) {
+    assert.deepEqual(c(`https://${host}/`), { source: 'google', medium: 'organic' }, host);
+  }
+  // A first visit that arrives from the Google sign-in screen stores no source.
+  assert.equal(load({ referrer: 'https://accounts.google.com/', path: '/login' }).stored(), null);
+  const mail = load({ referrer: 'https://mail.google.com/', path: '/' }).stored();
+  assert.equal(mail.first.source, 'gmail');
+  assert.equal(mail.first.medium, 'email');
+  assert.ok(!/gclid|fbclid/i.test(JSON.stringify(mail)), 'no click ids');
+});
+
+// SEO-005 review: close the class with a rule, not two host ids. A sign-in
+// return from any accounts.<search host> is no touch; webmail on a search-engine
+// domain (mail.<search host>) is email, never organic search.
+test('accounts.* and mail.* subdomains of the search hosts are never organic search', () => {
+  const { api } = load();
+  const c = (u) => (api.classifyReferrer(u) ? { ...api.classifyReferrer(u) } : null);
+  for (const u of ['https://accounts.google.de/', 'https://accounts.google.co.uk/signin', 'https://ACCOUNTS.GOOGLE.COM/o/oauth2', 'https://accounts.google.com.au/']) {
+    assert.equal(c(u), null, u);
+  }
+  assert.deepEqual(c('https://mail.google.de/'), { source: 'gmail', medium: 'email' });
+  assert.deepEqual(c('https://mail.google.com/mail/u/0/'), { source: 'gmail', medium: 'email' });
+  assert.deepEqual(c('https://mail.yahoo.com/d/folders/1'), { source: 'yahoo-mail', medium: 'email' });
+  assert.deepEqual(c('https://mail.yahoo.co.jp/'), { source: 'yahoo-mail', medium: 'email' });
+  assert.deepEqual(c('https://mail.yandex.ru/'), { source: 'yandex-mail', medium: 'email' });
+  // Real search hosts stay organic.
+  for (const [u, source] of [['https://www.google.de/', 'google'], ['https://search.yahoo.com/search', 'yahoo'], ['https://yandex.ru/search', 'yandex'], ['https://www.bing.com/', 'bing'], ['https://duckduckgo.com/', 'duckduckgo']]) {
+    assert.deepEqual(c(u), { source, medium: 'organic' }, u);
+  }
+  // Look-alikes are plain referrals, not engines.
+  assert.deepEqual(c('https://accounts.google.com.evil.example/'), { source: 'accounts.google.com.evil.example', medium: 'referral' });
+  assert.deepEqual(c('https://mail.google.com.evil.example/'), { source: 'mail.google.com.evil.example', medium: 'referral' });
+});
+
+test('a Google sign-in return never overwrites an existing first or last touch', () => {
+  const stored = { first: { source: 'telegram', medium: 'social', at: '2026-12-01T00:00:00.000Z' }, last: { source: 'telegram', medium: 'social', at: '2026-12-01T00:00:00.000Z' } };
+  const after = load({ referrer: 'https://accounts.google.de/', path: '/login', stored }).stored();
+  assert.equal(after.first.source, 'telegram');
+  assert.equal(after.last.source, 'telegram');
+});
+
+// AN-004 (round 2): a ref without a medium that is followed on our own site is an
+// on-site door (medium onsite), not a social channel. Everything else is as before.
+test('own-site referrer + a bare ref is filed as medium onsite, with the label as source', () => {
+  const s = load({ search: '?ref=level-test', referrer: 'https://deutsch-meister.de/dashboard', path: '/signup' }).stored();
+  assert.equal(s.first.source, 'level-test');
+  assert.equal(s.first.medium, 'onsite');
+  assert.equal(s.first.referrer, null);
+  assert.equal(load({ search: '?ref=save-progress-first', referrer: 'https://www.deutsch-meister.de/course/a1.1' }).stored().first.medium, 'onsite');
+});
+
+test('an explicit utm_medium always wins, on our site or off it', () => {
+  const s = load({ search: '?ref=grammar&utm_medium=onsite&utm_content=modal-verbs', referrer: 'https://deutsch-meister.de/grammar/a1.2/modal-verbs/' }).stored();
+  assert.equal(s.first.source, 'grammar');
+  assert.equal(s.first.medium, 'onsite');
+  assert.equal(s.first.content, 'modal-verbs');
+  assert.equal(load({ search: '?ref=telegram&utm_medium=email', referrer: 'https://deutsch-meister.de/x' }).stored().first.medium, 'email');
+});
+
+test('a ref from outside or with no referrer keeps the social default', () => {
+  assert.equal(load({ search: '?ref=telegram', referrer: 'https://t.me/x' }).stored().first.medium, 'social');
+  assert.equal(load({ search: '?ref=telegram' }).stored().first.medium, 'social');
+});
+
+test('an on-site door never overwrites the first touch; it refreshes last as before', () => {
+  const touch = { source: 'google', medium: 'organic', at: '2026-12-01T00:00:00.000Z' };
+  const after = load({ search: '?ref=level-test', referrer: 'https://deutsch-meister.de/x', stored: { first: touch, last: touch } }).stored();
+  assert.equal(after.first.source, 'google');
+  assert.equal(after.last.source, 'level-test');
+  assert.equal(after.last.medium, 'onsite');
 });

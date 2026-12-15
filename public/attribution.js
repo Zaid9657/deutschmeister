@@ -42,14 +42,19 @@
     ['pinterest.com', 'pinterest'], ['pinterest.de', 'pinterest'],
   ];
   var SEARCH_HOSTS = [
-    [/(^|\.)google\.(?:[a-z]{2,3}|(?:com|co)\.[a-z]{2})$/, 'google'],
+    // Only Google's search hosts (google.*, www., encrypted., images., news.): the other
+    // subdomains are accounts, mail, docs, drive ... and are not a search visit.
+    [/^(?:(?:www|encrypted|images|news)\.)?google\.(?:[a-z]{2,3}|(?:com|co)\.[a-z]{2})$/, 'google'],
     [/(^|\.)bing\.com$/, 'bing'],
     [/(^|\.)duckduckgo\.com$/, 'duckduckgo'],
     [/(^|\.)ecosia\.org$/, 'ecosia'],
     [/(^|\.)yahoo\.(?:[a-z]{2,3}|(?:com|co)\.[a-z]{2})$/, 'yahoo'],
     [/(^|\.)yandex\.(?:[a-z]{2,3}|com\.[a-z]{2})$/, 'yandex'],
   ];
-  var OWN_HOSTS = ['deutsch-meister.de', 'localhost', '127.0.0.1', 'netlify.app'];
+  var OWN_HOSTS = ['deutsch-meister.de', 'localhost', '127.0.0.1'];
+  // Our own Netlify host and its branch and preview builds (main--<site>, deploy-preview-12--<site>).
+  // Any OTHER site on netlify.app is somebody else's page and counts as a referral.
+  var OWN_NETLIFY_SITE = 'deutschmeister-zaid.netlify.app';
 
   // An Android app that opens a link sends the referrer android-app://<package>,
   // and a package is a reversed domain (com.instagram.android, org.telegram.messenger).
@@ -80,6 +85,7 @@
   }
   function isOwn(host) {
     for (var i = 0; i < OWN_HOSTS.length; i++) if (endsWithHost(host, OWN_HOSTS[i])) return true;
+    if (host === OWN_NETLIFY_SITE || host.slice(-(OWN_NETLIFY_SITE.length + 2)) === '--' + OWN_NETLIFY_SITE) return true;
     return false;
   }
 
@@ -94,6 +100,18 @@
     var pkg = androidPackage(referrer);
     var host = pkg ? pkg.split('.').reverse().join('.') : hostOf(referrer || '');
     if (!host || isOwn(host)) return null;
+    // A search engine's own account and webmail subdomains are not search visits.
+    // accounts.<engine host> (a return from "Continue with Google") is our own sign-in,
+    // not a visit from anywhere; mail.<engine host> is webmail, i.e. email, like the Gmail app below.
+    var sub = /^(accounts|mail)\./.exec(host);
+    if (sub) {
+      var rest = host.slice(sub[0].length);
+      for (var k = 0; k < SEARCH_HOSTS.length; k++) {
+        if (!SEARCH_HOSTS[k][0].test(rest)) continue;
+        if (sub[1] === 'accounts') return null;
+        return { source: SEARCH_HOSTS[k][1] === 'google' ? 'gmail' : SEARCH_HOSTS[k][1] + '-mail', medium: 'email' };
+      }
+    }
     if (pkg && endsWithHost(host, 'google.com')) {
       for (var g = 0; g < GOOGLE_APPS.length; g++) {
         if (endsWithHost(host, GOOGLE_APPS[g][0])) return { source: GOOGLE_APPS[g][1], medium: GOOGLE_APPS[g][2] };
@@ -117,12 +135,15 @@
   function parse(search, referrer, path, now) {
     var params;
     try { params = new URLSearchParams(search || ''); } catch { params = new URLSearchParams(); }
+    var fromOwnSite = !!referrer && isOwn(hostOf(referrer));
     var source = clean(params.get('utm_source')) || clean(params.get('ref'));
     var touch = null;
     if (source) {
       touch = {
         source: source,
-        medium: clean(params.get('utm_medium')) || (params.get('utm_source') ? null : 'social'),
+        // No medium given: a link followed on our own site is an on-site door, never "social"
+        // (?ref=level-test). From outside or with no referrer a bare ?ref= stays social.
+        medium: clean(params.get('utm_medium')) || (params.get('utm_source') ? null : (fromOwnSite ? 'onsite' : 'social')),
         campaign: clean(params.get('utm_campaign')),
         content: clean(params.get('utm_content')),
         term: clean(params.get('utm_term')),

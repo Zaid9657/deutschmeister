@@ -34,6 +34,14 @@ export const chromeFor = (pathname) => {
   return 'full';
 };
 
+// A pushed navigation to a different screen moves focus to <main> so keyboard
+// and screen-reader users land on the new screen instead of a dropped link.
+// Not on hash links, Back/Forward (POP), the first render (from === to), or
+// screens that manage their own focus (lesson player, speaking).
+export const focusMainOnRouteChange = (from, to, hash, navigationType) =>
+  from !== to && !hash && navigationType !== 'POP' &&
+  chromeFor(to) !== 'player' && !/^\/speaking(\/|$)/.test(String(to || ''));
+
 // Which GROUND the top of a route stands on ("Die Linie", docs/redesign-2026-10/
 // art-direction.md). The Astro Layout takes `tone="nacht"` on pages whose first
 // screen is a night ground, so the bar and the hero read as one surface; this is
@@ -49,3 +57,11 @@ export const groundFor = (pathname) => {
   const p = String(pathname || '').replace(/\/+$/, '') || '/';
   return NACHT_ROUTES.has(p) ? 'nacht' : 'paper';
 };
+
+// react-helmet-async never resets the tab title when a page unmounts: a screen that renders no
+// <SEO> (the welcome cards, a gate, a spinner) keeps the previous page's title, so a learner on
+// /dashboard after sign-up read "Verify Your Email" (CMP-006). On every real navigation the
+// shell sets this neutral title first; the page's own <SEO> / useScreenTitle then replaces it.
+// Same text as the SEO component's fallback.
+export const DEFAULT_TAB_TITLE = 'DeutschMeister - Learn German';
+export const tabTitleAfterNavigation = (from, to) => (from === to ? null : DEFAULT_TAB_TITLE);

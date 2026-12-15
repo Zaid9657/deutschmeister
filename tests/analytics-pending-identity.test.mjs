@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 function harness(choice = 'accepted') {
   const store = new Map(choice ? [['dm_cookie_consent', choice]] : []);
@@ -53,12 +53,12 @@ const identified = (calls) => calls.filter(([method]) => method === 'identify').
 test('a learner identified while PostHog still downloads is identified right after init', async () => {
   const { api, calls, finishImport } = harness();
   const loading = api.initAnalytics();
-  api.identify('learner-a', { email: 'a@example.com' }); // INITIAL_SESSION beats the chunk
+  api.identify('learner-a', { signup_date: '2026-12-01' }); // INITIAL_SESSION beats the chunk
   assert.deepEqual(calls, [], 'nothing leaves the page before init');
   finishImport();
   await loading;
   assert.deepEqual(methods(calls), ['init', 'identify'], 'identify follows init');
-  assert.deepEqual(calls[1], ['identify', 'learner-a', { email: 'a@example.com' }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[1])), ['identify', 'learner-a', { signup_date: '2026-12-01' }]);
 });
 
 test('a learner who signs in first and accepts the banner later is identified on accept', async () => {

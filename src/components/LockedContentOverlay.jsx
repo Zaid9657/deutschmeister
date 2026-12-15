@@ -12,8 +12,12 @@ import CourseBuyAction from './course/CourseBuyAction.jsx';
 import CoursePrice from './CoursePrice.jsx';
 import Button from './ui/Button';
 import Card from './ui/Card.jsx';
+import { examTrialLockCopy, lockCardKind, notOnSaleCopy } from '../lib/examTrialLock.js';
+import { FREE_COURSE_HOME } from '../lib/courseEntry.js';
+import ExamTrialSignup from './ExamTrialSignup.jsx';
+import { useScreenTitle } from '../hooks/useScreenTitle.js';
 
-export default function LockedContentOverlay({ level }) {
+export default function LockedContentOverlay({ level, examTrack = null, isTest = false }) {
   const { i18n } = useTranslation();
   const { user } = useAuth();
   const location = useLocation();
@@ -24,9 +28,35 @@ export default function LockedContentOverlay({ level }) {
   const free = freeLektionen(level);
   const paidLessons = curriculum?.lektionen.filter((l) => l.nr > free).length;
   useEffect(() => { trackPaywallShown(level || 'unknown', { surface: 'lock' }); }, [level]);
+  // One card, three kinds (CMP-001 as a rule for every test): 'trial' = a live account trial opens
+  // this test; 'not-on-sale' = the course cannot be bought yet, so no price and no buy action;
+  // 'offer' = the course is on sale, as always.
+  const kind = examTrack ? 'trial' : lockCardKind({ level });
+  const loginLabel = isGerman ? 'Anmelden' : 'Log In';
+  const lang = isGerman ? 'de' : 'en';
+  const loginButton = !user && <Button to="/login" state={{ from: location }} variant="secondary" className="mt-3">{loginLabel}</Button>;
+  const trialCopy = kind === 'trial' ? examTrialLockCopy(examTrack.nameDe, lang) : null;
+  const saleCopy = kind === 'not-on-sale' ? notOnSaleCopy(course.code, lang, isTest ? 'test' : 'course') : null;
+  // The tab says what the card says: a lock screen had no title of its own, so the tab kept the
+  // site's generic one (in-app) or the shell default (direct load).
+  const offerHeading = course ? `${course.code} ${isGerman ? 'Kurs' : 'course'}` : null;
+  useScreenTitle(trialCopy?.title || saleCopy?.title || offerHeading);
   return <div className="min-h-screen flex items-center justify-center bg-paper px-4 py-12">
     <Card className="p-8 max-w-md w-full text-center">
-      <h2 className="font-display text-2xl">{course?.code} {isGerman ? 'Kurs' : 'course'}</h2>
+      {trialCopy && <>
+        <h2 className="font-display text-2xl">{trialCopy.title}</h2>
+        <p className="mt-4 leading-relaxed">{trialCopy.body}</p>
+        <p className="mt-3 text-sm">{trialCopy.note}</p>
+        <ExamTrialSignup level={level}>{trialCopy.primary}</ExamTrialSignup>
+      </>}
+      {saleCopy && <>
+        <h2 className="font-display text-2xl">{saleCopy.title}</h2>
+        <p className="mt-4 leading-relaxed">{saleCopy.body}</p>
+        {!user && <p className="mt-3 text-sm">{saleCopy.note}</p>}
+        <Button to={FREE_COURSE_HOME} className="mt-5">{saleCopy.free}</Button>
+      </>}
+      {kind === 'offer' && <>
+      <h2 className="font-display text-2xl">{offerHeading}</h2>
       {course && <>
         {curriculum && <p className="mt-4 leading-relaxed">{isGerman
           ? `Lektion ${free} bleibt für Sie kostenlos zugänglich; mit dem Kauf öffnen Sie die übrigen ${paidLessons} Lektionen und ${curriculum.checkpoints.length} Checkpoints${curriculum.testSlug ? ' sowie den Abschlusstest' : ''}.`
@@ -41,7 +71,8 @@ export default function LockedContentOverlay({ level }) {
           <Link to={SUPPORT_LINK.href} className="inline-flex min-h-11 items-center text-siegel-deep underline underline-offset-2">{isGerman ? SUPPORT_LINK.labelDe : SUPPORT_LINK.labelEn}</Link>
         </div>}
       </>}
-      {!user && <Button to="/login" state={{ from: location }} variant="secondary" className="mt-3">{isGerman ? 'Anmelden' : 'Log In'}</Button>}
+      </>}
+      {kind === 'offer' ? loginButton : <div>{loginButton}</div>}
     </Card>
   </div>;
 }

@@ -279,12 +279,12 @@ const SrsTrainer = () => {
           aria-live="polite"
         >
           <Card tone="sunk" className={FACE} aria-hidden={revealed}>
-            <p className="font-display text-3xl font-semibold text-ink">
+            <p lang="de" className="font-display text-3xl font-semibold text-ink">
               {displayGerman(word.article, word.german)}
             </p>
           </Card>
           <Card tone="wash" className={`${FACE} [transform:rotateY(180deg)]`} aria-hidden={!revealed}>
-            <p className="font-display text-2xl font-semibold text-ink">
+            <p lang="de" className="font-display text-2xl font-semibold text-ink">
               {displayGerman(word.article, word.german)}
             </p>
             <p className="mt-3 text-lg text-graphite">{word.english}</p>

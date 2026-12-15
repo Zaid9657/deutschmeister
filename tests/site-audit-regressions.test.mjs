@@ -21,9 +21,10 @@ const homepage = read('astro-site/src/pages/index.astro');
 const examHub = read('astro-site/src/pages/pruefung/[slug].astro');
 const completePrep = read('astro-site/src/pages/telc-b1-komplettvorbereitung.astro');
 
-test('the floating intro prompt stays off conversion and assessment routes', () => {
-  for (const route of ['/signup', '/login', '/level-test', '/analyze']) {
-    assert.ok(introButton.includes(`'${route}'`), `${route} must suppress the floating intro prompt`);
+test('the floating intro prompt stays off conversion and assessment routes', async () => {
+  const { showsIntroPill } = await import('../src/lib/introPill.js');
+  for (const route of ['/signup', '/login', '/level-test', '/analyze', '/subscription/success']) {
+    assert.equal(showsIntroPill(route), false, `${route} must suppress the floating intro prompt`);
   }
 });
 

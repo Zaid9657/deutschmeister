@@ -39,7 +39,7 @@ const ReadingLessonsPage = () => {
   // Redirect if invalid level
   useEffect(() => {
     if (!levels.includes(level)) {
-      navigate('/reading');
+      navigate('/reading/');
       return;
     }
     setCurrentLevel(level);
@@ -74,11 +74,11 @@ const ReadingLessonsPage = () => {
 
   return (
     <div className="min-h-screen bg-paper font-body text-ink pt-20 pb-12">
-      <SEO title="German Reading Practice" description="Level-appropriate German reading lessons with comprehension exercises from A1 to B2." path="/reading" />
+      <SEO title="German Reading Practice" description="Level-appropriate German reading lessons with comprehension exercises from A1 to B2." path="/reading/" />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/reading')} className="mb-4 -ml-3">
+          <Button variant="ghost" size="sm" onClick={() => navigate('/reading/')} className="mb-4 -ml-3">
             <ArrowLeft className="w-5 h-5" />
             {t('common.back')}
           </Button>

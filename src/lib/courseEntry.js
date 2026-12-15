@@ -28,7 +28,7 @@ export const FREE_COURSE_HOME = `/course/${FREE_COURSE_LEVEL}`;
 const rank = (level) => COURSE_LEVELS.indexOf(level);
 
 /** Course levels the active purchases own and `may` opens, newest purchase first, each once. */
-const ownedCourseLevels = (purchases, may) => {
+export const ownedCourseLevels = (purchases, may) => {
   const seen = new Set();
   return (Array.isArray(purchases) ? purchases : [])
     .filter((p) => p && (!p.status || p.status === 'active'))

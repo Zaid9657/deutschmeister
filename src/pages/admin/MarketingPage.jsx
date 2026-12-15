@@ -103,6 +103,9 @@ function Coupons() {
   );
 }
 
+// 'onsite:<source>' = an own door on the site, not an outside channel (AN-004).
+const sourceLabel = (k) => (k.startsWith('onsite:') ? `Eigene Tür: ${k.slice(7)}` : k);
+
 export default function MarketingPage() {
   const [params, setParams] = useSearchParams();
   const tab = TABS.some((t) => t.id === params.get('tab')) ? params.get('tab') : 'overview';
@@ -117,10 +120,10 @@ export default function MarketingPage() {
       {data && tab === 'overview' ? (
         <>
           <Section title="Kanalzuordnung: Registrierungen nach Quelle" note={`${num(data.attribution.capturedUsers)} von ${num(data.attribution.totalUsers)} Nutzern haben eine erfasste Quelle. ${data.attribution.definition}`}>
-            <KeyValues items={Object.entries(data.attribution.bySource || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, num(v)])} />
+            <KeyValues items={Object.entries(data.attribution.bySource || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => [sourceLabel(k), num(v)])} />
           </Section>
           <Section title="Käufe nach Quelle des Käufers">
-            <KeyValues items={Object.entries(data.attribution.purchasesBySource || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, num(v)])} />
+            <KeyValues items={Object.entries(data.attribution.purchasesBySource || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => [sourceLabel(k), num(v)])} />
           </Section>
           <Section title="Registrierungen nach Kampagne (Quelle / utm_campaign)">
             <KeyValues items={Object.entries(data.attribution.byCampaign || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, num(v)])} />

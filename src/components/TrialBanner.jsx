@@ -1,25 +1,37 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { X, Zap, AlertTriangle, Clock } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { safeGet, safeSet } from '../utils/safeStorage';
 import Button from './ui/Button.jsx';
-import TrialReturnCard from './TrialReturnCard.jsx';
-import { hideReturnBanner } from '../lib/trialReturn.js';
+import TrialReturnCard, { ReturnCardSlot } from './TrialReturnCard.jsx';
+import { hideReturnBanner, forgetReturnSlot, lastReturnSlotUser, syncLastReturnSlot } from '../lib/trialReturn.js';
 import { chromeFor, isDashboard } from '../lib/chrome.js';
 
 const DISMISS_KEY = 'dm_trial_banner_dismissed';
 
 const TrialBanner = () => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { profile, loading } = useSubscription();
   const location = useLocation();
   const [dismissed, setDismissed] = useState(
     () => safeGet(DISMISS_KEY, { session: true }) === '1'
   );
+  // A read profile that can no longer carry the expired-trial card (subscribed, another tier, trial not over)
+  // releases the space kept for it; otherwise every load would open a gap and close it again.
+  const noReturnCard = Boolean(user && !loading && profile && (
+    profile.is_subscribed || (profile.subscription_tier != null && profile.subscription_tier !== 'free') ||
+    !(Date.parse(profile.trial_ends_at) <= Date.now())));
+  useEffect(() => { if (noReturnCard) forgetReturnSlot(user.id); }, [noReturnCard, user?.id]);
+  useEffect(() => { if (!authLoading) syncLastReturnSlot(user?.id); }, [authLoading, user?.id]);
 
-  if (loading || !user || isDashboard(location.pathname) || hideReturnBanner(location.pathname)) return null;
+  if (isDashboard(location.pathname) || hideReturnBanner(location.pathname)) return null;
+  // A learner who saw the expired-trial card last time gets its space from the first frame, before the sign-in
+  // check and the account have answered; the card then fills it instead of pushing the page down (LEARN-012).
+  const courseHome = chromeFor(location.pathname) === 'course';
+  if (!user) return authLoading ? <ReturnCardSlot userId={lastReturnSlotUser()} courseHome={courseHome} /> : null;
+  if (loading) return <ReturnCardSlot userId={user.id} courseHome={courseHome} />;
 
   // Only show for free-tier users (not subscribed)
   if (profile?.subscription_tier !== 'free' && profile?.subscription_tier != null) return null;
@@ -68,7 +80,7 @@ const TrialBanner = () => {
   } else {
     urgency = 'normal';
     icon = <Zap className="w-4 h-4 flex-shrink-0 text-siegel" aria-hidden="true" />;
-    message = `You have ${daysRemaining} days of full access remaining.`;
+    message = `You have ${daysRemaining} days of your AI Practice trial left.`;
     bandClass = 'bg-siegel-wash text-siegel-deep border-b border-rule';
     dismissClass = 'text-siegel-deep hover:bg-siegel/10';
   }
@@ -82,7 +94,7 @@ const TrialBanner = () => {
       <div className="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2 text-sm font-semibold min-w-0">
           {icon}
-          <span className="truncate">{message}</span>
+          <span className="leading-snug">{message}</span>
         </div>
 
         <div className="flex items-center gap-3 flex-shrink-0">

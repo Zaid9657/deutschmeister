@@ -19,7 +19,7 @@ export const withoutImports = (source) => source.replace(/^import[\s\S]*?;\n/gm,
 /** checkTrialStatus / checkSubscriptionStatus from src/services/subscriptionService.js, as shipped. */
 export const statusChecks = vm.runInNewContext(
   withoutImports(read('../../src/services/subscriptionService.js')).replace(/export const /g, 'const ') +
-  '\n({ checkTrialStatus, checkSubscriptionStatus });', { supabase: {}, console, Date, subscriptionStatus },
+  '\n({ checkTrialStatus, checkSubscriptionStatus, trialWindowRunning });', { supabase: {}, console, Date, subscriptionStatus },
 );
 
 export const deferred = () => {

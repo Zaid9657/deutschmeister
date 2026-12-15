@@ -144,14 +144,16 @@ const A11PhasePage = () => {
                           <input
                             type="checkbox"
                             id={`item-${item.id}`}
+                            aria-labelledby={`item-title-${item.id}`}
                             checked={isDone}
                             onChange={() => toggle(item.id)}
                             disabled={!loaded}
-                            className="w-5 h-5 accent-siegel shrink-0"
+                            className="w-6 h-6 accent-siegel shrink-0"
                           />
                           <Icon size={16} className="text-siegel shrink-0" aria-hidden="true" />
                           {item.external ? (
                             <a
+                              id={`item-title-${item.id}`}
                               href={item.href}
                               className={`flex-1 text-ink transition-colors hover:text-siegel-deep ${isDone ? 'line-through text-graphite' : ''}`}
                             >
@@ -159,6 +161,7 @@ const A11PhasePage = () => {
                             </a>
                           ) : (
                             <Link
+                              id={`item-title-${item.id}`}
                               to={item.href}
                               className={`flex-1 text-ink transition-colors hover:text-siegel-deep ${isDone ? 'line-through text-graphite' : ''}`}
                             >

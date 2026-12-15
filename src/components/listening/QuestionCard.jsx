@@ -40,7 +40,7 @@ const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, 
             <span className="flex-shrink-0 w-7 h-7 rounded-pill bg-siegel-wash text-siegel-deep flex items-center justify-center font-data text-[0.75rem] font-bold">
               {index + 1}
             </span>
-            <p className="text-ink font-bold leading-relaxed">{question.question_text}</p>
+            <p lang="de" className="text-ink font-bold leading-relaxed">{question.question_text}</p>
           </div>
 
           <div className="ml-10 space-y-2">
@@ -94,7 +94,7 @@ const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, 
           <span className="flex-shrink-0 w-7 h-7 rounded-pill bg-siegel-wash text-siegel-deep flex items-center justify-center font-data text-[0.75rem] font-bold">
             {index + 1}
           </span>
-          <p className="text-ink font-bold leading-relaxed">{question.question_text}</p>
+          <p lang="de" className="text-ink font-bold leading-relaxed">{question.question_text}</p>
         </div>
 
         {/* Options */}
@@ -129,7 +129,7 @@ const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, 
                   showResult ? 'cursor-default' : 'cursor-pointer'
                 }`}
               >
-                <span className="flex-1">{option}</span>
+                <span lang="de" className="flex-1">{option}</span>
                 {showResult && isCorrectOption && <CheckCircle size={18} className="flex-shrink-0" />}
                 {showResult && isSelected && !isCorrectOption && <XCircle size={18} className="flex-shrink-0" />}
               </button>

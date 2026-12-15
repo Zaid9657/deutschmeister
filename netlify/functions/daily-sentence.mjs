@@ -3,6 +3,8 @@ import { createClient } from '@supabase/supabase-js';
 import sentences from './data/daily-sentences.json' with { type: 'json' };
 import { fetchOptedOutIds } from './_shared/emailOptOut.mjs';
 import { socialFooterLine } from './_shared/socialLinks.mjs';
+import { BRAND } from './_shared/brand.mjs';
+import { htmlToText } from './_shared/plainText.mjs';
 import { unsubscribeSecret, unsubscribeUrl, unsubscribeHeaders } from './_shared/unsubscribe.mjs';
 
 // ─── config ──────────────────────────────────────────────────────────────────
@@ -184,7 +186,7 @@ function buildEmail({ sentence, recipient, runDate = utcRunDate() }) {
               </tr>
             </table>
 
-            <p style="margin:0 0 16px;font-size:13px;color:#94a3b8;line-height:1.6;">
+            <p style="margin:0 0 16px;font-size:13px;color:${BRAND.graphite};line-height:1.6;">
               The X-Ray tool breaks this sentence into its grammatical parts — cases, roles, and <em>why</em> each word takes the form it does.
             </p>
 
@@ -197,9 +199,9 @@ function buildEmail({ sentence, recipient, runDate = utcRunDate() }) {
         <!-- Footer -->
         <tr>
           <td style="padding:20px 32px;border-top:1px solid #f1f5f9;background:#f8fafc;">
-            <p style="margin:0;font-size:12px;color:#94a3b8;text-align:center;">
-              You're receiving this because you signed up at <a href="${homeUrl()}" style="color:#94a3b8;">deutsch-meister.de</a>.${socialFooterLine('#94a3b8')}<br>
-              <a href="${unsubUrl}" style="color:#94a3b8;">Unsubscribe from DeutschMeister emails</a>
+            <p style="margin:0;font-size:12px;color:${BRAND.graphite};text-align:center;">
+              You're receiving this because you signed up at <a href="${homeUrl()}" style="color:${BRAND.graphite};">deutsch-meister.de</a>.${socialFooterLine(BRAND.graphite)}<br>
+              <a href="${unsubUrl}" style="color:${BRAND.graphite};">Unsubscribe from DeutschMeister emails</a>
             </p>
           </td>
         </tr>
@@ -304,14 +306,18 @@ export async function sendDailyBatches({ recipients, sentence, runDate, resendKe
     // The List-Unsubscribe headers carry the body's own unsubscribe link
     // (_shared/unsubscribe.mjs); both are fixed per recipient, so a retry still
     // rebuilds byte-identical batches for the idempotency key.
-    const items = slice.map((recipient) => ({
-      from: FROM_ADDRESS,
-      to: [recipient.email],
-      reply_to: 'zaid@deutsch-meister.de',
-      subject,
-      html: buildEmail({ sentence, recipient, runDate }),
-      headers: unsubscribeHeaders(unsubscribeUrl(recipient.id)),
-    }));
+    const items = slice.map((recipient) => {
+      const html = buildEmail({ sentence, recipient, runDate });
+      return {
+        from: FROM_ADDRESS,
+        to: [recipient.email],
+        reply_to: 'zaid@deutsch-meister.de',
+        subject,
+        html,
+        text: htmlToText(html),
+        headers: unsubscribeHeaders(unsubscribeUrl(recipient.id)),
+      };
+    });
     const key = live ? dailyBatchKey(runDate, batchIndex) : undefined;
     try {
       const outcome = await sendBatch(resendKey, items, key, fetchImpl);
@@ -338,11 +344,13 @@ const innerHandler = async (event) => {
   if (!UNSUB_SECRET) return { statusCode: 500, body: 'UNSUB_SECRET / CAMPAIGN_SECRET not set' };
 
   // Mode + auth detection:
-  // - Scheduler invocations carry {"next_run": ...} in the body → LIVE send.
+  // - Scheduler invocations carry {"next_run": ...} in the body → LIVE send, but
+  //   only when no test flag is present: a forged next_run never unlocks test mode.
   // - HTTP calls need ?secret=<CAMPAIGN_SECRET> to run a LIVE send.
-  // - ?test=true (or {"test":true}) sends only to the hardcoded TEST_EMAIL and
-  //   is allowed without the secret (bounded, owner-only).
-  // - Anything else is rejected — the /api/daily-sentence redirect is public.
+  // - ?test=true (or {"test":true}) sends only to the hardcoded TEST_EMAIL, but
+  //   ONLY with the valid ?secret= — the URL is public, so test mode is not a
+  //   bypass (MAIL-004). It still ignores the stop flag, as for the owner today.
+  // - Anything else is rejected before a sentence is loaded or anything is sent.
   const qs = event.queryStringParameters || {};
 
   let bodyPayload = {};
@@ -352,8 +360,8 @@ const innerHandler = async (event) => {
   const isScheduled = typeof bodyPayload.next_run === 'string';
   const secretOk = Boolean(CAMPAIGN_SECRET) && qs.secret === CAMPAIGN_SECRET;
 
-  if (!isTest && !isScheduled && !secretOk) {
-    console.warn('Rejected unauthenticated live-send attempt');
+  if ((isTest || !isScheduled) && !secretOk) {
+    console.warn('Rejected unauthenticated send attempt');
     return { statusCode: 401, body: JSON.stringify({ error: 'Unauthorized' }) };
   }
 

@@ -1,5 +1,6 @@
 // In-memory stages only. The caller supplies analytics.track, whose existing
-// consent gate drops events before consent; nothing is persisted or queued.
+// consent gate drops events before consent; nothing is persisted (analytics.js keeps a small bounded
+// in-memory backlog only while PostHog downloads, and only after consent).
 const STEPS = new Set(['permission', 'session', 'microphone_check', 'playback', 'ready', 'recording', 'request', 'reply']);
 const RESULTS = new Set(['started', 'passed', 'failed', 'timeout', 'no_speech', 'retry', 'stopped', 'completed']);
 export function createFirstTurnTracker(emit, surface = 'speaking') {

@@ -86,8 +86,9 @@ test('the dashboard hero continues the course and keeps grammar as the fallback'
   const dash = read('src/pages/DashboardPage.jsx');
   const plan = read('src/lib/dashboardPlan.js');
   assert.match(dash, /dashboardCourseLevel\(/, 'resolve the active course before loading progress');
-  assert.match(dash, /programKeyForCourse\(courseLevel\)/, 'use the same key as the course home');
-  assert.match(dash, /getProgramProgress\(user\.id, programKeyForCourse\(courseLevel\), \{ unknownOnError: true \}\)/,
+  // A bundle reads each level of its ladder (DASH-002), each under its course home's key.
+  assert.match(dash, /dashboardCourseLevels\(/, 'read every level the hero may choose');
+  assert.match(dash, /getProgramProgress\(user\.id, programKeyForCourse\(l\), \{ unknownOnError: true \}\)/,
     'an unavailable course history is distinct from an empty history');
   assert.match(dash, /dashboardPlan\(/);
   assert.match(dash, /\bdoneIds\b/, 'pass progress to the decision');

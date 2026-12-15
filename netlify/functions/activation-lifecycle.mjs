@@ -44,10 +44,12 @@
 // Dry run: ?dry=1 with the campaign secret reports counts, sends nothing,
 // claims nothing.
 import { schedule } from '@netlify/functions';
+import { recordMailFailure } from './_shared/mailFailure.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { BRAND, emailHeader, ctaCell } from './_shared/brand.mjs';
 import { tagEmailLink } from './_shared/emailLinks.mjs';
 import { socialFooterLine } from './_shared/socialLinks.mjs';
+import { htmlToText } from './_shared/plainText.mjs';
 import { unsubscribeSecret, unsubscribeUrl, unsubscribeHeaders } from './_shared/unsubscribe.mjs';
 import { utcDayStart } from './trial-lifecycle.mjs';
 import { continueUrl } from './continue.mjs';
@@ -199,12 +201,14 @@ export function renderHtml(kind, userId, { nextPath = FIRST_STEP_PATH, now = Dat
 
 /** One Resend item. The List-Unsubscribe headers carry the footer's own link. */
 export function mailItem(kind, recipient, { now = Date.now() } = {}) {
+  const html = renderHtml(kind, recipient.id, { nextPath: recipient.nextPath || FIRST_STEP_PATH, now });
   return {
     from: FROM_ADDRESS,
     to: [recipient.email],
     reply_to: 'zaid@deutsch-meister.de',
     subject: TEMPLATES[kind].subject,
-    html: renderHtml(kind, recipient.id, { nextPath: recipient.nextPath || FIRST_STEP_PATH, now }),
+    html,
+    text: htmlToText(html),
     headers: unsubscribeHeaders(unsubscribeUrl(recipient.id)),
   };
 }
@@ -353,6 +357,7 @@ async function sendKind(resendKey, kind, { dry, canary }) {
     } catch (err) {
       failed += claimed.length;
       console.error(`[activation-lifecycle] ${kind} batch failed:`, err.message);
+      await recordMailFailure(supabase, { job: 'activation-lifecycle', kind, claimed: claimed.length, error: err });
     }
   }
 
@@ -380,7 +385,9 @@ const innerHandler = async (event) => {
   try { bodyPayload = JSON.parse(event.body || '{}'); } catch { /* ignore */ }
   const isScheduled = typeof bodyPayload.next_run === 'string';
   const secretOk = Boolean(CAMPAIGN_SECRET) && qs.secret === CAMPAIGN_SECRET;
-  if (!isScheduled && !secretOk) {
+  // SEC-001: next_run is forgeable, so it never unlocks dry/preview output; that needs the real secret.
+  const wantsDiagnostics = qs.dry !== undefined || qs.preview !== undefined;
+  if (!secretOk && (!isScheduled || wantsDiagnostics)) {
     console.warn('[activation-lifecycle] rejected unauthenticated invocation');
     return { statusCode: 401, body: JSON.stringify({ error: 'Unauthorized' }) };
   }

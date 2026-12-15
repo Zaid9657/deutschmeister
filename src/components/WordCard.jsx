@@ -87,7 +87,7 @@ const WordCard = ({ word, level }) => {
           {/* Main word */}
           <div className="mb-4">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-2xl font-display font-semibold text-ink">
+              <h3 lang="de" className="text-2xl font-display font-semibold text-ink">
                 {word.article && !hasArticlePrefix(word.article, word.word) && (
                   // The separating space must be a real text node: `mr-1` alone
                   // looked right but made the word one string ("dieFrau") for
@@ -117,7 +117,7 @@ const WordCard = ({ word, level }) => {
                 className="mb-4 p-4 bg-paper-sunk rounded-clay"
               >
                 <div className="flex items-start justify-between">
-                  <p className="text-ink font-medium">{word.example}</p>
+                  <p lang="de" className="text-ink font-medium">{word.example}</p>
                   <button
                     onClick={speakExample}
                     className="p-1 text-graphite hover:bg-siegel-wash hover:text-siegel-deep rounded-pill transition-colors flex-shrink-0 ml-2"

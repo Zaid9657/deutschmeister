@@ -264,7 +264,26 @@ export const handler = async (event) => {
     } catch (aiErr) {
       // With the migration, a failed refund remains retryable by the sweep.
       // The fallback releases through the existing message-based close-out.
-      await closeOutSession(supabase, { session_token: sessionToken, user_id });
+      const settled = await closeOutSession(supabase, { session_token: sessionToken, user_id });
+      if (aiErr instanceof AIError && aiErr.providerUnavailable) {
+        // The provider refused or hung (credit, key, rate limit, timeout): say so,
+        // and say "not counted" only when the close-out really released the
+        // reservation (zero turns -> cancelled, trial row deleted / wallet refunded;
+        // cancelled sessions are excluded from every allowance count).
+        const released = settled?.closed === true;
+        return {
+          statusCode: 503,
+          headers,
+          body: JSON.stringify({
+            code: 'provider_unavailable',
+            error: released
+              ? 'Der Sprachpartner ist gerade nicht verfügbar. Dieser Versuch wurde nicht auf dein Kontingent angerechnet. Bitte versuche es später noch einmal.'
+              : 'Der Sprachpartner ist gerade nicht verfügbar. Bitte versuche es später noch einmal.',
+            stage: aiErr.stage,
+            allowance_released: released,
+          }),
+        };
+      }
       if (aiErr instanceof AIError) {
         return { statusCode: aiErr.status || 502, headers, body: JSON.stringify({ error: aiErr.message, stage: aiErr.stage }) };
       }

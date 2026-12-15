@@ -135,7 +135,7 @@ test('onboarding exits go where their labels say, whatever exam was picked', () 
       for (const currentLevel of [undefined, 'a1', 'B1.1']) {
         const prefs = { examTrack, currentLevel, hasLevelAccess };
         assert.equal(onboardingExitPath('first-lesson', prefs), FIRST_LESSON_HREF, `${examTrack}: start Lektion 1`);
-        assert.equal(onboardingExitPath('level-test', prefs), '/level-test', `${examTrack}: find my level`);
+        assert.equal(onboardingExitPath('level-test', prefs), '/level-test/', `${examTrack}: find my level`);
         assert.equal(onboardingExitPath('dashboard', prefs), '/dashboard');
       }
     }
@@ -332,7 +332,7 @@ test('the placement test href is the prerendered, slashed form (case 2)', () => 
 
 test('onboarding exits: the beginner answer lands IN Lektion 1', () => {
   assert.equal(onboardingExitPath('first-lesson'), FIRST_LESSON_HREF);
-  assert.equal(onboardingExitPath('level-test'), '/level-test');
+  assert.equal(onboardingExitPath('level-test'), '/level-test/');
   assert.equal(onboardingExitPath('dashboard'), '/dashboard');
   assert.equal(onboardingExitPath(undefined), '/dashboard');
 });
@@ -343,7 +343,7 @@ test('onboarding exits: the beginner answer lands IN Lektion 1', () => {
 // runs the exits).
 test('every onboarding exit waits for the exam write, completes, then reloads the shared profile', () => {
   const slides = read('src/components/onboarding/IntroSlides.jsx');
-  assert.match(slides, /const \{ refreshSubscription, profile, hasLevelAccess \} = useSubscription\(\);/);
+  assert.match(slides, /const \{ refreshSubscription, profile, hasLevelAccess, trialWindowOpen \} = useSubscription\(\);/);
   assert.match(slides, /examSave\.current = supabase\.from\('profiles'\)\.update\(\{ exam_track: key \}\)/);
   assert.match(slides, /const saved = examSave\.current \? await withTimeout\(examSave\.current, 3000\)\.catch\(\(\) => false\) : false;\n\s*if \(AUTH_CONTINUITY_ENABLED && exitPath !== 'return-task'\) clearReturnPath\(\);\s*await completeOnboarding\(exitPath, options\);\n\s*if \(saved\) await refreshSubscription\(\);/);
   assert.match(slides, /const handleSkip = \(\) => \{\n\s*trackOnboardingSkipped\(\);\n\s*return finish\('dashboard'\);/);

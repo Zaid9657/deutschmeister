@@ -70,7 +70,7 @@ export default function CourseWelcome({ curriculum, meta, startHref, placementHr
       <Reveal delay={100} as="section" aria-labelledby="dm-how-it-works" className="mt-10">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 id="dm-how-it-works" className="font-display text-xl font-semibold leading-tight text-ink">{de ? 'So läuft eine Lektion ab' : 'How a Lektion works'}</h2>
-          <p className="font-data text-[0.75rem] text-graphite">{de ? `etwa ${how.minutesEstimate.lo}–${how.minutesEstimate.hi} Min. pro Lektion (geschätzt)` : `about ${how.minutesEstimate.lo}–${how.minutesEstimate.hi} min each (estimate)`}</p>
+          <p className="font-data text-[0.75rem] text-graphite">{de ? `je nach Lektion etwa ${how.minutesEstimate.lo}–${how.minutesEstimate.hi} Min. (geschätzt)` : `about ${how.minutesEstimate.lo}–${how.minutesEstimate.hi} min, depending on the Lektion (estimate)`}</p>
         </div>
         {/* A wrapping grid, not a sideways strip: the steps are an ordinary list, and at 320 px a
             horizontal scroller inside a vertical page failed reflow (WCAG 1.4.10; Codex review).
@@ -100,8 +100,8 @@ export default function CourseWelcome({ curriculum, meta, startHref, placementHr
           <div className="min-w-0">
             <p className="font-bold text-ink">
               {de
-                ? `Etwa ${how.minutesEstimate.lo}–${how.minutesEstimate.hi} Minuten pro Lektion – geschätzt, noch nicht mit Lernenden gemessen`
-                : `About ${how.minutesEstimate.lo}–${how.minutesEstimate.hi} minutes per Lektion — an estimate, not yet measured with learners`}
+                ? `Je nach Lektion etwa ${how.minutesEstimate.lo}–${how.minutesEstimate.hi} Minuten – geschätzt, noch nicht mit Lernenden gemessen`
+                : `About ${how.minutesEstimate.lo}–${how.minutesEstimate.hi} minutes, depending on the Lektion — an estimate, not yet measured with learners`}
             </p>
             <p className="mt-0.5 text-[0.875rem] leading-relaxed text-graphite">
               {de ? (

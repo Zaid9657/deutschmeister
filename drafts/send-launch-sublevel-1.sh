@@ -183,11 +183,14 @@ fi
 TEST_MODE=true
 [[ "$MODE" == "live" ]] && TEST_MODE=false
 
+# One campaign, one id, also after a copy edit: within 24 h Resend then refuses the batches it already accepted.
+CAMPAIGN_ID="launch-sublevel-1"
+
 PAYLOAD=$(node -e '
-  const [built, testMode] = process.argv.slice(1);
+  const [built, testMode, campaignId] = process.argv.slice(1);
   const { subject, body, exclude } = JSON.parse(built);
-  process.stdout.write(JSON.stringify({ subject, body, exclude, testMode: testMode === "true" }));
-' "$BUILT" "$TEST_MODE")
+  process.stdout.write(JSON.stringify({ subject, body, exclude, campaignId, testMode: testMode === "true" }));
+' "$BUILT" "$TEST_MODE" "$CAMPAIGN_ID")
 
 mkdir -p "$STATE_DIR"
 if [[ "$MODE" == "live" ]]; then

@@ -286,7 +286,10 @@ test('modes: unset or unknown is off; missing OWNER_ALERT_EMAIL or RESEND_API_KE
 
 const OWNER = 'owner@example.test';
 const ENV = { SUPPORT_AGENT_MODE: 'send', SUPABASE_SERVICE_ROLE_KEY: 'k', CAMPAIGN_SECRET: 'secret', OWNER_ALERT_EMAIL: OWNER, RESEND_API_KEY: 'r', ANTHROPIC_API_KEY: 'a' };
-const SCHEDULED = { httpMethod: 'POST', body: JSON.stringify({ next_run: '2026-09-30T10:05:00Z' }) };
+// The scheduler's own call carries no secret and gets a counts-only body (SEC-001); most tests below
+// read the full report, so their default run is the same scheduled call made with the secret.
+const SCHEDULED_BARE = { httpMethod: 'POST', body: JSON.stringify({ next_run: '2026-09-30T10:05:00Z' }) };
+const SCHEDULED = { ...SCHEDULED_BARE, queryStringParameters: { secret: ENV.CAMPAIGN_SECRET } };
 
 /** In-memory supabase-js stand-in — the chain shapes support-agent.mjs and adminSupportLib use. */
 function fakeDb(seed) {
@@ -840,4 +843,36 @@ test('the runbook documents the modes, the env vars and how to stop a reply', ()
   for (const s of ['## Support agent', 'SUPPORT_AGENT_MODE', 'SUPPORT_AGENT_HOLD_MINUTES', 'SUPPORT_AGENT_NOTIFY_DRAFTS', 'OWNER_ALERT_EMAIL', 'KI-Antwort stoppen', 'draft']) {
     assert.ok(doc.includes(s), `docs missing ${s}`);
   }
+});
+
+// SEC-001: the scheduler's own call (and a forged one) has no secret; its body is counts only.
+test('SEC-001: a normal run without the secret answers counts only, with the secret the full report; same side effects', async () => {
+  const seed = () => world({ subject: 'Kündigung', body: 'Bitte kündigen Sie mein Abo und erstatten Sie den letzten Monat.' });
+  const dbA = fakeDb(seed());
+  const fA = fakeFetch();
+  const bare = out(await run(dbA, fA, { event: SCHEDULED_BARE }));
+  const text = JSON.stringify(bare);
+  const ref = ticketOf(dbA).reference;
+  assert.ok(ref, 'the fixture has a ticket reference');
+  assert.ok(!text.includes(ref), 'no ticket reference');
+  assert.doesNotMatch(text, /refund|cancellation|Nicht beantwortet|subject|"error"/i);
+  assert.equal(bare.counts.escalated, 1);
+  assert.equal(bare.open, 1);
+
+  const dbB = fakeDb(seed());
+  const fB = fakeFetch();
+  const full = out(await run(dbB, fB));
+  assert.deepEqual(full.escalated[0].reasons, ['refund', 'cancellation'], 'with the secret the report is unchanged');
+  assert.equal(full.escalated[0].ref, ref);
+  assert.deepEqual(dbA.tables, dbB.tables, 'identical writes');
+  assert.deepEqual(fA.owner().map((m) => m.subject), fB.owner().map((m) => m.subject), 'identical mails');
+});
+
+test('SEC-001: a ticket-read failure names no error text without the secret', async () => {
+  const broken = () => { const d = fakeDb(world()); d.from = () => { throw new Error('secret-looking db detail'); }; return d; };
+  const bare = await run(broken(), fakeFetch(), { event: SCHEDULED_BARE });
+  assert.equal(bare.statusCode, 500);
+  assert.doesNotMatch(bare.body, /secret-looking/);
+  const full = await run(broken(), fakeFetch());
+  assert.match(full.body, /secret-looking/);
 });

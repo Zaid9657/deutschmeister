@@ -25,9 +25,9 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 const sameDeps = (a, b) => a && b && a.length === b.length && a.every((v, i) => Object.is(v, b[i]));
 const settle = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
 const deferred = () => {
-  let resolve;
-  const promise = new Promise((done) => { resolve = done; });
-  return { promise, resolve };
+  let resolve, reject;
+  const promise = new Promise((done, fail) => { resolve = done; reject = fail; });
+  return { promise, resolve, reject };
 };
 
 const A11_TOPICS = getTopicsForLevel('a1.1');
@@ -58,7 +58,7 @@ function providerHarness({ storage = new Map() } = {}) {
     };
     return chain;
   };
-  const source = read('src/contexts/ProgressContext.jsx')
+  const source = read('src/contexts/ProgressContext.jsx').replace(/\r\n/g, '\n') // a CRLF checkout (Windows)
     .replace(/^import[\s\S]*?;\n/gm, '')
     .replace(/^export const /gm, 'const ')
     .replace(/return \(\s*<ProgressContext\.Provider[\s\S]*?<\/ProgressContext\.Provider>\s*\);/, 'return value;');
@@ -107,6 +107,12 @@ function providerHarness({ storage = new Map() } = {}) {
       grammar.get(userId).resolve(Object.fromEntries(topicIds.map((id) => [id, { completed: true, progress: 100 }])));
     },
     readingDone(userId, ids) { reading.set(userId, new Set(ids)); },
+    failGrammar(userId) {
+      if (!grammar.has(userId)) grammar.set(userId, deferred());
+      const pending = grammar.get(userId);
+      grammar.delete(userId); // the next load asks again
+      pending.reject(new Error('Failed to fetch'));
+    },
     render() {
       let value;
       for (let pass = 0; pass < 10; pass++) {
@@ -210,4 +216,25 @@ test('the first completed reading lesson can only raise the level percentage', a
   const before = await percentAfter([]);
   const after = await percentAfter(['r-a11-1']);
   assert.ok(after > before, `the first reading lesson moved a1.1 from ${before}% to ${after}%`);
+});
+
+test('DASH-005: a failed grammar read is an error with a retry, never a learner with no progress', async () => {
+  const h = providerHarness();
+  h.signIn('learner-a');
+  h.render();
+  h.failGrammar('learner-a');
+  await settle();
+  let value = h.render();
+  assert.equal(value.loading, false);
+  assert.equal(value.progressError, true, 'unknown, not zero');
+  value.retryProgress();
+  value = h.render();
+  assert.equal(value.progressError, false);
+  assert.equal(value.loading, true, 'the retry reads again');
+  h.completeGrammar('learner-a', [A11_TOPICS[0].id]);
+  await settle();
+  value = h.render();
+  assert.equal(value.loading, false);
+  assert.equal(value.progressError, false);
+  assert.equal(value.getTotalStats().grammarTopics, 1);
 });

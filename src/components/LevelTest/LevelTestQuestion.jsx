@@ -79,12 +79,12 @@ const LevelTestQuestion = ({
         {/* Reading Passage (if present) — reference text, flat */}
         {question.passage && (
           <Card tone="sunk" className="mt-4 border-l-4 border-l-siegel p-4">
-            <p className="text-[0.9375rem] leading-relaxed text-ink">{question.passage}</p>
+            <p lang="de" className="text-[0.9375rem] leading-relaxed text-ink">{question.passage}</p>
           </Card>
         )}
 
         {/* Question Text */}
-        <h2 className="mt-4 font-display text-[1.25rem] font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-[1.375rem]">
+        <h2 lang="de" className="mt-4 font-display text-[1.25rem] font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-[1.375rem]">
           {question.question}
         </h2>
 
@@ -101,7 +101,7 @@ const LevelTestQuestion = ({
               <span className={letterClass(selectedIndex === index)}>
                 {String.fromCharCode(65 + index)}
               </span>
-              <span className="text-[0.9375rem] leading-snug text-ink">{option}</span>
+              <span lang="de" className="text-[0.9375rem] leading-snug text-ink">{option}</span>
             </button>
           ))}
         </div>

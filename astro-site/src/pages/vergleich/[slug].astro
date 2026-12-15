@@ -6,7 +6,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Aurora from '../../components/Aurora.astro';
 import LanguageNotice from '../../components/LanguageNotice.astro';
-import competitorComparisons, { COMPARISON_DATA_DATE } from '../../data/competitorComparisons.js';
+import competitorComparisons, { COMPARISON_DATA_DATE, comparisonDescription } from '../../data/competitorComparisons.js';
 import { ORGANIZATION } from '../../lib/siteMeta.js';
 import {
   FOUNDER_LINE_DE,
@@ -24,11 +24,8 @@ const { slug } = Astro.params;
 const data = competitorComparisons[slug];
 
 const title = `DeutschMeister vs ${data.displayName} — Vergleich | DeutschMeister`;
-// Keep under 160 chars — the hero headline varies in length per competitor.
-const descRaw = `${data.heroHeadline} Vergleich: Features, Preise und Sprechtraining von DeutschMeister und ${data.displayName} — ehrlich und fair.`;
-const description = descRaw.length <= 158
-  ? descRaw
-  : `DeutschMeister vs ${data.displayName}: Features, Preise, KI-Sprechtraining und Prüfungsvorbereitung im ehrlichen Vergleich.`;
+// Built from the rows the comparison table still has (data/competitorComparisons.js).
+const description = comparisonDescription(data);
 const keywords = `DeutschMeister vs ${data.displayName}, ${data.displayName} Alternative, Deutsch lernen Vergleich, ${data.displayName} Erfahrungen`;
 const canonical = `https://deutsch-meister.de/vergleich/${data.slug}/`;
 
@@ -88,6 +85,8 @@ const WHY_ICON = { Mic: '🎤', ScanSearch: '🔍', GraduationCap: '🎓', Brain
 const statusColor = (t) => (t.startsWith('✓') ? 'text-accent-limette-ink' : t.startsWith('✗') ? 'text-accent-himbeer-ink' : t.startsWith('○') ? 'text-accent-aprikose-ink' : 'text-graphite');
 const statusSymbol = (t) => (t.startsWith('✓') ? '✓' : t.startsWith('✗') ? '✗' : t.startsWith('○') ? '○' : '');
 const strip = (t) => t.replace(/^[✓✗○]\s*/, '');
+// Spoken name of the symbol (the glyph itself is aria-hidden).
+const statusWord = (t) => (t.startsWith('✓') ? 'Ja: ' : t.startsWith('✗') ? 'Nein: ' : t.startsWith('○') ? 'Teilweise: ' : '');
 
 // Accent tiles for the "why us" blocks rotate through the candy palette
 // (rule 2: energy, never meaning).
@@ -135,10 +134,10 @@ const STATS = [
         </h1>
         <p class="hero-line mx-auto mt-5 max-w-2xl text-[1.0625rem] leading-relaxed text-graphite sm:text-[1.1875rem]" style="--d:220ms">{data.heroSubheadline}</p>
         <div class="hero-line mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row" style="--d:360ms">
-          <a href="https://deutsch-meister.de/signup" class={BTN_PRIMARY}>
+          <a href="/signup" class={BTN_PRIMARY}>
             <span class="relative z-10 inline-flex items-center gap-2">Kostenlos testen <span aria-hidden="true">→</span></span>
           </a>
-          <a href="https://deutsch-meister.de/pricing/" class={BTN_SECONDARY}>
+          <a href="/pricing/" class={BTN_SECONDARY}>
             Preise ansehen
           </a>
         </div>
@@ -151,25 +150,25 @@ const STATS = [
         <h2 id="cmp-table-h" class="reveal mb-8 text-center font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] sm:text-[2.125rem]">Feature-Vergleich</h2>
 
         <!-- Desktop table -->
-        <div class="reveal hidden md:block" style="--rd:100ms">
-          <div class="grid grid-cols-3 border-b border-ink">
-            <div class="py-3 pr-4 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">Feature</div>
-            <div class="bg-siegel-wash px-4 py-3 font-display text-base font-semibold text-ink">DeutschMeister</div>
-            <div class="px-4 py-3 text-[0.9375rem] font-normal text-graphite">{data.displayName}</div>
+        <div class="reveal hidden md:block" style="--rd:100ms" role="table" aria-labelledby="cmp-table-h">
+          <div class="grid grid-cols-3 border-b border-ink" role="row">
+            <div role="columnheader" class="py-3 pr-4 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">Feature</div>
+            <div role="columnheader" class="bg-siegel-wash px-4 py-3 font-display text-base font-semibold text-ink">DeutschMeister</div>
+            <div role="columnheader" class="px-4 py-3 text-[0.9375rem] font-normal text-graphite">{data.displayName}</div>
           </div>
           {data.comparisonTable.map((row) => (
-            <div class="grid grid-cols-3 border-b border-rule">
-              <div class="py-3.5 pr-4 text-sm font-normal text-graphite">{row.feature}</div>
-              <div class="bg-siegel-wash px-4 py-3.5 text-sm font-semibold text-ink">
+            <div class="grid grid-cols-3 border-b border-rule" role="row">
+              <div role="rowheader" class="py-3.5 pr-4 text-sm font-normal text-graphite">{row.feature}</div>
+              <div role="cell" class="bg-siegel-wash px-4 py-3.5 text-sm font-semibold text-ink">
                 <div class="flex items-start gap-2">
-                  <span class={`${statusColor(row.us)} flex-shrink-0 font-data font-bold`}>{statusSymbol(row.us)}</span>
-                  <span>{strip(row.us)}</span>
+                  <span aria-hidden="true" class={`${statusColor(row.us)} flex-shrink-0 font-data font-bold`}>{statusSymbol(row.us)}</span>
+                  <span><span class="sr-only">{statusWord(row.us)}</span>{strip(row.us)}</span>
                 </div>
               </div>
-              <div class="px-4 py-3.5 text-sm text-graphite">
+              <div role="cell" class="px-4 py-3.5 text-sm text-graphite">
                 <div class="flex items-start gap-2">
-                  <span class={`${statusColor(row.them)} flex-shrink-0 font-data font-bold`}>{statusSymbol(row.them)}</span>
-                  <span>{strip(row.them)}</span>
+                  <span aria-hidden="true" class={`${statusColor(row.them)} flex-shrink-0 font-data font-bold`}>{statusSymbol(row.them)}</span>
+                  <span><span class="sr-only">{statusWord(row.them)}</span>{strip(row.them)}</span>
                 </div>
               </div>
             </div>
@@ -183,14 +182,14 @@ const STATS = [
               <p class="mb-3 text-sm font-semibold text-ink">{row.feature}</p>
               <div class="space-y-2">
                 <div class="flex items-start gap-2 rounded-md bg-siegel-wash px-2 py-1.5">
-                  <span class="mt-0.5 min-w-[24px] font-data text-[0.6875rem] font-bold text-siegel-deep">DM</span>
-                  <span class={`${statusColor(row.us)} flex-shrink-0 font-data font-bold`}>{statusSymbol(row.us)}</span>
-                  <span class="text-sm font-semibold text-ink">{strip(row.us)}</span>
+                  <span aria-hidden="true" class="mt-0.5 min-w-[24px] font-data text-[0.6875rem] font-bold text-siegel-deep">DM</span>
+                  <span aria-hidden="true" class={`${statusColor(row.us)} flex-shrink-0 font-data font-bold`}>{statusSymbol(row.us)}</span>
+                  <span class="text-sm font-semibold text-ink"><span class="sr-only">DeutschMeister: {statusWord(row.us)}</span>{strip(row.us)}</span>
                 </div>
                 <div class="flex items-start gap-2 px-2 py-1.5">
-                  <span class="mt-0.5 min-w-[24px] font-data text-[0.6875rem] font-bold text-graphite">{data.displayName.substring(0, 2).toUpperCase()}</span>
-                  <span class={`${statusColor(row.them)} flex-shrink-0 font-data font-bold`}>{statusSymbol(row.them)}</span>
-                  <span class="text-sm text-graphite">{strip(row.them)}</span>
+                  <span aria-hidden="true" class="mt-0.5 min-w-[24px] font-data text-[0.6875rem] font-bold text-graphite">{data.displayName.substring(0, 2).toUpperCase()}</span>
+                  <span aria-hidden="true" class={`${statusColor(row.them)} flex-shrink-0 font-data font-bold`}>{statusSymbol(row.them)}</span>
+                  <span class="text-sm text-graphite"><span class="sr-only">{data.displayName}: {statusWord(row.them)}</span>{strip(row.them)}</span>
                 </div>
               </div>
             </div>
@@ -263,10 +262,10 @@ const STATS = [
             <h2 class="mb-3 font-display text-[1.75rem] font-semibold leading-tight tracking-[-0.018em] text-ink sm:text-[2.25rem]">{data.ctaHeadline}</h2>
             <p class="mb-8 text-[0.9375rem] leading-relaxed text-graphite sm:text-base">{data.ctaSubtext}</p>
             <div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <a href="https://deutsch-meister.de/signup" class={BTN_PRIMARY_QUIET}>
+              <a href="/signup" class={BTN_PRIMARY_QUIET}>
                 Kostenlos starten <span aria-hidden="true">→</span>
               </a>
-              <a href="https://deutsch-meister.de/pricing/" class={BTN_SECONDARY}>
+              <a href="/pricing/" class={BTN_SECONDARY}>
                 Preise ansehen
               </a>
             </div>

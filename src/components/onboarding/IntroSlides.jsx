@@ -59,14 +59,15 @@ const slideVariants = {
 // The prev/next arrows: a round secondary key (raised, depresses on press).
 const ARROW = 'h-10 w-10 !p-0 rounded-pill';
 
-export default function IntroSlides({ onComplete }) {
+// requestedPath: the page the learner opened when the gate put these cards in front of it.
+export default function IntroSlides({ onComplete, requestedPath = null }) {
   const { i18n } = useTranslation();
   const language = i18n.resolvedLanguage || i18n.language;
   const copy = introCopy(language);
   const { currentStep, setCurrentStep, completeOnboarding: completeStandaloneOnboarding, needsOnboarding } = useOnboarding();
   const completeOnboarding = onComplete || completeStandaloneOnboarding;
   const { user } = useAuth();
-  const { refreshSubscription, profile, hasLevelAccess } = useSubscription();
+  const { refreshSubscription, profile, hasLevelAccess, trialWindowOpen } = useSubscription();
   const [examTrack, setExamTrack] = useState(null);
   // The exam_track write, kept so every exit can wait for it (true = saved).
   const examSave = useRef(null);
@@ -141,6 +142,7 @@ export default function IntroSlides({ onComplete }) {
     currentLevel: profile?.current_level,
     startingPoint: user?.user_metadata?.[STARTING_POINT_KEY],
     hasLevelAccess,
+    trialWindowOpen: trialWindowOpen(),
   };
   const resumePath = AUTH_CONTINUITY_ENABLED && examTrack === null ? peekReturnPath() : null;
   const resumeLabel = confirmationDestinationLabel(resumePath, language);
@@ -177,9 +179,10 @@ export default function IntroSlides({ onComplete }) {
                 <slide.icon className="w-8 h-8 text-white" aria-hidden="true" />
               </div>
 
-              <h2 className="font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] text-ink mb-4">
+              {/* The tour is the whole page, so its title is the page heading (NAV-012). */}
+              <h1 className="font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] text-ink mb-4">
                 {slide.isFinal && goalAction ? copy.nextTitle : copy[slide.headline]}
-              </h2>
+              </h1>
 
               {slide.body && (
                 <p className="text-[0.9375rem] leading-relaxed text-graphite sm:text-base mb-6">{slide.isFinal && goalAction ? goalAction.href === '/level-test/' ? copy.placementBody : copy.taskBody : copy[slide.body]}</p>
@@ -213,17 +216,22 @@ export default function IntroSlides({ onComplete }) {
 
               {slide.isFinal && (
                 <div className="flex flex-col gap-3 mt-2">
+                  {requestedPath && (
+                    <Button onClick={() => finish('requested', { returnTo: requestedPath })} shimmer size="lg" className="w-full">
+                      {copy.continueRequested}
+                    </Button>
+                  )}
                   {goalAction ? (
                     <>
                       <Button onClick={resumePath && resumeLabel
                         ? () => finish('return-task', { returnTo: resumePath })
-                        : () => finish('exam-task', goalPreferences)} shimmer size="lg" className="w-full">
+                        : () => finish('exam-task', goalPreferences)} shimmer={!requestedPath} variant={requestedPath ? 'secondary' : undefined} size="lg" className="w-full">
                         {goalAction.label}
                       </Button>
                       {goalAction.locked && <p className="text-sm text-graphite">{copy.locked}</p>}
                     </>
                   ) : (
-                    <Button onClick={() => chooseStart(STARTING_POINTS.NEW)} shimmer size="lg" className="w-full">
+                    <Button onClick={() => chooseStart(STARTING_POINTS.NEW)} shimmer={!requestedPath} variant={requestedPath ? 'secondary' : undefined} size="lg" className="w-full">
                       {copy.beginner}
                     </Button>
                   )}
