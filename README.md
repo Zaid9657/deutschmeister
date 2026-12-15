@@ -62,6 +62,7 @@ See `.env.example` for the full annotated list. Highlights:
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | SPA client |
 | `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY` | Astro build-time content fetch |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | Speaking pipeline (STT → Claude → TTS), X-Ray, evaluations |
+| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | Speaking teacher's voice (Azure Neural TTS); unset, the OpenAI voice runs until it shuts down on 2027-01-06 |
 | `RESEND_API_KEY` | All email sending |
 | `CAMPAIGN_SECRET`, `UNSUB_SECRET` | **Required** — email endpoints fail closed without them |
 | `WEBHOOK_SECRET` | Supabase → send-welcome-email webhook |
