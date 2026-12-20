@@ -10,7 +10,7 @@ import { chromeFor, isDashboard } from '../lib/chrome.js';
 import { readDashboardLevel } from '../lib/dashboardSelection.js';
 import { dashboardTabTarget } from '../lib/dashboardTab.js';
 import { canEnterAccount } from '../lib/accountAccess.js';
-import { COURSE_LEVELS } from '../data/courses/levels.js';
+import { SELLABLE_LEVELS as COURSE_LEVELS } from '../data/pricing.js';
 
 const watchCourseChoice = (refresh) => {
   window.addEventListener('dm-dashboard-level', refresh);
@@ -56,7 +56,7 @@ const buildTabs = ({ hasAccess, courseHome }) => {
 
 const BottomNav = () => {
   const { user } = useAuth();
-  const { hasAccess, hasLevelAccess, profile, purchases } = useSubscription();
+  const { hasAccess, hasLevelAccess, profile, purchases, courseSeat } = useSubscription();
   const { pathname, hash } = useLocation();
   const { i18n } = useTranslation();
   const dashboard = isDashboard(pathname);
@@ -96,8 +96,8 @@ const BottomNav = () => {
     : dashboard && dashboardTabTarget({ purchases, profile, hasLevelAccess });
   const courseHome = dashboardHome || courseHomeFor({ level: profile?.current_level, hasLevelAccess, purchases });
   const tabs = buildTabs({
-    hasAccess: canEnterAccount({ hasAccess, purchases }),
-    courseHome,
+    hasAccess: canEnterAccount({ hasAccess, purchases }) || courseSeat,
+    courseHome: courseSeat ? (selected ? '/course/edition?focus=' + selected : '/course/edition') : courseHome,
   });
 
   // chromeFor 'full' is exactly the routes App.jsx gives the (night) Footer.

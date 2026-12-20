@@ -1,4 +1,4 @@
-import { COURSE_LEVELS } from '../data/courses/levels.js';
+import { SELLABLE_LEVELS as COURSE_LEVELS } from '../data/pricing.js';
 import { safeGetJSON, safeSetJSON } from '../utils/safeStorage.js';
 
 // A device preference only. The caller still checks access on every read.

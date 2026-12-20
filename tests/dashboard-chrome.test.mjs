@@ -11,8 +11,9 @@ test('mobile navigation follows non-course plans instead of pointing to the free
     purchases: keys.map((product_key) => ({ product_key, status: 'active' })),
     profile, hasLevelAccess: () => true,
   });
-  assert.equal(target(['course_b1']), '#learning-path');
-  assert.equal(target(['course_b2']), '#learning-path');
+  assert.equal(target(['course_b1']), '/course/b1.1');
+  assert.equal(target(['course_b2']), '/course/b2.1');
+  assert.equal(target(['course_b2_2']), '/course/b2.2');
   assert.equal(target([], { current_level: 'B1.2' }), '#learning-path');
   assert.equal(target([], { exam_track: 'telc_b1' }), '#learning-path');
   assert.equal(target(['a1_exam_pack']), '/start-deutsch-1-kurs');

@@ -1,4 +1,5 @@
-import EditionLink from '../components/EditionLink';
+import CourseLibrary from '../components/dashboard/CourseLibrary.jsx';
+import { courseLibrary, courseDestination } from '../lib/courseLibrary.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, BookOpen, Check, FileText, Headphones, Lock, Mic, RotateCcw, ScanSearch } from 'lucide-react';
@@ -6,7 +7,6 @@ import { useAuth } from '../contexts/AuthContext';
 import { useProgress } from '../contexts/ProgressContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { courseForProduct, ownedPurchases, ownsExamProgramme, hasExamPracticeAccess } from '../data/pricing.js';
-import { COURSE_LEVELS } from '../data/courses/levels.js';
 import { examTrackByKey } from '../data/examTracks.js';
 import { lessonPreview } from '../data/dashboardPractice.js';
 import { GRAMMAR_TOPIC_COUNT } from '../data/marketing.js';
@@ -120,7 +120,7 @@ export default function DashboardPage() {
 function LearnerDashboard({ user }) {
   const { progress, loading: progressLoading } = useProgress();
   const { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, isInFreeTrial,
-    getTrialDaysRemaining, hasActiveSubscription, billingVerified } = useSubscription();
+    getTrialDaysRemaining, hasActiveSubscription, billingVerified, courseSeat } = useSubscription();
   const [selected, setSelected] = useState(() => readDashboardLevel(user.id));
   const [retry, setRetry] = useState(0);
   const [stats, setStats] = useState(null);
@@ -132,11 +132,14 @@ function LearnerDashboard({ user }) {
   const cur = useMemo(() => deriveCurrent(progress, profile?.current_level), [progress, profile?.current_level]);
   const examTrack = examTrackByKey(profile?.exam_track);
   const examKey = examTrack?.key;
-  const choices = COURSE_LEVELS.filter((level) => hasLevelAccess(level));
-  const selectedLevel = choices.includes(selected) ? selected : null;
+  const library = courseLibrary({ selected, purchases, profile, hasFullCourse, courseSeat });
+  const selectedLevel = library.level;
+  const edition = library.edition;
   const args = { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, selectedLevel, cur, progress,
     walkLevel: cur.level, startingPoint: user.user_metadata?.[STARTING_POINT_KEY] };
-  const courseLevel = dashboardCourseLevel(args);
+  // The protected player keeps its own progress. Never mix in a legacy
+  // 28-day programme or a grammar walk for these levels.
+  const courseLevel = edition ? null : dashboardCourseLevel(args);
 
   useEffect(() => {
     let live = true;
@@ -169,7 +172,7 @@ function LearnerDashboard({ user }) {
 
   const loading = progressLoading || !stats || (examKey && exam?.key !== examKey) || (courseLevel && course?.level !== courseLevel);
   const doneIds = courseLevel && course?.level === courseLevel ? course.done : null;
-  const plan = loading ? null : dashboardPlan({ ...args, doneIds, lessonActivity: stats.lessonActivity, examActivity: exam?.activity });
+  const plan = loading ? null : edition ? { kind: 'edition', level: selectedLevel } : dashboardPlan({ ...args, doneIds, lessonActivity: stats.lessonActivity, examActivity: exam?.activity });
   const uncertain = billingVerified === false;
   const kind = plan?.kind;
   const level = plan?.level;
@@ -191,7 +194,7 @@ function LearnerDashboard({ user }) {
     <p role="status">Finding your next step…</p>
   </div>;
 
-  const path = kind === 'unknown' ? null : dashboardPath(level, doneIds, level && hasFullCourse(level));
+  const path = edition || kind === 'unknown' ? null : dashboardPath(level, doneIds, level && hasFullCourse(level));
   const active = path?.active;
   const lesson = kind === 'course' && active?.kind === 'lektion' ? active : null;
   const preview = lesson && lessonPreview(level, lesson.nr);
@@ -212,7 +215,7 @@ function LearnerDashboard({ user }) {
   const caption = kind === 'exam' ? 'Exam preparation' : kind === 'placement' ? 'Placement test'
     : kind === 'offer' ? 'Free lesson complete' : kind === 'grammar' ? 'Grammar' : freeLesson ? 'Free lesson'
     : lesson ? `Your course · Lesson ${lesson.nr}` : kind === 'complete' ? 'Complete' : 'Your course';
-  const summary = path?.completed ? `${path.completed} of ${path.total} ${path.guided ? 'lessons' : 'steps'} done`
+  const summary = courseSeat ? null : path?.completed ? `${path.completed} of ${path.total} ${path.guided ? 'lessons' : 'steps'} done`
     : hasCourse ? `${label} is yours` : null;
   const studyLevel = level || examTrack?.sublevels[0] || cur.level;
   const studyCur = studyLevel === cur.level ? cur : deriveCurrent(progress, studyLevel);
@@ -235,8 +238,21 @@ function LearnerDashboard({ user }) {
         <p className="break-words text-base font-extrabold sm:text-lg">{welcomeBack ? 'Welcome back' : 'Guten Tag'}{nameText}</p>
         {summary && <p className="text-sm font-semibold text-graphite">{summary}</p>}
       </div>
-      <EditionLink />
-      <section aria-labelledby="next-step" className="grid items-center overflow-hidden rounded-[1.25rem] bg-siegel-wash px-5 py-5 sm:rounded-[1.625rem] sm:px-9 sm:py-7 md:grid-cols-[1.32fr_1fr] md:gap-4 lg:px-12 lg:py-9">
+      {library.level ? <CourseLibrary library={library} courseSeat={courseSeat}
+        onSelect={value => {
+          selectDashboardLevel(user.id, value);
+          setSelected(value);
+          track('dashboard_action', { surface: 'dashboard', choice: 'switch', level: value, step: kind });
+        }}
+        title={preview?.title || plan.title}
+        detail={(saved ? 'Your place is saved. ' : '') + (preview?.detail || plan.detail || '')}
+        primary={edition ? null : { kind, target: target(plan), label: saved ? `Resume lesson ${lesson.nr}` : plan.cta }}
+        onOpen={() => record('primary')}
+        secondary={<>
+          {alternative && <ActionLink action={alternative} onClick={() => record('secondary')} className={quietLink} />}
+          {kind === 'unknown' && <button className={quietLink} onClick={reload}>Retry progress</button>}
+        </>}
+      /> : <section aria-labelledby="next-step" className="grid items-center overflow-hidden rounded-[1.25rem] bg-siegel-wash px-5 py-5 sm:rounded-[1.625rem] sm:px-9 sm:py-7 md:grid-cols-[1.32fr_1fr] md:gap-4 lg:px-12 lg:py-9">
         <div className="min-w-0">
           <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-siegel">{label && `${label} / `}{caption}</p>
           <h1 id="next-step" className="mt-3 font-display text-[2.1rem] font-semibold leading-[1.06] tracking-tight [overflow-wrap:anywhere] sm:text-5xl lg:text-[3.5rem]">{preview?.title || plan.title}</h1>
@@ -252,9 +268,9 @@ function LearnerDashboard({ user }) {
           </div>
         </div>
         <LessonScene level={level} nr={lesson?.nr || previous?.nr} exam={kind === 'exam'} />
-      </section>
+      </section>}
 
-      <div className="my-6 grid gap-7 sm:my-9 md:grid-cols-[1.3fr_1fr] md:gap-[6%]">
+      {!edition && <div className="my-6 grid gap-7 sm:my-9 md:grid-cols-[1.3fr_1fr] md:gap-[6%]">
         <div id="learning-path" className="min-w-0 scroll-mt-24" tabIndex={-1}>
           {path ? <CoursePath level={level} path={path} /> : kind === 'exam' && examGoal ? examGoal :
             kind === 'grammar' ? <section>
@@ -268,20 +284,6 @@ function LearnerDashboard({ user }) {
               <p className="mt-3 text-graphite">{kind === 'exam' ? 'Explore the format and choose a skill to practise.' : 'Choose your own starting point and return to your course at any time.'}</p>
               <a className={quietLink} href={kind === 'exam' ? '/pruefung/' : '/courses/'}>{kind === 'exam' ? 'Browse exams' : 'Browse courses'} →</a>
             </section>}
-          {choices.length > 0 && (choices.length > 1 || selectedLevel || !path) && (
-            <label className="mt-4 flex flex-wrap items-center gap-3 text-sm font-bold">Choose a course
-              <select className="min-h-11 max-w-full rounded-xl border border-siegel bg-white px-3" value={selectedLevel || ''}
-                onChange={(e) => {
-                  const value = e.target.value || null;
-                  selectDashboardLevel(user.id, value);
-                  setSelected(value);
-                  record('switch');
-                }}>
-                <option value="">Recommended{!selectedLevel && path ? ` · ${label}` : ''}</option>
-                {choices.map((l) => <option key={l} value={l}>{l.toUpperCase()}{hasFullCourse(l) ? '' : ' · Free lesson'}</option>)}
-              </select>
-            </label>
-          )}
         </div>
         <div id="practice" tabIndex={-1} className="min-w-0 scroll-mt-24">
           {practiceLesson ? <QuickPractice level={level} lessonNr={practiceLesson.nr} review={!!path.review} onAttempt={() => record('practice')} />
@@ -294,14 +296,16 @@ function LearnerDashboard({ user }) {
               <a className={quietLink} href={review ? `/grammar/${review.level}/${review.topic.slug}/` : `/grammar/${studyCur.level}/`}>{review?.topic.titleEn || `Explore ${studyCur.level.toUpperCase()} grammar`} →</a>
             </section>}
         </div>
-      </div>
+      </div>}
 
-      <RealLifePractice key={studyLevel} userId={user.id} level={studyLevel || profile?.current_level} onAction={record} />
+      <div id={edition ? 'practice' : undefined} tabIndex={edition ? -1 : undefined} className={edition ? 'mt-8 scroll-mt-24' : undefined}>
+        <RealLifePractice key={studyLevel} userId={user.id} level={studyLevel || profile?.current_level} onAction={record} />
+      </div>
       {kind !== 'exam' && examTrack && <div className="mb-7 border-t border-rule pt-6">{examGoal}</div>}
       {(owned.length > 0 || trial) && <section className="mb-6 border-t border-rule pt-5">
         <h2 className={heading}>Your access</h2>
         <div className="flex flex-wrap gap-x-6">
-          {products.map((product) => <Link key={product.key} className={quietLink} to={product.home || `/${COURSE_LEVELS.includes(product.levels[0]) ? 'course' : 'level'}/${product.levels[0]}`}>{product.name} →</Link>)}
+          {products.map((product) => <Link key={product.key} className={quietLink} to={product.home || courseDestination(product.levels[0], courseSeat)}>{product.name} →</Link>)}
           {owned.some((p) => p.product_key === 'telc_b1_komplett') && <Link to="/telc-b1-kurs" className={quietLink}>telc B1 exam plan →</Link>}
           {ownsExamProgramme(owned, 'start-deutsch-1') && !products.some((p) => p.home === '/start-deutsch-1-kurs') &&
             <Link to="/start-deutsch-1-kurs" className={quietLink}>A1 exam plan →</Link>}

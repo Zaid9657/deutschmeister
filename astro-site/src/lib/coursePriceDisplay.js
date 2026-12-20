@@ -1,7 +1,27 @@
-import { coursePriceLine, courseOffer, LAUNCH_ENDS_AT } from '../data/pricing.js';
+import { coursePriceLine, courseOffer, regularPrice, eur, LAUNCH_ENDS_AT } from '../data/pricing.js';
+
+const launchDate = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Berlin', day: 'numeric', month: 'short', year: 'numeric',
+}).format(Date.parse(LAUNCH_ENDS_AT));
 
 // Keep the canonical text intact; only its visual grouping changes in a narrow card.
 export function renderCoursePrice(node, line) {
+  if (node.dataset.priceLayout === 'compact') {
+    const until = node.closest('[data-course-cost]').querySelector('[data-price-until]');
+    const amount = document.createElement('strong');
+    amount.textContent = line.split(' · ')[0].replace(/\.00$/, '');
+    node.replaceChildren(amount);
+    until.textContent = '';
+    // The full line and the compact display must use the same price instant.
+    if (line.includes(' · ')) {
+      const was = document.createElement('s');
+      was.textContent = eur(regularPrice(node.dataset.coursePriceDisplay)).replace(/\.00$/, '');
+      was.setAttribute('aria-label', 'Regular price ' + was.textContent);
+      node.append(was);
+      until.textContent = 'Until ' + launchDate + ' · ';
+    }
+    return;
+  }
   if (node.dataset.priceLayout !== 'stacked') { node.textContent = line; return; }
   const clauses = line.split(' · ');
   node.replaceChildren(...clauses.map((clause, index) => {

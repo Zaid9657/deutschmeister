@@ -323,18 +323,36 @@ test('a static page left open across midnight updates both displayed price and e
   let clock = end - 1000;
   const price = { dataset: { coursePriceDisplay: 'a1.1', priceLanguage: 'de' }, textContent: 'durable fallback' };
   const schema = { dataset: { courseSchema: 'a1.1' }, textContent: JSON.stringify({ '@type': 'Course', name: 'German A1.1 Course' }) };
+  const compact = ALL_LEVELS.map(level => ({
+    dataset: { coursePriceDisplay: level, priceLanguage: 'en', priceLayout: 'compact' },
+    until: {}, closest() { return { querySelector: () => this.until }; },
+    replaceChildren(amount) { this.children = [amount]; },
+    append(node) { this.children.push(node); },
+  }));
   const timers = [];
   const source = readFileSync(new URL('../astro-site/src/lib/coursePriceDisplay.js', import.meta.url), 'utf8')
     .replace(/^import .*;\r?\n/gm, '').replace(/^export function /gm, 'function ');
   vm.runInNewContext(`${source}\nenhanceCoursePrices();`, {
     ...pricing, Date: { now: () => clock, parse: Date.parse }, JSON,
-    document: { querySelectorAll: (selector) => selector === '[data-course-price-display]' ? [price] : [schema], addEventListener() {} },
+    document: {
+      querySelectorAll: (selector) => selector === '[data-course-price-display]' ? [price, ...compact] : [schema],
+      createElement: () => ({ setAttribute() {} }), addEventListener() {},
+    },
     window: { addEventListener() {} }, setTimeout: (callback) => timers.push(callback),
   });
   assert.match(price.textContent, /Einführungspreis/);
   assert.equal(JSON.parse(schema.textContent).offers.price, '20.00');
+  for (const node of compact) {
+    const level = node.dataset.coursePriceDisplay;
+    assert.deepEqual(node.children.map(el => el.textContent), ['€' + launchPrice(level), '€' + regularPrice(level)]);
+    assert.match(node.until.textContent, /31 Jan 2027/);
+  }
   clock = end + 1000;
   timers.shift()();
+  for (const node of compact) {
+    assert.deepEqual(node.children.map(el => el.textContent), ['€' + regularPrice(node.dataset.coursePriceDisplay)]);
+    assert.equal(node.until.textContent, '');
+  }
   assert.doesNotMatch(price.textContent, /Einführungspreis/);
   assert.equal(JSON.parse(schema.textContent).offers.price, '100.00');
   assert.equal(JSON.parse(schema.textContent).offers.priceValidUntil, undefined);
