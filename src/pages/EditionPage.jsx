@@ -98,8 +98,9 @@ function Player({ id, level }) {
     };
   }, [id, level]);
   return <div className="min-h-screen bg-paper text-ink">
-    <div className="mx-auto flex min-h-11 max-w-6xl items-center justify-between gap-3 px-4 text-sm">
+    <div className="mx-auto flex min-h-11 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 text-sm">
       <a className="inline-flex min-h-11 items-center font-bold text-siegel" href="/dashboard">← Dashboard</a>
+      {level && <a className="inline-flex min-h-11 items-center font-bold text-siegel" href={'#/learn/' + level.replace('.', '') + '/00/plan'}>{level.toUpperCase()} · Course plan</a>}
       <span role="status" className="text-graphite">{save}</span>
     </div>
     {status && <div className="mx-auto max-w-lg p-6 text-center" role="status">{status}

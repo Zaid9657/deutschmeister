@@ -105,7 +105,9 @@ const SubscriptionSuccessPage = () => {
   // (A1.1–A2.2), else its level page. courseHomeFor falls back to the free
   // course, so a missing entitlement can never send a buyer to a lock.
   const courseHome = firstLevel ? courseHomeFor({ level: firstLevel, hasLevelAccess }) : null;
-  const startHref = courseBought?.home || (courseBought
+  const editionHome = /^course_(a2|b[12])_[12]$/.test(courseBought?.key) && firstLevel
+    ? '/course/edition?level=' + firstLevel : null;
+  const startHref = editionHome || courseBought?.home || (courseBought
     ? (courseHome === `/course/${firstLevel}` ? courseHome : `/level/${firstLevel}`)
     : telcBought ? '/telc-b1-kurs' : '/dashboard');
 
