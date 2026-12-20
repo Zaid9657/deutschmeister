@@ -12,13 +12,13 @@ import { levelsForProduct, ownsProduct, OFFER_PRODUCTS, LEVEL_COURSES, currentPr
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 /** levelAccess.js with its imports bound to a fake Supabase client and the Astro pricing copy. */
-export function loadLevelAccess(supabase = {}) {
+export function loadLevelAccess(supabase = {}, seat = false) {
   const source = read('astro-site/src/lib/levelAccess.js')
     .replace(/^import .*;\n/gm, '')
     .replace(/^export (const|async function|function) /gm, '$1 ');
   return vm.runInNewContext(
     `${source}\n({ GUIDED_LEVELS, levelHref, loadEntitlementSnapshot, levelOpen, ownedProductHome, getLevelAccess });`,
-    { supabase, levelsForProduct, ownsProduct, OFFER_PRODUCTS, LEVEL_COURSES, currentPrice, launchDiscountCode, isProductOnSale, courseAccessReason, Date, Promise },
+    { supabase, fetch: async () => ({ ok: seat !== null, json: async () => seat }), levelsForProduct, ownsProduct, OFFER_PRODUCTS, LEVEL_COURSES, currentPrice, launchDiscountCode, isProductOnSale, courseAccessReason, Date, Promise },
   );
 }
 
@@ -39,7 +39,7 @@ export function fakeSupabase({ user = { id: 'learner' }, profile = null, purchas
   return {
     reads,
     client: {
-      auth: { getUser: async () => { reads.push('auth'); return { data: { user } }; } },
+      auth: { getSession: async () => ({ data: { session: { user, access_token: 'fixture' } } }), getUser: async () => { reads.push('auth'); return { data: { user } }; } },
       from: (table) => { reads.push(table); return chain(table); },
     },
   };

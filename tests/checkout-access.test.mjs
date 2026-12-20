@@ -13,14 +13,14 @@ const active = (product_key) => ({ product_key, status: 'active' });
 
 // Execute the actual resumption callback, with a Pro member and a returning
 // course owner. The callback must use the same ownership rule as the cards.
-const resume = (key, purchases, { billingVerified = true, cleared = [] } = {}) => {
+const resume = (key, purchases, { billingVerified = true, cleared = [], courseSeat = false } = {}) => {
   const start = page.indexOf("    const key = searchParams.get('buy');");
   const end = page.indexOf('    // eslint-disable-next-line react-hooks/exhaustive-deps', start);
   assert.ok(start >= 0 && end > start);
   const calls = [];
   const context = {
     searchParams: new URLSearchParams({ buy: key }), autoBuyRef: { current: false },
-    subLoading: false, billingVerified, user: { id: 'learner' }, isSubscribed: true, recurringBilling: false,
+    subLoading: false, courseSeat, billingVerified, user: { id: 'learner' }, isSubscribed: true, recurringBilling: false,
     clearBuyIntent() { cleared.push(key); }, setSearchParams() {},
     course: { key: 'telc_b1_komplett', variantId: 'telc-checkout' },
     LEMONSQUEEZY_CONFIG: { offerProducts: {}, levelCourses: {
@@ -211,7 +211,7 @@ const pageHandler = (name, context) => {
 const checkoutContext = (overrides = {}) => {
   const opened = [];
   const context = {
-    subLoading: false, verifying: false, billingVerified: true, recurringBilling: false, billingAction: null,
+    subLoading: false, verifying: false, courseSeat: false, billingVerified: true, recurringBilling: false, billingAction: null,
     purchases: [], user: { id: 'learner', email: 'learner@example.com' }, coupon: null,
     window: { location: { href: '/subscription' } },
     LEMONSQUEEZY_CONFIG: { levelCourses: {}, getCheckoutUrl: (variant) => `https://checkout/${variant}` },
@@ -243,7 +243,7 @@ test('ACC-02: a resumed ?buy= waits for verified billing and keeps the intent un
     assert.deepEqual(cleared, [], `${key}: the intent survives until billing is read`);
   }
   assert.equal(resume('course_a1_1', []).length, 1, 'verified billing resumes the checkout');
-  assert.match(page, /\}, \[searchParams, subLoading, billingVerified, user\]\);/, 'the resume re-runs when billing becomes verified');
+  assert.match(page, /\}, \[searchParams, subLoading, billingVerified, user, courseSeat\]\);/, 'the resume re-runs when billing becomes verified');
 });
 
 test('ACC-02: the Buy and Subscribe controls are disabled until billing is read, with a notice and a retry', () => {
@@ -306,4 +306,27 @@ test('ACC-02: a first load that cannot read billing is unverified, and a later g
   fail = false;
   await first.refreshSubscription();
   assert.equal(h.render().billingVerified, true);
+});
+
+test('a complimentary seat clears a pending course purchase without opening checkout', () => {
+  const cleared = [];
+  assert.deepEqual(resume('course_a1_2', [], { courseSeat: true, cleared }), []);
+  assert.deepEqual(cleared, ['course_a1_2']);
+});
+
+test('free seats open each course without altering billing or carrying over to another account', async () => {
+  const h = providerHarness({ editionRequest: async (id, op) => id === 'A' && op === 'check' });
+  h.account('A'); h.render(); await settle();
+  const a = h.render();
+  assert.equal(a.courseSeat, true);
+  assert.equal(a.purchases.length, 0);
+  assert.equal(a.hasActiveSubscription(), false);
+  for (const level of ['a1.1','a1.2','a2.1','a2.2','b1.1','b1.2','b2.1','b2.2']) {
+    assert.equal(a.hasFullCourse(level), true);
+    assert.equal(a.hasLevelAccess(level), true);
+  }
+  h.account('B');
+  assert.equal(h.render().courseSeat, false);
+  await settle();
+  assert.equal(h.render().hasFullCourse('b2.2'), false);
 });

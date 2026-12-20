@@ -1,23 +1,32 @@
 import { supabase } from '../../utils/supabase.js';
 
 let observing = false;
-function watchSignOut() {
+const opened = new Set();
+export function courseFolder(level) {
+  if (!level) return '/lesson-files/';
+  if (!/^(a2|b[12])\.[12]$/.test(level)) throw new Error('Invalid level');
+  return '/lesson-files/' + level.replace('.', '') + '/';
+}
+function watchSignOut(folder) {
+  opened.add(folder);
   if (observing) return;
   observing = true;
   supabase.auth.onAuthStateChange(event => {
     if (event === 'SIGNED_OUT') {
-      fetch('/lesson-files/session', { method: 'POST', credentials: 'same-origin', keepalive: true,
+      for (const root of opened) fetch(root + 'session', { method: 'POST', credentials: 'same-origin', keepalive: true,
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'close' }) }).catch(() => {});
+      opened.clear();
     }
   });
 }
 
-export async function editionRequest(userId, op, changes, keepalive = false) {
-  if (op === 'open') watchSignOut();
+export async function editionRequest(userId, op, changes, keepalive = false, level = '') {
+  const folder = courseFolder(level);
+  if (op === 'open') watchSignOut(folder);
   const { data } = await supabase.auth.getSession();
   const session = data?.session;
   if (!userId || session?.user?.id !== userId || !session.access_token) throw new Error('Sign in again');
-  const res = await fetch('/lesson-files/session', {
+  const res = await fetch(folder + 'session', {
     method: 'POST', credentials: 'same-origin', cache: 'no-store', keepalive,
     headers: { Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
     body: JSON.stringify({ op, changes }), signal: AbortSignal.timeout(16000)

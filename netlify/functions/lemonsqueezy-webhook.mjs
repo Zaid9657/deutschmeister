@@ -400,6 +400,15 @@ async function handleOrderCreated(data, meta) {
   const attributes = data?.attributes || {};
   const orderId = String(data?.id || '');
   const userId = customData.user_id;
+  // Only a captured, live order may create a new paid level entitlement.
+  const levelOrder = courseForVariant(attributes.first_order_item?.variant_id);
+  if (/^course_[ab][12]_[12]$/.test(levelOrder?.productKey || '')) {
+    if (meta?.test_mode === true || attributes.test_mode === true) return;
+    if (attributes.status === 'pending') throw new Error('Pending course payment requires reconciliation');
+    if (attributes.status !== 'paid' || attributes.refunded === true || !orderId ||
+        !Number.isSafeInteger(attributes.total) || attributes.total <= 0 ||
+        (attributes.store_id != null && String(attributes.store_id) !== '309512')) return;
+  }
 
   console.log('Order created for user:', userId, 'Order ID:', orderId);
 
@@ -461,8 +470,8 @@ async function handleOrderCreated(data, meta) {
 // Order statuses that never grant a course. Lemon Squeezy's order status is
 // one of pending, failed, paid, refunded, partial_refund, fraudulent, and its
 // `refunded` flag is true only for a FULL refund — a partial one is status
-// partial_refund, and handleOrderRefunded revokes on either. `pending` still
-// grants, as before: no later event would deliver it.
+// partial_refund, and handleOrderRefunded revokes on either. Level courses also
+// require a confirmed payment before reaching this point.
 const NO_GRANT_ORDER_STATUSES = new Set(['failed', 'refunded', 'partial_refund', 'fraudulent']);
 
 // Course purchase: record the entitlement, then grant the included Pro window

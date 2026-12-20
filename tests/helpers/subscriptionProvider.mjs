@@ -1,4 +1,4 @@
-import { courseAccessReason } from '../../src/lib/levelEntitlement.js';
+import { courseAccessReason, fullCourseReason } from '../../src/lib/levelEntitlement.js';
 // The real SubscriptionProvider (src/contexts/SubscriptionContext.jsx) under
 // node:vm. Its hooks and async callbacks run as shipped; only its JSX return is
 // replaced, so a test can read the context value without a browser.
@@ -9,7 +9,7 @@ import { courseAccessReason } from '../../src/lib/levelEntitlement.js';
 
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { levelsForProduct } from '../../src/data/pricing.js';
+import { levelsForProduct, ALL_LEVELS } from '../../src/data/pricing.js';
 import { isLevelFree } from '../../src/config/freeTier.js';
 import { subscriptionStatus } from '../../src/lib/subscriptionStatus.js';
 
@@ -84,6 +84,7 @@ export function providerHarness(services = {}) {
     settlePendingPlacement: async (_id, profile) => profile,
     getAuthHeaders: async () => ({}),
     fetch: async () => ({ json: async () => ({ status: 'none' }) }),
+    editionRequest: async () => false, ALL_LEVELS, fullCourseReason,
     isLevelFree, levelsForProduct, courseAccessReason, ...statusChecks,
     setTimeout: (fn, ms) => { const timer = setTimeout(fn, ms); timer.unref?.(); return timer; },
     clearTimeout,

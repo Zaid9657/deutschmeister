@@ -42,19 +42,36 @@ const activePurchases = (snapshot) => (snapshot?.purchases || []).filter((p) => 
  *
  * @returns {Promise<{ signedIn: boolean, userId: string|null, verified: boolean, profile: object|null, purchases: object[] }>}
  */
+async function readCourseSeat(id) {
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user?.id !== id || !session.access_token) return null;
+    const response = await fetch('/lesson-files/session', {
+      method: 'POST', credentials: 'same-origin', cache: 'no-store',
+      headers: { Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ op: 'check' }),
+    });
+    if (!response.ok) return null;
+    const result = await response.json();
+    return typeof result === 'boolean' ? result : null;
+  } catch { return null; }
+}
+
 export async function loadEntitlementSnapshot() {
   const { data: { user } = {} } = await supabase.auth.getUser();
   if (!user) return { signedIn: false, userId: null, verified: false, profile: null, purchases: [] };
 
-  const [profileRead, purchasesRead, subscriptionRead] = await Promise.all([
+  const [profileRead, purchasesRead, subscriptionRead, courseSeat] = await Promise.all([
     supabase.from('profiles').select('created_at, is_subscribed, trial_started_at, trial_ends_at, subscription_tier').eq('id', user.id).maybeSingle(),
     supabase.from('purchases').select('product_key, status, access_until, created_at').eq('user_id', user.id).eq('status', 'active'),
     supabase.from('subscriptions').select('status, plan_type, subscription_start, created_at, subscription_end').eq('user_id', user.id).order('subscription_end', { ascending: false, nullsFirst: false }).limit(1).maybeSingle(),
+    readCourseSeat(user.id),
   ]);
   return {
+    courseSeat,
     signedIn: true,
     userId: user.id,
-    verified: !profileRead.error && !purchasesRead.error && !subscriptionRead.error,
+    verified: courseSeat !== null && !profileRead.error && !purchasesRead.error && !subscriptionRead.error,
     profile: profileRead.data || null,
     purchases: purchasesRead.data || [],
     subscription: subscriptionRead.data || null,
@@ -72,6 +89,8 @@ export async function loadEntitlementSnapshot() {
 export function levelOpen(snapshot, level, now = Date.now()) {
   const l = (level || '').toLowerCase();
   if (!snapshot?.signedIn) return { signedIn: false, open: false, owned: false, reason: null };
+  if (snapshot.courseSeat === true && /^[ab][12]\.[12]$/.test(l))
+    return { signedIn: true, open: true, owned: true, reason: 'seat' };
   const owned = activePurchases(snapshot).some((p) => levelsForProduct(p.product_key).includes(l));
   const reason = courseAccessReason(snapshot, l, now);
   return { signedIn: true, open: reason !== null, owned, reason };
@@ -86,6 +105,8 @@ export function ownedProductHome(snapshot, productKey) {
   if (!snapshot?.signedIn) return null;
   const active = activePurchases(snapshot);
   const levels = levelsForProduct(productKey);
+  if (snapshot.courseSeat === true && /^course_[ab][12]_[12]$/.test(productKey))
+    return SITE + '/course/edition#/learn/' + productKey.slice(7).replace('_', '') + '/00/plan';
   if (!ownsProduct(productKey, active)) return null;
   if (OFFER_PRODUCTS[productKey]) return `${SITE}${OFFER_PRODUCTS[productKey].home}`;
   if (productKey === 'telc_b1_komplett') return `${SITE}/telc-b1-kurs`;

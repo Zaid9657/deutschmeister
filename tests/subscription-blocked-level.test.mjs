@@ -40,7 +40,7 @@ test('the blocked level is read from the guarded routes a guard redirects from',
 });
 
 /** The page's lead-course selection, as shipped, over a fake catalogue. */
-const leadFor = ({ pathname, purchases = [], levelCourses = LEVEL_COURSES, variants = {} }) => {
+const leadFor = ({ pathname, courseSeat = false, purchases = [], levelCourses = LEVEL_COURSES, variants = {} }) => {
   const start = page.indexOf('  const blockedLevel = ');
   const end = page.indexOf(': visibleLevelCourses;', start);
   assert.ok(start >= 0 && end > start, 'the lead-course selection moved');
@@ -48,7 +48,7 @@ const leadFor = ({ pathname, purchases = [], levelCourses = LEVEL_COURSES, varia
   const visibleLevelCourses = Object.values(catalogue).filter((c) => c.variantId || c.comingSoon);
   return vm.runInNewContext(`${page.slice(start, end)}: visibleLevelCourses;\n({ leadCourse, orderedLevelCourses });`, {
     location: { state: pathname ? { from: { pathname } } : null },
-    blockedLevelFrom, productKeyForLevel, ownsCheckoutProduct, purchases, visibleLevelCourses,
+    courseSeat, blockedLevelFrom, productKeyForLevel, ownsCheckoutProduct, purchases, visibleLevelCourses,
     LEMONSQUEEZY_CONFIG: { levelCourses: catalogue },
   });
 };
@@ -110,4 +110,9 @@ test('ACC-14: "Owned · open" opens the guided course where there is one', () =>
   assert.equal(ownedLevelHref('b1.1', owns), '/level/b1.1', 'no guided course yet: the level page');
   assert.match(page, /<Button to=\{ownedLevelHref\(firstLevel, hasLevelAccess\)\}/);
   assert.doesNotMatch(page, /to=\{`\/level\/\$\{firstLevel\}`\}/);
+});
+
+test('a complimentary seat is never offered a course checkout after a redirect', () => {
+  const result = leadFor({ pathname: '/course/a1.2', courseSeat: true, variants: ON_SALE });
+  assert.equal(result.leadCourse, null);
 });

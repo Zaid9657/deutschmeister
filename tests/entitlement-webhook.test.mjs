@@ -729,6 +729,9 @@ for (const [key, variantId, days, price] of [
 
 for (const [key, variantId, total, discount] of [
   ['course_a1_1', 961, 2000, 8000], ['course_a1_2', 962, 5000, 5000],
+  ['course_a2_1', 901, 5500, 5500], ['course_a2_2', 902, 6000, 6000],
+  ['course_b1_1', 965, 6500, 6500], ['course_b1_2', 966, 7000, 7000],
+  ['course_b2_1', 967, 7500, 7500], ['course_b2_2', 968, 8000, 8000],
 ]) {
   process.env[`LEMONSQUEEZY_${key.toUpperCase()}_VARIANT_ID`] = String(variantId);
   test(`${key}: discounted launch order records actual gross total and grants its AI window`, async () => {
@@ -744,5 +747,23 @@ for (const [key, variantId, total, discount] of [
     assert.equal(row.access_until, new Date(Date.parse(createdAt) + COURSE_PRO_DAYS * 86400000).toISOString());
     await deliver(payload);
     assert.equal(tables.purchases.length, 1, 'discounted retries stay idempotent');
+    await deliver(orderEvent('order_refunded', 'launch-' + key, createdAt, variantId));
+    await deliver(payload);
+    assert.equal(tables.purchases[0].status, 'refunded');
+
   });
 }
+
+test('unsettled, test, zero-value and foreign store events do not issue course access', async () => {
+  const time = new Date().toISOString();
+  for (const change of [{ test_mode: true }, { total: 0 }, { store_id: 0 }, { status: 'failed' }, { status: 'pending' }]) {
+    const payload = orderEvent('order_created', 'blocked', time);
+    Object.assign(payload.data.attributes, change);
+    await deliver(payload, change.status === 'pending' ? 500 : 200);
+  }
+  const fixture = orderEvent('order_created', 'test', time);
+  fixture.meta.test_mode = true;
+  await deliver(fixture);
+  assert.equal(tables.purchases.length, 0);
+  assert.equal(tables.subscriptions.length, 0);
+});
