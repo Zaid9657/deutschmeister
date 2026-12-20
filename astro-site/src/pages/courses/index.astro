@@ -1,35 +1,97 @@
 ---
-import CoursePrice from '../../components/CoursePrice.astro';
-import { outlines } from '../../data/courseOutlines.js';
 import Layout from '../../layouts/Layout.astro';
+import CoursePrice from '../../components/CoursePrice.astro';
 import Scene from '../../components/concept/Scene.astro';
-import RouteBand from '../../components/concept/RouteBand.astro';
-import ProofCounts from '../../components/concept/ProofCounts.astro';
 import Icon from '../../components/concept/Icon.astro';
-import { ALL_LEVELS, courseForLevel, PRICE_TAX_NOTE } from '../../data/pricing.js';
+import { ALL_LEVELS, courseForLevel, COURSE_PRO_DAYS, PRICE_TAX_NOTE } from '../../data/pricing.js';
+import { salesCurriculum } from '../../data/salesCurriculum.js';
+import { outlines } from '../../data/courseOutlines.js';
 import { levelToSlug } from '../../data/courseContents.js';
+import { courseGuide } from '../../../../src/data/courseGuide.js';
 import '../../styles/global.css';
+import '../../../../src/components/course-library.css';
+
 const title = 'German Courses from A1.1 to B2.2 | DeutschMeister';
-const description = 'One clear path from your first word to B2. Explore eight German courses. Try the first lesson of A1.1 for free and start at the level you need.';
-const images = ['scene-cafe', 'scene-work', 'cando-market', 'hero', 'cando-chat', 'scene-work', 'cando-flat', 'pricing-hero'];
-const levels = ALL_LEVELS.map((level, i) => ({ level, code: level.toUpperCase(), course: courseForLevel(level), image: outlines[level]?.image || images[i], href: `/courses/${levelToSlug(level)}/` }));
-const jsonLd = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'German courses', itemListElement: levels.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: `German ${r.code} Course`, url: `https://deutsch-meister.de${r.href}` })) };
+const description = 'Explore eight German courses from A1.1 to B2.2. Compare prices, try a German phrase and preview the lessons in each course. Try the first lesson of A1.1 for free.';
+const levels = ALL_LEVELS.map((level) => {
+  const outline = outlines[level];
+  const lessons = outline?.lessons || salesCurriculum(level).lessons.map(l => l.titleEn);
+  const slug = levelToSlug(level);
+  return { level, slug, code: level.toUpperCase(), guide: courseGuide[level], lessons, units: outline?.units,
+    course: courseForLevel(level), href: `/courses/${slug}/` };
+});
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'ItemList', name: 'German courses',
+  itemListElement: levels.map((r, i) => ({ '@type': 'ListItem', position: i + 1,
+    name: `German ${r.code} Course`, url: `https://deutsch-meister.de${r.href}` })),
+};
 ---
 <Layout title={title} description={description} canonical="https://deutsch-meister.de/courses/" jsonLd={jsonLd}>
-  <section class="c4-wrap c4-courses-hero" aria-labelledby="courses-h"><div><h1 id="courses-h">One clear path from<br /><span class="c4-underline">your first word to B2.</span></h1><p>Learn German step by step with structured courses — from your first words and everyday situations to confident communication at B2.</p></div><RouteBand hero /></section>
-  <section class="c4-wrap" aria-label="Choose your next course">
-    <ol class="c4-course-grid">{levels.map((r) => <li><article class:list={['c4-course-card', r.course?.comingSoon && 'is-coming']} data-c4-reveal>
-      <Scene name={r.image} alt={`${r.code}: German for everyday situations`} sizes="(max-width: 640px) 46vw, 300px" />
-      <div class="c4-course-card-body"><p class="c4-course-code">{r.code}</p>
-        <h2>{r.course?.comingSoon ? 'Coming next' : r.level === 'a1.1' ? 'Introduce yourself' : outlines[r.level]?.headline || 'Everyday situations'}</h2>
-        {r.course.comingSoon ? <a href={r.href} class="c4-coming" aria-label={`${r.code} — coming next`}>Coming next</a>
-          : <><p>{r.level === 'a1.1' ? 'Say your name, talk about yourself, and start simple conversations.' : outlines[r.level]?.summary || 'Find your way, look for a flat, make plans, and handle typical daily life in German.'}</p><p class="c4-card-price"><strong><CoursePrice level={r.level} /></strong> once</p><a href={r.href} class="c4-button c4-button-outline">See the course →</a>{r.level === 'a1.1' && <a href="/course/a1.1" class="c4-text-link">Try Lektion 1 free →</a>}</>}
-
+  <section class="dm-library catalogue" aria-labelledby="courses-h">
+    <div class="top">
+      <h1 class="library-heading" id="courses-h">German courses</h1>
+      <div class="helper"><span class="hint">Unsure where to start?</span><a href="/level-test/">Free level test ↗</a></div>
+    </div>
+    <div class="spread">
+      <nav class="selector" aria-label="Choose a course">
+        <div class="options">
+          {levels.map(r => <a class="choice" href={'#'+r.slug} aria-controls={r.slug} aria-label={r.code+' · '+r.guide.name}>
+            <span class="node" aria-hidden="true"></span><span class="code">{r.code}</span>
+            <span class="name">{r.guide.name}</span><Icon name="arrow-right" size={18} />
+          </a>)}
+        </div>
+      </nav>
+      <div class="panels" aria-live="polite">
+        {levels.map((r, index) => <article id={r.slug} class="feature" data-guide={r.level} aria-labelledby={'title-'+r.slug}>
+          <figure>
+            <Scene name={r.guide.scene} alt={r.guide.alt} hero={index === 0} sizes="(max-width: 900px) 95vw, 800px" />
+            <details class="phrase">
+              <summary title="Show English translation"><span lang="de">{r.guide.say}</span><span class="sr-only">English translation</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h12M8 2v3M5 8q2 5 7 7M12 5Q10 13 3 17M13 21l4.5-11L22 21m-7-4h5"/></svg>
+              </summary>
+              <span class="translation">{r.guide.en}</span>
+            </details>
+          </figure>
+          <p class="meta"><b>{r.code}</b><em></em>{r.guide.band}<em></em>{r.lessons.length} {r.units ? 'chapters' : 'lessons'}</p>
+          <h2 class="course-heading" id={'title-'+r.slug}>{r.guide.title}</h2>
+          <p class="description">{r.guide.copy}</p>
+          <div class="terms">
+            {r.course.comingSoon ? <span>Coming next</span> : <div data-course-cost>
+              <div class="price"><CoursePrice level={r.level} compact /><span>One-time payment</span></div>
+              <small data-price-tax-note><span data-price-until></span>{PRICE_TAX_NOTE}</small>
+            </div>}
+            <div class="actions">
+              {r.level === 'a1.1' && <a href="/course/a1.1" data-free-lesson>Try lesson 1 free</a>}
+              <a href={r.href} class="button" data-details>Explore {r.code}<Icon name="arrow-right" size={18}/></a>
+            </div>
+          </div>
+          <details class="syllabus">
+            <summary>View all {r.lessons.length} {r.units ? `chapters · ${r.units} units` : 'lessons'}</summary>
+            <ol lang={r.units ? 'de' : 'en'}>{r.lessons.map(name => <li>{name}</li>)}</ol>
+            <p>Lifetime access to this course and {COURSE_PRO_DAYS} days of AI tools within usage limits.</p>
+          </details>
+        </article>)}
       </div>
-    </article></li>)}</ol>
-    <section class="c4-course-benefits" aria-labelledby="every-h"><h2 id="every-h"><span class="c4-underline">What every course gives you</span></h2><div>{[{ icon: 'target', text: 'Situations from real life' }, { icon: 'layers', text: 'A checker that explains your mistakes' }, { icon: 'chat', text: 'Writing and speaking tasks' }, { icon: 'flag', text: 'Checkpoints you can pass' }].map((b) => <div><Icon name={b.icon} size={44} /><h3>{b.text}</h3></div>)}</div></section>
-    <p data-price-tax-note>{PRICE_TAX_NOTE}</p>
-    <ProofCounts />
-    <p class="c4-catalogue-note">Each purchase covers one level. <a href="/level-test/" class="c4-text-link">Not sure of your level? Take the free level test →</a></p>
+    </div>
   </section>
 </Layout>
+<script>
+  import '../../lib/courseCatalogue.js';
+</script>
+<style is:global>
+  .c4-site-nav .library-home { padding: .5rem 1rem; min-height: 42px; white-space: nowrap; font-size: .9rem; }
+  @media (max-width: 620px) {
+    .c4-nav-inner:has(.library-home) { gap: .4rem; }
+    .c4-nav-inner:has(.library-home) .c4-brand { font-size: 1rem; gap: .35rem; }
+    .c4-site-nav .library-home { padding-inline: .8rem; font-size: .84rem; }
+  }
+  @media (max-width: 440px) {
+    .c4-nav-inner:has(.library-home) .c4-brand { font-size: .92rem; }
+    .c4-nav-inner:has(.library-home) .c4-brand-mark { width: 30px; height: 30px; font-size: .9rem; }
+    .c4-nav-inner:has(.library-home) { gap: .25rem; }
+    .c4-site-nav .library-home { padding-inline: .65rem; }
+  }
+  @media (max-width: 382px) {
+    .c4-nav-inner:has(.library-home) .c4-brand > span:last-child { display: none; }
+  }
+</style>

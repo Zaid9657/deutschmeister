@@ -1,4 +1,4 @@
-import { COURSE_LEVELS } from '../data/courses/levels.js';
+import { SELLABLE_LEVELS as COURSE_LEVELS } from '../data/pricing.js';
 import { courseForProduct, COURSES, levelsForProduct, ownedPurchases } from '../data/pricing.js';
 import { courseHomeFor } from './courseEntry.js';
 

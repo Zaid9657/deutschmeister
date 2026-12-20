@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { courseFolder, bookmark, editionRequest, editionStore } from '../lib/course/edition';
+import { focusedPlace } from '../lib/courseLibrary.js';
 import SEO from '../components/SEO';
 
 function resource(type, path, owned) {
@@ -86,6 +87,13 @@ function Player({ id, level }) {
       const source = folder + 'engine/main.js';
       const player = await import(/* @vite-ignore */ source);
       if (stopped) return;
+      // Only the combined edition accepts a focus. Its normal session check
+      // has already succeeded. An explicit lesson hash still takes precedence.
+      const focus = new URLSearchParams(window.location.search).get('focus');
+      if (!level && focus && !window.location.hash) {
+        const path = focusedPlace(focus, saved.recent);
+        if (path) window.history.replaceState(window.history.state, '', '#' + path);
+      }
       mounted = player.mount(node.current, saved.recent);
       setStatus('');
       renew = setInterval(check, 180000);

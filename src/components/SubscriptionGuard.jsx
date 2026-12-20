@@ -23,8 +23,9 @@ const NEW_USER_WINDOW_MS = 10 * 60 * 1000;
 // Every other SubscriptionGuard route keeps sending them to /subscription.
 const SubscriptionGuard = ({ children, freeFallback = false }) => {
   const { user, loading: authLoading } = useAuth();
-  const { hasAccess: liveAccess, purchases, profile, hasLevelAccess, loading: subLoading, accountVerified, refreshSubscription } = useSubscription();
-  const hasAccess = canEnterAccount({ hasAccess: liveAccess, purchases });
+  const { hasAccess: liveAccess, purchases, profile, courseSeat, hasLevelAccess, loading: subLoading, accountVerified, refreshSubscription } = useSubscription();
+  // A verified course seat permits the course dashboard only, never AI tools or other paid areas.
+  const hasAccess = canEnterAccount({ hasAccess: liveAccess, purchases }) || (freeFallback && courseSeat === true);
   const location = useLocation();
   const { t } = useTranslation();
   const [retrying, setRetrying] = useState(false);

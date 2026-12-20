@@ -56,6 +56,15 @@ async function renderGuard({ freeFallback, auth = { user: SIGNED_IN, loading: fa
   return { element, tracked };
 }
 
+test('a verified seat can reach the dashboard without granting access to other guarded areas', async () => {
+  const sub = { ...FREE, courseSeat: true };
+  const dashboard = await renderGuard({ sub, freeFallback: true });
+  assert.equal(dashboard.element, CHILD);
+  assert.deepEqual(dashboard.tracked, []);
+  const other = await renderGuard({ sub, freeFallback: false, pathname: '/modelltest' });
+  assert.equal(other.element.props.to, '/subscription');
+});
+
 test('with freeFallback, a free learner goes to the free course and no paywall view is counted', async () => {
   const { element, tracked } = await renderGuard({ freeFallback: true });
   assert.equal(element.type, NAVIGATE);

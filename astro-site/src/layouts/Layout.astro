@@ -174,12 +174,14 @@ const authAttrs = (item) =>
           {promoted.map((item) => <a href={item.href} {...authAttrs(item)} aria-current={Astro.url.pathname === item.href ? 'page' : undefined}>{item.labelEn}</a>)}
         </div>
         <a href="/ar/" lang="ar" hreflang="ar" class="c4-language-link" aria-current={lang === 'ar' ? 'page' : undefined}>العربية</a>
-        <div class="c4-nav-account">
+        {Astro.url.pathname === '/courses/' ? (
+          <a class="c4-button library-home" href="/dashboard">My courses</a>
+        ) : <div class="c4-nav-account">
           <a href="/login" data-anon-only data-login-next>Log in</a>
           <a href={FREE_COURSE_HREF} data-anon-only class="c4-button" data-track="course_selected" data-track-level="a1.1" data-track-surface="nav">Start Learning</a>
           <a href={FREE_COURSE_HREF} data-auth-only data-continue-course style="display:none" class="c4-button">Continue learning</a>
           <a href="/pricing/" data-upgrade style="display:none">Upgrade</a>
-        </div>
+        </div>}
         <details class="c4-mobile-menu"><summary aria-label="Menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg></summary><div class="c4-mobile-panel">
           <a href="/courses/" class="c4-menu-heading">Courses</a>
           <ol class="c4-mobile-levels" aria-label="Courses by level">{STATIONS.map((st) => <li><a href={st.coursePage}><strong>{st.code}</strong><span>{st.status === 'building' ? 'Coming next' : st.level === 'a1.1' ? 'Lektion 1 free' : 'Course'}</span></a></li>)}</ol>
