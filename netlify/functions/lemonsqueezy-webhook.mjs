@@ -339,7 +339,22 @@ const COURSE_VARIANT_ENV = {
   LEMONSQUEEZY_COURSE_ALLE_VARIANT_ID: 'course_alle',
 };
 
+// Public variant numbers on the single-payment A2.1–B2.2 product. Keep the
+// existing environment mappings as aliases for paid orders on older products.
+// Verify these numbers only after the webhook signature check. They are never credentials.
+const EDITION_ORDER_VARIANTS = Object.freeze({
+  2397290: 'course_a2_1',
+  2397294: 'course_a2_2',
+  2397295: 'course_b1_1',
+  2397296: 'course_b1_2',
+  2397297: 'course_b2_1',
+  2397298: 'course_b2_2',
+});
+
 function courseForVariant(variantId) {
+  if (Object.hasOwn(EDITION_ORDER_VARIANTS, variantId)) {
+    return { productKey: EDITION_ORDER_VARIANTS[variantId], proDays: COURSE_PRO_DAYS };
+  }
   const map = {};
   for (const [envName, productKey] of Object.entries(COURSE_VARIANT_ENV)) {
     const id = process.env[envName];

@@ -767,3 +767,30 @@ test('unsettled, test, zero-value and foreign store events do not issue course a
   assert.equal(tables.purchases.length, 0);
   assert.equal(tables.subscriptions.length, 0);
 });
+
+// These public variant numbers are independent of any earlier configured variants.
+for (const [variantId, product, gross] of [
+  [2397290, 'course_a2_1', 5500],
+  [2397294, 'course_a2_2', 6000],
+  [2397295, 'course_b1_1', 6500],
+  [2397296, 'course_b1_2', 7000],
+  [2397297, 'course_b2_1', 7500],
+  [2397298, 'course_b2_2', 8000],
+]) {
+  test(`new single-course checkout ${variantId} grants only ${product} and revokes on refund`, async () => {
+    const created = new Date().toISOString();
+    const order = 'individual-' + product;
+    const paid = event('order_created', order, {
+      status: 'paid', store_id: 309512, test_mode: false, created_at: created, total: gross, discount_total: gross,
+      currency: 'EUR', first_order_item: { variant_id: variantId, product_id: 1541701, product_name: 'German course' },
+    });
+    await deliver(paid);
+    await deliver(paid);
+    assert.deepEqual(tables.purchases.map(p => p.product_key), [product]);
+    assert.equal(tables.purchases[0].price_paid, gross / 100);
+    assert.equal(tables.purchases[0].access_until, new Date(Date.parse(created) + COURSE_PRO_DAYS * 86400000).toISOString());
+    await deliver(orderEvent('order_refunded', order, created, variantId));
+    await deliver(paid);
+    assert.deepEqual(tables.purchases.map(p => p.status), ['refunded']);
+  });
+}

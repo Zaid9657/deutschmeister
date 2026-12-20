@@ -6,12 +6,12 @@ import { supabase, supabaseKey } from './_shared/supabase.mjs';
 const manifest = '22f3efe40a88033a4ac552962ddca0a6f2a75383107a7f18d1f530898b4555c6';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const releases = Object.freeze({
-  'a21': '35f082d2de56ff5502d69ffc6a7d4b1bb19ce70624c4a5abfbf3572235a73442',
-  'a22': 'a9db89348011b876af0400deff0ae316ff4e5c2df6afc5765b4c669cd8b81b79',
-  'b11': '1f36551bdf5757f5a38ab7a20c476066375cf5a66caaf0ad7e3ab495bc3b3d91',
-  'b12': 'b6aa87b817f829a818d9d46d29394979293ccc261d502f90a57230ae81dd56c7',
-  'b21': 'c4d4342ac0c1e74679cfafca35bf5ae4587a9bd8d68c5eff42e8b9b44bc65332',
-  'b22': '9faf891146df524e2d2e6fed5c8eaad3cc78d2929fcd43209abeb2c77d23fbe7'
+  'a21': '16f7239c9975b50a0e0813e37e8cfefc3b1a28ea86426ac6f5cefe6f895dfb02',
+  'a22': 'b0e06f0c10cca97f177c09c842fe931f4bbb38b9e1bf910d0e6abc8c00f0340d',
+  'b11': 'aa4dc92d6427857a0c6f4cc24106c8a7d282f649cf4ba265b42301cbbcf9329b',
+  'b12': '8be6dc3b9c8664b10a4c39868311bb46a01df5d66b5b68623b914acb693ff302',
+  'b21': 'ae14822edbeaf4bc64e75890482a49d5460ab82719e866fc9bc12311b0039aac',
+  'b22': 'b87bab59bc9da6d772f061fb0701eaefd5fbae6346f34d5279205475689df073'
 });
 const origin = 'https://deutsch-meister.de';
 const bucket = 'dm-learner-edition';
