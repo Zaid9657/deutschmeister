@@ -1,3 +1,4 @@
+import EditionLink from '../components/EditionLink';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { BookOpen, ClipboardCheck, Trophy, Check, Lock, ChevronDown, Compass } from 'lucide-react';
@@ -251,6 +252,7 @@ export default function CurriculumHomePage({ curriculum }) {
       <SEO title={`${curriculum.code} ${de ? 'Kurs' : 'Course'}`} path={`/course/${curriculum.code.toLowerCase()}`} />
       {/* pt-20: the navbar is fixed (h-16); with py-8 it covered the language toggle and the course chip. */}
       <div className="mx-auto max-w-2xl px-4 pt-20 pb-8 sm:pt-24 sm:pb-12">
+        <EditionLink />
         <div className="mb-4 flex justify-end"><LangToggle /></div>
         <header className="relative mb-8 overflow-hidden rounded-clay">
           <Aurora />

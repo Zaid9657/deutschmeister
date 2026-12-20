@@ -1,3 +1,4 @@
+import EditionLink from '../components/EditionLink';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, BookOpen, Check, FileText, Headphones, Lock, Mic, RotateCcw, ScanSearch } from 'lucide-react';
@@ -234,6 +235,7 @@ function LearnerDashboard({ user }) {
         <p className="break-words text-base font-extrabold sm:text-lg">{welcomeBack ? 'Welcome back' : 'Guten Tag'}{nameText}</p>
         {summary && <p className="text-sm font-semibold text-graphite">{summary}</p>}
       </div>
+      <EditionLink />
       <section aria-labelledby="next-step" className="grid items-center overflow-hidden rounded-[1.25rem] bg-siegel-wash px-5 py-5 sm:rounded-[1.625rem] sm:px-9 sm:py-7 md:grid-cols-[1.32fr_1fr] md:gap-4 lg:px-12 lg:py-9">
         <div className="min-w-0">
           <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-siegel">{label && `${label} / `}{caption}</p>
