@@ -93,7 +93,7 @@ for (const [name, profile] of [['trial', TRIAL], ['Pro', PRO]]) {
     assert.equal(continueLink(pricingA21).className, 'dm-link');
     assert.equal(continueLink(barA12), undefined, 'the ride-along bar keeps one key');
     // A door with nothing to buy simply opens for a level they may use.
-    assert.match(soonB11.innerHTML || '', /Open B1\.1/);
+    assert.match(soonB11.innerHTML || '', /Continue course B1\.1/);
   });
 }
 

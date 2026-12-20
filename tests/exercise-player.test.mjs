@@ -182,5 +182,5 @@ test('an exam hub whose band has a course on sale leads with that course', () =>
   // Which hubs that is today: the plans gated on a1.2 and a2.2 (App.jsx).
   assert.equal(stationFor('a1.2').coursePage, '/courses/a1-2/');
   assert.equal(stationFor('a2.2').coursePage, '/courses/a2-2/');
-  assert.equal(stationFor('b1.2').status, 'building', 'the telc B1 hub keeps its own plan page');
+  assert.equal(stationFor('b1.2').status, 'ticket', 'B1.2 has a guided course distinct from the separate exam plan');
 });

@@ -99,7 +99,7 @@ test('the known front-door CTAs still exist (the scan is not vacuous)', () => {
     'astro-site/src/pages/courses/[level].astro': 1,
   };
   const template = readFileSync(join(PAGES, 'courses', '[level].astro'), 'utf8');
-  assert.equal((template.match(/<PurchaseDoor level=\{level\}/g) || []).length, 2, 'hero and closing free doors share the checked PurchaseDoor');
+  assert.equal((template.match(/<PurchaseDoor level=\{level\}/g) || []).length, 3, 'A1 hero and closing doors plus the higher-level hero use PurchaseDoor');
   for (const [page, count] of Object.entries(expected)) {
     const anchors = byPage.get(page) ?? [];
     assert.ok(anchors.length >= count, `${page}: expected ≥${count} free-Lektion CTA(s), found ${anchors.length}`);

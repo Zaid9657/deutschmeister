@@ -148,8 +148,8 @@ test('never a dead checkout: an unset checkout id falls back to Pro', () => {
   }
 });
 
-test('coming-soon levels, the free level and owned levels fall back to Pro', () => {
-  assert.ok(COMING_SOON_LEVELS.length > 0);
+test('an unowned level can be bought once and a covering band prevents a repeat sale', () => {
+  assert.deepEqual(SELLABLE_LEVELS, ALL_LEVELS);
   for (const level of COMING_SOON_LEVELS) {
     const offer = speakingLimitOffer({ profileLevel: level, checkoutIdFor: allConfigured });
     assert.equal(offer.kind, 'unavailable', level);
@@ -163,7 +163,7 @@ test('coming-soon levels, the free level and owned levels fall back to Pro', () 
   assert.deepEqual([owned.kind, owned.reason], ['unavailable', 'owned']);
   // A retired band purchase (course_a2) owns both halves; the caller expands it.
   const band = speakingLimitOffer({ profileLevel: 'A2.2', checkoutIdFor: allConfigured, ownedLevels: ['a2.1', 'a2.2'] });
-  assert.equal(band.reason, 'coming_soon');
+  assert.equal(band.reason, 'owned');
   // Owning a different level does not hide this one.
   const other = speakingLimitOffer({ profileLevel: 'A1.2', checkoutIdFor: allConfigured, ownedLevels: ['a2.2'] });
   assert.equal(other.kind, 'course');

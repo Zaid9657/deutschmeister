@@ -24,6 +24,7 @@ import {
   LEVELS, LEVEL_COUNT, PRO_DAILY_LIMIT, PRO_WRITING_EVALUATIONS_PER_MONTH,
   ANON_DAILY_LIMIT, FREE_DAILY_LIMIT, FREE_LEKTION_LABEL, READING_LESSON_COUNTS_BY_LEVEL, PLACEMENT_TEST_MINUTES,
 } from './marketing.js';
+import { outlines } from './courseOutlines.js';
 import { COURSE_CONTENTS, GUIDED_PLANS, LEVEL_OUTCOME_EN, levelToSlug } from './courseContents.js';
 
 /** The free first stop. Its course needs no account (src/config/freeTier.js). */
@@ -56,7 +57,7 @@ export const STATIONS = ALL_LEVELS.map((level, index) => {
     productKey: course ? course.key : null,
     get price() { return course ? currentPrice(level) : null; },
     get priceLabel() { return course ? coursePriceLine(level) : null; },
-    plan: GUIDED_PLANS[level] || null,
+    plan: outlines[level] ? { chapters: outlines[level].lessons.length, units: outlines[level].units } : GUIDED_PLANS[level] || null,
     contents: COURSE_CONTENTS[level],
     coursePage: `/courses/${levelToSlug(level)}/`,
     index,
@@ -78,6 +79,7 @@ export const stationStatusLine = (station) => {
 /** What one level's guided plan is, in one honest line. */
 export const planLine = (station) => {
   if (!station.plan) return null;
+  if (station.plan.chapters) return `${station.plan.chapters} chapters and ${station.plan.units} units, with four checkpoints and a final test.`;
   const c = station.contents;
   const test = c && c.finalTest ? ', ending in an adapted course assessment (scope and course pass rule on the course page)' : '';
   return `A ${station.plan.days}-day guided plan: ${station.plan.steps} steps, about ${hours(station.plan.minutes)} hours of practice${test}.`;
@@ -97,7 +99,7 @@ export const ticketLines = (level) => {
     {
       key: 'plan',
       title: `${s.code}, yours to keep`,
-      body: `${planLine(s)} Grammar with exercises, ${READING_LESSON_COUNTS_BY_LEVEL[s.level]} reading lessons, ${c.listening.length} listening sets with ${c.listeningQuestions} questions, ${c.words} words for review and ${c.missions} speaking missions.`,
+      body: s.plan?.chapters ? planLine(s) : `${planLine(s)} Grammar with exercises, ${READING_LESSON_COUNTS_BY_LEVEL[s.level]} reading lessons, ${c.listening.length} listening sets with ${c.listeningQuestions} questions, ${c.words} words for review and ${c.missions} speaking missions.`,
       removes: 'guessing what to study next.',
     },
     {
@@ -115,7 +117,7 @@ export const ticketLines = (level) => {
     {
       key: 'progress',
       title: 'Your progress, saved',
-      body: 'Every finished exercise, activity and test is saved to your account, so you continue where you stopped, on any device.',
+      body: 'Resume your lesson on another device. Practice recordings and unfinished test answers stay in your current session.',
       removes: 'starting over on a new device.',
     },
   ];
@@ -190,7 +192,7 @@ export const FIT_CHOICES = [
  */
 export const EXAM_ROUTE = {
   title: 'Looking ahead to B1 or B2?',
-  body: "The A2, B1 and B2 guided courses are coming next. Start A1.1 with a free first Lektion or continue with A1.2. Each course is a separate one-time purchase. The separate telc B1 package is not on sale.",
+  body: "Choose any of the eight levels from A1.1 to B2.2. Try the first lesson of A1.1 for free. Each course is a separate one-time purchase. The separate telc B1 package is not on sale.",
   links: [
     { label: 'See courses', href: '/courses/' },
     { label: 'Exam routes · DE', href: '/pruefung/', lang: 'de' },

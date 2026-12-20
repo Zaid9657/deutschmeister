@@ -61,9 +61,8 @@ test('other writing exams receive the matching existing station or AI Practice o
     assert.equal(examFeedbackOffer({ examKey, ...trial }).href, stationFor(track.sublevels[1]).status === 'building' ? proFeedbackDoor().href : stationFor(track.sublevels[1]).coursePage);
   }
   const b2 = examFeedbackOffer({ examKey: 'telc_b2', ...trial });
-  assert.deepEqual(b2, proFeedbackDoor());
-  assert.equal(b2.title, 'Deutschkurse');
-  assert.equal(b2.href, '/courses/');
+  assert.equal(b2.href, stationFor('b2.2').coursePage);
+  assert.equal(b2.title, stationFor('b2.2').name);
 });
 
 test('the moment decides: trial result → offer, trial limit → AI Practice door, trial over → offer, paid → nothing', () => {

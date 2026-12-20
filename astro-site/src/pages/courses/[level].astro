@@ -1,4 +1,5 @@
 ---
+import { outlines } from '../../data/courseOutlines.js';
 import Layout from '../../layouts/Layout.astro';
 import CoursePrice from '../../components/CoursePrice.astro';
 import CourseSchema from '../../components/CourseSchema.astro';
@@ -24,6 +25,7 @@ const { level } = Astro.props;
 const code = level.toUpperCase();
 const slug = levelToSlug(level);
 const course = courseForLevel(level);
+const outline = outlines[level];
 const isFree = level === 'a1.1';
 // A "Coming next" page (COMING_SOON_LEVELS in pricing.js) is thin and near-identical
 // across six levels: noindex and out of the sitemap (src/lib/sitemapFilter.js) until
@@ -34,8 +36,8 @@ const syllabus = salesCurriculum(level);
 const proof = curriculum ? courseProof(level) : null;
 const doctor = curriculum?.lektionen.find((l) => l.nr === 6);
 const topics = await getTopicsForLevel(level);
-const title = `German ${code} Course — ${coming ? 'Coming Next' : isFree ? 'Beginner I' : 'Everyday Life'} | DeutschMeister`;
-const description = coming ? `The German ${code} guided course is coming next and is not on sale.` : `Own the German ${code} guided course with ${COURSE_PRO_DAYS} days of AI tools included. Lektion 1 of A1.1 is free, with no account needed.`;
+const title = outline ? `German ${code} · ${outline.headline} | DeutschMeister` : `German ${code} Course — ${coming ? 'Coming Next' : isFree ? 'Beginner I' : 'Everyday Life'} | DeutschMeister`;
+const description = coming ? `The German ${code} guided course is coming next and is not on sale.` : outline ? `German ${code}. ${outline.summary}` : `Own the German ${code} guided course with ${COURSE_PRO_DAYS} days of AI tools included. Lektion 1 of A1.1 is free, with no account needed.`;
 const FAQS = [
   { q: `Who is the ${code} course for?`, a: isFree ? 'Adult beginners starting German from the beginning. Instructions and explanations help you follow the German conversations.' : 'Learners who can already introduce themselves and want to handle more everyday situations in German.' },
   isFree ? { q: BEGINNER_COURSE_COPY.prerequisiteQuestion, a: BEGINNER_COURSE_COPY.prerequisiteAnswer } : { q: 'Do I need to complete A1.1 first?', a: 'You should be comfortable with simple introductions and everyday beginner phrases. Try A1.1 Lektion 1 free if you would like to build that foundation first.' },
@@ -49,6 +51,44 @@ const jsonLd = {
 ---
 <Layout title={title} description={description} canonical={`https://deutsch-meister.de/courses/${slug}/`} jsonLd={coming ? jsonLd : undefined} noindex={coming}>
   {coming ? <div class="c4-wrap c4-unavailable"><p class="c4-level-badge">{code}</p><h1>More German for real life.<br /><span>Coming next.</span></h1><p>The {code} guided course is still being built. It is not on sale yet.</p><div class="c4-unavailable-actions"><a href="/course/a1.1" class="c4-button c4-button-coral">Try A1.1 Lektion 1 free →</a><a href="/courses/a1-2/" class="c4-button c4-button-outline">Explore A1.2 →</a></div><RouteBand /><a href="/courses/" class="c4-text-link">← All courses</a></div>
+  : outline ? <>
+    <CourseSchema level={level} schema={jsonLd} />
+    <section class="c4-wrap c4-level-hero" aria-labelledby="level-h">
+      <Scene name={outline.image} alt={outline.alt} hero sizes="(max-width: 640px) 100vw, 900px" />
+      <div class="c4-level-copy">
+        <p class="c4-level-badge">German {code}</p>
+        <h1 id="level-h"><span class="c4-underline">{outline.headline}</span></h1>
+        <p>{outline.summary}</p>
+        <p class="c4-small">{outline.lessons.length} chapters · {outline.units} units · 4 checkpoints · 1 final test</p>
+        <a class="c4-text-link" href="#lessons-h">Explore the chapters ↓</a>
+      </div>
+      <aside class="c4-level-price" aria-label="Course purchase">
+        <p class="c4-price"><CoursePrice level={level} stacked /></p>
+        <ul class="c4-checks">
+          <li>One payment for {code} only</li>
+          <li>Lifetime course access and review</li>
+          <li>{COURSE_PRO_DAYS} days of AI tools within usage limits</li>
+        </ul>
+        <PurchaseDoor level={level} surface="level_hero" coral />
+        <p class="c4-small">{PRICE_TAX_NOTE} No automatic renewal.</p>
+      </aside>
+    </section>
+    <section class="c4-wrap c4-faq" aria-labelledby="lessons-h">
+      <div><h2 id="lessons-h">Inside <span class="c4-underline">{code}</span></h2>
+      <p>Listen to a conversation, work through practical tasks and give a spoken or written reply. Use each recap to decide what to repeat.</p></div>
+      <div>{[0,1,2,3].map(i => <details open={i===0}>
+        <summary>Chapters {i*3+1}–{i*3+3} · Checkpoint {i+1}</summary>
+        {outline.lessons.slice(i*3,i*3+3).map((text,j)=><p lang="de">{i*3+j+1}. {text}</p>)}
+      </details>)}
+      <details><summary>Final test and participation certificate</summary>
+        <p>Reach every unit recap and complete the four checkpoints and final test with audio. Open the course plan to print your participation certificate. It is not an official language qualification.</p></details>
+      <details><summary>Access and AI practice</summary>
+        <p>Use your DeutschMeister account email at checkout. Open {code} from your dashboard on a phone or computer. Your place follows your account. Practice recordings and unfinished test answers stay in your current session.</p>
+        <p>AI tools are available separately in the app. After {COURSE_PRO_DAYS} days the free limits apply. The course stays in your account.</p></details>
+      <a href="/level-test/" class="c4-text-link">Check your level for free →</a></div>
+    </section>
+    <CourseCheckout />
+  </>
   : <>
     <CourseSchema level={level} schema={jsonLd} />
     <section class="c4-wrap c4-level-hero" aria-labelledby="level-h">

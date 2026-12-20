@@ -200,7 +200,7 @@ test('every course has its approved regular and launch price, percentage and own
     const product = Object.values(LEVEL_COURSES).find((p) => p.levels.includes(level));
     assert.deepEqual(product.levels, [level]);
     assert.equal(product.proDays, 90);
-    assert.equal(isProductOnSale(product.key), index < 2);
+    assert.equal(isProductOnSale(product.key), true);
   });
   assert.equal(OFFER_PRODUCTS.a1_exam_pack.price, 59);
   assert.equal(launchDiscountCode('a1_exam_pack', end - 1000), null);
@@ -304,16 +304,17 @@ test('checkout uses launch codes only in their window, preserves identity and re
   const config = vm.runInNewContext(`${source}\nLEMONSQUEEZY_CONFIG;`, {
     ...pricing, env: {}, URLSearchParams, Date,
   });
-  for (const [key, code] of [['course_a1_1', 'LAUNCH80'], ['course_a1_2', 'LAUNCH50']]) {
+  for (const [key, code] of [['course_a1_1', 'LAUNCH80'], ['course_a1_2', 'LAUNCH50'], ...ALL_LEVELS.slice(2).map(l => [pricing.productKeyForLevel(l), 'LEVEL50'])]) {
     const before = new URL(config.getCheckoutUrl('checkout-uuid', 'buyer@example.com', 'buyer-id', null, key, end));
     assert.equal(before.searchParams.get('checkout[discount_code]'), code);
+    assert.equal(before.searchParams.get('enabled'), String(LEVEL_COURSES[key].checkoutVariant));
     assert.equal(before.searchParams.get('checkout[custom][user_id]'), 'buyer-id');
     assert.equal(before.searchParams.get('checkout[custom][coupon]'), null, 'provider launch code is not an app-ledger coupon');
     const after = new URL(config.getCheckoutUrl('checkout-uuid', '', 'buyer-id', { code }, key, end + 1000));
     assert.equal(after.searchParams.has('checkout[discount_code]'), false);
   }
   assert.equal(config.getCheckoutUrl('', '', '', null, 'course_a1_1', end), null);
-  for (const key of ['monthly', 'yearly', 'a1_complete', 'all_access', 'course_a2_1']) {
+  for (const key of ['monthly', 'yearly', 'a1_complete', 'all_access', 'course_a2']) {
     assert.equal(config.getCheckoutUrl('stale-checkout', '', '', null, key, end), null, key);
   }
 });

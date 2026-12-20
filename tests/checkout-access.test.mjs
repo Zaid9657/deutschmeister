@@ -231,7 +231,7 @@ test('ACC-02: /subscription opens a course checkout only after billing is verifi
     pageHandler('startPurchase', purchase.context)('course_a1_1', 'checkout-a11', 100);
     assert.equal(purchase.opened.length, billingVerified ? 1 : 0);
   }
-  for (const key of ['monthly', 'yearly', 'a1_complete', 'all_access', 'course_a2_1']) {
+  for (const key of ['monthly', 'yearly', 'a1_complete', 'all_access', 'course_a2']) {
     const purchase = checkoutContext(); pageHandler('startPurchase', purchase.context)(key, 'stale-checkout', 100);
     assert.equal(purchase.opened.length, 0, key);
   }

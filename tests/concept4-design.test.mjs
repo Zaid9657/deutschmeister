@@ -43,8 +43,8 @@ test('the money pages use the approved compositions and no replaced train board 
   assert.match(read('astro-site/src/pages/courses/[level].astro'), /You can introduce yourself\. Now handle/);
   for (const file of ['LineBoard.astro', 'StationArt.astro', 'Ticket.astro', 'LineSection.astro']) assert.equal(existsSync(new URL(`../astro-site/src/components/linie/${file}`, import.meta.url)), false);
 });
-test('only A1.2 is sold; all later levels have coming-next data and no purchasable variant', () => {
-  assert.deepEqual(SELLABLE_LEVELS, ['a1.1', 'a1.2']); assert.deepEqual(COMING_SOON_LEVELS, ALL_LEVELS.slice(2));
+test('all eight courses are sold individually and missing checkout IDs still fail closed', () => {
+  assert.deepEqual(SELLABLE_LEVELS, ALL_LEVELS); assert.deepEqual(COMING_SOON_LEVELS, []);
   assert.equal(courseForLevel('a1.1').key, 'course_a1_1');
   const variant = read('astro-site/src/lib/courseVariants.js'); assert.match(variant, /c\.comingSoon \? ''/);
   const door = read('astro-site/src/components/concept/PurchaseDoor.astro');

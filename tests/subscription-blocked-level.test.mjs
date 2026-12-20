@@ -66,11 +66,11 @@ test('the refused level\'s course leads when it is on sale and not owned', () =>
 test('no lead for an owned level, a coming-soon level, a level without a checkout, or no blocked level', () => {
   assert.equal(leadFor({ pathname: '/course/a2.1', variants: ON_SALE, purchases: [{ product_key: 'course_a2', status: 'active' }] }).leadCourse, null, 'a retired band owns it');
   assert.equal(leadFor({ pathname: '/course/a2.1', variants: ON_SALE, purchases: [{ product_key: 'course_a2_1', status: 'active' }] }).leadCourse, null);
-  assert.equal(leadFor({ pathname: '/level/b1.1', variants: ON_SALE }).leadCourse, null, 'coming soon: nothing to buy');
+  assert.equal(leadFor({ pathname: '/level/b1.1', variants: ON_SALE }).leadCourse, null, 'no checkout configured for this B course');
   assert.equal(leadFor({ pathname: '/course/a2.2', variants: { course_a1_2: 'v-a12' } }).leadCourse, null, 'no checkout id');
   assert.equal(leadFor({ pathname: '/dashboard', variants: ON_SALE }).leadCourse, null);
   assert.equal(leadFor({ variants: ON_SALE }).leadCourse, null);
-  assert.deepEqual(leadFor({ variants: ON_SALE }).orderedLevelCourses.map((c) => c.key), ['course_a1_2', 'course_a2_1', 'course_a2_2', 'course_b1_1', 'course_b1_2', 'course_b2_1', 'course_b2_2']);
+  assert.deepEqual(leadFor({ variants: ON_SALE }).orderedLevelCourses.map((c) => c.key), ['course_a1_2', 'course_a2_1', 'course_a2_2']);
 });
 
 test('the lead names the level, derives its price, and buys through startPurchase', () => {
@@ -107,7 +107,7 @@ test('ACC-14: "Owned · open" opens the guided course where there is one', () =>
   const owns = () => true;
   assert.equal(ownedLevelHref('a1.2', owns), '/course/a1.2');
   assert.equal(ownedLevelHref('a2.2', owns), '/course/a2.2');
-  assert.equal(ownedLevelHref('b1.1', owns), '/level/b1.1', 'no guided course yet: the level page');
+  assert.equal(ownedLevelHref('b1.1', owns), '/course/b1.1', 'the owned B course opens directly');
   assert.match(page, /<Button to=\{ownedLevelHref\(firstLevel, hasLevelAccess\)\}/);
   assert.doesNotMatch(page, /to=\{`\/level\/\$\{firstLevel\}`\}/);
 });

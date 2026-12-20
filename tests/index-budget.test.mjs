@@ -65,7 +65,7 @@ test('robots.txt leaves every real page crawlable: no URL without a query string
 // --- 2. coming-soon course pages ---------------------------------------------
 
 test('the sitemap lists a course page exactly when its level is not in COMING_SOON_LEVELS', () => {
-  assert.ok(COMING_SOON_LEVELS.length > 0);
+  assert.equal(ALL_LEVELS.length, 8);
   for (const level of ALL_LEVELS) {
     const [url] = courseUrls([level]);
     assert.equal(sitemapFilter(url), !COMING_SOON_LEVELS.includes(level), url);
