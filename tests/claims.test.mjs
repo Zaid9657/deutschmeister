@@ -143,7 +143,7 @@ test('level courses cover every paid sub-level exactly once, at its own price', 
   assert.deepEqual(levelsForProduct('nope'), []);
   assert.equal(courseForProduct('course_a1').legacy, true);
   assert.equal(bandCourseForLevel('B2.1').key, 'course_b2_1', 'case-insensitive: the DB is uppercase');
-  assert.equal(bandCourseForLevel('B2.1').comingSoon, true);
+  assert.equal(bandCourseForLevel('B2.1').comingSoon, false);
   assert.equal(bandCourseForLevel('a1.1').key, 'course_a1_1', 'Lektion 1 is free; the course is a product');
   assert.equal(bandCourseForLevel('zz'), null);
   // Retired keys never reappear as live products.

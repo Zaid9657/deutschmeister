@@ -29,6 +29,7 @@ export const SHARED_FILES = [
   // What each course contains, and the offer built on it: the static pages
   // sell a ticket and the app's checkout/success screens describe the same one.
   ['src/data/courseContents.js', 'astro-site/src/data/courseContents.js'],
+  ['src/data/courseOutlines.js', 'astro-site/src/data/courseOutlines.js'],
   ['src/data/offers.js', 'astro-site/src/data/offers.js'],
   // Whole answers that are the same answer („Wieso" for „Warum"): the lesson checker and the
   // grammar pages' fill-in island grade by ONE rule, so a word is never right in the course and

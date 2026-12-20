@@ -35,6 +35,7 @@
   function checkoutUrl(variant, email, id, intentKey) {
     const params = new URLSearchParams({ 'checkout[email]': email || '', 'checkout[custom][user_id]': id || '' });
     const level = LEVEL_COURSES[intentKey]?.levels[0];
+    if (level) params.set('enabled', String(LEVEL_COURSES[intentKey].checkoutVariant));
     const code = level ? launchDiscountCode(level) : null;
     if (code) params.set('checkout[discount_code]', code);
     return 'https://deutsch-meister.lemonsqueezy.com/checkout/buy/' + variant + '?' + params.toString();

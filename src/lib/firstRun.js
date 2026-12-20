@@ -37,7 +37,7 @@ import { isSafeReturnPath } from './returnPath.js';
 //     stops being free the fallback is the (public) placement test, never a
 //     lock.
 import { FREE_COURSE_LEVEL, FREE_COURSE_HOME } from './courseEntry.js';
-import { COURSE_LEVELS } from '../data/courses/levels.js';
+import { SELLABLE_LEVELS } from '../data/pricing.js';
 import { LEVEL_ORDER } from '../config/levels.js';
 import { getTopicsForLevel } from '../data/grammarTopics.js';
 import { examTrackByKey } from '../data/examTracks.js';
@@ -80,14 +80,14 @@ export const LEKTION_COURSE_LEVELS = Object.freeze(['a1.1', 'a1.2']);
  * Where a learner placed at `level` starts its guided course, as an SPA route
  * (no trailing slash): Lektion 1 of a live rebuilt course, else the course home
  * of a 28-day program, where enrolment starts. null for a level with no course
- * yet (B1, B2). The first-run card and the level-test results both start here.
+ * yet. The first-run card and the level-test results both start here.
  */
 export const placedCourseHref = (level) => {
   const l = placedSublevel(level);
   if (!l) return null;
   if (l === FREE_COURSE_LEVEL) return FIRST_LESSON_HREF;
   if (LEKTION_COURSE_LEVELS.includes(l)) return `/course/${l}/l/1`;
-  if (COURSE_LEVELS.includes(l)) return `/course/${l}`;
+  if (SELLABLE_LEVELS.includes(l)) return `/course/${l}`;
   return null;
 };
 
@@ -151,7 +151,7 @@ function courseFirstRunAction({ hasLessonActivity, startingPoint, currentLevel, 
       // the navbar open (courseHomeFor) — not the grammar library.
       const course = placedCourseHref(placed);
       if (course) return { kind: 'placed', level: placed, href: course, fullLoad: false, alternative };
-      // No course for this level yet (B1, B2): its first grammar lesson.
+      // No course for this level yet: its first grammar lesson.
       // Grammar is Astro-served: a full-load link, trailing-slash class 1.
       const topic = getTopicsForLevel(placed)[0];
       if (topic) return { kind: 'placed', level: placed, topic, href: `/grammar/${placed}/${topic.slug}/`, fullLoad: true, alternative };

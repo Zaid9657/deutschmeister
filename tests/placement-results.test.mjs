@@ -129,13 +129,14 @@ test('A1.2 results lead with their own course and their ticket, priced from pric
   }
 });
 
-test('a B1/B2 result keeps its grammar start and gets a plain course-coming-soon note', () => {
+test('higher placements open their own guided course and matching purchase page', () => {
   for (const level of ['A2.1', 'A2.2', 'B1.1', 'B1.2', 'B2.1', 'B2.2']) {
     const d = destinations(level);
     const lower = level.toLowerCase();
-    assert.equal(d.placedTicket, null, 'no course to sell yet (Im Bau)');
-    assert.deepEqual(d.firstLesson, lower.startsWith('a2') ? { to: `/course/${lower}` } : { href: `/grammar/${lower}/${getTopicsForLevel(lower)[0].slug}/` });
-    assert.equal(d.courseComingSoon, `${level} course coming soon.`);
+    assert.equal(d.placedTicket.to, '/course/' + lower);
+    assert.deepEqual(d.firstLesson, { to: '/course/' + lower });
+    assert.equal(d.courseComingSoon, null);
+    assert.equal(new URL(d.placedTicket.ticketHref, 'https://deutsch-meister.de').pathname, stationFor(lower).coursePage);
     const src = read(RESULTS);
     // The note names the level, then the shared exam-route copy (offers.js, no price:
     // tests/telc-pilot-gate.test.mjs). No AI Practice route is offered any more.

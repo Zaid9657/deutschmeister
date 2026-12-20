@@ -20,12 +20,13 @@
 // entry chunk this file is part of.
 import { COURSE_LEVELS } from '../data/courses/levels.js';
 import { FREE_LEVELS } from '../config/freeTier.js';
-import { levelsForProduct } from '../data/pricing.js';
+import { levelsForProduct, SELLABLE_LEVELS } from '../data/pricing.js';
 
 export const FREE_COURSE_LEVEL = FREE_LEVELS[0];
 export const FREE_COURSE_HOME = `/course/${FREE_COURSE_LEVEL}`;
 
-const rank = (level) => COURSE_LEVELS.indexOf(level);
+const guided = [...new Set([...COURSE_LEVELS, ...SELLABLE_LEVELS])];
+const rank = (level) => guided.indexOf(level);
 
 /** Course levels the active purchases own and `may` opens, newest purchase first, each once. */
 const ownedCourseLevels = (purchases, may) => {
@@ -35,7 +36,7 @@ const ownedCourseLevels = (purchases, may) => {
     .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')))
     .flatMap((p) => levelsForProduct(p.product_key))
     .filter((l) => {
-      if (seen.has(l) || !COURSE_LEVELS.includes(l) || !may(l)) return false;
+      if (seen.has(l) || !guided.includes(l) || !may(l)) return false;
       seen.add(l);
       return true;
     });
@@ -51,7 +52,7 @@ const ownedCourseLevels = (purchases, may) => {
 export const courseHomeFor = ({ level, hasLevelAccess, purchases } = {}) => {
   const may = (l) => typeof hasLevelAccess !== 'function' || hasLevelAccess(l);
   const l = String(level || '').toLowerCase();
-  const placed = l && COURSE_LEVELS.includes(l) && may(l) ? l : null;
+  const placed = l && guided.includes(l) && may(l) ? l : null;
   const owned = ownedCourseLevels(purchases, may);
   if (owned.length && (!placed || rank(placed) < Math.max(...owned.map(rank)))) {
     return `/course/${owned.find((o) => !placed || rank(o) >= rank(placed)) || owned[0]}`;

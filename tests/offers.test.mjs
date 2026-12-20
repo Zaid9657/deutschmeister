@@ -52,6 +52,12 @@ test('the guided-plan facts are recounted from the programs the course player wa
   }
   for (const s of TICKET_STATIONS) {
     assert.ok(s.plan, `${s.code} has a guided plan`);
+    if (s.plan.chapters) {
+      assert.equal(s.plan.chapters, 12);
+      assert.equal(s.plan.units, ({'a2.1':22, 'a2.2':28, 'b1.1':30, 'b1.2':37, 'b2.1':39, 'b2.2':39})[s.level]);
+      assert.match(planLine(s), new RegExp(`12 chapters and ${s.plan.units} units`));
+      continue;
+    }
     assert.match(planLine(s), new RegExp(`${s.plan.days}-day guided plan: ${s.plan.steps} steps`));
   }
   assert.ok(minutesPerDay(GUIDED_PLANS['a1.2']) % 5 === 0);
@@ -63,14 +69,15 @@ test('every ticket line states derived figures, never typed ones', () => {
     assert.equal(lines.length, 4);
     const text = lines.map((l) => `${l.title} ${l.body}`).join(' ');
     const c = COURSE_CONTENTS[s.level];
-    for (const fact of [COURSE_PRO_DAYS, PRO_WRITING_EVALUATIONS_PER_MONTH, PRO_DAILY_LIMIT, c.words, c.missions, c.listeningQuestions]) {
+    for (const fact of [COURSE_PRO_DAYS, PRO_WRITING_EVALUATIONS_PER_MONTH, PRO_DAILY_LIMIT, ...(s.plan.chapters ? [s.plan.chapters, s.plan.units] : [c.words, c.missions, c.listeningQuestions])]) {
       assert.ok(text.includes(String(fact)), `${s.code}: the ticket states ${fact}`);
     }
     assert.match(text, /No subscription/);
     for (const l of lines) assert.match(l.removes, /^[a-z].*\.$/, 'removes completes "No more …"');
   }
   assert.equal(ticketLines('a1.1').length, 4, 'A1.1 is a paid course with a free first Lektion');
-  assert.deepEqual(ticketLines('b1.1'), [], 'an Im Bau stop is not a ticket');
+  assert.equal(ticketLines('b1.1').length, 4);
+  assert.deepEqual(ticketLines('invalid'), []);
 });
 
 test('the fit chooser points each answer at the next stop, in the course pages’ words', () => {

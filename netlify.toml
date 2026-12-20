@@ -24,6 +24,22 @@
   # which builds, so an error never skips a real change. Build hooks ignore it.
   ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)*.md' ':(exclude)docs' ':(exclude)drafts' ':(exclude)migrations' ':(exclude).claude' ':(exclude).github'"
 
+# Public one-time checkout identifiers. The two A1 links retain their site settings.
+# These values are visible on the course pages. No merchant secrets belong here.
+[build.environment]
+  VITE_LEMONSQUEEZY_COURSE_A2_1_VARIANT_ID = "b54d2418-e407-4aa3-adb4-8370d7d00c40"
+  PUBLIC_LEMONSQUEEZY_COURSE_A2_1_VARIANT_ID = "b54d2418-e407-4aa3-adb4-8370d7d00c40"
+  VITE_LEMONSQUEEZY_COURSE_A2_2_VARIANT_ID = "61aca561-af96-4d3d-aab7-dee4c63c9bce"
+  PUBLIC_LEMONSQUEEZY_COURSE_A2_2_VARIANT_ID = "61aca561-af96-4d3d-aab7-dee4c63c9bce"
+  VITE_LEMONSQUEEZY_COURSE_B1_1_VARIANT_ID = "e9af70f5-6ab5-44ee-97ae-20ae4320341a"
+  PUBLIC_LEMONSQUEEZY_COURSE_B1_1_VARIANT_ID = "e9af70f5-6ab5-44ee-97ae-20ae4320341a"
+  VITE_LEMONSQUEEZY_COURSE_B1_2_VARIANT_ID = "2d50d45b-3197-4cd8-9cde-e3f1f1052fd3"
+  PUBLIC_LEMONSQUEEZY_COURSE_B1_2_VARIANT_ID = "2d50d45b-3197-4cd8-9cde-e3f1f1052fd3"
+  VITE_LEMONSQUEEZY_COURSE_B2_1_VARIANT_ID = "46a38131-8eb9-4404-9f3c-b7246e6bb8d4"
+  PUBLIC_LEMONSQUEEZY_COURSE_B2_1_VARIANT_ID = "46a38131-8eb9-4404-9f3c-b7246e6bb8d4"
+  VITE_LEMONSQUEEZY_COURSE_B2_2_VARIANT_ID = "ddd17fcb-bac9-4907-a833-5c0e10287243"
+  PUBLIC_LEMONSQUEEZY_COURSE_B2_2_VARIANT_ID = "ddd17fcb-bac9-4907-a833-5c0e10287243"
+
 [functions]
   node_bundler = "esbuild"
 

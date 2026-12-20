@@ -88,6 +88,7 @@ export const LEMONSQUEEZY_CONFIG = {
       'checkout[custom][user_id]': userId || '',
     });
     const level = LEVEL_COURSES[productKey]?.levels[0];
+    if (level) params.set('enabled', String(LEVEL_COURSES[productKey].checkoutVariant));
     const launchCode = level ? launchDiscountCode(level, now) : null;
     const manualCode = Object.values(LAUNCH_CODES).includes(coupon?.code) ? null : coupon?.code;
     const code = launchCode || manualCode;

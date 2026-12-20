@@ -100,7 +100,7 @@ const accessLines = (onSale) => [
   `- **Free, no signup required:** Lektion 1 of the ${lektionen}-lesson guided ${FREE_LEVEL_LABEL} course and all ${byLevel[0].topics.length} ${FREE_LEVEL_LABEL} grammar topics`,
   `- **Anonymous visitors:** ${ANON_DAILY_LIMIT} Sentence X-Ray analysis per day`,
   `- **Free account:** ${TRIAL_DAYS}-day AI Practice trial; ${TRIAL_SPEAKING_SESSIONS} AI speaking sessions total; ${TRIAL_DAILY_LIMIT} Sentence X-Ray analyses/day`,
-  `- **One-time level courses (no subscription), current prices at https://deutsch-meister.de/pricing/:** each sub-level is its own lifetime purchase, (${priceList}; regular prices from 1 February 2027), with ${COURSE_PRO_MONTHS} months of AI Practice included. ${comingSoon} are listed as coming soon and cannot be bought yet.`,
+  `- **One-time level courses (no subscription), current prices at https://deutsch-meister.de/pricing/:** each sub-level is its own lifetime purchase, (${priceList}; regular prices from 1 February 2027), with ${COURSE_PRO_MONTHS} months of AI Practice included.${comingSoon ? ` ${comingSoon} are listed as coming soon and cannot be bought yet.` : ''}`,
   telcLine(onSale),
   `- **AI tools:** included with a course purchase, at the paid allowances: ${PRO_WRITING_EVALUATIONS_PER_MONTH} writing feedbacks/month, AI speaking practice and ${PRO_DAILY_LIMIT} Sentence X-Ray analyses/day. New AI Practice subscriptions are off sale. Existing subscribers keep their current access and billing portal.`,
   '- Payments handled by Lemon Squeezy as merchant of record.',

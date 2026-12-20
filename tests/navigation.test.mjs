@@ -235,7 +235,7 @@ test('courseHomeFor: the free course is the default, the placement level only wh
   assert.equal(FREE_COURSE_HOME, '/course/a1.1');
   assert.equal(courseHomeFor({}), '/course/a1.1', 'no profile → the free course');
   assert.equal(courseHomeFor({ level: null }), '/course/a1.1');
-  assert.equal(courseHomeFor({ level: 'B1.1', hasLevelAccess: () => true }), '/course/a1.1', 'no course home exists for B1.1');
+  assert.equal(courseHomeFor({ level: 'B1.1', hasLevelAccess: () => true }), '/course/b1.1', 'guided B1.1 is available with access');
   assert.equal(courseHomeFor({ level: 'A2.1', hasLevelAccess: () => false }), '/course/a1.1', 'a level lock is never a tab target');
   assert.equal(courseHomeFor({ level: 'A2.1', hasLevelAccess: () => true }), '/course/a2.1', 'DB level is UPPERCASE, the URL lowercase');
   assert.equal(courseHomeFor({ level: 'a1.1', hasLevelAccess: () => false }), '/course/a1.1', 'a1.1 is free regardless');

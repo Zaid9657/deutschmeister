@@ -26,7 +26,7 @@ import { levelsForProduct, ownsProduct, OFFER_PRODUCTS } from '../data/pricing.j
 const SITE = 'https://deutsch-meister.de';
 
 /** The levels with a guided course (/course/<level>); every other level opens its level page. */
-export const GUIDED_LEVELS = ['a1.1', 'a1.2', 'a2.1', 'a2.2'];
+export const GUIDED_LEVELS = ['a1.1', 'a1.2', 'a2.1', 'a2.2', 'b1.1', 'b1.2', 'b2.1', 'b2.2'];
 
 /** Where a level opens in the app. */
 export const levelHref = (level) => `${SITE}/${GUIDED_LEVELS.includes(level) ? 'course' : 'level'}/${level}`;

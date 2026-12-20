@@ -43,7 +43,6 @@ import { FREE_COURSE_LEVEL, FREE_COURSE_HOME } from '../src/lib/courseEntry.js';
 import { isLevelFree } from '../src/config/freeTier.js';
 import { curriculumFor, CURRICULA } from '../src/data/curricula/index.js';
 import { COURSE_LEVELS } from '../src/data/courses/levels.js';
-import { getTopicsForLevel } from '../src/data/grammarTopics.js';
 import { EXAM_TRACKS } from '../src/data/examTracks.js';
 import { writingTasksForExam } from '../src/data/writingTasks.js';
 import { resolveModelltest } from '../src/data/modelltest.js';
@@ -220,17 +219,13 @@ test('placed at the free level → Lektion 1, whatever they said before the test
   }
 });
 
-test('placed above the free level with access, at a level with no course yet → its first grammar lesson (full load, slash)', () => {
-  for (const level of ['B1.1', 'B1.2', 'B2.1', 'B2.2']) {
+test('B placements lead directly to the owned guided level', () => {
+  for (const level of ['B1.1','B1.2','B2.1','B2.2']) {
     const a = firstRunAction({ hasLessonActivity: false, currentLevel: level, hasLevelAccess: everything });
-    const lower = level.toLowerCase();
-    const first = getTopicsForLevel(lower)[0];
     assert.equal(a.kind, 'placed');
-    assert.equal(a.level, lower, 'UPPERCASE DB level normalised to the URL form');
-    assert.equal(a.href, `/grammar/${lower}/${first.slug}/`);
-    assert.equal(a.fullLoad, true, 'grammar is Astro-served — an <a>, never a router Link');
-    assert.match(a.href, /\/$/, 'Astro pages end in a slash (trailing-slash case 1)');
-    assert.equal(placedCourseHref(level), null, `${level} has no guided course`);
+    assert.equal(a.href, '/course/' + level.toLowerCase());
+    assert.equal(a.fullLoad, false);
+    assert.equal(placedCourseHref(level), a.href);
   }
 });
 

@@ -135,7 +135,7 @@ export const SUBLEVEL_PRICES_EUR = {
 /** Owner decision 2026-11-26. End is inclusive, in Europe/Berlin. */
 export const LAUNCH_ENDS_AT = '2027-01-31T22:59:59Z';
 export const LAUNCH_VALID_UNTIL = '2027-01-31';
-export const LAUNCH_CODES = Object.freeze({ a11: 'LAUNCH80', other: 'LAUNCH50' });
+export const LAUNCH_CODES = Object.freeze({ a11: 'LAUNCH80', other: 'LAUNCH50', higher: 'LEVEL50' });
 const instant = (now) => now instanceof Date ? now.getTime() : typeof now === 'number' ? now : Date.parse(now);
 // The final advertised second is included; regular prices start at midnight Berlin.
 export const isLaunchActive = (now = Date.now()) => instant(now) < Date.parse(LAUNCH_ENDS_AT) + 1000;
@@ -144,7 +144,8 @@ export const launchDiscountPercent = (level) => regularPrice(level) == null ? 0 
 export const launchPrice = (level) => cents(regularPrice(level) * (1 - launchDiscountPercent(level) / 100));
 export const currentPrice = (level, now = Date.now()) => isLaunchActive(now) ? launchPrice(level) : regularPrice(level);
 export const launchDiscountCode = (level, now = Date.now()) => !regularPrice(level) || !isLaunchActive(now)
-  ? null : String(level).toLowerCase() === 'a1.1' ? LAUNCH_CODES.a11 : LAUNCH_CODES.other;
+  ? null : String(level).toLowerCase() === 'a1.1' ? LAUNCH_CODES.a11
+    : String(level).toLowerCase() === 'a1.2' ? LAUNCH_CODES.other : LAUNCH_CODES.higher;
 export const coursePriceLine = (level, now = Date.now(), language = 'en') => {
   if (language === 'ar') return coursePriceLineAr(level, now);
   const de = language === 'de';
@@ -179,7 +180,7 @@ export const courseOffer = (level, now = Date.now()) => ({
 });
 
 /** Listed, priced, not yet buyable — rendered as "Coming soon" with no checkout. */
-export const COMING_SOON_LEVELS = ['a2.1', 'a2.2', 'b1.1', 'b1.2', 'b2.1', 'b2.2'];
+export const COMING_SOON_LEVELS = [];
 
 /** Sub-levels a visitor can buy today (priced and not coming soon). */
 export const SELLABLE_LEVELS = Object.keys(SUBLEVEL_PRICES_EUR).filter((l) => !COMING_SOON_LEVELS.includes(l));
@@ -191,10 +192,24 @@ export const COURSE_FROM_PRICE_EUR = courseFromPrice();
 /** Product key for a sub-level: 'a1.2' → 'course_a1_2' (env vars are COURSE_A1_2). */
 export const productKeyForLevel = (level) => `course_${String(level).toLowerCase().replace('.', '_')}`;
 
+// The store's "enabled" parameter limits a checkout to the exact advertised
+// variant. Numeric IDs are public identifiers, separate from the checkout UUIDs.
+const CHECKOUT_VARIANTS = Object.freeze({
+  'a1.1': 2390323,
+  'a1.2': 2088893,
+  'a2.1': 2397290,
+  'a2.2': 2397294,
+  'b1.1': 2397295,
+  'b1.2': 2397296,
+  'b2.1': 2397297,
+  'b2.2': 2397298,
+});
+
 const sublevel = (level) => {
   const code = level.toUpperCase();
   return {
     key: productKeyForLevel(level),
+    checkoutVariant: CHECKOUT_VARIANTS[level],
     code,
     name: `German ${code} Course`,
     nameDe: `Deutsch ${code} Kurs`,
