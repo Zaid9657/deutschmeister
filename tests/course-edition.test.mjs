@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
-import { editionHandler } from '../netlify/functions/course-edition.mjs';
-import { bookmark, editionStore } from '../src/lib/course/edition.js';
+import { courseRouter, editionHandler } from '../netlify/functions/course-edition.mjs';
+import { bookmark, courseFolder, editionStore } from '../src/lib/course/edition.js';
 
 const sha = value => createHash('sha256').update(value).digest('hex');
 const origin = 'https://deutsch-meister.de';
@@ -83,4 +83,33 @@ test('only position and completion markers sync. Notes, recordings and answers s
   a.setItem(k,'one');
   assert.equal(b.getItem(k),null);
   a.removeItem(k); assert.equal(a.getItem(k),null);
+});
+
+test('individual course tickets, manifests and storage paths never fall back to reviewer access', async () => {
+  const versions = { a21: sha(manifest), b22: sha('different edition') };
+  let granted;
+  const handler = courseRouter({
+    identify: async () => 'learner',
+    permit: async args => {
+      if (args.course !== 'a21' || args.edition !== versions.a21) return null;
+      if (args.op === 'open') { granted = args.proof; return {}; }
+      return args.op === 'asset' && args.proof === granted;
+    },
+    read: async f => f === 'part' ? bytes : manifest,
+  }, versions);
+  const post = level => handler({ httpMethod: 'POST', path: courseFolder(level) + 'session',
+    headers: { origin, authorization: token, 'content-type': 'application/json' },
+    body: JSON.stringify({ op: 'open', course: 'a21', edition: versions.a21 }) });
+  assert.equal((await post('b2.2')).statusCode, 403);
+  assert.equal((await post('')).statusCode, 403);
+  const ticket = await post('a2.1');
+  assert.equal(ticket.statusCode, 200);
+  assert.match(ticket.headers['Set-Cookie'], /Path=\/lesson-files\/a21\/; Secure; HttpOnly; SameSite=Strict/);
+  const cookie = ticket.headers['Set-Cookie'].split(';')[0];
+  const get = (prefix, proof) => handler({ httpMethod: 'GET', path: prefix + file, headers: { cookie: proof } });
+  assert.equal((await get(courseFolder('a2.1'), cookie)).statusCode, 200);
+  assert.equal((await get(courseFolder('b2.2'), cookie.replace('_a21=', '_b22='))).statusCode, 403);
+  assert.equal((await get(courseFolder(''), cookie.replace('_a21=', '='))).statusCode, 403);
+  assert.equal((await get('/lesson-files/other/', cookie)).statusCode, 404);
+  assert.throws(() => courseFolder('../'), /Invalid level/);
 });

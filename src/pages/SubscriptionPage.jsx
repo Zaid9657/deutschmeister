@@ -48,6 +48,7 @@ const SubscriptionPage = () => {
     hasProduct,
     hasLevelAccess,
     hasFullCourse,
+    courseSeat,
     purchases,
     subscription,
     refreshSubscription,
@@ -141,7 +142,7 @@ const SubscriptionPage = () => {
   // live course (checkout id, not coming soon) the learner does not own yet,
   // the same tests the card applies (lib/subscriptionHeading.js).
   const canBuyLevel = levelCourses.some(
-    (c) => c.variantId && !c.comingSoon && !ownsCheckoutProduct(c.key, purchases)
+    (c) => !courseSeat && c.variantId && !c.comingSoon && !ownsCheckoutProduct(c.key, purchases)
   );
   const heading = subscriptionHeadingCopy({ isSubscribed, inTrial, daysLeft, canBuyLevel, paymentFailed, checkout }, isGerman);
 
@@ -149,7 +150,7 @@ const SubscriptionPage = () => {
   // when it is on sale and not owned yet (ACC-13). Copy and order only.
   const blockedLevel = blockedLevelFrom(location.state?.from?.pathname);
   const blockedCourse = blockedLevel ? LEMONSQUEEZY_CONFIG.levelCourses[productKeyForLevel(blockedLevel)] : null;
-  const leadCourse = blockedCourse && blockedCourse.variantId && !blockedCourse.comingSoon && !ownsCheckoutProduct(blockedCourse.key, purchases)
+  const leadCourse = !courseSeat && blockedCourse && blockedCourse.variantId && !blockedCourse.comingSoon && !ownsCheckoutProduct(blockedCourse.key, purchases)
     ? blockedCourse
     : null;
   const orderedLevelCourses = leadCourse
@@ -167,6 +168,7 @@ const SubscriptionPage = () => {
   const startPurchase = (productKey, variantId, price) => {
     if (!variantId || !isProductOnSale(productKey) || subLoading || verifying || !billingVerified || ownsCheckoutProduct(productKey, purchases)) return;
     const level = LEMONSQUEEZY_CONFIG.levelCourses[productKey]?.levels[0];
+    if (level && courseSeat) return;
     if (level) price = currentPrice(level);
     const checkoutUrl = LEMONSQUEEZY_CONFIG.getCheckoutUrl(
       variantId,
@@ -205,6 +207,7 @@ const SubscriptionPage = () => {
     autoBuyRef.current = true;
     if (!isProductOnSale(key)) return;
     const target = key === 'telc_b1_komplett' ? course : LEMONSQUEEZY_CONFIG.levelCourses[key] || LEMONSQUEEZY_CONFIG.offerProducts[key];
+    if (courseSeat && LEMONSQUEEZY_CONFIG.levelCourses[key]) { clearBuyIntent(); return; }
     if (target?.comingSoon) return;
     if (ownsCheckoutProduct(key, purchases)) { clearBuyIntent(); return; }
     if (target?.variantId && !hasProduct(key)) {
@@ -212,7 +215,7 @@ const SubscriptionPage = () => {
       startPurchase(key, target.variantId, target.price);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, subLoading, billingVerified, user]);
+  }, [searchParams, subLoading, billingVerified, user, courseSeat]);
 
   // The retry on the "could not load" notice (ACC-02).
   const reloadBilling = async () => {
@@ -273,7 +276,9 @@ const SubscriptionPage = () => {
             <p className="mt-2 text-xs text-graphite" data-price-tax-note>{PRICE_TAX_NOTE}</p>
             <p className="mt-4 text-sm leading-relaxed text-graphite">{COURSE_PAYMENT_REASSURANCE}</p>
             <p className="mt-2 text-sm text-graphite">{checkout.proDays} days of AI tools included.</p>
-            {ownsCheckoutProduct(checkout.key, purchases) ? (
+            {courseSeat && LEMONSQUEEZY_CONFIG.levelCourses[checkout.key] ? (
+              <Button to="/course/edition" className="mt-5 w-full">Open my courses</Button>
+            ) : ownsCheckoutProduct(checkout.key, purchases) ? (
               <Button to={checkout.levels.length ? ownedLevelHref(checkout.levels[0], hasLevelAccess) : checkout.home} className="mt-5 w-full">Open your course</Button>
             ) : checkoutTarget?.variantId ? (
               <Button onClick={() => startPurchase(checkout.key, checkoutTarget.variantId, checkout.price)} disabled={subLoading || verifying || !billingVerified} className="mt-5 w-full">Continue to payment</Button>
@@ -478,7 +483,8 @@ const SubscriptionPage = () => {
               </p>
             )}
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {orderedLevelCourses.map((c) => {
+              {courseSeat && <Button to="/course/edition">{isGerman ? 'Meine Kurse öffnen' : 'Open my courses'}</Button>}
+              {!courseSeat && orderedLevelCourses.map((c) => {
                 const firstLevel = c.levels[0];
                 const owned = ownsCheckoutProduct(c.key, purchases);
                 return (
@@ -561,7 +567,7 @@ const SubscriptionPage = () => {
                 {isGerman ? 'Gutschein für' : 'Coupon for'}
                 <select value={couponProduct} onChange={(event) => setCouponProduct(event.target.value)} className="rounded-clay border border-rule bg-white px-3 py-2 text-ink">
 
-                  {orderedLevelCourses.filter((c) => c.variantId && !c.comingSoon && !ownsCheckoutProduct(c.key, purchases)).map((c) => (
+                  {!courseSeat && orderedLevelCourses.filter((c) => c.variantId && !c.comingSoon && !ownsCheckoutProduct(c.key, purchases)).map((c) => (
                     <option key={c.key} value={c.key}>{isGerman ? c.nameDe : c.name}</option>
                   ))}
                   {course.variantId && !ownsCourse && <option value="telc_b1_komplett">{course.name}</option>}

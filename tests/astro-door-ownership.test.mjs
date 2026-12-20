@@ -157,3 +157,16 @@ test('getLevelAccess keeps its shape for the exercise player', async () => {
   assert.match(player, /m\.getLevelAccess\(level\)/);
   assert.match(player, /setAccess\(r\.open \? 'open' : 'locked'\)/);
 });
+
+test('verified course seats open eight levels with no purchase, never the exam pack', async () => {
+  const fake = fakeSupabase();
+  const client = loadLevelAccess(fake.client, true);
+  const seat = await client.loadEntitlementSnapshot();
+  assert.equal(seat.verified, true);
+  for (const slug of ['a11', 'a12', 'a21', 'a22', 'b11', 'b12', 'b21', 'b22']) {
+    assert.equal(client.ownedProductHome(seat, 'course_' + slug.slice(0, 2) + '_' + slug[2]),
+      'https://deutsch-meister.de/course/edition#/learn/' + slug + '/00/plan');
+  }
+  assert.equal(client.ownedProductHome(seat, 'a1_exam_pack'), null);
+  assert.equal((await loadLevelAccess(fake.client, null).loadEntitlementSnapshot()).verified, false);
+});

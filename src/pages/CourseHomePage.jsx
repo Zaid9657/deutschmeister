@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { BookOpen, Headphones, Mic, PenTool, Search, Target, ClipboardCheck, Check, Lock, Flame, Zap, Trophy } from 'lucide-react';
+import { useSubscription } from '../contexts/SubscriptionContext';
+import { courseForLevel } from '../data/pricing.js';
 import { useAuth } from '../contexts/AuthContext';
 import { courseFor } from '../data/courses/index.js';
 import { courseTestDescription } from '../data/courseTests/index.js';
@@ -36,6 +38,7 @@ const SWAY = [0, 44, 72, 44, 0, -44, -72, -44];
 
 export default function CourseHomePage() {
   const { level } = useParams();
+  const { courseSeat } = useSubscription();
   const course = courseFor(level);
   const { user } = useAuth();
   const [done, setDone] = useState(() => new Set());
@@ -52,6 +55,9 @@ export default function CourseHomePage() {
     return () => { cancelled = true; };
   }, [user, course]);
 
+  if (/^(a2|b[12])\.[12]$/.test(level) && (courseSeat || courseForLevel(level)?.comingSoon === false)) {
+    return <FullPageRedirect to={'/course/edition?level=' + level} />;
+  }
   if (!course) return <FullPageRedirect to="/courses/" />;
   // A rebuilt level (docs/course-standard-2026-09-12.md) renders the
   // Lektionen path instead of the legacy 28-day program.

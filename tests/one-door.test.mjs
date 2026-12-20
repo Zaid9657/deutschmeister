@@ -103,7 +103,7 @@ test('resumption waits for billing, prevents repeat purchases, and keeps the che
     const target = { ...LEVEL_COURSES[key], variantId: 'configured-checkout', ...('variantId' in state ? { variantId: state.variantId } : {}) };
     const context = {
       searchParams: new URLSearchParams({ buy: key }), autoBuyRef: { current: false },
-      subLoading: false, billingVerified: true, user: { id: 'buyer' }, purchases: [],
+      subLoading: false, billingVerified: true, courseSeat: false, user: { id: 'buyer' }, purchases: [],
       ...state, course: {}, LEMONSQUEEZY_CONFIG: { levelCourses: { [key]: target }, offerProducts: {} },
       isProductOnSale, ownsCheckoutProduct, hasProduct: () => false,
       startPurchase: (...args) => calls.push(args), clearBuyIntent: () => cleared.push(key),

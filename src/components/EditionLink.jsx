@@ -14,7 +14,7 @@ export default function EditionLink() {
   if (!id || id !== allowed) return null;
   return <section className="mx-auto mb-4 flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-xl border border-rule bg-paper px-5 py-4">
     <div><h2 className="font-display text-xl font-semibold text-siegel-deep">Your courses · A1.1–B2.2</h2>
-      <p className="text-sm text-graphite">Private edition · Your place follows you across devices.</p></div>
+      <p className="text-sm text-graphite">Complimentary access · Your place follows you across devices.</p></div>
     <a className="inline-flex min-h-11 items-center rounded-lg bg-siegel px-4 font-bold text-white" href="/course/edition">Open my courses</a>
   </section>;
 }
