@@ -29,6 +29,7 @@ const LoginPage = lazy(() => import('./pages/LoginPage'));
 const SignupPage = lazy(() => import('./pages/SignupPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const UpdatePasswordPage = lazy(() => import('./pages/UpdatePasswordPage'));
+const EditionPage = lazy(() => import('./pages/EditionPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const LevelPage = lazy(() => import('./pages/LevelPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
@@ -123,7 +124,7 @@ function Shell() {
     }
   }, [pathname, hash, navigationType]);
   const [lessonLang] = useLessonLang();
-  const chrome = chromeFor(pathname);
+  const chrome = pathname === '/course/edition' ? 'player' : chromeFor(pathname);
   const focused = chrome === 'player';
   // Only the course speaks German on request (Deutsch-Modus); every other page of the app is English.
   const de = lessonLang === 'de' && pathname.startsWith('/course/');
@@ -377,6 +378,7 @@ function Shell() {
                         the course home (unit path), /course/:level/:itemId one
                         lesson, plus completion and certificate. Same gate as
                         /level/:level — the guard reads :level from the route. */}
+                    <Route path="/course/edition" element={<ProtectedRoute><EmailVerificationGate><EditionPage /></EmailVerificationGate></ProtectedRoute>} />
                     <Route path="/course/:level" element={<LevelSubscriptionGuard><EmailVerificationGate><CourseHomePage /></EmailVerificationGate></LevelSubscriptionGuard>} />
                     <Route path="/course/:level/complete" element={<LevelSubscriptionGuard><EmailVerificationGate><CourseCompletePage /></EmailVerificationGate></LevelSubscriptionGuard>} />
                     <Route path="/course/:level/certificate" element={<LevelSubscriptionGuard><EmailVerificationGate><CourseCertificatePage /></EmailVerificationGate></LevelSubscriptionGuard>} />

@@ -508,6 +508,11 @@
   to = "/app.html"
   status = 200
 [[redirects]]
+  from = "/lesson-files/*"
+  to = "/.netlify/functions/course-edition/:splat"
+  status = 200
+  force = true
+[[redirects]]
   from = "/course/*"
   to = "/app.html"
   status = 200
