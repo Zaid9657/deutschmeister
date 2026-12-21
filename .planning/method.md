@@ -14,6 +14,10 @@ Source: [.claude/GOAL.md](../.claude/GOAL.md).
 message to him starts with where we stand against the goal and the one choice that matters; the
 details are Claude's to handle and report in one line.
 
+**Never pull him to another lever (his rule, 2026-11-08: "dont distract us").** While he works on
+something, questions stay on that work. An owner ask is made once and then lives on the board's
+owner list; a recurring report states the standing and stops, and never repeats a question.
+
 ## The three rules of every stage
 
 1. **Every stage starts with research and evidence and ends with a recorded lesson.** Evidence means
