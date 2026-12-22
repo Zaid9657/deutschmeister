@@ -1,6 +1,8 @@
 import { Headphones } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useListeningLevels } from '../../hooks/useListening';
+import EmptyState from '../../components/EmptyState';
+import Button from '../../components/ui/Button.jsx';
 import DataState from '../../components/DataState';
 import ListeningLevelCard from '../../components/listening/ListeningLevelCard';
 import SEO from '../../components/SEO';
@@ -14,7 +16,7 @@ import Tilt from '../../components/ui/Tilt.jsx';
 // aurora hero, and the grid a visitor CHOOSES from gets the tilt.
 const ListeningHome = () => {
   const { i18n } = useTranslation();
-  const { levels, loading, error, retry } = useListeningLevels();
+  const { levels, loading, error, retry, progressUnavailable } = useListeningLevels();
   const isGerman = i18n.language === 'de';
 
   if (loading || error) {
@@ -61,6 +63,23 @@ const ListeningHome = () => {
             />
           </div>
         </div>
+
+        {levels.length > 0 && progressUnavailable && (
+          <div role="status" className="mb-5 flex flex-wrap items-center justify-between gap-2">
+            <p>{isGerman ? 'Ihr Fortschritt konnte nicht geladen werden.' : 'Listening progress could not load.'}</p>
+            <Button variant="secondary" onClick={retry}>{isGerman ? 'Erneut versuchen' : 'Try again'}</Button>
+          </div>
+        )}
+        {!levels.length && (
+          <EmptyState
+            title={isGerman ? 'Keine Hörübungen verfügbar' : 'No listening exercises available'}
+            message={isGerman ? 'Versuchen Sie es erneut oder hören Sie einen Podcast.' : 'Try again or practise with a podcast while you wait.'}
+            action={<div className="flex flex-wrap justify-center gap-3">
+              <Button onClick={retry}>{isGerman ? 'Erneut versuchen' : 'Try again'}</Button>
+              <Button to="/podcasts/" variant="secondary">Podcasts</Button>
+            </div>}
+          />
+        )}
 
         {/* Level grid */}
         <div className="grid gap-4 sm:grid-cols-2">
