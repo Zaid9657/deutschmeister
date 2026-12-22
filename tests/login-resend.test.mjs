@@ -245,3 +245,49 @@ test('the expired-link rescue carries its own labelled email field and honest co
   // A new login attempt closes it like the refused-sign-in rescue.
   assert.match(squash(src), /setUnconfirmed\(false\); setLinkExpired\(false\);/);
 });
+
+test('only the confirmation tab resumes a purchase after login recovery', () => {
+  const src = read('src/pages/LoginPage.jsx');
+  const effect = src.split('  useEffect(() => {').slice(1)
+    .map((part) => part.split('\n  }, [')[0])
+    .find((body) => body.includes('navigate(from, { replace: true });'));
+  assert.ok(effect, 'exercise the actual signed-in redirect');
+  const buy = '/subscription?buy=course_a1_2';
+  for (const enabled of [false, true]) {
+    const moves = [];
+    const saved = [];
+    const state = {
+      AUTH_CONTINUITY_ENABLED: enabled, from: buy, authLoading: true,
+      user: {}, unconfirmed: true, checkoutElsewhere: false,
+      setReturnPath(path) { saved.push(path); },
+      navigate(path, options) {
+        moves.push([path, options.replace]);
+        state.checkoutElsewhere = options.state?.checkoutElsewhere === true;
+      },
+    };
+    const run = () => vm.runInNewContext('(() => {' + effect + '})()', state);
+    run();
+    assert.equal(state.checkoutElsewhere, false);
+    state.authLoading = false;
+    run();
+    assert.deepEqual(moves.splice(0), [['/login', true]], 'replace the old buy URL without a second checkout');
+    assert.equal(state.checkoutElsewhere, true);
+    // Refocusing this tab after checkout consumed the intent must not bounce it.
+    state.from = '/dashboard';
+    run();
+    assert.deepEqual(moves, []);
+    assert.deepEqual(saved, []);
+    state.user = null;
+    run();
+    assert.deepEqual(moves.splice(0), [['/login', true]]);
+    assert.equal(state.checkoutElsewhere, false);
+    state.user = {};
+    state.from = '/course/a1.1/l/1';
+    run();
+    state.unconfirmed = false;
+    state.from = buy;
+    run();
+    assert.deepEqual(moves, [['/course/a1.1/l/1', true], [buy, true]]);
+    assert.deepEqual(saved, enabled ? ['/course/a1.1/l/1', buy] : []);
+  }
+});
