@@ -8,7 +8,7 @@ import { isLevelFree } from '../config/freeTier';
 import SEO from '../components/SEO';
 import { seoProps } from '../data/seoRoutes.js';
 import { FREE_LEVEL_LABEL, LEVEL_COUNT, PODCAST_EPISODE_COUNT, TRIAL_DAYS } from '../data/marketing.js';
-import DataState from '../components/DataState';
+import { withTimeout } from '../utils/withTimeout';
 import Button from '../components/ui/Button.jsx';
 import Card from '../components/ui/Card.jsx';
 import Chip from '../components/ui/Chip.jsx';
@@ -51,38 +51,37 @@ const PodcastsPage = () => {
   const { user } = useAuth();
   const { hasLevelAccess } = useSubscription();
 
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    fetchAllPodcasts();
-  }, []);
+    let cancelled = false;
+    async function load() {
+      try {
+        const { data, error } = await withTimeout(
+          supabase.from('podcasts').select('*').eq('is_published', true).order('podcast_order')
+        );
+        if (error || !Array.isArray(data)) throw error || new Error('Missing podcast list');
+        if (cancelled) return;
+        const grouped = Object.fromEntries(LEVEL_ORDER.map(level => [level, []]));
+        for (const episode of data) {
+          const key = String(episode.sub_level ?? '').toUpperCase();
+          if (LEVEL_ORDER.includes(key)) grouped[key].push(episode);
+        }
+        setPodcastsByLevel(grouped);
+        setTotalCount(Object.values(grouped).flat().length);
+      } catch {
+        if (!cancelled) setLoadError(true);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    load();
+    return () => { cancelled = true; };
+  }, [attempt]);
 
-  const fetchAllPodcasts = async () => {
+  const retry = () => {
     setLoading(true);
     setLoadError(null);
-    const { data, error } = await supabase
-      .from('podcasts')
-      .select('*')
-      .eq('is_published', true)
-      .order('podcast_order');
-
-    // A failed fetch used to fall through silently, so every level rendered
-    // "New episodes coming soon!" — indistinguishable from an empty catalogue.
-    if (error) {
-      console.error('[PodcastsPage] fetch failed:', error.message);
-      setLoadError(error);
-      setLoading(false);
-      return;
-    }
-
-    if (data) {
-      // Group by level
-      const grouped = {};
-      LEVEL_ORDER.forEach(level => {
-        grouped[level] = data.filter(p => p.sub_level === level);
-      });
-      setPodcastsByLevel(grouped);
-      setTotalCount(data.length);
-    }
-    setLoading(false);
+    setAttempt(n => n + 1);
   };
 
   const canAccessLevel = (level) => {
@@ -160,7 +159,7 @@ const PodcastsPage = () => {
             <Reveal as="div">
               <Chip tone="aprikose" size="md">
                 <Radio className="w-4 h-4" />
-                {totalCount} Episodes Available
+                {loading || loadError || !totalCount ? 'Podcasts' : `${totalCount} Episode${totalCount === 1 ? '' : 's'} Available`}
               </Chip>
             </Reveal>
             <Reveal
@@ -184,8 +183,16 @@ const PodcastsPage = () => {
           <div className="flex items-center justify-center py-20">
             <div className="animate-spin rounded-pill h-12 w-12 border-b-2 border-siegel"></div>
           </div>
-        ) : loadError ? (
-          <DataState error={loadError} onRetry={fetchAllPodcasts}>{null}</DataState>
+        ) : loadError || !totalCount ? (
+          <Card tone="wash" className="mx-auto max-w-xl p-6 text-center">
+            <h2 role="status" className="font-display text-xl font-semibold">
+              {loadError ? 'The episode list could not load' : 'No episodes available yet'}
+            </h2>
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              <Button onClick={retry}>Try again</Button>
+              <Button to="/listening/" variant="secondary">Listening exercises</Button>
+            </div>
+          </Card>
         ) : (
           <div className="space-y-8 mb-16">
             {LEVEL_ORDER.map((level, index) => {
