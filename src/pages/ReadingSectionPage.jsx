@@ -6,7 +6,7 @@ import { useProgress } from '../contexts/ProgressContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import PracticeAccessChip from '../components/PracticeAccessChip.jsx';
 import { levels as ALL_LEVELS, mainLevels, getSubLevels } from '../data/content';
-import { getReadingLessonCounts, getReadingLessonsByLevel } from '../services/readingService';
+import { getReadingIndex } from '../services/readingService';
 import SEO from '../components/SEO';
 import { seoProps } from '../data/seoRoutes.js';
 import { READING_LESSON_COUNTS_BY_LEVEL } from '../data/marketing';
@@ -31,33 +31,17 @@ const ReadingSectionPage = () => {
 
   const isGerman = i18n.language === 'de';
 
-  // Fetch lesson counts from DB
+  const [attempt, setAttempt] = useState(0);
+  const [unavailable, setUnavailable] = useState(false);
   useEffect(() => {
     let cancelled = false;
-    const load = async () => {
-      const counts = await getReadingLessonCounts();
-      if (!cancelled) setDbLessonCounts(counts);
-    };
-    load();
+    getReadingIndex(ALL_LEVELS).then((lessons) => {
+      if (cancelled) return;
+      setDbLessonCounts(Object.fromEntries(ALL_LEVELS.map(level => [level, lessons[level].length])));
+      setLevelLessons(lessons);
+    }).catch(() => { if (!cancelled) setUnavailable(true); });
     return () => { cancelled = true; };
-  }, []);
-
-  // Fetch lessons per level to get IDs for progress checking
-  useEffect(() => {
-    let cancelled = false;
-    const loadAll = async () => {
-      const results = {};
-      await Promise.all(
-        ALL_LEVELS.map(async (level) => {
-          const lessons = await getReadingLessonsByLevel(level);
-          results[level] = lessons;
-        })
-      );
-      if (!cancelled) setLevelLessons(results);
-    };
-    loadAll();
-    return () => { cancelled = true; };
-  }, []);
+  }, [attempt]);
 
   // Calculate completed lessons for a level
   const getCompletedCount = (level) => {
@@ -107,7 +91,7 @@ const ReadingSectionPage = () => {
             </div>
             <p className="text-sm text-graphite">{getLevelSubtitle(displayLevel, i18n.language)}</p>
             <p className="text-sm text-graphite">
-              {lessonCount} {isGerman ? 'Lektionen' : 'lessons'}
+              {lessonCount} {isGerman ? (lessonCount === 1 ? 'Lektion' : 'Lektionen') : (lessonCount === 1 ? 'lesson' : 'lessons')}
             </p>
           </div>
 
@@ -175,6 +159,18 @@ const ReadingSectionPage = () => {
             />
           </div>
         </div>
+
+        {unavailable && (
+          <Card tone="wash" className="mb-6 flex flex-wrap items-center justify-between gap-3 p-4">
+            <p role="status" className="text-sm text-siegel-deep">
+              {isGerman ? 'Die Übersicht ist nicht aktuell. Sie können eine Stufe öffnen.' : 'The list could not refresh. You can still choose a level.'}
+            </p>
+            <button type="button" className="min-h-11 px-3 font-bold text-siegel underline underline-offset-4"
+              onClick={() => { setUnavailable(false); setAttempt(n => n + 1); }}>
+              {isGerman ? 'Erneut versuchen' : 'Try again'}
+            </button>
+          </Card>
+        )}
 
         {progressReady && overallCompleted > 0 && (
           <div className="mb-6">

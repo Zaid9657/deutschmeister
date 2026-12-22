@@ -113,14 +113,14 @@ export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(c
 
   return (
     <div className="min-h-screen bg-paper font-body text-ink" data-intro-stage>
-      <div className="mx-auto max-w-2xl px-4 pb-6 pt-6 sm:pb-10 sm:pt-10">
-        <div className="mb-5 flex items-center justify-between gap-3">
+      <div className="mx-auto max-w-2xl px-4 pb-6 pt-2 sm:pb-10 sm:pt-6">
+        <div className="mb-2 flex items-center justify-between gap-3">
           <Link
             to={courseHome(curriculum.level)}
-            className="inline-flex items-center gap-1 text-sm font-bold text-siegel hover:text-siegel-deep"
+            className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-siegel hover:text-siegel-deep"
           >
             {/* The name CONTAINS the visible text (WCAG 2.5.3): a speech user says "A1.1" and it works. */}
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> <span className="sr-only">{ti('intro.backToCourse', lang)}: </span>{curriculum.code}
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> <span className={quickStart ? '' : 'sr-only'}>{ti('intro.backToCourse', lang)}:</span> {curriculum.code}
           </Link>
           {estimate.hi && lektion.flow !== 'guided' ? (
             <span className="inline-flex items-center gap-1 rounded-pill bg-siegel-wash px-3 py-1 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel-deep">
@@ -130,7 +130,7 @@ export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(c
         </div>
 
         {/* An illustrated scene gets room for its characters; the flat placeholder keeps its strip. */}
-        <SituationScene lektionId={lektion.id} className={`mb-4 w-full rounded-clay border border-rule object-cover ${courseArtFor(curriculum?.level)?.situations?.[lektion.id]?.src ? 'h-48 sm:h-64' : 'h-32 sm:h-40'}`} />
+        <SituationScene lektionId={lektion.id} className={`mb-4 w-full rounded-clay border border-rule object-cover ${quickStart ? 'max-h-[23svh]' : ''} ${courseArtFor(curriculum?.level)?.situations?.[lektion.id]?.src ? 'h-48 sm:h-64' : 'h-32 sm:h-40'}`} />
 
         <StageShell stage={{ kind: 'intro' }}
           eyebrow={chapter ? ti('intro.chapter', lang, { nr: chapter.nr, title: chapterTitle }) : ti('intro.eyebrow', lang)}

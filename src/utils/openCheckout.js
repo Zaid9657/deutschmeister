@@ -1,3 +1,10 @@
+// React refs reset when Back reconstructs the payment page. Remember only
+// the selected product on this history entry, never the checkout URL or
+// account details. A new Buy link gets its own entry and can open normally.
+export function checkoutAlreadyOpened(key) {
+  return Boolean(key && typeof window !== 'undefined' && window.history?.state?.dmCheckoutOpened === key);
+}
+
 // Open a Lemon Squeezy checkout as reliably as possible.
 //
 // The app used `window.open(url, '_blank')`, which is the least reliable option
@@ -14,6 +21,15 @@
 //      checkout's redirect.
 export function openCheckout(url) {
   if (!url) return false;
+
+  try {
+    const key = new URLSearchParams(window.location.search).get('buy');
+    if (key && !checkoutAlreadyOpened(key)) {
+      window.history.replaceState({ ...window.history.state, dmCheckoutOpened: key }, '');
+    }
+  } catch {
+    // A restricted history API must not block an explicit payment attempt.
+  }
 
   try {
     const ls = typeof window !== 'undefined' ? window.LemonSqueezy : null;

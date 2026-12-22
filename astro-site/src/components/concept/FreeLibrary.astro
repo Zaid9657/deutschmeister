@@ -13,7 +13,7 @@ const resources = [
   ['/video-library', 'Videos', 'الفيديو', arabic ? 'دروس مصوّرة' : 'Video lessons'],
 ];
 ---
-<section class="c4-wrap py-6 scroll-mt-24" id="free-library" aria-labelledby="free-library-heading">
+<section class="c4-wrap py-6 scroll-mt-24" id="free-library" tabindex="-1" aria-labelledby="free-library-heading">
   <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2">
     <h2 id="free-library-heading">{arabic ? 'المكتبة المجانية' : 'Free library'}</h2>
     <p class="text-graphite">{arabic ? 'تدرّب دون حساب. المواد بالألمانية والإنجليزية.' : 'Practise without an account.'}</p>
@@ -21,8 +21,11 @@ const resources = [
   <ul class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
     {resources.map(([href, en, ar, detail], index) => (
       <li>
-        <a href={href} class="block h-full rounded-xl border border-rule px-3 py-3 text-siegel hover:bg-siegel-wash">
-          <div class="mb-2"><Icon size={22} name={['book','headphones','reading','layers','podcast','video'][index]} /></div>
+        <a href={href} class="block h-full rounded-xl border border-rule px-3 py-3 text-siegel hover:bg-siegel-wash focus-visible:bg-siegel-wash focus-visible:border-siegel">
+          <div class="mb-2 flex items-center justify-between">
+            <Icon size={22} name={['book','headphones','reading','layers','podcast','video'][index]} />
+            <span class={arabic ? 'rotate-180' : undefined}><Icon size={16} name="arrow-right" /></span>
+          </div>
           <span class="block font-bold">{arabic ? ar : en}</span>
           <bdi class="block text-sm text-graphite" dir={arabic ? "rtl" : "ltr"}>{detail}</bdi>
         </a>

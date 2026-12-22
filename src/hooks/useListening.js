@@ -8,6 +8,7 @@ import { isListeningDone } from '../lib/listeningProgress.js';
 
 export function useListeningLevels() {
   const [levels, setLevels] = useState([]);
+  const [progressUnavailable, setProgressUnavailable] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -27,13 +28,22 @@ export function useListeningLevels() {
         );
         if (exError) throw exError;
 
-        let progressMap = {};
-        if (user) {
-          const { data: progress } = await supabase
-            .from('user_listening_progress')
-            .select('exercise_id, completed_at, score')
-            .eq('user_id', user.id);
-          progress?.forEach((p) => { progressMap[p.exercise_id] = p; });
+        if (!Array.isArray(exercises)) throw new Error('Missing listening index');
+        const progressMap = {};
+        let progressFailed = false;
+        if (user && exercises.length) {
+          try {
+            const { data: progress, error: progressError } = await withTimeout(
+              supabase.from('user_listening_progress')
+                .select('exercise_id, completed_at, score')
+                .eq('user_id', user.id)
+            );
+            if (progressError || !Array.isArray(progress)) throw progressError || new Error('Missing listening progress');
+            progress.forEach((p) => { progressMap[p.exercise_id] = p; });
+          } catch {
+            // The exercise catalogue remains usable when only progress failed.
+            progressFailed = true;
+          }
         }
 
         const levelData = {};
@@ -41,14 +51,18 @@ export function useListeningLevels() {
           levelData[level] = { level, totalExercises: 0, completedExercises: 0 };
         });
 
-        exercises?.forEach((ex) => {
-          if (levelData[ex.level]) {
-            levelData[ex.level].totalExercises++;
-            if (isListeningDone(progressMap[ex.id])) levelData[ex.level].completedExercises++;
+        exercises.forEach((ex) => {
+          const key = String(ex.level ?? '').toUpperCase();
+          if (levelData[key]) {
+            levelData[key].totalExercises++;
+            if (isListeningDone(progressMap[ex.id])) levelData[key].completedExercises++;
           }
         });
 
-        if (!cancelled) setLevels(Object.values(levelData));
+        if (!cancelled) {
+          setProgressUnavailable(progressFailed);
+          setLevels(Object.values(levelData).filter(level => level.totalExercises > 0));
+        }
       } catch (err) {
         if (!cancelled) setError(err.message || 'Failed to load');
       } finally {
@@ -59,7 +73,7 @@ export function useListeningLevels() {
     return () => { cancelled = true; };
   }, [user, attempt]);
 
-  return { levels, loading, error, retry };
+  return { levels, loading, error, retry, progressUnavailable };
 }
 
 export function useLevelExercises(level) {
