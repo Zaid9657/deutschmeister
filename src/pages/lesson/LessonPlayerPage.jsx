@@ -275,7 +275,11 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
   const [pretestRecall, setPretestRecall] = useState(() => resumed?.pretestRecall === true);
   const [itemIndex, setItemIndex] = useState(() => (resumed ? resumed.itemIndex : 0));
   // The otter's welcome after two days or more away: shown on the saved place, gone with the first step on.
-  const [awayAt] = useState(() => (resumed && Date.now() - resumed.savedAt >= 2 * 24 * 60 * 60 * 1000 ? `${stageIndex}:${itemIndex}` : null));
+  // A restored first recall opens without the model or the original draft.
+  // Orient the learner even on a short break without showing either answer.
+  const [awayAt] = useState(() => (resumed && (
+    resumed.pretestRecall === true || Date.now() - resumed.savedAt >= 2 * 24 * 60 * 60 * 1000
+  ) ? `${stageIndex}:${itemIndex}` : null));
   const [attempts, setAttempts] = useState(() => (resumed ? resumed.attempts : []));
   const [misses, setMisses] = useState(() => (resumed ? resumed.misses : []));
   // Consecutive first-try corrects across practice + dictation items, reset on
