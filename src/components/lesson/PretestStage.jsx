@@ -1,5 +1,5 @@
 import { nameFromIntroduction } from '../../lib/lesson/scene.js';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, Play } from 'lucide-react';
 import Card from '../ui/Card.jsx';
 import StageShell from './StageShell.jsx';
@@ -41,6 +41,17 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRe
   const [lang] = useLessonLang();
   const openings = pretest.modelFirst?.openings || [];
   const value = values[step];
+  const input = useRef(null);
+  const focusRetry = useRef(false);
+  const recallReported = useRef(false);
+
+  // Focus after React enables the input. Preserve the text for editing.
+  useEffect(() => {
+    if (!checked && focusRetry.current) {
+      focusRetry.current = false;
+      input.current?.focus();
+    }
+  }, [checked]);
 
   const onPrimary = () => {
     if (!checked) {
@@ -48,7 +59,11 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRe
       setChecked({ hit });
       const name = nameFromIntroduction(value, openings);
       if (name) onName?.(name);
-      if (step === 'recall') trackFirstSentence(id, hit);
+      // Corrections after a hint are not another unaided first attempt.
+      if (step === 'recall' && !recallReported.current) {
+        recallReported.current = true;
+        trackFirstSentence(id, hit);
+      }
       return;
     }
     if (step === 'supported') { setStep('recall'); setChecked(null); setAudioFail(null); onRecall?.(); return; }
@@ -88,6 +103,7 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRe
           {t(step === 'supported' ? 'pretest.first.yourTurn' : 'pretest.first.again', lang)}
         </label>
         <textarea
+          ref={input}
           key={step}
           id={`pretest-${step}`}
           rows={2}
@@ -102,6 +118,15 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRe
             ? <span className="flex items-center gap-2"><Check className="h-4 w-4" aria-hidden="true" /> {t('pretest.first.done', lang)}</span>
             : <span className="text-graphite">{t('pretest.first.hint', lang, { start: openings[0] || '' })}</span>)}
         </p>
+        {checked && !checked.hit && (
+          <button
+            type="button"
+            className="mt-1 inline-flex min-h-11 items-center gap-2 font-bold text-siegel underline underline-offset-4"
+            onClick={() => { focusRetry.current = true; setChecked(null); }}
+          >
+            {t('action.again', lang)}
+          </button>
+        )}
       </Card>
       {/* Only the first step has sound; the recall step has none to fail. */}
       {step === 'supported' && <AudioFailureNotice reason={audioFail} />}
