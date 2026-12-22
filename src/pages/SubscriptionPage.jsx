@@ -6,7 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { LEMONSQUEEZY_CONFIG } from '../config/lemonsqueezy';
 import SEO from '../components/SEO';
-import { openCheckout } from '../utils/openCheckout';
+import { openCheckout, checkoutAlreadyOpened } from '../utils/openCheckout';
 import { clearBuyIntent } from '../lib/buyIntent';
 import { subscriptionPortalAction } from '../lib/billingPortal.js';
 import { blockedLevelFrom, checkoutEntitlementConfirmed, hasFailedPayment, hasRecurringBilling, ownsCheckoutProduct } from '../lib/checkoutAccess.js';
@@ -58,7 +58,7 @@ const SubscriptionPage = () => {
   } = useSubscription();
   const [searchParams] = useSearchParams();
   const location = useLocation();
-  const autoBuyRef = useRef(false);
+  const autoBuyRef = useRef(checkoutAlreadyOpened(searchParams.get('buy')));
   const [verifying, setVerifying] = useState(false);
   const [pendingProduct, setPendingProduct] = useState(null);
   const [verifyMessage, setVerifyMessage] = useState('');
