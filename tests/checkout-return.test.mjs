@@ -39,3 +39,13 @@ test('Back after same-tab payment keeps the course visible without another autom
   resume();
   assert.equal(attempts.length, 3, 'a new Buy navigation can open the same course');
 });
+
+test('a returning buyer can recheck access without starting another checkout', () => {
+  const source = readFileSync(new URL('../src/pages/SubscriptionPage.jsx', import.meta.url), 'utf8');
+  const notice = source.split('data-checkout-return>')[1].split('</div>')[0];
+  assert.match(notice, /role="status"/);
+  assert.match(notice, /If you cancelled/);
+  assert.match(notice, /onClick=\{reloadBilling\}/);
+  assert.doesNotMatch(notice, /startPurchase|openCheckout/);
+  assert.match(source, /disabled=\{subLoading \|\| verifying \|\| !billingVerified \|\| reloading\}/);
+});

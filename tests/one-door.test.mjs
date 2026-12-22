@@ -119,7 +119,7 @@ test('resumption waits for billing, prevents repeat purchases, and keeps the che
   assert.doesNotMatch(page, /setSearchParams\(\{\}/);
   assert.match(page, /title=\{checkout \? `Checkout: \$\{checkout\.name\}` : 'Courses and purchases'\}/);
   assert.match(page, /data-course-checkout[\s\S]*checkout\.priceLine[\s\S]*Continue to payment/);
-  assert.match(page, /disabled=\{subLoading \|\| verifying \|\| !billingVerified\}/);
+  assert.match(page, /disabled=\{subLoading \|\| verifying \|\| !billingVerified \|\| reloading\}/);
   assert.match(page, /!checkout && visibleLevelCourses\.length/);
   assert.match(page, /!checkout && <section[^>]*aria-label="Course and exam bundles"/);
 });
