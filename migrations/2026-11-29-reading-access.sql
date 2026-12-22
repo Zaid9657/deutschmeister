@@ -1,4 +1,5 @@
--- Does not change ownership, progress or anon policy.
+-- Replay equivalent. Production updated and renamed the existing policy in place.
+-- Keep replacement inside the transaction for migration scanner compatibility.
 -- Keep this schema outside the PostgREST exposed schema list.
 begin;
 create schema dm_reading;
@@ -50,8 +51,7 @@ revoke all on function dm_reading.allowed_levels() from public, anon, authentica
 grant execute on function dm_reading.allowed_levels() to authenticated;
 
 alter table public.reading_lessons enable row level security;
-alter policy "Reading lessons readable by authenticated" on public.reading_lessons
+drop policy "Reading lessons readable by authenticated" on public.reading_lessons;
+create policy "Reading lessons by entitlement" on public.reading_lessons for select
   to authenticated using (level='a1.1' or level = any ((select dm_reading.allowed_levels())::text[]));
-alter policy "Reading lessons readable by authenticated" on public.reading_lessons
-  rename to "Reading lessons by entitlement";
 commit;
