@@ -11,7 +11,7 @@ import { consumeCheckoutSuccess } from '../lib/funnelTracking';
 import { courseHomeFor } from '../lib/courseEntry.js';
 import { ALL_LEVELS, COURSE_PRO_DAYS, courseForProduct, ownedPurchases } from '../data/pricing.js';
 import { checkoutEntitlementConfirmed, checkoutProductKey, hasRecurringBilling, isRecurringProduct } from '../lib/checkoutAccess.js';
-import { safeGetJSON } from '../utils/safeStorage';
+import { safeGetJSON, safeRemove } from '../utils/safeStorage';
 
 // "Your ticket is valid" — the confirmation after a checkout (v4 "Die Linie",
 // docs/redesign-2026-10/). The Lemon Squeezy redirect and the overlay's
@@ -84,8 +84,10 @@ const SubscriptionSuccessPage = () => {
     latestPurchase && Date.now() - new Date(latestPurchase.created_at).getTime() < RECENT_MS
       ? latestPurchase
       : null;
-  const courseBought = justBought ? courseForProduct(justBought.product_key) : null;
-  const telcBought = justBought?.product_key === 'telc_b1_komplett';
+  // A matching older order or bundle proves access, not a new payment.
+  const ticketKey = expectedCourse ? pendingProduct : pendingProduct ? null : justBought?.product_key;
+  const courseBought = ticketKey ? courseForProduct(ticketKey) : null;
+  const telcBought = ticketKey === 'telc_b1_komplett';
   const firstLevel = courseBought ? courseBought.levels[0] : null;
   const proUntil = justBought?.access_until ? formatDate(justBought.access_until) : null;
   const proLine = proLineFor({ proUntil, renewing: renewingPlan(subscription), recurringBilling: hasRecurringBilling(subscription) });
@@ -96,6 +98,7 @@ const SubscriptionSuccessPage = () => {
   const verified = pendingProduct
     ? checkoutEntitlementConfirmed(pendingProduct, { isSubscribed: hasActiveSubscription(), purchases })
     : hasActiveSubscription() || Boolean(justBought);
+  const previousAccess = Boolean(verified && expectedCourse && !justBought);
   // The polling loop below reads this between refreshes, so it stops the
   // moment access lands instead of re-reading three tables five times (ACC-11).
   const verifiedRef = useRef(verified);
@@ -121,12 +124,19 @@ const SubscriptionSuccessPage = () => {
   useEffect(() => {
     if (!verified || celebratedRef.current) return;
     celebratedRef.current = true;
+    if (previousAccess) {
+      // Drop only this checkout marker. Do not count an older order as a sale.
+      if (safeGetJSON('dm_checkout_pending', null, { session: true })?.plan === pendingProduct) {
+        safeRemove('dm_checkout_pending', { session: true });
+      }
+      return;
+    }
     // A checkout opened on a static page (/pricing/, /courses/) armed the
     // dm_checkout_pending flag there; this is the first place the app sees it
     // finish. Consumed once, so a reload never counts a second completion.
     consumeCheckoutSuccess();
     confettiBurst();
-  }, [verified]);
+  }, [verified, previousAccess, pendingProduct]);
 
   useEffect(() => {
     let cancelled = false;
@@ -169,7 +179,8 @@ const SubscriptionSuccessPage = () => {
   };
 
   const loading = polling && !verified;
-  const seoTitle = courseBought || telcBought ? 'Your ticket is valid' : verified ? 'Welcome to AI Practice' : 'Confirming your payment';
+  const seoTitle = !verified ? 'Confirming your payment' : previousAccess ? 'Course access' :
+    courseBought || telcBought ? 'Your ticket is valid' : 'Welcome to AI Practice';
   const stopIndex = firstLevel ? ALL_LEVELS.indexOf(firstLevel) : -1;
 
   return (
@@ -183,6 +194,19 @@ const SubscriptionSuccessPage = () => {
               Confirming your payment…
             </h1>
             <p className="mt-2 text-graphite">This usually takes a few seconds. Please keep this page open.</p>
+          </Card>
+        ) : previousAccess ? (
+          <Card className="p-6 sm:p-8">
+            <p className="text-sm font-bold text-siegel-deep">Already in your account</p>
+            <h1 className="mt-2 font-display text-3xl font-bold text-ink">{courseBought?.name || 'telc B1'}</h1>
+            <p className="mt-4 text-graphite">
+              You already have access. This does not confirm a new payment.
+              If you see an unexpected charge, contact support before paying again.
+            </p>
+            <div className="mt-6 flex flex-col items-start gap-4">
+              <Button to={startHref}>Open learning material <ArrowRight size={18} aria-hidden="true" /></Button>
+              <ReportProblemLink topic="payment" newTab />
+            </div>
           </Card>
         ) : verified ? (
           <>
@@ -258,20 +282,14 @@ const SubscriptionSuccessPage = () => {
             </div>
 
             <h1 className="mb-4 font-sign text-[1.75rem] font-extrabold leading-tight text-ink [font-stretch:82%]">
-              Payment received
+              Payment not yet confirmed
             </h1>
-
-            <p className="mb-4 text-[0.9375rem] leading-relaxed text-graphite sm:text-base">
-              Your payment went through. Activation is taking longer than usual — this
-              is normally a short delay on the payment provider's side, not a problem
-              with your order.
+            <p className="mb-4 text-[0.9375rem] leading-relaxed text-graphite sm:text-base" role="status">
+              We could not verify this purchase yet. If you paid, please do not pay again.
             </p>
             <p className="mb-6 text-sm text-graphite">
-              Check again in a minute. If it still isn't showing, email{' '}
-              <a href="mailto:zaid@deutsch-meister.de" className="font-bold text-siegel transition-colors hover:text-siegel-deep">
-                zaid@deutsch-meister.de
-              </a>{' '}
-              and it'll be sorted manually — your payment is already recorded.
+              Wait a minute, then check again. If you have a receipt and access is still missing,
+              contact support with your order number.
             </p>
 
             <div className="flex flex-col items-center gap-3">
