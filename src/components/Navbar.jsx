@@ -29,6 +29,7 @@ export default function Navbar() {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
   const libraryRef = useRef(null);
+  const mobileRef = useRef(null);
   const continueHref = courseHomeFor({ level: profile?.current_level, hasLevelAccess, purchases });
   const isSubscribed = user && hasActiveSubscription();
   const inTrial = user && isInFreeTrial();
@@ -46,15 +47,29 @@ export default function Navbar() {
   };
   useEffect(() => {
     const close = (e) => { if (userMenuRef.current && !userMenuRef.current.contains(e.target)) setUserMenuOpen(false); };
-    const escape = (e) => { if (e.key === 'Escape') { setUserMenuOpen(false); setIsOpen(false); } };
+    const escape = (e) => {
+      if (e.key !== 'Escape') return;
+      setUserMenuOpen(false);
+      const toggle = mobileRef.current?.querySelector('[aria-expanded="true"].c4-menu-toggle');
+      if (toggle) {
+        toggle.focus();
+        setIsOpen(false);
+      }
+    };
     document.addEventListener('mousedown', close);
     document.addEventListener('keydown', escape);
     return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', escape); };
   }, []);
-  useEffect(() => { setIsOpen(false); setUserMenuOpen(false); }, [location.pathname]);
   useEffect(() => {
-    if (!dashboard) return;
+    setIsOpen(false);
+    setUserMenuOpen(false);
+    if (libraryRef.current) libraryRef.current.open = false;
+  }, [location.key]);
+  useEffect(() => {
     const close = (event) => {
+      if (event.type !== 'keydown' && !mobileRef.current?.contains(event.target)) {
+        setIsOpen(false);
+      }
       const menu = libraryRef.current;
       if (!menu?.open) return;
       if (event.type === 'keydown') {
@@ -71,7 +86,7 @@ export default function Navbar() {
       document.removeEventListener('focusin', close);
       document.removeEventListener('keydown', close);
     };
-  }, [dashboard]);
+  }, []);
   const dashboardLinks = dashboard && <>
     <a href="#main" aria-current={!practiceActive ? 'location' : undefined} className={!practiceActive ? 'underline underline-offset-4' : undefined} onClick={() => setIsOpen(false)}>{isGerman ? 'Heute' : 'Today'}</a>
     <a href="#practice" aria-current={practiceActive ? 'location' : undefined} className={practiceActive ? 'underline underline-offset-4' : undefined} onClick={() => setIsOpen(false)}>{isGerman ? 'Üben' : 'Practice'}</a>
@@ -95,9 +110,9 @@ export default function Navbar() {
   return <nav className="c4-site-nav print:hidden" data-ground="paper" aria-label="Main"><div className="c4-wrap c4-nav-inner">
     <Logo face="chrome" size={38} wordmarkClassName="c4-nav-wordmark" />
     {!dashboard && <a className="c4-library-link" href="/#free-library" onClick={() => setIsOpen(false)}>{isGerman ? 'Gratis-Mediathek' : 'Free library'}</a>}
-    <div className="c4-desktop-nav">{dashboard ? dashboardLinks : <><details className="c4-nav-dropdown"><summary>{isGerman ? 'Kurse' : 'Courses'} <span aria-hidden="true">⌄</span></summary><div className="c4-dropdown-panel">{others.map((item) => <NavItem key={item.key} item={item}>{label(item)}</NavItem>)}</div></details>{promoted.map((item) => <NavItem key={item.key} item={item}>{label(item)}</NavItem>)}</>}</div>
+    <div className="c4-desktop-nav">{dashboard ? dashboardLinks : <><details className="c4-nav-dropdown" ref={libraryRef}><summary>{isGerman ? 'Kurse' : 'Courses'} <span aria-hidden="true">⌄</span></summary><div className="c4-dropdown-panel">{others.map((item) => <NavItem key={item.key} item={item}>{label(item)}</NavItem>)}</div></details>{promoted.map((item) => <NavItem key={item.key} item={item}>{label(item)}</NavItem>)}</>}</div>
     <div className="c4-nav-account">{account}</div>
-    <div className="c4-mobile-menu"><button type="button" className="c4-menu-toggle" onClick={() => setIsOpen(!isOpen)} aria-expanded={isOpen} aria-controls="app-mobile-menu" aria-label={isOpen ? 'Close menu' : 'Open menu'}>{isOpen ? <X size={26} /> : <Menu size={26} />}</button>{isOpen && <div id="app-mobile-menu" className={`c4-mobile-panel ${user ? 'c4-mobile-panel-authed' : ''}`}>
+    <div className="c4-mobile-menu" ref={mobileRef}><button type="button" className="c4-menu-toggle" onClick={() => setIsOpen(!isOpen)} aria-expanded={isOpen} aria-controls="app-mobile-menu" aria-label={isOpen ? 'Close menu' : 'Open menu'}>{isOpen ? <X size={26} /> : <Menu size={26} />}</button>{isOpen && <div id="app-mobile-menu" className={`c4-mobile-panel ${user ? 'c4-mobile-panel-authed' : ''}`}>
       {dashboard ? <>
         <a href="#practice" aria-current={practiceActive ? 'location' : undefined} className={practiceActive ? 'underline underline-offset-4' : undefined} onClick={() => setIsOpen(false)}>{isGerman ? 'Üben' : 'Practice'}</a>
         <Link to="/intro">{isGerman ? 'Einführung ansehen' : 'Watch intro'}</Link>
