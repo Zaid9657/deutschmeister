@@ -272,6 +272,7 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
     ? resumeStageIndex(buildLesson({ curriculum, lektion, pool, dueCards: resumed.dueCards, attempt: resumed.attempt }).stages, resumed)
     : 0));
   const [migrationAt] = useState(() => migration.status ? `${stageIndex}:${resumed?.itemIndex || 0}` : null);
+  const [pretestRecall, setPretestRecall] = useState(() => resumed?.pretestRecall === true);
   const [itemIndex, setItemIndex] = useState(() => (resumed ? resumed.itemIndex : 0));
   // The otter's welcome after two days or more away: shown on the saved place, gone with the first step on.
   const [awayAt] = useState(() => (resumed && Date.now() - resumed.savedAt >= 2 * 24 * 60 * 60 * 1000 ? `${stageIndex}:${itemIndex}` : null));
@@ -415,6 +416,7 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
   }, [stageIndex, itemIndex, pause]);
 
   const goStage = useCallback((next) => {
+    setPretestRecall(false);
     setStageIndex(next);
     setItemIndex(0);
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'auto' });
@@ -455,9 +457,10 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
     if (saved || stage.kind === 'recap') { clearRun(curriculum.level, lektion.id, owner); return; }
     saveRun(curriculum.level, lektion.id, packRun({
       flow: lektion.flow || 'legacy', stageCounts: stageItemCounts(stages), sceneReadAloud, soundReadAloud, fluencyReadAloud,
+      pretestRecall: stage.kind === 'pretest' && pretestRecall,
       runId, stageKey: stage.key, stageIndex, itemIndex, attempt, attempts, misses, requeued, combo, dueCards, skills, readAloud, check: checkRun,
     }), owner);
-  }, [preview, saved, stage, stageIndex, itemIndex, attempt, attempts, misses, requeued, combo, dueCards, skills, readAloud, checkRun, curriculum.level, lektion.id, lektion.flow, sceneReadAloud, soundReadAloud, fluencyReadAloud, runId, owner, stages]);
+  }, [pretestRecall, preview, saved, stage, stageIndex, itemIndex, attempt, attempts, misses, requeued, combo, dueCards, skills, readAloud, checkRun, curriculum.level, lektion.id, lektion.flow, sceneReadAloud, soundReadAloud, fluencyReadAloud, runId, owner, stages]);
 
   // Where learners stop: each stage once per run (a resumed run re-reports the stage it reopens on).
   // Not while a part's pause screen (or the save ask in its place) covers it: a learner who stops
@@ -557,7 +560,7 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
       ) : null;
       break;
     case 'pretest':
-      body = <PretestStage onName={lektion.flow === 'guided' ? (full) => setNames((prev) => ({ ...prev, full })) : undefined} stage={stage} lektionId={lektion.id} onBack={back} onDone={advance} />;
+      body = <PretestStage resumeRecall={pretestRecall && resumed?.stageKey === stage.key} onRecall={() => setPretestRecall(true)} onName={lektion.flow === 'guided' ? (full) => setNames((prev) => ({ ...prev, full })) : undefined} stage={stage} lektionId={lektion.id} onBack={back} onDone={advance} />;
       break;
     case 'scene':
       body = (

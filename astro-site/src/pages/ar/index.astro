@@ -14,23 +14,33 @@ const signupHref = onsiteHref('signup', 'ar-home', 'steps');
 <Layout title={title} description={description} lang="ar" dir="rtl" canonical="https://deutsch-meister.de/ar/" startAlternates>
   <section class="c4-wrap c4-ar-start" aria-labelledby="ar-title">
     <h1 id="ar-title">تعلّم الألمانية: من أين البداية؟</h1>
-    <p class="c4-promise-line">{PROMISE_START_AR}</p>
+    <p>تخيّل أنّك وصلت إلى بريمن. كيف تعرّف عن نفسك بالألمانية؟ استمع إلى آنا، واكتب جملتك الأولى، وتحقّق من الإجابة.</p>
     <ol class="c4-ar-steps">
       <li>
         <p>البداية مع <bdi dir="ltr">{FREE_LEKTION_LABEL}</bdi> من <bdi dir="ltr">{FREE_LEVEL_LABEL}</bdi> مجانًا، دون حساب.</p>
-        <a href="/course/a1.1" class="c4-button c4-button-coral" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="ar-hero">بدء الدرس المجاني</a>
+        <a href="/course/a1.1/l/1" class="c4-button" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="ar-hero">ابدأ الدرس الأول مجاناً ←</a>
+        <a href="/level-test/" class="c4-text-link">اختبر مستواك</a>
         <a href="/course/a1.1" class="c4-button c4-button-coral" data-auth-only data-continue-course style="display:none">متابعة التعلّم</a>
       </li>
-      <li><a href={signupHref} class="c4-text-link">إنشاء حساب مجاني لحفظ تقدّمك.</a></li>
+      <li><a href={signupHref} data-anon-only class="c4-text-link">إنشاء حساب مجاني لحفظ تقدّمك.</a></li>
       <li>
         <a href="/courses/a1-1/" class="c4-text-link">متابعة دورة <bdi dir="ltr">{FREE_LEVEL_LABEL}</bdi> كاملة.</a>
         <p><CoursePrice level="a1.1" language="ar" /></p>
         <p class="c4-small">{PRICE_TAX_NOTE_AR}</p>
       </li>
     </ol>
+    <details><summary>لغة الدروس وتفاصيل الدفع</summary>
+    <p class="c4-promise-line">{PROMISE_START_AR}</p>
     <p>تتوفّر في <bdi dir="ltr">{FREE_LEVEL_LABEL}</bdi> مساعدة اختيارية بالعربية لشرح القواعد وتعليمات المهام وبعض التصحيحات؛ الدروس وبقية الموقع بالألمانية والإنجليزية.</p>
-    <p>{COURSE_PAYMENT_REASSURANCE_AR}</p>
+    <p>{COURSE_PAYMENT_REASSURANCE_AR}</p></details>
     <a href="/" lang="en" hreflang="en" dir="ltr" class="c4-text-link">English</a>
   </section>
   <FreeLibrary arabic />
 </Layout>
+
+<style>
+.c4-ar-start .c4-ar-steps{list-style:none;padding:0}
+.c4-ar-start .c4-ar-steps li:first-child .c4-text-link{display:inline-flex;margin-inline-start:1rem}
+.c4-ar-start .c4-ar-steps li:last-child{background:theme('colors.siegel.wash');border-radius:1rem;padding:.9rem 1.3rem;margin-top:1rem}
+.c4-ar-start summary{color:theme('colors.siegel.DEFAULT');font-weight:bold;cursor:pointer;padding:.6rem 0}
+</style>

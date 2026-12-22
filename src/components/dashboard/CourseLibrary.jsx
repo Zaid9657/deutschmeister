@@ -15,7 +15,7 @@ export default function CourseLibrary({ library, courseSeat, onSelect, primary, 
     <section className="dm-library learn" aria-labelledby="library-title">
       <div className="top">
         <h1 className="library-heading" id="library-title">My courses</h1>
-        <div className="helper"><a href="/courses/">All courses ↗</a></div>
+        <div className="helper"><a href="/courses/">All courses →</a></div>
       </div>
       <div className="spread">
         {levels.length > 1 && <nav className="selector" aria-label="Choose a course">

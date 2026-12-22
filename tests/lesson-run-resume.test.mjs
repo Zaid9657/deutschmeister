@@ -275,3 +275,13 @@ test('listening evidence survives save and reload; absent or non-boolean claims 
     assert.equal(canDoShown([{ canDo: 0 }], [outcome], 1)[0], true, 'ordinary answer evidence is preserved');
   }
 });
+
+test('first sentence resumes blind recall with a boolean only, never typed text', () => {
+  const raw = { stageKey: 'pretest', pretestRecall: true, answer: 'Ich heiße Lina.' };
+  const run = unpackRun(packRun(raw));
+  assert.equal(run.pretestRecall, true);
+  assert.equal(JSON.stringify(run).includes('Lina'), false);
+  for (const value of ['true', 1, undefined, false]) {
+    assert.equal(unpackRun(packRun({ ...raw, pretestRecall: value })).pretestRecall, undefined);
+  }
+});

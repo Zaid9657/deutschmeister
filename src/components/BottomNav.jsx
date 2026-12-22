@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Headphones, GraduationCap, BookMarked, User, Route } from 'lucide-react';
+import { LayoutDashboard, Library, GraduationCap, BookMarked, User, Route } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { fetchDeckCounts } from '../services/srsService';
@@ -21,12 +21,12 @@ const watchCourseChoice = (refresh) => {
   };
 };
 
-const englishLabels = { home: 'Home', course: 'Course', practice: 'Practice', exams: 'Exams', words: 'Words', profile: 'Profile' };
+const englishLabels = { home: 'Home', course: 'Course', library: 'Library', exams: 'Exams', words: 'Words', profile: 'Profile' };
 
 // Mobile bottom navigation (renovation Phase 4b) — the app previously offered
 // phones only a hamburger accordion of 12+ links. Thumb-reach tabs for
 // signed-in users; hidden on desktop and for anonymous visitors (they get the
-// marketing nav). Prüfung is Astro-served, hence the full-load <a>.
+// marketing nav). The library and Prüfung are served by Astro and need full-load links.
 //
 // Wave 0 (the free A1.1 front door): the Home tab pointed at /dashboard for
 // everyone, and /dashboard sits behind SubscriptionGuard — so a free learner's
@@ -47,7 +47,7 @@ const buildTabs = ({ hasAccess, courseHome }) => {
   const home = { key: 'home', label: 'Home', href: '/dashboard', Icon: LayoutDashboard };
   return [
     ...(hasAccess ? [home, course] : [course]),
-    { key: 'practice', label: 'Üben', href: '/listening/', Icon: Headphones },
+    { key: 'library', label: 'Material', href: '/#free-library', Icon: Library, fullLoad: true },
     { key: 'exams', label: 'Prüfung', href: '/pruefung/', Icon: GraduationCap, fullLoad: true },
     { key: 'words', label: 'Wörter', href: '/vocabulary', Icon: BookMarked },
     { key: 'profile', label: 'Profil', href: '/profile', Icon: User },
@@ -115,8 +115,7 @@ const BottomNav = () => {
     >
       <div className={tabs.length === 6 ? 'grid grid-cols-6' : 'grid grid-cols-5'}>
         {tabs.map((tab) => {
-          const anchor = dashboard && tab.key === 'practice' ? '#practice'
-            : dashboard && tab.key === 'home' ? '#main'
+          const anchor = dashboard && tab.key === 'home' ? '#main'
             : tab.href === '#learning-path' ? tab.href : null;
           const active = anchor ? (hash || '#main') === anchor
             : pathname === tab.href || pathname.startsWith(`${tab.href.replace(/\/$/, '')}/`);
