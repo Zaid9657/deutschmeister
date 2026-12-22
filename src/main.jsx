@@ -5,8 +5,12 @@ import ErrorBoundary, { reloadForStaleChunk } from './components/ErrorBoundary';
 import App from './App';
 import { initAnalytics, withdrawAnalytics } from './lib/analytics';
 import { sweepVoices } from './lib/lesson/voiceKeep.js';
+import { clearSupersededBuyIntent } from './lib/buyIntent.js';
 import './utils/i18n';
 import './index.css';
+
+
+clearSupersededBuyIntent(window.location);
 
 // No-op until the visitor accepts analytics cookies; consent.js fires
 // dm-consent-accepted when they do (possibly long after page load).
