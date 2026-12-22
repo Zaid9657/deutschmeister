@@ -129,7 +129,9 @@ export default function DialogStage({ stage, lektionId, onBack, onDone }) {
   const [shown, setShown] = useState(1);
   // L1 opens with the English shown (buildLesson glossOpen): a first encounter needs the meaning.
   const [glossByLang, setGlossByLang] = useState(() => ({ en: stage.glossOpen === true, de: false }));
-  const gloss = glossByLang[lang] === true;
+  const arabic = typeof window !== 'undefined' && window.dmReviewLanguage === 'ar';
+  const glossKey = arabic ? 'ar' : lang;
+  const gloss = arabic ? glossByLang.ar === true : glossByLang[lang] === true;
   const [played, setPlayed] = useState(() => new Set());
   const [openGloss, setOpenGloss] = useState(null);
   const allShown = shown >= lines.length;
@@ -173,7 +175,7 @@ export default function DialogStage({ stage, lektionId, onBack, onDone }) {
       secondary={
         <button
           type="button"
-          onClick={() => setGlossByLang((prev) => ({ ...prev, [lang]: !prev[lang] }))}
+          onClick={() => setGlossByLang((prev) => ({ ...prev, [glossKey]: !prev[glossKey] }))}
           aria-pressed={gloss}
           className="inline-flex items-center gap-1.5 rounded-pill border border-rule bg-white px-3 py-1.5 text-[0.8125rem] font-bold text-graphite hover:border-siegel hover:text-siegel-deep"
         >

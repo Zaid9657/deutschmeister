@@ -13,6 +13,7 @@ const ComprehensionQuestions = ({ questions }) => {
   const { i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [revealedAnswers, setRevealedAnswers] = useState({});
+  const arabic = typeof window !== 'undefined' && window.dmReviewLanguage === 'ar';
   const isGerman = i18n.language === 'de';
 
   if (!questions || questions.length === 0) return null;
@@ -74,10 +75,16 @@ const ComprehensionQuestions = ({ questions }) => {
                     {index + 1}
                   </span>
                   <div className="flex-1">
-                    <p className="font-bold text-ink">
+                    <p lang="de" className="font-bold text-ink">
                       {q.question_de}
                     </p>
-                    {q.question_en && (
+                    {arabic && q.question_en && (
+                      <details className="dm-translation">
+                        <summary>عرض ترجمة السؤال</summary>
+                        <p>{q.question_en}</p>
+                      </details>
+                    )}
+                    {!arabic && q.question_en && (
                       <p className="text-sm text-graphite mt-1 italic">
                         {q.question_en}
                       </p>
@@ -107,7 +114,7 @@ const ComprehensionQuestions = ({ questions }) => {
 
                 {revealedAnswers[index] && (
                   <div className="mt-3 p-3 rounded-clay border border-accent-limette bg-accent-limette-wash animate-pop-in">
-                    <p className="text-sm font-bold text-accent-limette-ink">
+                    <p lang="de" className="text-sm font-bold text-accent-limette-ink">
                       {q.answer_de}
                     </p>
                     {q.answer_en && (

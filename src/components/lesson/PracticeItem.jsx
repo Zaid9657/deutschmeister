@@ -112,6 +112,7 @@ export default function PracticeItem({ item, index, total, onResult, onNext, lev
     recorded.current = true;
   };
 
+  const arabic = typeof window !== 'undefined' && window.dmReviewLanguage === 'ar';
   const canRetryTypo = (state?.result === RESULT.TYPO || state?.hintOnly) && !retried;
   const retryTypo = () => { setRetried(true); setState(null); setExplain(false); };
   useEffect(() => {
@@ -127,7 +128,8 @@ export default function PracticeItem({ item, index, total, onResult, onNext, lev
       </h2>
       <Card className="mt-4 p-5 sm:p-6">
         <p id={`question-${item.id}`} className="font-display text-[1.25rem] font-semibold leading-snug text-ink sm:text-[1.375rem]" lang="de">{item.questionDe}</p>
-        {lang !== 'de' && item.questionEn && <p className="mt-1.5 text-[0.875rem] leading-snug text-graphite">{item.questionEn}</p>}
+        {arabic && item.questionEn && state && !canRetryTypo && <details className="dm-translation" key={item.id}><summary>عرض الترجمة</summary><p>{item.questionEn}</p></details>}
+        {!arabic && lang !== 'de' && item.questionEn && <p className="mt-1.5 text-[0.875rem] leading-snug text-graphite">{item.questionEn}</p>}
 
         {chips ? (
           // Full-width, stacked options on mobile (one thumb-width tap target
@@ -149,7 +151,7 @@ export default function PracticeItem({ item, index, total, onResult, onNext, lev
                     on ? 'border-siegel bg-siegel text-white shadow-raise-siegel' : 'border-rule bg-white text-ink shadow-raise hover:border-siegel active:translate-y-1 active:shadow-none'
                   }`}
                 >
-                  <span>{opt}</span>
+                  <span translate={arabic ? "no" : undefined}>{opt}</span>
                   {on && !state?.revealed && <Mark className="h-4 w-4 shrink-0" aria-hidden="true" />}
                 </button>
               );

@@ -32,6 +32,7 @@ function fromQuery() {
 export function readLessonLang() {
   if (current !== null) return current;
   if (typeof window === 'undefined') return DEFAULT_LESSON_LANG;
+  if (window.dmReviewLanguage === 'ar') return DEFAULT_LESSON_LANG;
   const q = fromQuery();
   if (q) {
     safeSet(LESSON_LANG_KEY, q);

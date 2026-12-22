@@ -5,7 +5,8 @@ import { guidedFeedback, feedbackReason } from '../../lib/lesson/guidedFeedback.
 import { t } from '../../lib/lesson/strings.js';
 
 /** Scene, sound and reading share the same choice grader and optional repair turn. */
-export default function CheckedChoice({ item, lang, onResult, onNext, hintFirst = false }) {
+export default function CheckedChoice({ item, lang, onResult, onNext, hintFirst = false, translations = null }) {
+  const arabic = typeof window !== 'undefined' && window.dmReviewLanguage === 'ar';
   const [answer, setAnswer] = useState(null);
   const [verdict, setVerdict] = useState(null);
   const [retried, setRetried] = useState(false);
@@ -21,7 +22,11 @@ export default function CheckedChoice({ item, lang, onResult, onNext, hintFirst 
   const retry = () => { setRetried(true); setVerdict(null); setAnswer(null); };
   return (
     <div>
-      <h2 id={`${item.id}-prompt`} className="font-display text-2xl font-semibold text-siegel">{lang === 'de' ? item.promptDe : item.promptEn}</h2>
+      <h2 id={`${item.id}-prompt`} className="font-display text-2xl font-semibold text-siegel">{arabic && item.promptDe ? <span lang="de">{item.promptDe}</span> : lang === 'de' ? item.promptDe : item.promptEn}</h2>
+      {arabic && item.promptDe && item.promptEn && <details className="dm-translation"><summary>عرض ترجمة السؤال</summary><p>{item.promptEn}</p></details>}
+      {translations && verdict && !verdict.hintOnly && <details className="dm-translation"><summary>عرض ترجمة الحوار</summary>
+        {translations.map(line => <div key={line.index}><p lang="de">{line.de}</p><p>{line.en}</p></div>)}
+      </details>}
       <fieldset aria-labelledby={`${item.id}-prompt`} className="mt-4 space-y-3" disabled={!!verdict}>
         {item.options.map((option) => (
           <label key={option} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-rule bg-white p-4 text-sm">
