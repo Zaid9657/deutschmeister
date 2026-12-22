@@ -9,7 +9,12 @@ import { latinMatches } from '../../lib/lesson/bidi.js';
  * and nothing renders raw HTML. Exported: the practice feedback renders the
  * pool's `explanationEn` / `explanationDe`, which use the same two marks. */
 export function inline(text) {
-  const parts = String(text || '').split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  // Resolve the complete sentence before splitting its emphasis markers.
+  const source = String(text || '');
+  const catalog = typeof window !== 'undefined' && window.dmArabic?.manual;
+  const key = source.trim().replace(/\s+/g, ' ');
+  const translated = catalog && Object.prototype.hasOwnProperty.call(catalog,key) && catalog[key];
+  const parts = (translated || source).split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
   return parts.filter(Boolean).map((part, i) => {
     if (part.startsWith('**') && part.endsWith('**')) return <strong key={i} className="font-bold text-ink">{part.slice(2, -2)}</strong>;
     if (part.startsWith('*') && part.endsWith('*')) return <em key={i}>{part.slice(1, -1)}</em>;
@@ -77,7 +82,8 @@ export default function NoticeStage({ stage, onBack, onDone }) {
   const notice = stage.notice || {};
   const [lang] = useLessonLang();
   const english = lang !== 'de' && notice.bodyEn;
-  const main = english ? notice.bodyEn : notice.bodyDe;
+  const arabic = typeof window !== 'undefined' && window.dmReviewLanguage === 'ar';
+  const main = arabic && notice.bodyAr ? notice.bodyAr : english ? notice.bodyEn : notice.bodyDe;
   const other = english ? notice.bodyDe : notice.bodyEn;
   return (
     <StageShell stage={stage} eyebrow={t('stage.notice.eyebrow', lang)} part={stage.part} title={notice.title} onBack={onBack} primaryLabel={t('action.understood', lang)} onPrimary={onDone}>
@@ -94,10 +100,10 @@ export default function NoticeStage({ stage, onBack, onDone }) {
             </details>
           </section>
         )}
-        <p className="text-[1rem] leading-relaxed text-graphite" lang={english ? 'en' : 'de'}>{inline(main)}</p>
+        <p className="text-[1rem] leading-relaxed text-graphite" lang={arabic ? 'ar' : english ? 'en' : 'de'}>{arabic && notice.bodyAr ? isolateLatin(main) : inline(main)}</p>
         <OtherLanguage text={other} lang={lang} className="mt-3" />
         {/* Arabic help (2026-11-17): the rule once more for learners who read Arabic better. */}
-        <OtherLanguage text={notice.bodyAr} lang={lang} textLang="ar" labelKey="lang.explainArabic" className="mt-2" />
+        {!arabic && <OtherLanguage text={notice.bodyAr} lang={lang} textLang="ar" labelKey="lang.explainArabic" className="mt-2" />}
         {(notice.examples || []).length > 0 && (
           <div className="mt-5 border-t border-rule pt-4">
           <p className="mb-2 font-data text-[0.6875rem] uppercase tracking-[0.13em] text-graphite">{t('stage.notice.examples', lang)}</p>

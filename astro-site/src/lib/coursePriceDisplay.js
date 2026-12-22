@@ -48,7 +48,10 @@ export function enhanceCoursePrices() {
   initialized = true;
   const refresh = () => {
     document.querySelectorAll('[data-course-price-display]').forEach((node) => {
-      renderCoursePrice(node, coursePriceLine(node.dataset.coursePriceDisplay, Date.now(), node.dataset.priceLanguage));
+      const line = coursePriceLine(node.dataset.coursePriceDisplay, Date.now(), node.dataset.priceLanguage);
+      // The Arabic review build also localizes the full discount and effective date.
+      const full = node.dataset.priceLanguage === 'ar' && globalThis.dmArabic?.manual?.[line];
+      renderCoursePrice(node, full || line);
     });
     document.querySelectorAll('[data-course-schema]').forEach((node) => {
       const schema = JSON.parse(node.textContent);

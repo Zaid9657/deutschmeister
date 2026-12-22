@@ -19,6 +19,7 @@ import Chip from './ui/Chip.jsx';
  */
 const ReadingChecks = ({ checks, onAllAnswered }) => {
   const { i18n } = useTranslation();
+  const arabic = typeof window !== 'undefined' && window.dmReviewLanguage === 'ar';
   const isGerman = i18n.language === 'de';
   const [answers, setAnswers] = useState({});
   const firedRef = useRef(false);
@@ -99,8 +100,14 @@ const ReadingChecks = ({ checks, onAllAnswered }) => {
                     {index + 1}
                   </span>
                   <div className="flex-1">
-                    <p className="font-bold text-ink">{check.statement_de}</p>
-                    {check.statement_en && (
+                    <p lang="de" className="font-bold text-ink">{check.statement_de}</p>
+                    {arabic && check.statement_en && (
+                      <details className="dm-translation">
+                        <summary>عرض ترجمة السؤال</summary>
+                        <p>{check.statement_en}</p>
+                      </details>
+                    )}
+                    {!arabic && check.statement_en && (
                       <p className="text-sm text-graphite mt-1 italic">{check.statement_en}</p>
                     )}
                   </div>

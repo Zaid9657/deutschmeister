@@ -1,3 +1,4 @@
+import { readingWords } from '../utils/readingLabels';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -34,7 +35,7 @@ const VocabularyList = ({ vocabulary }) => {
               {isGerman ? 'Schlüsselvokabular' : 'Key Vocabulary'}
             </h3>
             <p className="font-data text-[0.8125rem] text-graphite">
-              {vocabulary.length} {isGerman ? 'Wörter' : 'words'}
+              {readingWords(vocabulary.length, isGerman)}
             </p>
           </div>
         </div>
@@ -62,7 +63,7 @@ const VocabularyList = ({ vocabulary }) => {
                     key={index}
                     className="flex items-center gap-3 px-3 py-2 rounded-md bg-paper-sunk transition-colors hover:bg-siegel-wash"
                   >
-                    <span className="font-medium text-ink min-w-0 flex-1">
+                    <span lang="de" className="font-medium text-ink min-w-0 flex-1">
                       {item.de}
                     </span>
                     <span className="text-graphite text-sm min-w-0 flex-1 text-right">

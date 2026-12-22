@@ -47,6 +47,7 @@ export default function StageShell({
   children,
 }) {
   const [lang] = useLessonLang();
+  const arabicPrompt = stage?.kind === 'pretest' && typeof window !== 'undefined' && window.dmReviewLanguage === 'ar';
   const eyebrow = name && partEyebrow(part, name, lang);
   const wash = VARIANTS[variant] || '';
   // Keep a single action in reading and keyboard order, even on long introductions.
@@ -81,10 +82,11 @@ export default function StageShell({
         )}
         {title && (
           <h1 className="mt-2 font-display text-[1.375rem] font-semibold leading-tight tracking-[-0.018em] sm:text-[1.75rem]">
-            {title}
+            {arabicPrompt ? <span lang="de">{title}</span> : title}
           </h1>
         )}
-        {lead && <p className="mt-2 text-[0.9375rem] leading-relaxed text-graphite">{lead}</p>}
+        {lead && arabicPrompt && <details className="dm-translation"><summary>عرض ترجمة السؤال</summary><p>{lead}</p></details>}
+        {lead && !arabicPrompt && <p className="mt-2 text-[0.9375rem] leading-relaxed text-graphite">{lead}</p>}
         <CommandHelp stage={stage} />
       </header>
 

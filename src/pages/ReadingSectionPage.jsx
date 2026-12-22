@@ -33,15 +33,18 @@ const ReadingSectionPage = () => {
 
   const [attempt, setAttempt] = useState(0);
   const [unavailable, setUnavailable] = useState(false);
+  const accessible = ALL_LEVELS.filter(level => level === 'a1.1' || hasLevelAccess(level)).join(',');
   useEffect(() => {
     let cancelled = false;
-    getReadingIndex(ALL_LEVELS).then((lessons) => {
+    const visible = accessible.split(',');
+    setUnavailable(false);
+    getReadingIndex(visible).then((lessons) => {
       if (cancelled) return;
-      setDbLessonCounts(Object.fromEntries(ALL_LEVELS.map(level => [level, lessons[level].length])));
+      setDbLessonCounts(Object.fromEntries(visible.map(level => [level, lessons[level].length])));
       setLevelLessons(lessons);
     }).catch(() => { if (!cancelled) setUnavailable(true); });
     return () => { cancelled = true; };
-  }, [attempt]);
+  }, [attempt, accessible]);
 
   // Calculate completed lessons for a level
   const getCompletedCount = (level) => {

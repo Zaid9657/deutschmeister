@@ -131,7 +131,7 @@ function MultipleChoice({ exercise, onAnswer, answered, run = 0 }) {
               {answered && isSelected && !isCorrect && (
                 <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-pill bg-accent-himbeer font-data text-xs font-bold text-ink" aria-hidden="true">{ICONS.wrong}</span>
               )}
-              {opt}
+              <span translate="no">{typeof window !== 'undefined' && window.dmArabic?.choices?.[opt] || opt}</span>
               {answered && isCorrect && <span className="sr-only">(correct answer)</span>}
               {answered && isSelected && !isCorrect && <span className="sr-only">(your answer, incorrect)</span>}
             </span>
@@ -193,7 +193,7 @@ function FillBlank({ exercise, onAnswer, answered }) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <label htmlFor={inputId} className="sr-only">
+      <label htmlFor={inputId} className="sr-only" lang="de">
         {promptText}
       </label>
       <div className="relative min-w-0 flex-1">
@@ -229,7 +229,7 @@ function FillBlank({ exercise, onAnswer, answered }) {
       )}
       {submitted && !isCorrect && (
         <span className="flex items-center px-1 text-sm text-graphite">
-          → <strong className="ml-1 text-accent-limette-ink">{exercise.correct_answer}</strong>
+          → <strong translate="no" className="ml-1 text-accent-limette-ink">{exercise.correct_answer}</strong>
         </span>
       )}
     </div>
@@ -350,6 +350,7 @@ function ExerciseRun({ exercises, topicId, nextHref, nextTitle, signupHref }) {
   const [run, setRun] = useState(0);
   const [current, setCurrent] = useState(0);
   const [results, setResults] = useState([]); // array of booleans
+  const arabic = typeof window !== 'undefined' && window.location?.pathname?.startsWith('/ar/');
   const [answered, setAnswered] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
   const [done, setDone] = useState(false);
@@ -490,7 +491,10 @@ function ExerciseRun({ exercises, topicId, nextHref, nextTitle, signupHref }) {
       <p className="mb-1 font-display text-[1.1875rem] font-semibold leading-snug text-ink" lang="de">
         {exercise.question_de || exercise.question_en}
       </p>
-      {exercise.question_de && exercise.question_en && (
+      {arabic && answered && exercise.question_de && exercise.question_en && (
+        <details className="dm-translation" key={`translation-${exercise.id ?? current}`}><summary>عرض الترجمة</summary><p>{exercise.question_en}</p></details>
+      )}
+      {!arabic && exercise.question_de && exercise.question_en && (
         <p className="mb-4 text-sm italic text-graphite">{exercise.question_en}</p>
       )}
       {!(exercise.question_de && exercise.question_en) && <div className="mb-3" />}
