@@ -88,7 +88,7 @@ function asCheck(v) {
 }
 
 /** The serialisable snapshot of a run. `now` is a seam for tests. */
-export function packRun({ flow = 'legacy', stageCounts = null, sceneReadAloud = {}, soundReadAloud = {}, fluencyReadAloud = {}, runId = '', stageKey, stageIndex = 0, itemIndex = 0, attempt = 1, attempts = [], misses = [], requeued = [], combo = 0, dueCards = [], skills = {}, readAloud = {}, check = null } = {}, now = Date.now()) {
+export function packRun({ pretestRecall = false, flow = 'legacy', stageCounts = null, sceneReadAloud = {}, soundReadAloud = {}, fluencyReadAloud = {}, runId = '', stageKey, stageIndex = 0, itemIndex = 0, attempt = 1, attempts = [], misses = [], requeued = [], combo = 0, dueCards = [], skills = {}, readAloud = {}, check = null } = {}, now = Date.now()) {
   return {
     flow: flow === 'guided' ? 'guided' : 'legacy',
     ...(stageCounts && typeof stageCounts === 'object' && !Array.isArray(stageCounts) ? { stageCounts: Object.fromEntries(Object.entries(stageCounts).filter(([k, n]) => /^[a-z]+$/.test(k) && (n === null || (Number.isInteger(n) && n >= 0)))) } : {}),
@@ -99,6 +99,7 @@ export function packRun({ flow = 'legacy', stageCounts = null, sceneReadAloud = 
     savedAt: now,
     // Joins lesson_started → lesson_stage_viewed → lesson_completed of one run in analytics.
     runId: typeof runId === 'string' ? runId.slice(0, 40) : '',
+    ...(pretestRecall === true ? { pretestRecall: true } : {}),
     stageKey: String(stageKey || ''),
     stageIndex: asIndex(stageIndex),
     itemIndex: asIndex(itemIndex),

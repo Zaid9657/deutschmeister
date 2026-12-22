@@ -98,7 +98,7 @@ const PodcastsPage = () => {
             "@context": "https://schema.org",
             "@type": "PodcastSeries",
             "name": "DeutschMeister German Learning Podcast",
-            "description": `German language learning podcast with ${PODCAST_EPISODE_COUNT} episodes covering levels A1 to B2. Each episode features native speaker conversations at a defined CEFR level. ${FREE_LEVEL_LABEL} is free; higher levels require a live trial, a purchased course or a qualifying existing subscription.`,
+            "description": `German language learning podcast with ${PODCAST_EPISODE_COUNT} episodes covering levels A1 to B2. Each episode features native speaker conversations at a defined CEFR level. ${FREE_LEVEL_LABEL} is free; higher levels require course access or a qualifying existing subscription.`,
             "webFeed": "https://deutsch-meister.de/podcast-feed.xml",
             "inLanguage": ["de", "en"],
             "numberOfEpisodes": PODCAST_EPISODE_COUNT,
@@ -128,7 +128,7 @@ const PodcastsPage = () => {
                 "name": "Are the German podcasts free?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": `${FREE_LEVEL_LABEL} podcasts are free without an account. Higher levels are available during the ${TRIAL_DAYS}-day trial, with a purchased course covering that level, or with a qualifying existing subscription.`
+                  "text": `${FREE_LEVEL_LABEL} podcasts are free without an account. The ${TRIAL_DAYS}-day trial is for AI practice only. Higher levels need access through a course covering that level, a school seat or a qualifying existing subscription.`
                 }
               },
               {

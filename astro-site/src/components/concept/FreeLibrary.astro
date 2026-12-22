@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { FREE_LEVEL_LABEL } from '../../data/marketing.js';
 
 const { arabic = false } = Astro.props;
@@ -18,11 +19,12 @@ const resources = [
     <p class="text-graphite">{arabic ? 'تدرّب دون حساب. المواد بالألمانية والإنجليزية.' : 'Practise without an account.'}</p>
   </div>
   <ul class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-    {resources.map(([href, en, ar, detail]) => (
+    {resources.map(([href, en, ar, detail], index) => (
       <li>
         <a href={href} class="block h-full rounded-xl border border-rule px-3 py-3 text-siegel hover:bg-siegel-wash">
+          <div class="mb-2"><Icon size={22} name={['book','headphones','reading','layers','podcast','video'][index]} /></div>
           <span class="block font-bold">{arabic ? ar : en}</span>
-          <bdi class="block text-sm text-graphite">{detail}</bdi>
+          <bdi class="block text-sm text-graphite" dir={arabic ? "rtl" : "ltr"}>{detail}</bdi>
         </a>
       </li>
     ))}

@@ -1,12 +1,10 @@
 import { useNavigate } from 'react-router-dom';
-import { Headphones, CheckCircle, ChevronRight, Lock } from 'lucide-react';
+import { Headphones, CheckCircle, ChevronRight } from 'lucide-react';
 import { getLevelSubtitle } from '../../utils/listeningHelpers';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../../contexts/AuthContext';
 import { useSubscription } from '../../contexts/SubscriptionContext';
-import { isLevelFree } from '../../config/freeTier';
+import PracticeAccessChip from '../PracticeAccessChip.jsx';
 import Card from '../ui/Card.jsx';
-import Chip from '../ui/Chip.jsx';
 
 // One level in the /listening picker: an interactive clay card.
 //
@@ -17,14 +15,12 @@ import Chip from '../ui/Chip.jsx';
 const ListeningLevelCard = ({ level, totalExercises, completedExercises }) => {
   const navigate = useNavigate();
   const { i18n } = useTranslation();
-  const { user } = useAuth();
   const { hasLevelAccess } = useSubscription();
   const subtitle = getLevelSubtitle(level, i18n.language);
   // `level` is the DB value ("A1.1") but routes are lowercase — lowercase it so
   // there is exactly one URL per level page.
   const levelPath = `/listening/${String(level ?? '').toLowerCase()}`;
-  const free = isLevelFree(level);
-  const locked = !free && !(user && hasLevelAccess(level));
+  const de = i18n.language === 'de';
   const progress = totalExercises > 0 ? Math.round((completedExercises / totalExercises) * 100) : 0;
   const isComplete = totalExercises > 0 && completedExercises === totalExercises;
 
@@ -48,25 +44,29 @@ const ListeningLevelCard = ({ level, totalExercises, completedExercises }) => {
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex flex-wrap items-center gap-2 mb-1">
             <h3 className="font-display font-semibold text-[1.0625rem] text-ink">{level}</h3>
-            {free && <Chip tone="limette">FREE</Chip>}
-            {locked && <Lock size={14} className="text-graphite" />}
+            <PracticeAccessChip level={level} levelAccess={hasLevelAccess(level)} />
             {isComplete && <CheckCircle size={16} className="text-accent-limette-ink" />}
           </div>
           <p className="text-sm text-graphite mb-3">{subtitle}</p>
 
-          {/* Progress bar */}
-          <div className="w-full h-2 mb-1.5 overflow-hidden rounded-pill bg-paper-sunk">
-            <div
-              className={`h-full rounded-pill ${isComplete ? 'bg-accent-limette' : 'bg-siegel'}`}
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-          <div className="flex justify-between font-data text-[0.6875rem] text-graphite">
-            <span>{completedExercises}/{totalExercises} exercises</span>
-            <span>{progress}%</span>
-          </div>
+          {completedExercises > 0 && totalExercises > 0 ? (
+            <>
+              <div className="w-full h-2 mb-1.5 overflow-hidden rounded-pill bg-paper-sunk">
+                <div
+                  className={`h-full rounded-pill ${isComplete ? 'bg-accent-limette' : 'bg-siegel'}`}
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <div className="flex justify-between font-data text-[0.6875rem] text-graphite">
+                <span>{completedExercises}/{totalExercises} {de ? 'Übungen' : 'exercises'}</span>
+                <span>{progress}%</span>
+              </div>
+            </>
+          ) : totalExercises > 0 && (
+            <p className="font-data text-xs text-graphite">{totalExercises} {de ? 'Übungen' : 'exercises'}</p>
+          )}
         </div>
 
         {/* Arrow */}

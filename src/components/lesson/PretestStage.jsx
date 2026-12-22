@@ -32,9 +32,9 @@ import { trackFirstSentence } from '../../lib/funnelTracking.js';
  * order is reversed — see and hear the model, write it with your own name while it is in view,
  * then once more with it hidden. Never blocking: a miss shows how to start and lets them go on.
  */
-function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName }) {
+function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRecall, onRecall }) {
   const recorded = !!audioFor(id, 'pretest');
-  const [step, setStep] = useState('supported'); // supported → recall
+  const [step, setStep] = useState(resumeRecall ? 'recall' : 'supported'); // supported → recall
   const [values, setValues] = useState({ supported: '', recall: '' });
   const [checked, setChecked] = useState(null); // null | { hit } for the current step
   const [audioFail, setAudioFail] = useState(null);
@@ -51,7 +51,7 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName }) {
       if (step === 'recall') trackFirstSentence(id, hit);
       return;
     }
-    if (step === 'supported') { setStep('recall'); setChecked(null); setAudioFail(null); return; }
+    if (step === 'supported') { setStep('recall'); onRecall?.(); setChecked(null); setAudioFail(null); return; }
     onDone();
   };
 
@@ -109,10 +109,10 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName }) {
   );
 }
 
-export default function PretestStage({ stage, lektionId, onBack, onDone, onName }) {
+export default function PretestStage({ stage, lektionId, onBack, onDone, onName, resumeRecall, onRecall }) {
   const pretest = stage.pretest || {};
   const id = lektionId || stage.lektionId || null;
-  if (pretest.modelFirst) return <ModelFirstPretest onName={onName} pretest={pretest} id={id} part={stage.part} onBack={onBack} onDone={onDone} />;
+  if (pretest.modelFirst) return <ModelFirstPretest resumeRecall={resumeRecall} onRecall={onRecall} onName={onName} pretest={pretest} id={id} part={stage.part} onBack={onBack} onDone={onDone} />;
   return <RetrievalPretest pretest={pretest} id={id} part={stage.part} onBack={onBack} onDone={onDone} />;
 }
 

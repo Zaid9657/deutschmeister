@@ -108,7 +108,7 @@ export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(c
   const canDos = !de && intro?.canDoEn?.length ? intro.canDoEn : lektion.canDo || [];
   const situation = !de && intro?.situationEn ? intro.situationEn : lektion.situation || '';
   const cast = castFor(lektion, meta);
-  const quickStart = curriculum.level === 'a1.2' && lektion.flow === 'guided';
+  const quickStart = lektion.flow === 'guided';
   const chapterTitle = chapter ? (de ? chapter.titleDe : chapter.titleEn) : null;
 
   return (
@@ -170,7 +170,7 @@ export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(c
             </section>
           )}
 
-          {lektion.flow === 'guided' && (
+          {quickStart && (
             <section aria-labelledby="dm-intro-map" className="mt-5">
               <h2 id="dm-intro-map" className="font-data text-[0.625rem] font-bold uppercase tracking-[0.13em] text-graphite">
                 {ti('intro.map', lang)}
@@ -185,10 +185,6 @@ export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(c
               </ol>
             </section>
           )}
-
-          {!quickStart && lektion.flow === 'guided' && <p className="mt-5 flex items-start gap-2 text-sm text-graphite">
-            <Clock3 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {ti('intro.parts', lang, lektionPartEstimate(lektion))}
-          </p>}
 
           {cast.length > 0 && (
             <section aria-labelledby="dm-intro-cast" className="mt-5">

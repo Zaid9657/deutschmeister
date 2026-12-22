@@ -52,10 +52,11 @@ test('the shared header visibly links to Arabic and keeps English chrome LTR', (
 
 test('the free lesson button uses the homepage event with the Arabic surface', () => {
   const heroButton = /<a\b[^>]*data-track-surface="(?:ar-)?hero"[^>]*>/;
-  const required = ['href="/course/a1.1"', 'data-anon-only', 'data-track="course_selected"', 'data-track-level="a1.1"'];
+  const required = ['href="/course/a1.1/l/1"', 'data-anon-only', 'data-track="course_selected"', 'data-track-level="a1.1"'];
   for (const source of [home, page]) {
     const button = source.match(heroButton)?.[0];
     assert.ok(button);
+    assert.match(source, /href="\/course\/a1\.1"[^>]*data-auth-only data-continue-course/);
     for (const attribute of required) assert.ok(button.includes(attribute), attribute);
   }
   assert.match(page, /data-track-surface="ar-hero"/);

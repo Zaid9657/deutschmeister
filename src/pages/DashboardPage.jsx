@@ -236,7 +236,10 @@ function LearnerDashboard({ user }) {
       <SEO title="Dashboard - Your German Learning Progress" description="Return to your German course, review a lesson or practise for your exam." path="/dashboard" />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <p className="break-words text-base font-extrabold sm:text-lg">{welcomeBack ? 'Welcome back' : 'Guten Tag'}{nameText}</p>
-        {summary && <p className="text-sm font-semibold text-graphite">{summary}</p>}
+        <div className="flex flex-wrap items-center gap-x-4">
+          {summary && <p className="text-sm font-semibold text-graphite">{summary}</p>}
+          <a href="/#free-library" className={quietLink}><BookOpen size={16} aria-hidden="true" />Free library</a>
+        </div>
       </div>
       {library.level ? <CourseLibrary library={library} courseSeat={courseSeat}
         onSelect={value => {
