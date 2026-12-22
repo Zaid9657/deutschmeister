@@ -1,3 +1,4 @@
+import { withTimeout } from '../utils/withTimeout';
 import { supabase } from '../utils/supabase';
 
 // ==========================================
@@ -132,20 +133,23 @@ export async function loadUserReadingProgress(userId) {
   return new Set(data.map((row) => row.lesson_id));
 }
 
-/**
- * Get lesson counts per level (for section page stats).
- */
-export async function getReadingLessonCounts() {
-  const { data, error } = await supabase
-    .from('reading_lessons')
-    .select('level');
-
-  if (error || !data) return {};
-
-  const counts = {};
-  data.forEach((row) => {
-    const level = row.level;
-    counts[level] = (counts[level] || 0) + 1;
-  });
-  return counts;
+// The picker only needs IDs. Fetching full lesson bodies for each level
+// multiplied requests and made an incomplete read look like lost progress.
+export async function getReadingIndex(levels) {
+  const { data, error, count } = await withTimeout(
+    supabase.from('reading_lessons').select('id,level', { count: 'exact' })
+  );
+  if (error) throw error;
+  if (!Array.isArray(data) || (count != null && count !== data.length)) {
+    throw new Error('Incomplete reading index');
+  }
+  const lessons = Object.fromEntries(levels.map(level => [level, []]));
+  for (const row of data) {
+    const key = String(row?.level ?? '').toLowerCase();
+    if (!levels.includes(key)) continue;
+    if (row.id == null) throw new Error('Missing lesson ID');
+    lessons[key].push(row);
+  }
+  if (levels.some(level => !lessons[level].length)) throw new Error('Missing reading level');
+  return lessons;
 }

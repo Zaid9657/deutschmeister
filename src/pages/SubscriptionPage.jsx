@@ -6,7 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { LEMONSQUEEZY_CONFIG } from '../config/lemonsqueezy';
 import SEO from '../components/SEO';
-import { openCheckout } from '../utils/openCheckout';
+import { openCheckout, checkoutAlreadyOpened } from '../utils/openCheckout';
 import { clearBuyIntent } from '../lib/buyIntent';
 import { subscriptionPortalAction } from '../lib/billingPortal.js';
 import { blockedLevelFrom, checkoutEntitlementConfirmed, hasFailedPayment, hasRecurringBilling, ownsCheckoutProduct } from '../lib/checkoutAccess.js';
@@ -58,7 +58,7 @@ const SubscriptionPage = () => {
   } = useSubscription();
   const [searchParams] = useSearchParams();
   const location = useLocation();
-  const autoBuyRef = useRef(false);
+  const autoBuyRef = useRef(checkoutAlreadyOpened(searchParams.get('buy')));
   const [verifying, setVerifying] = useState(false);
   const [pendingProduct, setPendingProduct] = useState(null);
   const [verifyMessage, setVerifyMessage] = useState('');
@@ -69,6 +69,7 @@ const SubscriptionPage = () => {
   const checkout = purchaseStory(searchParams.get('buy'), priceNow);
   const checkoutTarget = checkout && (LEMONSQUEEZY_CONFIG.levelCourses[checkout.key] || LEMONSQUEEZY_CONFIG.offerProducts[checkout.key]);
 
+  const returningToCheckout = checkout && billingVerified && checkoutAlreadyOpened(checkout.key);
   const inTrial = isInFreeTrial();
   const daysLeft = getTrialDaysRemaining();
   const isSubscribed = hasActiveSubscription();
@@ -281,13 +282,31 @@ const SubscriptionPage = () => {
             ) : ownsCheckoutProduct(checkout.key, purchases) ? (
               <Button to={checkout.levels.length ? ownedLevelHref(checkout.levels[0], hasLevelAccess) : checkout.home} className="mt-5 w-full">Open your course</Button>
             ) : checkoutTarget?.variantId ? (
-              <Button onClick={() => startPurchase(checkout.key, checkoutTarget.variantId, checkout.price)} disabled={subLoading || verifying || !billingVerified} className="mt-5 w-full">Continue to payment</Button>
+              <>
+                {returningToCheckout && (
+                  <div className="mt-4 border-t border-rule pt-4 text-sm text-graphite" data-checkout-return>
+                    <p role="status">
+                      {verifying
+                        ? 'Checking course access for about a minute. If you cancelled, you can leave this page.'
+                        : reloading || subLoading
+                          ? 'Checking course access…'
+                          : 'No purchase confirmed yet. If you already paid, check access before paying again.'}
+                    </p>
+                    {!verifying && (
+                      <Button variant="secondary" onClick={reloadBilling} disabled={subLoading || reloading} className="mt-3 w-full">
+                        <RefreshCw size={16} aria-hidden="true" /> Check course access
+                      </Button>
+                    )}
+                  </div>
+                )}
+                <Button onClick={() => startPurchase(checkout.key, checkoutTarget.variantId, checkout.price)} disabled={subLoading || verifying || !billingVerified || reloading} className="mt-5 w-full">Continue to payment</Button>
+              </>
             ) : <p role="status" className="mt-4 text-sm text-graphite">Checkout is unavailable right now. Please try again later.</p>}
           </Card>
         )}
 
         {/* Payment verification */}
-        {verifying && (
+        {verifying && !returningToCheckout && (
           <Card tone="wash" className="mb-8 p-4 animate-pop-in">
             <div className="flex items-center gap-3">
               <Loader2 className="w-5 h-5 text-siegel animate-spin flex-shrink-0" aria-hidden="true" />

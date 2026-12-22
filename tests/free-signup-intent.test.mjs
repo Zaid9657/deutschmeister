@@ -35,7 +35,8 @@ test('free links discard abandoned checkout before signup and preserve the cours
   assert.match(read('src/main.jsx'), /clearSupersededBuyIntent\(window.location\);[\s\S]*ReactDOM\.createRoot/);
   const enter = browser(t);
   for (const href of [
-    home, arabic, ...['/', '/ar/'].map((path) => onsiteHref('signup', surfaceForPath(path), 'nav')),
+    home, arabic, '/signup?entry=free', onsiteHref('signup', 'grammar', 'index'),
+    onsiteHref('signup', 'leitfaden', 'dtz'), ...['/', '/ar/', '/grammar/', '/leitfaden/dtz/'].map((path) => onsiteHref('signup', surfaceForPath(path), 'nav')),
     ...['first', 'recap'].map((door) => saveProgressSignupHref({ door, level: 'a1.1', lektionNr: 1 })),
   ]) {
     enter('/pricing/');
@@ -52,6 +53,8 @@ test('free links discard abandoned checkout before signup and preserve the cours
 test('explicit purchases, untagged hand-offs, unrelated pages and ambiguous tags preserve checkout', (t) => {
   const enter = browser(t);
   for (const href of [
+    '/signup?entry=free&entry=free', '/signup?entry=free&continue=lesson',
+    '/signup?entry=free&buy=course_a1_2', '/signup?entry=other',
     '/signup', '/signup?continue=%2Fsubscription%3Fbuy%3Dcourse_a1_2', levelLockSignupHref('a1.2'),
     lessonEndOfferSignupHref('a1.2'), arabic.replace('/signup', '/login'),
     arabic + '&ref=home', home + '&utm_medium=other', home.replace('hero', 'other'),
@@ -71,4 +74,10 @@ test('free signup in a storage-restricted window still opens normally', (t) => {
   Object.defineProperty(window, 'localStorage', { get() { throw new Error('denied'); } });
   clearSupersededBuyIntent(window.location);
   assert.equal(postAuthPath(), '/dashboard');
+});
+
+test('free app links make a document request so the entry check runs before signup renders', () => {
+  for (const file of ['src/components/Navbar.jsx', 'src/pages/PodcastsPage.jsx']) {
+    assert.match(read(file), /<(?:a|Button) href="\/signup\?entry=free"/);
+  }
 });
