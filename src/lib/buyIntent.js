@@ -51,11 +51,18 @@ export function clearSupersededBuyIntent({ pathname, search }) {
   const params = new URLSearchParams(search);
   if (params.has('buy') || params.has('continue')) return;
   const unique = (key) => params.getAll(key).length === 1 ? params.get(key) : null;
+  // Untagged menu and podcast links opt in explicitly. A bare /signup
+  // still carries the product selected on a checkout page.
+  if (params.has('entry')) {
+    if (unique('entry') === 'free' && params.size === 1) clearBuyIntent();
+    return;
+  }
   if (unique('utm_medium') !== 'onsite') return;
   const ref = unique('ref');
   const content = unique('utm_content');
   if ((ref === 'home' && ['hero', 'nav'].includes(content))
     || (ref === 'ar-home' && ['steps', 'nav'].includes(content))
+    || (['grammar', 'leitfaden'].includes(ref) && Boolean(content))
     || ref === 'save-progress-first' || ref === 'save-progress-recap') {
     clearBuyIntent();
   }

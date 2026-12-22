@@ -166,7 +166,7 @@ test('the grammar hub and the nav carry the surface', () => {
   assert.match(hub, /includes \{TRIAL_DAYS\} days of AI Practice/);
 
   const layout = read('astro-site/src/layouts/Layout.astro');
-  assert.match(layout, /const navSignupHref = surface \? onsiteHref\('signup', surface, 'nav'\) : '\/signup';/);
+  assert.match(layout, /const navSignupHref = surface \? onsiteHref\('signup', surface, 'nav'\) : '\/signup\?entry=free';/);
   assert.equal((layout.match(/href=\{navSignupHref\}/g) || []).length, 1, 'the menu signup door carries the current page attribution');
   assert.doesNotMatch(layout, /href="\/signup"/, 'a nav signup button bypasses the surface tag');
 });

@@ -116,7 +116,7 @@ export default function Navbar() {
       <a href="/courses/" className="c4-menu-heading">{isGerman ? 'Kurse' : 'Courses'}</a><ol className="c4-mobile-levels" aria-label={isGerman ? 'Kurse nach Niveau' : 'Courses by level'}>{STATIONS.map((st) => <li key={st.level}><a href={st.coursePage}><strong>{st.code}</strong><span>{st.status === 'building' ? isGerman ? 'Als Nächstes' : 'Coming next' : st.level === 'a1.1' ? 'Lektion 1 free' : isGerman ? 'Kurs' : 'Course'}</span></a></li>)}</ol>
       {promoted.map((item) => <NavItem key={item.key} item={item} onClick={() => setIsOpen(false)}>{label(item)}</NavItem>)}<details><summary>{isGerman ? 'Mehr zum Lernen' : 'More ways to learn'}</summary>{others.map((item) => <NavItem key={item.key} item={item} onClick={() => setIsOpen(false)}>{label(item)}</NavItem>)}</details>
       {user ? <Link to={continueHref} className="c4-button" onClick={() => setIsOpen(false)}>{isGerman ? 'Weiterlernen' : 'Continue learning'}</Link> : <Link to="/course/a1.1" className="c4-button c4-button-coral" onClick={() => setIsOpen(false)}>{isGerman ? 'A1.1 Lektion 1 kostenlos testen' : 'Try A1.1 Lektion 1 free'}</Link>}
-      {!user && <Link to="/signup" onClick={() => setIsOpen(false)}>{isGerman ? `${TRIAL_DAYS} Tage testen` : `Start ${TRIAL_DAYS}-day trial`}</Link>}
+      {!user && <a href="/signup?entry=free">{isGerman ? `${TRIAL_DAYS} Tage testen` : `Start ${TRIAL_DAYS}-day trial`}</a>}
       <div className="c4-mobile-account">{account}</div>
       </>}
     </div>}</div>
