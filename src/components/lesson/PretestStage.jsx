@@ -51,7 +51,7 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRe
       if (step === 'recall') trackFirstSentence(id, hit);
       return;
     }
-    if (step === 'supported') { setStep('recall'); onRecall?.(); setChecked(null); setAudioFail(null); return; }
+    if (step === 'supported') { setStep('recall'); setChecked(null); setAudioFail(null); onRecall?.(); return; }
     onDone();
   };
 
