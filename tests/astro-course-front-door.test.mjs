@@ -1,5 +1,5 @@
 // The free A1.1 course is the front door — Astro side. Every public "Start …
-// free" CTA on the static site must open the guided course at /course/a1.1
+// free" CTA on the static site must open the guided course or its first lesson from the homepage
 // (SPA route, no trailing slash — CLAUDE.md case 3), never the grammar topic
 // index at /grammar/a1.1/. Until 2026-09-19 six such CTAs sent a day-zero
 // beginner to a grammar list. Genuine "browse the grammar" links are untouched:
@@ -81,7 +81,9 @@ test('every "start free" CTA on the Astro site opens the course, never the gramm
       const href = destination(anchor.href);
       assert.doesNotMatch(href, /\/grammar\//, `${page}: "${text}" points at the grammar index (${href})`);
       if (isTrialSignup({ href, text })) continue;
-      assert.match(href, COURSE_DOOR, `${page}: "${text}" must open /course/a1.1 (got ${href})`);
+      if (page === 'astro-site/src/pages/index.astro') {
+        assert.equal(href, '/course/a1.1/l/1', 'the homepage starts the first guided lesson directly');
+      } else assert.match(href, COURSE_DOOR, `${page}: "${text}" must open /course/a1.1 (got ${href})`);
       assert.doesNotMatch(href, /\/$/, `${page}: "${text}" — SPA route, no trailing slash (${href})`);
     }
   }

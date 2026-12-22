@@ -169,6 +169,7 @@ const authAttrs = (item) =>
     <nav class="c4-site-nav" aria-label="Main" data-ground="paper" lang="en" dir="ltr">
       <div class="c4-wrap c4-nav-inner">
         <a href="/" class="c4-brand" aria-label="DeutschMeister home"><span class="c4-brand-mark" aria-hidden="true">DM</span><span>DeutschMeister</span></a>
+        <a class="c4-library-link" href={lang === 'ar' ? '/ar/#free-library' : '/#free-library'} lang={lang === 'ar' ? 'ar' : 'en'}>{lang === 'ar' ? 'المكتبة المجانية' : 'Free library'}</a>
         <div class="c4-desktop-nav">
           <details class="c4-nav-dropdown"><summary>Courses <span aria-hidden="true">⌄</span></summary><div class="c4-dropdown-panel"><a href="/courses/">All courses →</a>{navGroups.map((group) => <div><p>{group.labelEn}</p>{group.items.filter((i) => i.key !== 'courses').map((item) => <a href={item.href} {...authAttrs(item)}>{item.labelEn}</a>)}</div>)}</div></details>
           {promoted.map((item) => <a href={item.href} {...authAttrs(item)} aria-current={Astro.url.pathname === item.href ? 'page' : undefined}>{item.labelEn}</a>)}
@@ -192,6 +193,12 @@ const authAttrs = (item) =>
         </div></details>
       </div>
     </nav>
+    <script is:inline>
+      // A same-document jump must also dismiss any menu covering the section.
+      document.querySelector('.c4-library-link')?.addEventListener('click', function () {
+        document.querySelectorAll('.c4-site-nav details[open]').forEach(function (menu) { menu.open = false; });
+      });
+    </script>
 
     <!-- Page content -->
     <main id="main" class="pt-[calc(4rem+env(safe-area-inset-top))]">

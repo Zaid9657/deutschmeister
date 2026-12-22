@@ -439,6 +439,8 @@ html:not(.js) .fs-form { display: none; }
 .c4-nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 1.5rem; }
 .c4-brand { display: inline-flex; align-items: center; gap: .5rem; font-family: theme('fontFamily.body'); font-weight: 800; font-size: 1.25rem; white-space: nowrap; }
 .c4-brand-mark { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 7px; background: theme('colors.siegel.DEFAULT'); color: theme('colors.white'); font-size: 1.2rem; letter-spacing: -.06em; font-weight: 800; }
+.c4-library-link { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; font-weight: 700; color: theme('colors.siegel.DEFAULT'); white-space: nowrap; }
+.c4-library-link:hover { text-decoration: underline; text-underline-offset: .3rem; }
 .c4-desktop-nav { display: flex; gap: 2.25rem; align-items: center; margin-inline: auto; }
 .c4-desktop-nav > a, .c4-nav-dropdown > summary, .c4-nav-account > a:not(.c4-button) { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; font-size: .9rem; font-weight: 700; cursor: pointer; list-style: none; }
 .c4-desktop-nav [aria-current='page'] { color: theme('colors.siegel.DEFAULT'); text-decoration: underline; text-underline-offset: .3rem; }
@@ -475,7 +477,7 @@ html:not(.js) .fs-form { display: none; }
   .c4-footer-grid { gap: 1.5rem; }
   .c4-footer-socials { grid-column: 1 / -1; justify-content: center; }
 }
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .c4-desktop-nav, .c4-nav-account { display: none; }
   .c4-mobile-menu { display: block; }
   .c4-mobile-menu > summary { display: grid; place-items: center; width: 44px; height: 44px; list-style: none; cursor: pointer; }
@@ -487,10 +489,16 @@ html:not(.js) .fs-form { display: none; }
   .c4-mobile-levels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; margin-block: .5rem 1rem; }
   .c4-mobile-levels a { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60px; background: theme('colors.siegel.wash'); border-radius: .75rem; }
   .c4-mobile-levels span { font-size: .65rem; color: theme('colors.graphite'); }
+}
+@media (max-width: 900px) {
   .c4-footer-grid { grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 1.5rem; }
 }
 @media (max-width: 640px) {
-  .c4-nav-inner { height: 64px; }
+  .c4-nav-inner { height: 64px; gap: .5rem; }
+  /* Keep the home link's accessible name when the seal stands alone. */
+  .c4-nav-inner .c4-brand > span:last-child, .c4-nav-wordmark { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .c4-nav-inner:has(.library-home) .c4-library-link { font-size: .8rem; }
+  .c4-nav-inner .c4-button.library-home { padding-inline: .4rem; }
   .c4-brand { font-size: 1.2rem; }
   .c4-brand-mark { width: 34px; height: 34px; font-size: 1.1rem; }
   .c4-site-footer { margin-top: .5rem; }

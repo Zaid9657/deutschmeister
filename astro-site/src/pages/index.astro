@@ -1,4 +1,5 @@
 ---
+import FreeLibrary from '../components/concept/FreeLibrary.astro';
 import Layout from '../layouts/Layout.astro';
 import { ORGANIZATION_FULL } from '../data/organization.js';
 import Scene from '../components/concept/Scene.astro';
@@ -31,31 +32,67 @@ const jsonLd = [
   </script>
   <div class="c4-home">
     <section class="c4-home-hero c4-wrap" aria-labelledby="hero-h">
-      <div class="c4-home-art" data-c4-parallax><Scene name="hero-group" alt="Three adult learners practising German together at a café table in Berlin" hero sizes="(max-width: 640px) 100vw, 850px" /></div>
+      <div class="c4-home-art" ><Scene name="hero-group" alt="Three adult learners practising German together at a café table in Berlin" hero sizes="(max-width: 640px) 100vw, 600px" /></div>
       <div class="c4-home-copy">
+        <div class="c4-eyebrow">A1.1　 / 　Lesson 01</div>
         <h1 id="hero-h">You want to learn German.<br /><span class="c4-underline">Where do you start?</span></h1>
-        <p class="c4-promise-line"><strong>{PROMISE_LINE}</strong> {PROMISE_REASON}</p>
-        <a href="/course/a1.1" class="c4-button c4-button-coral" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="hero">Try A1.1 Lektion 1 free <span aria-hidden="true">→</span></a>
-        <a href="/course/a1.1" class="c4-button c4-button-coral" data-auth-only data-continue-course style="display:none">Continue learning →</a>
+        <p>Introduce yourself in German. Listen to Ana, write your first sentence and check your answer. No account needed.</p>
+        <a href="/course/a1.1/l/1" class="c4-button" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="hero">Start lesson 1 free <span aria-hidden="true">→</span></a>
+        <a href="/course/a1.1" class="c4-button" data-auth-only data-continue-course style="display:none">Continue learning →</a>
+        <a class="c4-text-link dm-level" href="/level-test/">Find my level →</a>
       </div>
       <FirstStop />
     </section>
-    <Benefits />
+    <FreeLibrary />
+    <details class="c4-wrap dm-examples">
+      <summary>What will I learn in everyday German?</summary>
+      <Benefits />
     <section class="c4-wrap c4-scenes" id="how-it-works" aria-label="German for the situations you live" data-track-view="offer">
       {scenes.map((scene) => <article class="c4-scene-row" data-c4-reveal>
         <Scene name={scene.name} alt={scene.alt} sizes="(max-width: 640px) 48vw, 680px" />
         <div><p class="c4-eyebrow">{scene.category}</p><h2>{scene.title}</h2><p>{scene.body}</p><a href={scene.href} class="c4-text-link"><span class="c4-play" aria-hidden="true">▷</span> {scene.name === 'scene-cafe' ? 'Try the lesson' : 'Explore the lesson'} <span aria-hidden="true">→</span></a></div>
       </article>)}
     </section>
+      <p class="c4-promise-line"><strong>{PROMISE_LINE}</strong> {PROMISE_REASON}</p>
+    </details>
     <section class="c4-wrap c4-home-path" aria-labelledby="path-h">
       <div><h2 id="path-h">A clear path from<br /><span>A1.1 to B2.2</span></h2><p>Build your German step by step — from your first words (A1.1) to confident communication in everyday life, work, and study (B2.2).</p></div>
       <RouteBand />
     </section>
     <div class="c4-wrap"><ProofCounts /></div>
     <section class="c4-wrap c4-home-offers" aria-labelledby="goals-h">
-      <div><h2 id="goals-h">Choose what<br />fits your goals</h2><p>High-quality German learning, with a simple and flexible setup.</p><a href={HOME_SIGNUP_HREF} class="c4-text-link" data-anon-only>Create a free account →</a></div>
-      <Offers />
+      <div><h2 id="goals-h">Your next course</h2><p>Choose a level to see the lessons and one-time price.</p><a href={HOME_SIGNUP_HREF} class="c4-text-link" data-anon-only>Create a free account →</a></div>
+      <div><a href="/pricing/" class="c4-text-link">Compare course prices →</a><details class="dm-catalogue"><summary>Explore all courses and exam preparation</summary><Offers /></details></div>
     </section>
     <CourseCheckout />
   </div>
 </Layout>
+
+<style>
+.c4-home .c4-home-hero { display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:0 5%;align-items:center;min-height:0;padding-block:2.5rem;width:min(100% - 5rem,75rem); }
+.c4-home .c4-home-copy {grid-row:1/3; align-self:center;padding:0;}
+.c4-home .c4-home-copy h1 {font-size:clamp(2.25rem,4vw,3.6rem);line-height:1.09;max-width:100%}
+.c4-home .c4-home-copy > p {margin:1.35rem 0 1.6rem;line-height:1.6;font-size:1.1rem}
+.c4-home .c4-home-art {position:relative;inset:auto;grid-column:2;grid-row:1;width:100%;height:clamp(150px,16vw,225px);align-self:end;border-radius:1.25rem 1.25rem 0 0;overflow:hidden}
+.c4-home .c4-home-art::after {display:none}
+.c4-home-art :global(img) {object-position:center 57%}
+.c4-home :global(.c4-exercise) {grid-column:2;grid-row:2;position:relative;inset:auto;align-self:start;width:100%;box-shadow:none;border-radius:0 0 1.25rem 1.25rem;padding:1.1rem 1.4rem}
+.c4-home :global(.c4-exercise h2 br),.c4-home :global(.c4-exercise header p),.c4-home :global(.fs-item > p:first-child),.c4-home :global(.fs-nav[hidden]) {display:none}
+.c4-home :global(.c4-exercise-question) {font-size:.95rem}
+.c4-home :global(.fs-answer summary) {font-size:.9rem}
+.c4-home :global(.fs-input) {min-height:44px}
+.c4-home .dm-level{margin-inline-start:1.3rem}
+.dm-examples,.dm-catalogue {border-block:1px solid theme('colors.rule');margin-block:1rem}
+.dm-examples summary,.dm-catalogue summary {cursor:pointer;font-weight:700;padding:1.15rem 0;color:theme('colors.siegel.DEFAULT')}
+.dm-examples p.c4-promise-line {padding:1.5rem 0}
+.c4-home .c4-home-offers>div:first-child{display:block}
+@media(max-width:800px){
+ .c4-home .c4-home-hero{grid-template-columns:1fr;grid-template-rows:auto auto auto;width:calc(100% - 2rem);padding-block:1.4rem .25rem}
+ .c4-home .c4-home-copy{grid-column:1;grid-row:1;padding-bottom:1.2rem}
+ .c4-home .c4-home-art{grid-column:1;grid-row:2;height:clamp(120px,34vw,200px)}
+ .c4-home :global(.c4-exercise){grid-column:1;grid-row:3;padding:.8rem 1rem}
+ .c4-home .c4-home-copy > p {margin:1rem 0;font-size:1rem}
+ .c4-home .dm-level{margin-inline-start:.65rem;font-size:.88rem}
+ .c4-home .c4-home-copy .c4-button{padding-inline:1rem}
+}
+</style>

@@ -153,7 +153,7 @@ export default function CurriculumHomePage({ curriculum }) {
   // A Lektion's and a checkpoint's time as the range their own steps give (a11.meta.js), the final test's as its own minutes.
   const timeOf = (node) => {
     const l = node.kind === 'lektion' ? curriculum.lektionen.find((x) => x.id === node.id) : null;
-    if (level === 'a1.2' && l?.flow === 'guided') {
+    if (l?.flow === 'guided') {
       const { parts, lo, hi } = lektionPartEstimate(l);
       return de ? ` · ${parts} Teile à ca. ${lo}–${hi} Min.` : ` · ${parts} parts, about ${lo}–${hi} min each`;
     }
@@ -226,6 +226,9 @@ export default function CurriculumHomePage({ curriculum }) {
 
   const firstOpenIndex = path.findIndex((n) => !done.has(n.id));
   const current = firstOpenIndex === -1 ? null : path[firstOpenIndex];
+  // An in-progress current lesson already has a destination. Give it one
+  // resume action, keeping a separate link only for a different unfinished lesson.
+  const resumeCurrent = loaded && current && unfinished?.id === current.id;
   const complete = firstOpenIndex === -1;
   const doneCount = path.filter((n) => done.has(n.id)).length;
   // Endowed: the placement test suggests a higher level, so every node is open
@@ -281,23 +284,6 @@ export default function CurriculumHomePage({ curriculum }) {
             </Reveal>
 
             {payNotice && !subLoading && unverified && <CourseAccessRetry inline de={de} />}
-            {payNotice && !subLoading && !unverified && (
-              <Reveal delay={120} data-lektion-gate className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-clay border border-rule bg-white p-4">
-                <p className="text-[0.9375rem] font-bold text-ink">
-                  {de ? `Lektion ${freeNr} ist kostenlos. Den restlichen Kurs kaufen Sie einmalig.` : `Lektion ${freeNr} is free. The rest of this course is a one-time purchase.`}
-                  {' '}<CoursePrice level={level} language={lang} />
-                </p>
-                {buyable && (
-                  <Button
-                    {...(user ? { to: `/subscription?buy=${course.key}`, state: { from: { pathname: nextLesson } } }
-                      : { href: levelLockSignupHref(level), onClick: () => { setBuyIntent(course.key); setReturnPath(nextLesson); } })}
-                    variant="secondary" size="sm">
-                    {de ? `${course.code} kaufen` : `Buy ${course.code}`}
-                  </Button>
-                )}
-              </Reveal>
-            )}
-
             {loaded && curriculum.lektionen.some((l) => done.has(l.id)) && (
               <Reveal delay={140} className="mt-5">
                 <KannIch
@@ -338,21 +324,21 @@ export default function CurriculumHomePage({ curriculum }) {
               ) : complete ? (
                 <div className="mt-4"><Button to={`/course/${level}/complete`} variant="celebrate" size="lg">{de ? 'Kurs abgeschlossen · zum Ergebnis' : 'Course complete · see your result'} →</Button></div>
               ) : current ? (
-                <div className="mt-4 flex flex-col gap-3 rounded-clay border border-rule bg-white p-4 shadow-raise sm:flex-row sm:items-center sm:justify-between">
+                <div className="mt-4 flex flex-col gap-3 rounded-clay border border-rule bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 items-center gap-3">
                     {(() => { const I = KIND_ICON[current.kind]; return <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-siegel-wash text-siegel"><I className="h-5 w-5" /></span>; })()}
                     <div className="min-w-0">
-                      <p className="font-data text-[0.625rem] font-bold uppercase tracking-[0.13em] text-graphite">{doneCount === 0 ? (de ? 'Hier starten' : 'Start here') : (de ? 'Als Nächstes' : 'Up next')} · {firstOpenIndex + 1} {de ? 'von' : 'of'} {path.length}</p>
+                      <p className="font-data text-[0.625rem] font-bold uppercase tracking-[0.13em] text-graphite">{resumeCurrent ? (de ? 'Hier fortsetzen' : 'Pick up where you stopped') : doneCount === 0 ? (de ? 'Hier starten' : 'Start here') : (de ? 'Als Nächstes' : 'Up next')} · {firstOpenIndex + 1} {de ? 'von' : 'of'} {path.length}</p>
                       <p className="truncate font-bold text-ink">{current.title}</p>
                       <p className="font-data text-[0.6875rem] text-graphite">{KIND_LABEL[current.kind]}{timeOf(current)}</p>
                     </div>
                   </div>
                   <Button to={hrefFor(level, current)} variant="primary" size="lg" shimmer disabled={!loaded && !!user} className="shrink-0">
-                    {doneCount === 0 ? 'Start' : (de ? 'Weiter' : 'Continue')} →
+                    {resumeCurrent ? (de ? 'Fortsetzen' : 'Resume') : doneCount === 0 ? (de ? 'Starten' : 'Start') : (de ? 'Weiter' : 'Continue')} →
                   </Button>
                 </div>
               ) : null}
-              {unfinished && !done.has(unfinished.id) && (
+              {loaded && unfinished && !resumeCurrent && !done.has(unfinished.id) && (
                 <p className="mt-3 text-[0.875rem] text-graphite">
                   <Link to={`/course/${level}/l/${unfinished.nr}`} className="inline-flex min-h-11 items-center font-bold text-siegel-deep underline underline-offset-2 hover:text-ink">
                     {de ? `Lektion ${unfinished.nr} ist noch offen — setzen Sie dort fort` : `Lektion ${unfinished.nr} is half-done — pick up where you stopped`} →
@@ -369,6 +355,23 @@ export default function CurriculumHomePage({ curriculum }) {
               )}
               <ExamDatePlan curriculum={curriculum} path={path} doneIds={done} />
             </Reveal>
+
+            {payNotice && !subLoading && !unverified && (
+              <Reveal delay={220} data-lektion-gate className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-clay border border-rule bg-white p-4">
+                <p className="text-[0.9375rem] font-bold text-ink">
+                  {de ? `Lektion ${freeNr} ist kostenlos. Den restlichen Kurs kaufen Sie einmalig.` : `Lektion ${freeNr} is free. The rest of this course is a one-time purchase.`}
+                  {' '}<CoursePrice level={level} language={lang} />
+                </p>
+                {buyable && (
+                  <Button
+                    {...(user ? { to: `/subscription?buy=${course.key}`, state: { from: { pathname: nextLesson } } }
+                      : { href: levelLockSignupHref(level), onClick: () => { setBuyIntent(course.key); setReturnPath(nextLesson); } })}
+                    variant="secondary" size="sm">
+                    {de ? `${course.code} kaufen` : `Buy ${course.code}`}
+                  </Button>
+                )}
+              </Reveal>
+            )}
           </div>
         </header>
 

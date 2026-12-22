@@ -28,7 +28,7 @@ export const ONSITE_MEDIUM = 'onsite';
 // `telc-pilot` is the telc B1 sales page's free-account door while the pilot
 // is off sale (docs/telc-pilot/README.md): the people who wanted the exam
 // package and got an account instead are the pilot's first invite list.
-export const ONSITE_SOURCES = Object.freeze(['grammar', 'leitfaden', 'telc-pilot', 'ar-home']);
+export const ONSITE_SOURCES = Object.freeze(['grammar', 'leitfaden', 'telc-pilot', 'home', 'ar-home']);
 
 // Destinations, spelled per the three trailing-slash cases in CLAUDE.md:
 // /signup and /course/<level> are rewrite-served SPA routes (no slash),
@@ -49,7 +49,7 @@ export const DOORS = Object.freeze({
 /**
  * An attributed on-site link.
  * @param {keyof DOORS} door
- * @param {'grammar'|'leitfaden'|'telc-pilot'|'ar-home'} source
+ * @param {'grammar'|'leitfaden'|'telc-pilot'|'home'|'ar-home'} source
  * @param {string} [content]  the lesson/guide slug, or a placement label
  * @param {string} [campaign] optional utm_campaign label, e.g. `dtz-waitlist`:
  *   counts the people a door collects for one offer without a new source
@@ -66,6 +66,7 @@ export function onsiteHref(door, source, content, campaign) {
 
 /** The surface a page belongs to, from its path — null outside the registered surfaces. */
 export function surfaceForPath(pathname = '') {
+  if (pathname === '/') return 'home';
   if (pathname === '/ar/') return 'ar-home';
   if (/^\/grammar(\/|$)/.test(pathname)) return 'grammar';
   if (/^\/leitfaden(\/|$)/.test(pathname)) return 'leitfaden';

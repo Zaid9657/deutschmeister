@@ -76,13 +76,15 @@ test('the classifier files a door as surface / onsite / slug and keeps an earlie
   }
 });
 
-test('the surface is read from the page path for grammar, guides and the Arabic start page', () => {
+test('the surface is read from the page path for grammar, guides and both start pages', () => {
+  assert.equal(surfaceForPath('/'), 'home');
+  assert.equal(onsiteHref('signup', 'home', 'nav'), '/signup?ref=home&utm_medium=onsite&utm_content=nav');
   assert.equal(surfaceForPath('/ar/'), 'ar-home');
   assert.equal(onsiteHref('signup', 'ar-home', 'steps'), '/signup?ref=ar-home&utm_medium=onsite&utm_content=steps');
   assert.equal(surfaceForPath('/grammar/'), 'grammar');
   assert.equal(surfaceForPath('/grammar/b1.1/konjunktiv-ii/'), 'grammar');
   assert.equal(surfaceForPath('/leitfaden/telc-b1/'), 'leitfaden');
-  for (const p of ['/', '/pricing/', '/courses/a1-1/', '/grammarly/', '/vergleich/babbel/', '/ar/other/', '/404', '']) {
+  for (const p of ['/pricing/', '/courses/a1-1/', '/grammarly/', '/vergleich/babbel/', '/ar/other/', '/404', '']) {
     assert.equal(surfaceForPath(p), null, p);
   }
 });

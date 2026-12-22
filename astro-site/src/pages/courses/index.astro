@@ -3,7 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import CoursePrice from '../../components/CoursePrice.astro';
 import Scene from '../../components/concept/Scene.astro';
 import Icon from '../../components/concept/Icon.astro';
-import { ALL_LEVELS, courseForLevel, COURSE_PRO_DAYS, PRICE_TAX_NOTE } from '../../data/pricing.js';
+import { ALL_LEVELS, OFFER_PRODUCTS, courseForLevel, COURSE_PRO_DAYS, PRICE_TAX_NOTE } from '../../data/pricing.js';
 import { salesCurriculum } from '../../data/salesCurriculum.js';
 import { outlines } from '../../data/courseOutlines.js';
 import { levelToSlug } from '../../data/courseContents.js';
@@ -20,6 +20,8 @@ const levels = ALL_LEVELS.map((level) => {
   return { level, slug, code: level.toUpperCase(), guide: courseGuide[level], lessons, units: outline?.units,
     course: courseForLevel(level), href: `/courses/${slug}/` };
 });
+const bands = [...new Set(levels.map(r => r.code.split('.')[0]))];
+const pack = OFFER_PRODUCTS.a1_exam_pack;
 const jsonLd = {
   '@context': 'https://schema.org', '@type': 'ItemList', name: 'German courses',
   itemListElement: levels.map((r, i) => ({ '@type': 'ListItem', position: i + 1,
@@ -30,15 +32,17 @@ const jsonLd = {
   <section class="dm-library catalogue" aria-labelledby="courses-h">
     <div class="top">
       <h1 class="library-heading" id="courses-h">German courses</h1>
-      <div class="helper"><span class="hint">Unsure where to start?</span><a href="/level-test/">Free level test ↗</a></div>
+      <div class="helper"><span class="hint">Unsure where to start?</span><a href="/level-test/">Free level test →</a></div>
     </div>
     <div class="spread">
       <nav class="selector" aria-label="Choose a course">
         <div class="options">
-          {levels.map(r => <a class="choice" href={'#'+r.slug} aria-controls={r.slug} aria-label={r.code+' · '+r.guide.name}>
+          {bands.map(band => <div class="band" role="group" aria-label={band}>
+          {levels.filter(r => r.code.startsWith(band + '.')).map(r => <a class="choice" href={'#'+r.slug} aria-controls={r.slug} aria-label={r.code+' · '+r.guide.name}>
             <span class="node" aria-hidden="true"></span><span class="code">{r.code}</span>
             <span class="name">{r.guide.name}</span><Icon name="arrow-right" size={18} />
           </a>)}
+          </div>)}
         </div>
       </nav>
       <div class="panels" aria-live="polite">
@@ -73,6 +77,10 @@ const jsonLd = {
         </article>)}
       </div>
     </div>
+    <aside class="exam-link">
+      <span>Preparing for an exam?</span>
+      <a href={`/courses/${pack.slug}/`}>Explore {pack.name} →</a>
+    </aside>
   </section>
 </Layout>
 <script>
@@ -93,5 +101,22 @@ const jsonLd = {
   }
   @media (max-width: 382px) {
     .c4-nav-inner:has(.library-home) .c4-brand > span:last-child { display: none; }
+  }
+</style>
+<style>
+  .dm-library.catalogue .band + .band { border-top: 1px solid var(--line); padding-top: .3rem; margin-top: .3rem; }
+  .dm-library.catalogue .choice { min-height: 54px; }
+  .dm-library.catalogue .choice .node:after { height: 42px; }
+  .dm-library.catalogue figure :global(img) { height: clamp(10rem, 18vw, 15rem); object-position: 50% 36%; }
+  .exam-link { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1rem; padding: 1rem; margin-block: 1.5rem; background: var(--soft); border-radius: 1rem; }
+  .exam-link a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (max-width: 900px) {
+    .dm-library.catalogue .options { grid-template-columns: repeat(4, minmax(0,1fr)); gap: .65rem; }
+    .dm-library.catalogue .band + .band { border-top: none; margin: 0; padding: 0; }
+    .dm-library.catalogue .band { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .25rem; }
+    .dm-library.catalogue .choice { min-height: 44px; }
+  }
+  @media (max-width: 560px) {
+    .dm-library.catalogue .options { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .45rem 1rem; }
   }
 </style>

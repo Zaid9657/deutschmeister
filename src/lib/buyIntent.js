@@ -42,6 +42,25 @@ export const peekBuyIntent = (search = typeof window !== 'undefined' ? window.lo
 
 export const clearBuyIntent = () => safeRemove(KEY);
 
+// Each of these free links is a full page load. Cancel the previous checkout
+// once on entry, before rendering the form, not on every read: another tab
+// might choose a new course later. Bare /signup is the *purchase* hand-off
+// from CourseCheckout. Neither it nor a lesson's return path should be lost.
+export function clearSupersededBuyIntent({ pathname, search }) {
+  if (pathname !== '/signup' || !search) return;
+  const params = new URLSearchParams(search);
+  if (params.has('buy') || params.has('continue')) return;
+  const unique = (key) => params.getAll(key).length === 1 ? params.get(key) : null;
+  if (unique('utm_medium') !== 'onsite') return;
+  const ref = unique('ref');
+  const content = unique('utm_content');
+  if ((ref === 'home' && ['hero', 'nav'].includes(content))
+    || (ref === 'ar-home' && ['steps', 'nav'].includes(content))
+    || ref === 'save-progress-first' || ref === 'save-progress-recap') {
+    clearBuyIntent();
+  }
+}
+
 /** Where to send a user once they are authenticated: the pending checkout, else the course step they left, else the dashboard. */
 export const postAuthPath = () => {
   const key = peekBuyIntent();
