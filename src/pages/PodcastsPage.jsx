@@ -358,7 +358,7 @@ const PodcastsPage = () => {
                 Start Listening
                 <Play className="w-5 h-5" />
               </Button>
-              <Button to="/signup" size="lg" variant="secondary">
+              <Button href="/signup?entry=free" size="lg" variant="secondary">
                 Sign Up Free
                 <ChevronRight className="w-5 h-5" />
               </Button>

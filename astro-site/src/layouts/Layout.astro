@@ -70,9 +70,9 @@ const navItems = NAV_GROUPS.flatMap((g) => g.items);
 // The nav's trial button is the first signup door on every page. On a grammar
 // lesson or a guide it carries the surface (src/lib/onsiteLinks.js), so a
 // visitor who arrived with no referrer is no longer "untracked" when they sign
-// up from the nav. Everywhere else it stays the bare route.
+// up from the nav. Other pages explicitly distinguish this free entry from a purchase.
 const surface = surfaceForPath(Astro.url.pathname);
-const navSignupHref = surface ? onsiteHref('signup', surface, 'nav') : '/signup';
+const navSignupHref = surface ? onsiteHref('signup', surface, 'nav') : '/signup?entry=free';
 // v3 chrome ("Die Linie"): Courses and Pricing sit in the bar itself — the two
 // doors a buyer looks for — and leave their groups so no link appears twice.
 const PROMOTED = ['ai-practice', 'how-it-works', 'pricing'];
