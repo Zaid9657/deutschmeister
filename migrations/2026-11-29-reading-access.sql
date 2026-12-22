@@ -1,4 +1,4 @@
--- Pending owner release. Does not change ownership, progress or anon policy.
+-- Does not change ownership, progress or anon policy.
 -- Keep this schema outside the PostgREST exposed schema list.
 begin;
 create schema dm_reading;
@@ -50,7 +50,8 @@ revoke all on function dm_reading.allowed_levels() from public, anon, authentica
 grant execute on function dm_reading.allowed_levels() to authenticated;
 
 alter table public.reading_lessons enable row level security;
-drop policy "Reading lessons readable by authenticated" on public.reading_lessons;
-create policy "Reading lessons by entitlement" on public.reading_lessons for select
+alter policy "Reading lessons readable by authenticated" on public.reading_lessons
   to authenticated using (level='a1.1' or level = any ((select dm_reading.allowed_levels())::text[]));
+alter policy "Reading lessons readable by authenticated" on public.reading_lessons
+  rename to "Reading lessons by entitlement";
 commit;
