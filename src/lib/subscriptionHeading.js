@@ -37,7 +37,12 @@
  * @param {boolean} isGerman  the page's language switch
  * @returns {{ title: string, lead: string }}
  */
-export function subscriptionHeadingCopy({ isSubscribed, inTrial, daysLeft, canBuyLevel, paymentFailed = false, checkout = null }, isGerman) {
+export function subscriptionHeadingCopy({ isSubscribed, inTrial, daysLeft, canBuyLevel, paymentFailed = false, checkout = null, checkoutAvailable = false }, isGerman) {
+  if (checkout && checkoutAvailable) {
+    return isGerman
+      ? { title: 'Ihr Kurs ist verfügbar', lead: 'Sie haben bereits Zugriff. Eine weitere Zahlung ist nicht nötig.' }
+      : { title: 'Your course is ready', lead: 'You already have access. No further payment is needed.' };
+  }
   if (checkout) {
     return isGerman
       ? { title: `Kasse: ${checkout.nameDe || checkout.name}`, lead: 'Zur Zahlung für Ihren gewählten Kurs.' }
