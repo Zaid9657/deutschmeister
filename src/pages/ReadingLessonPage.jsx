@@ -1,3 +1,4 @@
+import { readingWords, readingMinutes } from '../utils/readingLabels';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +22,7 @@ import {
   getReadingLessonsByLevel,
   markLessonComplete,
 } from '../services/readingService';
+import { arabicReading } from '../services/arabicReading';
 import VocabularyList from '../components/VocabularyList';
 import ReadingChecks from '../components/ReadingChecks';
 import ComprehensionQuestions from '../components/ComprehensionQuestions';
@@ -39,7 +41,7 @@ const ReadingLessonPage = () => {
   const { isItemLearned, markAsLearned } = useProgress();
   const { user } = useAuth();
 
-  const routeKey = `${level}/${lessonId}`;
+  const routeKey = `${user?.id || "guest"}/${level}/${lessonId}`;
   const [result, setResult] = useState(null);
   const lesson = result?.key === routeKey ? result.lesson : null;
   const allLessons = result?.key === routeKey ? result.allLessons : [];
@@ -68,9 +70,11 @@ const ReadingLessonPage = () => {
   // route transition before the next effect has started.
   useEffect(() => {
     let cancelled = false;
+    const controller = new AbortController();
+    setShowTranslation(false);
     const load = async () => {
       const [fetchedLesson, fetchedAll] = await Promise.all([
-        getReadingLessonById(lessonId, level),
+        getReadingLessonById(lessonId, level).then(row => arabicReading(row, controller.signal)),
         getReadingLessonsByLevel(level),
       ]);
       if (!cancelled) {
@@ -78,7 +82,7 @@ const ReadingLessonPage = () => {
       }
     };
     if (levels.includes(level)) load();
-    return () => { cancelled = true; };
+    return () => { cancelled = true; controller.abort(); };
   }, [level, lessonId, routeKey]);
 
   // Find current lesson index and neighbors
@@ -181,11 +185,11 @@ const ReadingLessonPage = () => {
                   {lesson.topic && <Chip tone="quiet">{lesson.topic}</Chip>}
                   <span className="flex items-center gap-1 font-data text-[0.6875rem] text-graphite">
                     <BookOpen className="w-3.5 h-3.5" />
-                    {lesson.wordCount} {isGerman ? 'Wörter' : 'words'}
+                    {readingWords(lesson.wordCount, isGerman)}
                   </span>
                   <span className="flex items-center gap-1 font-data text-[0.6875rem] text-graphite">
                     <Clock className="w-3.5 h-3.5" />
-                    {lesson.estimatedReadingTime} min
+                    {readingMinutes(lesson.estimatedReadingTime)}
                   </span>
                 </div>
               </div>
@@ -220,12 +224,16 @@ const ReadingLessonPage = () => {
               </Button>
             </div>
 
+            {lesson.arabicUnavailable && (
+              <p role="status" className="px-6 pt-4">تعذّر تحميل الترجمة العربية. يمكنك متابعة القراءة بالألمانية أو <button className="underline" onClick={() => window.location.reload()}>إعادة المحاولة</button>.</p>
+            )}
             {/* German Text */}
             <div className="p-6">
               <div className="max-w-prose">
                 {germanParagraphs.map((paragraph, index) => (
                   <p
                     key={index}
+                    lang="de"
                     className="text-ink leading-[1.8] mb-5 last:mb-0 font-body text-base sm:text-lg"
                   >
                     {paragraph}
@@ -237,7 +245,7 @@ const ReadingLessonPage = () => {
               {showTranslation && englishParagraphs.length > 0 && (
                 <div className="mt-6 pt-6 border-t border-rule animate-pop-in">
                   <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel mb-3">
-                    {isGerman ? 'Englische Übersetzung' : 'English Translation'}
+                    {typeof window !== 'undefined' && window.dmReviewLanguage === 'ar' ? (lesson.arabicUnavailable ? 'الترجمة الإنجليزية' : 'ترجمة النص') : isGerman ? 'Englische Übersetzung' : 'English Translation'}
                   </p>
                   <div className="max-w-prose">
                     {englishParagraphs.map((paragraph, index) => (

@@ -163,7 +163,7 @@ const ProfilePage = () => {
   const overallProgress = getOverallProgress();
 
   const memberSince = user?.created_at
-    ? new Date(user.created_at).toLocaleDateString(i18n.language === 'de' ? 'de-DE' : 'en-US', {
+    ? new Date(user.created_at).toLocaleDateString(typeof window !== 'undefined' && window.dmReviewLanguage === 'ar' ? 'ar' : i18n.language === 'de' ? 'de-DE' : 'en-US', {
         year: 'numeric',
         month: 'long',
         day: 'numeric',

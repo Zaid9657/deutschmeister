@@ -17,6 +17,7 @@ import { speechLine, t, useLessonLang } from '../../lib/lesson/strings.js';
 /** A checked response between every 2–3 lines. Position is owned/saved by the player. */
 export default function SceneStage({ stage, lektionId, itemIndex, onItemChange, results, onSayResult, onResult, onBack, onDone, names = {}, onNamesChange }) {
   const [lang] = useLessonLang();
+  const arabic = typeof window !== 'undefined' && window.dmReviewLanguage === 'ar';
   const [openGloss, setOpenGloss] = useState(null);
   const index = Math.min(Math.floor(itemIndex / SCENE_PHASES.length), stage.chunks.length - 1);
   const phase = SCENE_PHASES[itemIndex % SCENE_PHASES.length];
@@ -53,12 +54,13 @@ export default function SceneStage({ stage, lektionId, itemIndex, onItemChange, 
           <Card className="rounded-3xl border border-nacht-rule p-4">
             <p className="font-data text-xs text-nacht-muted">{line.speaker}</p>
             <GlossLine line={line.de} lineIndex={line.index} lexicon={lexicon} lang={lang} openGloss={openGloss} setOpenGloss={setOpenGloss} />
-            {lang !== 'de' && <p className="mt-1 mb-3 text-sm text-graphite" lang="en">{line.en}</p>}
+            {arabic && phase === 'say' && <details className="dm-translation"><summary>عرض الترجمة</summary><p>{line.en}</p></details>}
+            {!arabic && lang !== 'de' && <p className="mt-1 mb-3 text-sm text-graphite" lang="en">{line.en}</p>}
             <PlayButton lektionId={lektionId} audioKey={`line-${line.index}`} text={line.de} />
           </Card>
         </li>)}
       </ol>}
-      {phase === 'meaning' && <CheckedChoice hintFirst key={chunk.meaning.id} item={chunk.meaning} lang={lang} onResult={onResult} onNext={next} />}
+      {phase === 'meaning' && <CheckedChoice translations={arabic ? chunk.lines : null} hintFirst key={chunk.meaning.id} item={chunk.meaning} lang={lang} onResult={onResult} onNext={next} />}
       {phase === 'say' && <div className="mt-5">
         <h1 className="mb-4 font-display text-3xl font-semibold text-siegel">{t('scene.say', lang)}</h1>
         {chunk.say.ownName && <label className="mb-4 block text-sm font-semibold text-nacht-text">

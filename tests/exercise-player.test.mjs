@@ -184,3 +184,9 @@ test('an exam hub whose band has a course on sale leads with that course', () =>
   assert.equal(stationFor('a2.2').coursePage, '/courses/a2-2/');
   assert.equal(stationFor('b1.2').status, 'ticket', 'B1.2 has a guided course distinct from the separate exam plan');
 });
+
+test('Arabic feedback cannot share a React key with the current input or appear before grading', () => {
+  assert.match(src, /arabic && answered && exercise\.question_de && exercise\.question_en/);
+  assert.match(src, /<details className="dm-translation" key=\{\x60translation-\$\{exercise\.id \?\? current\}/);
+  assert.match(src, /onAnswer\(opt === exercise\.correct_answer\)/);
+});

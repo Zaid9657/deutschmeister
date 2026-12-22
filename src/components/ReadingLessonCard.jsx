@@ -1,3 +1,4 @@
+import { readingWords, readingMinutes } from '../utils/readingLabels';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, Clock, CheckCircle, BookOpen } from 'lucide-react';
@@ -71,11 +72,11 @@ const ReadingLessonCard = ({ lesson, level, index, isCompleted }) => {
           <div className="flex flex-wrap items-center gap-4 mt-1 font-data text-[0.6875rem] text-graphite">
             <div className="flex items-center gap-1">
               <BookOpen className="w-3.5 h-3.5" />
-              <span>{lesson.wordCount} {isGerman ? 'Wörter' : 'words'}</span>
+              <span>{readingWords(lesson.wordCount, isGerman)}</span>
             </div>
             <div className="flex items-center gap-1">
               <Clock className="w-3.5 h-3.5" />
-              <span>{lesson.estimatedReadingTime} min</span>
+              <span>{readingMinutes(lesson.estimatedReadingTime)}</span>
             </div>
             <DifficultyDots difficulty={lesson.difficulty} />
             {isCompleted && (

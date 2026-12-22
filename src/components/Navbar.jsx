@@ -38,7 +38,10 @@ export default function Navbar() {
   const visible = NAV_GROUPS.flatMap((g) => g.items).filter((i) => i.auth === 'any' || (user ? i.auth === 'authed' : i.auth === 'anon'));
   const promoted = PROMOTED.map((key) => visible.find((i) => i.key === key)).filter(Boolean);
   const others = visible.filter((i) => !PROMOTED.includes(i.key));
-  const toggleLanguage = () => i18n.changeLanguage(isGerman ? 'en' : 'de');
+  const review = typeof window !== 'undefined' && window.dmReviewLanguage;
+  const arabic = review === 'ar';
+  const arabicSwitch = review && <button data-language-picker type="button" className="min-h-11 font-bold" onClick={() => window.dmSelectLanguage(arabic ? 'en' : 'ar')}>{arabic ? 'English' : 'العربية'}</button>;
+  const toggleLanguage = () => arabic ? window.dmSelectLanguage('de') : i18n.changeLanguage(isGerman ? 'en' : 'de');
   const handleSignOut = async () => {
     setUserMenuOpen(false);
     setIsOpen(false);
@@ -102,6 +105,7 @@ export default function Navbar() {
   </>;
   const supportLink = <Link to={SUPPORT_LINK.href}>{label(SUPPORT_LINK)}</Link>;
   const account = <>
+    {arabicSwitch}
     <button type="button" className="c4-language-button" onClick={toggleLanguage} aria-label={isGerman ? 'Switch to English' : 'Switch to German'}><Globe size={18} /></button>
     {user ? <div ref={userMenuRef} className="c4-account-menu"><button type="button" className="c4-language-button" aria-label={isGerman ? 'Konto' : 'Account'} aria-expanded={userMenuOpen} onClick={() => setUserMenuOpen(!userMenuOpen)}><User size={20} /></button>{userMenuOpen && <div className="c4-account-panel"><Link to="/profile">{isGerman ? 'Profil' : 'Profile'}</Link><a href="/pricing/">{isSubscribed ? 'AI Practice' : inTrial ? `${getTrialDaysRemaining()}d trial` : isGerman ? 'Preise' : 'Pricing'}</a>{supportLink}{isAdmin && <Link to="/admin"><ShieldCheck size={16} /> Admin</Link>}<button type="button" onClick={handleSignOut}><LogOut size={16} /> {isGerman ? 'Abmelden' : 'Log out'}</button></div>}</div>
       : <Link to="/login" state={{ from: location }}>{isGerman ? 'Anmelden' : 'Log in'}</Link>}
@@ -124,6 +128,7 @@ export default function Navbar() {
         </details>
         {isAdmin && <Link to="/admin">Admin</Link>}
         <div className="flex items-center justify-between border-t border-rule pt-3">
+          {arabicSwitch}
           <button type="button" className="min-h-11 font-bold" onClick={toggleLanguage}>{isGerman ? 'English' : 'Deutsch'}</button>
           <button type="button" className="min-h-11 font-bold" onClick={handleSignOut}>{isGerman ? 'Abmelden' : 'Log out'}</button>
         </div>

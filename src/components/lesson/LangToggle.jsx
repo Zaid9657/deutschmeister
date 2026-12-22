@@ -14,26 +14,28 @@ import { LESSON_LANGS, t, useLessonLang } from '../../lib/lesson/strings.js';
  */
 export default function LangToggle({ className = '' }) {
   const [lang, setLang] = useLessonLang();
+  const review = typeof window !== 'undefined' && window.dmReviewLanguage;
+  const arabic = review === 'ar';
   return (
-    <div
+    <div data-language-picker
       role="group"
       aria-label={t('lang.label', lang)}
       className={`inline-flex shrink-0 items-center rounded-pill border border-rule bg-white p-0.5 ${className}`}
     >
       <Languages className="ml-1.5 h-3.5 w-3.5 text-graphite" aria-hidden="true" />
-      {LESSON_LANGS.map((code) => {
-        const on = lang === code;
+      {(review ? [...LESSON_LANGS, 'ar'] : LESSON_LANGS).map((code) => {
+        const on = (arabic ? 'ar' : lang) === code;
         return (
           <button
             key={code}
             type="button"
-            onClick={() => setLang(code)}
+            onClick={() => arabic || code === 'ar' ? window.dmSelectLanguage(code) : setLang(code)}
             aria-pressed={on}
             className={`min-h-[1.75rem] min-w-[2rem] rounded-pill px-2 py-1 font-data text-[0.6875rem] font-bold uppercase tracking-[0.08em] transition-colors duration-100 motion-reduce:transition-none ${
               on ? 'bg-siegel text-white' : 'text-graphite hover:text-siegel-deep'
             }`}
           >
-            {t(`lang.${code}`, lang)}
+            {code === 'ar' ? 'العربية' : t(`lang.${code}`, lang)}
           </button>
         );
       })}

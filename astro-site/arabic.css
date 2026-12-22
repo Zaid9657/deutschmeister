@@ -1,0 +1,35 @@
+html[dir=rtl] :is(h1,h2,h3,h4,p,a,span,label,button,summary,li,th,td,input,select) {
+  letter-spacing: normal;
+  text-transform: none;
+}
+html[dir=rtl] :is(h1,h2,h3,h4) { line-height: 1.35; }
+html[dir=rtl] :is(p,li) { line-height: 1.65; }
+html[dir=rtl] :is(.text-left,table) { text-align: start; }
+html[dir=rtl] :is([lang=de],input[type=email],input[type=url],input[type=tel],.c4-brand,.c4-level-badge,[data-price-amount],.c4-lesson-number) {
+  direction: ltr;
+  unicode-bidi: isolate;
+  letter-spacing: normal;
+}
+html[dir=rtl] :is(.c4-dropdown-panel,.c4-account-panel,.c4-mobile-panel) { right:auto; left:0; }
+html[dir=rtl] .c4-nav-dropdown .c4-dropdown-panel { left:auto; right:0; }
+html[dir=rtl] .c4-button { white-space:normal; text-align:center; }
+html[dir=rtl] .c4-wrap :is(p,h1,h2,h3) { overflow-wrap:anywhere; }
+html[dir=rtl] [lang=en]:not([hreflang]) { unicode-bidi: isolate; }
+/* Photos, their fades and the overlay cards share physical coordinates. */
+html[dir=rtl] :is(.c4-home-hero,.c4-level-hero,.c4-pricing-hero,.c4-courses-hero,.c4-level-close) { direction:ltr; }
+html[dir=rtl] :is(.c4-home-hero,.c4-level-hero,.c4-pricing-hero,.c4-courses-hero,.c4-level-close) > :not(img) { direction:rtl; }
+html[dir=rtl] .c4-offers-illustrated .c4-offer > img { right:auto; left:-.5rem; border-radius:0 7rem 7rem 0; }
+html[dir=rtl] .c4-checks li { padding-left:0; padding-right:1.35rem; }
+html[dir=rtl] .c4-checks li::before { left:auto; right:0; }
+html[dir=rtl] .c4-home-hero .c4-button { line-height:1.55; }
+html[dir=rtl] .c4-exercise input { direction:ltr; }
+html[dir=rtl] .c4-exercise input:placeholder-shown { direction:rtl; }
+html[dir=rtl] .c4-home-hero .c4-button span[aria-hidden] { transform:scaleX(-1); }
+html[dir=rtl] .dm-translation { margin-block:.4rem; font-size:.95rem; }
+html[dir=rtl] .dm-translation summary { cursor:pointer; font-weight:700; text-decoration:underline; text-underline-offset:.2em; }
+html[dir=rtl] .dm-translation[open] > p { display:block; }
+@media(min-width:641px) {
+  html[dir=rtl] .c4-home-art::after { background-size:165% 100%; }
+  html[dir=rtl] .c4-home-copy { padding-right:2rem; }
+  html[dir=rtl] .c4-home-hero { min-height:510px; }
+}

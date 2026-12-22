@@ -85,6 +85,9 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRe
         <Card tone="wash" className="p-5">
           <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel-deep">{t('pretest.first.listen', lang)}</p>
           <p className="mt-2 text-[1.125rem] font-semibold text-ink" lang="de">{pretest.model}</p>
+          {typeof window !== 'undefined' && window.dmReviewLanguage === 'ar' && pretest.model === 'Ich heiße Ana.' && (
+            <details className="dm-translation"><summary>عرض ترجمة المثال</summary><p>اسمي آنا.</p></details>
+          )}
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <button
               type="button"
