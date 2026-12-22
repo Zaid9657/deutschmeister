@@ -1,4 +1,5 @@
 ---
+import FreeLibrary from '../components/concept/FreeLibrary.astro';
 import Layout from '../layouts/Layout.astro';
 import { ORGANIZATION_FULL } from '../data/organization.js';
 import Scene from '../components/concept/Scene.astro';
@@ -40,6 +41,7 @@ const jsonLd = [
       </div>
       <FirstStop />
     </section>
+    <FreeLibrary />
     <Benefits />
     <section class="c4-wrap c4-scenes" id="how-it-works" aria-label="German for the situations you live" data-track-view="offer">
       {scenes.map((scene) => <article class="c4-scene-row" data-c4-reveal>
