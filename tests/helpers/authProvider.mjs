@@ -46,7 +46,9 @@ export function authHarness({ hash = '', signOutResults = [], storage = new Map(
       getSession: async () => ({ data: { session: null } }),
       signOut: async (options) => {
         calls.push(['signOut', options ? { ...options } : null]); // copied into this realm for deepEqual
-        return signOutQueue.shift() ?? { error: null };
+        const result = signOutQueue.shift() ?? { error: null };
+        if (result instanceof Error) throw result;
+        return result;
       },
       signUp: async () => ({ data: null, error: null }),
       signInWithPassword: async () => ({ data: null, error: null }),
@@ -65,6 +67,7 @@ export function authHarness({ hash = '', signOutResults = [], storage = new Map(
 
   const authContext = script('src/contexts/AuthContext.jsx')
     .replace(/return \(\s*<AuthContext\.Provider[\s\S]*?<\/AuthContext\.Provider>\s*\);/, 'return value;');
+  const signOutFallback = script('src/lib/signOutFallback.js');
   const auditLogger = client ? script('src/lib/auditLogger.js') : '';
   const fakeAudit = client ? {} : {
     logAuditEvent: (type, detail, options) => {
@@ -74,7 +77,7 @@ export function authHarness({ hash = '', signOutResults = [], storage = new Map(
     AUDIT_EVENTS: { LOGIN: 'auth.login', LOGOUT: 'auth.logout', SIGNUP: 'auth.signup', PASSWORD_CHANGED: 'auth.password_changed' },
   };
 
-  const provider = vm.runInNewContext(`${auditLogger}\n${authContext}\nAuthProvider;`, {
+  const provider = vm.runInNewContext(`${signOutFallback}\n${auditLogger}\n${authContext}\nAuthProvider;`, {
     createContext: () => ({}),
     useContext: () => ({}),
     useState(initial) {
