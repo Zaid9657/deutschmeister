@@ -782,15 +782,23 @@ const POOL_LOADERS = {
 export default function LessonPlayerPage() {
   const { level, nr } = useParams();
   const curriculum = curriculumFor(level);
-  const [pool, setPool] = useState(null);
-  const [poolError, setPoolError] = useState(null);
   const lektionNr = Number(nr);
   const lektion = curriculum ? (curriculum.lektionen || []).find((l) => l.nr === lektionNr) : null;
   const [lang] = useLessonLang();
   useScreenTitle(lektion && `${t('player.lesson', lang, { nr: lektion.nr })}: ${lektion.title} · ${curriculum.code}`, lang);
 
+  if (!curriculum) return <FullPageRedirect to="/courses/" />;
+  if (!lektion) return <Navigate to={courseHome(curriculum.level)} replace />;
+  // A different level must wait for its own pool on the very first render.
+  // Within one level the downloaded pool can be reused across lessons.
+  return <LessonPool key={curriculum.level} curriculum={curriculum} lektion={lektion} />;
+}
+
+function LessonPool({ curriculum, lektion }) {
+  const [pool, setPool] = useState(null);
+  const [poolError, setPoolError] = useState(null);
+
   useEffect(() => {
-    if (!curriculum) return undefined;
     let cancelled = false;
     const load = POOL_LOADERS[String(curriculum.level).toLowerCase()];
     if (!load) {
@@ -803,8 +811,6 @@ export default function LessonPlayerPage() {
     return () => { cancelled = true; };
   }, [curriculum]);
 
-  if (!curriculum) return <FullPageRedirect to="/courses/" />;
-  if (!lektion) return <Navigate to={courseHome(curriculum.level)} replace />;
   // A pool that did not load is not a Lektion without practice (2026-10-25 cross-check, LSN-04): it
   // used to render one — no practice stage, a score over the few derived answers, the completion and
   // even Gold recorded. It goes to the app's ErrorBoundary instead: a chunk missing after a deploy
