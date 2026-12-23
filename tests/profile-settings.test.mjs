@@ -79,6 +79,14 @@ test('the field writes once, on blur or Enter, and only what may be saved', () =
   assert.match(src, /const examDateValid = examDateDraft === null \|\| examDateToSave\(examDateDraft\) !== undefined;/);
 });
 
+test('a rejected goal save unlocks the settings and tells the learner to retry', () => {
+  const save = piece(/ {2}const saveGoalField = async \(fields\) => \{[\s\S]*?\n {2}\};/, 'saveGoalField');
+  assert.match(save, /try\s*\{/);
+  assert.match(save, /catch\s*(?:\([^)]*\))?\s*\{/);
+  assert.match(save, /finally\s*\{[\s\S]*setSavingGoal\(false\)/);
+  assert.match(src, /\{goalSaveError && \([\s\S]*role="alert"[\s\S]*Try again/);
+});
+
 test('the deletion email check ignores case and surrounding spaces', () => {
   const expr = piece(/const emailMatches = [^;]*;/, 'emailMatches');
   const matches = (typed, email) => vm.runInNewContext(`${expr}\nemailMatches;`, { user: { email }, deleteEmail: typed });

@@ -53,13 +53,21 @@ const ProfilePage = () => {
   // Exam goal settings (profiles.exam_track/exam_date/daily_goal_target —
   // client-writable preferences, renovation Phase 4a).
   const [savingGoal, setSavingGoal] = useState(false);
+  const [goalSaveError, setGoalSaveError] = useState('');
   const saveGoalField = async (fields) => {
-    if (!user) return;
+    if (!user || savingGoal) return;
+    setGoalSaveError('');
     setSavingGoal(true);
-    const { error } = await supabase.from('profiles').update(fields).eq('id', user.id);
-    if (error) console.error('goal save failed:', error.message);
-    await refreshSubscription();
-    setSavingGoal(false);
+    try {
+      const { error } = await supabase.from('profiles').update(fields).eq('id', user.id);
+      if (error) throw error;
+      await refreshSubscription();
+    } catch (error) {
+      console.error('goal save failed:', error?.message || error);
+      setGoalSaveError('Couldn’t save your learning goal. Try again.');
+    } finally {
+      setSavingGoal(false);
+    }
   };
   // The exam date is typed into a draft and saved once — on blur or Enter —
   // and only when it is a real date (examDateToSave), never per keystroke.
@@ -342,6 +350,11 @@ const ProfilePage = () => {
                 <span className="font-bold text-ink">Exam goal</span>
                 {savingGoal && <span className="font-data text-xs text-graphite">Saving…</span>}
               </div>
+              {goalSaveError && (
+                <p role="alert" className="mb-3 text-sm font-semibold text-accent-himbeer-ink">
+                  Couldn’t save your learning goal. Try again.
+                </p>
+              )}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <span className="block text-xs text-graphite mb-2">Which exam?</span>
@@ -352,6 +365,7 @@ const ProfilePage = () => {
                       tone={examTrackValue === 'none' ? 'label' : 'quiet'}
                       role="radio"
                       aria-checked={examTrackValue === 'none'}
+                      disabled={savingGoal}
                       onClick={() => saveGoalField({ exam_track: 'none' })}
                     >
                       Just learning — no exam
@@ -364,6 +378,7 @@ const ProfilePage = () => {
                         tone={examTrackValue === track.key ? 'label' : 'quiet'}
                         role="radio"
                         aria-checked={examTrackValue === track.key}
+                        disabled={savingGoal}
                         onClick={() => saveGoalField({ exam_track: track.key })}
                       >
                         {track.nameDe}
@@ -380,6 +395,7 @@ const ProfilePage = () => {
                     onChange={(e) => setExamDateDraft(e.target.value)}
                     onBlur={saveExamDate}
                     onKeyDown={(e) => { if (e.key === 'Enter') saveExamDate(); }}
+                    disabled={savingGoal}
                     aria-invalid={!examDateValid}
                     aria-describedby={examDateValid ? undefined : 'profile-exam-date-hint'}
                     className={FIELD}
@@ -410,6 +426,7 @@ const ProfilePage = () => {
                     tone={dailyGoalValue === n ? 'label' : 'quiet'}
                     role="radio"
                     aria-checked={dailyGoalValue === n}
+                    disabled={savingGoal}
                     onClick={() => saveGoalField({ daily_goal_target: Number(n) })}
                   >
                     {n} activit{n === 1 ? 'y' : 'ies'} a day
