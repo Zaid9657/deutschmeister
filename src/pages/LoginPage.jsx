@@ -170,14 +170,21 @@ const LoginPage = () => {
     if (!email || waiting || resendState === 'sending') return;
     setError('');
     setResendState('sending');
-    const { error: resendError } = await supabase.auth.resend({
-      type: 'signup',
-      email,
-      options: {
-        emailRedirectTo: `${window.location.origin}/login`,
-        ...(AUTH_CONTINUITY_ENABLED ? { emailRedirectTo: confirmationEmailRedirect(window.location.origin, from) } : {}),
-      },
-    });
+    let result;
+    try {
+      result = await supabase.auth.resend({
+        type: 'signup',
+        email,
+        options: {
+          emailRedirectTo: `${window.location.origin}/login`,
+          ...(AUTH_CONTINUITY_ENABLED ? { emailRedirectTo: confirmationEmailRedirect(window.location.origin, from) } : {}),
+        },
+      });
+    } catch {
+      // A rejected network request is not a send. Let the learner retry.
+      result = { error: { message: 'We could not resend the link. Check your connection and try again.' } };
+    }
+    const { error: resendError } = result;
     if (resendError) {
       const refusal = resendRefusal(resendError, resendRefused?.untimed ?? 0);
       setResendRefused(refusal);
@@ -333,6 +340,7 @@ const LoginPage = () => {
 
           {error && (
             <motion.div
+              role="alert"
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               className="mb-6 flex items-center gap-3 rounded-clay bg-accent-himbeer-wash px-4 py-3 text-accent-himbeer-ink"
