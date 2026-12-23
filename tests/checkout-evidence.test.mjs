@@ -30,3 +30,38 @@ test('a matching old course opens the course without reporting a new purchase', 
   }
   assert.match(page, /if \(previousAccess\) \{[\s\S]*?safeRemove\('dm_checkout_pending'[\s\S]*?return;\s*\}[\s\S]*?consumeCheckoutSuccess\(\)/);
 });
+
+test('an active account alone is never evidence of a new payment on return', () => {
+  const body = page.slice(page.indexOf('  const RECENT_MS'), page.indexOf('  const firstLevel')) +
+    page.slice(page.indexOf('  const verified ='), page.indexOf('  // The polling loop below'));
+  const now = Date.now();
+  const iso = age => new Date(now - age).toISOString();
+  const plan = { plan_type: 'monthly', status: 'active', subscription_start: iso(1000), lemonsqueezy_subscription_id: 'sub-test' };
+  const order = { product_key: 'course_a1_2', status: 'active', created_at: iso(1000) };
+  const oldPlan = { ...plan, subscription_start: iso(3600000) };
+  const rows = [
+    [null, null, [], false],
+    [null, oldPlan, [], false],
+    [null, oldPlan, [{ ...order, created_at: iso(3600000) }], false],
+    [null, oldPlan, [{ ...order, status: 'refunded' }], false],
+    [null, oldPlan, [{ ...order, created_at: iso(-3600000) }], false],
+    [null, oldPlan, [{ ...order, product_key: 'unknown' }], false],
+    [null, oldPlan, [order], true],
+    [null, plan, [], true],
+    ['monthly', plan, [], true],
+    ['monthly', oldPlan, [order], false],
+    ['yearly', plan, [], false],
+    ['monthly', { ...plan, status: 'on_trial' }, [], false],
+    ['monthly', { ...plan, plan_type: 'course' }, [order], false],
+    ['monthly', { ...plan, lemonsqueezy_subscription_id: null }, [], false],
+    ['monthly', { ...plan, lemonsqueezy_subscription_id: 7 }, [], false],
+    ['course_a1_2', plan, [], false],
+  ];
+  for (const [pendingProduct, subscription, purchases, expected] of rows) {
+    const verified = vm.runInNewContext(body + '\n;verified', {
+      pendingProduct, subscription, purchases, ownedPurchases, courseForProduct,
+      isRecurringProduct, checkoutEntitlementConfirmed, hasActiveSubscription: () => true,
+    });
+    assert.equal(verified, expected, JSON.stringify({ pendingProduct, subscription, purchases }));
+  }
+});

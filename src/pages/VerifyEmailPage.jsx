@@ -1,6 +1,7 @@
 import { AUTH_CONTINUITY_ENABLED } from '../lib/authContinuityFlag.js';
 import { confirmationEmailRedirect, authEntryPath, confirmationDestinationLabel } from '../lib/confirmationContinuity.js';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
+import { resendRefusal, RESEND_COOLDOWN_SECONDS } from '../lib/signupConfirmation.js';
 import { postAuthPath } from '../lib/buyIntent';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -22,14 +23,85 @@ import { purchaseStory } from '../lib/purchaseStory.js';
 import PurchaseSummary from '../components/PurchaseSummary.jsx';
 import { usePriceNow } from '../components/CoursePrice.jsx';
 
+// Keep the timer and notices scoped to the current address. A session
+// change remounts this panel without carrying a previous address's refusal.
+function ResendConfirmation({ user }) {
+  const [resendState, setResendState] = useState('idle');
+  const [cooldown, setCooldown] = useState(0);
+  const [lastRefusal, setRefusal] = useState(null);
+
+  useEffect(() => {
+    if (cooldown <= 0) return undefined;
+    const tick = setTimeout(() => setCooldown((seconds) => seconds - 1), 1000);
+    return () => clearTimeout(tick);
+  }, [cooldown]);
+
+  const handleResend = async () => {
+    if (!user?.email || cooldown > 0 || resendState === 'sending') return;
+    setResendState('sending');
+    let result;
+    try {
+      result = await supabase.auth.resend({
+        type: 'signup',
+        email: user.email,
+        options: {
+          emailRedirectTo: `${window.location.origin}/login`,
+          ...(AUTH_CONTINUITY_ENABLED ? { emailRedirectTo: confirmationEmailRedirect(window.location.origin, postAuthPath()) } : {}),
+        },
+      });
+    } catch (error) {
+      result = { error: error || true };
+    }
+    if (result.error) {
+      const refusal = resendRefusal(result.error, lastRefusal?.untimed ?? 0);
+      setRefusal(refusal);
+      setCooldown(refusal?.wait ?? 0);
+      setResendState(refusal ? 'waiting' : 'error');
+      return;
+    }
+    setRefusal(null);
+    setCooldown(RESEND_COOLDOWN_SECONDS);
+    setResendState('sent');
+    trackVerificationEmailResent();
+  };
+
+  return (
+    <>
+      {resendState === 'sent' && (
+        <p role="status" className="flex items-center gap-2 rounded-clay bg-accent-limette-wash px-4 py-3 text-sm font-semibold text-accent-limette-ink">
+          <CheckCircle2 className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+          Erneut gesendet. Verwenden Sie den Link in der neuesten E-Mail.
+        </p>
+      )}
+      {resendState === 'waiting' && cooldown > 0 && (
+        <p role="status" className="rounded-clay bg-siegel-wash px-4 py-3 text-sm font-semibold text-siegel-deep">
+          {lastRefusal.limitReached
+            ? 'The confirmation email limit has been reached. Please try again later.'
+            : 'Check your inbox and spam folder for the latest link before requesting another email.'}
+        </p>
+      )}
+      {resendState === 'error' && (
+        <p role="alert" className="flex items-center gap-2 rounded-clay bg-accent-himbeer-wash px-4 py-3 text-sm font-semibold text-accent-himbeer-ink">
+          <AlertCircle className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+          We couldn’t resend the link. Check your connection and try again.
+        </p>
+      )}
+      <Button onClick={handleResend} variant="secondary" disabled={cooldown > 0 || resendState === 'sending'} size="lg" className="w-full">
+        {resendState === 'sending' ? (
+          <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+        ) : (
+          <RefreshCw className="h-5 w-5" aria-hidden="true" />
+        )}
+        {cooldown > 0 ? `Resend in ${cooldown} s` : 'Keine E-Mail erhalten? Erneut senden'}
+      </Button>
+    </>
+  );
+}
+
 const VerifyEmailPage = () => {
   const navigate = useNavigate();
   const purchase = purchaseStory(peekBuyIntent(), usePriceNow());
   const { user, isEmailVerified, signOut } = useAuth();
-  const [resending, setResending] = useState(false);
-  const [resent, setResent] = useState(false);
-  const [error, setError] = useState('');
-
   useEffect(() => { trackVerificationPageViewed(); }, []);
 
   useEffect(() => {
@@ -60,32 +132,6 @@ const VerifyEmailPage = () => {
     return () => clearInterval(interval);
   }, [user, isEmailVerified, navigate]);
 
-  const handleResend = useCallback(async () => {
-    if (!user?.email || resending) return;
-    setResending(true);
-    setError('');
-    setResent(false);
-    // The link must land on /login, where supabase-js reads the session out of
-    // the URL and the learner is sent on, as signUp's link and the /login and
-    // /signup resends do. Without emailRedirectTo GoTrue uses the Site URL (the
-    // Astro homepage, which reads no session): confirmed, but signed out.
-    const { error: resendError } = await supabase.auth.resend({
-      type: 'signup',
-      email: user.email,
-      options: {
-        emailRedirectTo: `${window.location.origin}/login`,
-        ...(AUTH_CONTINUITY_ENABLED ? { emailRedirectTo: confirmationEmailRedirect(window.location.origin, postAuthPath()) } : {}),
-      },
-    });
-    setResending(false);
-    if (resendError) {
-      setError(resendError.message);
-    } else {
-      setResent(true);
-      trackVerificationEmailResent();
-    }
-  }, [user?.email, resending]);
-
   const handleSignOut = async () => {
     await signOut();
     navigate('/signup', { replace: true });
@@ -115,7 +161,7 @@ const VerifyEmailPage = () => {
           <p className="text-graphite mb-2">
             We sent the confirmation link to this address:
           </p>
-          <p className="font-data text-[0.8125rem] font-semibold text-siegel-deep mb-6">{user.email}</p>
+          <p className="font-data text-[0.8125rem] font-semibold text-siegel-deep mb-6 break-all">{user.email}</p>
 
           <p className="text-sm text-graphite mb-6">
             Open the email with the subject &ldquo;Confirm your DeutschMeister account&rdquo; and click the confirmation link in it. Check your spam folder too. This page updates automatically.
@@ -130,39 +176,8 @@ const VerifyEmailPage = () => {
             <p className="mb-4 text-sm text-graphite">After that: {confirmationDestinationLabel(postAuthPath())}.</p>
           )}
 
-          {resent && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-4 flex items-center justify-center gap-2 rounded-clay bg-accent-limette-wash px-4 py-3 text-sm font-semibold text-accent-limette-ink"
-            >
-              <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-              Erneut gesendet. Verwenden Sie den Link in der neuesten E-Mail.
-            </motion.div>
-          )}
-
-          {error && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-4 flex items-center justify-center gap-2 rounded-clay bg-accent-himbeer-wash px-4 py-3 text-sm font-semibold text-accent-himbeer-ink"
-            >
-              <AlertCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
-              {error}
-            </motion.div>
-          )}
-
           <div className="flex flex-col gap-3">
-            {/* The primary instruction is to open the confirmation link; resend is recovery. */}
-            <Button onClick={handleResend} variant="secondary" disabled={resending} size="lg" className="w-full">
-              {resending ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : (
-                <RefreshCw className="w-5 h-5" />
-              )}
-              Keine E-Mail erhalten? Erneut senden
-            </Button>
-
+            <ResendConfirmation key={user.email} user={user} />
             <Button onClick={handleSignOut} variant="secondary" size="lg" className="w-full">
               <LogOut className="w-4 h-4" />
               Sign out and use a different email

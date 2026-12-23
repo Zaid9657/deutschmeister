@@ -71,19 +71,27 @@ const SubscriptionSuccessPage = () => {
   // a course order, so a course purchase keeps the plain refresh (ACC-10).
   const canRecover = !pendingProduct || isRecurringProduct(pendingProduct);
 
-  // A one-time course purchase lands here too. The most recent purchase, if it
-  // is minutes old, is what was just bought — so the page shows that ticket
-  // rather than a subscription the buyer may not have. An older purchase on
-  // the account is not "just bought" and falls through to the AI Practice copy.
+  // A redirect may lack the session marker, for example after a reload.
+  // Access from an older plan or a course's AI window is not a new sale.
   const RECENT_MS = 30 * 60 * 1000;
+  const now = Date.now();
+  const recent = (at) => {
+    const age = now - Date.parse(at);
+    return age >= 0 && age < RECENT_MS;
+  };
   const expectedCourse = pendingProduct && !isRecurringProduct(pendingProduct);
-  const latestPurchase = ownedPurchases(purchases).filter((p) => !expectedCourse || p.product_key === pendingProduct).sort(
-    (a, b) => new Date(b.created_at) - new Date(a.created_at),
-  )[0];
-  const justBought =
-    latestPurchase && Date.now() - new Date(latestPurchase.created_at).getTime() < RECENT_MS
-      ? latestPurchase
-      : null;
+  const justBought = ownedPurchases(purchases)
+    .filter((p) => (!pendingProduct || p.product_key === pendingProduct)
+      && (courseForProduct(p.product_key) || p.product_key === 'telc_b1_komplett')
+      && recent(p.created_at))
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0];
+  const newPlan = !expectedCourse && Boolean(
+    subscription?.status === 'active' && typeof subscription.lemonsqueezy_subscription_id === 'string'
+    && subscription.lemonsqueezy_subscription_id.trim()
+    && isRecurringProduct(subscription.plan_type)
+    && (!pendingProduct || subscription.plan_type === pendingProduct)
+    && recent(subscription.subscription_start) && hasActiveSubscription()
+  );
   // A matching older order or bundle proves access, not a new payment.
   const ticketKey = expectedCourse ? pendingProduct : pendingProduct ? null : justBought?.product_key;
   const courseBought = ticketKey ? courseForProduct(ticketKey) : null;
@@ -96,8 +104,8 @@ const SubscriptionSuccessPage = () => {
   // reading the mount-time `subscription = null` and every payer fell through
   // to the "may take a moment" branch).
   const verified = pendingProduct
-    ? checkoutEntitlementConfirmed(pendingProduct, { isSubscribed: hasActiveSubscription(), purchases })
-    : hasActiveSubscription() || Boolean(justBought);
+    ? checkoutEntitlementConfirmed(pendingProduct, { isSubscribed: newPlan, purchases })
+    : newPlan || Boolean(justBought);
   const previousAccess = Boolean(verified && expectedCourse && !justBought);
   // The polling loop below reads this between refreshes, so it stops the
   // moment access lands instead of re-reading three tables five times (ACC-11).

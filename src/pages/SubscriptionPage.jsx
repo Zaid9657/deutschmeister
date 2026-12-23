@@ -119,6 +119,7 @@ const SubscriptionPage = () => {
   useEffect(() => {
     return () => {
       if (pollRef.current) clearInterval(pollRef.current);
+      pollRef.current = null;
     };
   }, []);
 
@@ -145,7 +146,9 @@ const SubscriptionPage = () => {
   const canBuyLevel = levelCourses.some(
     (c) => !courseSeat && c.variantId && !c.comingSoon && !ownsCheckoutProduct(c.key, purchases)
   );
-  const heading = subscriptionHeadingCopy({ isSubscribed, inTrial, daysLeft, canBuyLevel, paymentFailed, checkout }, isGerman);
+  const checkoutSeat = Boolean(checkout && courseSeat && LEMONSQUEEZY_CONFIG.levelCourses[checkout.key]);
+  const checkoutAvailable = checkoutSeat || Boolean(checkout && ownsCheckoutProduct(checkout.key, purchases));
+  const heading = subscriptionHeadingCopy({ isSubscribed, inTrial, daysLeft, canBuyLevel, paymentFailed, checkout, checkoutAvailable }, isGerman);
 
   // The level a guard just refused (state.from): its course leads the offers
   // when it is on sale and not owned yet (ACC-13). Copy and order only.
@@ -184,16 +187,28 @@ const SubscriptionPage = () => {
     setPendingProduct(productKey);
     setVerifying(true);
     setVerifyMessage('');
-    let count = 0;
-    pollRef.current = setInterval(async () => {
-      count += 1;
-      await refreshSubscription(); // reloads subscription AND purchases
-      if (count >= 20) {
-        clearInterval(pollRef.current);
-        pollRef.current = null;
-        setVerifying(false);
+    // SubscriptionContext accepts only the latest read. Starting a new one
+    // every 3s can discard every response on a slow connection. Count elapsed
+    // ticks even when busy, and let the last bounded read finish before retry.
+    let ticks = 0;
+    let reading = false;
+    const timer = setInterval(async () => {
+      if (pollRef.current !== timer) return;
+      ticks += 1;
+      if (reading) return;
+      reading = true;
+      try {
+        await refreshSubscription();
+      } finally {
+        reading = false;
+        if (ticks >= 20 && pollRef.current === timer) {
+          clearInterval(timer);
+          pollRef.current = null;
+          setVerifying(false);
+        }
       }
     }, 3000);
+    pollRef.current = timer;
   };
 
   // Resume a checkout that signup interrupted: /pricing/ stored the product
@@ -246,7 +261,7 @@ const SubscriptionPage = () => {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-paper pt-24 pb-12 px-4 font-body">
-      <SEO title={checkout ? `Checkout: ${checkout.name}` : 'Courses and purchases'} description={checkout ? 'Continue to payment for your chosen course.' : 'Buy a course once or manage your purchases.'} path="/subscription" noindex />
+      <SEO title={checkout ? heading.title : 'Courses and purchases'} description={checkout ? heading.lead : 'Buy a course once or manage your purchases.'} path="/subscription" noindex />
       <Aurora />
       <div className="relative max-w-4xl mx-auto">
         {/* Header */}
@@ -273,13 +288,17 @@ const SubscriptionPage = () => {
         {checkout && (
           <Card className="mx-auto mb-8 max-w-xl p-6" data-course-checkout>
             <h2 className="font-display text-xl text-ink">{checkout.name}</h2>
-            <p className="mt-3 text-base leading-relaxed text-ink">{checkout.priceLine}</p>
-            <p className="mt-2 text-xs text-graphite" data-price-tax-note>{PRICE_TAX_NOTE}</p>
-            <p className="mt-4 text-sm leading-relaxed text-graphite">{COURSE_PAYMENT_REASSURANCE}</p>
-            <p className="mt-2 text-sm text-graphite">{checkout.proDays} days of AI tools included.</p>
-            {courseSeat && LEMONSQUEEZY_CONFIG.levelCourses[checkout.key] ? (
+            {!checkoutAvailable && (
+              <>
+                <p className="mt-3 text-base leading-relaxed text-ink">{checkout.priceLine}</p>
+                <p className="mt-2 text-xs text-graphite" data-price-tax-note>{PRICE_TAX_NOTE}</p>
+                <p className="mt-4 text-sm leading-relaxed text-graphite">{COURSE_PAYMENT_REASSURANCE}</p>
+                <p className="mt-2 text-sm text-graphite">{checkout.proDays} days of AI tools included.</p>
+              </>
+            )}
+            {checkoutSeat ? (
               <Button to="/course/edition" className="mt-5 w-full">Open my courses</Button>
-            ) : ownsCheckoutProduct(checkout.key, purchases) ? (
+            ) : checkoutAvailable ? (
               <Button to={checkout.levels.length ? ownedLevelHref(checkout.levels[0], hasLevelAccess) : checkout.home} className="mt-5 w-full">Open your course</Button>
             ) : checkoutTarget?.variantId ? (
               <>
@@ -576,7 +595,7 @@ const SubscriptionPage = () => {
 
         {/* A code is for the few who have one: behind a disclosure, below the
             offers (ACC-13). The server validates it against the selected offer. */}
-        {user && (!checkout || checkout.levels.length > 0) && !isLaunchActive(priceNow) ? (
+        {user && !checkoutAvailable && (!checkout || checkout.levels.length > 0) && !isLaunchActive(priceNow) ? (
           <details className="mb-12 text-center">
             <summary className="cursor-pointer text-sm font-bold text-siegel transition-colors hover:text-siegel-deep">
               {isGerman ? 'Haben Sie einen Gutscheincode?' : 'Have a code?'}

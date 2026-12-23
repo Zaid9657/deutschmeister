@@ -42,7 +42,9 @@ const LoginPage = () => {
     else routerNavigate(to, options);
   }, [routerNavigate]);
   const location = useLocation();
-  const purchase = purchaseStory(peekBuyIntent(location.search || location.state?.from?.search), usePriceNow());
+  const checkoutElsewhere = location.state?.checkoutElsewhere === true;
+  const priceNow = usePriceNow();
+  const purchase = checkoutElsewhere ? null : purchaseStory(peekBuyIntent(location.search || location.state?.from?.search), priceNow);
   const { signIn, user, loading: authLoading } = useAuth();
   const [searchParams] = useSearchParams();
   const timedOut = searchParams.get('reason') === 'timeout';
@@ -105,9 +107,22 @@ const LoginPage = () => {
   // explicit sign-out path awaits signOut() before navigating here, so this
   // never bounces a user who just logged out.
   useEffect(() => {
+    // A replacement link signs in both tabs. Only the fresh /login load
+    // should resume checkout. Keep the recovery tab passive even after the
+    // other tab consumes the shared intent and this one regains focus.
+    if (checkoutElsewhere) {
+      if (!authLoading && !user) navigate('/login', { replace: true });
+      return;
+    }
+    if (unconfirmed && !authLoading && user && from.startsWith('/subscription?buy=')) {
+      // Replace this entry so a lingering ?buy or state.from cannot restore
+      // the intent on refocus or reload. Keep the shared intent for /login.
+      navigate('/login', { replace: true, state: { checkoutElsewhere: true } });
+      return;
+    }
     if (AUTH_CONTINUITY_ENABLED && !authLoading && user) setReturnPath(from);
     if (!authLoading && user) navigate(from, { replace: true });
-  }, [authLoading, user, from, navigate]);
+  }, [authLoading, user, from, navigate, unconfirmed, checkoutElsewhere]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -175,6 +190,28 @@ const LoginPage = () => {
       setResendState('sent');
     }
   };
+
+  if (checkoutElsewhere && user) {
+    return (
+      <div className="mx-auto max-w-lg px-4 pt-20 sm:pt-28">
+        <SEO title="Signed in" path="/login" noindex />
+        <Card className="p-6 text-center sm:p-10">
+          <div role="status">
+            <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-siegel" aria-hidden="true" />
+            <h1 className="font-display text-3xl font-semibold text-ink">You’re signed in</h1>
+            <p className="mt-3 leading-relaxed text-graphite">
+              Continue checkout in the tab where you opened your confirmation link.
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-graphite">
+              Closed that tab? Check your purchases before trying again.
+            </p>
+          </div>
+          <Button to="/subscription" className="mt-6 w-full">View courses and purchases</Button>
+          <Link to="/dashboard" className={`mt-2 inline-flex min-h-11 items-center ${TEXT_LINK}`}>Go to dashboard</Link>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="relative mx-auto flex min-h-screen max-w-6xl items-start justify-center gap-12 bg-paper px-4 pb-12 pt-20 font-body sm:px-6 sm:pt-24 lg:pt-28">
