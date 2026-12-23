@@ -117,7 +117,10 @@ test('resumption waits for billing, prevents repeat purchases, and keeps the che
     if (!context.billingVerified || context.subLoading || !context.user || !target.variantId) assert.equal(cleared.length, 0);
   }
   assert.doesNotMatch(page, /setSearchParams\(\{\}/);
-  assert.match(page, /title=\{checkout \? `Checkout: \$\{checkout\.name\}` : 'Courses and purchases'\}/);
+  assert.match(page, /title=\{checkout \? heading\.title : 'Courses and purchases'\}/);
+  assert.match(page, /description=\{checkout \? heading\.lead : /);
+  assert.match(page, /const checkoutAvailable = checkoutSeat \|\| Boolean\(checkout && ownsCheckoutProduct\(checkout.key, purchases\)\)/);
+  assert.match(page, /data-course-checkout[\s\S]*!checkoutAvailable && \([\s\S]*checkout\.priceLine[\s\S]*COURSE_PAYMENT_REASSURANCE[\s\S]*<\/>/);
   assert.match(page, /data-course-checkout[\s\S]*checkout\.priceLine[\s\S]*Continue to payment/);
   assert.match(page, /disabled=\{subLoading \|\| verifying \|\| !billingVerified \|\| reloading\}/);
   assert.match(page, /!checkout && visibleLevelCourses\.length/);
@@ -226,6 +229,9 @@ test('the purchase heading takes priority over trial and subscription copy', () 
       assert.equal(en.title, `Checkout: ${checkout.name}`);
       assert.equal(en.lead, 'Continue to payment for your chosen course.');
       assert.match(subscriptionHeadingCopy(state, true).title, /^Kasse:/);
+      const available = { ...state, checkoutAvailable: true };
+      assert.match(subscriptionHeadingCopy(available, false).lead, /No further payment is needed/);
+      assert.match(subscriptionHeadingCopy(available, true).lead, /Eine weitere Zahlung ist nicht nötig/);
     }
   }
 });

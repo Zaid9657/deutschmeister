@@ -6,6 +6,7 @@
 // logs 2026-10-01/03: 4 of 4 new accounts tried a password login 6 to 14 s
 // after signing up and were refused "Email not confirmed"; 2 hit the 60 s
 // resend limit (429); 1 never confirmed.
+import { runInNewContext } from 'node:vm';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -123,8 +124,46 @@ test('only a session of the address the link went to moves the panel on', () => 
 
 test('/signup listens for the sign-in while the panel shows, and lets go of the listener', () => {
   const src = read('src/pages/SignupPage.jsx');
-  const effect = /useEffect\(\(\) => \{\s*if \(!sentTo\) return undefined;\s*const \{ data: \{ subscription \} \} = supabase\.auth\.onAuthStateChange\(\(_event, session\) => \{\s*if \(signedInAs\(session, sentTo\)\) navigate\(postAuthPath\(\), \{ replace: true \}\);\s*\}\);\s*return \(\) => subscription\.unsubscribe\(\);\s*\}, \[sentTo, navigate\]\);/;
-  assert.match(src, effect);
+  const effect = src.match(/useEffect\(\(\) => \{\s*if \(!sentTo\) return undefined;[\s\S]*?\}, \[sentTo, navigate\]\);/)?.[0];
+  assert.ok(effect);
+  const email = 'test@example.invalid';
+  for (const path of ['/subscription?buy=course_a1_2', '/dashboard', '/course/a1.1/l/1']) {
+    let listener, cleanup, unsubscribed = false, elsewhere = false;
+    const moves = [];
+    const context = {
+      useEffect(fn) { cleanup = fn(); },
+      supabase: { auth: { onAuthStateChange(fn) {
+        listener = fn;
+        return { data: { subscription: { unsubscribe() { unsubscribed = true; } } } };
+      } } },
+      signedInAs, sentTo: '', postAuthPath: () => path,
+      navigate: (to, options) => moves.push([to, options.replace]),
+      setCheckoutElsewhere(value) { elsewhere = value; },
+    };
+    runInNewContext(effect, context);
+    assert.equal(listener, undefined);
+    context.sentTo = email;
+    runInNewContext(effect, context);
+    listener('SIGNED_IN', { user: { email: 'other@example.invalid' } });
+    assert.deepEqual(moves, []);
+    assert.equal(elsewhere, false);
+    const session = { user: { email } };
+    listener('SIGNED_IN', session);
+    if (path.startsWith('/subscription')) {
+      assert.deepEqual(moves, [], 'only the confirmation tab should open checkout');
+      assert.equal(elsewhere, true);
+      context.postAuthPath = () => '/dashboard';
+      listener('TOKEN_REFRESHED', session);
+      assert.deepEqual(moves, []);
+      listener('SIGNED_OUT', null);
+      assert.equal(elsewhere, false);
+    } else {
+      assert.deepEqual(moves, [[path, true]]);
+      assert.equal(elsewhere, false);
+    }
+    cleanup();
+    assert.equal(unsubscribed, true);
+  }
   assert.equal((src.match(/onAuthStateChange\(/g) || []).length, 1, 'one listener');
   assert.match(src, /^import \{ postAuthPath \} from '\.\.\/lib\/buyIntent';$/m);
 });

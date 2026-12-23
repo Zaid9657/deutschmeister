@@ -330,3 +330,54 @@ test('free seats open each course without altering billing or carrying over to a
   await settle();
   assert.equal(h.render().hasFullCourse('b2.2'), false);
 });
+
+test('a slow checkout read is not superseded by a later tick, including the last one', async () => {
+  let tick, finish;
+  const states = [], cleared = [];
+  let reads = 0;
+  const { context, opened } = checkoutContext({
+    setInterval(callback, ms) { assert.equal(ms, 3000); tick = callback; return 17; },
+    clearInterval(id) { cleared.push(id); },
+    setVerifying(value) { states.push(value); },
+    refreshSubscription() {
+      reads++;
+      return new Promise((resolve) => { finish = resolve; });
+    },
+  });
+  pageHandler('startPurchase', context)('course_a1_2', 'checkout-a12', 100);
+  const first = tick();
+  tick();
+  assert.equal(reads, 1, 'overlap invalidates a pending account response');
+  finish();
+  await first;
+  for (let i = 3; i <= 18; i++) {
+    const next = tick();
+    finish();
+    await next;
+  }
+  const last = tick();
+  tick();
+  assert.equal(reads, 18);
+  assert.deepEqual(states, [true], 'do not enable another payment during the final read');
+  finish();
+  await last;
+  assert.deepEqual(states, [true, false]);
+  assert.deepEqual(cleared, [17]);
+  assert.equal(context.pollRef.current, null);
+  assert.equal(opened.length, 1);
+});
+
+test('a late response cannot stop another checkout after cleanup', async () => {
+  let tick;
+  const { context } = checkoutContext({
+    setInterval(callback) { tick = callback; return 17; },
+    clearInterval() { assert.fail('cleared a different timer'); },
+    setVerifying(value) { assert.equal(value, true); },
+  });
+  pageHandler('startPurchase', context)('course_a1_2', 'checkout-a12', 100);
+  for (let i = 1; i < 20; i++) await tick();
+  const pending = tick();
+  context.pollRef.current = 18;
+  await pending;
+  assert.equal(context.pollRef.current, 18);
+});

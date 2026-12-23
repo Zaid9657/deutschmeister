@@ -85,7 +85,8 @@ const SignupPage = () => {
   // visitor came here to keep.
   const [placedLevel] = useState(() => pendingPlacement());
   const priceNow = usePriceNow();
-  const purchase = pendingPurchase(priceNow);
+  const [checkoutElsewhere, setCheckoutElsewhere] = useState(false);
+  const purchase = checkoutElsewhere ? null : pendingPurchase(priceNow);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -129,13 +130,26 @@ const SignupPage = () => {
     if (knownAddress) knownHeading.current?.focus();
   }, [knownAddress]);
 
-  // Confirmed in another tab: supabase-js signs this tab in too (SIGNED_IN over
-  // its BroadcastChannel), so the panel moves on to where a login would have
-  // gone. Only a session of the address the link went to counts.
+  // The confirmation link opens /login, which resumes the purchase. Supabase
+  // broadcasts the same session to this inbox tab before /login can clear
+  // the intent. Leave checkout to that tab, including on later token refreshes.
   useEffect(() => {
     if (!sentTo) return undefined;
+    let handedOff = false;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (signedInAs(session, sentTo)) navigate(postAuthPath(), { replace: true });
+      if (!signedInAs(session, sentTo)) {
+        handedOff = false;
+        setCheckoutElsewhere(false);
+        return;
+      }
+      if (handedOff) return;
+      const destination = postAuthPath();
+      if (destination.startsWith('/subscription?buy=')) {
+        handedOff = true;
+        setCheckoutElsewhere(true);
+        return;
+      }
+      navigate(destination, { replace: true });
     });
     return () => subscription.unsubscribe();
   }, [sentTo, navigate]);
@@ -235,6 +249,28 @@ const SignupPage = () => {
     setLimitReached(false);
     setError('');
   };
+
+  if (checkoutElsewhere) {
+    return (
+      <div className="mx-auto max-w-lg px-4 pt-20 sm:pt-28">
+        <SEO title="Signed in" path="/signup" noindex />
+        <Card className="p-6 text-center sm:p-10">
+          <div role="status">
+            <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-siegel" aria-hidden="true" />
+            <h1 className="font-display text-3xl font-semibold text-ink">You’re signed in</h1>
+            <p className="mt-3 leading-relaxed text-graphite">
+              Continue checkout in the tab where you opened your email link.
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-graphite">
+              Closed that tab? Check your purchases before trying again.
+            </p>
+          </div>
+          <Button to="/subscription" className="mt-6 w-full">View courses and purchases</Button>
+          <Link to="/dashboard" className={`mt-2 inline-flex min-h-11 items-center ${TEXT_LINK}`}>Go to dashboard</Link>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="relative mx-auto flex min-h-screen max-w-6xl items-start justify-center gap-12 bg-paper px-4 pb-12 pt-20 font-body sm:px-6 sm:pt-24 lg:pt-28">
