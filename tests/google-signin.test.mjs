@@ -59,6 +59,15 @@ test('the Google mark is an asset, so no colour literal enters the components', 
   assert.match(read('public/google-g.svg'), /^<svg /);
 });
 
+test('a rejected Google connection unlocks the button and offers a retry', () => {
+  const button = read('src/components/ui/GoogleButton.jsx');
+  const start = button.slice(button.indexOf('  const start = async () => {'), button.indexOf('\n\n  return ('));
+  assert.match(start, /try\s*{/);
+  assert.match(start, /catch\s*\{/);
+  assert.match(start, /setBusy\(false\)/);
+  assert.match(start, /setError\('Google sign-in did not start/);
+});
+
 test('a sign-in that comes back with an error is explained, never a silent homepage', () => {
   // The exact return reproduced on 2026-11-17 (6.5 minutes between start and callback).
   const expired = '?error=invalid_request&error_code=bad_oauth_state&error_description=OAuth+state+has+expired';
