@@ -1,7 +1,9 @@
+import { runInNewContext } from 'node:vm';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { clearSupersededBuyIntent, peekBuyIntent, postAuthPath, setBuyIntent } from '../src/lib/buyIntent.js';
+import { clearBuyIntent, clearSupersededBuyIntent, peekBuyIntent, postAuthPath, setBuyIntent } from '../src/lib/buyIntent.js';
+import { nextPath, returnPath } from '../src/lib/loginReturn.js';
 import { setReturnPath } from '../src/lib/returnPath.js';
 import { saveProgressSignupHref } from '../src/lib/course/saveProgressAsk.js';
 import { levelLockSignupHref, lessonEndOfferSignupHref } from '../src/lib/lockDoor.js';
@@ -79,5 +81,45 @@ test('free signup in a storage-restricted window still opens normally', (t) => {
 test('free app links make a document request so the entry check runs before signup renders', () => {
   for (const file of ['src/components/Navbar.jsx', 'src/pages/PodcastsPage.jsx']) {
     assert.match(read(file), /<(?:a|Button) href="\/signup\?entry=free"/);
+  }
+});
+
+test('leaving a purchase keeps the current auth form and resumes the saved lesson without checkout', (t) => {
+  const enter = browser(t);
+  const source = read('src/components/PurchaseSummary.jsx');
+  const handler = source.match(/const continueWithoutBuying = \(\) => \{([\s\S]*?)\n {2}\};/);
+  assert.ok(handler, 'a learner must be able to leave the purchase before submitting');
+  assert.match(source, /!confirming && \([\s\S]*?<button\s+type="button"\s+onClick=\{continueWithoutBuying\}/);
+  for (const loggingIn of [false, true]) {
+    const form = loggingIn ? '/login' : '/signup';
+    const grammar = '/grammar/a1.1/articles/?tab=rules#examples';
+    const encoded = encodeURIComponent(grammar);
+    for (const [query, from, expected] of [
+      ['', null, '/login'],
+      ['?buy=course_a1_2', null, '/login'],
+      ['', { pathname: '/subscription', search: '?buy=course_a1_2' }, '/login'],
+      ['?next=https%3A%2F%2Fexample.test', null, '/login'],
+      [`?next=${encoded}`, null, `/login?next=${encoded}`],
+      ['', { pathname: savedLesson }, `/login?next=${encodeURIComponent(savedLesson)}`],
+    ]) {
+      enter(form + query);
+      setReturnPath(savedLesson);
+      setBuyIntent('course_a1_2');
+      assert.equal(postAuthPath(), '/subscription?buy=course_a1_2');
+      const moves = [];
+      runInNewContext(handler[1], {
+        clearBuyIntent, loggingIn, nextPath, returnPath, URLSearchParams,
+        location: { search: query, state: { from } },
+        navigate(path, options) {
+          moves.push([path, options.replace]);
+          // Client navigation does not run the document entry cleanup.
+          window.location = new URL(path, window.location);
+        },
+      });
+      assert.deepEqual(moves, [[loggingIn ? expected : '/signup?entry=free', true]]);
+      assert.equal(postAuthPath(), savedLesson);
+      enter('/login');
+      assert.equal(postAuthPath(), savedLesson);
+    }
   }
 });
