@@ -1,20 +1,23 @@
 // Goethe-Zertifikat B1 — written 2026-08-22.
 //
-// FACT SOURCING. goethe.de is blocked by this environment's egress proxy, so
-// the official Durchführungsbestimmungen PDF could not be fetched directly.
-// The module structure, per-module durations and the 60-point pass mark below
-// come from a web search whose summary cited those official PDFs, corroborated
-// across independent exam-centre descriptions. They are the stable, long-
-// standing facts of this exam rather than anything volatile.
+// FACT SOURCING (re-checked 2026-12-23). Every exam fact was read in the
+// Goethe-Institut's own documents, all listed in `sources`: the exam page,
+// the Durchführungsbestimmungen B1 and the Prüfungsordnung (both Stand
+// 1.9.2025), the Modellsatz for adults and the exam FAQ (validity). The first
+// version was written without access to goethe.de and cited an exam-page
+// address that returns "page not found"; the address in `sources` is the one
+// that answers. Corrected on that day: Lesen is 65 and Schreiben 60 minutes
+// (not "ca."), Schreiben is two e-mails and a forum post, Sprechen has a
+// third part (questions on the presentation), and the Gesamtzeugnis rule is
+// the Goethe-Institut's own (all four modules within one year, Prüfungs-
+// ordnung § 14.7), not something each exam centre decides.
 //
 // What is deliberately NOT stated: exam fees (set per centre, change without
-// notice), pass rates, and how long a module result stays valid for a
-// combination attempt — that last one varies and belongs to the exam centre.
-// The page renders `factsCheckedOn` and links goethe.de so a reader can check.
+// notice) and pass rates.
 
 export const goetheB1 = {
   slug: 'goethe-b1',
-  title: 'Goethe-Zertifikat B1: Leitfaden 2026 | DeutschMeister',
+  title: 'Goethe-Zertifikat B1: Leitfaden 2027 | DeutschMeister',
   h1: 'Goethe-Zertifikat B1: Module, Punkte und Vorbereitung',
   description:
     'Goethe-Zertifikat B1 verstehen: vier Module einzeln ablegbar, 60 Punkte zum Bestehen, 8-Wochen-Lernplan und die häufigsten Fehler.',
@@ -26,8 +29,14 @@ export const goetheB1 = {
   datePublished: '2026-08-22',
   answer:
     'Das Goethe-Zertifikat B1 besteht aus vier Modulen: Lesen, Hören, Schreiben und Sprechen. In jedem Modul sind maximal 100 Punkte erreichbar, bestanden ist ein Modul ab 60 Punkten, also 60 %. Die Module lassen sich einzeln ablegen und einzeln wiederholen, und zwischen ihnen wird nicht verrechnet: 95 Punkte im Lesen retten kein Schreiben mit 55 Punkten.',
-  factsCheckedOn: '2026-08-22',
-  sources: [{ label: 'Goethe-Institut', url: 'https://www.goethe.de/de/spr/prf/gzb1.html' }],
+  factsCheckedOn: '2026-12-23',
+  sources: [
+    { label: 'Goethe-Institut — Goethe-Zertifikat B1', url: 'https://www.goethe.de/ins/de/de/prf/gzb1.cfm' },
+    { label: 'Goethe-Institut — Durchführungsbestimmungen B1 (PDF)', url: 'https://www.goethe.de/pro/relaunch/prf/de/Durchfuehrungsbestimmungen_B1.pdf' },
+    { label: 'Goethe-Institut — Prüfungsordnung (PDF)', url: 'https://www.goethe.de/pro/relaunch/prf/de/Pruefungsordnung.pdf' },
+    { label: 'Goethe-Institut — Modellsatz Zertifikat B1 (PDF)', url: 'https://www.goethe.de/pro/relaunch/prf/materialien/B1/b1_modellsatz_erwachsene.pdf' },
+    { label: 'Goethe-Institut — Häufig gestellte Fragen zu den Prüfungen', url: 'https://www.goethe.de/ins/de/de/prf/ogf.html' },
+  ],
 
   sections: [
     {
@@ -40,7 +49,7 @@ export const goetheB1 = {
         },
         {
           type: 'p',
-          text: 'B1 heißt: Du kommst in vertrauten Alltagssituationen zurecht, verstehst die Hauptpunkte, wenn klar und in Standardsprache gesprochen wird, kannst über Erlebnisse berichten und deine Meinung begründen. Für Aufenthaltstitel und Einbürgerung ist B1 die übliche Mindestanforderung.',
+          text: 'B1 heißt: Du kommst in vertrauten Alltagssituationen zurecht, verstehst die Hauptpunkte, wenn klar und in Standardsprache gesprochen wird, kannst über Erlebnisse berichten und deine Meinung begründen. Für die Niederlassungserlaubnis und die Einbürgerung ist B1 der übliche Sprachnachweis.',
         },
         {
           type: 'p',
@@ -60,10 +69,10 @@ export const goetheB1 = {
           type: 'table',
           head: ['Modul', 'Was wird geprüft?', 'Dauer'],
           rows: [
-            ['Lesen', 'Anzeigen, E-Mails, Meinungstexte, Anleitungen verstehen', 'ca. 65 Min.'],
+            ['Lesen', 'Anzeigen, E-Mails, Meinungstexte, Anleitungen verstehen', '65 Min.'],
             ['Hören', 'Alltagsgespräche, Durchsagen, Radiobeiträge verstehen', 'ca. 40 Min.'],
-            ['Schreiben', 'Kurze Mitteilungen und einen längeren Text verfassen', 'ca. 60 Min.'],
-            ['Sprechen', 'Paarprüfung: gemeinsam planen und ein Thema präsentieren', 'ca. 15 Min. (plus ca. 15 Min. Vorbereitung)'],
+            ['Schreiben', 'Zwei E-Mails und einen Forumsbeitrag mit deiner Meinung schreiben', '60 Min.'],
+            ['Sprechen', 'Paarprüfung: gemeinsam planen, ein Thema präsentieren, Fragen dazu beantworten', 'ca. 15 Min. (plus 15 Min. Vorbereitung)'],
           ],
         },
         {
@@ -94,7 +103,7 @@ export const goetheB1 = {
         },
         {
           type: 'callout',
-          text: 'Plane mit 70–75 Punkten pro Modul, nicht mit 60. Am Prüfungstag kostet Nervosität Punkte, und beim Schreiben und Sprechen hängt die Bewertung stärker vom Gesamteindruck ab als beim Ankreuzen.',
+          text: 'Plane mit 70–75 Punkten pro Modul, nicht mit 60. Am Prüfungstag kostet Nervosität Punkte, und beim Schreiben und Sprechen bewerten zwei Personen unabhängig voneinander nach festen Kriterien — das Ergebnis lässt sich schlechter vorhersagen als beim Ankreuzen.',
         },
       ],
     },
@@ -141,7 +150,7 @@ export const goetheB1 = {
               title: 'Schreiben und Sprechen — die teuren Module',
               tasks: [
                 'Pro Woche zwei vollständige Schreibaufgaben unter Zeitlimit',
-                'Textsorten trennen üben: kurze Mitteilung vs. längerer Meinungstext',
+                'Textsorten trennen üben: persönliche E-Mail, Forumsbeitrag, kurze formelle E-Mail',
                 'Täglich 10 Minuten frei sprechen, ohne Skript',
                 'Die Präsentationsform üben: Thema vorstellen, Meinung begründen, Beispiel geben',
               ],
@@ -259,7 +268,7 @@ export const goetheB1 = {
   faq: [
     {
       q: 'Kann ich die Module des Goethe-Zertifikats B1 einzeln ablegen?',
-      a: 'Ja. Lesen, Hören, Schreiben und Sprechen können einzeln oder gemeinsam an einem Termin abgelegt werden, und jedes Modul wird separat bewertet. Bis wann einzeln bestandene Module zu einem Gesamtzertifikat kombiniert werden können, regelt dein Prüfungszentrum — frag dort nach, bevor du die Prüfung aufteilst.',
+      a: 'Ja. Lesen, Hören, Schreiben und Sprechen können einzeln oder gemeinsam an einem Termin abgelegt werden, und jedes Modul wird separat bewertet und bescheinigt. Einzeln erworbene Modulzeugnisse lassen sich kombinieren. Ein Gesamtzeugnis über alle vier Module gibt es nur, wenn du sie innerhalb eines Jahres bestehst — an Goethe-Zentren und bei Prüfungspartnern außerdem nur, wenn du alle vier am selben Prüfungszentrum ablegst. Frag dort nach, bevor du die Prüfung aufteilst.',
     },
     {
       q: 'Wie viele Punkte braucht man beim Goethe-Zertifikat B1?',
@@ -287,7 +296,7 @@ export const goetheB1 = {
     },
     {
       q: 'Wie läuft die mündliche Prüfung ab?',
-      a: 'Sprechen wird in der Regel als Paarprüfung abgenommen und dauert etwa 15 Minuten, mit rund 15 Minuten Vorbereitungszeit davor. Ihr plant gemeinsam etwas und präsentiert jeweils ein Thema. Bewertet wird auch, wie ihr aufeinander eingeht.',
+      a: 'Sprechen wird in der Regel als Paarprüfung abgenommen und dauert etwa 15 Minuten, mit 15 Minuten Vorbereitungszeit davor. Ihr plant gemeinsam etwas, präsentiert jeweils ein Thema und beantwortet danach Fragen zur Präsentation. Bewertet wird auch, wie ihr aufeinander eingeht.',
     },
   ],
 

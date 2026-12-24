@@ -1,15 +1,20 @@
 // telc Deutsch B2 — written 2026-08-22. Companion to the B1 guide.
 //
-// FACT SOURCING: telc.net could not be fetched from this environment. The
-// structure below (schriftlich 225 points split 75/30/75/45, mündlich 75, 60 %
-// per part) is the long-standing telc format and mirrors the B1 exam's own
-// 225/75 split, corroborated across independent exam-centre descriptions.
-// Durations are given as "ca." because telc has revised timings between
-// versions. Fees are not stated — each centre sets its own.
+// FACT SOURCING (re-checked 2026-12-23). Every exam fact below was read in
+// telc's own documents, all listed in `sources`: the exam page, Übungstest 1
+// (points, pass rule, timings, task types), the Handbuch (test specification)
+// and the Prüfungsregularien valid from 15.04.2025 (repeating one part,
+// validity). The first version of this guide was written without access to
+// telc.net and got two things wrong: the writing task (it is a semi-formal
+// e-mail, not an argued essay) and who sets the deadline for repeating one
+// part (telc does, twelve months; not the exam centre). Where the 2021
+// Übungstest and the 2025 Prüfungsregularien disagree on that deadline, the
+// Prüfungsregularien win: they are newer and they are the regulation.
+// Fees are not stated — each centre sets its own.
 
 export const telcB2 = {
   slug: 'telc-b2',
-  title: 'telc B2 Vorbereitung: Leitfaden 2026 | DeutschMeister',
+  title: 'telc B2 Vorbereitung: Leitfaden 2027 | DeutschMeister',
   h1: 'telc Deutsch B2: Aufbau, Punkte und Vorbereitung',
   description:
     'telc Deutsch B2: Prüfungsaufbau, Punkteverteilung, 10-Wochen-Lernplan und was den Sprung von B1 auf B2 wirklich ausmacht.',
@@ -21,8 +26,13 @@ export const telcB2 = {
   datePublished: '2026-08-22',
   answer:
     'Die telc Deutsch B2 Prüfung besteht aus einem schriftlichen Teil (maximal 225 Punkte) und einer mündlichen Paarprüfung (maximal 75 Punkte). Zum Bestehen brauchst du mindestens 60 % in beiden Teilen getrennt: 135 der 225 Punkte schriftlich und 45 der 75 mündlich. Lesen und Hören bringen zusammen 150 der 225 schriftlichen Punkte, die Sprachbausteine nur 30 — der kleinste Posten der Prüfung.',
-  factsCheckedOn: '2026-08-22',
-  sources: [{ label: 'telc gGmbH', url: 'https://www.telc.net/' }],
+  factsCheckedOn: '2026-12-23',
+  sources: [
+    { label: 'telc — telc Deutsch B2', url: 'https://www.telc.net/sprachpruefungen/zertifikatspruefung/deutsch/telc-deutsch-b2/' },
+    { label: 'telc — Übungstest 1 telc Deutsch B2 (PDF)', url: 'https://shop.telc.net/media/catalog/product/file/2/0/20201223_5023-b00-010201_web.pdf' },
+    { label: 'telc — Handbuch telc Deutsch B2 (PDF)', url: 'https://www.telc.net/fileadmin/user_upload/pdfs/Handbuch_und_Tipps_fuer_Pruefungsvorbereitung/Deutsch_B2_Handbuch.pdf' },
+    { label: 'telc — Prüfungsregularien, gültig ab 15.04.2025 (PDF)', url: 'https://www.telc.net/fileadmin/user_upload/pdfs/AGB_Pruefungsordnung/9994-P00-150010.pdf' },
+  ],
 
   sections: [
     {
@@ -49,22 +59,22 @@ export const telcB2 = {
       blocks: [
         {
           type: 'p',
-          text: 'Wie auf B1 besteht die Prüfung aus einem schriftlichen und einem mündlichen Teil. Der schriftliche Teil läuft am Stück und dauert insgesamt rund zweieinhalb Stunden.',
+          text: 'Wie auf B1 besteht die Prüfung aus einem schriftlichen und einem mündlichen Teil. Der schriftliche Teil läuft am Stück und dauert 140 Minuten: 90 Minuten für Leseverstehen und Sprachbausteine, etwa 20 Minuten Hörverstehen und 30 Minuten Schriftlicher Ausdruck.',
         },
         {
           type: 'table',
           head: ['Prüfungsteil', 'Was wird geprüft?', 'Punkte'],
           rows: [
-            ['Leseverstehen', 'Längere Sach- und Meinungstexte, Detail- und Hauptaussagen', 'max. 75'],
-            ['Sprachbausteine', 'Grammatik und Wortschatz im Kontext, Lückentext', 'max. 30'],
-            ['Hörverstehen', 'Gespräche, Interviews, Berichte — auch mit mehreren Sprechern', 'max. 75'],
-            ['Schriftlicher Ausdruck', 'Ein zusammenhängender Text zu einer vorgegebenen Frage', 'max. 45'],
-            ['Mündliche Prüfung', 'Paarprüfung: darstellen, diskutieren, gemeinsam planen', 'max. 75'],
+            ['Leseverstehen', 'Überschriften zuordnen, einen längeren Artikel im Detail verstehen, passende Anzeigen finden', 'max. 75'],
+            ['Sprachbausteine', 'Zwei Lückentexte: Grammatik mit Auswahlantworten, Wortschatz aus einer Wortliste', 'max. 30'],
+            ['Hörverstehen', 'Radionachrichten, ein Interview und kurze Durchsagen — jeweils richtig oder falsch', 'max. 75'],
+            ['Schriftlicher Ausdruck', 'Eine halbformelle E-Mail: Bitte um Informationen oder Beschwerde, mindestens 150 Wörter', 'max. 45'],
+            ['Mündliche Prüfung', 'Paarprüfung: über Erfahrungen sprechen, diskutieren, gemeinsam etwas planen', 'max. 75'],
           ],
         },
         {
           type: 'p',
-          text: 'Die mündliche Prüfung findet meist als Paarprüfung statt und dauert etwa 15 Minuten pro Paar; davor bekommst du eine getrennte Vorbereitungszeit von rund 20 Minuten. Die genauen Zeiten können je nach Prüfungsversion abweichen — dein Prüfungszentrum sagt dir, welche Fassung geprüft wird.',
+          text: 'Die mündliche Prüfung findet in der Regel als Paarprüfung statt und dauert etwa 15 Minuten pro Paar; davor hast du 20 Minuten Vorbereitungszeit für die Diskussion und die gemeinsame Planung. Den ersten Teil, „Über Erfahrungen sprechen“, bereitest du in der Regel schon zu Hause vor. Meldet sich nur eine Person an, ist eine Einzelprüfung möglich.',
         },
         { type: 'h3', text: 'Wo die Punkte wirklich liegen' },
         {
@@ -87,7 +97,7 @@ export const telcB2 = {
         },
         {
           type: 'p',
-          text: 'Wie auf B1 lassen sich die beiden Teile in der Regel getrennt wiederholen. Die Bedingungen und Fristen legt dein Prüfungszentrum fest.',
+          text: 'Wie auf B1 musst du nach einem nicht bestandenen Versuch nicht alles wiederholen: Den schriftlichen oder den mündlichen Teil kannst du einzeln nachholen. Die Frist setzt telc selbst — innerhalb von zwölf Monaten nach der ersten Prüfung. Dass der bestandene Teil angerechnet werden soll, teilst du dem Prüfungszentrum bei der Anmeldung mit; einzelne Aufgaben lassen sich nicht wiederholen.',
         },
         {
           type: 'callout',
@@ -128,7 +138,7 @@ export const telcB2 = {
                 'Pro-und-Contra-Struktur üben: These, Begründung, Gegenargument, Fazit',
                 'Redemittel sammeln: einerseits/andererseits, dagegen spricht, letztlich halte ich',
                 'Zu einer Frage täglich fünf Minuten frei sprechen — mit Position, nicht nur Beschreibung',
-                'Zwei Meinungstexte pro Woche schreiben',
+                'Zwei halbformelle E-Mails pro Woche schreiben: eine Anfrage, eine Beschwerde',
               ],
               tip: 'Das ist der eigentliche B2-Inhalt. Wer nur Vokabeln erweitert, bleibt sprachlich auf B1 und klingt nur belesener.',
             },
@@ -205,7 +215,7 @@ export const telcB2 = {
             },
             {
               title: 'Beim Schreiben keine Struktur setzen',
-              body: 'Ein B2-Text braucht einen erkennbaren Aufbau: Einleitung, Argumente mit Beispielen, Gegenposition, Schluss. Ohne Gliederung wirkt auch sprachlich korrekter Text unfertig und verliert Punkte in der Bewertung.',
+              body: 'Die Schreibaufgabe ist eine halbformelle E-Mail mit vier Leitpunkten. Sie braucht einen erkennbaren Aufbau: Anrede, Anlass, alle vier Punkte in sinnvoller Reihenfolge, Schluss mit Gruß. Fehlt ein Leitpunkt oder passt der Ton nicht zum Empfänger, kostet das Punkte — auch wenn die Sprache stimmt.',
             },
           ],
         },
@@ -267,11 +277,11 @@ export const telcB2 = {
     },
     {
       q: 'Was sind Sprachbausteine bei telc B2?',
-      a: 'Ein Lückentext, in dem Grammatik und Wortschatz im Kontext geprüft werden — Konnektoren, Präpositionen, feste Wendungen. Sie bringen maximal 30 Punkte von 225 im schriftlichen Teil.',
+      a: 'Zwei Lückentexte, in denen Grammatik und Wortschatz im Kontext geprüft werden — Konnektoren, Präpositionen, feste Wendungen. Im ersten wählst du aus vorgegebenen Antworten, im zweiten aus einer Wortliste. Zusammen bringen sie maximal 30 Punkte von 225 im schriftlichen Teil.',
     },
     {
       q: 'Kann ich einen Teil der telc B2 Prüfung wiederholen?',
-      a: 'In der Regel lassen sich schriftlicher und mündlicher Teil getrennt wiederholen, sodass nicht die gesamte Prüfung noch einmal abgelegt werden muss. Die genauen Bedingungen und Fristen legt dein Prüfungszentrum fest.',
+      a: 'Ja. Wer nur den schriftlichen oder nur den mündlichen Teil nicht besteht, kann diesen Teil innerhalb von zwölf Monaten nach der ersten Prüfung einzeln wiederholen. Das bestandene Teilergebnis wird angerechnet, wenn du das bei der Anmeldung angibst. Die ganze Prüfung kannst du beliebig oft wiederholen.',
     },
     {
       q: 'Brauche ich B2 für die Arbeit in Deutschland?',

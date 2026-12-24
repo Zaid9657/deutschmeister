@@ -6,11 +6,22 @@
 //     already stale; both now derive (BUILD_DATE / factsCheckedOn)
 //
 // The URL /leitfaden/telc-b1/ is unchanged, so nothing that ranks is lost.
+//
+// FACT SOURCING (re-checked 2026-12-23). Every exam fact was read in telc's own
+// documents, all listed in `sources`: the exam page, Übungstest 1 (timings,
+// points, pass rule, task types, the names of the three oral parts) and the
+// Prüfungsregularien valid from 15.04.2025 (repeating one part). Corrected on
+// that day: the oral exam is ca. 15 minutes after 20 minutes of preparation
+// (not "15–20"), its first part is "Einander kennenlernen", the writing task
+// is an informal or semi-formal e-mail (not a formal letter), reading and
+// Sprachbausteine have their own 90 minutes, and telc — not the exam centre —
+// sets the twelve-month deadline for repeating one part. The B1 requirement
+// for naturalisation is § 10 StAG.
 
 export const telcB1 = {
   slug: 'telc-b1',
   offer: 'telc',
-  title: 'telc B1 Vorbereitung: Leitfaden 2026 | DeutschMeister',
+  title: 'telc B1 Vorbereitung: Leitfaden 2027 | DeutschMeister',
   h1: 'telc Deutsch B1: Der komplette Leitfaden zur Vorbereitung',
   description:
     'telc Deutsch B1 Vorbereitung: 8-Wochen-Lernplan, Prüfungsaufbau, häufige Fehler und Tipps. Alles, was du zum Bestehen brauchst.',
@@ -21,9 +32,14 @@ export const telcB1 = {
     'Du bereitest dich auf die <strong>telc Deutsch B1 Prüfung</strong> vor? Egal ob für den Aufenthaltstitel, die Einbürgerung oder den Beruf — dieser Leitfaden gibt dir alles, was du brauchst. Du erfährst, wie die Prüfung aufgebaut ist, was du Woche für Woche lernen solltest, und welche Fehler du vermeiden musst. Keine Theorie, keine Umwege.',
   datePublished: '2026-05-28',
   answer:
-    'Die telc Deutsch B1 Prüfung besteht aus einem schriftlichen Teil (maximal 225 Punkte) und einer mündlichen Paarprüfung (maximal 75 Punkte), zusammen 300. Bestanden ist sie mit mindestens 60 % in beiden Teilen getrennt — also 135 der 225 Punkte schriftlich und 45 der 75 mündlich. Zwischen den Teilen wird nicht verrechnet, und wer einen Teil nicht besteht, kann ihn in der Regel allein wiederholen. Die genauen Wiederholungsregeln legt das Prüfungszentrum fest.',
-  factsCheckedOn: '2026-08-22',
-  sources: [{ label: 'telc gGmbH', url: 'https://www.telc.net/' }],
+    'Die telc Deutsch B1 Prüfung besteht aus einem schriftlichen Teil (maximal 225 Punkte) und einer mündlichen Paarprüfung (maximal 75 Punkte), zusammen 300. Bestanden ist sie mit mindestens 60 % in beiden Teilen getrennt — also 135 der 225 Punkte schriftlich und 45 der 75 mündlich. Zwischen den Teilen wird nicht verrechnet. Wer nur einen Teil nicht besteht, kann ihn innerhalb von zwölf Monaten nach der ersten Prüfung allein wiederholen.',
+  factsCheckedOn: '2026-12-23',
+  sources: [
+    { label: 'telc — Zertifikat Deutsch / telc Deutsch B1', url: 'https://www.telc.net/sprachpruefungen/deutsch/zertifikat-deutsch-telc-deutsch-b1/' },
+    { label: 'telc — Übungstest 1 telc Deutsch B1 (PDF)', url: 'https://shop.telc.net/media/catalog/product/file/telc_deutsch_b1_zd_uebungstest_1.pdf' },
+    { label: 'telc — Prüfungsregularien, gültig ab 15.04.2025 (PDF)', url: 'https://www.telc.net/fileadmin/user_upload/pdfs/AGB_Pruefungsordnung/9994-P00-150010.pdf' },
+    { label: '§ 10 StAG (Einbürgerung, Sprachprüfung B1), gesetze-im-internet.de', url: 'https://www.gesetze-im-internet.de/stag/__10.html' },
+  ],
 
   sections: [
     {
@@ -40,7 +56,7 @@ export const telcB1 = {
         },
         {
           type: 'p',
-          text: 'telc Deutsch B1 wird in Deutschland von Behörden, Arbeitgebern und Bildungseinrichtungen anerkannt. Für den Aufenthaltstitel und die Einbürgerung ist B1 die Mindestanforderung.',
+          text: 'telc Deutsch B1 wird in Deutschland von Behörden, Arbeitgebern und Bildungseinrichtungen anerkannt. Für die Einbürgerung verlangt das Staatsangehörigkeitsgesetz (§ 10) Deutsch auf dem Niveau B1; auch für die Niederlassungserlaubnis ist B1 der übliche Nachweis.',
         },
         { type: 'h3', text: 'telc B1 vs. Goethe B1: Was ist der Unterschied?' },
         {
@@ -65,11 +81,11 @@ export const telcB1 = {
           type: 'table',
           head: ['Prüfungsteil', 'Was wird geprüft?', 'Dauer'],
           rows: [
-            ['Leseverstehen', 'Texte verstehen: Anzeigen, E-Mails, Zeitungsartikel, Aushänge', 'ca. 90 Min. (mit Sprachbausteinen)'],
+            ['Leseverstehen', 'Überschriften zuordnen, einen längeren Text im Detail verstehen, passende Anzeigen finden', '90 Min. (mit Sprachbausteinen)'],
             ['Sprachbausteine', 'Grammatik und Wortschatz im Kontext: Lückentext mit Auswahlmöglichkeiten', '(in den 90 Min. enthalten)'],
             ['Hörverstehen', 'Gespräche, Durchsagen, Radiosendungen verstehen', 'ca. 30 Min.'],
-            ['Schriftlicher Ausdruck', 'Einen persönlichen oder halbformellen Brief bzw. eine E-Mail schreiben', 'ca. 30 Min.'],
-            ['Mündliche Prüfung', 'Gespräch mit Partner: sich vorstellen, über ein Thema sprechen, gemeinsam planen', 'ca. 15–20 Min. (Paarprüfung)'],
+            ['Schriftlicher Ausdruck', 'Eine informelle oder halbformelle E-Mail mit vier Leitpunkten schreiben', '30 Min.'],
+            ['Mündliche Prüfung', 'Gespräch mit Partner: einander kennenlernen, über ein Thema sprechen, gemeinsam etwas planen', 'ca. 15 Min. (Paarprüfung), davor 20 Min. Vorbereitung'],
           ],
         },
         { type: 'h3', text: 'Der schriftliche Teil im Detail' },
@@ -87,7 +103,7 @@ export const telcB1 = {
         },
         {
           type: 'p',
-          text: '<strong>Schriftlicher Ausdruck:</strong> Du schreibst einen Brief oder eine E-Mail zu einem vorgegebenen Thema. Typisch: Antwort auf eine Einladung, Beschwerde oder Anfrage. Achte auf die richtige Anrede, eine klare Struktur und einen passenden Schluss.',
+          text: '<strong>Schriftlicher Ausdruck:</strong> Du schreibst eine informelle oder halbformelle E-Mail und gehst dabei auf vier vorgegebene Punkte ein. Typisch: Antwort auf eine Einladung, Beschwerde oder Anfrage. Achte auf die richtige Anrede, eine klare Struktur und einen passenden Schluss.',
         },
         { type: 'h3', text: 'Die mündliche Prüfung' },
         {
@@ -96,7 +112,7 @@ export const telcB1 = {
         },
         {
           type: 'p',
-          text: 'Der Ablauf hat drei Teile: Zuerst stellst du dich kurz vor (Kontaktaufnahme). Dann sprichst du über ein vorgegebenes Thema — zum Beispiel Reisen, Gesundheit oder Medien. Im dritten Teil plant ihr gemeinsam etwas, etwa ein Fest oder einen Ausflug. Hier geht es nicht um perfekte Grammatik, sondern darum, dass du kommunizierst, auf deinen Partner eingehst und das Gespräch am Laufen hältst.',
+          text: 'Vor der Prüfung hast du 20 Minuten Vorbereitungszeit. Der Ablauf hat drei Teile: Zuerst lernt ihr euch kurz kennen (Teil 1, „Einander kennenlernen“, etwa 3 Minuten). Dann sprichst du über ein vorgegebenes Thema — zum Beispiel Reisen, Gesundheit oder Medien (etwa 6 Minuten). Im dritten Teil plant ihr gemeinsam etwas, etwa ein Fest oder einen Ausflug (etwa 6 Minuten). Hier geht es nicht um perfekte Grammatik, sondern darum, dass du kommunizierst, auf deinen Partner eingehst und das Gespräch am Laufen hältst.',
         },
         {
           type: 'p',
@@ -118,7 +134,7 @@ export const telcB1 = {
         },
         {
           type: 'p',
-          text: 'Wenn du einen Teil nicht bestehst, kannst du ihn wiederholen, ohne den anderen noch einmal ablegen zu müssen. Die genauen Wiederholungsregeln legt dein Prüfungszentrum fest.',
+          text: 'Wenn du einen Teil nicht bestehst, kannst du ihn wiederholen, ohne den anderen noch einmal ablegen zu müssen. Die Frist setzt telc selbst: innerhalb von zwölf Monaten nach der ersten Prüfung. Dass der bestandene Teil angerechnet werden soll, gibst du bei der Anmeldung an.',
         },
         {
           type: 'callout',
@@ -170,7 +186,7 @@ export const telcB1 = {
               tasks: [
                 'Leseverstehen: Übungstexte mit Zeitlimit lesen',
                 'Sprachbausteine: Lückentext-Übungen mit Grammatikfokus',
-                'Schreiben: zwei Briefe pro Woche (Beschwerde, Einladungsantwort, Anfrage)',
+                'Schreiben: zwei E-Mails pro Woche (Beschwerde, Einladungsantwort, Anfrage)',
                 'Hörverstehen: B1-Dialoge, Durchsagen, kurze Berichte',
                 'Sprechen: täglich 10 Minuten freies Sprechen üben',
               ],
@@ -215,11 +231,11 @@ export const telcB1 = {
             },
             {
               title: 'Zeitmanagement im schriftlichen Teil',
-              body: 'Der schriftliche Teil ist lang. Wenn du beim Leseverstehen zu viel Zeit verbrauchst, fehlt sie beim Schreiben. Lösung: vorab mit Stoppuhr üben. Lies zuerst die Aufgaben, dann den Text. Nicht jedes Wort muss verstanden werden — du suchst spezifische Informationen.',
+              body: 'Der schriftliche Teil ist lang. Leseverstehen und Sprachbausteine teilen sich 90 Minuten: Wenn du beim Lesen zu viel Zeit verbrauchst, fehlt sie bei den Sprachbausteinen. Das Schreiben hat danach eigene 30 Minuten. Lösung: vorab mit Stoppuhr üben. Lies zuerst die Aufgaben, dann den Text. Nicht jedes Wort muss verstanden werden — du suchst spezifische Informationen.',
             },
             {
               title: 'Beim Schreiben: falsche Textsorte',
-              body: 'Du sollst einen formellen Brief schreiben und schreibst wie eine WhatsApp-Nachricht — oder umgekehrt. Lerne die Unterschiede: „Sehr geehrte Damen und Herren" vs. „Liebe Frau Müller" vs. „Hallo Maria". Anrede, Schlussformel und Ton müssen zum Anlass passen.',
+              body: 'Du sollst eine halbformelle E-Mail schreiben und schreibst wie eine WhatsApp-Nachricht — oder umgekehrt. Lerne die Unterschiede: „Sehr geehrte Damen und Herren" vs. „Liebe Frau Müller" vs. „Hallo Maria". Anrede, Schlussformel und Ton müssen zum Anlass passen.',
             },
             {
               title: 'Sprachbausteine unterschätzen',
@@ -289,7 +305,7 @@ export const telcB1 = {
     },
     {
       q: 'Was passiert, wenn ich einen Teil der Prüfung nicht bestehe?',
-      a: 'Bei telc kannst du den schriftlichen und den mündlichen Teil in der Regel getrennt wiederholen — du musst nicht die gesamte Prüfung noch einmal machen. Die genauen Bedingungen legt dein Prüfungszentrum fest.',
+      a: 'Bei telc kannst du den schriftlichen und den mündlichen Teil getrennt wiederholen — du musst nicht die gesamte Prüfung noch einmal machen. Die Frist setzt telc: innerhalb von zwölf Monaten nach der ersten Prüfung. Die Anrechnung des bestandenen Teils gibst du bei der Anmeldung an.',
     },
     {
       q: 'Was kostet die telc B1 Prüfung?',
