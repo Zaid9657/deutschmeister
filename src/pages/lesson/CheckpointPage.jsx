@@ -388,6 +388,7 @@ function SectionRow({ name, section }) {
  */
 export default function CheckpointPage() {
   const { user, loading } = useAuth();
+  const { level, nr } = useParams();
   const [lang] = useLessonLang();
   if (loading) {
     return (
@@ -396,13 +397,15 @@ export default function CheckpointPage() {
       </div>
     );
   }
-  return <CheckpointRun key={user?.id || 'guest'} />;
+  // Changing the URL can keep this page mounted. Reset the in-memory paper
+  // before the new checkpoint can save or score the previous one's state.
+  const paperKey = JSON.stringify([user?.id ?? null, level?.toLowerCase(), nr]);
+  return <CheckpointRun key={paperKey} level={level} nr={nr} />;
 }
 
-function CheckpointRun() {
-  const { level, nr } = useParams();
+function CheckpointRun({ level, nr }) {
   const { user } = useAuth();
-  // Fixed for this mount: CheckpointPage remounts the paper when the owner changes.
+  // Fixed for this mount: CheckpointPage remounts when the owner or paper changes.
   const owner = user ? user.id : null;
   const [lang] = useLessonLang();
   const curriculum = curriculumFor(level);
