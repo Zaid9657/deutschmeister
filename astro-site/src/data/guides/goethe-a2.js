@@ -57,11 +57,22 @@
 //   - repetition/Teilwiederholung rules. Sources CONTRADICTED each other on
 //     whether single parts of A2 may be repeated; the guide points at the
 //     Prüfungszentrum and the Durchführungsbestimmungen instead of guessing.
-//   - visa law beyond what the statute itself says. § 25a and § 25b AufenthG name
-//     A2 explicitly and only for *mündliche* Deutschkenntnisse; the Chancenkarte
-//     scores A2 in the Anlage zu § 20b, not in § 20a. Everything else (Ausbildung,
+//   - visa law beyond what the statute itself says. § 25b AufenthG names A2
+//     explicitly and only for *mündliche* Deutschkenntnisse (§ 25a does not
+//     mention a language level at all — corrected 2026-12-23); the Chancenkarte
+//     scores A2 in the Anlage to the Aufenthaltsgesetz, not in § 20a. Everything else (Ausbildung,
 //     Einbürgerung, Niederlassungserlaubnis) sits at other levels, so the guide
 //     says "frag die Ausländerbehörde" rather than inventing a rule.
+//
+// RE-CHECK 2026-12-23, against the documents in `sources`, read directly:
+//   - Hören: Teil 1 and Teil 4 are played twice, Teil 2 AND Teil 3 once
+//     (Modellsatz and Übungssatz agree). The guide said only Teil 2.
+//   - Schreiben is rated on two criteria, Aufgabenerfüllung and Sprache;
+//     Sprechen on three (adds Aussprache). The ROUND 2 note above names
+//     criteria the Modellsatz does not use.
+//   - § 25a AufenthG does not name A2; only § 25b does.
+//   - Two source addresses were dead (the Goethe exam page and the HRK page)
+//     and now point at the pages that answer.
 //
 // LINKS: `/level/a2.1` is the SPA course area (no trailing slash);
 // `/grammar/a2.1/` is the Astro grammar library (trailing slash). See notes.md —
@@ -76,7 +87,7 @@ import {
 
 export const goetheA2 = {
   slug: 'goethe-a2',
-  title: 'Goethe-Zertifikat A2: Leitfaden 2026',
+  title: 'Goethe-Zertifikat A2: Leitfaden 2027',
   h1: 'Goethe-Zertifikat A2: Ablauf, Punkte und Vorbereitung',
   description:
     'Goethe-Zertifikat A2 verstehen: vier Prüfungsteile mit je 25 Punkten, die doppelte Bestehensgrenze 45/75 und 15/25, Anmeldung und ein 8–12-Wochen-Lernplan.',
@@ -88,7 +99,7 @@ export const goetheA2 = {
   datePublished: '2026-09-06',
   answer:
     'Das Goethe-Zertifikat A2 ist die A2-Deutschprüfung des Goethe-Instituts für Erwachsene; empfohlen wird sie ab 16 Jahren, ein Mindestalter gibt es nicht. Sie besteht aus vier Teilen: Lesen (30 Minuten), Hören (ca. 30 Minuten), Schreiben (30 Minuten) und Sprechen (ca. 15 Minuten, als Paarprüfung zu zweit). Jeder Teil zählt 25 Punkte, zusammen also 100. Bestanden ist die Prüfung ab 60 Punkten insgesamt — dabei brauchst du mindestens 45 von 75 Punkten in den drei schriftlichen Teilen und mindestens 15 von 25 Punkten im Sprechen. Wer eine dieser beiden Grenzen verfehlt, hat die gesamte Prüfung nicht bestanden, auch bei 60 Punkten in der Summe.',
-  factsCheckedOn: '2026-09-05',
+  factsCheckedOn: '2026-12-23',
   sources: [
     {
       label: 'Goethe-Institut — Durchführungsbestimmungen Goethe-Zertifikat A2 (PDF, deutsch)',
@@ -108,19 +119,19 @@ export const goetheA2 = {
     },
     {
       label: 'Goethe-Institut — Weitere Informationen zum Goethe-Zertifikat A2',
-      url: 'https://www.goethe.de/ins/de/de/prf/prf/gzsd2/wi2.html',
+      url: 'https://www.goethe.de/ins/de/de/prf/gzsd2.cfm',
     },
     {
       label: 'Hochschulrektorenkonferenz — Sprachnachweis Deutsch für das Studium (DSH-2 / TestDaF)',
-      url: 'https://www.hrk.de/themen/internationales/internationale-studierende-und-forschende/hochschulzugang-fuer-internationale-studierende/sprachnachweis-deutsch/',
+      url: 'https://www.hrk.de/international/hochschulzugang-fuer-internationale-studierende/sprachnachweis-deutsch/',
     },
     {
       label: '§ 25b AufenthG (A2 als mündliche Voraussetzung), gesetze-im-internet.de',
       url: 'https://www.gesetze-im-internet.de/aufenthg_2004/__25b.html',
     },
     {
-      label: '§ 25a AufenthG (A2 als mündliche Voraussetzung), gesetze-im-internet.de',
-      url: 'https://www.gesetze-im-internet.de/aufenthg_2004/__25a.html',
+      label: '§ 20a AufenthG (Chancenkarte), gesetze-im-internet.de',
+      url: 'https://www.gesetze-im-internet.de/aufenthg_2004/__20a.html',
     },
   ],
 
@@ -139,7 +150,7 @@ export const goetheA2 = {
         },
         {
           type: 'p',
-          text: 'Wer braucht A2? Im deutschen Aufenthaltsrecht wird das Niveau A2 unter anderem in <strong>§ 25a</strong> und <strong>§ 25b AufenthG</strong> ausdrücklich genannt. Beide verlangen jeweils „hinreichende mündliche Deutschkenntnisse im Sinne des Niveaus A2“ — für gut integrierte Jugendliche und junge Volljährige beziehungsweise für die Aufenthaltserlaubnis bei nachhaltiger Integration. Beachte das Wort <strong>mündlich</strong>: Der Gesetzestext knüpft dort an das Sprechen an, nicht an ein bestimmtes Zertifikat. Für die <strong>Chancenkarte</strong> wiederum verlangt § 20a AufenthG nur „mindestens einfache deutsche Sprachkenntnisse“ <strong>oder</strong> Englischkenntnisse auf Niveau B2; A2 bringt zusätzlich einen Punkt in der Punktetabelle der Anlage zu § 20b.',
+          text: 'Wer braucht A2? Im deutschen Aufenthaltsrecht wird das Niveau A2 unter anderem in <strong>§ 25b AufenthG</strong> ausdrücklich genannt. Er verlangt für die Aufenthaltserlaubnis bei nachhaltiger Integration „hinreichende mündliche Deutschkenntnisse im Sinne des Niveaus A2“. Beachte das Wort <strong>mündlich</strong>: Der Gesetzestext knüpft dort an das Sprechen an, nicht an ein bestimmtes Zertifikat. Für die <strong>Chancenkarte</strong> wiederum verlangt § 20a AufenthG nur „mindestens einfache deutsche Sprachkenntnisse“ <strong>oder</strong> Englischkenntnisse auf Niveau B2; A2 bringt zusätzlich einen Punkt in der Punktetabelle des Gesetzes.',
         },
         {
           type: 'callout',
@@ -171,7 +182,7 @@ export const goetheA2 = {
         },
         {
           type: 'p',
-          text: 'Im Hören gibt es eine Falle, die man vorher kennen sollte: Nicht jeder Text läuft zweimal. In den <strong>Teilen 1, 3 und 4</strong> hörst du zweimal, im <strong>Teil 2 nur einmal</strong>. Genau dort verlieren viele Punkte, weil sie an einem unbekannten Wort hängen bleiben und den Rest der Aufnahme verpassen. Wer weiß, dass dieser Teil nur einmal läuft, liest die Aufgaben vorher und hört gezielt.',
+          text: 'Im Hören gibt es eine Falle, die man vorher kennen sollte: Nicht jeder Text läuft zweimal. In den <strong>Teilen 1 und 4</strong> hörst du zweimal, in den <strong>Teilen 2 und 3 nur einmal</strong>. Genau dort verlieren viele Punkte, weil sie an einem unbekannten Wort hängen bleiben und den Rest der Aufnahme verpassen. Wer weiß, welche Teile nur einmal laufen, liest die Aufgaben vorher und hört gezielt.',
         },
         {
           type: 'p',
@@ -189,7 +200,7 @@ export const goetheA2 = {
       blocks: [
         {
           type: 'p',
-          text: 'Jeder der vier Teile zählt maximal <strong>25 Punkte</strong>. Zusammen ergibt das <strong>100 Punkte</strong>: 75 aus der schriftlichen Prüfung (Lesen, Hören, Schreiben) und 25 aus dem Sprechen. Jeder der drei schriftlichen Teile wird auf <strong>20 Messpunkte</strong> bezogen, die mit dem Faktor 1,25 auf 25 Prüfungspunkte umgerechnet werden. In Lesen und Hören sind das 20 richtige Antworten — eine richtige Antwort ist dort also 1,25 Punkte wert. <strong>Schreiben wird dagegen nach Kriterien bewertet</strong>, nicht durch Abzählen richtiger Antworten: Es zählt, ob die Aufgabe erfüllt ist (alle drei Leitpunkte), wie der Text kommunikativ gestaltet ist und wie korrekt er sprachlich ist. Auch das <strong>Sprechen wird nach Kriterien bewertet</strong> — dort zählen unter anderem die Erfüllung der Aufgabe, die Verständigung mit der Partnerin oder dem Partner, der Wortschatz und die Aussprache.',
+          text: 'Jeder der vier Teile zählt maximal <strong>25 Punkte</strong>. Zusammen ergibt das <strong>100 Punkte</strong>: 75 aus der schriftlichen Prüfung (Lesen, Hören, Schreiben) und 25 aus dem Sprechen. Jeder der drei schriftlichen Teile wird auf <strong>20 Messpunkte</strong> bezogen, die mit dem Faktor 1,25 auf 25 Prüfungspunkte umgerechnet werden. In Lesen und Hören sind das 20 richtige Antworten — eine richtige Antwort ist dort also 1,25 Punkte wert. <strong>Schreiben wird dagegen nach Kriterien bewertet</strong>, nicht durch Abzählen richtiger Antworten: Es zählt, ob die Aufgabe erfüllt ist (alle drei Leitpunkte) und wie gut die Sprache ist. Auch das <strong>Sprechen wird nach Kriterien bewertet</strong> — dort zählen unter anderem die Erfüllung der Aufgabe, die Verständigung mit der Partnerin oder dem Partner, der Wortschatz und die Aussprache.',
         },
         {
           type: 'p',
@@ -290,7 +301,7 @@ export const goetheA2 = {
               tasks: [
                 'SMS schreiben: 20–30 Wörter, alle drei Leitpunkte, passende Anrede und passender Gruß',
                 'Halbformelle E-Mail schreiben: 30–40 Wörter, höflicher Ton, alle drei Leitpunkte',
-                'Hören Teil 2 gezielt üben — der Teil, der nur einmal läuft',
+                'Hören Teil 2 und Teil 3 gezielt üben — die Teile, die nur einmal laufen',
                 'Lesen Teil 4 üben: zuordnen statt ankreuzen, das ist ein anderer Lesevorgang',
               ],
               tip: 'Über die Punkte im Schreiben entscheidet nicht nur die Grammatik: Ein fehlender Leitpunkt trifft ein eigenes Bewertungskriterium — kleine Grammatikfehler tun das nicht.',
@@ -338,11 +349,11 @@ export const goetheA2 = {
             },
             {
               title: 'Einen Leitpunkt im Schreiben auslassen',
-              body: 'SMS und E-Mail haben je drei Leitpunkte, und alle drei müssen vorkommen. Ein ausgelassener Leitpunkt trifft das Kriterium „Erfüllung der Aufgabenstellung“ direkt — auch dann, wenn der Text sonst gut klingt.',
+              body: 'SMS und E-Mail haben je drei Leitpunkte, und alle drei müssen vorkommen. Ein ausgelassener Leitpunkt trifft das Kriterium „Aufgabenerfüllung“ direkt — auch dann, wenn der Text sonst gut klingt.',
             },
             {
-              title: 'Hören Teil 2 wie die anderen Teile behandeln',
-              body: 'Dieser Teil läuft nur einmal. Wer wie in Teil 1 auf den zweiten Durchgang wartet, verliert fünf Aufgaben auf einmal. Die Aufgaben vorher lesen und gezielt auf die gesuchte Information hören ist hier wichtiger als jedes Vokabeltraining.',
+              title: 'Hören Teil 2 und 3 wie die anderen Teile behandeln',
+              body: 'Diese beiden Teile laufen nur einmal. Wer wie in Teil 1 auf den zweiten Durchgang wartet, verliert in jedem der beiden Teile fünf Aufgaben auf einmal. Die Aufgaben vorher lesen und gezielt auf die gesuchte Information hören ist hier wichtiger als jedes Vokabeltraining.',
             },
             {
               title: 'Mit A1-Mitteln zur A2-Prüfung gehen',
@@ -421,7 +432,7 @@ export const goetheA2 = {
     },
     {
       q: 'Wie viele Aufgaben haben Lesen und Hören?',
-      a: 'Lesen und Hören haben je vier Teile mit zusammen 20 Aufgaben. Im Lesen kreuzt du in den Teilen 1 bis 3 an und ordnest in Teil 4 zu. Im Hören hörst du die Teile 1, 3 und 4 zweimal, Teil 2 dagegen nur einmal — das ist die Stelle, an der ein unbekanntes Wort am meisten kostet.',
+      a: 'Lesen und Hören haben je vier Teile mit zusammen 20 Aufgaben. Im Lesen kreuzt du in den Teilen 1 bis 3 an und ordnest in Teil 4 zu. Im Hören hörst du die Teile 1 und 4 zweimal, die Teile 2 und 3 dagegen nur einmal — das sind die Stellen, an denen ein unbekanntes Wort am meisten kostet.',
     },
     {
       q: 'Wo finde ich kostenloses Übungsmaterial für A2?',
@@ -433,7 +444,7 @@ export const goetheA2 = {
     },
     {
       q: 'Reicht ein A2-Zeugnis für meinen Aufenthaltstitel?',
-      a: 'Das hängt vom Aufenthaltstitel ab und entscheidet die zuständige Behörde. Im Aufenthaltsgesetz wird A2 unter anderem in § 25a und § 25b ausdrücklich genannt, dort jeweils als „hinreichende mündliche Deutschkenntnisse im Sinne des Niveaus A2“. Für die Chancenkarte verlangt § 20a nur mindestens einfache Deutschkenntnisse oder Englisch auf B2; A2 bringt einen zusätzlichen Punkt in der Punktetabelle. Kläre deinen Fall vor der Anmeldung mit der Ausländerbehörde oder der Auslandsvertretung.',
+      a: 'Das hängt vom Aufenthaltstitel ab und entscheidet die zuständige Behörde. Im Aufenthaltsgesetz wird A2 unter anderem in § 25b ausdrücklich genannt, dort als „hinreichende mündliche Deutschkenntnisse im Sinne des Niveaus A2“. Für die Chancenkarte verlangt § 20a nur mindestens einfache Deutschkenntnisse oder Englisch auf B2; A2 bringt einen zusätzlichen Punkt in der Punktetabelle. Kläre deinen Fall vor der Anmeldung mit der Ausländerbehörde oder der Auslandsvertretung.',
     },
     {
       q: 'Wie lange dauert die Vorbereitung von A1 auf A2?',
