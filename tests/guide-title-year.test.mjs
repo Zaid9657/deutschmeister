@@ -59,14 +59,18 @@ test('the rule rejects a year the facts were not checked for', () => {
   assert.match(titleYearProblem(guide('Leitfaden 2027', undefined)), /no factsCheckedOn/);
 });
 
-test('a guide whose title names a year cites the pages that carry its facts, not a bare homepage', () => {
+// Widened on 2026-12-24 from "guides with a year in the title" to every guide:
+// the three that still cited only telc.net, goethe.de, bamf.de and gast.de were
+// read against the documents that day, and the DTZ guide turned out to lack the
+// rule that decides the certificate, while two others gave a word count no
+// examining body states. A homepage cannot be checked against; a document can.
+test('no guide cites a bare homepage as the source of its facts', () => {
   const problems = [];
   for (const g of GUIDES) {
-    if (![...g.title.matchAll(YEAR)].length) continue;
     for (const s of g.sources ?? []) {
       const path = new URL(s.url).pathname;
       if (path === '/' || path === '') problems.push(`${g.slug}: source "${s.label}" is only a homepage (${s.url})`);
     }
   }
-  assert.deepEqual(problems, [], `a guide that claims a year must cite the page that carries its facts:\n  ${problems.join('\n  ')}`);
+  assert.deepEqual(problems, [], `a guide must cite the page or document that carries its facts:\n  ${problems.join('\n  ')}`);
 });
