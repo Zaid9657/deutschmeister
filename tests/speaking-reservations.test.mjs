@@ -26,7 +26,7 @@ function loadSession(overrides = {}) {
     courseTaskColumns: () => ({}), parseCourseTask: () => null,
     teacherReply: async () => { calls.push('teacher'); return 'Hallo!'; },
     synthesizeSpeech: async () => { calls.push('tts'); return 'audio'; },
-    synthesizeFixedLine: async () => { calls.push('tts-fixed'); return 'audio'; }, ...overrides,
+    synthesizeFixedLine: async () => { calls.push('tts-fixed'); return 'audio'; }, voiceSetUp: () => true, ...overrides,
   };
   const source = stripImports(read('netlify/functions/speaking-session.mjs')).replace('export const handler', 'const handler');
   return { handler: new Function(...Object.keys(mocks), `${source}; return handler;`)(...Object.values(mocks)), calls };

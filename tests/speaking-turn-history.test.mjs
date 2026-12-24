@@ -173,6 +173,6 @@ test('a mission opening line is synthesized once per warm instance, per voice, w
   assert.equal(synthesized, 1, 'the cache is bounded: the oldest line was evicted');
 
   const session = read('netlify/functions/speaking-session.mjs');
-  assert.match(session, /fixedLine\s*\?\s*await synthesizeFixedLine\(\{ text: openingText \}\)/, 'mission openings use the memo');
+  assert.match(session, /fixedLine\s*\?\s*await synthesizeFixedLine\(\{ text: openingText, level: effectiveLevel, must: costCents > 0 \}\)/, 'mission openings use the memo');
   assert.match(session, /const fixedLine = isMission && !!mission\.ai_opening_line;/);
 });
