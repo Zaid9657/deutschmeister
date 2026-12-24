@@ -7,6 +7,12 @@
 //   answer the main question of the cluster.
 // - faqHeading + faqs: rendered as an FAQ section near the end of the page and
 //   emitted as FAQPage JSON-LD alongside the existing schemas.
+// - metaTitle + metaDescription (optional): the <title> and meta description
+//   of the page, in place of the generated "German <topic> — <level> Grammar".
+//   Written from the searches Search Console shows the page for (first set:
+//   reading of 24 Dec 2026). At most 60 and 155 characters; tests/topic-seo.test.mjs
+//   holds the limits. The Arabic build translates titles by their exact text, so
+//   a new or changed one needs its entry in translations/grammar-ui.json.
 //
 // Not every topic has an entry (new topics start without one); a missing entry
 // just skips the FAQ/snippet sections. Answers are grounded in each lesson's own
@@ -39,6 +45,8 @@ export const TOPIC_SEO = {
     ]
   },
   "a1.1/nouns-gender": {
+    "metaTitle": "German noun gender: der, die, das rules and endings (A1)",
+    "metaDescription": "German has three genders: masculine (der), feminine (die) and neuter (das). Which endings point to which gender, with examples and exercises.",
     "snippetIntro": "German has three grammatical genders: masculine (der), feminine (die), and neuter (das). Every noun in the German language has one of these genders — not just people, but also objects and ideas — and it decides which article and endings you use.",
     "faqHeading": "Common questions about German genders",
     "faqs": [
@@ -173,12 +181,18 @@ export const TOPIC_SEO = {
     ]
   },
   "a1.1/verb-haben": {
+    "metaTitle": "Haben conjugation: “to have” in German (ich habe, du hast)",
+    "metaDescription": "How to say “I have” in German: ich habe, du hast, er hat, wir haben, ihr habt, sie haben. The full haben conjugation with examples and exercises.",
     "snippetIntro": "Haben means to have and conjugates as ich habe, du hast, er/sie/es hat, wir haben, ihr habt, sie/Sie haben. The only irregularity is that du and er drop the b of the stem, and German uses haben in many expressions where English uses to be, such as Ich habe Hunger for I am hungry.",
     "faqHeading": "Common questions about the German verb haben",
     "faqs": [
       {
         "q": "How do you conjugate haben in German?",
         "a": "The forms are ich habe, du hast, er/sie/es hat, wir haben, ihr habt and sie/Sie haben. Three forms keep the full stem hab-, and only du hast and er hat drop the b. Everything else follows the ordinary present-tense endings, so haben is far more regular than sein and easier to memorise."
+      },
+      {
+        "q": "How do you say I have in German?",
+        "a": "I have is ich habe: Ich habe einen Hund (I have a dog). You have is du hast for one person you know well, ihr habt for several people and Sie haben in polite speech. He, she or it has is er, sie or es hat. A common slip is ihr hat: the correct form is ihr habt."
       },
       {
         "q": "Why do Germans say Ich habe Hunger instead of I am hungry?",
@@ -225,6 +239,8 @@ export const TOPIC_SEO = {
     ]
   },
   "a1.2/basic-sentence-structure": {
+    "metaTitle": "German sentence structure: word order and the verb (A1)",
+    "metaDescription": "German word order explained in English: the conjugated verb stands in second position. Rules, example sentences and practice exercises for A1.",
     "snippetIntro": "In a German main clause the conjugated verb always stands in second position — not as the second word, but as the second element. Position one can hold the subject, a time expression, a place or an object, and whatever fills it, the verb follows immediately: Ich lerne Deutsch, but Morgen fliege ich nach Berlin.",
     "faqHeading": "Common questions about German word order",
     "faqs": [
@@ -277,6 +293,8 @@ export const TOPIC_SEO = {
     ]
   },
   "a1.2/accusative-intro": {
+    "metaTitle": "German accusative case: der becomes den (direct object)",
+    "metaDescription": "The accusative marks the direct object in German. Only masculine articles change: der becomes den, ein becomes einen. Rules, examples and exercises.",
     "snippetIntro": "The accusative is the German case for the direct object — the person or thing receiving the action — and it answers wen? or was?. Only masculine articles change form in the accusative: der becomes den, ein becomes einen and kein becomes keinen, while feminine, neuter and plural articles stay exactly the same.",
     "faqHeading": "Common questions about the German accusative case",
     "faqs": [
@@ -355,6 +373,8 @@ export const TOPIC_SEO = {
     ]
   },
   "a1.2/negation": {
+    "metaTitle": "Nicht or kein? German negation rules with examples (A1)",
+    "metaDescription": "How to negate a sentence in German: kein for nouns, nicht for everything else, and where nicht goes in the sentence. Rules, examples and exercises.",
     "snippetIntro": "German has two negation words: kein negates nouns that would otherwise take ein, eine or no article, while nicht negates everything else — verbs, adjectives, adverbs and prepositional phrases. So you say Ich habe kein Auto (I have no car) but Ich verstehe nicht (I do not understand).",
     "faqHeading": "Common questions about German negation",
     "faqs": [
@@ -979,6 +999,8 @@ export const TOPIC_SEO = {
     ]
   },
   "b1.1/konjunktiv-ii-ware-hatte": {
+    "metaTitle": "Wäre and hätte: German Konjunktiv II explained in English",
+    "metaDescription": "Wäre means “would be”, hätte means “would have”. Conjugation of both, when to use them instead of würde, example sentences and practice exercises.",
     "snippetIntro": "Wäre means would be and hätte means would have — they are the Konjunktiv II forms of sein and haben, and German uses them instead of würde sein or würde haben. They appear in wenn-clauses with the verb at the end (Wenn ich reich wäre) and in main clauses for wishes and polite offers (Ich hätte gern einen Kaffee).",
     "faqHeading": "Common questions about wäre and hätte",
     "faqs": [
@@ -989,6 +1011,10 @@ export const TOPIC_SEO = {
       {
         "q": "How do I conjugate wäre and hätte?",
         "a": "Wäre goes ich wäre, du wärest or wärst, er/sie/es wäre, wir wären, ihr wäret or wärt, sie/Sie wären. Hätte goes ich hätte, du hättest, er/sie/es hätte, wir hätten, ihr hättet, sie/Sie hätten. In both, the ich and er forms are identical, and the umlaut is what marks them as Konjunktiv II."
+      },
+      {
+        "q": "Is it du wärst or du wärest?",
+        "a": "Both are correct. Du wärst is the usual form in speech and in most writing; du wärest is the fuller form and sounds formal or literary. The same holds for ihr wärt and ihr wäret. For hätte there is only one form each: du hättest and ihr hättet."
       },
       {
         "q": "How do I say if I were in German?",
@@ -1005,6 +1031,8 @@ export const TOPIC_SEO = {
     ]
   },
   "b1.1/infinitive-with-zu": {
+    "metaTitle": "Infinitiv mit zu: German zu + infinitive rules (B1)",
+    "metaDescription": "When German needs zu before the infinitive, where zu goes in separable verbs (anzurufen) and which verbs take no zu. Rules, examples and exercises.",
     "snippetIntro": "German expresses the English to-infinitive with zu plus the infinitive, placed together at the end of the clause: Ich versuche, Deutsch zu lernen. With separable verbs the zu slides inside the word, between prefix and stem, giving forms like anzurufen and aufzustehen rather than zu anrufen.",
     "faqHeading": "Common questions about zu plus infinitive",
     "faqs": [

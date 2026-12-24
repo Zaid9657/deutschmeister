@@ -108,11 +108,15 @@ const compactTopicTitle = topicTitle
   .replace(/:\s.*$/, '')
   .trim();
 const compactTitleCore = `German ${compactTopicTitle} — ${meta.label} Grammar`;
-const pageTitle = brandedTitle.length <= 60
+// A topic may carry its own search title and description (metaTitle,
+// metaDescription in src/lib/topicSeo.js), written from the searches Search
+// Console shows the page for. The visible heading stays the lesson's own title.
+const seoExtra = TOPIC_SEO[`${level}/${slug}`];
+const pageTitle = seoExtra?.metaTitle ?? (brandedTitle.length <= 60
   ? brandedTitle
   : titleCore.length <= 60
     ? titleCore
-    : compactTitleCore;
+    : compactTitleCore);
 
 // Join the DB description (which has no trailing punctuation) into a real
 // sentence, then clamp on a word boundary so descriptions never end mid-word.
@@ -124,7 +128,7 @@ function clamp(text, max = 155) {
 const descBase = topic?.description_en
   ? `${topic.description_en.replace(/[.\s]+$/, '')}. Clear rules, real examples, and practice exercises for ${meta.label} German learners.`
   : `Learn German ${topicTitle} explained in English, with clear rules, real examples, and interactive exercises at ${meta.label} level.`;
-const pageDesc = clamp(descBase);
+const pageDesc = clamp(seoExtra?.metaDescription ?? descBase);
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
@@ -168,7 +172,6 @@ const articleSchema = {
 };
 
 // Per-topic SEO enrichment (snippet intro + FAQ section + FAQPage schema).
-const seoExtra = TOPIC_SEO[`${level}/${slug}`];
 const quickSummary = topic?.description_en
   ?? seoExtra?.snippetIntro
   ?? `Learn how ${topicTitle} works, then apply it in German examples and practice.`;
