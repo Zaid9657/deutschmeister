@@ -8,6 +8,7 @@ import { roleMatrix, CAPABILITIES } from './_shared/adminRbacLib.mjs';
 import { SLA_HOURS } from './_shared/adminSupportLib.mjs';
 import { THRESHOLDS } from './_shared/adminStatusLib.mjs';
 import { LEVEL_COLUMNS, LEVELS } from './_shared/adminLevels.mjs';
+import { azureReady, googleReady } from './_shared/voiceProviders.mjs';
 
 /** Nothing is writable from the panel today; each key would need a validator here. */
 export const EDITABLE = Object.freeze({});
@@ -18,6 +19,8 @@ const INTEGRATIONS = [
   { id: 'resend', label: 'Resend (E-Mail)', env: 'RESEND_API_KEY' },
   { id: 'anthropic', label: 'Anthropic (KI)', env: 'ANTHROPIC_API_KEY' },
   { id: 'openai', label: 'OpenAI (KI/Sprache)', env: 'OPENAI_API_KEY' },
+  { id: 'google-tts', label: 'Google Cloud (Stimme im Sprechpartner)', env: 'GOOGLE_TTS_PRIVATE_KEY', ready: googleReady },
+  { id: 'azure-tts', label: 'Microsoft Azure (Stimme im Sprechpartner)', env: 'AZURE_SPEECH_KEY', ready: azureReady },
   { id: 'campaign', label: 'Kampagnen-Geheimnis (Cron-Auth)', env: 'CAMPAIGN_SECRET' },
   { id: 'unsub', label: 'Abmelde-Geheimnis', env: 'UNSUB_SECRET' },
   { id: 'iphash', label: 'IP-Hash-Salt (X-Ray-Kontingent)', env: 'IP_HASH_SALT' },
@@ -37,7 +40,7 @@ export const handler = adminEndpoint({ capabilityFor: (b) => (b.action === 'writ
     roles: roleMatrix(),
     capabilities: CAPABILITIES,
     staff,
-    integrations: INTEGRATIONS.map((i) => ({ ...i, configured: Boolean(process.env[i.env]), secretShown: false })),
+    integrations: INTEGRATIONS.map(({ ready, ...i }) => ({ ...i, configured: ready ? ready() : Boolean(process.env[i.env]), secretShown: false })),
     flags: FLAGS.map((f) => ({ ...f, value: process.env[f.id] === 'true', raw: process.env[f.id] ? 'gesetzt' : 'nicht gesetzt' })),
     products: COURSE_VARS.map((v) => ({ env: v, configured: Boolean(process.env[v]) })),
     sla: { hours: SLA_HOURS, source: 'netlify/functions/_shared/adminSupportLib.mjs', note: 'Kalenderstunden, nicht Geschäftszeiten — das Produkt veröffentlicht kein Support-Zeitfenster; ein erfundenes würde jede historische Verletzung zur Fiktion machen.' },

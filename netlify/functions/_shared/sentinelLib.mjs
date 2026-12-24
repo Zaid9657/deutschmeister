@@ -525,6 +525,45 @@ export function checkSpeakingFlows(sessions, evals, now, T = SENTINEL_THRESHOLDS
   return { incidents, passing, skipped };
 }
 
+/**
+ * Can the speaking partner talk and hear (voiceProviders.mjs partnerHealth)? Without
+ * the teacher's voice a conversation goes on in writing, so nothing else says so.
+ * null = speaking is not set up in this environment: nothing to judge.
+ */
+export function checkSpeakingPartner(health, now) {
+  const incidents = [];
+  const passing = [];
+  const skipped = [];
+  const parts = {
+    voice: { severity: 'high', gone: 'The speaking partner has no voice: replies are read by the learner’s own device', standIn: 'The speaking partner’s voice does not answer; a stand-in speaks' },
+    ears: { severity: 'critical', gone: 'Speaking and read-aloud cannot hear: no transcription model answers', standIn: 'The first transcription model does not answer; the next one steps in' },
+  };
+  for (const [part, says] of Object.entries(health ? parts : {})) {
+    const { ok: fine, standIn, wrong } = health[part];
+    const checkId = `flow:speaking-${part}`;
+    // The first choice answers, so nobody would notice that whoever steps in for it cannot.
+    if (fine !== false && !wrong.length) passing.push(`${checkId}-reserve`);
+    if (fine !== false && wrong.length) {
+      incidents.push(incident({
+        key: `${checkId}-reserve:${dayOf(now)}`, checkId: `${checkId}-reserve`, owner: 'product', severity: 'low',
+        title: `The speaking partner’s ${part === 'voice' ? 'voice' : 'transcription'} works, but a stand-in for it does not`,
+        detail: { wrong },
+        hint: 'The settings of the service named under "wrong" (GOOGLE_TTS_*, AZURE_SPEECH_*, OPENAI_API_KEY).',
+      }));
+    }
+    if (fine) { passing.push(checkId); continue; }
+    if (fine === null) { skipped.push({ check: checkId, reason: 'This key may use the service but not list its models, so the free question cannot be asked.' }); continue; }
+    incidents.push(incident({
+      // Two keys: "now nobody speaks" is mailed on the same day as "a stand-in speaks".
+      key: `${checkId}:${standIn ? 'stand-in' : 'gone'}:${dayOf(now)}`, checkId, owner: 'product', severity: standIn ? 'medium' : says.severity,
+      title: standIn ? says.standIn : says.gone,
+      detail: { wrong, stand_in: standIn },
+      hint: 'netlify/functions/_shared/voiceProviders.mjs (who is asked, until when); the GOOGLE_TTS_*, AZURE_SPEECH_* and OPENAI_API_KEY settings; the providers’ deprecation pages.',
+    }));
+  }
+  return { incidents, passing, skipped };
+}
+
 /** One count round trip, judged against the Monitoring screen's dbLatencyMs threshold. */
 export function checkDatabase(latencyMs, now) {
   const state = judge(latencyMs, THRESHOLDS.dbLatencyMs);

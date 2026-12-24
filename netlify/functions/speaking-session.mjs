@@ -16,6 +16,7 @@ import {
   teacherReply,
   synthesizeSpeech,
   synthesizeFixedLine,
+  voiceSetUp,
 } from './_shared/speakingAI.mjs';
 
 // Session pricing (cents). 10/15-min always cost; 5-min may be free (see below).
@@ -213,6 +214,11 @@ export const handler = async (event) => {
 
     const usage = await checkUsage(user_id);
     const costCents = isPlacement || (plannedMinutes === 5 && usage.allowed) ? 0 : PRICE_CENTS[plannedMinutes];
+    // Nobody pays for a conversation without the teacher's voice. When none is set
+    // up, that is known before anything is charged.
+    if (costCents > 0 && !voiceSetUp()) {
+      return { statusCode: 503, headers, body: JSON.stringify({ error: 'Die Stimme ist gerade nicht verfügbar.', stage: 'tts', refunded: true }) };
+    }
     const sessionToken = `sp_${randomUUID()}`;
     const reservation = await reserveSession(supabase, {
       user_id, session_token: sessionToken, level: effectiveLevel,
@@ -236,7 +242,7 @@ export const handler = async (event) => {
 
     // The reservation exists before either provider can be called.
     let openingText;
-    let openingAudio;
+    let openingAudio = null;
     const fixedLine = isMission && !!mission.ai_opening_line;
     try {
       if (fixedLine) {
@@ -257,16 +263,27 @@ export const handler = async (event) => {
         openingText = await teacherReply({ system, history: [], userText: '', maxTokens: 120 });
       }
       if (!openingText) openingText = 'Hallo! Schön, dass du da bist. Erzähl mir ein bisschen von dir.';
-      // A mission's fixed opening line is synthesized once per warm instance.
-      openingAudio = fixedLine
-        ? await synthesizeFixedLine({ text: openingText })
-        : await synthesizeSpeech({ text: openingText });
+      // The voice is the least critical hop, here as in speaking-turn.mjs: without
+      // it the conversation starts in writing and the learner's device reads it out.
+      // (Until 2026-12 a silent voice ended every session before it began.)
+      try {
+        // A mission's fixed opening line is synthesized once per warm instance.
+        openingAudio = fixedLine
+          ? await synthesizeFixedLine({ text: openingText, level: effectiveLevel, must: costCents > 0 })
+          : await synthesizeSpeech({ text: openingText, level: effectiveLevel, must: costCents > 0 });
+      } catch (ttsErr) {
+        // A start that costs money is closed and returned below, as before.
+        if (!(ttsErr instanceof AIError) || costCents > 0) throw ttsErr;
+        console.warn('[speaking-session] opening without a voice:', ttsErr.message, ttsErr.detail || '');
+      }
     } catch (aiErr) {
       // With the migration, a failed refund remains retryable by the sweep.
       // The fallback releases through the existing message-based close-out.
-      await closeOutSession(supabase, { session_token: sessionToken, user_id });
+      const closed = await closeOutSession(supabase, { session_token: sessionToken, user_id });
       if (aiErr instanceof AIError) {
-        return { statusCode: aiErr.status || 502, headers, body: JSON.stringify({ error: aiErr.message, stage: aiErr.stage }) };
+        // `refunded` is what the page may promise: false = the hourly sweep still has to return it.
+        const refunded = costCents === 0 || Number(closed?.refundCents) >= costCents;
+        return { statusCode: aiErr.status || 502, headers, body: JSON.stringify({ error: aiErr.message, stage: aiErr.stage, refunded }) };
       }
       throw aiErr;
     }
@@ -292,6 +309,7 @@ export const handler = async (event) => {
         ...(balanceCents !== undefined ? { balance_cents: balanceCents } : {}),
         replyText: openingText,
         replyAudioBase64: openingAudio,
+        ...(openingAudio ? {} : { warning: 'tts_unavailable' }),
       }),
     };
   } catch (error) {

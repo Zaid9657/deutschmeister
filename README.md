@@ -61,7 +61,8 @@ See `.env.example` for the full annotated list. Highlights:
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | All Netlify functions (service role bypasses RLS) |
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | SPA client |
 | `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY` | Astro build-time content fetch |
-| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | Speaking pipeline (STT → Claude → TTS), X-Ray, evaluations |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | Speaking pipeline (STT → Claude), X-Ray, evaluations; OpenAI also speaks until 2027-01-06 |
+| `GOOGLE_TTS_CLIENT_EMAIL` + `GOOGLE_TTS_PRIVATE_KEY` (or `GOOGLE_TTS_API_KEY`), `AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION`, `OPENAI_TRANSCRIBE_MODEL` | The speaking partner's voice (Google, Microsoft or both) and its optional transcription switch (`_shared/voiceProviders.mjs`) |
 | `RESEND_API_KEY` | All email sending |
 | `CAMPAIGN_SECRET`, `UNSUB_SECRET` | **Required** — email endpoints fail closed without them |
 | `WEBHOOK_SECRET` | Supabase → send-welcome-email webhook |

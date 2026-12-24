@@ -165,7 +165,7 @@ export const handler = async (event) => {
       if (!replyText) replyText = 'Entschuldigung, kannst du das bitte wiederholen?';
 
       try {
-        replyAudioBase64 = await synthesizeSpeech({ text: replyText });
+        replyAudioBase64 = await synthesizeSpeech({ text: replyText, level });
       } catch (ttsErr) {
         // TTS is the least critical hop — keep the text reply rather than losing
         // the turn. The UI can show text and skip playback.

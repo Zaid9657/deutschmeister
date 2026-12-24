@@ -4,6 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { getAuthHeaders } from '../../utils/supabase';
 import SpeakingSession, { requestSpeakingEvaluation } from '../speaking/SpeakingSession';
 import { acquireMicrophone, releaseMicrophone, micErrorMessage } from '../speaking/mediaSupport';
+import { startFailure } from '../../lib/speakingRequest.js';
 import Button from '../ui/Button.jsx';
 import Card from '../ui/Card.jsx';
 import Chip from '../ui/Chip.jsx';
@@ -20,8 +21,10 @@ import Reveal from '../ui/Reveal.jsx';
 /** When the free speaking test opens again, from the server's placement_limit answer. */
 function placementLimitMessage(data) {
   const at = Date.parse(data?.retry_after || '');
+  // Figures only on the Arabic page: astro-site/arabic.js skips a sentence that already holds Arabic letters.
+  const dateStyle = window.dmReviewLanguage === 'ar' ? 'short' : 'long';
   const when = Number.isFinite(at)
-    ? ` You can take it again from ${new Date(at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}.`
+    ? ` You can take it again from ${new Date(at).toLocaleString('en-GB', { dateStyle, timeStyle: 'short' })}.`
     : ' You can take it again later.';
   return `You have already taken the speaking test recently. It is free, so it can be taken a limited number of times.${when} Skip this part to see your results now.`;
 }
@@ -40,6 +43,10 @@ const LevelTestSpeaking = ({ onComplete, onSkip }) => {
   useEffect(() => {
     if (stage === 'session') pendingStartRef.current = null;
   }, [stage]);
+
+  // Every step is shorter than the introduction. Without this, a learner who pressed
+  // Start at its end looks at the page footer while the message stands above it.
+  useEffect(() => { if (stage !== 'intro') window.scrollTo({ top: 0, behavior: 'instant' }); }, [stage]);
 
   // No authenticated session → the speaking step can't run (backend is
   // JWT-required). Proceed silently as if the user pressed skip.
@@ -105,8 +112,7 @@ const LevelTestSpeaking = ({ onComplete, onSkip }) => {
         setStage('limit');
         return;
       }
-      if (!res.ok) throw new Error(data.error || 'Failed to create speaking session');
-      if (!data.session_token) throw new Error('Failed to create speaking session');
+      if (!res.ok || !data.session_token) { setError(startFailure(res.status, data)); setStage('error'); return; }
       setSession({
         sessionToken: data.session_token,
         plannedMinutes: data.planned_minutes || 5,
@@ -118,7 +124,7 @@ const LevelTestSpeaking = ({ onComplete, onSkip }) => {
     } catch (err) {
       if (cancelled) return;
       console.error('Placement speaking error:', err);
-      setError(err.message || 'Failed to start speaking session');
+      setError('The connection failed. Please try again.');
       setStage('error');
     } finally {
       if (!handedOver) {
@@ -207,7 +213,7 @@ const LevelTestSpeaking = ({ onComplete, onSkip }) => {
         <Card tone="aprikose" className="p-6 text-center">
           <Clock size={40} className="mx-auto mb-3 text-accent-aprikose-ink" aria-hidden="true" />
           <h2 className="font-display text-[1.25rem] font-semibold text-ink">Speaking test taken recently</h2>
-          <p className="mt-2 text-[0.9375rem] leading-relaxed text-accent-aprikose-ink">{error}</p>
+          <p role="alert" className="mt-2 text-[0.9375rem] leading-relaxed text-accent-aprikose-ink">{error}</p>
           <div className="mt-5 flex justify-center">
             <Button onClick={onSkip}>Skip Speaking</Button>
           </div>
@@ -234,7 +240,7 @@ const LevelTestSpeaking = ({ onComplete, onSkip }) => {
         <Card tone="himbeer" className="p-6 text-center">
           <AlertCircle size={40} className="mx-auto mb-3 text-accent-himbeer-ink" aria-hidden="true" />
           <h2 className="font-display text-[1.25rem] font-semibold text-ink">Connection Error</h2>
-          <p className="mt-2 text-[0.9375rem] leading-relaxed text-accent-himbeer-ink">{error}</p>
+          <p role="alert" className="mt-2 text-[0.9375rem] leading-relaxed text-accent-himbeer-ink">{error}</p>
           <div className="mt-5 flex flex-col-reverse justify-center gap-3 sm:flex-row">
             <Button variant="secondary" onClick={onSkip}>Skip Speaking</Button>
             <Button onClick={startSession}>Try Again</Button>

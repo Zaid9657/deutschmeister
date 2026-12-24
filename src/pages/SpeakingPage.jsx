@@ -24,6 +24,7 @@ import { isFreeSpeakingCapped, speakingLimitMoment, speakingLimitOffer } from '.
 import SpeakingLimitOffer from '../components/speaking/SpeakingLimitOffer.jsx';
 import Button from '../components/ui/Button.jsx';
 import { createFirstTurnTracker } from '../lib/speakingFirstTurn.js';
+import { startFailure } from '../lib/speakingRequest.js';
 import { track } from '../lib/analytics';
 import ReportProblemLink from '../components/ReportProblemLink.jsx';
 import Card from '../components/ui/Card.jsx';
@@ -131,7 +132,6 @@ function evaluationFailureMessage(failure) {
   if (failure.code === 'limit_reached') return "You've reached today's feedback limit. Your session is saved — try again tomorrow.";
   if (failure.code === 'no_learner_turns') return 'None of your answers reached us, so there is nothing to score for this session.';
   if (failure.status === 0) return 'No connection — your session is saved. Check your connection and try again.';
-  if (failure.result?.message) return failure.result.message;
   return 'The feedback could not be loaded just now. Your session is saved — please try again.';
 }
 
@@ -157,6 +157,14 @@ const SpeakingPage = () => {
   const [evaluation, setEvaluation] = useState(null);
   // A failed feedback request: { status, code, retryable, result } (SpeakingSession).
   const [evalFailure, setEvalFailure] = useState(null);
+  // Every way on, and back, is at the end of a long screen: without this the next one opens above the
+  // learner's view. Not on arrival: there the task from the lesson comes into view.
+  const shownPhase = useRef(phase);
+  useEffect(() => {
+    if (shownPhase.current === phase) return;
+    shownPhase.current = phase;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [phase]);
   const [retryingEval, setRetryingEval] = useState(false);
   const pendingStartRef = useRef(null);
 
@@ -279,6 +287,8 @@ const SpeakingPage = () => {
   const fiveMinIsFree = !!usage?.allowed;
   const costFor = (m) => (m === 5 ? (fiveMinIsFree ? 0 : PRICE_CENTS[5]) : PRICE_CENTS[m]);
   const selectedCost = costFor(selectedMinutes);
+  // Nobody pays for a conversation without the teacher's voice (check-speaking-usage.mjs says when there is none).
+  const unavailable = (m) => usage?.teacherVoice === false && costFor(m) > 0;
 
   const metaUnavailable = !metaLoading && usage === null;
   let fiveMinLabel;
@@ -293,7 +303,7 @@ const SpeakingPage = () => {
   } else {
     fiveMinLabel = fiveMinIsFree ? `5 min · ${fiveMinFreeRemaining} free left` : `5 min — ${euros(PRICE_CENTS[5])}`;
   }
-  const durationLabel = (m) => (m === 5 ? fiveMinLabel : `${m} min — ${euros(PRICE_CENTS[m])}`);
+  const durationLabel = (m) => (unavailable(m) ? `${m} min · not available right now` : m === 5 ? fiveMinLabel : `${m} min — ${euros(PRICE_CENTS[m])}`);
 
   const activeMission = missions.find((m) => m.id === selectedMissionId) || null;
   // The course task is only the task while no mission is chosen and the level
@@ -319,7 +329,7 @@ const SpeakingPage = () => {
   const missionLocked = !!activeMission && !activeMission.is_free
     && !hasLevelAccess(activeMission.level || selectedLevel) && !hasExamPracticeAccess(purchases, activeMission.level || selectedLevel);
   const canAfford = selectedCost === 0 || walletCents >= selectedCost;
-  const startDisabled = starting || metaLoading || metaUnavailable || missionLocked || !canAfford || !browserSupport.supported;
+  const startDisabled = starting || metaLoading || metaUnavailable || missionLocked || !canAfford || unavailable(selectedMinutes) || !browserSupport.supported;
 
   // ---- the speaking limit (docs/SCORECARD.md work order #7b) ----
   // A non-subscriber with no free session left and no credit to pay with, or
@@ -426,7 +436,9 @@ const SpeakingPage = () => {
         return;
       }
       if (!res.ok) {
-        setStartError({ type: 'error', message: data.error || 'The session could not be started.' });
+        setStartError({ type: 'error', message: startFailure(res.status, data) });
+        // The allowance, the credit or the voice is not what this page thought.
+        if (res.status === 409 || data.stage === 'tts') loadMeta();
         return;
       }
       if (!sessionToken) throw new Error('Failed to create speaking session');
@@ -717,7 +729,7 @@ const SpeakingPage = () => {
               className="w-full appearance-none rounded-clay border border-rule bg-white px-4 py-3.5 pr-10 text-ink font-medium focus:border-siegel"
             >
               {DURATIONS.map((m) => (
-                <option key={m} value={m}>{durationLabel(m)}</option>
+                <option key={m} value={m} disabled={unavailable(m)}>{durationLabel(m)}</option>
               ))}
             </select>
             <Clock className="w-4 h-4 text-graphite absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -739,7 +751,7 @@ const SpeakingPage = () => {
               {courseTask.hintWords.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 mt-3">
                   {courseTask.hintWords.map((w, i) => (
-                    <Chip key={i} tone="label" size="md">{w}</Chip>
+                    <Chip key={i} lang="de" tone="label" size="md">{w}</Chip>
                   ))}
                 </div>
               )}
@@ -797,11 +809,11 @@ const SpeakingPage = () => {
         {/* Selected mission preview */}
         {activeMission && (
           <Card className="p-4 mb-5">
-            <p className="text-sm text-graphite leading-relaxed">{activeMission.scenario_de}</p>
+            <p lang="de" className="text-sm text-graphite leading-relaxed">{activeMission.scenario_de}</p>
             {Array.isArray(activeMission.hint_words) && activeMission.hint_words.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mt-3">
                 {activeMission.hint_words.map((w, i) => (
-                  <Chip key={i} tone="label" size="md">{w}</Chip>
+                  <Chip key={i} lang="de" tone="label" size="md">{w}</Chip>
                 ))}
               </div>
             )}
@@ -840,6 +852,12 @@ const SpeakingPage = () => {
           )
         )}
 
+        {!metaLoading && canAfford && unavailable(selectedMinutes) && !startError && !limitOffer && (
+          <Card tone="wash" className="mb-4 p-3.5 text-sm text-siegel-deep text-center">
+            The teacher&apos;s voice isn&apos;t available right now, so paid conversations are paused. You haven&apos;t been charged for anything.
+          </Card>
+        )}
+
         {/* Start, or the offer at the speaking limit */}
         {metaUnavailable ? (
           <div>
@@ -867,12 +885,12 @@ const SpeakingPage = () => {
             className="w-full"
           >
             {starting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Play className="w-5 h-5" />}
-            {metaLoading ? 'Checking your sessions…' : selectedCost > 0 ? `Mikrofon prüfen & starten · ${euros(selectedCost)}` : 'Mikrofon prüfen & starten'}
+            {metaLoading ? 'Checking your sessions…' : selectedCost > 0 ? `Check microphone & start · ${euros(selectedCost)}` : 'Check microphone & start'}
           </Button>
         )}
         {!limitOffer && (
           <p className="text-center font-data text-[0.75rem] text-graphite mt-3">
-            {activeMission ? 'Guided mission' : courseTaskActive ? 'Lesson practice' : 'Free conversation'} · {selectedMinutes} minutes
+            {activeMission ? 'Guided mission' : courseTaskActive ? 'Lesson practice' : 'Free conversation'} · {`${selectedMinutes} minutes`}
           </p>
         )}
       </div>

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Mic, Square, Loader2, Volume2, PhoneOff, X, AlertCircle, RotateCcw } from 'lucide-react';
+import { Mic, Square, Loader2, Volume2, Turtle, PhoneOff, X, AlertCircle, RotateCcw } from 'lucide-react';
 import { getConfigForLevel } from '../../constants/speakingPrompts';
 import { getAuthHeaders } from '../../utils/supabase';
 import { pickAudioMimeType, blobToBase64, micErrorMessage, isLiveStream } from './mediaSupport';
@@ -9,6 +9,8 @@ import { measureMicrophone } from './microphoneLevel.js';
 import { boundedSpeakingRequest } from '../../lib/speakingRequest.js';
 import { createFirstTurnTracker } from '../../lib/speakingFirstTurn.js';
 import { track } from '../../lib/analytics';
+import { speakGermanChecked } from '../../lib/lesson/speech.js';
+import { speakable } from '../../lib/speakable.js';
 import Card from '../ui/Card.jsx';
 import Chip from '../ui/Chip.jsx';
 import ReportProblemLink from '../ReportProblemLink.jsx';
@@ -82,7 +84,8 @@ const SpeakingSession = ({
   const isPlacement = evalMode === 'placement';
   const config = getConfigForLevel(level);
   const hintWords = Array.isArray(mission?.hint_words) ? mission.hint_words : [];
-  const assistantLabel = isPlacement ? 'Frau Schmidt' : 'Teacher';
+  // Everyone is told that this is an AI, also in the middle of a conversation (EU AI Act, Article 50; the voice providers ask for it too).
+  const assistantLabel = isPlacement ? 'Frau Schmidt (AI)' : 'AI teacher';
 
   const [messages, setMessages] = useState(
     opening?.text ? [{ role: 'assistant', content: opening.text }] : [],
@@ -91,7 +94,7 @@ const SpeakingSession = ({
   const [isPlaying, setIsPlaying] = useState(false);
   const [timeRemaining, setTimeRemaining] = useState(plannedMinutes * 60);
   const [turnError, setTurnError] = useState(null); // { message, stage, retryable }
-  const [ttsWarning, setTtsWarning] = useState(false);
+  const [ttsWarning, setTtsWarning] = useState(null); // null | 'device' (the learner's device reads) | 'text'
   const [noSpeech, setNoSpeech] = useState(false);
   const [evaluating, setEvaluating] = useState(false);
   const [micChecked, setMicChecked] = useState(false);
@@ -103,6 +106,7 @@ const SpeakingSession = ({
   const recorderRef = useRef(null);
   const chunksRef = useRef([]);
   const audioRef = useRef(null);
+  const deviceRef = useRef(null); // AbortController while the learner's device reads a reply
   const timerRef = useRef(null);
   const messagesRef = useRef(messages);
   const endingRef = useRef(false);
@@ -114,14 +118,16 @@ const SpeakingSession = ({
   const aliveRef = useRef(false); // false once the learner has left this screen
 
   useEffect(() => { messagesRef.current = messages; }, [messages]);
-  // A new message brings the newest reply and the record button into view —
-  // the control bar sits right under the transcript, so lining up ITS bottom
-  // edge keeps both on screen ('nearest' does nothing when they already are).
-  // Only on a new message: a tap to record no longer drags away a learner who
-  // scrolled up to read an earlier reply. scroll-margin clears the mobile tab bar.
+  // The opening line and every new message come into view together with the
+  // record button: the newest line sits right on top of the control bar, so
+  // lining up ITS bottom edge keeps both on screen. Only then: a tap to record
+  // does not drag away a learner who scrolled up to read an earlier reply.
+  // scroll-margin clears the mobile tab bar.
   useEffect(() => {
-    controlsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }, [messages.length]);
+    controlsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [messages.length, micChecked]);
+  // Finish is at the end of the conversation, and the next screen is a short one.
+  useEffect(() => { if (evaluating) window.scrollTo({ top: 0, behavior: 'instant' }); }, [evaluating]);
   useEffect(() => {
     aliveRef.current = true;
     return () => { aliveRef.current = false; };
@@ -133,26 +139,52 @@ const SpeakingSession = ({
       try { audioRef.current.pause(); } catch { /* noop */ }
       audioRef.current = null;
     }
+    if (deviceRef.current) {
+      deviceRef.current.abort();
+      deviceRef.current = null;
+      try { window.speechSynthesis?.cancel(); } catch { /* noop */ }
+    }
     setIsPlaying(false);
   }, []);
 
-  const playAudio = useCallback((base64) => {
-    if (!base64) return;
+  // No teacher's voice (the provider is down, or the clip will not play): the
+  // learner's own device reads the reply, and the screen says so. Without a
+  // German voice on the device the reply stays in writing.
+  const readOnDevice = useCallback(async (text, slow) => {
+    stopAudio();
+    const reading = new AbortController();
+    deviceRef.current = reading;
+    const heard = await speakGermanChecked(speakable(text), { rate: slow ? 0.65 : 0.88, signal: reading.signal });
+    if (reading.signal.aborted) return;
+    setTtsWarning(heard.ok ? 'device' : 'text');
+    if (!heard.ok) { deviceRef.current = null; return; }
+    setIsPlaying(true);
+    const watch = setInterval(() => {
+      if (!reading.signal.aborted && window.speechSynthesis.speaking) return;
+      clearInterval(watch);
+      if (deviceRef.current === reading) { deviceRef.current = null; setIsPlaying(false); }
+    }, 200);
+  }, [stopAudio]);
+
+  const playAudio = useCallback((base64, text, slow = false) => {
+    if (!base64) { if (text) readOnDevice(text, slow); return; }
     stopAudio();
     try {
       const audio = new Audio(`data:audio/mpeg;base64,${base64}`);
       audioRef.current = audio;
+      audio.playbackRate = slow ? 0.75 : 1;
+      if ('preservesPitch' in audio) audio.preservesPitch = true;
       audio.onended = () => setIsPlaying(false);
-      audio.onerror = () => setIsPlaying(false);
+      audio.onerror = () => { if (audioRef.current === audio) readOnDevice(text, slow); };
       setIsPlaying(true);
       const p = audio.play();
       if (p && typeof p.catch === 'function') {
-        p.catch(() => setIsPlaying(false)); // autoplay blocked — replay button covers it
+        p.catch(() => { if (audioRef.current === audio) setIsPlaying(false); }); // autoplay blocked — replay button covers it
       }
     } catch {
       setIsPlaying(false);
     }
-  }, [stopAudio]);
+  }, [stopAudio, readOnDevice]);
 
   // ---- teardown ----
   const cleanup = useCallback(() => {
@@ -254,14 +286,14 @@ const SpeakingSession = ({
     queueMicrotask(() => { if (!aliveRef.current) tracker.stop(); });
   }, [cleanup, tracker]);
   useEffect(() => {
-    if (micChecked && opening?.audioBase64) playAudio(opening.audioBase64);
-  }, [micChecked, opening?.audioBase64, playAudio]);
+    if (micChecked && opening?.text) playAudio(opening.audioBase64, opening.text);
+  }, [micChecked, opening?.audioBase64, opening?.text, playAudio]);
 
   // ---- turn: send the recorded audio to speaking-turn ----
   const postTurn = useCallback(async (audioBase64, mimeType) => {
     setRecordState('processing');
     setTurnError(null);
-    setTtsWarning(false);
+    setTtsWarning(null);
     setNoSpeech(false);
     tracker.mark('request');
     try {
@@ -294,7 +326,11 @@ const SpeakingSession = ({
           return;
         }
         setTurnError({
-          message: data.error || 'Something went wrong.',
+          // The server answers in German; this page speaks English.
+          message: res.status === 401 ? 'Your sign-in has expired. Please sign in again in another tab, then send your recording again.' : {
+            stt: "We couldn't process your recording. You can send it again.",
+            llm: "The teacher can't answer right now. You can send your recording again.",
+          }[data.stage] || 'Something went wrong. You can send your recording again.',
           stage: data.stage || 'unknown',
           retryable: true,
         });
@@ -305,7 +341,7 @@ const SpeakingSession = ({
       const { userTranscript, replyText, replyAudioBase64, warning } = data;
       if (data.noSpeech !== true && (typeof userTranscript !== 'string' || !userTranscript.trim())) {
         tracker.mark('request', 'failed');
-        setTurnError({ message: 'Die Antwort konnte nicht geladen werden. Sie können Ihre Aufnahme erneut senden.', stage: 'response', retryable: true });
+        setTurnError({ message: "The reply couldn't be loaded. You can send your recording again.", stage: 'response', retryable: true });
         setRecordState('idle');
         return;
       }
@@ -319,22 +355,17 @@ const SpeakingSession = ({
       else tracker.mark('request', 'no_speech');
       lastRecordingRef.current = null;
 
-      if (warning === 'tts_unavailable' || !replyAudioBase64) {
-        setTtsWarning(true);
-        lastReplyAudioRef.current = null;
-      } else {
-        lastReplyAudioRef.current = replyAudioBase64;
-        // Not over the scoring screen, and not after the learner left: a reply
-        // that lands on another page has nothing there to stop it.
-        if (aliveRef.current && !endingRef.current) playAudio(replyAudioBase64);
-      }
+      lastReplyAudioRef.current = warning === 'tts_unavailable' ? null : (replyAudioBase64 || null);
+      // Not over the scoring screen, and not after the learner left: a reply
+      // that lands on another page has nothing there to stop it.
+      if (aliveRef.current && !endingRef.current) playAudio(lastReplyAudioRef.current, replyText);
       setRecordState('idle');
     } catch (err) {
       if (!aliveRef.current) return;
       tracker.mark('request', err.name === 'TimeoutError' ? 'timeout' : 'failed');
       setTurnError({ message: err.name === 'TimeoutError'
-        ? 'Die Antwort dauert zu lange. Sie können dieselbe Aufnahme erneut senden. Eine bereits verarbeitete Antwort könnte dabei wiederholt werden.'
-        : 'Verbindung fehlgeschlagen. Bitte versuchen Sie es erneut.', stage: 'network', retryable: true });
+        ? 'The reply is taking too long. You can send the same recording again. If it did arrive, the teacher may answer it twice.'
+        : 'The connection failed. Please try again.', stage: 'network', retryable: true });
       setRecordState('idle');
     }
   }, [sessionToken, endSession, playAudio, tracker]);
@@ -364,7 +395,7 @@ const SpeakingSession = ({
     } catch {
       tracker.mark('recording', 'failed');
       if (!aliveRef.current) return;
-      setTurnError({ message: 'Die Aufnahme konnte nicht gelesen werden. Bitte nehmen Sie die Antwort erneut auf.', stage: 'input', retryable: false });
+      setTurnError({ message: "The recording couldn't be read. Please record your answer again.", stage: 'input', retryable: false });
       setRecordState('idle');
     }
   }, [sendTurn, tracker]);
@@ -403,7 +434,7 @@ const SpeakingSession = ({
         if (recorder.state !== 'inactive') recorder.stop();
         tracker.mark('recording', 'failed');
         if (!aliveRef.current) return;
-        setTurnError({ message: 'Die Aufnahme ist fehlgeschlagen. Bitte nehmen Sie Ihre Antwort erneut auf.', stage: 'input', retryable: false });
+        setTurnError({ message: 'The recording failed. Please record your answer again.', stage: 'input', retryable: false });
         setRecordState('idle');
       };
       recorder.start();
@@ -457,15 +488,18 @@ const SpeakingSession = ({
   const isLowTime = timeRemaining <= 30;
   const isRecording = recordState === 'recording';
   const isProcessing = recordState === 'processing';
+  // The newest thing the teacher said, for "Play again" and "Slower".
+  const lastReply = [...messages].reverse().find((m) => m.role === 'assistant')?.content;
+  const canReplay = !!lastReply && recordState === 'idle';
   const title = isPlacement ? 'Placement test' : (mission ? (mission.title_de || mission.title_en) : config.name);
 
   let statusText = 'Tap and speak';
   if (recordState === 'recording') statusText = 'Recording… tap to send';
   else if (recordState === 'processing') statusText = 'Thinking…';
-  else if (isPlaying) statusText = `${assistantLabel} is speaking — tap to reply`;
+  else if (isPlaying) statusText = `${isPlacement ? 'Frau Schmidt' : assistantLabel} is speaking — tap to reply`;
 
   return (
-    <div className="min-h-screen bg-paper text-ink flex flex-col pt-16">
+    <div className="min-h-[calc(100svh-5rem)] lg:min-h-screen bg-paper text-ink flex flex-col pt-16">
       {/* Header: title + countdown. Sticky under the navbar, so the timer and
           the 30-second warning stay in view however long the transcript grows. */}
       <div className="sticky top-16 z-10 flex-shrink-0 border-b border-rule bg-white">
@@ -474,7 +508,7 @@ const SpeakingSession = ({
             <Chip tone="label" className="flex-shrink-0">
               {isPlacement ? 'A1–B2' : config.level}
             </Chip>
-            <span className="text-sm font-medium text-graphite truncate">{title}</span>
+            <span lang={!isPlacement && mission?.title_de ? 'de' : undefined} className="text-sm font-medium text-graphite truncate">{title}</span>
           </div>
           <Chip tone={isLowTime ? 'himbeer' : 'quiet'} className="tabular-nums flex-shrink-0">
             <span className={`w-2 h-2 rounded-pill ${isLowTime ? 'bg-accent-himbeer animate-pulse' : 'bg-edge'}`} />
@@ -494,15 +528,15 @@ const SpeakingSession = ({
           <div className="max-w-lg mx-auto flex items-center gap-2 flex-wrap justify-center">
             <span className={`${EYEBROW} text-graphite`}>Helper words</span>
             {hintWords.map((w, i) => (
-              <Chip key={i} tone="label" size="md">{w}</Chip>
+              <Chip key={i} lang="de" tone="label" size="md">{w}</Chip>
             ))}
           </div>
         </div>
       )}
 
       {/* Transcript — flat cards: you on the siegel wash, the coach on white */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="max-w-lg mx-auto px-4 py-5 space-y-3">
+      <div className="flex-1 flex flex-col justify-end">
+        <div className="w-full max-w-lg mx-auto px-4 py-5 space-y-3">
           {messages.map((msg, i) => (
             <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
               <Card
@@ -514,7 +548,8 @@ const SpeakingSession = ({
                 <span className={`block ${EYEBROW} mb-0.5 ${msg.role === 'user' ? 'text-siegel-deep' : 'text-graphite'}`}>
                   {msg.role === 'user' ? 'You' : assistantLabel}
                 </span>
-                {msg.content}
+                {/* Marked as German: a screen reader says it right, and the Arabic page neither translates nor reorders it. */}
+                <span lang="de">{msg.content}</span>
               </Card>
             </div>
           ))}
@@ -535,8 +570,10 @@ const SpeakingSession = ({
       {/* Notices */}
       <div className="max-w-lg mx-auto w-full px-4">
         {ttsWarning && (
-          <div className="mb-3 p-2.5 rounded-clay border border-accent-aprikose/30 bg-accent-aprikose-wash text-xs text-accent-aprikose-ink text-center">
-            Audio isn't available right now — read the reply above.
+          <div role="status" className="mb-3 p-2.5 rounded-clay border border-accent-aprikose/30 bg-accent-aprikose-wash text-xs text-accent-aprikose-ink text-center">
+            {ttsWarning === 'device'
+              ? "The teacher's voice isn't available right now. Your device is reading the reply aloud."
+              : "Audio isn't available right now — read the reply above."}
           </div>
         )}
         {noSpeech && (
@@ -567,29 +604,39 @@ const SpeakingSession = ({
       <div ref={controlsRef} className="flex-shrink-0 bg-white border-t border-rule pb-[env(safe-area-inset-bottom)] scroll-mb-20 lg:scroll-mb-0">
         <div className="max-w-lg mx-auto px-4 py-5 flex flex-col items-center">
           {/* Measured input only: silence stays still. */}
-          <div className="h-8 mb-4 w-36 overflow-hidden rounded-pill bg-paper-sunk" role="meter" aria-label="Mikrofonpegel" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(1, micLevel * 5) * 100)}>
+          <div className="h-4 mb-4 w-36 overflow-hidden rounded-pill bg-paper-sunk" role="meter" aria-label="Microphone level" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(1, micLevel * 5) * 100)}>
             <div className="h-full bg-siegel origin-left" style={{ transform: `scaleX(${Math.min(1, micLevel * 5)})` }} />
           </div>
 
-          <button
-            type="button"
-            onClick={handleTapButton}
-            disabled={recordState === 'processing'}
-            className={`relative w-20 h-20 rounded-pill flex items-center justify-center select-none transition-all duration-100 ease-snap disabled:cursor-not-allowed ${
-              isProcessing
-                ? 'bg-paper-sunk text-graphite border border-rule'
-                : `text-white shadow-raise-siegel active:translate-y-1 active:shadow-none ${isRecording ? 'bg-siegel-deep' : 'bg-siegel hover:bg-siegel-lift'}`
-            }`}
-          >
-            {isRecording && (
-              <span className="absolute inset-0 rounded-pill bg-siegel/30 animate-ping" />
-            )}
-            {isProcessing
-              ? <Loader2 className="w-8 h-8 animate-spin" />
-              : isRecording
-                ? <Square className="w-7 h-7" fill="currentColor" />
-                : <Mic className="w-8 h-8" />}
-          </button>
+          {/* The teacher's newest line again, left and right of the microphone. */}
+          <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center">
+            <Button variant="ghost" size="sm" className={`justify-self-center ${canReplay ? '' : 'invisible'}`} onClick={() => playAudio(lastReplyAudioRef.current, lastReply)}>
+              <Volume2 className="w-3.5 h-3.5" /> Play again
+            </Button>
+            <button
+              type="button"
+              onClick={handleTapButton}
+              disabled={recordState === 'processing'}
+              aria-label={isProcessing ? 'Please wait' : isRecording ? 'Stop and send your answer' : 'Record your answer'}
+              className={`relative w-20 h-20 rounded-pill flex items-center justify-center select-none transition-all duration-100 ease-snap disabled:cursor-not-allowed ${
+                isProcessing
+                  ? 'bg-paper-sunk text-graphite border border-rule'
+                  : `text-white shadow-raise-siegel active:translate-y-1 active:shadow-none ${isRecording ? 'bg-siegel-deep' : 'bg-siegel hover:bg-siegel-lift'}`
+              }`}
+            >
+              {isRecording && (
+                <span className="absolute inset-0 rounded-pill bg-siegel/30 animate-ping" />
+              )}
+              {isProcessing
+                ? <Loader2 className="w-8 h-8 animate-spin" />
+                : isRecording
+                  ? <Square className="w-7 h-7" fill="currentColor" />
+                  : <Mic className="w-8 h-8" />}
+            </button>
+            <Button variant="ghost" size="sm" className={`justify-self-center ${canReplay ? '' : 'invisible'}`} onClick={() => playAudio(lastReplyAudioRef.current, lastReply, true)}>
+              <Turtle className="w-3.5 h-3.5" /> Slower
+            </Button>
+          </div>
           <p className="mt-3 h-7 flex items-center">
             <span className={STATUS_CHIP}>
               {isPlaying && recordState === 'idle' && <Volume2 className="w-3.5 h-3.5 text-siegel" />}
@@ -597,16 +644,9 @@ const SpeakingSession = ({
             </span>
           </p>
 
-          <div className="flex items-center gap-3 mt-4">
-            {lastReplyAudioRef.current && recordState === 'idle' && (
-              <Button variant="ghost" size="sm" onClick={() => playAudio(lastReplyAudioRef.current)}>
-                <Volume2 className="w-3.5 h-3.5" /> Play again
-              </Button>
-            )}
-            <Button variant="secondary" onClick={endSession}>
-              <PhoneOff className="w-4 h-4" /> Finish &amp; get feedback
-            </Button>
-          </div>
+          <Button variant="secondary" className="mt-4" onClick={endSession}>
+            <PhoneOff className="w-4 h-4" /> Finish &amp; get feedback
+          </Button>
 
           <Button
             variant="ghost"
