@@ -16,7 +16,7 @@
 import Layout from '../../layouts/Layout.astro';
 import '../../styles/global.css';
 import LanguageNotice from '../../components/LanguageNotice.astro';
-import { BUILD_DATE, ORGANIZATION } from '../../lib/siteMeta.js';
+import { ORGANIZATION } from '../../lib/siteMeta.js';
 import { GUIDES, guideReadingMinutes, guideUrl } from '../../data/guides/index.js';
 import { onsiteHref } from '../../lib/onsiteLinks.js';
 
@@ -33,7 +33,10 @@ const jsonLd = [
     url: 'https://deutsch-meister.de/leitfaden/',
     inLanguage: 'de',
     publisher: ORGANIZATION,
-    dateModified: BUILD_DATE,
+    // The day a listed guide was last checked, not the build date: a hub that
+    // dates itself "today" on every deploy claims a change that did not happen
+    // (and scripts/sitemap-lastmod.mjs copies this date into the sitemap).
+    dateModified: GUIDES.map((guide) => guide.factsCheckedOn).sort().at(-1),
     mainEntity: {
       '@type': 'ItemList',
       itemListElement: GUIDES.map((guide, i) => ({

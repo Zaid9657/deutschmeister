@@ -1,4 +1,5 @@
 import { readFileSync, existsSync } from 'node:fs';
+import { changedUrls, sitemapEntries } from './lib/indexnow-changed.mjs';
 
 const HOST = 'deutsch-meister.de';
 const BATCH_SIZE = 10_000;
@@ -32,20 +33,42 @@ if (present.length === 0) {
   process.exit(1);
 }
 
-const urls = [
-  ...new Set(
-    present.flatMap((p) =>
-      [...readFileSync(p, 'utf-8').matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1].trim()),
-    ),
-  ),
-];
+const built = present.map((p) => readFileSync(p, 'utf-8'));
+const allUrls = [...new Set(built.flatMap((xml) => [...sitemapEntries(xml).keys()]))];
 
-if (urls.length === 0) {
+if (allUrls.length === 0) {
   console.error('ERROR: No <loc> URLs found in sitemap.');
   process.exit(1);
 }
 
-console.log(`Found ${urls.length} URLs to submit.\n`);
+// Only what this deploy changed (scripts/lib/indexnow-changed.mjs). The site
+// that is live while this build runs is the previous deploy: its sitemaps are
+// the "before". INDEXNOW_ALL=1 submits every URL, for a manual first run.
+let urls = allUrls;
+if (process.env.INDEXNOW_ALL !== '1') {
+  const live = [];
+  for (const p of present) {
+    const url = `https://${HOST}/${p.replace(/^dist\//, '')}`;
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+      if (res.ok) live.push(await res.text());
+      else console.log(`IndexNow: ${url} answered ${res.status}.`);
+    } catch (err) {
+      console.log(`IndexNow: could not read ${url} (${err.message}).`);
+    }
+  }
+  if (live.length !== present.length) {
+    console.log('IndexNow: skipped — the live sitemaps could not be read, so what changed is unknown.');
+    process.exit(0);
+  }
+  urls = changedUrls(built, live);
+  if (urls.length === 0) {
+    console.log(`IndexNow: no URL is new or carries a new lastmod (${allUrls.length} checked). Nothing submitted.`);
+    process.exit(0);
+  }
+}
+
+console.log(`Found ${urls.length} changed URLs of ${allUrls.length} to submit.\n`);
 
 const keyLocation = `https://${HOST}/${key}.txt`;
 
