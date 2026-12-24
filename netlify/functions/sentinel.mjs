@@ -58,10 +58,11 @@ import {
   KEY_PAGES, SENTINEL_THRESHOLDS, LEDGER_JOB_DUE, dayOf,
   checkPage, checkWebhooks, checkPaymentFailures, checkSignups, checkJobs,
   needsDueCheck, dueSpan, countDue, parseCanary,
-  checkSpeakingCloseout, checkSupportSla, checkSpeakingFlows, checkDatabase,
+  checkSpeakingCloseout, checkSupportSla, checkSpeakingFlows, checkSpeakingPartner, checkDatabase,
   shouldResolve, planRecording, claimedKeysOf, CLAIMED_KEYS_KEPT, parseMute, isMuted, selectForMail, renderDigest, renderDbDownAlert, DB_DOWN_CHECK_ID,
   checkHeartbeat, isMissingRelation,
 } from './_shared/sentinelLib.mjs';
+import { partnerHealth } from './_shared/voiceProviders.mjs';
 import { selectRecipients as trialRecipients, TRIAL_KINDS } from './trial-lifecycle.mjs';
 import { selectCandidates as activationCandidates, WINDOWS as ACTIVATION_WINDOWS } from './activation-lifecycle.mjs';
 import { selectCandidates as nudgeCandidates } from './confirmation-nudge.mjs';
@@ -274,6 +275,9 @@ export async function runChecks({ db, fetchImpl, env, now }) {
         : [];
       return checkSpeakingFlows(sessions, evals, now);
     }),
+
+    // and whether its voice and its ears still answer (free questions, nothing is spoken or transcribed)
+    run('flow:speaking-partner', async () => checkSpeakingPartner(await partnerHealth({ env, request: fetchImpl, now: nowMs }), now)),
 
     // g. the team's dead-man switch (roadmap r17): no heartbeat for 8 h → critical, owner supervisor
     run('team:heartbeat', async () => checkHeartbeat(await latestHeartbeat(db), now)),
