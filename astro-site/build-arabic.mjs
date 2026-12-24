@@ -3,6 +3,7 @@ import { parse, serialize, parseFragment } from 'parse5';
 import { mkdirSync, readFileSync, writeFileSync, readdirSync, copyFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { coursePriceLine, coursePriceFallback } from '../src/data/pricing.js';
+import { stampSitemap } from '../scripts/sitemap-lastmod.mjs';
 
 const read = file => readFileSync(file, 'utf8');
 const save = (file, data) => {
@@ -204,6 +205,9 @@ if (publish) {
   save('dist/sitemap-0.xml',sitemap.replace('</urlset>',extra+'</urlset>'));
   console.log('Indexable Arabic pages',arabicUrls.size);
 }
+// Last writer of the sitemap: date every URL whose page states a dateModified.
+const dated = stampSitemap('dist');
+console.log('Sitemap lastmod:', dated.stamped, 'of', dated.total, 'URLs carry their page\'s own dateModified');
 const client = Object.assign(Object.create(null), ...catalogs.filter(f => /^reviewed-(curriculum|exercises)/.test(f)).map(load), manual, load('feedback.json'));
 const common = Object.assign(Object.create(null), ...['home','courses','legal','start'].map(n => load(n+'.json')));
 const grammar = Object.assign(Object.create(null), common, load('grammar-ui.json'), load('grammar.json'), load('reviewed-exercises.json'), load('feedback.json'), load('published.json'), load('graded.json'));
