@@ -19,6 +19,7 @@ import Chip from '../components/ui/Chip.jsx';
 import SectionHeading from '../components/ui/SectionHeading.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 import Aurora from '../components/ui/Aurora.jsx';
+import PracticeAbout from '../components/PracticeAbout.jsx';
 
 // ─── constants ───────────────────────────────────────────────────────────────
 
@@ -599,6 +600,8 @@ const SentenceXRay = () => {
                   ))}
                 </div>
               </div>
+
+              <PracticeAbout page="analyze" />
             </motion.div>
           )}
         </AnimatePresence>

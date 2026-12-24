@@ -33,6 +33,7 @@ import SectionHeading from '../components/ui/SectionHeading.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 import Aurora from '../components/ui/Aurora.jsx';
 import Tilt from '../components/ui/Tilt.jsx';
+import PracticeAbout from '../components/PracticeAbout.jsx';
 
 // English display names for the level picker (the German names in
 // speakingPrompts.js are shared with the AI prompt config and stay unchanged).
@@ -584,6 +585,7 @@ const SpeakingPage = () => {
           <p className="text-sm text-graphite mt-4">
             A free account includes {TRIAL_SPEAKING_SESSIONS} AI speaking sessions — no card needed.
           </p>
+          <PracticeAbout page="speaking" />
         </div>
       </div>
     );

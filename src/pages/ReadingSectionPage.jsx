@@ -15,6 +15,7 @@ import { getLevelSubtitle } from '../utils/listeningHelpers.js';
 import SectionHeading from '../components/ui/SectionHeading.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 import Aurora from '../components/ui/Aurora.jsx';
+import PracticeAbout from '../components/PracticeAbout.jsx';
 
 // Measured against reading_lessons (2026-08-24), not interpolated — the old
 // 3,4,5,6,7,8,9,10 ramp here matched no measurement. See src/data/marketing.js.
@@ -227,6 +228,7 @@ const ReadingSectionPage = () => {
             </p>
           </Card>
         </Reveal>
+        <PracticeAbout page="reading" lang={isGerman ? 'de' : 'en'} />
       </div>
     </div>
     </>
