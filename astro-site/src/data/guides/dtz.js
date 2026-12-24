@@ -2,16 +2,18 @@
 //
 // FACT SOURCING: the durations below (Hören ca. 25, Lesen 45, Schreiben 30, in
 // total 100 Minuten schriftlich; mündlich Paarprüfung ca. 16 Minuten) come from
-// exam-centre and publisher descriptions of the official format; gast.de and
-// bamf.de could not be fetched from this environment.
+// g.a.s.t.'s own documents, read on 2026-12-24 and listed in `sources`: the page
+// "Der DTZ auf einen Blick" and DTZ-Übungssatz 1 (October 2026).
 //
-// THE SCALED RESULT IS STATED CAREFULLY ON PURPOSE. The DTZ reports a level per
-// skill area rather than a single pass mark, and secondary sources describe the
-// combination rule inconsistently. This guide therefore explains the mechanism —
-// every part is rated A2 or B1, and the certificate shows those ratings — and
-// sends the reader to the Prüfungszentrum or BAMF for the exact rule that
-// applies to their case, instead of asserting a threshold that might be wrong.
-// A wrong claim here would affect somebody's residence paperwork.
+// THE RESULT RULE IS QUOTED FROM THE SOURCE, NOT PARAPHRASED FREELY. The first
+// version of this guide avoided the rule because secondary sources disagreed.
+// Übungssatz 1 states it (page 49, "Zertifikat A2 oder Zertifikat B1?"): three
+// part results (Hören und Lesen together, Schreiben, Sprechen); certificate B1
+// = Sprechen B1 + at least one written part B1 + the remaining part at least
+// A2; certificate A2 = Sprechen and one other part at least A2; no certificate
+// when Sprechen is below A2. What a given authority accepts is still the
+// reader's question for that authority. A wrong claim here would affect
+// somebody's residence paperwork.
 
 export const dtz = {
   slug: 'dtz',
@@ -23,14 +25,15 @@ export const dtz = {
     'DTZ Prüfung, Deutsch-Test für Zuwanderer, DTZ A2 B1, DTZ Ablauf, DTZ Vorbereitung, Integrationskurs Abschlussprüfung',
   badge: 'Leitfaden',
   lead:
-    'Der <strong>Deutsch-Test für Zuwanderer</strong> ist die Abschlussprüfung des Integrationskurses — und funktioniert anders als telc oder Goethe. Er ist <strong>skaliert</strong>: Du bestehst ihn nicht einfach oder fällst durch, sondern bekommst pro Prüfungsteil ein Ergebnis auf A2- oder B1-Niveau. Dieser Leitfaden erklärt, was das praktisch heißt, wie die Prüfung abläuft und wie du dich gezielt vorbereitest.',
+    'Der <strong>Deutsch-Test für Zuwanderer</strong> ist die Abschlussprüfung des Integrationskurses — und funktioniert anders als telc oder Goethe. Er ist <strong>skaliert</strong>: Du bekommst drei Teilergebnisse — Hören und Lesen, Schreiben, Sprechen — und daraus ein Zertifikat B1, ein Zertifikat A2 oder kein Zertifikat. Dieser Leitfaden erklärt, was das praktisch heißt, wie die Prüfung abläuft und wie du dich gezielt vorbereitest.',
   datePublished: '2026-08-22',
   answer:
-    'Der Deutsch-Test für Zuwanderer (DTZ) ist skaliert: Er prüft A2 und B1 gleichzeitig und weist für jeden Prüfungsteil einzeln aus, welches Niveau du erreicht hast. Ein Bestehen oder Durchfallen im üblichen Sinn gibt es deshalb nicht. Der schriftliche Teil dauert insgesamt rund 100 Minuten, die mündliche Prüfung wird als Paarprüfung abgenommen und dauert etwa 16 Minuten.',
-  factsCheckedOn: '2026-08-22',
+    'Der Deutsch-Test für Zuwanderer (DTZ) ist skaliert: Er prüft A2 und B1 gleichzeitig und weist drei Teilergebnisse aus — Hören und Lesen zusammen, Schreiben und Sprechen. Das Zertifikat B1 bekommst du, wenn du im Sprechen und in mindestens einem der beiden anderen Teile B1 erreichst und im dritten Teil mindestens A2. Wer im Sprechen unter A2 bleibt, erhält kein Zertifikat. Die schriftliche Prüfung dauert 100 Minuten, die mündliche Paarprüfung etwa 16 Minuten.',
+  factsCheckedOn: '2026-12-24',
   sources: [
-    { label: 'BAMF — Integrationskurse', url: 'https://www.bamf.de/' },
-    { label: 'g.a.s.t. / telc — DTZ', url: 'https://www.gast.de/' },
+    { label: 'g.a.s.t. — Der DTZ auf einen Blick', url: 'https://www.gast.de/de/forschung-entwicklung/entwicklung/auftraege/deutsch-test-fuer-zuwanderer-dtz/der-dtz-auf-einen-blick' },
+    { label: 'g.a.s.t. — DTZ-Übungssatz 1, Oktober 2026 (PDF)', url: 'https://www.gast.de/fileadmin/gast.de/GAST/5_DTZ/PDF/DTZ_UEbungssatz_1_Erwachsene.pdf' },
+    { label: 'BAMF — Abschlussprüfung des Integrationskurses', url: 'https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Integrationskurse/Abschlusspruefung/abschlusspruefung-node.html' },
   ],
 
   sections: [
@@ -58,11 +61,29 @@ export const dtz = {
       blocks: [
         {
           type: 'p',
-          text: 'Bei <a href="/leitfaden/telc-b1/">telc B1</a> oder dem <a href="/leitfaden/goethe-b1/">Goethe-Zertifikat B1</a> gibt es eine Grenze: 60 % erreicht — bestanden. Der DTZ funktioniert anders. Er prüft <strong>A2 und B1 gleichzeitig</strong> und bewertet jeden Bereich auf der Skala. Im Zeugnis steht dann pro Bereich, welches Niveau du erreicht hast.',
+          text: 'Bei <a href="/leitfaden/telc-b1/">telc B1</a> oder dem <a href="/leitfaden/goethe-b1/">Goethe-Zertifikat B1</a> gibt es eine Grenze: 60 % erreicht — bestanden. Der DTZ funktioniert anders. Er prüft <strong>A2 und B1 gleichzeitig</strong> und bewertet drei Teile auf der Skala: Hören und Lesen zusammen, Schreiben und Sprechen. Für jeden Teil gibt es ein Teilergebnis: B1, A2 oder unter A2.',
         },
         {
           type: 'p',
-          text: 'Praktisch heißt das: Du kannst im Hören B1 erreichen und im Schreiben A2. Beides steht im Ergebnis. Es gibt kein „durchgefallen" im üblichen Sinn — es gibt ein Ergebnis, das für manche Zwecke ausreicht und für andere nicht.',
+          text: 'Praktisch heißt das: Du kannst im Sprechen B1 erreichen und im Schreiben A2. Aus den drei Teilergebnissen ergibt sich, ob du ein Zertifikat B1, ein Zertifikat A2 oder kein Zertifikat bekommst.',
+        },
+        {
+          type: 'table',
+          head: ['Prüfungsteil', 'B1', 'A2', 'unter A2'],
+          rows: [
+            ['Hören und Lesen (45 Aufgaben)', '33–45 Punkte', '20–32 Punkte', '0–19 Punkte'],
+            ['Schreiben (20 Punkte)', '15–20 Punkte', '7–14 Punkte', '0–6 Punkte'],
+            ['Sprechen (100 Punkte)', '75–100 Punkte', '35–74,5 Punkte', '0–34,5 Punkte'],
+          ],
+        },
+        { type: 'h3', text: 'Wann gibt es das Zertifikat B1?' },
+        {
+          type: 'p',
+          text: 'Das Zertifikat B1 bekommst du, wenn du im Sprechen B1 erreichst, in mindestens einem der beiden anderen Teile (Hören und Lesen oder Schreiben) ebenfalls B1 und im dritten Teil mindestens A2. Drei Kombinationen führen also zu B1: überall B1, oder B1 im Sprechen und in Hören und Lesen mit A2 im Schreiben, oder B1 im Sprechen und im Schreiben mit A2 in Hören und Lesen.',
+        },
+        {
+          type: 'p',
+          text: 'Das Zertifikat A2 bekommst du, wenn du im Sprechen und in einem der beiden anderen Teile mindestens A2 erreichst. Wer im Sprechen unter A2 bleibt, erhält kein Zertifikat — das Sprechen entscheidet also immer mit.',
         },
         {
           type: 'p',
@@ -70,7 +91,7 @@ export const dtz = {
         },
         {
           type: 'callout',
-          text: 'Weil das Ergebnis pro Bereich ausgewiesen wird, lohnt sich die Vorbereitung dort am meisten, wo du knapp unter B1 liegst. Ein Bereich, der sicher auf B1 ist, bringt durch weiteres Üben nichts Zusätzliches.',
+          text: 'Ohne B1 im Sprechen gibt es kein Zertifikat B1 — egal wie gut die schriftlichen Teile sind. Plane deshalb Sprechen fest in jede Lernwoche ein und übe danach dort, wo du knapp unter B1 liegst.',
         },
       ],
     },
@@ -80,30 +101,30 @@ export const dtz = {
       blocks: [
         {
           type: 'p',
-          text: 'Der DTZ besteht aus einem schriftlichen und einem mündlichen Teil. Der schriftliche Teil dauert insgesamt rund 100 Minuten, der mündliche wird als Paarprüfung abgenommen.',
+          text: 'Der DTZ besteht aus einer schriftlichen und einer mündlichen Prüfung. Die schriftliche Prüfung dauert 100 Minuten ohne Pause, die mündliche wird in der Regel als Paarprüfung abgenommen.',
         },
         {
           type: 'table',
           head: ['Prüfungsteil', 'Was wird geprüft?', 'Dauer'],
           rows: [
-            ['Hören', 'Ansagen, Telefonate, kurze Gespräche und Durchsagen aus dem Alltag', 'ca. 25 Min.'],
-            ['Lesen', 'Anzeigen, Formulare, Briefe von Ämtern, kurze Zeitungstexte', 'ca. 45 Min.'],
-            ['Schreiben', 'Einen Alltagsbrief oder eine E-Mail verfassen', 'ca. 30 Min.'],
-            ['Sprechen', 'Paarprüfung: sich vorstellen, über Erfahrungen sprechen, gemeinsam planen', 'ca. 16 Min.'],
+            ['Hören', '20 Aufgaben in vier Teilen: Ansagen, Durchsagen, Radiomeldungen und Gespräche aus dem Alltag — jeder Text wird einmal gehört', 'ca. 25 Min.'],
+            ['Lesen', '25 Aufgaben in fünf Teilen: Anzeigen, Mitteilungen, Briefe und kurze Texte aus dem Alltag', '45 Min.'],
+            ['Schreiben', 'Ein Brief oder eine E-Mail zu vier Leitpunkten, mit Anrede und Gruß — du wählst Aufgabe A oder Aufgabe B', '30 Min.'],
+            ['Sprechen', 'Paarprüfung in drei Teilen: über sich sprechen, über Erfahrungen sprechen, gemeinsam etwas planen', 'ca. 16 Min.'],
           ],
         },
         {
           type: 'p',
-          text: 'Die Zeiten sind Richtwerte des üblichen Prüfungsformats; die verbindlichen Angaben bekommst du von deinem Prüfungszentrum.',
+          text: 'Die Angaben stammen aus dem offiziellen DTZ-Übungssatz 1 von g.a.s.t. (Oktober 2026). Hilfsmittel wie Wörterbücher und Mobiltelefone sind in der Prüfung nicht erlaubt.',
         },
         { type: 'h3', text: 'Der mündliche Teil im Detail' },
         {
           type: 'p',
-          text: 'Die mündliche Prüfung hat drei Abschnitte: Du stellst dich vor und beantwortest Fragen zur Person. Danach sprichst du über ein Thema anhand eines Bildes oder einer Situation. Zum Schluss plant ihr zu zweit etwas gemeinsam — einen Ausflug, ein Fest, einen Termin.',
+          text: 'Die mündliche Prüfung hat drei Teile. In Teil 1 (ca. 4 Minuten) stellst du dich anhand von Stichpunkten vor und beantwortest eine Zusatzfrage. In Teil 2 (ca. 6 Minuten) sprichst du über ein Bild zu einem Thema und über deine Erfahrungen dazu. In Teil 3 (ca. 6 Minuten) plant ihr zu zweit etwas gemeinsam. Zwei Prüfende führen und bewerten das Gespräch; eine Vorbereitungszeit gibt es nicht.',
         },
         {
           type: 'p',
-          text: 'Bewertet wird, ob du verständlich kommunizierst und auf deinen Partner eingehst — nicht, ob jeder Satz fehlerfrei ist. Das <a href="/speaking/">KI-Sprechtraining</a> hilft, genau diese Situationen zu üben, wenn im Alltag die Gelegenheit zum Sprechen fehlt.',
+          text: 'Bewertet werden Aufgabenbewältigung, Aussprache und Intonation, Flüssigkeit, Korrektheit und Wortschatz — die Aufgabenbewältigung macht die Hälfte der 100 Punkte aus. Das <a href="/speaking/">KI-Sprechtraining</a> hilft, genau diese Situationen zu üben, wenn im Alltag die Gelegenheit zum Sprechen fehlt.',
         },
       ],
     },
@@ -131,7 +152,7 @@ export const dtz = {
                 'Ehrlich einschätzen: Welcher Bereich liegt noch klar auf A2?',
                 'Lernzeit auf die schwächsten Bereiche verteilen',
               ],
-              tip: 'Weil das Zeugnis pro Bereich ausweist, ist diese Aufteilung wichtiger als beim DTZ oft angenommen wird.',
+              tip: 'Weil der DTZ drei Teilergebnisse ausweist, ist diese Aufteilung wichtiger, als oft angenommen wird.',
             },
             {
               label: 'Woche 2',
@@ -267,19 +288,23 @@ export const dtz = {
   faq: [
     {
       q: 'Was ist der DTZ?',
-      a: 'Der Deutsch-Test für Zuwanderer ist die Abschlussprüfung des Integrationskurses. Er prüft die Niveaus A2 und B1 gleichzeitig und weist im Zeugnis pro Bereich aus, welches Niveau erreicht wurde.',
+      a: 'Der Deutsch-Test für Zuwanderer ist die Abschlussprüfung des Integrationskurses. Er prüft die Niveaus A2 und B1 gleichzeitig und weist drei Teilergebnisse aus: Hören und Lesen zusammen, Schreiben und Sprechen. Seit 2023 führt g.a.s.t. den Test durch.',
     },
     {
       q: 'Kann man beim DTZ durchfallen?',
-      a: 'Der DTZ ist skaliert: Statt bestanden oder nicht bestanden bekommst du ein Ergebnis auf A2- oder B1-Niveau je Bereich. Ob dieses Ergebnis für deinen Zweck ausreicht — Einbürgerung, Aufenthalt, Kursabschluss —, entscheidet die zuständige Stelle. Kläre das vorher.',
+      a: 'Der DTZ ist skaliert: Je nach Teilergebnissen bekommst du ein Zertifikat B1, ein Zertifikat A2 oder kein Zertifikat. Kein Zertifikat gibt es, wenn du im Sprechen unter A2 bleibst oder neben dem Sprechen in keinem weiteren Teil mindestens A2 erreichst. Ob dein Ergebnis für deinen Zweck ausreicht — Einbürgerung, Aufenthalt, Kursabschluss —, entscheidet die zuständige Stelle. Kläre das vorher.',
+    },
+    {
+      q: 'Wann habe ich im DTZ B1 erreicht?',
+      a: 'Wenn du im Sprechen B1 erreichst (mindestens 75 von 100 Punkten), in mindestens einem der beiden anderen Teile ebenfalls B1 — Hören und Lesen ab 33 von 45 Aufgaben, Schreiben ab 15 von 20 Punkten — und im dritten Teil mindestens A2. So steht es im offiziellen DTZ-Übungssatz 1 von g.a.s.t. (Oktober 2026).',
     },
     {
       q: 'Wie lange dauert die DTZ Prüfung?',
-      a: 'Der schriftliche Teil dauert insgesamt rund 100 Minuten (Hören ca. 25, Lesen ca. 45, Schreiben ca. 30 Minuten). Die mündliche Prüfung wird als Paarprüfung abgenommen und dauert etwa 16 Minuten. Verbindliche Angaben bekommst du von deinem Prüfungszentrum.',
+      a: 'Die schriftliche Prüfung dauert 100 Minuten ohne Pause (Hören ca. 25, Lesen 45, Schreiben 30 Minuten). Die mündliche Prüfung wird als Paarprüfung abgenommen; das Gespräch dauert etwa 16 Minuten.',
     },
     {
       q: 'Ist der DTZ leichter als telc B1?',
-      a: 'Er ist anders. Der DTZ prüft A2 und B1 gleichzeitig, sodass ein Ergebnis unterhalb von B1 nicht automatisch ein Scheitern ist. telc B1 und Goethe B1 prüfen ausschließlich auf B1 mit einer festen Bestehensgrenze. Wenn du gezielt einen B1-Nachweis brauchst, ist eine reine B1-Prüfung der direktere Weg.',
+      a: 'Er ist anders. Der DTZ prüft A2 und B1 gleichzeitig, sodass es unterhalb von B1 noch das Zertifikat A2 gibt. telc B1 und Goethe B1 prüfen ausschließlich auf B1 mit einer festen Bestehensgrenze. Wenn du gezielt einen B1-Nachweis brauchst, ist eine reine B1-Prüfung der direktere Weg.',
     },
     {
       q: 'Kann ich den DTZ ohne Integrationskurs machen?',

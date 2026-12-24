@@ -7,7 +7,7 @@
 // writing trainer is precisely the product feature for this searcher.
 //
 // FACT DISCIPLINE: exam-format statements (which letter type, which part of
-// which exam) restate facts already verified in the telc-b1/goethe-b1/dtz
+// which exam) were checked on 2026-12-24 against the documents in `sources`; they match the telc-b1/goethe-b1/dtz
 // guide modules on 2026-08-22 — factsCheckedOn carries THAT date, because
 // that is when the facts were checked. The letter teaching itself (structure,
 // Redemittel, the example letter) is our own original material.
@@ -25,12 +25,13 @@ export const briefSchreibenB1 = {
     'Über den Schreibteil entscheidet nicht die perfekte Grammatik — sondern ob du die <strong>Leitpunkte</strong> triffst und den <strong>richtigen Ton</strong> wählst. Genau das kannst du lernen. Dieser Leitfaden gibt dir einen Aufbau, der in telc B1, Goethe B1 und DTZ gleich gut funktioniert, ein komplettes Beispiel und die Redemittel, die du wirklich brauchst.',
   datePublished: '2026-09-02',
   answer:
-    'Ein B1-Prüfungsbrief folgt immer demselben Aufbau: passende Anrede, ein Einleitungssatz zum Anlass, ein Absatz pro Leitpunkt aus der Aufgabe, Schlusssatz und Grußformel. Bewertet wird vor allem, ob alle Leitpunkte behandelt sind und ob Anrede und Ton zur Situation passen — halbformell an den Kundenservice, informell an Freunde. Wer einen Leitpunkt auslässt, verliert mehr Punkte als durch mehrere Grammatikfehler zusammen. Üblich sind je nach Prüfung etwa 80 bis 120 Wörter in rund 30 Minuten.',
-  factsCheckedOn: '2026-08-22',
+    'Ein B1-Prüfungsbrief folgt immer demselben Aufbau: passende Anrede, ein Einleitungssatz zum Anlass, ein Absatz pro Leitpunkt aus der Aufgabe, Schlusssatz und Grußformel. Bewertet wird vor allem, ob alle Leitpunkte behandelt sind und ob Anrede und Ton zur Situation passen — halbformell an den Kundenservice, informell an Freunde. Bei telc Deutsch B1 und im DTZ schreibst du einen Text zu vier Leitpunkten in 30 Minuten; das Goethe-Zertifikat B1 verlangt in 60 Minuten drei Texte von circa 80, 80 und 40 Wörtern. Wie viele Leitpunkte du bearbeitet hast, ist bei telc und im DTZ ein eigenes Bewertungskriterium.',
+  factsCheckedOn: '2026-12-24',
   sources: [
-    { label: 'telc gGmbH', url: 'https://www.telc.net/' },
-    { label: 'Goethe-Institut', url: 'https://www.goethe.de/' },
-    { label: 'BAMF (DTZ)', url: 'https://www.bamf.de/' },
+    { label: 'telc — Übungstest 1 telc Deutsch B1 (PDF)', url: 'https://shop.telc.net/media/catalog/product/file/telc_deutsch_b1_zd_uebungstest_1.pdf' },
+    { label: 'Goethe-Institut — Modellsatz Zertifikat B1 (PDF)', url: 'https://www.goethe.de/pro/relaunch/prf/materialien/B1/b1_modellsatz_erwachsene.pdf' },
+    { label: 'g.a.s.t. — DTZ-Übungssatz 1, Oktober 2026 (PDF)', url: 'https://www.gast.de/fileadmin/gast.de/GAST/5_DTZ/PDF/DTZ_UEbungssatz_1_Erwachsene.pdf' },
+    { label: 'g.a.s.t. — Der DTZ auf einen Blick', url: 'https://www.gast.de/de/forschung-entwicklung/entwicklung/auftraege/deutsch-test-fuer-zuwanderer-dtz/der-dtz-auf-einen-blick' },
   ],
 
   sections: [
@@ -46,9 +47,9 @@ export const briefSchreibenB1 = {
           type: 'table',
           head: ['Prüfung', 'Aufgabe', 'Typischer Ton'],
           rows: [
-            ['telc Deutsch B1', 'Ein Brief oder eine E-Mail, ca. 30 Minuten — oft Beschwerde, Anfrage oder Antwort auf eine Einladung', 'halbformell oder informell'],
-            ['Goethe-Zertifikat B1', 'Modul Schreiben mit mehreren Aufgaben und unterschiedlichen Textsorten — von der Nachricht an Freunde bis zur halbformellen E-Mail', 'wechselt je nach Aufgabe'],
-            ['DTZ', 'Ein Alltagsbrief oder eine E-Mail, ca. 30 Minuten — oft an Vermieter, Ämter oder Nachbarn', 'meist halbformell (Sie-Form)'],
+            ['telc Deutsch B1', 'Ein Text zu vier Leitpunkten in 30 Minuten — im offiziellen Übungstest die Antwort auf eine persönliche E-Mail', 'halbformell oder informell'],
+            ['Goethe-Zertifikat B1', 'Drei Texte in 60 Minuten: eine E-Mail (circa 80 Wörter), ein Meinungstext zu einem Thema (circa 80 Wörter) und eine zweite E-Mail (circa 40 Wörter)', 'wechselt je nach Aufgabe'],
+            ['DTZ', 'Ein Brief oder eine E-Mail zu vier Leitpunkten in 30 Minuten — du wählst eine von zwei Aufgaben', 'halbformell oder formell (Sie-Form)'],
           ],
         },
         {
@@ -209,11 +210,11 @@ export const briefSchreibenB1 = {
           items: [
             {
               title: 'Einen Leitpunkt auslassen',
-              body: 'Der teuerste Fehler von allen. Die Leitpunkte sind die Aufgabe — ein fehlender Punkt kostet mehr als mehrere Grammatikfehler zusammen. Mach aus der Aufgabenstellung eine Checkliste und hak nach jedem Absatz ab.',
+              body: 'Die Leitpunkte sind die Aufgabe. Bei telc Deutsch B1 und im DTZ wird eigens bewertet, wie viele der vier Leitpunkte du bearbeitet hast. Mach aus der Aufgabenstellung eine Checkliste und hak nach jedem Absatz ab.',
             },
             {
               title: 'Das falsche Register',
-              body: 'Eine Beschwerde an den Kundenservice mit „Hallo Leute" — oder eine Nachricht an die beste Freundin mit „Sehr geehrte Damen und Herren". Der Ton ist ein eigenes Bewertungskriterium. Entscheide VOR dem ersten Wort: Sie oder du?',
+              body: 'Eine Beschwerde an den Kundenservice mit „Hallo Leute" — oder eine Nachricht an die beste Freundin mit „Sehr geehrte Damen und Herren". Ob dein Text zur Situation und zum Empfänger passt, fließt in die Bewertung ein. Entscheide VOR dem ersten Wort: Sie oder du?',
             },
             {
               title: 'Auswendig gelernte Briefe abschreiben',
@@ -274,7 +275,7 @@ export const briefSchreibenB1 = {
   faq: [
     {
       q: 'Wie viele Wörter muss ein B1-Brief haben?',
-      a: 'Je nach Prüfung sind etwa 80 bis 120 Wörter üblich; die genaue Vorgabe steht in deiner Aufgabe. Deutlich zu kurz heißt meist: Leitpunkte fehlen. Deutlich zu lang heißt: mehr Fehlerchancen ohne mehr Punkte. Halte dich an die Vorgabe der Aufgabe.',
+      a: 'Das hängt von der Prüfung ab. Das Goethe-Zertifikat B1 nennt in der Aufgabe circa 80 Wörter für die erste E-Mail, circa 80 Wörter für den Meinungstext und circa 40 Wörter für die zweite E-Mail. Der offizielle telc-Übungstest und der offizielle DTZ-Übungssatz nennen in der Schreibaufgabe keine Wortzahl — dort zählt, dass alle vier Leitpunkte bearbeitet sind. Deutlich zu kurz heißt meist: Leitpunkte fehlen.',
     },
     {
       q: 'Was ist ein halbformeller Brief?',
@@ -282,7 +283,7 @@ export const briefSchreibenB1 = {
     },
     {
       q: 'Zählen Grammatikfehler im B1-Brief viel?',
-      a: 'Sie zählen, aber weniger, als viele denken. Aufgabenerfüllung (alle Leitpunkte) und passendes Register wiegen schwerer. Ein verständlicher Brief mit ein paar Fehlern schneidet besser ab als ein fehlerfreier Brief, der die Aufgabe verfehlt.',
+      a: 'Sie zählen, aber sie sind nur ein Teil der Bewertung: Formale Richtigkeit ist bei telc Deutsch B1 eines von drei Kriterien, im DTZ ist Korrektheit eines von vier. Ein Text, der mit dem Schreibanlass kaum etwas zu tun hat, bekommt bei telc dagegen in allen Kriterien die niedrigste Stufe. Ein verständlicher Brief mit ein paar Fehlern schneidet deshalb besser ab als ein fehlerfreier Brief, der die Aufgabe verfehlt.',
     },
     {
       q: 'Darf ich im Brief Sätze aus der Aufgabe übernehmen?',
@@ -290,7 +291,7 @@ export const briefSchreibenB1 = {
     },
     {
       q: 'Ist der DTZ-Brief anders als der telc-Brief?',
-      a: 'Der Aufbau ist derselbe. Der DTZ bleibt thematisch näher am Behörden- und Wohnalltag (Vermieter, Ämter, Nachbarn) und ist fast immer halbformell. Bei telc kommen auch informelle Anlässe wie Einladungen vor. Details zu beiden Prüfungen stehen in den jeweiligen Leitfäden.',
+      a: 'Der Aufbau ist derselbe: vier Leitpunkte, 30 Minuten, Anrede und Gruß. Im DTZ wählst du eine von zwei Aufgaben und schreibst eine halbformelle oder formelle Mitteilung — im offiziellen Übungssatz zum Beispiel eine E-Mail an ein Weiterbildungszentrum oder einen Brief an den Vermieter. Im offiziellen telc-Übungstest ist es die Antwort auf eine persönliche E-Mail. Details zu beiden Prüfungen stehen in den jeweiligen Leitfäden.',
     },
     {
       q: 'Wie übe ich Briefe schreiben ohne Lehrer?',
