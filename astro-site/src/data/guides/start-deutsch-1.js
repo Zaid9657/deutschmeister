@@ -51,9 +51,10 @@
 //     (the BAMF leaflet also lists TestDaF and says the Auslandsvertretung
 //     alone decides); softened below. The leaflet is not in `sources` because
 //     its address carries a version number and the plain address answers 400.
-//   NOT re-confirmed on an official page and left as written: that the telc
-//   version is identical in content and format, and the au-pair/Chancenkarte
-//   sentence.
+//   Settled on 2026-12-24: "identical in content and format" had no source and
+//   is gone (Goethe's Prüfungsziele say the two bodies developed the exam
+//   together and both carry it); the au-pair and Chancenkarte sentence now
+//   quotes § 12 BeschV and § 20a AufenthG.
 //
 // WHAT IS DELIBERATELY NOT STATED: exam fees (set per country/centre and
 // change without notice — CLAUDE.md and tests/guides.test.mjs both ban a fee
@@ -85,6 +86,9 @@ export const startDeutsch1 = {
     { label: 'Goethe-Institut — Modellsätze und Übungsmaterial', url: 'https://www.goethe.de/ins/de/de/prf/gzsd1/ueb.html' },
     { label: 'Goethe-Institut — Modellsatz Start Deutsch 1, 9. Auflage Oktober 2026 (PDF)', url: 'https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_modellsatz.pdf' },
     { label: 'Bundestag — Drucksache 21/175 (Ehegattennachzug, SD1-Zahlen)', url: 'https://dserver.bundestag.de/btd/21/001/2100175.pdf' },
+    { label: '§ 12 Beschäftigungsverordnung (Au-pair), gesetze-im-internet.de', url: 'https://www.gesetze-im-internet.de/beschv_2013/__12.html' },
+    { label: '§ 20a Aufenthaltsgesetz (Chancenkarte), gesetze-im-internet.de', url: 'https://www.gesetze-im-internet.de/aufenthg_2004/__20a.html' },
+    { label: '§ 2 Aufenthaltsgesetz (Absatz 9: einfache Deutschkenntnisse = A1), gesetze-im-internet.de', url: 'https://www.gesetze-im-internet.de/aufenthg_2004/__2.html' },
   ],
 
   sections: [
@@ -94,7 +98,7 @@ export const startDeutsch1 = {
       blocks: [
         {
           type: 'p',
-          text: 'Start Deutsch 1 ist die gemeinsam entwickelte A1-Prüfung von Goethe-Institut und telc — inhaltlich und im Format identisch, nur der Name auf dem Zertifikat unterscheidet sich. Beim Goethe-Institut heißt sie offiziell <strong>Goethe-Zertifikat A1: Start Deutsch 1</strong>. Sie weist die erste Stufe des Gemeinsamen Europäischen Referenzrahmens (GER) nach: einfache, unmittelbar relevante Alltagssprache.',
+          text: 'Start Deutsch 1 ist die A1-Prüfung, die das Goethe-Institut und telc gemeinsam entwickelt haben; beide sind Träger der Prüfung. Beim Goethe-Institut heißt sie offiziell <strong>Goethe-Zertifikat A1: Start Deutsch 1</strong>. Sie weist die erste Stufe des Gemeinsamen Europäischen Referenzrahmens (GER) nach: einfache, unmittelbar relevante Alltagssprache.',
         },
         {
           type: 'p',
@@ -102,7 +106,7 @@ export const startDeutsch1 = {
         },
         {
           type: 'p',
-          text: 'Neben dem Ehegattennachzug legen die Prüfung ab: Au-pairs (für viele Gastfamilien und Vermittlungen empfohlen oder verlangt), Menschen, die aus null Vorkenntnissen einen ersten offiziellen Nachweis brauchen, und alle, die für die Chancenkarte oder eine erste Bewerbung Deutschkenntnisse auf A1 belegen wollen.',
+          text: 'Neben dem Ehegattennachzug legen die Prüfung ab: Au-pairs aus Staaten außerhalb der EU (§ 12 der Beschäftigungsverordnung verlangt Grundkenntnisse der deutschen Sprache), Menschen, die aus null Vorkenntnissen einen ersten offiziellen Nachweis brauchen, und Bewerberinnen und Bewerber für die Chancenkarte über das Punktesystem: § 20a des Aufenthaltsgesetzes verlangt dafür mindestens einfache Deutschkenntnisse, also A1, oder Englisch auf B2.',
         },
         {
           type: 'callout',
@@ -341,7 +345,7 @@ export const startDeutsch1 = {
   faq: [
     {
       q: 'Ist Start Deutsch 1 dasselbe wie das Goethe-Zertifikat A1?',
-      a: 'Ja. Start Deutsch 1 wurde gemeinsam von Goethe-Institut und telc entwickelt und ist inhaltlich sowie im Format identisch. Beim Goethe-Institut trägt das Zertifikat den Namen „Goethe-Zertifikat A1: Start Deutsch 1“, telc stellt sein eigenes Zertifikat aus. Für den Ehegattennachzug werden beide anerkannt.',
+      a: 'Ja. Start Deutsch 1 wurde gemeinsam von Goethe-Institut und telc entwickelt, und beide sind Träger der Prüfung. Beim Goethe-Institut trägt das Zertifikat den Namen „Goethe-Zertifikat A1: Start Deutsch 1“, telc stellt sein eigenes Zertifikat aus. Für den Ehegattennachzug werden beide anerkannt.',
     },
     {
       q: 'Was ändert sich 2027 bei Start Deutsch 1?',

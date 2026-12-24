@@ -23,6 +23,7 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkCrawlability } from './crawl-guard.mjs';
+import { checkStructuredData } from './structured-data-guard.mjs';
 import { checkIndexBudget } from './crawl-guard.mjs';
 import { COURSE_TELC_B1_PRICE_EUR, COMING_SOON_LEVELS, eur, deEur } from '../src/data/pricing.js';
 
@@ -405,6 +406,13 @@ if (!SPA_ONLY) {
   const crawl = checkCrawlability(DIST, { tomlText });
   for (const msg of crawl.fail) fail.push(msg);
   console.log(`crawl guard: ${crawl.checked} sitemap URL(s) checked, ${crawl.fail.length} failure(s)`);
+
+  // --- structured data --------------------------------------------------------
+  // Every JSON-LD block of every built page, Arabic counterparts included
+  // (scripts/structured-data-guard.mjs says why).
+  const data = checkStructuredData(DIST);
+  for (const msg of data.fail) fail.push(msg);
+  console.log(`structured data: ${data.blocks} block(s) on ${data.pages} page(s), ${data.arabicPagesWithData} Arabic page(s) with data, ${data.fail.length} failure(s)`);
 
   // --- index budget ---------------------------------------------------------
   // Parameter URLs disallowed, X-Ray sentence links nofollow, grammar exercises
