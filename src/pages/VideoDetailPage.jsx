@@ -3,7 +3,9 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { supabase } from '../utils/supabase';
+import { withTimeout } from '../utils/withTimeout';
 import SEO from '../components/SEO';
+import Button from '../components/ui/Button.jsx';
 import Chip from '../components/ui/Chip.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 
@@ -12,13 +14,16 @@ const LANG_KEY = 'dm_video_lang';
 
 const VideoDetailPage = () => {
   const { id } = useParams();
+  return <VideoDetail key={id} id={id} />;
+};
+
+const VideoDetail = ({ id }) => {
   const navigate = useNavigate();
   const { i18n } = useTranslation();
   const isGerman = i18n.language === 'de';
 
-  const [video, setVideo] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [result, setResult] = useState({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
   const [lang, setLang] = useState(() => {
     try { return localStorage.getItem(LANG_KEY) || 'en'; }
     catch { return 'en'; }
@@ -27,32 +32,28 @@ const VideoDetailPage = () => {
   const videoRef = useRef(null);
 
   useEffect(() => {
-    fetchVideo();
-    // fetchVideo is re-created every render and closes over `id`, which IS the
-    // dependency; depending on the function would refetch on every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
-
-  const fetchVideo = async () => {
-    const { data, error: fetchError } = await supabase
-      .from('video_library')
-      .select('*')
-      .eq('id', id)
-      .eq('published', true)
-      .single();
-
-    if (fetchError || !data) {
-      setError(isGerman ? 'Video nicht gefunden.' : 'Video not found.');
-    } else {
-      setVideo(data);
-      // If user preferred Arabic but this video has no Arabic, fall back to English
-      if (!data.audio_url_ar && lang === 'ar') {
-        setLang('en');
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const { data, error } = await withTimeout(
+          supabase.from('video_library').select('*').eq('id', id).eq('published', true).maybeSingle()
+        );
+        if (error) throw error;
+        if (!cancelled) setResult(data ? { status: 'ready', video: data } : { status: 'missing' });
+      } catch {
+        if (!cancelled) setResult({ status: 'error' });
       }
-    }
-    setLoading(false);
+    };
+    load();
+    return () => { cancelled = true; };
+  }, [id, attempt]);
+
+  const retry = () => {
+    setResult({ status: 'loading' });
+    setAttempt(n => n + 1);
   };
 
+  const video = result.video;
   const hasArabic = video?.audio_url_ar;
   const activeUrl = lang === 'ar' && hasArabic
     ? `${STORAGE_BASE}${video.audio_url_ar}`
@@ -77,25 +78,28 @@ const VideoDetailPage = () => {
 
   const handleCanPlay = () => setVideoLoading(false);
 
-  if (loading) {
+  if (result.status === 'loading') {
     return (
-      <div className="min-h-screen pt-24 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-graphite" />
+      <div className="min-h-screen pt-24 flex items-center justify-center" role="status" aria-label={isGerman ? 'Video wird geladen' : 'Loading video'}>
+        <Loader2 className="w-8 h-8 animate-spin text-graphite" aria-hidden="true" />
       </div>
     );
   }
 
-  if (error || !video) {
+  if (!video) {
+    const failed = result.status === 'error';
     return (
       <div className="min-h-screen pt-24 px-4">
         <div className="max-w-3xl mx-auto text-center py-16">
-          <p className="text-graphite mb-4">{error}</p>
-          <button
-            onClick={() => navigate('/video-library')}
-            className="font-bold text-siegel transition-colors hover:text-siegel-deep"
-          >
-            {isGerman ? 'Zurück zur Videothek' : 'Back to Video Library'}
-          </button>
+          <p role="status" className="text-graphite mb-4">
+            {failed
+              ? (isGerman ? 'Das Video konnte nicht geladen werden.' : 'Couldn’t load this video.')
+              : (isGerman ? 'Video nicht gefunden.' : 'Video not found.')}
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            {failed && <Button onClick={retry}>{isGerman ? 'Erneut versuchen' : 'Try again'}</Button>}
+            <Button variant="ghost" to="/video-library">{isGerman ? 'Zurück zur Videothek' : 'Back to Video Library'}</Button>
+          </div>
         </div>
       </div>
     );
