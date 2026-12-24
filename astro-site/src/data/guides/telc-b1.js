@@ -48,7 +48,7 @@ export const telcB1 = {
       blocks: [
         {
           type: 'p',
-          text: 'telc steht für „The European Language Certificates". Die telc Deutsch B1 Prüfung ist eine der anerkanntesten Sprachprüfungen für Deutsch als Fremdsprache. Sie prüft, ob du das Niveau B1 des Gemeinsamen Europäischen Referenzrahmens (GER) erreicht hast.',
+          text: 'Die telc Deutsch B1 Prüfung ist eine Sprachprüfung der telc gGmbH für Deutsch als Fremdsprache. Sie prüft, ob du das Niveau B1 des Gemeinsamen Europäischen Referenzrahmens (GER) erreicht hast.',
         },
         {
           type: 'p',

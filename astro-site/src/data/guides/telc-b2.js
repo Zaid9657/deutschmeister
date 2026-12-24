@@ -32,6 +32,7 @@ export const telcB2 = {
     { label: 'telc — Übungstest 1 telc Deutsch B2 (PDF)', url: 'https://shop.telc.net/media/catalog/product/file/2/0/20201223_5023-b00-010201_web.pdf' },
     { label: 'telc — Handbuch telc Deutsch B2 (PDF)', url: 'https://www.telc.net/fileadmin/user_upload/pdfs/Handbuch_und_Tipps_fuer_Pruefungsvorbereitung/Deutsch_B2_Handbuch.pdf' },
     { label: 'telc — Prüfungsregularien, gültig ab 15.04.2025 (PDF)', url: 'https://www.telc.net/fileadmin/user_upload/pdfs/AGB_Pruefungsordnung/9994-P00-150010.pdf' },
+    { label: 'Anerkennung in Deutschland — Deutschkenntnisse für die Anerkennung', url: 'https://www.anerkennung-in-deutschland.de/html/de/pro/deutschkenntnisse.php' },
   ],
 
   sections: [
@@ -49,7 +50,7 @@ export const telcB2 = {
         },
         {
           type: 'p',
-          text: 'telc Deutsch B2 wird von Arbeitgebern und Hochschulen häufig verlangt. In vielen Berufen — besonders im Gesundheitswesen — ist B2 die Schwelle für die Anerkennung. Welcher Nachweis für deinen Fall gilt, sagt dir die zuständige Stelle.',
+          text: 'telc Deutsch B2 wird von Arbeitgebern und Hochschulen häufig verlangt. Für viele reglementierte Berufe — zum Beispiel Ärztin oder Pflegefachmann — sind bestimmte Deutschkenntnisse Voraussetzung für die Berufszulassung und damit für die Anerkennung. Welches Niveau für deinen Beruf gilt, zeigt der Anerkennungs-Finder des Portals „Anerkennung in Deutschland"; verbindlich entscheidet die zuständige Stelle.',
         },
       ],
     },
@@ -285,7 +286,7 @@ export const telcB2 = {
     },
     {
       q: 'Brauche ich B2 für die Arbeit in Deutschland?',
-      a: 'Das hängt vom Beruf ab. In vielen reglementierten Berufen, besonders im Gesundheitswesen, ist B2 die übliche Schwelle, teils zusätzlich eine Fachsprachprüfung. Welcher Nachweis in deinem Fall verlangt wird, entscheidet die zuständige Anerkennungsstelle.',
+      a: 'Das hängt vom Beruf ab. Für viele reglementierte Berufe wie Ärztin oder Pflegefachmann sind bestimmte Deutschkenntnisse für die Berufszulassung nötig; das verlangte Niveau richtet sich in der Regel nach dem Gemeinsamen Europäischen Referenzrahmen und steht für jeden Beruf im Anerkennungs-Finder. Welcher Nachweis in deinem Fall verlangt wird, entscheidet die zuständige Anerkennungsstelle.',
     },
     {
       q: 'Was kostet die telc B2 Prüfung?',
