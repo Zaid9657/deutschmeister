@@ -2,6 +2,7 @@ import { supabaseKey, supabase } from './_shared/supabase.mjs';
 import { checkUsage } from './_shared/speakingUsage.mjs';
 import { closeOutStaleSessions } from './_shared/speakingCloseout.mjs';
 import { getAuthenticatedUserId, unauthorizedResponse } from './_shared/auth.mjs';
+import { voiceSetUp } from './_shared/speakingAI.mjs';
 
 export const handler = async (event) => {
   const allowedOrigins = [
@@ -51,7 +52,8 @@ export const handler = async (event) => {
     return {
       statusCode: 200,
       headers,
-      body: JSON.stringify(result),
+      // Without a teacher's voice the page offers no conversation that costs money.
+      body: JSON.stringify({ ...result, teacherVoice: voiceSetUp() }),
     };
   } catch (error) {
     console.error('check-speaking-usage error:', error.message, error.stack);

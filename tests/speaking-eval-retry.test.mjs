@@ -223,7 +223,7 @@ test('a reply that arrives after the learner left is never played', async () => 
   // alive is set by the mount effect and cleared by its cleanup — never endingRef,
   // which StrictMode's double mount would leave set and so silence every reply.
   assert.match(SESSION, /aliveRef\.current = true;\s*return \(\) => \{ aliveRef\.current = false; \};/);
-  assert.doesNotMatch(cut(SESSION, 'useEffect(() => {\n    if (micChecked && opening?.audioBase64)', '}, [micChecked, opening?.audioBase64, playAudio]);'), /endingRef/);
+  assert.doesNotMatch(cut(SESSION, 'useEffect(() => {\n    if (micChecked && opening?.text)', '}, [micChecked, opening?.audioBase64, opening?.text, playAudio]);'), /endingRef/);
 });
 
 test('/speaking renders its head in every branch, including the signed-out screen', () => {
@@ -238,9 +238,10 @@ test('/speaking renders its head in every branch, including the signed-out scree
   }
 });
 
-test('the session view scrolls on a new message only, to keep the newest reply and the record button on screen', () => {
-  const effect = cut(SESSION, 'controlsRef.current?.scrollIntoView', '}, [messages.length]);');
-  assert.match(effect, /block: 'nearest'/, 'no more block "start": the reply is never pushed above the fold');
+test('the session view scrolls for the opening line and a new message only, to keep the newest reply and the record button on screen', () => {
+  const effect = cut(SESSION, 'controlsRef.current?.scrollIntoView', '}, [messages.length, micChecked]);');
+  assert.match(effect, /block: 'end'/, 'no more block "start": the reply is never pushed above the fold');
+  assert.match(SESSION, /<div className="flex-1 flex flex-col justify-end">/, 'the newest line sits right above the notices and the button');
   assert.doesNotMatch(SESSION, /\}, \[messages, recordState\]\)/, 'a tap to record no longer scrolls');
   assert.match(SESSION, /<div ref=\{controlsRef\} className="[^"]*scroll-mb-20 lg:scroll-mb-0/, 'clears the mobile tab bar');
   assert.match(SESSION, /className="sticky top-16 z-10 flex-shrink-0 border-b border-rule bg-white"/, 'the countdown stays in view');

@@ -79,7 +79,7 @@ test('headers, fetch and body all time out to an actionable retained-recording r
     await s.sendTurn('clip', 'audio/webm');
     assert.equal(s.context.recordState, 'idle');
     assert.equal(s.state.error.retryable, true);
-    assert.match(s.state.error.message, /erneut senden/);
+    assert.match(s.state.error.message, /send (the same|your) recording again/);
     assert.equal(s.context.lastRecordingRef.current.audioBase64, 'clip');
     assert.equal(s.state.events.at(-1).result, 'timeout');
     const before = s.state.events.length;

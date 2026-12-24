@@ -1,17 +1,18 @@
 // Turn-based cascade helpers shared by the two speaking functions:
-//   ears  → OpenAI STT   (gpt-4o-mini-transcribe)
-//   brain → Anthropic    (Claude Haiku — same client shape as evaluate-speaking)
-//   voice → OpenAI TTS   (gpt-4o-mini-tts)
+//   ears  → voiceProviders.mjs transcribeAudio
+//   brain → Anthropic (Claude Haiku — same client shape as evaluate-speaking)
+//   voice → voiceProviders.mjs speak
 // Plus the shared teacher system-prompt scaffolding (CONVERSATION_RULES etc.).
 import { createHash } from 'node:crypto';
+import { AIError } from './aiError.mjs';
+import { speak, speedFor, teacherVoice } from './voiceProviders.mjs';
+
+export { AIError };
+export { TEACHER_VOICE, transcribeAudio, voiceSetUp } from './voiceProviders.mjs';
 
 const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
 const HAIKU_MODEL = 'claude-haiku-4-5-20251001';
-const STT_MODEL = 'gpt-4o-mini-transcribe';
-const TTS_MODEL = 'gpt-4o-mini-tts';
-
-// Warm, teacher-suited OpenAI voice.
-export const TEACHER_VOICE = 'coral';
+const TEACHER_TIMEOUT_MS = 15_000;
 
 // The levels a speaking session may carry — the speaking_sessions_level_check
 // values (migrations/2026-08-17-audit-remediation.sql). speaking-session.mjs
@@ -25,18 +26,6 @@ export const SPEAKING_LEVELS = Object.freeze(['A1.1', 'A1.2', 'A2.1', 'A2.2', 'B
 // a per-message ceiling keeps one long transcript from inflating every turn.
 export const HISTORY_MESSAGES = 12;
 const HISTORY_MESSAGE_CHARS = 2000;
-
-// A provider (STT / LLM / TTS) failure. Callers turn this into a structured
-// JSON error the UI can show — never a silent 500.
-export class AIError extends Error {
-  constructor(stage, message, status = 502, detail) {
-    super(message);
-    this.name = 'AIError';
-    this.stage = stage; // 'stt' | 'llm' | 'tts'
-    this.status = status;
-    this.detail = detail;
-  }
-}
 
 // Shared conversational scaffolding: ask ONE question, then yield and wait.
 export const CONVERSATION_RULES = `WICHTIG — WIE DU SPRICHST:
@@ -194,76 +183,9 @@ export function buildTeacherSystemPrompt({ level, mission = null, isPlacement = 
   return parts.join('\n\n');
 }
 
-function mimeToExt(mimeType) {
-  const m = (mimeType || '').toLowerCase();
-  if (m.includes('webm')) return 'webm';
-  if (m.includes('mp4') || m.includes('m4a')) return 'mp4';
-  if (m.includes('mpeg') || m.includes('mp3')) return 'mp3';
-  if (m.includes('wav')) return 'wav';
-  if (m.includes('ogg')) return 'ogg';
-  return 'webm';
-}
-
-// STT — transcribe the user's audio as German. Throws AIError('stt') on failure.
-export async function transcribeAudio({ audioBase64, mimeType }) {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) throw new AIError('stt', 'OPENAI_API_KEY is not set', 500);
-  if (!audioBase64) throw new AIError('stt', 'no audio provided', 400);
-
-  let buffer;
-  try {
-    buffer = Buffer.from(audioBase64, 'base64');
-  } catch {
-    throw new AIError('stt', 'invalid audio encoding', 400);
-  }
-
-  const form = new FormData();
-  form.append('file', new Blob([buffer], { type: mimeType || 'audio/webm' }), `audio.${mimeToExt(mimeType)}`);
-  form.append('model', STT_MODEL);
-  form.append('language', 'de');
-
-  let res;
-  try {
-    res = await fetch('https://api.openai.com/v1/audio/transcriptions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}` },
-      body: form,
-    });
-  } catch (e) {
-    throw new AIError('stt', 'Spracherkennung nicht erreichbar', 502, e.message);
-  }
-  if (!res.ok) {
-    const detail = await res.text().catch(() => '');
-    console.error('STT error:', res.status, detail);
-    throw new AIError('stt', 'Deine Aufnahme konnte nicht verarbeitet werden.', 502, detail);
-  }
-  const data = await res.json().catch(() => ({}));
-  return (data.text || '').trim();
-}
-
-// TTS — synthesize the teacher's reply. Throws AIError('tts') on failure.
-export async function synthesizeSpeech({ text, voice = TEACHER_VOICE }) {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) throw new AIError('tts', 'OPENAI_API_KEY is not set', 500);
-
-  let res;
-  try {
-    res = await fetch('https://api.openai.com/v1/audio/speech', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: TTS_MODEL, voice, input: text, response_format: 'mp3' }),
-    });
-  } catch (e) {
-    throw new AIError('tts', 'Sprachausgabe nicht erreichbar', 502, e.message);
-  }
-  if (!res.ok) {
-    const detail = await res.text().catch(() => '');
-    console.error('TTS error:', res.status, detail);
-    throw new AIError('tts', 'Die Sprachausgabe ist fehlgeschlagen.', 502, detail);
-  }
-  const arrayBuf = await res.arrayBuffer();
-  return Buffer.from(arrayBuf).toString('base64');
-}
+// TTS — speak the teacher's reply at the learner's level (`must`: somebody pays, so a
+// resting voice is asked too). Throws AIError('tts') on failure.
+export const synthesizeSpeech = async ({ text, level, must }) => (await speak({ text, level, must })).audio;
 
 // A mission opens with a fixed line (speaking_missions.ai_opening_line), and
 // the same text in the same voice and model is the same audio — so a warm
@@ -272,18 +194,21 @@ export async function synthesizeSpeech({ text, voice = TEACHER_VOICE }) {
 const FIXED_LINE_AUDIO_MAX = 50;
 const fixedLineAudio = new Map();
 
-export async function synthesizeFixedLine({ text, voice = TEACHER_VOICE, synthesize = synthesizeSpeech }) {
-  const key = createHash('sha256').update(`${text}|${voice}|${TTS_MODEL}`).digest('hex');
-  if (fixedLineAudio.has(key)) {
+export async function synthesizeFixedLine({ text, level, must, voice = teacherVoice(), synthesize }) {
+  const key = createHash('sha256').update(`${text}|${voice}|${speedFor(level)}`).digest('hex');
+  // Somebody pays: the remembered line would hide that no voice is left for the replies after it.
+  if (!must && fixedLineAudio.has(key)) {
     const audio = fixedLineAudio.get(key);
     fixedLineAudio.delete(key); // re-insert: most recently used last
     fixedLineAudio.set(key, audio);
     return audio;
   }
-  const audio = await synthesize({ text, voice });
-  fixedLineAudio.set(key, audio);
+  const spoken = synthesize ? { audio: await synthesize({ text, level, voice }), voice } : await speak({ text, level, must });
+  // A stand-in's audio is used once, not remembered: the next start asks for the teacher's voice again.
+  if (spoken.voice !== voice) return spoken.audio;
+  fixedLineAudio.set(key, spoken.audio);
   if (fixedLineAudio.size > FIXED_LINE_AUDIO_MAX) fixedLineAudio.delete(fixedLineAudio.keys().next().value);
-  return audio;
+  return spoken.audio;
 }
 
 // Cap history to the last HISTORY_MESSAGES messages and coerce to a valid
@@ -316,6 +241,7 @@ export async function teacherReply({ system, history = [], userText = '', maxTok
   if (!messages.length) messages.push({ role: 'user', content: 'Los geht’s.' });
 
   let res;
+  let data;
   try {
     res = await fetch(ANTHROPIC_URL, {
       method: 'POST',
@@ -325,7 +251,10 @@ export async function teacherReply({ system, history = [], userText = '', maxTok
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ model: HAIKU_MODEL, max_tokens: maxTokens, system, messages }),
+      signal: AbortSignal.timeout(TEACHER_TIMEOUT_MS),
     });
+    // Read inside the limit: an answer that stops half-way is a failure, not an empty reply.
+    if (res.ok) data = await res.json();
   } catch (e) {
     throw new AIError('llm', 'Der Sprachpartner ist nicht erreichbar', 502, e.message);
   }
@@ -334,6 +263,5 @@ export async function teacherReply({ system, history = [], userText = '', maxTok
     console.error('Claude API error:', res.status, detail);
     throw new AIError('llm', 'Der Sprachpartner konnte nicht antworten.', 502, detail);
   }
-  const data = await res.json().catch(() => ({}));
   return (data.content?.[0]?.text || '').trim();
 }

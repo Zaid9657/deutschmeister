@@ -89,7 +89,7 @@ function loadHandler(path, db, overrides = {}) {
     parseCourseTask: () => null, taskFromSession: () => null,
     teacherReply: async () => { db.calls.push('teacher'); return 'Hallo!'; },
     synthesizeSpeech: async () => { db.calls.push('tts'); return 'audio'; },
-    synthesizeFixedLine: async () => { db.calls.push('tts'); return 'audio'; },
+    synthesizeFixedLine: async () => { db.calls.push('tts'); return 'audio'; }, voiceSetUp: () => true,
     transcribeAudio: async () => { db.calls.push('stt'); return 'Guten Tag'; },
     ...overrides,
   };
