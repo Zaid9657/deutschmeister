@@ -29,9 +29,12 @@ test('every practice page renders its section in the app and in the prerendered 
   for (const [page, file] of Object.entries(PAGES)) {
     assert.ok(PRACTICE_ABOUT[page], `${page}: no text in practiceAbout.js`);
     assert.match(read(file), new RegExp(`<PracticeAbout page="${page}"`), `${file} does not render <PracticeAbout page="${page}">`);
-    assert.ok(prerender.includes(`aboutSection('${page}')`), `prerender does not mirror the ${page} section`);
-    assert.ok(prerender.includes(`aboutFaqSchema('${page}')`), `prerender has no FAQPage data for ${page}`);
   }
+  const list = prerender.match(/for \(const page of \[([^\]]+)\]\) \{\n {2}const route = ROUTES\.find/)?.[1] ?? '';
+  const mirrored = [...list.matchAll(/'([a-z]+)'/g)].map((m) => m[1]).sort();
+  assert.deepEqual(mirrored, Object.keys(PAGES).sort(), 'the prerender mirrors a different set of pages');
+  assert.match(prerender, /route\.content = `\$\{route\.content\.slice\(0, -PAGE_END\.length\)\}\$\{aboutSection\(page\)\}/);
+  assert.match(prerender, /route\.jsonLd = \[\.\.\.route\.jsonLd, faqPageSchema\(practiceAbout\(page, 'en'\)\.faq\)\]/);
   assert.deepEqual(Object.keys(PRACTICE_ABOUT).sort(), Object.keys(PAGES).sort());
 });
 
@@ -59,6 +62,11 @@ test('the text carries no markup and no price: it is injected unparsed and price
       assert.doesNotMatch(all, /€|\bEUR\b|\d+[.,]\d{2}\b/, `${page}/${lang} states a price`);
     }
   }
+});
+
+test('the text never names a human speaker: no recording has one on record', () => {
+  // Measured 2026-12-22: every listening exercise is stored as a computer voice.
+  assert.doesNotMatch(JSON.stringify(PRACTICE_ABOUT), /native[- ]speaker|muttersprachler|authentic|authentisch/i);
 });
 
 test('a page without German text falls back to English instead of rendering nothing', () => {
