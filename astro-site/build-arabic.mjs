@@ -4,6 +4,8 @@ import { mkdirSync, readFileSync, writeFileSync, readdirSync, copyFileSync } fro
 import { dirname } from 'node:path';
 import { coursePriceLine, coursePriceFallback } from '../src/data/pricing.js';
 import { stampSitemap } from '../scripts/sitemap-lastmod.mjs';
+import { arabicJsonLd, readJsonLd, scriptJson } from './arabic-jsonld.mjs';
+import { itemsOf, itemProblems, arabicItemProblems } from '../scripts/structured-data-guard.mjs';
 
 const read = file => readFileSync(file, 'utf8');
 const save = (file, data) => {
@@ -87,6 +89,15 @@ function page(file) {
     if (german) row.german++;
     else if (/[a-zA-Z]{3}/.test(k)) row.remaining.push(k);
     return s;
+  }
+  // The catalogue alone, without counting: structured data asks for strings the
+  // page may not show as one text node, and a miss there is not a missing translation.
+  function lookup(s) {
+    const k = normalize(s);
+    if (!k) return null;
+    const local = path.startsWith('/leitfaden/') ? {...guideTerms,...guideExamples[path]} : scoped[path] || levels[path.split('/')[2]];
+    const special = local && Object.hasOwn(local,k) && local[k];
+    return special || manual[k] || (useReviewed && !scoped[path] && secondaryCatalog[k]) || null;
   }
   function walk(n, german=false) {
     const tag = n.tagName;
@@ -192,7 +203,20 @@ export default el => (component, props, slots, options) =>
   const alternates = indexable && path !== '/' ? `<link rel="alternate" hreflang="${lang}" href="${origin+path}"><link rel="alternate" hreflang="ar" href="${counterpart}"><link rel="alternate" hreflang="x-default" href="${origin+path}">` : '';
   const robots = indexable ? '' : '<meta name="robots" content="noindex,follow">';
   let html = serialize(doc).replace(/<script type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/g,'');
-  html = html.replace(/<meta name="robots"[^>]*>/g,'').replace('</head>', robots + alternates + '<link rel="stylesheet" href="/arabic.css"><script defer src="/arabic-static.js"></script><script defer src="/arabic.js"></script></head>');
+  // Structured data in Arabic, from the same catalogue as the page (arabic-jsonld.mjs says why).
+  const plain = s => (s || '').replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').trim();
+  // A block the guard would reject is left out, never published: this script runs in
+  // the deploy itself, where a thrown error would take the whole website down with it.
+  const sound = block => itemsOf(block).every(item => !itemProblems(item).length && !arabicItemProblems(item, p => routes.has(p)).length);
+  const converted = arabicJsonLd(readJsonLd(original), {
+    origin, routes, lookup,
+    title: plain(html.match(/<title>([^<]*)<\/title>/)?.[1]),
+    description: plain(html.match(/<meta name="description" content="([^"]*)"/)?.[1]),
+  });
+  row.jsonLdDropped = converted.filter(block => !sound(block)).length;
+  const jsonLd = converted.filter(sound).map(block => '<script type="application/ld+json">' + scriptJson(block) + '</script>').join('');
+  row.jsonLd = jsonLd ? 1 : 0;
+  html = html.replace(/<meta name="robots"[^>]*>/g,'').replace('</head>', robots + alternates + jsonLd + '<link rel="stylesheet" href="/arabic.css"><script defer src="/arabic-static.js"></script><script defer src="/arabic.js"></script></head>');
   if (path.startsWith('/grammar/')) html = html.replace('src="/arabic-static.js"', 'src="/arabic-grammar.js"');
   save('dist/ar/' + file, html);
   save('dist/' + file,original.replace('</head>',alternates+'</head>').replace('href="/ar/" lang="ar" hreflang="ar"', 'href="/ar'+path+'" lang="ar" hreflang="ar"'));
@@ -225,3 +249,5 @@ for (const f of readdirSync('dist',{recursive:true}).filter(f => f.endsWith('.ht
 copyFileSync('astro-site/arabic-entry.js','dist/arabic-entry.js');
 save('.cache/arabic-review.json',JSON.stringify(stats,null,2));
 console.log('Arabic review pages:',stats.length,'| See .cache/arabic-review.json for unmatched strings');
+const droppedBlocks = stats.reduce((n,row) => n + (row.jsonLdDropped || 0), 0);
+console.log('Arabic structured data:', stats.filter(row => row.jsonLd).length, 'of', stats.length, 'pages carry it;', droppedBlocks, 'block(s) left out by the guard');
