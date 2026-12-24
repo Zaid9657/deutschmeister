@@ -42,6 +42,7 @@ import { PLACEMENT_PREVIEW } from '../src/data/placementPreview.js';
 import { SEO_ROUTES, fullTitle } from '../src/data/seoRoutes.js';
 import { ORG_REF, ORGANIZATION_FULL } from '../src/data/organization.js';
 import { FAQ_CATEGORIES, faqPageJsonLd } from '../src/data/faqContent.js';
+import { practiceAbout } from '../src/data/practiceAbout.js';
 
 const head = (route) => {
   const e = SEO_ROUTES[route];
@@ -237,6 +238,34 @@ const faqSection = (faqs) => `
     </div>
   </section>`;
 
+// The section each practice page carries below its tool — the same text the
+// React page renders through src/components/PracticeAbout.jsx, from one source
+// (src/data/practiceAbout.js). English, like every other mirror in this file.
+const aboutSection = (page) => {
+  const about = practiceAbout(page, 'en');
+  return `
+  <section class="mt-12 text-left">
+    <div class="${CARD_FLAT} p-6 sm:p-8">
+      <h2 class="${H_SUB}">${esc(about.title)}</h2>${about.paragraphs.map((text) => `
+      <p class="mt-4 ${BODY}">${esc(text)}</p>`).join('')}
+      <h3 class="mt-6 ${H_CARD}">${esc(about.pointsTitle)}</h3>
+      <ul class="mt-3 flex flex-col gap-2">${about.points.map((text) => `
+        <li class="border-l-2 border-siegel pl-3 ${BODY}">${esc(text)}</li>`).join('')}
+      </ul>
+    </div>
+    <div class="mt-6 ${CARD_FLAT} p-6 sm:p-8">
+      <h2 class="${H_SUB}">${esc(about.faqTitle)}</h2>
+      <div class="mt-6 flex flex-col gap-5">${about.faq.map(({ q, a }) => `
+        <div class="border-t border-rule pt-5 first:border-t-0 first:pt-0">
+          <h3 class="${H_CARD}">${esc(q)}</h3>
+          <p class="mt-2 ${BODY}">${esc(a)}</p>
+        </div>`).join('')}
+      </div>
+    </div>
+  </section>`;
+};
+const aboutFaqSchema = (page) => faqPageSchema(practiceAbout(page, 'en').faq);
+
 const xrayExamples = [
   'Die Mutter gibt dem Kind einen Apfel.',
   'Wegen des Wetters bleiben wir heute zu Hause.',
@@ -260,6 +289,7 @@ const ROUTES = [
           { '@type': 'ListItem', position: 2, name: 'Speaking Practice', item: 'https://deutsch-meister.de/speaking/' },
         ],
       },
+      aboutFaqSchema('speaking'),
     ],
     // Mirrors the guest branch of src/pages/SpeakingPage.jsx — the page an
     // anonymous visitor actually gets. The old mirror showed the logged-in
@@ -283,7 +313,7 @@ const ROUTES = [
     </div>
   </div>
   <p class="mt-10"><a href="/signup" class="${BTN_PRIMARY}">Sign up free</a></p>
-  <p class="mt-4 ${DATA_NOTE}">A free account includes ${TRIAL_SPEAKING_SESSIONS} AI speaking sessions — no card needed. Levels: ${LEVELS.join(', ')}.</p>
+  <p class="mt-4 ${DATA_NOTE}">A free account includes ${TRIAL_SPEAKING_SESSIONS} AI speaking sessions — no card needed. Levels: ${LEVELS.join(', ')}.</p>${aboutSection('speaking')}
 </div></div>`,
   },
   {
@@ -389,6 +419,7 @@ ${faqSection(LEVEL_TEST_FAQS)}
           { '@type': 'ListItem', position: 2, name: 'Sentence X-Ray', item: 'https://deutsch-meister.de/analyze/' },
         ],
       },
+      aboutFaqSchema('analyze'),
     ],
     content: `
 <div class="min-h-screen bg-paper pt-24 pb-16"><div class="mx-auto max-w-3xl px-4 sm:px-6">
@@ -422,7 +453,7 @@ ${faqSection(LEVEL_TEST_FAQS)}
       <div class="flex flex-wrap gap-2">
           ${xrayExamples}
       </div>
-    </div>
+    </div>${aboutSection('analyze')}
   </div>
 </div></div>`,
   },
@@ -499,6 +530,7 @@ ${faqSection(PODCAST_FAQS)}
           { '@type': 'ListItem', position: 2, name: 'Listening', item: 'https://deutsch-meister.de/listening/' },
         ],
       },
+      aboutFaqSchema('listening'),
     ],
     content: `
 <div class="min-h-screen bg-paper px-4 pt-24 pb-12 sm:px-6 lg:px-8"><div class="mx-auto max-w-4xl">
@@ -507,7 +539,7 @@ ${faqSection(PODCAST_FAQS)}
     <p class="mx-auto mt-4 max-w-lg ${LEAD}">Improve your listening skills with authentic dialogues and exercises.</p>
   </div>
   <div class="grid gap-4 sm:grid-cols-2">${listeningCards}
-  </div>
+  </div>${aboutSection('listening')}
 </div></div>`,
   },
   {
@@ -524,6 +556,7 @@ ${faqSection(PODCAST_FAQS)}
           { '@type': 'ListItem', position: 2, name: 'Reading', item: 'https://deutsch-meister.de/reading/' },
         ],
       },
+      aboutFaqSchema('reading'),
     ],
     content: `
 <div class="min-h-screen bg-paper pt-24 pb-12"><div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
@@ -537,7 +570,7 @@ ${faqSection(PODCAST_FAQS)}
   </div>
   <h2 class="mb-5 ${H_SUB}">Overall Reading Progress</h2>
   <div class="grid gap-4 sm:grid-cols-2">${readingCards}
-  </div>
+  </div>${aboutSection('reading')}
 </div></div>`,
   },
   {
