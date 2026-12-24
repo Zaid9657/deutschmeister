@@ -264,7 +264,6 @@ const aboutSection = (page) => {
     </div>
   </section>`;
 };
-const aboutFaqSchema = (page) => faqPageSchema(practiceAbout(page, 'en').faq);
 
 const xrayExamples = [
   'Die Mutter gibt dem Kind einen Apfel.',
@@ -289,7 +288,6 @@ const ROUTES = [
           { '@type': 'ListItem', position: 2, name: 'Speaking Practice', item: 'https://deutsch-meister.de/speaking/' },
         ],
       },
-      aboutFaqSchema('speaking'),
     ],
     // Mirrors the guest branch of src/pages/SpeakingPage.jsx — the page an
     // anonymous visitor actually gets. The old mirror showed the logged-in
@@ -313,7 +311,7 @@ const ROUTES = [
     </div>
   </div>
   <p class="mt-10"><a href="/signup" class="${BTN_PRIMARY}">Sign up free</a></p>
-  <p class="mt-4 ${DATA_NOTE}">A free account includes ${TRIAL_SPEAKING_SESSIONS} AI speaking sessions — no card needed. Levels: ${LEVELS.join(', ')}.</p>${aboutSection('speaking')}
+  <p class="mt-4 ${DATA_NOTE}">A free account includes ${TRIAL_SPEAKING_SESSIONS} AI speaking sessions — no card needed. Levels: ${LEVELS.join(', ')}.</p>
 </div></div>`,
   },
   {
@@ -419,7 +417,6 @@ ${faqSection(LEVEL_TEST_FAQS)}
           { '@type': 'ListItem', position: 2, name: 'Sentence X-Ray', item: 'https://deutsch-meister.de/analyze/' },
         ],
       },
-      aboutFaqSchema('analyze'),
     ],
     content: `
 <div class="min-h-screen bg-paper pt-24 pb-16"><div class="mx-auto max-w-3xl px-4 sm:px-6">
@@ -453,7 +450,7 @@ ${faqSection(LEVEL_TEST_FAQS)}
       <div class="flex flex-wrap gap-2">
           ${xrayExamples}
       </div>
-    </div>${aboutSection('analyze')}
+    </div>
   </div>
 </div></div>`,
   },
@@ -530,7 +527,6 @@ ${faqSection(PODCAST_FAQS)}
           { '@type': 'ListItem', position: 2, name: 'Listening', item: 'https://deutsch-meister.de/listening/' },
         ],
       },
-      aboutFaqSchema('listening'),
     ],
     content: `
 <div class="min-h-screen bg-paper px-4 pt-24 pb-12 sm:px-6 lg:px-8"><div class="mx-auto max-w-4xl">
@@ -539,7 +535,7 @@ ${faqSection(PODCAST_FAQS)}
     <p class="mx-auto mt-4 max-w-lg ${LEAD}">Improve your listening skills with authentic dialogues and exercises.</p>
   </div>
   <div class="grid gap-4 sm:grid-cols-2">${listeningCards}
-  </div>${aboutSection('listening')}
+  </div>
 </div></div>`,
   },
   {
@@ -556,7 +552,6 @@ ${faqSection(PODCAST_FAQS)}
           { '@type': 'ListItem', position: 2, name: 'Reading', item: 'https://deutsch-meister.de/reading/' },
         ],
       },
-      aboutFaqSchema('reading'),
     ],
     content: `
 <div class="min-h-screen bg-paper pt-24 pb-12"><div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
@@ -570,7 +565,7 @@ ${faqSection(PODCAST_FAQS)}
   </div>
   <h2 class="mb-5 ${H_SUB}">Overall Reading Progress</h2>
   <div class="grid gap-4 sm:grid-cols-2">${readingCards}
-  </div>${aboutSection('reading')}
+  </div>
 </div></div>`,
   },
   {
@@ -720,6 +715,17 @@ function mustReplace(html, pattern, replacement, label, route) {
 }
 
 let summary = [];
+// The four practice pages get their explanatory section and its FAQPage data
+// here, after the list, so each route's own markup above stays a plain mirror
+// of its component. The section sits last inside the page's content column.
+const PAGE_END = '\n</div></div>';
+for (const page of ['speaking', 'listening', 'reading', 'analyze']) {
+  const route = ROUTES.find((r) => r.path === `/${page}`);
+  if (!route || !route.content.endsWith(PAGE_END)) throw new Error(`prerender: cannot place the about section on /${page}`);
+  route.content = `${route.content.slice(0, -PAGE_END.length)}${aboutSection(page)}${PAGE_END}`;
+  route.jsonLd = [...route.jsonLd, faqPageSchema(practiceAbout(page, 'en').faq)];
+}
+
 for (const route of ROUTES) {
   // These routes are served at the trailing-slash URL (/route 301s to /route/),
   // so canonical/og:url/JSON-LD must use the slash form.
