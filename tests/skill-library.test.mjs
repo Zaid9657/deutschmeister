@@ -56,6 +56,7 @@ test('reading summary waits for complete data, and only appears after a first co
     '../components/ui/SectionHeading.jsx': {},
     '../components/ui/Reveal.jsx': {},
     '../components/ui/Aurora.jsx': {},
+    '../components/PracticeAbout.jsx': {},
   });
   const render = lessons => {
     state = [{ 'a1.1': 1, 'a1.2': 1 }, lessons];

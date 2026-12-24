@@ -42,6 +42,7 @@ import { PLACEMENT_PREVIEW } from '../src/data/placementPreview.js';
 import { SEO_ROUTES, fullTitle } from '../src/data/seoRoutes.js';
 import { ORG_REF, ORGANIZATION_FULL } from '../src/data/organization.js';
 import { FAQ_CATEGORIES, faqPageJsonLd } from '../src/data/faqContent.js';
+import { practiceAbout } from '../src/data/practiceAbout.js';
 
 const head = (route) => {
   const e = SEO_ROUTES[route];
@@ -236,6 +237,33 @@ const faqSection = (faqs) => `
       </div>`).join('')}
     </div>
   </section>`;
+
+// The section each practice page carries below its tool — the same text the
+// React page renders through src/components/PracticeAbout.jsx, from one source
+// (src/data/practiceAbout.js). English, like every other mirror in this file.
+const aboutSection = (page) => {
+  const about = practiceAbout(page, 'en');
+  return `
+  <section class="mt-12 text-left">
+    <div class="${CARD_FLAT} p-6 sm:p-8">
+      <h2 class="${H_SUB}">${esc(about.title)}</h2>${about.paragraphs.map((text) => `
+      <p class="mt-4 ${BODY}">${esc(text)}</p>`).join('')}
+      <h3 class="mt-6 ${H_CARD}">${esc(about.pointsTitle)}</h3>
+      <ul class="mt-3 flex flex-col gap-2">${about.points.map((text) => `
+        <li class="border-l-2 border-siegel pl-3 ${BODY}">${esc(text)}</li>`).join('')}
+      </ul>
+    </div>
+    <div class="mt-6 ${CARD_FLAT} p-6 sm:p-8">
+      <h2 class="${H_SUB}">${esc(about.faqTitle)}</h2>
+      <div class="mt-6 flex flex-col gap-5">${about.faq.map(({ q, a }) => `
+        <div class="border-t border-rule pt-5 first:border-t-0 first:pt-0">
+          <h3 class="${H_CARD}">${esc(q)}</h3>
+          <p class="mt-2 ${BODY}">${esc(a)}</p>
+        </div>`).join('')}
+      </div>
+    </div>
+  </section>`;
+};
 
 const xrayExamples = [
   'Die Mutter gibt dem Kind einen Apfel.',
@@ -687,6 +715,17 @@ function mustReplace(html, pattern, replacement, label, route) {
 }
 
 let summary = [];
+// The four practice pages get their explanatory section and its FAQPage data
+// here, after the list, so each route's own markup above stays a plain mirror
+// of its component. The section sits last inside the page's content column.
+const PAGE_END = '\n</div></div>';
+for (const page of ['speaking', 'listening', 'reading', 'analyze']) {
+  const route = ROUTES.find((r) => r.path === `/${page}`);
+  if (!route || !route.content.endsWith(PAGE_END)) throw new Error(`prerender: cannot place the about section on /${page}`);
+  route.content = `${route.content.slice(0, -PAGE_END.length)}${aboutSection(page)}${PAGE_END}`;
+  route.jsonLd = [...route.jsonLd, faqPageSchema(practiceAbout(page, 'en').faq)];
+}
+
 for (const route of ROUTES) {
   // These routes are served at the trailing-slash URL (/route 301s to /route/),
   // so canonical/og:url/JSON-LD must use the slash form.

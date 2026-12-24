@@ -11,6 +11,7 @@ import SectionHeading from '../../components/ui/SectionHeading.jsx';
 import Reveal from '../../components/ui/Reveal.jsx';
 import Aurora from '../../components/ui/Aurora.jsx';
 import Tilt from '../../components/ui/Tilt.jsx';
+import PracticeAbout from '../../components/PracticeAbout.jsx';
 
 // /listening — the level picker. Playful Depth (docs/design/playbook.md): one
 // aurora hero, and the grid a visitor CHOOSES from gets the tilt.
@@ -95,6 +96,7 @@ const ListeningHome = () => {
             </Reveal>
           ))}
         </div>
+        <PracticeAbout page="listening" lang={isGerman ? 'de' : 'en'} />
       </div>
     </div>
     </>
