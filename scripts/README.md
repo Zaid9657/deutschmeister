@@ -81,6 +81,7 @@ Both comparisons run offline by default. Each explicit `--live` run may incur ch
 |---|---|---|---|
 | [real-life/preview.mjs](real-life/preview.mjs) `[file.json [sample candidate]]` | local generator | Authored lessons or a validated draft from a local JSON file | Standalone practice or draft HTML in `.cache/real-life/` with no live speaking calls. |
 | [real-life/lessons.mjs](real-life/lessons.mjs) `[--live]` | check by default, remote writer with `--live` | Three fixed situations and, for live runs, Gemini and Anthropic keys | Prints JSON with readiness or blinded lessons and separate measurements. |
+| [real-life/partner.mjs](real-life/partner.mjs) `[--live]` | check by default, remote writer and local generator with `--live` | Ten fixed teacher sentences and, for live runs, a Google service-account key file (or API key) or a Microsoft speech key with its region, and optionally an OpenAI key | Prints the plan; live runs save ten clips per voice, the times and the transcripts to `.cache/real-life/partner-<run>/` |
 | [real-life/voices.mjs](real-life/voices.mjs) `[--live]` | check by default, remote writer and local generator with `--live` | Three fixed German phrases and, for live runs, Google Cloud credentials and an OpenAI key | Prints readiness or saves paired MP3s, a manifest and the provider identities in `.cache/real-life/`. |
 
 ## Remote writers
