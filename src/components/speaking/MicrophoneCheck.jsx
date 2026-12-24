@@ -72,7 +72,7 @@ export default function MicrophoneCheck({ stream, onReady, onCancel, tracker }) 
         recorder.onstop = null;
         if (recorder.state !== 'inactive') recorder.stop();
         r.busy = false;
-        if (r.alive) { setError('Die Testaufnahme ist fehlgeschlagen. Bitte versuchen Sie es erneut.'); setPhase('idle'); }
+        if (r.alive) { setError('The test recording failed. Please try again.'); setPhase('idle'); }
         tracker.mark('microphone_check', 'failed');
       };
       recorder.onstop = () => {
@@ -80,7 +80,7 @@ export default function MicrophoneCheck({ stream, onReady, onCancel, tracker }) 
         r.busy = false;
         if (!r.alive) return;
         const blob = new Blob(chunks, { type: recorder.mimeType || mimeType });
-        if (!blob.size) { setError('Keine Aufnahme vorhanden. Bitte prüfen Sie das Mikrofon und versuchen Sie es erneut.'); setPhase('idle'); return; }
+        if (!blob.size) { setError('Nothing was recorded. Please check your microphone and try again.'); setPhase('idle'); return; }
         r.url = URL.createObjectURL(blob);
         setClip(r.url);
         setPhase('playback');
@@ -100,29 +100,29 @@ export default function MicrophoneCheck({ stream, onReady, onCancel, tracker }) 
   };
 
   return (
-    <div className="min-h-screen bg-paper px-4 pt-24 pb-12 flex items-center justify-center" lang="de">
+    <div className="min-h-screen bg-paper px-4 pt-24 pb-12 flex items-center justify-center">
       <Card className="w-full max-w-lg p-6">
-        <h1 className="font-display text-2xl text-ink">Mikrofon kurz prüfen</h1>
-        <p className="mt-3 text-sm text-graphite">Tippen Sie auf „Test aufnehmen“ und sprechen Sie drei Sekunden, zum Beispiel „Guten Tag“. Hören Sie sich danach die Aufnahme an. Die Testaufnahme bleibt nur in diesem Browser.</p>
-        <div className="mt-5 h-4 overflow-hidden rounded-pill bg-paper-sunk" role="meter" aria-label="Mikrofonpegel" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(1, level * 5) * 100)}>
+        <h1 className="font-display text-2xl text-ink">Quick microphone check</h1>
+        <p className="mt-3 text-sm text-graphite">Tap “Record a test” and speak for three seconds, for example <span lang="de">„Guten Tag“</span>. Then play your recording. It never leaves this browser.</p>
+        <div className="mt-5 h-4 overflow-hidden rounded-pill bg-paper-sunk" role="meter" aria-label="Microphone level" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(1, level * 5) * 100)}>
           <div className="h-full bg-siegel origin-left" style={{ transform: `scaleX(${Math.min(1, level * 5)})` }} />
         </div>
-        <p className="mt-2 text-sm text-graphite" role="status">{phase === 'recording' ? 'Sprechen Sie jetzt … die Aufnahme stoppt automatisch.' : phase === 'opening' ? 'Mikrofon wird geöffnet …' : heardInput ? 'Ein Mikrofonsignal wurde gemessen.' : 'Noch kein deutliches Mikrofonsignal gemessen.'}</p>
+        <p className="mt-2 text-sm text-graphite" role="status">{phase === 'recording' ? 'Speak now … the recording stops by itself.' : phase === 'opening' ? 'Opening your microphone …' : heardInput ? 'Your microphone picks up sound.' : 'No clear sound from your microphone yet.'}</p>
         {error && <p className="mt-3 text-sm text-accent-himbeer-ink" role="alert">{error}</p>}
-        <Button onClick={recordTest} variant="secondary" disabled={phase === 'opening' || phase === 'recording'} className="mt-4">{clip ? 'Test erneut aufnehmen' : 'Test aufnehmen (3 Sekunden)'}</Button>
+        <Button onClick={recordTest} variant="secondary" disabled={phase === 'opening' || phase === 'recording'} className="mt-4">{clip ? 'Record another test' : 'Record a test (3 seconds)'}</Button>
         {clip && (
           <div className="mt-4">
-            <p className="mb-2 text-sm text-ink">Spielen Sie Ihre Testaufnahme ab:</p>
-            <audio key={clip} controls src={clip} onEnded={() => { setPlayed(true); tracker.mark('playback', 'passed'); }} onError={() => { setError('Die Aufnahme konnte nicht abgespielt werden. Bitte nehmen Sie den Test erneut auf.'); tracker.mark('playback', 'failed'); }} className="w-full" />
+            <p className="mb-2 text-sm text-ink">Play your test recording:</p>
+            <audio key={clip} controls src={clip} onEnded={() => { setPlayed(true); tracker.mark('playback', 'passed'); }} onError={() => { setError("The recording couldn't be played. Please record the test again."); tracker.mark('playback', 'failed'); }} className="w-full" />
             <Button className="mt-4 w-full" disabled={!played} onClick={() => {
               resources.current.handedOver = true;
               tracker.mark('ready', 'passed');
               onReady(resources.current.stream);
-            }}>Ich höre mich – Gespräch öffnen</Button>
-            <p className="mt-2 text-sm text-graphite">Wenn Sie sich nicht hören: Prüfen Sie Mikrofon, Lautstärke und Kopfhörer und wiederholen Sie den Test.</p>
+            }}>I can hear myself – open the conversation</Button>
+            <p className="mt-2 text-sm text-graphite">Can’t hear yourself? Check your microphone, volume and headphones, then record another test.</p>
           </div>
         )}
-        <Button variant="ghost" onClick={onCancel} className="mt-3">Gespräch abbrechen</Button>
+        <Button variant="ghost" onClick={onCancel} className="mt-3">Cancel the conversation</Button>
       </Card>
     </div>
   );
