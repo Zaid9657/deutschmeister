@@ -51,12 +51,47 @@
     if (v && staticPage && location.pathname.startsWith('/ar/grammar/')) v = v.replaceAll('**', '');
     return v ? text.replace(/\S[\s\S]*\S|\S/u, () => v) : text;
   }
+  // The exercise player marks every question as German. Some questions, and the hints behind
+  // others, are English: those are shown in Arabic. The same paragraph then holds the next
+  // question, so its language goes back to German when a German one arrives.
+  const fold = s => s.trim().replace(/\s+/g,' ').toLowerCase().replace(/ß/g,'ss');
+  const markedGerman = new Map(Object.entries(window.dmArabic.german || {}).map(([k,v]) => [fold(k),v]));
+  const shown = new Set(markedGerman.values());
+  function question(node) {
+    const box = node.parentElement;
+    if (!markedGerman.size || !box?.matches('[lang=de],[data-ar-question]')) return;
+    const v = markedGerman.get(fold(node.data));
+    if (v) {
+      box.setAttribute('data-ar-question','');
+      box.lang = 'ar';
+      box.dir = 'rtl';
+      node.data = v;
+    } else if (box.hasAttribute('data-ar-question') && !shown.has(node.data) && /[a-zäöüß]/i.test(node.data) && !/[ء-ي]/.test(node.data)) {
+      box.removeAttribute('data-ar-question');
+      box.lang = 'de';
+      box.removeAttribute('dir');
+    }
+  }
   const skip = 'script,style,textarea,code,pre,svg,[contenteditable=true],[translate=no],[lang=de],a[hreflang],[data-language-picker]';
+  // A lesson of A2.1 to B2.2 brings its own Arabic help. Nothing in it is a word of the website.
+  const lesson = '[data-course-player]';
   function visit(node) {
+    if ((node.nodeType === 1 ? node : node.parentElement)?.closest(lesson)) return;
     if (node.nodeType === 3) {
-      if (!node.parentElement || node.parentElement.closest(skip)) return;
+      question(node);
+      if (!node.parentElement || node.parentElement.closest(skip + ',[data-ar-question]')) return;
       if (node.data === 's' && /حلقة$/.test(node.previousSibling?.textContent || '')) {
         node.data = '';
+        return;
+      }
+      // The arrow at the end of a link or button, and before a correct answer, points left.
+      if (node.data.trim() === '→' && (node.nextSibling ? node.nextSibling.matches?.('strong[translate=no]') : node.parentElement.closest('a,button'))) {
+        node.data = node.data.replace('→','←');
+        return;
+      }
+      // "About" before a number is an estimate. Alone it is the page about the website.
+      if (/^\s*(about|etwa|ca\.)\s*$/i.test(node.data) && /^\s*\d/.test(node.nextSibling?.textContent || '')) {
+        node.data = 'نحو ';
         return;
       }
       let previous = node.previousSibling;

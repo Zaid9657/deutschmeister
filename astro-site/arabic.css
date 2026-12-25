@@ -24,7 +24,18 @@ html[dir=rtl] .c4-checks li::before { left:auto; right:0; }
 html[dir=rtl] .c4-home-hero .c4-button { line-height:1.55; }
 html[dir=rtl] .c4-exercise input { direction:ltr; }
 html[dir=rtl] .c4-exercise input:placeholder-shown { direction:rtl; }
-html[dir=rtl] .c4-home-hero .c4-button span[aria-hidden] { transform:scaleX(-1); }
+/* Arrow characters are turned by build-arabic.mjs and arabic.js; on hover they move left as well. */
+html[dir=rtl] .group:hover .group-hover\:translate-x-0\.5:not(svg) { --tw-translate-x:-.125rem; }
+/* Drawn arrows are mirrored, and their hover movement with them: "next" points left, "back" right. */
+html[dir=rtl] svg:has(> path:is([d="M9 5l7 7-7 7"],[d="M15 19l-7-7 7-7"],[d="m12 5 7 7-7 7"],[d="m12 19-7-7 7-7"])) { scale:-1 1; }
+/* A lesson of A2.1 to B2.2 is read from left to right: its arrows keep their direction. */
+html[dir=rtl] [data-course-player][dir=ltr] svg { scale:none; }
+/* The plus and the arrow of a folding list stand at the far end of the line. */
+html[dir=rtl] .syllabus summary::after, html[dir=rtl] .dm-library details.syllabus summary::after { margin-left:0; margin-right:auto; }
+html[dir=rtl] .c4-faq summary::after { margin-left:0; margin-right:1rem; }
+/* The price reads left to right, but it stands on the side where its lines begin. */
+html[dir=rtl] .c4-level-price [data-price-amount] { text-align:right; }
+html[dir=rtl] :is([data-price-terms],[data-price-date]) { unicode-bidi:isolate; }
 html[dir=rtl] .dm-translation { margin-block:.4rem; font-size:.95rem; }
 html[dir=rtl] .dm-translation summary { cursor:pointer; font-weight:700; text-decoration:underline; text-underline-offset:.2em; }
 html[dir=rtl] .dm-translation[open] > p { display:block; }
