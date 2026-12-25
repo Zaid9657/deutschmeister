@@ -1,13 +1,12 @@
 // Guard suite for the recorded course audio (plan P1, "Recorded audio
-// everywhere"). The owner runs scripts/generate-course-audio.mjs once, locally,
-// with the Azure + service-role secrets — which means CI can never watch the
-// run. What CI CAN pin is everything the run derives from: the plan it will
-// execute, the manifest shape it writes, the stability of the sha1 that makes
-// it idempotent, and that the engine reads an empty manifest without throwing.
+// everywhere"). The recordings of A1.1 and A1.2 were made once with Google Chirp 3 HD and are
+// connected by scripts/connect-course-audio.mjs (2026-12): every text the lessons speak must have
+// its recording, of exactly these words, in the voice of the person who says it. The plan of the
+// texts is still planRenders (scripts/generate-course-audio.mjs, the older Azure run), so that
+// script's plan, helpers and list format stay pinned too.
 //
-// The last one is the one that would actually break a learner: a committed
-// manifest with no entries is the normal state until the owner runs the script,
-// so `audioFor` must return null and every caller must fall back to speech.
+// What would actually break a learner: a recording of other words, two voices at once, or a
+// recording that does not load and leaves silence. All three are played through below.
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -16,21 +15,33 @@ import { dirname, join } from 'node:path';
 
 import {
   planRenders, sha1, slugify, voiceForSpeaker, phonetikSpeechText, wordSpeechText,
-  estimateCents, renderManifest, settleManifest, SPEAKER_VOICES, VOICE_FEMALE, VOICE_MALE, VOICE_DEFAULT,
+  estimateCents, renderManifest, settleManifest, mayRender, SPEAKER_VOICES, VOICE_FEMALE, VOICE_MALE, VOICE_DEFAULT,
   RATE, RATE_LISTEN, RATE_SPELL, BUCKET, ssml,
 } from '../scripts/generate-course-audio.mjs';
 import { CURRICULUM_A11 } from '../src/data/curricula/a11.js';
+import { CURRICULUM_A12 } from '../src/data/curricula/a12.js';
 import manifest from '../src/data/curricula/a11.audio.js';
-import { audioFor, clipFor, textKey, hasRecordings, speakGermanChecked } from '../src/lib/lesson/speech.js';
+import manifestA12 from '../src/data/curricula/a12.audio.js';
+import { audioFor, clipFor, paceFor, partnerKey, textKey, hasRecordings, speakGermanChecked } from '../src/lib/lesson/speech.js';
+import { connect, finder, paceOf, planMore, planPartners, render as renderConnected, STORAGE } from '../scripts/connect-course-audio.mjs';
+import { cardClip } from '../src/lib/review/cardSound.js';
+import { buildSoundItems, nounsOf } from '../src/lib/lesson/guidedSound.js';
 import buildLesson from '../src/lib/lesson/buildLesson.js';
-import { checkTurns, modelAnswer, ownAnswer } from '../src/lib/lesson/finalCheck.js';
+import { seriesText } from '../src/lib/lesson/guidedRead.js';
+import { stubSpeech, stubPlayer, freshSpeech, settle } from './helpers/sound.mjs';
 import { sayText } from '../src/lib/lesson/scene.js';
+import { checkTurns, modelAnswer, ownAnswer } from '../src/lib/lesson/finalCheck.js';
+import { buildCheckpoint, paperSeed } from '../src/lib/checkpoint/buildCheckpoint.js';
+import { buildCardIndex } from '../src/services/reviewService.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 
 const plan = planRenders(CURRICULUM_A11);
 const byKind = (kind) => plan.filter((e) => e.kind === kind);
+/** Both recorded levels: the list the player reads and everything the lessons speak, the words of each Lektion included. */
+const RECORDED = [[CURRICULUM_A11, manifest], [CURRICULUM_A12, manifestA12]]
+  .map(([curriculum, list]) => ({ curriculum, list, spoken: [...planRenders(curriculum).filter((e) => e.lektionId), ...planMore(curriculum)] }));
 
 // ── the plan covers the curriculum ──────────────────────────────────────────
 
@@ -245,26 +256,190 @@ test('the cost estimate follows from the characters, not from a retyped number',
 // ── the manifest ────────────────────────────────────────────────────────────
 
 test('the committed manifest has the exact exported shape', () => {
-  assert.equal(manifest.level, 'a1.1');
-  assert.ok(manifest.generatedAt === null || !Number.isNaN(Date.parse(manifest.generatedAt)), 'generatedAt is null or an ISO date');
-  assert.equal(typeof manifest.voices, 'object');
-  assert.ok(manifest.voices && !Array.isArray(manifest.voices));
-  assert.equal(typeof manifest.lektionen, 'object');
-  assert.ok(manifest.lektionen && !Array.isArray(manifest.lektionen));
-  assert.deepEqual(Object.keys(manifest).sort(), ['generatedAt', 'lektionen', 'level', 'voices']);
+  for (const { curriculum, list } of RECORDED) {
+    assert.equal(list.level, curriculum.level.toLowerCase());
+    assert.ok(!Number.isNaN(Date.parse(list.generatedAt)), 'generatedAt is an ISO date');
+    assert.ok(list.lektionen && typeof list.lektionen === 'object' && !Array.isArray(list.lektionen));
+    assert.deepEqual(Object.keys(list).sort(), ['generatedAt', 'lektionen', 'level', 'voices']);
+    const voices = {};
+    for (const clips of Object.values(list.lektionen)) for (const { voice } of Object.values(clips)) voices[voice] = (voices[voice] || 0) + 1;
+    assert.deepEqual({ ...list.voices }, voices, 'the voice counts are the list itself, counted');
+  }
 });
 
-test('every manifest entry that exists is {url, sha1, voice} on a real curriculum key', () => {
-  const keys = new Set(plan.filter((e) => e.lektionId).map((e) => `${e.lektionId}|${e.key}`));
-  for (const [lektionId, entries] of Object.entries(manifest.lektionen)) {
-    for (const [key, value] of Object.entries(entries)) {
-      assert.ok(keys.has(`${lektionId}|${key}`), `manifest has ${lektionId}/${key}, the curriculum does not`);
-      assert.deepEqual(Object.keys(value).sort(), ['sha1', 'url', 'voice']);
-      assert.match(value.url, /^https?:\/\//);
-      assert.match(value.sha1, /^[0-9a-f]{40}$/);
-      assert.ok(VERIFIED_VOICES.has(value.voice), `unknown voice ${value.voice}`);
+// The 30 German voices of Google Chirp 3 HD, as the recordings name them.
+const GOOGLE_FEMALE = ['Achernar', 'Aoede', 'Autonoe', 'Callirrhoe', 'Despina', 'Erinome', 'Gacrux', 'Kore', 'Laomedeia', 'Leda', 'Pulcherrima', 'Sulafat', 'Vindemiatrix', 'Zephyr'].map((n) => `de-DE-Chirp3-HD-${n}`);
+const GOOGLE_MALE = ['Achird', 'Algenib', 'Algieba', 'Alnilam', 'Charon', 'Enceladus', 'Fenrir', 'Iapetus', 'Orus', 'Puck', 'Rasalgethi', 'Sadachbia', 'Sadaltager', 'Schedar', 'Umbriel', 'Zubenelgenubi'].map((n) => `de-DE-Chirp3-HD-${n}`);
+const GOOGLE_VOICES = new Set([...GOOGLE_FEMALE, ...GOOGLE_MALE]);
+
+test('every text the A1 lessons, checkpoints and word lists speak has its recording, of exactly these words', () => {
+  let texts = 0;
+  for (const { curriculum, list, spoken } of RECORDED) {
+    for (const e of spoken) {
+      const entry = list.lektionen[e.lektionId]?.[e.key];
+      assert.ok(entry, `${e.lektionId}/${e.key} has no recording: „${e.text}“`);
+      assert.equal(entry.sha1, sha1(e.text), `${e.lektionId}/${e.key} says other words than „${e.text}“`);
+      texts += 1;
+    }
+    // The partner of a final check has a recording of their own once it exists; until then the model reader's version plays. All of them or none.
+    const partners = planPartners(curriculum), own = partners.filter((e) => list.lektionen[e.lektionId]?.[e.key]);
+    assert.ok(own.length === 0 || own.length === partners.length, `${curriculum.level}: only ${own.length} of ${partners.length} partner lines have their own recording`);
+    for (const e of own) assert.equal(list.lektionen[e.lektionId][e.key].sha1, sha1(e.text), `${e.lektionId}/${e.key} says other words than „${e.text}“`);
+    // Nothing else is in the list: an entry the lessons never ask for would hide that a text was changed.
+    const known = new Set([...spoken, ...partners].map((e) => `${e.lektionId}|${e.key}`));
+    for (const [id, clips] of Object.entries(list.lektionen)) for (const key of Object.keys(clips)) assert.ok(known.has(`${id}|${key}`), `${id}/${key} is not spoken anywhere`);
+    assert.equal(curriculum.lektionen.length, 12);
+  }
+  assert.equal(texts, 1584, 'both levels, words and rule examples included');
+});
+
+test('whatever the lesson player, a checkpoint paper or a review card asks for is found in the lists', () => {
+  // The plan above and the player are two pieces of code: with fewer nouns to look up, the plan wrote „den kuchen“
+  // where the lesson says „den Kuchen“, and three sounds and eleven rule cards had no recording (2026-12-23).
+  const silent = new Set(); let asked = 0;
+  const hear = (unit, key, text) => { asked += 1; if (!audioFor(unit, key, text)) silent.add(`${unit} ${key}: ${text}`); };
+  for (const { curriculum } of RECORDED) {
+    const pool = JSON.parse(read(`src/data/lessonPools/${curriculum.level.toLowerCase().replace('.', '')}.json`));
+    for (const lektion of curriculum.lektionen) {
+      const { id } = lektion;
+      for (let attempt = 1; attempt <= 3; attempt += 1) for (const stage of buildLesson({ curriculum, lektion, pool, dueCards: [], attempt }).stages) {
+        if (stage.pretest?.model) hear(id, 'pretest', stage.pretest.model);
+        for (const [i, chunk] of (stage.chunks || []).entries()) {
+          for (const line of [...chunk.lines, chunk.cue].filter(Boolean)) hear(id, `line-${line.index}`, line.de);
+          if (!chunk.say.ownName) hear(id, `scene-${i + 1}-say`, sayText(chunk.say, ''));
+        }
+        if (stage.kind === 'sound') stage.items.forEach((item, i) => hear(id, `sound-${i}`, item.text));
+        if (stage.series) hear(id, 'read-series', seriesText(stage.series));
+        for (const item of stage.items || []) if (item.type === 'listen_select') hear(id, `line-${item.lineIndex}`, item.answer);
+        if (stage.kind === 'dictation') for (const line of stage.lines) hear(line.lektionId || id, `line-${line.index}`, line.de);
+        if (stage.kind === 'fluency') stage.lines.forEach((line, i) => { if (!line.ownName) hear(id, `fluency-${i}`, sayText(line, '')); });
+        if (stage.kind === 'check') for (let retake = 0; retake < 6; retake += 1) for (const turn of checkTurns(stage.check, retake)) {
+          for (const text of [turn.cue?.de, turn.listen || turn.spell ? turn.spoken : null, !turn.listen && (turn.example || !ownAnswer(turn)) ? modelAnswer(turn) : null]) if (text) hear(id, 'check', text);
+        }
+      }
+    }
+    for (const checkpoint of curriculum.checkpoints) for (let round = 0; round < (checkpoint.assessmentPapers || 4); round += 1) {
+      for (const task of buildCheckpoint({ curriculum, checkpoint, pool, seed: paperSeed(checkpoint, round) })) {
+        const text = task.kind === 'readAloud' ? task.text || task.audioText : task.audioText;
+        if (text) hear(task.lektionId, task.lineKey, text);
+      }
+    }
+    for (const [cardKey, card] of buildCardIndex(curriculum)) if (card.speak) { asked += 1; if (!cardClip(curriculum.level, cardKey, card)) silent.add(`${curriculum.level} ${cardKey}: ${card.speak}`); }
+  }
+  assert.deepEqual([...silent], []);
+  assert.ok(asked > 4000, `the walk is not vacuous (${asked})`);
+});
+
+test('each person of the course has one voice of their own, in both levels, in every line they say', () => {
+  const voiceOf = new Map();
+  for (const { curriculum, list } of RECORDED) for (const l of curriculum.lektionen) {
+    const cast = new Map();
+    l.dialog.lines.forEach((line, i) => {
+      const { voice } = list.lektionen[l.id][`line-${i}`];
+      assert.equal(voiceOf.get(line.speaker) || voice, voice, `${l.id}: ${line.speaker} changes voice`);
+      voiceOf.set(line.speaker, voice);
+      cast.set(line.speaker, voice);
+    });
+    assert.equal(new Set(cast.values()).size, cast.size, `${l.id}: two people share a voice`);
+  }
+  assert.equal(new Set(voiceOf.values()).size, voiceOf.size, 'one voice per character');
+  for (const name of ['Ana', 'Lena', 'Frau Kaya', 'Frau Wolf', 'Frau Fischer', 'Frau Berger']) assert.ok(GOOGLE_FEMALE.includes(voiceOf.get(name)), name);
+  for (const name of ['Tim', 'Paul', 'Herr Weber', 'Herr Schmidt', 'Herr Berg']) assert.ok(GOOGLE_MALE.includes(voiceOf.get(name)), name);
+  assert.equal(voiceOf.size, 11, 'and nobody else speaks in the dialogues');
+  // The partner of a final check, once recorded: a character keeps their voice, anybody else has one that nobody in this Lektion's dialogue has.
+  const guests = new Map();
+  for (const { curriculum, list } of RECORDED) for (const { lektionId, key, partner } of planPartners(curriculum)) {
+    const voice = list.lektionen[lektionId][key]?.voice;
+    if (!voice) continue;
+    if (voiceOf.has(partner)) assert.equal(voice, voiceOf.get(partner), `${lektionId}: ${partner} changes voice in the final check`);
+    else {
+      assert.equal(guests.get(partner) || voice, voice, `${lektionId}: ${partner} has two voices`); guests.set(partner, voice);
+      const { lines } = curriculum.lektionen.find((l) => l.id === lektionId).dialog;
+      assert.ok(lines.every((line) => voiceOf.get(line.speaker) !== voice), `${lektionId}: ${partner} sounds like somebody in the dialogue`);
     }
   }
+});
+
+test('a quick line plays at the pace of its level, „Slower“ is always slower, and spelling keeps its rhythm', () => {
+  let paced = 0;
+  for (const { list } of RECORDED) for (const [id, clips] of Object.entries(list.lektionen)) for (const [key, { rate }] of Object.entries(clips)) {
+    const pace = paceFor(id, key);
+    assert.equal(pace, rate || 1);
+    assert.ok(pace >= 0.75 && pace <= 1, `${id}/${key}: ${pace}`);
+    const slow = paceFor(id, key, null, true);
+    assert.ok(slow <= pace - 0.14 && slow >= 0.6, `${id}/${key}: slower is ${slow}, the line ${pace}`);
+    paced += rate ? 1 : 0;
+  }
+  assert.ok(paced > 500, `the pace is not vacuous (${paced})`);
+  assert.equal(paceOf('a1.1', 'Ich heiße Ana.', 0.5), 1, 'three words are never slowed down');
+  assert.equal(paceOf('a1.1', 'Wie heißen Sie, bitte?', 1.5), 0.84, '160 words per minute → 135');
+  assert.equal(paceOf('a1.2', 'Wie heißen Sie, bitte?', 1.5), 0.91, '… → 145 in A1.2');
+  assert.equal(paceOf('a1.1', 'Wie heißen Sie, bitte?', 0.9), 0.75, 'never below three quarters');
+  assert.equal(paceOf('a1.1', 'Wie heißen Sie, bitte?', 3), 1, 'a slow line is not touched');
+  assert.equal(paceOf('a1.1', 'Mein Name ist K, A, Y, A.', 1.5), 1, 'spelled out');
+});
+
+test('a recording is found at its own place first, and never by words that differ', () => {
+  const clip = (id) => ({ sha256: id });
+  const library = {
+    clips: { a: clip('a'), b: clip('b'), c: clip('c') },
+    sources: [
+      { id: 'a', src: 'a1.1-l01/line-0', text: 'Guten Tag!', speaker: 'ana', voice: 'v' },
+      { id: 'b', src: 'a1.1-l01/t-x', text: 'Guten Tag!', speaker: 'narrator', voice: 'v' },
+      { id: 'c', src: 'word', text: 'der Tag', speaker: 'dictionary', voice: 'v' },
+    ],
+  };
+  const find = finder(library);
+  assert.equal(find({ kind: 'line', lektionId: 'a1.1-l01', key: 'line-0', text: 'Guten Tag!' }).row.clip.sha256, 'a');
+  assert.equal(find({ kind: 'say', lektionId: 'a1.1-l01', key: 't-x', text: 'Guten  Tag!' }).row.clip.sha256, 'b', 'spacing is not a different sentence');
+  assert.equal(find({ kind: 'line', lektionId: 'a1.1-l01', key: 'line-0', text: 'Guten Tag?' }).how, 'missing', 'a changed line gets no recording of the old one');
+  assert.equal(find({ kind: 'word', lektionId: 'a1.1-l01', key: 't-y', text: 'der Tag' }).row.clip.sha256, 'c');
+  assert.equal(find({ kind: 'say', lektionId: 'a1.1-l01', key: 't-y', text: 'der Tag' }).how, 'missing', 'a word of the list is no line of a scene');
+});
+
+test('the older Azure run cannot mix its voices into the finished recordings', () => {
+  assert.equal(mayRender({ lektionen: {} }), true);
+  assert.equal(mayRender({ lektionen: { x: { 'line-0': { voice: VOICE_FEMALE } } } }), true);
+  assert.equal(mayRender(manifest), false);
+  assert.equal(mayRender(manifestA12), false);
+  assert.match(read('scripts/generate-course-audio.mjs'), /if \(!mayRender\(previous\)\) \{[\s\S]{0,420}process\.exit\(1\);\s*\}\s*const azureKey/, 'and it stops before it reads a key');
+});
+
+test('every manifest entry is {url, sha1, voice} and a pace only where the line is slowed down', () => {
+  for (const { list } of RECORDED) for (const [lektionId, entries] of Object.entries(list.lektionen)) {
+    for (const [key, value] of Object.entries(entries)) {
+      const { rate, ...rest } = value;
+      assert.deepEqual(Object.keys(rest).sort(), ['sha1', 'url', 'voice'], `${lektionId}/${key}`);
+      if ('rate' in value) assert.ok(typeof rate === 'number' && rate >= 0.75 && rate < 1, `${lektionId}/${key}: ${rate}`);
+      // Named after its own content: an upload can never replace a file that is already there.
+      assert.ok(value.url.startsWith(STORAGE), value.url);
+      assert.match(value.url.slice(STORAGE.length), /^course\/a1\/[0-9a-f]{16}\.m4a$/);
+      assert.match(value.sha1, /^[0-9a-f]{40}$/);
+      assert.ok(GOOGLE_VOICES.has(value.voice), `unknown voice ${value.voice}`);
+    }
+  }
+});
+
+test('the browser gets the lists without the columns only the checks read', async () => {
+  const { default: config } = await import('../vite.config.js');
+  const slim = config.plugins.flat().find((p) => p.name === 'slim-recordings');
+  assert.equal(slim.apply, 'build');
+  for (const { list } of RECORDED) {
+    const short = list.level.replace('.', '');
+    const { code } = slim.transform(read(`src/data/curricula/${short}.audio.js`), `/x/src/data/curricula/${short}.audio.js`);
+    const { default: small } = await import(`data:text/javascript,${encodeURIComponent(code)}`);
+    const expected = Object.fromEntries(Object.entries(list.lektionen).map(([id, clips]) => [id, Object.fromEntries(Object.entries(clips).map(([key, { url, rate }]) => [key, rate ? { url, rate } : { url }]))]));
+    assert.deepEqual(small.lektionen, expected, `${short}: every address and pace, nothing else`);
+  }
+  assert.equal(slim.transform('x', '/x/src/data/curricula/a11.js'), null, 'no other file is touched');
+});
+
+test('the connected list round-trips through the module loader and says who writes it', async () => {
+  const lektionen = { 'a1.1-l01': { 'line-0': { url: `${STORAGE}course/a1/x.m4a`, sha1: sha1('x'), voice: GOOGLE_FEMALE[0], rate: 0.9 } } };
+  const src = renderConnected({ level: 'a1.1', generatedAt: '2026-12-23T10:00:00.000Z', voices: { [GOOGLE_FEMALE[0]]: 1 }, lektionen });
+  assert.match(src, /GENERATED by scripts\/connect-course-audio\.mjs — do not hand-edit/);
+  const mod = await import(`data:text/javascript,${encodeURIComponent(src)}`);
+  assert.deepEqual({ ...mod.default }, { level: 'a1.1', generatedAt: '2026-12-23T10:00:00.000Z', voices: { [GOOGLE_FEMALE[0]]: 1 }, lektionen });
 });
 
 test('renderManifest round-trips through the module loader and stays generated-file-shaped', async () => {
@@ -285,18 +460,19 @@ test('renderManifest round-trips through the module loader and stays generated-f
   assert.equal(emptyMod.default.generatedAt, null);
 });
 
-// ── the engine survives the empty manifest ──────────────────────────────────
+// ── the engine asks the list and never guesses ──────────────────────────────
 
-test('audioFor returns null on the empty manifest and never throws', () => {
-  const empty = Object.keys(manifest.lektionen).length === 0;
-  if (empty) assert.equal(audioFor('a1.1-l01', 'line-0'), null, 'no manifest entries yet → no URL');
+test('audioFor finds a recording by place or by words, returns null for anything else and never throws', () => {
+  assert.equal(audioFor('a1.1-l01', 'line-0'), manifest.lektionen['a1.1-l01']['line-0'].url);
+  assert.equal(audioFor('a1.2-l01', 'line-0'), manifestA12.lektionen['a1.2-l01']['line-0'].url);
+  assert.equal(audioFor('a1.1-l01', null, CURRICULUM_A11.lektionen[0].wortfeld[0].de), manifest.lektionen['a1.1-l01'][textKey(CURRICULUM_A11.lektionen[0].wortfeld[0].de)].url, 'a word by what is said');
   assert.equal(audioFor('a1.1-l99', 'line-0'), null, 'unknown Lektion');
   assert.equal(audioFor('a1.1-l01', 'nope'), null, 'unknown key');
   assert.equal(audioFor(undefined, 'line-0'), null, 'no Lektion id — the player may not pass one yet');
   assert.equal(audioFor(null, null), null);
   assert.equal(audioFor('b2.2-l01', 'line-0'), null, 'a level with no manifest at all');
-  assert.equal(hasRecordings('a1.1'), !empty);
-  assert.equal(hasRecordings('A1.1'), !empty, 'levels are matched case-insensitively');
+  assert.equal(hasRecordings('a1.1'), true);
+  assert.equal(hasRecordings('A1.2'), true, 'levels are matched case-insensitively');
   assert.equal(hasRecordings('b1.1'), false);
   assert.equal(hasRecordings(undefined), false);
 });
@@ -314,20 +490,22 @@ test('the three playback screens ask the manifest before they synthesise', () =>
   const dictation = read('src/components/lesson/DictationItem.jsx');
   assert.match(dictation, /line-\$\{line\.index\}/, 'the dictation reuses the dialogue line key');
   assert.match(dictation, /<PlayButton lektionId=\{id\} audioKey=\{key\}/, 'the dictation plays its line-<i> key through the checked PlayButton');
-  assert.match(read('src/components/lesson/PlayButton.jsx'), /<AudioSourceBadge recorded=\{recorded\} \/>/, 'and the PlayButton says recording or computer voice');
+  assert.match(read('src/components/lesson/PlayButton.jsx'), /<AudioSourceBadge recorded=\{recorded && !device\} \/>/, 'and the PlayButton says recording or computer voice, also when the recording did not come');
 
   const pretest = read('src/components/lesson/PretestStage.jsx');
-  assert.match(pretest, /playChecked\(id, 'pretest'/, 'PretestStage plays the model answer');
+  assert.equal(pretest.match(/<PlayButton lektionId=\{id\} audioKey="pretest" text=\{pretest\.model\}/g).length, 2, 'PretestStage plays the model answer');
 
   const review = read('src/pages/lesson/ReviewPage.jsx');
-  assert.match(review, /line-\$\{parsed\.lineIdx\}/, 'sentence:<lektionId>:<idx> → line-<idx>');
+  const lesson = read('src/pages/lesson/LessonPlayerPage.jsx');
+  assert.match(read('src/lib/review/cardSound.js'), /line-\$\{parsed\.lineIdx\}/, 'sentence:<lektionId>:<idx> → line-<idx>');
+  assert.match(review, /const clip = row && cardClip\(curriculum\?\.level, row\.card_key, face\);\s*if \(clip\) return playChecked\(clip\.lektionId, clip\.key, clip\.text\);/, 'the deck asks for the course recording first');
+  assert.match(lesson, /cardClip\(curriculum\.level, warmupCard\?\.cardKey, warmupCard\)[\s\S]{0,120}playChecked\(warmupClip\.lektionId, warmupClip\.key, warmupClip\.text\)/, 'and so does the warm-up');
   assert.match(review, /playRecordingChecked\(wordUrl, text\)/, 'word cards use the words row recording, checked');
   // Checked everywhere (Codex rescore, 2026-10-15): the deck and the warm-up used unchecked playback.
   assert.doesNotMatch(review, /\bplayLine\(|\bplayWord\(|\bspeakGerman\(/, 'no unchecked player left in the deck');
   assert.match(read('src/pages/lesson/LessonPlayerPage.jsx'), /speakGermanChecked\(\(content && \(content\.speak \|\| content\.front\)\) \|\| ''\)/, 'nor in the warm-up');
   const card = read('src/components/lesson/ReviewCard.jsx');
-  assert.match(card, /const result = await onPlay\(\);\s*setFailed\(result && result\.ok === false/, 'the card hears whether sound started');
-  assert.match(card, /t\(`audio\.failed\.\$\{failed\}`, lang\)[\s\S]{0,900}t\('audio\.retry', lang\)[\s\S]{0,400}t\('audio\.showText', lang\)/, 'and says so, with retry and show-text');
+  assert.match(card, /const listen = \(\) => sound\.play\(onPlay\);/, 'the card hears whether sound started, and whether it broke off (course-audio-screens.test.mjs)');
   assert.ok(!/new SpeechSynthesisUtterance/.test(review), 'ReviewPage speaks through lib/lesson/speech.js, not its own utterance');
 });
 
@@ -364,37 +542,17 @@ test('the owner instructions name the four env vars and the two runs', () => {
 
 test('every recorded clip in the manifest still matches the text it was rendered from', () => {
   const planned = new Map(planRenders(CURRICULUM_A11).filter((e) => e.lektionId).map((e) => [`${e.lektionId}:${e.key}`, e]));
+  for (const e of [...planMore(CURRICULUM_A11), ...planPartners(CURRICULUM_A11)]) if (!planned.has(`${e.lektionId}:${e.key}`)) planned.set(`${e.lektionId}:${e.key}`, e);
   const stale = [];
   for (const [lektionId, clips] of Object.entries(manifest.lektionen || {})) {
     for (const [key, entry] of Object.entries(clips || {})) {
       const plan = planned.get(`${lektionId}:${key}`);
       if (!plan) stale.push(`${lektionId}:${key} — no such line any more`);
-      else if (entry.sha1 !== sha1(plan.text)) stale.push(`${lektionId}:${key} — rendered from different text; re-run scripts/generate-course-audio.mjs`);
+      else if (entry.sha1 !== sha1(plan.text)) stale.push(`${lektionId}:${key} — rendered from different text; re-run scripts/connect-course-audio.mjs`);
     }
   }
   assert.deepEqual(stale, []);
-  // Honest today: no course clip exists yet (owner run pending), so every badge says computer voice.
-  if (!Object.keys(manifest.lektionen || {}).length) assert.equal(manifest.generatedAt, null);
 });
-
-function stubSpeech({ voices = [], starts = true, errors = false } = {}) {
-  const spoken = [];
-  globalThis.window = {
-    speechSynthesis: {
-      getVoices: () => voices,
-      cancel: () => {},
-      speak: (u) => {
-        spoken.push(u);
-        if (errors) setTimeout(() => u.onerror && u.onerror({}), 0);
-        else if (starts) setTimeout(() => u.onstart && u.onstart({}), 0);
-      },
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    },
-  };
-  globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
-  return spoken;
-}
 
 test('no speechSynthesis at all is reported, not played', async () => {
   globalThis.window = {};
@@ -421,9 +579,40 @@ test('success is reported only once the utterance has STARTED', async () => {
     const pending = speakGermanChecked('Guten Tag', { rate: 0.75 });
     await Promise.resolve();
     mock.timers.tick(1);
-    assert.deepEqual(await pending, { ok: true, source: 'tts' });
+    const result = await pending;
+    assert.deepEqual(result, { ok: true, source: 'tts' });
     assert.equal(spoken[0].rate, 0.75, 'the slower speed reaches the engine');
     assert.equal(spoken[0].voice.lang, 'de-DE');
+    spoken[0].onend({});
+    assert.equal(await result.ended, true);
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test('a device voice that fails or falls silent halfway has broken off; a slow one gets its time', async () => {
+  mock.timers.enable({ apis: ['setTimeout'] });
+  try {
+    const spoken = stubSpeech({ voices: [{ lang: 'de-DE', name: 'Anna' }] });
+    let cancels = 0; globalThis.window.speechSynthesis.cancel = () => { cancels += 1; };
+    const speech = await freshSpeech();
+    const speak = async (text) => { const pending = speech.speakGermanChecked(text); await settle(); mock.timers.tick(1); return pending; };
+    const line = 'Ich möchte einen Termin am Donnerstag um zehn Uhr, bitte.';
+    const silent = await speak(line);
+    let how = null; silent.ended.then((value) => { how = value; });
+    mock.timers.tick(12000); await settle();
+    assert.equal(how, null, 'a very slow voice is still speaking');
+    const before = cancels;
+    mock.timers.tick(8000); await settle();
+    assert.equal(how, 'broken', 'some engines never say that they are done');
+    assert.equal(cancels, before + 1, 'and it does not go on in the next step');
+    const failed = await speak(line);
+    spoken.at(-1).onerror({ error: 'audio-hardware' });
+    assert.equal(await failed.ended, 'broken');
+    const stopped = await speak(line);
+    speech.stopSound();
+    spoken.at(-1).onerror({ error: 'interrupted' }); // what a browser says to our own stop
+    assert.equal(await stopped.ended, false);
   } finally {
     mock.timers.reset();
   }
@@ -440,6 +629,294 @@ test('an engine that accepts the line and never speaks is a failure, not a succe
   } finally {
     mock.timers.reset();
   }
+});
+
+// ── one voice at a time, the recording first, the browser's voice as the emergency exit ─────────────────
+
+test('a recording that starts is reported as one, plays at its own pace, and tells when it is over', async () => {
+  const spoken = stubSpeech({ voices: [{ lang: 'de-DE', name: 'Anna' }] });
+  const { log, made } = stubPlayer();
+  const speech = await freshSpeech();
+  const [id, key] = Object.entries(manifest.lektionen).flatMap(([l, clips]) => Object.entries(clips).map(([k, e]) => [l, k, e.rate])).find(([, , rate]) => rate === 0.75);
+  const result = await speech.playChecked(id, key, 'egal');
+  assert.deepEqual(result, { ok: true, source: 'recording' });
+  assert.deepEqual(log, ['new player', `play ${manifest.lektionen[id][key].url} ×0.75`]);
+  assert.equal(made[0].preservesPitch, true, 'slower, not deeper');
+  let over = null;
+  result.ended.then((complete) => { over = complete; });
+  await Promise.resolve();
+  assert.equal(over, null, 'still playing');
+  made[0].finish();
+  assert.equal(await result.ended, true, 'played to its end');
+  await speech.playChecked(id, key, 'egal', { slow: true });
+  assert.equal(log.at(-1), `play ${manifest.lektionen[id][key].url} ×0.6`);
+  assert.equal(made.length, 1, 'one player for the page: a phone lets it go on after the first tap');
+  assert.equal(spoken.length, 0, 'the computer voice stayed out of it');
+});
+
+test('a new sound ends the one before it, and nothing is ever said twice at once', async () => {
+  const cancels = [];
+  const spoken = stubSpeech({ voices: [{ lang: 'de-DE', name: 'Anna' }] });
+  globalThis.window.speechSynthesis.cancel = () => cancels.push(1);
+  const { log } = stubPlayer((src) => (src === 'https://x/slow.m4a' ? 'silent' : 'plays'));
+  const speech = await freshSpeech();
+  const first = await speech.playRecordingChecked('https://x/a.m4a', 'eins');
+  const second = await speech.playRecordingChecked('https://x/b.m4a', 'zwei');
+  assert.equal(await first.ended, false, 'stopped, not finished');
+  assert.deepEqual(log.slice(1), ['play https://x/a.m4a ×1', 'pause https://x/a.m4a', 'play https://x/b.m4a ×1']);
+  // The computer voice ends a recording …
+  const tts = await speech.speakGermanChecked('drei');
+  assert.equal(await second.ended, false);
+  assert.equal(log.at(-1), 'pause https://x/b.m4a');
+  // … and a recording ends the computer voice.
+  const before = cancels.length;
+  await speech.playRecordingChecked('https://x/c.m4a', 'vier');
+  assert.ok(cancels.length > before);
+  assert.equal(await tts.ended, false);
+  // A sound that is still loading when the next one is pressed says so. It is no failure, and it never speaks later.
+  const waiting = speech.playRecordingChecked('https://x/slow.m4a', 'fünf');
+  const next = speech.playRecordingChecked('https://x/d.m4a', 'sechs');
+  assert.deepEqual(await waiting, { ok: false, reason: 'cancelled' });
+  assert.deepEqual(await next, { ok: true, source: 'recording' });
+  assert.deepEqual(spoken.map((u) => u.text), ['drei']);
+  speech.stopSound();
+  assert.equal(log.at(-1), 'pause https://x/d.m4a', 'leaving the screen is silence');
+});
+
+test('a device voice that waited for the browser\u2019s list of voices never speaks over a newer sound', async () => {
+  const spoken = stubSpeech();
+  let arrived; let voices = [];
+  Object.assign(globalThis.window.speechSynthesis, { getVoices: () => voices, addEventListener: (_, tell) => { arrived = tell; } });
+  stubPlayer();
+  const speech = await freshSpeech();
+  const old = speech.speakGermanChecked('eins');
+  assert.deepEqual(await speech.playRecordingChecked('https://x/b.m4a', 'zwei'), { ok: true, source: 'recording' });
+  voices = [{ lang: 'de-DE', name: 'Anna' }]; arrived();
+  assert.deepEqual(await old, { ok: false, reason: 'cancelled' });
+  assert.equal(spoken.length, 0);
+});
+
+test('a recording that the phone or a headset pauses has broken off, and does not go on behind the screen\u2019s back', async () => {
+  stubSpeech({ voices: [{ lang: 'de-DE', name: 'Anna' }] });
+  const { log, made } = stubPlayer();
+  const speech = await freshSpeech();
+  const first = await speech.playRecordingChecked('https://x/a.m4a', 'eins');
+  made[0].pausedFromOutside();
+  assert.equal(await speech.failureOf(first), 'broken');
+  made[0].playedFromOutside();
+  assert.equal(log.at(-1), 'pause https://x/a.m4a', 'the screen offers „Try again“, nothing plays unannounced');
+  const second = await speech.playRecordingChecked('https://x/b.m4a', 'zwei');
+  made[0].finish();
+  assert.equal(await speech.failureOf(second), null, 'the end is a pause too, but no break');
+  const third = await speech.playRecordingChecked('https://x/c.m4a', 'drei');
+  const fourth = await speech.playRecordingChecked('https://x/d.m4a', 'vier');
+  await settle(); // the browser announces the pause of the third while the fourth is already on
+  assert.equal(await third.ended, false);
+  let how = null; fourth.ended.then((value) => { how = value; }); await settle();
+  assert.equal(how, null, 'our own pause of the sound before it breaks nothing');
+});
+
+test('while the microphone is open nothing sounds, whoever asks; afterwards everything works again', async () => {
+  const spoken = stubSpeech({ voices: [{ lang: 'de-DE', name: 'Anna' }] });
+  const { log } = stubPlayer();
+  const speech = await freshSpeech();
+  const told = []; const unwatch = speech.watchMicrophone(() => told.push(speech.microphoneOpen()));
+  const running = await speech.playRecordingChecked('https://x/a.m4a', 'eins');
+  const release = speech.holdMicrophone();
+  assert.equal(await running.ended, false, 'a sound pressed while the browser asked for the microphone ends');
+  const quiet = log.length;
+  const cancelled = { ok: false, reason: 'cancelled' };
+  assert.deepEqual(await speech.playRecordingChecked('https://x/b.m4a', 'zwei'), cancelled);
+  assert.deepEqual(await speech.speakGermanChecked('zwei'), cancelled);
+  assert.deepEqual(await speech.playChecked('a1.1-l01', 'line-0', 'egal'), cancelled);
+  assert.deepEqual(await speech.playWord(null, 'Tisch'), cancelled);
+  assert.equal(log.length, quiet); assert.equal(spoken.length, 0);
+  const second = speech.holdMicrophone();
+  release(); release();
+  assert.equal(speech.microphoneOpen(), true, 'another recorder still holds it, and giving back twice changes nothing');
+  second();
+  assert.deepEqual(told, [true, true, true, false]);
+  unwatch(); speech.holdMicrophone()();
+  assert.equal(told.length, 4);
+  assert.deepEqual(await speech.playRecordingChecked('https://x/b.m4a', 'zwei'), { ok: true, source: 'recording' });
+});
+
+test('a recording or nothing: a conversation never gets the device\u2019s voice', async () => {
+  const spoken = stubSpeech({ voices: [{ lang: 'de-DE', name: 'Anna' }] });
+  stubPlayer(() => 'broken');
+  const speech = await freshSpeech();
+  assert.deepEqual(await speech.playChecked('a1.1-l01', 'line-0', 'egal', { deviceVoice: false }), { ok: false, reason: 'error' });
+  assert.equal(spoken.length, 0);
+});
+
+test('a conversation is one sound: line after line, the end of the last is its end, and a line that fails ends it', async () => {
+  stubSpeech({ voices: [{ lang: 'de-DE', name: 'Anna' }] });
+  const lines = [0, 1, 2].map((index) => ({ index, de: 'egal' }));
+  const urls = lines.map((line) => manifest.lektionen['a1.1-l01'][`line-${line.index}`].url);
+  const start = async (load) => {
+    const player = stubPlayer(load); const speech = await freshSpeech(); const now = [];
+    const result = await speech.playLinesChecked('a1.1-l01', lines, (i) => now.push(i));
+    const next = async (event = 'finish') => { player.made[0][event](); await settle(); };
+    return { ...player, speech, now, result, next, heard: () => player.log.filter((row) => row.startsWith('play ')).map((row) => urls.indexOf(row.split(' ')[1])) };
+  };
+  const whole = await start();
+  assert.deepEqual(whole.result, { ok: true, source: 'recording' });
+  assert.deepEqual([whole.heard(), whole.now], [[0], [0]], 'the second line waits for the end of the first');
+  await whole.next(); await whole.next();
+  assert.deepEqual([whole.heard(), whole.now], [[0, 1, 2], [0, 1, 2]]);
+  await whole.next();
+  assert.equal(await whole.result.ended, true);
+  assert.deepEqual(whole.now, [0, 1, 2, null]);
+
+  const stopped = await start();
+  stopped.speech.stopSound(); await settle();
+  assert.equal(await stopped.result.ended, false);
+  assert.deepEqual([stopped.heard(), stopped.now], [[0], [0, null]], 'it never goes on by itself');
+
+  const paused = await start();
+  await paused.next('pausedFromOutside');
+  assert.equal(await paused.result.ended, 'broken');
+  assert.deepEqual([paused.heard(), paused.now], [[0], [0, null]]);
+
+  const missing = await start((src) => (src === urls[1] ? 'broken' : 'plays'));
+  await missing.next();
+  assert.equal(await missing.result.ended, 'broken', 'the second line does not come');
+  assert.deepEqual([missing.heard(), missing.now], [[0], [0, 1, null]]);
+
+  const none = await start(() => 'broken');
+  assert.deepEqual(none.result, { ok: false, reason: 'error' });
+  assert.deepEqual([none.heard(), none.now], [[], [0, null]]);
+});
+
+test('a recording that breaks off halfway says so: after an error, and when the rest of it does not come', async () => {
+  mock.timers.enable({ apis: ['setTimeout'] });
+  try {
+    const spoken = stubSpeech({ voices: [{ lang: 'de-DE', name: 'Anna' }] });
+    const { log, made } = stubPlayer();
+    const speech = await freshSpeech();
+    const first = await speech.playRecordingChecked('https://x/a.m4a', 'eins');
+    made[0].onerror();
+    assert.equal(await speech.failureOf(first), 'broken');
+    assert.equal(spoken.length, 0, 'the computer voice does not start in the middle of a line');
+
+    const second = await speech.playRecordingChecked('https://x/b.m4a', 'zwei');
+    let over = null; second.ended.then((how) => { over = how; });
+    made[0].onwaiting(); mock.timers.tick(4900); made[0].onplaying(); mock.timers.tick(20000); await Promise.resolve();
+    assert.equal(over, null, 'a short wait is not the end');
+    made[0].onwaiting(); mock.timers.tick(5100); await Promise.resolve();
+    assert.equal(over, 'broken');
+    assert.equal(log.at(-1), 'pause https://x/b.m4a', 'and it does not start again by itself later');
+
+    const third = await speech.playRecordingChecked('https://x/c.m4a', 'drei');
+    made[0].onwaiting(); made[0].finish(); mock.timers.tick(9000);
+    assert.equal(await speech.failureOf(third), null, 'heard to the end');
+    const fourth = await speech.playRecordingChecked('https://x/d.m4a', 'vier');
+    speech.stopSound();
+    assert.equal(await speech.failureOf(fourth), null, 'stopped by the learner');
+    assert.equal(await speech.failureOf({ ok: false, reason: 'did-not-start' }), 'did-not-start');
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test('a recording that does not load is spoken by the computer voice; one that waits for a tap is not', async () => {
+  const spoken = stubSpeech({ voices: [{ lang: 'de-DE', name: 'Anna' }] });
+  stubPlayer((src) => (src.includes('tap') ? 'needs-tap' : 'broken'));
+  const speech = await freshSpeech();
+  assert.deepEqual(await speech.playRecordingChecked('https://x/gone.m4a', 'Guten Tag'), { ok: true, source: 'tts' });
+  assert.deepEqual(spoken.map((u) => [u.text, u.rate]), [['Guten Tag', 0.92]], 'once, not twice');
+  assert.deepEqual(await speech.playRecordingChecked('https://x/tap.m4a', 'Guten Tag'), { ok: false, reason: 'did-not-start' });
+  assert.equal(spoken.length, 1);
+  // No recording, no German voice: the learner is told, in words.
+  stubSpeech({ voices: [{ lang: 'en-US', name: 'English' }] });
+  assert.deepEqual(await speech.playRecordingChecked('https://x/gone.m4a', 'Guten Tag'), { ok: false, reason: 'no-german-voice' });
+});
+
+test('a recording that never starts gives way to the computer voice after five seconds', async () => {
+  mock.timers.enable({ apis: ['setTimeout'] });
+  try {
+    const spoken = stubSpeech({ voices: [{ lang: 'de-DE', name: 'Anna' }] });
+    stubPlayer(() => 'silent');
+    const speech = await freshSpeech();
+    const pending = speech.playRecordingChecked('https://x/stuck.m4a', 'Guten Tag', { rate: 0.8, speechRate: 0.85 });
+    mock.timers.tick(4900);
+    await new Promise((resolve) => { setImmediate(resolve); });
+    assert.equal(spoken.length, 0, 'a slow connection gets its time');
+    mock.timers.tick(200);
+    await new Promise((resolve) => { setImmediate(resolve); });
+    mock.timers.tick(1);
+    assert.deepEqual(await pending, { ok: true, source: 'tts' });
+    assert.equal(spoken[0].rate, 0.85, 'at the speed this line asks of the computer voice');
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test('the microphone and the next step silence the voice, and every play control goes through the one rule', () => {
+  const recorder = read('src/components/lesson/ReadAloudLine.jsx');
+  assert.match(recorder, /stopSound\(\);[\s\S]{0,400}getUserMedia/, 'the model voice must not be recorded as the learner');
+  assert.match(recorder, /lockRef\.current = holdMicrophone\(\);\s*recorder\.start\(\);/, 'silence and the lock come with the microphone, not with the question for it: an ignored question would lock every sound');
+  assert.match(recorder.slice(recorder.indexOf('const releaseMic'), recorder.indexOf('useEffect(')), /lockRef\.current\?\.\(\);/, 'and end wherever the microphone is given back');
+  assert.match(read('src/pages/lesson/LessonPlayerPage.jsx'), /useEffect\(\(\) => stopSound, \[stageIndex, itemIndex\]\);/);
+  assert.match(read('src/pages/lesson/CheckpointPage.jsx'), /useEffect\(\(\) => stopSound, \[index, phase\]\);/);
+  assert.match(read('src/pages/lesson/ReviewPage.jsx'), /useEffect\(\(\) => stopSound, \[card\]\);/);
+  // A sound that made way for another one is never shown as a failure.
+  assert.match(read('src/components/lesson/PlayButton.jsx'), /if \(!reason \|\| reason === 'cancelled'\) return null;/);
+  // Every screen with sound of its own uses the one hook. PhonetikStage and DialogStage belong to the older flow, which
+  // no A1 Lektion has any more.
+  for (const screen of ['lesson/PlayButton', 'lesson/PlayLines', 'lesson/WortfeldStage', 'lesson/ReviewCard', 'vocab/SrsTrainer', 'WordCard', 'SentenceCard']) {
+    const src = read(`src/components/${screen}.jsx`);
+    assert.match(src, /usePlayback\(/, screen);
+    assert.doesNotMatch(src, /new Audio\(|SpeechSynthesisUtterance/, screen);
+  }
+  for (const screen of ['PhonetikStage', 'DialogStage']) {
+    const src = read(`src/components/lesson/${screen}.jsx`);
+    assert.equal(src.split('.then(failureOf).then(setAudioFail);').length - 1, 1, screen);
+    assert.ok(src.includes('<AudioFailureNotice reason={audioFail} />'), screen);
+  }
+});
+
+test('the listening part of the A1 final tests plays the track in the voices of the lessons', async () => {
+  const { default: finalAudio } = await import('../src/data/courseTests/finalAudio.js');
+  const { COURSE_TESTS } = await import('../src/data/courseTests/index.js');
+  for (const level of ['a1.1', 'a1.2']) {
+    const parts = COURSE_TESTS.find((t) => t.level === level).mock.sections.flatMap((s) => s.parts || []).filter((p) => p.type === 'listening');
+    assert.deepEqual(parts.map((p) => p.audioUrl), [finalAudio[level]], level);
+    assert.match(finalAudio[level], /^https:\/\/omqyueddktqeyrrqvnyq\.supabase\.co\/storage\/v1\/object\/public\/audio\/course\/a1\/[0-9a-f]{16}\.m4a$/);
+  }
+  assert.match(read('src/pages/Modelltest/ModelltestRun.jsx'), /const audioUrl = part\.audioUrl \|\| getAudioUrl\(/, 'every other test keeps its own file');
+});
+
+test('the final check lets the learner hear its answer wherever it shows it', () => {
+  const stage = read('src/components/lesson/CheckStage.jsx');
+  // After a wrong answer, and after two answers nobody could judge; never beside the first words of an answer.
+  assert.equal(stage.match(/\{hearModel\}/g).length, 1);
+  assert.match(stage, /\{outcome \? modelAnswer\(turn\) : start\.text\}<\/p>\n\s+\{outcome && hearModel\}/);
+  assert.match(stage, /const hearModel = \(turn\.example \|\| !ownAnswer\(turn\)\) && !turn\.listen &&/, 'an answer with the own name has no recording');
+});
+
+test('a review card plays the recording of its Lektion, for a sentence and for a word', () => {
+  const l3 = CURRICULUM_A12.lektionen[2];
+  assert.deepEqual(cardClip('a1.2', `sentence:${l3.id}:1`, { speak: l3.dialog.lines[1].de, lektionNr: 3 }), { lektionId: l3.id, key: 'line-1', text: l3.dialog.lines[1].de });
+  const word = l3.wortfeld[0].de || l3.wortfeld[0].word;
+  assert.deepEqual(cardClip('A1.2', 'word:any-id', { speak: word, lektionNr: 3 }), { lektionId: l3.id, key: null, text: word });
+  assert.equal(cardClip('a1.2', 'word:any-id', { speak: 'ein Wort, das es nicht gibt', lektionNr: 3 }), null);
+  assert.equal(cardClip('b1.1', 'sentence:b1.1-l01:0', { speak: 'x', lektionNr: 1 }), null, 'a level without a list');
+  assert.equal(cardClip('a1.1', 'nonsense', { speak: 'x' }), null);
+  assert.equal(cardClip('a1.1', null, null), null);
+});
+
+test('the labels say that the voice is an AI voice, and the sound step warns only about the computer voice', async () => {
+  const { STRINGS } = await import('../src/lib/lesson/strings.js');
+  assert.equal(STRINGS.en['audio.recorded'], 'AI recording');
+  assert.equal(STRINGS.de['audio.recorded'], 'KI-Aufnahme');
+  assert.match(STRINGS.en['wortfeld.audioBadge.recordings'], /AI recordings/);
+  assert.match(STRINGS.de['wortfeld.audioBadge.recordings'], /KI-Aufnahmen/);
+  for (const { curriculum } of RECORDED) for (const l of curriculum.lektionen) for (const item of buildSoundItems(l, nounsOf([...CURRICULUM_A11.lektionen, ...curriculum.lektionen]))) {
+    assert.ok(audioFor(l.id, 'sound-0', item.text), `${l.id}: „${item.text}“ has no recording`);
+    for (const said of [item.modelEn, item.modelDe, item.explanationEn, item.explanationDe]) assert.doesNotMatch(said, /computer voice|Computerstimme/i);
+  }
+  assert.match(read('src/components/lesson/SoundStage.jsx'), /const note = \(!recorded \|\| device\) && \(lang === 'de' \? item\.noteDe : item\.noteEn\);/);
 });
 
 test('listening items: no sound offers a way on, and reading the line is recorded as read, not heard', () => {
@@ -497,6 +974,34 @@ test('every line a guided Lektion speaks has a clip in the plan: under its key, 
     }
   }
   assert.ok(checked > 400, `the walk is not vacuous (${checked})`);
+});
+
+test('in a final check the partner beside the button speaks, where that recording exists', () => {
+  const at = (url) => ({ url }); const words = 'Wie heißen Sie?';
+  const both = { [textKey(words)]: at('model'), [partnerKey(words)]: at('partner') };
+  for (const key of ['check-cue-0', 'check-listen-11']) assert.equal(clipFor(both, key, words), 'partner');
+  for (const key of ['check-model-0', 'check-cue', 'scene-say-1', 'line-0', null, undefined]) assert.equal(clipFor(both, key, words), 'model', String(key));
+  assert.equal(clipFor({ [textKey(words)]: at('model') }, 'check-cue-0', words), 'model', 'until the partner is recorded');
+  assert.equal(clipFor(both, 'check-cue-0', 'Wie heißt du?'), null, 'and never another sentence');
+});
+
+test('the partners of the final checks: every line of every sitting is planned, and connected only from its own recording', () => {
+  const lines = [CURRICULUM_A11, CURRICULUM_A12].flatMap(planPartners);
+  assert.equal(new Set(lines.map((l) => l.lektionId)).size, 24);
+  assert.ok(lines.length > 200 && lines.every((l) => l.key === partnerKey(l.text) && l.partner));
+  const heard = new Set(lines.map((l) => `${l.lektionId}|${l.text}`)); // what CheckStage can put behind its buttons
+  for (const { lektionen } of [CURRICULUM_A11, CURRICULUM_A12]) for (const lektion of lektionen) for (const retake of [0, 1, 2]) for (const turn of checkTurns(lektion.guided.check, retake)) {
+    if (turn.cue?.de && !turn.cue.de.includes('…')) assert.ok(heard.has(`${lektion.id}|${turn.cue.de}`), turn.cue.de);
+    if (turn.listen) assert.ok(heard.has(`${lektion.id}|${turn.spoken}`), turn.spoken);
+  }
+  const [one] = lines; const curriculum = { ...CURRICULUM_A11, lektionen: CURRICULUM_A11.lektionen.filter((l) => l.id === one.lektionId) };
+  const run = (partner) => connect({ curriculum, bank: { m: { sha256: 'a'.repeat(64) }, p: { sha256: 'b'.repeat(64) } }, library: { clips: { m: { sha256: 'm', duration: 9 }, p: { sha256: 'p', duration: 9 } },
+    sources: [{ id: 'm', src: `${one.lektionId}/${textKey(one.text)}`, text: one.text, voice: 'model' }, ...(partner ? [{ id: 'p', src: `${one.lektionId}/${one.key}`, text: partner, voice: 'partner' }] : [])] } });
+  const voices = ({ lektionen }) => [lektionen[one.lektionId][textKey(one.text)]?.voice, lektionen[one.lektionId][one.key]?.voice];
+  assert.deepEqual(voices(run(one.text)), ['model', 'partner'], 'both stand in the list, each under its own key');
+  assert.deepEqual(voices(run(null)), ['model', undefined]);
+  assert.ok(run(null).report.every((r) => r.kind !== 'check'), 'a partner without a recording is no missing recording: the model reader says the line');
+  assert.deepEqual(voices(run('Ganz andere Worte.')), ['model', undefined]);
 });
 
 test('a clip found by its words is the clip of exactly those words', () => {

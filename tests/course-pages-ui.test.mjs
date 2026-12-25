@@ -185,6 +185,7 @@ async function reviewCard(lang, props) {
   const state = hooks();
   const stubs = stubsFor(path, state.react, lang);
   stubs['./NoticeStage.jsx'] = { inline };
+  stubs['../../lib/lesson/usePlayback.js'] = { usePlayback: () => ({ state: 'idle', play() {}, stop() {} }) };
   const { default: ReviewCard } = await loadJsxModule(path, stubs);
   return state.render(ReviewCard, { mode: 'flashcard', lang, revealed: true, onReveal() {}, typed: '', onTypedChange() {}, onCheckTyped() {}, verdict: null, onPlay() {}, hasRecording: false, onGrade() {}, ...props });
 }
@@ -410,13 +411,14 @@ test('checkpoint listening requires successful playback of the current item befo
   const item = { ...typedItem, id: 'heard:first', section: 'hoeren', audioText: 'Ich bin Ana.', lektionId: 'a11-l01', lineKey: 'line-0' };
   const excluded = [], answers = [];
   const props = { item, graded: true, onReadInstead: id => excluded.push(id), onAnswer: (...args) => answers.push(args) };
-  for (const mode of ['silent', 'played', 'read', 'previous']) {
+  for (const mode of ['silent', 'played', 'broken', 'read', 'previous']) {
     const current = { ...item, id: 'heard:' + mode };
     const p = { ...props, item: current };
     let tree = state.render(PracticeItem, p);
     tree = state.render(PracticeItem, p); // the item-change effect has reset playback
     const play = elements(tree, el => el.type === 'PlayButton')[0];
-    if (mode === 'played' || mode === 'read') play.props.onPlayed();
+    if (mode === 'played' || mode === 'read' || mode === 'broken') play.props.onHeard(true, 'recording');
+    if (mode === 'broken') play.props.onHeard(false, 'recording');
     if (mode === 'read') play.props.onFallback();
     tree = state.render(PracticeItem, p);
     elements(tree, el => el.type === 'input')[0].props.onChange({ target: { value: 'bin' } });
@@ -424,7 +426,7 @@ test('checkpoint listening requires successful playback of the current item befo
     elements(tree, el => el.type === 'form')[0].props.onSubmit({ preventDefault() {} });
     tree = state.render(PracticeItem, p);
     assert.equal(excluded.includes(current.id), mode !== 'played', mode);
-    assert.equal(elements(tree, el => el.type === 'PlayButton')[0].props.onPlayed, undefined, 'late playback cannot upgrade the submitted answer');
+    assert.equal(elements(tree, el => el.type === 'PlayButton')[0].props.onHeard, undefined, 'late playback cannot upgrade the submitted answer');
   }
 });
 

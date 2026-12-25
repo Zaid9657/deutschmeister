@@ -437,7 +437,7 @@ test('checkpoint and read-aloud audio use checked playback; an item read instead
   assert.doesNotMatch(page, /\bplayLine\b/, 'no unchecked playback in an assessment');
   // …and only until it is answered: a wrong answer could be taken out of the score afterwards (2026-11-25).
   const audio = page.match(/<PlayButton lektionId=\{item\.lektionId\}[\s\S]*?\/>/)?.[0] || '';
-  assert.match(audio, /onPlayed=\{feedback \? undefined : \(\) => setHeard\(true\)\}/);
+  assert.match(audio, /onHeard=\{feedback \? undefined : setHeard\}/);
   assert.match(audio, /onFallback=\{feedback \? undefined : \(\) => \{ setShownText\(true\); onReadInstead\(item\.id\); \}\}/);
   assert.match(page, /const scoredItems = useMemo\(\(\) => items\.filter\(\(i\) => !notHeard\.has\(i\.id\)\), \[items, notHeard\]\)/);
   assert.match(page, /scoreCheckpoint\(scoredItems, finalAnswers\)/, 'the result and the saved attempt leave it out');
@@ -566,6 +566,5 @@ test('the final test changes section in one write, only when it landed, and neve
   assert.match(fin, /cancelPendingSave\(\);/);
   // A play counts once the audio started, and lives in the saved answers so a reload cannot reset it.
   assert.match(run, /const plays = answers\._plays\?\.\[part\.key\] \?\? 0;/);
-  assert.match(run, /await audioRef\.current\.play\(\);\s*\} catch \{\s*setPlayFailed\(true\);\s*return;\s*\}/);
-  assert.ok(run.indexOf("onAnswer('_plays'") > run.indexOf('await audioRef.current.play()'), 'counted after playback started');
+  assert.match(run, /await audioRef\.current\.play\(\);\s*\} catch \{[\s\S]{0,90}return;\s*\}\s*setSound\('playing'\);\s*countPlays\(plays \+ 1\);/, 'counted after playback started (tests/exam-listening-play.test.mjs plays it through)');
 });

@@ -60,10 +60,12 @@ test('all 36 original sound items derive unique checked answers and fair bilingu
         assert.ok(item.options.every((o) => /\p{Lu}/u.test(o) && o.includes('-')));
       } else if (shape.kind === 'sentence-stress') {
         assert.equal(item.answer, item.marked);
-        assert.match(item.modelEn, /computer voice may stress it differently/);
+        assert.match(item.noteEn, /computer voice may stress it differently/);
+        assert.match(item.noteDe, /Computerstimme kann anders betonen/);
       } else if (shape.kind === 'melody') {
         assert.equal(item.answer, shape.direction);
-        assert.match(item.modelEn, /computer voice may not follow/);
+        assert.match(item.noteEn, /computer voice may not follow/);
+        assert.match(item.noteDe, /Computerstimme folgt dem Pfeil nicht immer/);
       } else {
         assert.equal(item.answer, item.text);
         const own = (option) => lesson.phonetik.items.some((original) => original.toLocaleLowerCase('de').replace(/-/g, '').split(' – ').includes(option.toLocaleLowerCase('de')));
@@ -294,7 +296,7 @@ test('say cues come from the immediately preceding original dialogue line across
     react: { useState: (v) => [v, () => {}], useMemo: (fn) => fn(), useEffect() {} },
     '../ui/Button.jsx': { default: 'Button' }, '../ui/Card.jsx': { default: 'Card' },
     '../illustrations/SituationScene.jsx': { default: 'SituationScene' }, './DialogStage.jsx': { GlossLine: 'GlossLine' },
-    './PlayButton.jsx': { default: 'PlayButton' }, './ReadAloudLine.jsx': { default: 'ReadAloudLine' }, './LangToggle.jsx': { default: 'LangToggle' },
+    './PlayButton.jsx': { default: 'PlayButton' }, './PlayLines.jsx': { default: 'PlayLines' }, './ReadAloudLine.jsx': { default: 'ReadAloudLine' }, './LangToggle.jsx': { default: 'LangToggle' },
     './CheckedChoice.jsx': { default: 'CheckedChoice' }, '../../lib/lesson/buildGuided.js': { SCENE_PHASES: ['hear', 'meaning', 'say'] },
     '../../lib/lesson/scene.js': { sayText }, '../../lib/lesson/gloss.js': { parseLektionId: () => null },
     '../../lib/lesson/strings.js': { useLessonLang: () => ['en'], t: (key) => key },

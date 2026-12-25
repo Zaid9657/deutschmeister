@@ -41,7 +41,7 @@ test('leaving practice during voice startup cannot play a stale phrase', async (
   let spoken = false;
   try {
     globalThis.window = { speechSynthesis: {
-      getVoices: () => [{ lang: 'de-DE' }], speak: () => { spoken = true; },
+      getVoices: () => [{ lang: 'de-DE' }], speak: () => { spoken = true; }, cancel() {},
     } };
     const controller = new AbortController();
     const pending = speakGermanChecked('Guten Tag', { signal: controller.signal });

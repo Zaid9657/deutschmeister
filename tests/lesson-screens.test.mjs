@@ -20,7 +20,7 @@ import { CURRICULUM_META } from '../src/data/curricula/meta.js';
 import { CURRICULUM_A11 as c } from '../src/data/curricula/a11.js';
 import * as strings from '../src/lib/lesson/strings.js';
 import { SESSION_COUNT, sessionOf } from '../src/lib/lesson/sessions.js';
-import { checkTurns, modelAnswer, typedResult } from '../src/lib/lesson/finalCheck.js';
+import { BEYOND, checkTurns, modelAnswer, typedResult } from '../src/lib/lesson/finalCheck.js';
 import { RESULT } from '../src/lib/lesson/check.js';
 import { shownLines } from '../src/lib/course/canDo.js';
 import { loadJsxModule } from './helpers/renderJsx.mjs';
@@ -44,6 +44,7 @@ const react = {
   useMemo: (fn) => fn(),
   useCallback: (fn) => fn,
   useEffect: noop,
+  useSyncExternalStore: (_watch, get) => get(),
 };
 const fresh = () => { hooks.slots = []; hooks.cursor = 0; };
 /** Function components defined inside a module (CheckTurn, RetrievalPretest, Checklist) render in place. */
@@ -60,7 +61,8 @@ const text = (tree) => (Array.isArray(tree) ? tree.map(text).join('')
   : typeof tree === 'string' || typeof tree === 'number' ? String(tree) : tree && typeof tree === 'object' ? text(tree.props?.children) : '');
 
 const IMPURE = {
-  'speech.js': { audioFor: () => null, playChecked: async () => ({}), speechAvailable: () => false, playWord: noop, phonetikSpeechText: (x) => x },
+  'usePlayback.js': { usePlayback: () => ({ state: 'idle', which: null, reason: null, play: noop, stop: noop }) },
+  'speech.js': { audioFor: () => null, playChecked: async () => ({}), playRecordingChecked: async () => ({}), speakGermanChecked: async () => ({}), stopSound: noop, speechAvailable: () => false, playWord: noop, phonetikSpeechText: (x) => x },
   'funnelTracking.js': { trackFirstSentence: noop, trackSocialClicked: noop },
   AuthContext: { useAuth: () => ({ user: null }) },
   SubscriptionContext: { useSubscription: () => ({ hasFullCourse: () => false, loading: false }) },
@@ -108,6 +110,62 @@ test('every curriculum with meta renders a chapter without a story as its title 
       }
     }
   }
+});
+
+test('final check: a number whose sound did not come is neither right nor wrong, and the model answer stands once', async () => {
+  const CheckStage = await component('CheckStage');
+  lang = 'en';
+  let numbers = 0;
+  let beyond = 0;
+  let spoken = 0;
+  for (const l of c.lektionen) {
+    const stage = { ...buildLesson({ curriculum: c, lektion: l, pool }).stages.find((s) => s.kind === 'check'), part: 3 };
+    const turns = checkTurns(stage.check, 0);
+    turns.forEach((turn, i) => {
+      const n = i + 1;
+      const run = (steps) => {
+        fresh();
+        let verdict = null;
+        const props = { stage, lektion: l, onBack: noop, onDone: noop, resume: { retake: 0, outcomes: turns.slice(0, i).map(() => ({ outcome: 'shown' })), chosen: null } };
+        const show = () => render((p) => { const el = CheckStage(p); return el.type({ ...el.props, onOutcome: (o) => { verdict = o; } }); }, props);
+        const sound = () => elements(show(), (el) => el.type === 'PlayButton' && el.props.audioKey === `check-listen-${n}`)[0];
+        for (const step of steps) {
+          if (typeof step === 'boolean') { sound().props.onHeard?.(step, 'recording'); continue; }
+          const field = elements(show(), (el) => el.type === 'input' || el.type === 'textarea')[0];
+          if (!field) break; // the turn is over
+          field.props.onChange({ target: { value: step } });
+          elements(show(), (el) => el.type === 'Button' && text(el) === t('action.check', lang))[0].props.onClick();
+        }
+        const tree = show();
+        const after = turn.listen && sound().props.onHeard;
+        elements(tree, (el) => el.type === 'StageShell')[0].props.onPrimary();
+        return { verdict, tree, after };
+      };
+      if (turn.listen) {
+        numbers += 1;
+        const wrong = ['nein', 'nein'];
+        const right = modelAnswer(turn);
+        const at = `${l.id} turn ${n}`;
+        assert.equal(run(wrong).verdict.outcome, 'unverified', `${at}: nothing was heard`);
+        assert.equal(run([true, false, ...wrong]).verdict.outcome, 'unverified', `${at}: the sound broke off`);
+        assert.equal(run([true, ...wrong]).verdict.outcome, 'missed', `${at}: heard, and not understood`);
+        assert.deepEqual({ ...run([true, right]).verdict }, { outcome: 'shown', revealed: false, listened: true }, at);
+        assert.equal(run([true, right]).after, undefined, `${at}: a play after the answer changes nothing`);
+      }
+      const odd = ['Ich bin Astronaut.', 'Mein Bruder ist groß.'].find((said) => typedResult(turn, said) === BEYOND);
+      if (odd && !turn.listen) {
+        const { tree, verdict } = run([odd, 'xyz qq', 'xyz qq']);
+        if (verdict.outcome === 'shown') return; // (a turn that asks for a name takes any word)
+        beyond += 1;
+        const said = elements(tree, (el) => el.type === 'Card' && el.props.role === 'status'); // (the partner may have said the same words)
+        assert.equal(elements(said, (el) => el.type === 'p' && text(el) === modelAnswer(turn)).length, 1, `${l.id} turn ${n}: the same answer stood there twice`);
+        // …and the button under it says exactly that answer, never the partner's line. („Ich heiße …" has none: the name is the learner's.)
+        const buttons = elements(said, (el) => el.type === 'PlayButton').map((b) => [b.props.audioKey, b.props.text]);
+        if (buttons.length) { spoken += 1; assert.deepEqual(buttons, [[`check-answer-${n}`, modelAnswer(turn)]]); }
+      }
+    });
+  }
+  assert.ok(numbers >= 9 && beyond >= 10 && spoken >= 8, `${numbers} heard numbers, ${beyond} answers beyond the check, ${spoken} models to hear`);
 });
 
 // The real shell turns { eyebrow, part } into the header line.
@@ -359,7 +417,7 @@ test('Phase 2b: revealing spelling is persisted as assisted practice and cannot 
       let result;
       const props = { stage, lektion: lesson, onBack: noop, onDone: noop, resume: { retake: 0, outcomes: Array(index).fill('shown') } };
       let tree = render(CheckStage, props);
-      elements(tree, (el) => el.type === 'PlayButton' && el.props.onPlayed)[0].props.onPlayed();
+      elements(tree, (el) => el.type === 'PlayButton' && el.props.onHeard)[0].props.onHeard(true, 'recording');
       tree = render(CheckStage, props);
       if (revealed) {
         elements(tree, (el) => el.type === 'button' && text(el) === t('check.letters', lng))[0].props.onClick();
@@ -415,7 +473,7 @@ test('listening final-check evidence needs playback of that turn, including afte
         const props = { stage, lektion: lesson, onBack: noop, onDone: noop };
         let tree = render(CheckStage, props);
         if (played) {
-          elements(tree, el => el.type === 'PlayButton' && el.props.onPlayed)[0].props.onPlayed();
+          elements(tree, el => el.type === 'PlayButton' && el.props.onHeard)[0].props.onHeard(true, 'recording');
           tree = render(CheckStage, props);
         }
         elements(tree, el => el.type === 'input')[0].props.onChange({ target: { value: turn.accepted[0] } });

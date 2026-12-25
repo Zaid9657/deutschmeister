@@ -267,10 +267,10 @@ test('a failed read of the stored run never overwrites it — the outbox keeps t
 test('listening credit needs sound that played; a passing attempt of another exam completes nothing', () => {
   const dictation = read('src/components/lesson/DictationItem.jsx');
   assert.match(dictation, /listened: heard && !readInstead/);
-  assert.match(dictation, /onPlayed=\{\(\) => setHeard\(true\)\}/);
+  assert.match(dictation, /onHeard=\{setHeard\}/);
   const listen = read('src/components/lesson/ListenSelectItem.jsx');
   assert.match(listen, /listened: heard \}\)/);
-  assert.match(listen, /onPlayed=\{\(\) => setHeard\(true\)\}/);
+  assert.match(listen, /onHeard=\{setHeard\}/);
   const result = read('src/pages/Modelltest/ModelltestResult.jsx');
   assert.match(result, /const attemptIsThisTest = !!resolved && !!attempt && attempt\.exam_key === resolved\.key;/);
   assert.match(result, /if \(!attemptIsThisTest\) return;\s*const curriculum = curriculumForTestSlug\(examSlug\);/);

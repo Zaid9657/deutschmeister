@@ -211,3 +211,7 @@ test('the intro promises the clips the tester hears: one signed out, four with a
   const results = read('src/components/LevelTest/LevelTestResults.jsx');
   assert.doesNotMatch(results, /listening comprehension at this level/i, 'one A1.1 clip says nothing about the placed level');
 });
+
+test('the player plays the address the exercise row names', () => {
+  assert.match(read(COMPONENT), /src=\{currentExercise \? exerciseAudioUrl\(currentExercise, currentExercise\.level, currentExercise\.exercise_number\) : ''\}/);
+});
