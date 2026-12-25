@@ -417,6 +417,20 @@ function repairDeterminacy(item) {
     item.accepted = [...new Set([...accepted(), fronted, fronted.replace(/!$/, '')])];
     determinacyRepaired.push(`${item.id}:bitte`);
   }
+  // 3b. And „bitte" may be added to a request that has none: „Mach bitte die Tür auf!", „Bitte mach die Tür auf!", „Mach die Tür
+  //     bitte auf!", „Mach die Tür auf, bitte!" (independent reader, 24 December 2026) — a gap takes it on either side of its verb.
+  //     A printed choice keeps its own words.
+  if (item.topic === 'imperative' && !item.options?.length && imperativePerson(item) && !/bitte/i.test(`${key} ${String(item.questionDe).replace(/Bitte\b[^„[]*[:.]|Bitten Sie/g, '')}`)) {
+    const low = (t) => `${t.charAt(0).toLowerCase()}${t.slice(1)}`;
+    const whole = item.type === 'fill_blank' ? null : key.match(/^([A-ZÄÖÜ][a-zäöüß]+(?: Sie)?) (.+)!$/);
+    if (item.type === 'fill_blank' && /^[A-Za-zÄÖÜäöüß]+$/.test(key)) item.accepted = [...new Set([...accepted(), `${key} bitte`, `${/^[A-ZÄÖÜ]/.test(key) ? 'Bitte' : 'bitte'} ${low(key)}`])];
+    if (whole) {
+      const [, verb, rest] = whole; const particle = rest.match(/^(.+) (auf|zu|aus|an|ab|ein|mit)$/);
+      const forms = [`${verb} bitte ${rest}`, `Bitte ${low(verb)} ${rest}`, `${verb} ${rest}, bitte`, ...(particle ? [`${verb} ${particle[1]} bitte ${particle[2]}`] : [])];
+      item.accepted = [...new Set([...accepted(), ...forms.flatMap((f) => [`${f}!`, f])])];
+    }
+    determinacyRepaired.push(`${item.id}:with-bitte`);
+  }
   // DaF review #5 (A1.2) BLOCKER 1 — three more, each a rule:
   // 4. A named opening fixes only the Vorfeld: every middle-field order of a correct answer is the same
   //    sentence (scripts/a12-determinacy.mjs `middleFieldOrders`).
@@ -1377,6 +1391,22 @@ for (const item of items) {
   const constraints = taskConstraintsEn(item).filter((en) => !String(item.questionEn || '').includes(en));
   if (constraints.length) item.questionEn = [item.questionEn, ...constraints].filter(Boolean).join(' ');
 }
+// The English line says what the sentence means. A grammar note that the German task does not give
+// („nominative subject“, „mein must be inflected to meinen“) hands the solution to whoever reads
+// English; the word list and „Start with“ already stand in the German task (24 December 2026).
+const GRAMMAR_NOTE = /\s*\((?:subject: (?:er|wir)|[^()]*(?:nominative|accusative|dative|inversion|inflect|W-word|-first|direct object|\bmodal\b|\b(?:ich|er|wir)-form\b|possessive)[^()]*)\)/giu;
+const { _doc: _taskEnDoc, ...taskEn } = corrections.taskEn || {};
+const strayTaskEn = Object.keys(taskEn).filter((id) => !items.some((item) => item.id === id));
+if (strayTaskEn.length) { console.error(`taskEn names item(s) that the pool does not hold: ${strayTaskEn.join(', ')}`); process.exit(1); }
+for (const item of items) {
+  if (taskEn[item.id]) item.questionEn = [taskEn[item.id], ...taskConstraintsEn({ ...item, questionEn: taskEn[item.id] })].join(' ');
+  if (!item.questionEn) continue;
+  let en = item.questionEn.replace(GRAMMAR_NOTE, '');
+  const list = /\[[^\]]+\]/u.exec(item.questionDe)?.[0];
+  if (list && en.includes(list)) en = en.replace(` ${list}`, '');
+  if (/Begin with “/u.test(en)) en = en.replace(/\s*Start with (?:'[^']+'|[\p{L} ]+?)\.(?=\s)/u, '');
+  item.questionEn = en;
+}
 // The English line says in English what the item asks; it never repeats the German stem (2026-11-23
 // screen walk). A bank item gets its English in <level>.corrections.json, a template item in its template.
 const echoes = items.filter(englishEchoesGerman).map((it) => it.id);
@@ -1411,6 +1441,20 @@ if (level === 'a1.1') for (const item of items) {
   if (!opening) continue;
   if (!opensWith(item.answer, opening)) throw Error(item.id + ': model does not keep the required opening');
   item.accepted = (item.accepted || [item.answer]).filter(answer => opensWith(answer, opening));
+}
+// A noun such as „Schlüssel" or „Kissen" looks the same in the plural, so a task that names only the kind of article is
+// solved by the plural too: „Ich brauche die Schlüssel." (24 December 2026). „Nachbarn" is singular and plural after „ohne".
+// Not where the noun is the subject of the printed singular verb: „Die Schlüssel ist gelb" is no German.
+// This comes after the Lektion stamp: the key still says what the course teaches, so no exercise moves to another Lektion.
+const SAME_IN_PLURAL = /___ (?:Kugelschreiber|Schlüssel|Computer|Kissen|Spiegel|Nachbarn)\b/u;
+for (const item of items) {
+  const q = String(item.questionDe || ''); const more = [];
+  if (item.type === 'fill_blank' && SAME_IN_PLURAL.test(q) && !/Singular/u.test(q) && !/(?:^|[:.!?] )___|\bist ___/u.test(q)) {
+    const plural = /\(bestimmter Artikel\)/u.test(q) ? 'die' : /\(Verneinung\)/u.test(q) ? 'keine' : null;
+    const [, before, after] = /(?:^|: )([^:]*)___([^()]*)/u.exec(q) || [];
+    if (plural && after !== undefined) more.push(/^Schreiben Sie den ganzen Satz/u.test(q) ? `${before}${plural}${after}`.trim() : plural);
+  }
+  if (more.length) { item.accepted = [...new Set([item.answer, ...(item.accepted || []), ...more])]; console.log(`also right: ${item.id}: ${more.join(' | ')}`); }
 }
 const out = { level, builtFrom: cache.dumpedAt, count: items.length, items };
 // DaF review #3 (A1.2) BLOCKER 2: the checkpoint's dictation and read-aloud pickers read this map, so
