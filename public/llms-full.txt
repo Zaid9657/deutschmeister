@@ -18,9 +18,10 @@ vocabulary, reading lessons, and a free sentence analyzer (Sentence X-Ray).
 
 - **Free, no signup required:** Lektion 1 of the 12-lesson guided A1.1 course and all 12 A1.1 grammar topics
 - **Anonymous visitors:** 1 Sentence X-Ray analysis per day
+- **Free, no signup required:** the first part of chapter 1 of the courses A2.1, A2.2, B1.1, B1.2, B2.1, B2.2, inside the course itself (planned for about 15 minutes)
 - **Free account:** 7-day AI Practice trial; 2 AI speaking sessions total; 10 Sentence X-Ray analyses/day
 - **One-time level courses (no subscription), current prices at https://deutsch-meister.de/pricing/:** each sub-level is its own lifetime purchase, (A1.1 €100.00, A1.2 €100.00, A2.1 €110.00, A2.2 €120.00, B1.1 €130.00, B1.2 €140.00, B2.1 €150.00, B2.2 €160.00; regular prices from 1 February 2027), with 3 months of AI Practice included.
-- **telc B1 Komplettvorbereitung:** starts soon, not on sale yet — a fixed 4-week telc B1 exam plan: https://deutsch-meister.de/telc-b1-komplettvorbereitung/
+- **telc B1 Komplettvorbereitung:** no longer on sale — a fixed 4-week telc B1 exam plan: https://deutsch-meister.de/telc-b1-komplettvorbereitung/
 - **AI tools:** included with a course purchase, at the paid allowances: 20 writing feedbacks/month, AI speaking practice and 50 Sentence X-Ray analyses/day. New AI Practice subscriptions are off sale. Existing subscribers keep their current access and billing portal.
 - Payments handled by Lemon Squeezy as merchant of record.
 
@@ -46,7 +47,7 @@ vocabulary, reading lessons, and a free sentence analyzer (Sentence X-Ray).
 - 8 CEFR sub-levels (A1.1 … B2.2) — 12 in A1.1, A1.2, A2.1, A2.2, B1.1; 8 in B1.2, B2.1, B2.2
 - 672 rule explanations, 933 worked examples, 1614 interactive exercises in total
 - Every example includes a word-by-word breakdown showing case and grammatical role
-- English explanations with authentic German examples
+- English explanations with German examples
 - Static, publicly readable lesson pages at /grammar/{level}/{topic}/
 - Note: grammar examples are currently text-only (no per-example audio)
 
@@ -70,12 +71,12 @@ vocabulary, reading lessons, and a free sentence analyzer (Sentence X-Ray).
 - URL: https://deutsch-meister.de/analyze/
 
 ### Listening
-- 48 exercises built from 480 native-speaker dialogue lines
+- 48 exercises built from 480 dialogue lines
 - Audio playback with comprehension questions and instant feedback
 - URL: https://deutsch-meister.de/listening/
 
 ### Podcasts
-- 24 episodes with native-speaker audio, graded by CEFR level
+- Conversations on everyday topics, graded by CEFR level (A1.1 to B1.1)
 - RSS: https://deutsch-meister.de/podcast-feed.xml
 - URL: https://deutsch-meister.de/podcasts/
 
@@ -114,12 +115,12 @@ Das Goethe-Zertifikat B1 besteht aus vier Modulen: Lesen, Hören, Schreiben und 
 ### telc Deutsch B2: Aufbau, Punkte und Vorbereitung
 https://deutsch-meister.de/leitfaden/telc-b2/ (facts checked 2026-12-23; sources: telc — telc Deutsch B2, telc — Übungstest 1 telc Deutsch B2 (PDF), telc — Handbuch telc Deutsch B2 (PDF), telc — Prüfungsregularien, gültig ab 15.04.2025 (PDF), Anerkennung in Deutschland — Deutschkenntnisse für die Anerkennung)
 
-Die telc Deutsch B2 Prüfung besteht aus einem schriftlichen Teil (maximal 225 Punkte) und einer mündlichen Paarprüfung (maximal 75 Punkte). Zum Bestehen brauchst du mindestens 60 % in beiden Teilen getrennt: 135 der 225 Punkte schriftlich und 45 der 75 mündlich. Lesen und Hören bringen zusammen 150 der 225 schriftlichen Punkte, die Sprachbausteine nur 30 — der kleinste Posten der Prüfung.
+Die telc Deutsch B2 Prüfung besteht aus einem schriftlichen Teil (maximal 225 Punkte) und einer mündlichen Paarprüfung (maximal 75 Punkte). Zum Bestehen brauchen Sie mindestens 60 % in beiden Teilen getrennt: 135 der 225 Punkte schriftlich und 45 der 75 mündlich. Lesen und Hören bringen zusammen 150 der 225 schriftlichen Punkte, die Sprachbausteine nur 30 — der kleinste Posten der Prüfung.
 
 ### Deutsch-Test für Zuwanderer (DTZ): Ablauf und Vorbereitung
 https://deutsch-meister.de/leitfaden/dtz/ (facts checked 2026-12-24; sources: g.a.s.t. — Der DTZ auf einen Blick, g.a.s.t. — DTZ-Übungssatz 1, Oktober 2026 (PDF), BAMF — Abschlussprüfung des Integrationskurses)
 
-Der Deutsch-Test für Zuwanderer (DTZ) ist skaliert: Er prüft A2 und B1 gleichzeitig und weist drei Teilergebnisse aus — Hören und Lesen zusammen, Schreiben und Sprechen. Das Zertifikat B1 bekommst du, wenn du im Sprechen und in mindestens einem der beiden anderen Teile B1 erreichst und im dritten Teil mindestens A2. Wer im Sprechen unter A2 bleibt, erhält kein Zertifikat. Die schriftliche Prüfung dauert 100 Minuten, die mündliche Paarprüfung etwa 16 Minuten.
+Der Deutsch-Test für Zuwanderer (DTZ) ist skaliert: Er prüft A2 und B1 gleichzeitig und weist drei Teilergebnisse aus — Hören und Lesen zusammen, Schreiben und Sprechen. Das Zertifikat B1 bekommen Sie, wenn Sie im Sprechen und in mindestens einem der beiden anderen Teile B1 erreichen und im dritten Teil mindestens A2. Wer im Sprechen unter A2 bleibt, erhält kein Zertifikat. Die schriftliche Prüfung dauert 100 Minuten, die mündliche Paarprüfung etwa 16 Minuten.
 
 ### Start Deutsch 1 / Goethe-Zertifikat A1: Ablauf, Punkte und Vorbereitung
 https://deutsch-meister.de/leitfaden/start-deutsch-1/ (facts checked 2026-12-23; sources: Goethe-Institut — Start Deutsch 1, Goethe-Institut — Durchführungsbestimmungen A1, Goethe-Institut — Prüfungsziele/Testbeschreibung A1, Goethe-Institut — Wortliste A1, Goethe-Institut — Modellsätze und Übungsmaterial, Goethe-Institut — Modellsatz Start Deutsch 1, 9. Auflage Oktober 2026 (PDF), Bundestag — Drucksache 21/175 (Ehegattennachzug, SD1-Zahlen), § 12 Beschäftigungsverordnung (Au-pair), gesetze-im-internet.de, § 20a Aufenthaltsgesetz (Chancenkarte), gesetze-im-internet.de, § 2 Aufenthaltsgesetz (Absatz 9: einfache Deutschkenntnisse = A1), gesetze-im-internet.de)
@@ -129,14 +130,14 @@ Start Deutsch 1 ist die A1-Prüfung von Goethe-Institut und telc und besteht aus
 ### Goethe-Zertifikat A2: Ablauf, Punkte und Vorbereitung
 https://deutsch-meister.de/leitfaden/goethe-a2/ (facts checked 2026-12-23; sources: Goethe-Institut — Durchführungsbestimmungen Goethe-Zertifikat A2 (PDF, deutsch), Goethe-Institut — Modellsatz Erwachsene, Goethe-Zertifikat A2 (PDF), Goethe-Institut — Übungssatz 01 Erwachsene, Goethe-Zertifikat A2 (PDF), Goethe-Institut — Wortliste Goethe-Zertifikat A2 (PDF), Goethe-Institut — Weitere Informationen zum Goethe-Zertifikat A2, Hochschulrektorenkonferenz — Sprachnachweis Deutsch für das Studium (DSH-2 / TestDaF), § 25b AufenthG (A2 als mündliche Voraussetzung), gesetze-im-internet.de, § 20a AufenthG (Chancenkarte), gesetze-im-internet.de)
 
-Das Goethe-Zertifikat A2 ist die A2-Deutschprüfung des Goethe-Instituts für Erwachsene; empfohlen wird sie ab 16 Jahren, ein Mindestalter gibt es nicht. Sie besteht aus vier Teilen: Lesen (30 Minuten), Hören (ca. 30 Minuten), Schreiben (30 Minuten) und Sprechen (ca. 15 Minuten, als Paarprüfung zu zweit). Jeder Teil zählt 25 Punkte, zusammen also 100. Bestanden ist die Prüfung ab 60 Punkten insgesamt — dabei brauchst du mindestens 45 von 75 Punkten in den drei schriftlichen Teilen und mindestens 15 von 25 Punkten im Sprechen. Wer eine dieser beiden Grenzen verfehlt, hat die gesamte Prüfung nicht bestanden, auch bei 60 Punkten in der Summe.
+Das Goethe-Zertifikat A2 ist die A2-Deutschprüfung des Goethe-Instituts für Erwachsene; empfohlen wird sie ab 16 Jahren, ein Mindestalter gibt es nicht. Sie besteht aus vier Teilen: Lesen (30 Minuten), Hören (ca. 30 Minuten), Schreiben (30 Minuten) und Sprechen (ca. 15 Minuten, als Paarprüfung zu zweit). Jeder Teil zählt 25 Punkte, zusammen also 100. Bestanden ist die Prüfung ab 60 Punkten insgesamt — dabei brauchen Sie mindestens 45 von 75 Punkten in den drei schriftlichen Teilen und mindestens 15 von 25 Punkten im Sprechen. Wer eine dieser beiden Grenzen verfehlt, hat die gesamte Prüfung nicht bestanden, auch bei 60 Punkten in der Summe.
 
 ### Brief schreiben auf B1: der Aufbau, der in jeder Prüfung funktioniert
 https://deutsch-meister.de/leitfaden/brief-schreiben-b1/ (facts checked 2026-12-24; sources: telc — Übungstest 1 telc Deutsch B1 (PDF), Goethe-Institut — Modellsatz Zertifikat B1 (PDF), g.a.s.t. — DTZ-Übungssatz 1, Oktober 2026 (PDF), g.a.s.t. — Der DTZ auf einen Blick)
 
-Ein B1-Prüfungsbrief folgt immer demselben Aufbau: passende Anrede, ein Einleitungssatz zum Anlass, ein Absatz pro Leitpunkt aus der Aufgabe, Schlusssatz und Grußformel. Bewertet wird vor allem, ob alle Leitpunkte behandelt sind und ob Anrede und Ton zur Situation passen — halbformell an den Kundenservice, informell an Freunde. Bei telc Deutsch B1 und im DTZ schreibst du einen Text zu vier Leitpunkten in 30 Minuten; das Goethe-Zertifikat B1 verlangt in 60 Minuten drei Texte von circa 80, 80 und 40 Wörtern. Wie viele Leitpunkte du bearbeitet hast, ist bei telc und im DTZ ein eigenes Bewertungskriterium.
+Ein B1-Prüfungsbrief folgt immer demselben Aufbau: passende Anrede, ein Einleitungssatz zum Anlass, ein Absatz pro Leitpunkt aus der Aufgabe, Schlusssatz und Grußformel. Bewertet wird vor allem, ob alle Leitpunkte behandelt sind und ob Anrede und Ton zur Situation passen — halbformell an den Kundenservice, informell an Freunde. Bei telc Deutsch B1 und im DTZ schreiben Sie einen Text zu vier Leitpunkten in 30 Minuten; das Goethe-Zertifikat B1 verlangt in 60 Minuten drei Texte von circa 80, 80 und 40 Wörtern. Wie viele Leitpunkte Sie bearbeitet haben, ist bei telc und im DTZ ein eigenes Bewertungskriterium.
 
-### Modelltest Deutsch B1: Wo du ihn findest — und wie du ihn richtig nutzt
+### Modelltest Deutsch B1: Wo Sie ihn finden — und wie Sie ihn richtig nutzen
 https://deutsch-meister.de/leitfaden/modelltest-deutsch-b1/ (facts checked 2026-12-24; sources: telc — Übungstest 1 telc Deutsch B1 (PDF), telc — Übungstest 1 telc Deutsch B2 (PDF), Goethe-Institut — Modellsatz Zertifikat B1 (PDF), g.a.s.t. — DTZ-Übungssatz 1, Oktober 2026 (PDF), g.a.s.t. — Der DTZ auf einen Blick, BAMF — Abschlussprüfung des Integrationskurses)
 
 Offizielle Modelltests gibt es kostenlos direkt beim jeweiligen Anbieter: telc veröffentlicht Übungstests für telc Deutsch B1 und B2 auf telc.net, das Goethe-Institut stellt Modellsätze für das Goethe-Zertifikat B1 auf goethe.de bereit, und für den DTZ gibt es zwei kostenlose Übungssätze bei g.a.s.t., der Stelle, die den Test durchführt. Entscheidend ist die Durchführung: ein kompletter Durchgang in einer Sitzung, mit Stoppuhr und Antwortbogen, danach ehrlich ausgewertet — bei telc zählt die 60-Prozent-Grenze in beiden Teilen getrennt, beim Goethe-Zertifikat pro Modul, und im DTZ gibt es das Zertifikat B1 nur, wenn das Sprechen und mindestens ein schriftlicher Teil B1 erreichen.
