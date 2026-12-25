@@ -13,8 +13,12 @@
  */
 import Self from './RuleContent.astro';
 import RichText from './RichText.astro';
+import { lineLang } from '../lib/lineLanguage.js';
 
-const { node, meta, depth = 0 } = Astro.props;
+// `uid` keeps ids unique on the page; `labelId` is the nearest visible title above this node.
+// A table is named by that title and its own column heads, so no two tables sound the same and
+// the name is always text the page already shows (and the Arabic pages already translate).
+const { node, meta, depth = 0, uid = 'rule', labelId } = Astro.props;
 
 const EN_DE = /_(en|de)$/;
 const isScalar = (v) => v == null || ['string', 'number', 'boolean'].includes(typeof v);
@@ -132,6 +136,11 @@ const objtableCols = (kindOf === 'array' && arrType === 'objtable') ? unionKeys(
 const parsed = kindOf === 'object' ? toUnits(node) : null;
 
 const headingSize = depth === 0 ? 'text-base' : 'text-sm';
+const titleId = `${uid}-title`;
+const ownTitle = kindOf === 'table' ? Boolean(node.title_en || node.title) : Boolean(parsed?.title.en);
+const nameId = ownTitle ? titleId : labelId;
+const headId = `${uid}-head`;
+const tableName = [nameId, headId].filter(Boolean).join(' ');
 ---
 {/* Everything below is reference material — FLAT by rule 3 (docs/design/playbook.md):
     hairline `border-rule`, `bg-paper-sunk` for recessed panels/table heads, no shadow.
@@ -147,9 +156,9 @@ const headingSize = depth === 0 ? 'text-base' : 'text-sm';
   <div class="space-y-2">
     {(node.title_en || node.title) && (
       <div>
-        <h4 class={`font-display ${headingSize} font-semibold text-ink`}><RichText text={String(node.title_en ?? node.title)} /></h4>
+        <h4 id={titleId} class={`font-display ${headingSize} font-semibold text-ink`}><RichText text={String(node.title_en ?? node.title)} /></h4>
         {node.title_de && node.title_de !== (node.title_en ?? node.title) && (
-          <p class="text-xs text-graphite" lang="de"><RichText text={String(node.title_de)} /></p>
+          <p class="text-sm text-graphite" lang="de"><RichText lang="de" text={String(node.title_de)} /></p>
         )}
       </div>
     )}
@@ -157,16 +166,16 @@ const headingSize = depth === 0 ? 'text-base' : 'text-sm';
       <div class="mb-1 text-sm text-graphite">
         <p class="whitespace-pre-line"><RichText text={String(node.description_en ?? node.description_de)} /></p>
         {node.description_en && node.description_de && (
-          <p class="mt-0.5 whitespace-pre-line text-graphite" lang="de"><RichText text={String(node.description_de)} /></p>
+          <p class="mt-0.5 whitespace-pre-line text-graphite" lang="de"><RichText lang="de" text={String(node.description_de)} /></p>
         )}
       </div>
     )}
-    <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Tabelle">
+    <div class="overflow-x-auto" tabindex="0" role="region" aria-labelledby={tableName}>
       <table class="w-full border-collapse text-left text-sm">
         <thead>
-          <tr class="border-b border-ink bg-paper-sunk">
+          <tr id={headId} class="border-b border-ink bg-paper-sunk">
             {node.headers.map((h) => (
-              <th class="px-4 py-2 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">{String(h)}</th>
+              <th class="px-4 py-2 font-data text-[0.75rem] font-bold uppercase tracking-[0.13em] text-graphite">{String(h)}</th>
             ))}
           </tr>
         </thead>
@@ -206,23 +215,23 @@ const headingSize = depth === 0 ? 'text-base' : 'text-sm';
             {m.wrong && (
               <p class="flex items-start gap-2">
                 <span class="flex-shrink-0 font-bold text-accent-himbeer-ink">✗</span>
-                <span class="text-accent-himbeer-ink line-through" lang="de">{String(m.wrong)}</span>
+                <span class="text-accent-himbeer-ink line-through" lang={lineLang(m.wrong)}>{String(m.wrong)}</span>
               </p>
             )}
             {m.correct && (
               <p class="flex items-start gap-2">
                 <span class="flex-shrink-0 font-bold text-accent-limette-ink">✓</span>
-                <span class="font-medium text-accent-limette-ink" lang="de">{String(m.correct)}</span>
+                <span class="font-medium text-accent-limette-ink" lang={lineLang(m.correct)}>{String(m.correct)}</span>
               </p>
             )}
             {(m.explanation_en || m.explanation_de) && (
-              <p class="pl-5 text-xs text-graphite"><RichText text={m.explanation_en ?? m.explanation_de} /></p>
+              <p class="pl-5 text-sm text-graphite"><RichText text={m.explanation_en ?? m.explanation_de} /></p>
             )}
             {m.explanation_en && m.explanation_de && (
-              <p class="pl-5 text-xs text-graphite" lang="de"><RichText text={m.explanation_de} /></p>
+              <p class="pl-5 text-sm text-graphite" lang="de"><RichText lang="de" text={m.explanation_de} /></p>
             )}
             {m.memory_trick_en && (
-              <p class="pl-5 text-xs text-siegel-deep">🧠 <RichText text={m.memory_trick_en} /></p>
+              <p class="pl-5 text-sm text-siegel-deep">🧠 <RichText text={m.memory_trick_en} /></p>
             )}
           </div>
         </li>
@@ -237,7 +246,7 @@ const headingSize = depth === 0 ? 'text-base' : 'text-sm';
     {node.map((line) => (
       <div class="rounded-md border border-rule bg-paper-sunk px-3 py-2">
         {line.speaker && (
-          <p class="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">{String(line.speaker)}</p>
+          <p class="font-data text-[0.75rem] font-bold uppercase tracking-[0.13em] text-graphite">{String(line.speaker)}</p>
         )}
         {(line.text_de ?? line.de) && (
           <p class="font-display text-ink" lang="de">{String(line.text_de ?? line.de)}</p>
@@ -246,7 +255,7 @@ const headingSize = depth === 0 ? 'text-base' : 'text-sm';
           <p class="text-sm italic text-graphite">{String(line.text_en ?? line.en)}</p>
         )}
         {(line.grammar_note ?? line.highlight) && (
-          <p class="mt-1 text-xs text-siegel-deep">{String(line.grammar_note ?? line.highlight)}</p>
+          <p class="mt-1 text-sm text-siegel-deep">{String(line.grammar_note ?? line.highlight)}</p>
         )}
       </div>
     ))}
@@ -266,13 +275,13 @@ const headingSize = depth === 0 ? 'text-base' : 'text-sm';
             <p class="text-sm font-semibold text-ink">{String(s.title_en ?? s.title)}</p>
           )}
           {s.title_de && s.title_de !== (s.title_en ?? s.title) && (
-            <p class="text-xs text-graphite" lang="de">{String(s.title_de)}</p>
+            <p class="text-sm text-graphite" lang="de">{String(s.title_de)}</p>
           )}
           {(s.detail_en ?? s.detail) && (
             <p class="mt-0.5 whitespace-pre-line text-sm leading-relaxed text-graphite"><RichText text={String(s.detail_en ?? s.detail)} /></p>
           )}
           {s.detail_de && (
-            <p class="whitespace-pre-line text-xs text-graphite" lang="de"><RichText text={String(s.detail_de)} /></p>
+            <p class="whitespace-pre-line text-sm text-graphite" lang="de"><RichText lang="de" text={String(s.detail_de)} /></p>
           )}
         </div>
       </li>
@@ -283,9 +292,9 @@ const headingSize = depth === 0 ? 'text-base' : 'text-sm';
 {/* --- Array of titled sections --- */}
 {kindOf === 'array' && arrType === 'sections' && (
   <div class="space-y-4">
-    {node.map((sec) => (
+    {node.map((sec, i) => (
       <div class="rounded-md border border-rule bg-white px-4 py-3">
-        <Self node={sec} meta={meta} depth={depth + 1} />
+        <Self node={sec} meta={meta} depth={depth + 1} uid={`${uid}-${i}`} labelId={nameId} />
       </div>
     ))}
   </div>
@@ -293,12 +302,12 @@ const headingSize = depth === 0 ? 'text-base' : 'text-sm';
 
 {/* --- Array of flat objects → table --- */}
 {kindOf === 'array' && arrType === 'objtable' && (
-  <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Tabelle">
+  <div class="overflow-x-auto" tabindex="0" role="region" aria-labelledby={tableName}>
     <table class="w-full border-collapse text-left text-sm">
       <thead>
-        <tr class="border-b border-ink bg-paper-sunk">
+        <tr id={headId} class="border-b border-ink bg-paper-sunk">
           {objtableCols.map((c) => (
-            <th class="px-3 py-2 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">{humanize(c)}</th>
+            <th class="px-3 py-2 font-data text-[0.75rem] font-bold uppercase tracking-[0.13em] text-graphite">{humanize(c)}</th>
           ))}
         </tr>
       </thead>
@@ -318,9 +327,9 @@ const headingSize = depth === 0 ? 'text-base' : 'text-sm';
 {/* --- Array of nested objects → recurse into blocks --- */}
 {kindOf === 'array' && arrType === 'blocks' && (
   <div class="space-y-3">
-    {node.filter(nonEmpty).map((item) => (
+    {node.filter(nonEmpty).map((item, i) => (
       <div class="rounded-md border border-rule bg-white px-4 py-3">
-        <Self node={item} meta={meta} depth={depth + 1} />
+        <Self node={item} meta={meta} depth={depth + 1} uid={`${uid}-${i}`} labelId={nameId} />
       </div>
     ))}
   </div>
@@ -331,18 +340,18 @@ const headingSize = depth === 0 ? 'text-base' : 'text-sm';
   <div class="space-y-3">
     {parsed.title.en && (
       <div>
-        <h4 class={`font-display ${headingSize} font-semibold text-ink`}><RichText text={parsed.title.en} /></h4>
-        {parsed.title.de && <p class="text-xs text-graphite" lang="de"><RichText text={parsed.title.de} /></p>}
+        <h4 id={titleId} class={`font-display ${headingSize} font-semibold text-ink`}><RichText text={parsed.title.en} /></h4>
+        {parsed.title.de && <p class="text-sm text-graphite" lang="de"><RichText lang="de" text={parsed.title.de} /></p>}
       </div>
     )}
-    {parsed.units.map((u) => (
+    {parsed.units.map((u, i) => (
       <div>
         {u.kind === 'text' && u.b === 'key_insight' && (
           <div class="flex items-start gap-3 rounded-md border border-rule bg-accent-aprikose-wash p-3">
             <span class="flex-shrink-0 text-lg" aria-hidden="true">💡</span>
             <div>
               <p class="whitespace-pre-line text-sm font-medium text-accent-aprikose-ink"><RichText text={u.en} /></p>
-              {u.de && <p class="mt-1 whitespace-pre-line text-xs text-accent-aprikose-ink/70" lang="de"><RichText text={u.de} /></p>}
+              {u.de && <p class="mt-1 whitespace-pre-line text-sm text-accent-aprikose-ink" lang="de"><RichText lang="de" text={u.de} /></p>}
             </div>
           </div>
         )}
@@ -351,17 +360,17 @@ const headingSize = depth === 0 ? 'text-base' : 'text-sm';
             <span class="flex-shrink-0 text-lg" aria-hidden="true">🧠</span>
             <div>
               <p class="whitespace-pre-line text-sm text-siegel-deep"><RichText text={u.en} /></p>
-              {u.de && <p class="mt-1 whitespace-pre-line text-xs text-siegel-deep/70" lang="de"><RichText text={u.de} /></p>}
+              {u.de && <p class="mt-1 whitespace-pre-line text-sm text-siegel-deep" lang="de"><RichText lang="de" text={u.de} /></p>}
             </div>
           </div>
         )}
         {u.kind === 'text' && u.b !== 'key_insight' && u.b !== 'memory_trick' && (
           <div>
             {!NO_LABEL.has(u.b) && (
-              <span class="mb-1 block font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">{humanize(u.b)}</span>
+              <span class="mb-1 block font-data text-[0.75rem] font-bold uppercase tracking-[0.13em] text-graphite">{humanize(u.b)}</span>
             )}
             {u.en && <p class="whitespace-pre-line leading-relaxed text-ink"><RichText text={u.en} /></p>}
-            {u.de && <p class="mt-0.5 whitespace-pre-line text-sm leading-relaxed text-graphite" lang="de"><RichText text={u.de} /></p>}
+            {u.de && <p class="mt-0.5 whitespace-pre-line text-sm leading-relaxed text-graphite" lang="de"><RichText lang="de" text={u.de} /></p>}
           </div>
         )}
         {/* Container units (tables, arrays, nested objects) render their own
@@ -369,7 +378,7 @@ const headingSize = depth === 0 ? 'text-base' : 'text-sm';
             field name ("Definite Table", "Groups", "Top Rules"), so drop it. */}
         {u.kind !== 'text' && (
           <div>
-            <Self node={u.kind === 'table' ? u.table : u.kind === 'array' ? u.arr : u.obj} meta={meta} depth={depth + 1} />
+            <Self node={u.kind === 'table' ? u.table : u.kind === 'array' ? u.arr : u.obj} meta={meta} depth={depth + 1} uid={`${uid}-${i}`} labelId={nameId} />
           </div>
         )}
       </div>

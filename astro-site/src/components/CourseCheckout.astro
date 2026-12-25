@@ -118,6 +118,11 @@
     const label = (lib.GUIDED_LEVELS.includes(level) ? 'Continue course ' : 'Open ') + code + ' →';
     if (access.owned || !d.querySelector('[data-course-variant]')) {
       d.innerHTML = '<a href="' + href + '" class="' + (d.getAttribute('data-course-open-class') || '') + '">' + label + '</a>';
+      // Somebody who owns the course is not shown its price, the tax line or the list of what they would buy.
+      if (access.owned) {
+        d.closest('[data-course-offer]')?.querySelectorAll('[data-buyer-only]').forEach((part) => part.remove());
+        document.querySelectorAll('[data-free-first="' + level + '"]').forEach((part) => part.remove());
+      }
       return;
     }
     // The ride-along bar on /courses/<level>/ has room for one key only.

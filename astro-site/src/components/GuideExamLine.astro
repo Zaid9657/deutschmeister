@@ -1,0 +1,14 @@
+---
+// One quiet line above a guide's title: which exam this belongs to, with the way back to that exam's
+// steps. Until now 17 of 18 guides never linked their exam page (pattern: GOV.UK's "Part of").
+import { GUIDE_EXAM_TEXT, guideExam } from '../data/guideExam.js';
+
+const { slug, lang = 'de' } = Astro.props;
+const text = GUIDE_EXAM_TEXT[lang];
+const exam = guideExam(slug);
+---
+
+<p class="mb-5 text-[0.9375rem] leading-relaxed text-graphite" data-guide-exam>
+  <span>{text.label}</span>{' '}
+  <a href={exam.href} class="font-bold text-siegel underline underline-offset-2 hover:text-siegel-deep">{exam.name ? <><bdi lang="de">{exam.name}</bdi><span>: </span><span>{text.steps}</span></> : <span>{text.overview}</span>}</a>
+</p>
