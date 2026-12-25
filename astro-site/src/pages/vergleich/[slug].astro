@@ -73,10 +73,10 @@ const jsonLd = [
 ];
 
 const BTN =
-  'inline-flex items-center justify-center gap-2 rounded-clay text-base font-bold transition-all duration-100 ease-snap select-none';
+  'inline-flex items-center justify-center gap-2 rounded-pill text-base font-bold transition-all duration-100 ease-snap select-none';
 // The ONE shimmer on the page: the hero CTA. The close repeats the action raised, without shimmer.
 const BTN_PRIMARY = `${BTN} btn-shimmer relative overflow-hidden bg-siegel px-7 py-3.5 text-white shadow-raise-siegel hover:bg-siegel-lift active:translate-y-1 active:shadow-none`;
-const BTN_PRIMARY_QUIET = `${BTN} bg-siegel px-7 py-3.5 text-white shadow-raise-siegel hover:bg-siegel-lift active:translate-y-1 active:shadow-none`;
+const BTN_PRIMARY_QUIET = `${BTN} bg-siegel px-5 sm:px-7 py-3.5 text-white shadow-raise-siegel hover:bg-siegel-lift active:translate-y-1 active:shadow-none`;
 const BTN_SECONDARY = `${BTN} border border-rule bg-white px-7 py-3.5 text-ink shadow-raise hover:border-siegel hover:text-siegel-deep active:translate-y-1 active:shadow-none`;
 
 // ✓ / ✗ / ○ status prefixes → semantic token + stripped text (matches the SPA's
@@ -110,12 +110,11 @@ const WHY_TILE = [
 // 2026-10-25: the tile said "480 Dialoge" — 480 is LISTENING_DIALOGUE_COUNT,
 // dialogue LINES (one speaker line each) across the 48 listening exercises, a
 // tenfold overstatement; it now counts the exercises. The "24 Podcast-Folgen"
-// tile is gone until the owner settles 24 claimed against 14 published, and so
-// is the "Stand: Mai 2026" line under these counts — that stamp dates the
+// tile is gone (14 were published), and so is the "Stand: Mai 2026" line under these counts — that stamp dates the
 // COMPETITOR data, not what our own product contains.
 const STATS = [
   { value: String(GRAMMAR_TOPIC_COUNT), label: 'Grammatikthemen' },
-  { value: String(LISTENING_EXERCISE_COUNT), label: 'Hörübungen mit Muttersprachler-Dialogen' },
+  { value: String(LISTENING_EXERCISE_COUNT), label: 'Hörübungen mit Dialogen' },
   { value: String(LEVEL_COUNT), label: 'Stufen, A1.1 bis B2.2' },
 ];
 ---
@@ -136,7 +135,7 @@ const STATS = [
         <p class="hero-line mx-auto mt-5 max-w-2xl text-[1.0625rem] leading-relaxed text-graphite sm:text-[1.1875rem]" style="--d:220ms">{data.heroSubheadline}</p>
         <div class="hero-line mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row" style="--d:360ms">
           <a href="https://deutsch-meister.de/signup" class={BTN_PRIMARY}>
-            <span class="relative z-10 inline-flex items-center gap-2">Kostenlos testen <span aria-hidden="true">→</span></span>
+            <span class="relative z-10 inline-flex items-center gap-2">Kostenloses Konto erstellen <span aria-hidden="true">→</span></span>
           </a>
           <a href="https://deutsch-meister.de/pricing/" class={BTN_SECONDARY}>
             Preise ansehen
@@ -264,7 +263,7 @@ const STATS = [
             <p class="mb-8 text-[0.9375rem] leading-relaxed text-graphite sm:text-base">{data.ctaSubtext}</p>
             <div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
               <a href="https://deutsch-meister.de/signup" class={BTN_PRIMARY_QUIET}>
-                Kostenlos starten <span aria-hidden="true">→</span>
+                Kostenloses Konto erstellen <span aria-hidden="true">→</span>
               </a>
               <a href="https://deutsch-meister.de/pricing/" class={BTN_SECONDARY}>
                 Preise ansehen
