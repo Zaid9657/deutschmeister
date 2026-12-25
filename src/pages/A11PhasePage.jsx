@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Headphones, Mic, PenTool, Search, Target, ClipboardCheck, ArrowRight, Route } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { PROGRAM, PROGRAM_KEY, allItemIds } from '../data/programs/a11Phase';
-import { getProgramProgress, setProgramItemDone } from '../services/programProgress';
+import { setProgramItemDone } from '../services/programProgress';
+import PhasePlanGate from '../components/programs/PhasePlanGate.jsx';
 import Card from '../components/ui/Card.jsx';
 import Chip from '../components/ui/Chip.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
@@ -16,12 +17,12 @@ import Aurora from '../components/ui/Aurora.jsx';
 // to that page — same per-item checkbox persisted to program_progress
 // (generic by program_key), same layout; see its header for the rationale,
 // not repeated here. Reached via LevelSubscriptionGuard (level="a1.1")
-// rather than PurchaseGuard — a1.1 is a free level, so this plan is open to
-// every logged-in user, same recorded decision as the Abschlusstest itself.
+// rather than PurchaseGuard, because a1.1 is a free level; PhasePlanGate below
+// then opens the plan only for a learner who has started it.
 //
 // This plan is NOT the course. The guided A1.1 course is /course/a1.1
 // (CurriculumHomePage, the rebuilt standard); this page is a 28-day
-// checklist over the library, kept for learners who prefer a calendar. The
+// checklist over the library, kept for learners who have started it. The
 // card at the top says so, so nobody works this list believing it is the
 // Lektionen path (Wave 0 front door: one course, not three).
 
@@ -35,23 +36,11 @@ const TYPE_ICON = {
   review: Target,
 };
 
-const A11PhasePage = () => {
+const A11Plan = ({ saved }) => {
   const { user } = useAuth();
-  const [done, setDone] = useState(() => new Set());
-  const [loaded, setLoaded] = useState(false);
+  const [done, setDone] = useState(saved);
 
   const totalItems = useMemo(() => allItemIds().length, []);
-
-  useEffect(() => {
-    if (!user) return;
-    let cancelled = false;
-    getProgramProgress(user.id, PROGRAM_KEY).then((set) => {
-      if (cancelled) return;
-      setDone(set);
-      setLoaded(true);
-    });
-    return () => { cancelled = true; };
-  }, [user]);
 
   const toggle = (itemId) => {
     const next = new Set(done);
@@ -67,7 +56,8 @@ const A11PhasePage = () => {
 
   return (
     <div className="min-h-screen bg-paper font-body text-ink">
-      <div className="max-w-3xl mx-auto px-4 py-10">
+      {/* pt-20: the menu bar is fixed (h-16); with py-10 it covered the label on top. */}
+      <div className="max-w-3xl mx-auto px-4 pb-10 pt-20 sm:pt-24">
         <header className="relative overflow-hidden rounded-clay mb-8 -mx-2 px-2 py-4">
           <Aurora />
           <div className="relative">
@@ -146,7 +136,6 @@ const A11PhasePage = () => {
                             id={`item-${item.id}`}
                             checked={isDone}
                             onChange={() => toggle(item.id)}
-                            disabled={!loaded}
                             className="w-5 h-5 accent-siegel shrink-0"
                           />
                           <Icon size={16} className="text-siegel shrink-0" aria-hidden="true" />
@@ -189,5 +178,8 @@ const A11PhasePage = () => {
     </div>
   );
 };
+
+// Retired from the interface (2026-12-25): the plan opens only for a learner who has started it.
+const A11PhasePage = () => <PhasePlanGate level="a1.1" programKey={PROGRAM_KEY} Plan={A11Plan} />;
 
 export default A11PhasePage;

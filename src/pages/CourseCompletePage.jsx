@@ -8,7 +8,8 @@ import { courseTestDescription } from '../data/courseTests/index.js';
 import { curriculumFor, curriculumPath } from '../data/curricula/index.js';
 import CoursePrice from '../components/CoursePrice.jsx';
 import { stationFor, stationStatusLine, ticketLines } from '../data/offers.js';
-import { productKeyForLevel, PRICE_TAX_NOTE, PRICE_TAX_NOTE_DE } from '../data/pricing.js';
+import { productKeyForLevel, SELLABLE_LEVELS, PRICE_TAX_NOTE, PRICE_TAX_NOTE_DE } from '../data/pricing.js';
+import { courseInside } from '../lib/nextCourse.js';
 import { LEMONSQUEEZY_CONFIG } from '../config/lemonsqueezy.js';
 import { setBuyIntent } from '../lib/buyIntent.js';
 import { track } from '../lib/analytics';
@@ -49,12 +50,13 @@ import LangToggle from '../components/lesson/LangToggle.jsx';
  * registries in, a plain object out (tests/course-certificate.test.mjs runs it).
  *   continue — the next level has a course (rebuilt or 28-day) the learner may open;
  *   offer    — it has a course the learner does not have yet: its station and first ticket line;
- *   draft    — it has no course yet: the library is open today.
+ *   draft    — it has no course and is not on sale: the library is open today.
  */
 export function nextStepFor(level, hasLevelAccess) {
   const next = courseFor(level)?.next || null;
   if (!next) return null;
-  if (!curriculumFor(next) && !courseFor(next)) return { kind: 'draft', level: next };
+  // B1.1 has no entry in the course registry, but it is on sale: after A2.2 it is an offer, not a draft.
+  if (!curriculumFor(next) && !courseFor(next) && !SELLABLE_LEVELS.includes(next)) return { kind: 'draft', level: next };
   if (typeof hasLevelAccess === 'function' && hasLevelAccess(next)) return { kind: 'continue', level: next, to: courseHome(next) };
   const station = stationFor(next);
   return {
@@ -190,7 +192,7 @@ export default function CourseCompletePage() {
               </>
             ) : (
               <>
-                <h2 className="font-bold text-ink">{de ? 'Weiter mit Deutsch' : 'Next: German'} {nextCode}</h2>
+                <h2 className="font-bold text-ink">{de ? `Weiter mit Deutsch ${nextCode}` : `Next: German ${nextCode}`}</h2>
                 {step?.kind === 'continue' && (
                   <>
                     <p className="mt-1 text-[0.875rem] text-graphite">{de ? 'Der nächste Kurs baut auf dem Gelernten auf.' : 'The next course builds on what you have learned.'}</p>
@@ -204,7 +206,7 @@ export default function CourseCompletePage() {
                     {step.ticket && (
                       <>
                         <p className="mt-2 text-[0.9375rem] font-bold text-ink">{de ? `Deutsch ${nextCode}` : step.ticket.title}</p>
-                        <p className="mt-1 text-[0.875rem] leading-relaxed text-graphite">{de ? 'Lernen Sie mit dem nächsten Kurs weiter. Inhalte und Kaufbedingungen finden Sie auf der Kursseite.' : step.ticket.body}</p>
+                        <p className="mt-1 text-[0.875rem] leading-relaxed text-graphite">{de ? courseInside(step.level, true) || 'Lernen Sie mit dem nächsten Kurs weiter. Inhalte und Kaufbedingungen finden Sie auf der Kursseite.' : courseInside(step.level) || step.ticket.body}</p>
                       </>
                     )}
                     {step.station && <p className="mt-2 font-data text-[0.75rem] text-graphite">{de ? `${nextCode} ist verfügbar.` : stationStatusLine(step.station)} · <CoursePrice level={step.station.level} language={de ? 'de' : 'en'} /></p>}

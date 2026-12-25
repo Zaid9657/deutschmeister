@@ -15,7 +15,8 @@ import { freeLektionen } from '../config/freeTier.js';
 import TrialReturnCard from '../components/TrialReturnCard.jsx';
 import { planStatusCopy } from '../lib/planStatus.js';
 import { subscriptionHeadingCopy } from '../lib/subscriptionHeading.js';
-import { markCheckoutStarted, consumeCheckoutSuccess } from '../lib/funnelTracking';
+import { markCheckoutStarted, consumeCheckoutSuccess, trackCheckoutReopened, trackPricingViewed } from '../lib/funnelTracking';
+import { forgetOpenPurchase, readOpenPurchase, rememberOpenPurchase } from '../lib/openPurchase.js';
 import { num, productKeyForLevel, isProductOnSale, currentPrice, isLaunchActive, PRICE_TAX_NOTE, PRICE_TAX_NOTE_DE } from '../data/pricing.js';
 import { LEVEL_COUNT, READING_LESSON_COUNT, COURSE_PAYMENT_REASSURANCE } from '../data/marketing.js';
 import { purchaseStory } from '../lib/purchaseStory.js';
@@ -37,6 +38,11 @@ export const ownedLevelHref = (level, hasLevelAccess) => {
   const home = courseHomeFor({ level, hasLevelAccess });
   return home === `/course/${level}` ? home : `/level/${level}`;
 };
+
+// The pay button comes back this long after the payment page opened. The page
+// behind cannot see the payment window close, so it waits, then offers the way
+// back; a purchase that has arrived is always looked for first (openPaymentAgain).
+const REOPEN_AFTER_MS = 10 * 1000;
 
 const SubscriptionPage = () => {
   const { i18n } = useTranslation();
@@ -64,6 +70,10 @@ const SubscriptionPage = () => {
   const [verifyMessage, setVerifyMessage] = useState('');
   const [reloading, setReloading] = useState(false);
   const pollRef = useRef(null);
+  // True once REOPEN_AFTER_MS have passed since the payment page opened.
+  const [canReopen, setCanReopen] = useState(false);
+  // Set by "Open payment again": the product, and the purchase list on screen at that moment.
+  const [reopen, setReopen] = useState(null);
   const isGerman = i18n.language === 'de';
   const priceNow = usePriceNow();
   const checkout = purchaseStory(searchParams.get('buy'), priceNow);
@@ -211,6 +221,56 @@ const SubscriptionPage = () => {
     pollRef.current = timer;
   };
 
+  // While a payment page is open: remember the product on this device, so a
+  // closed payment can be offered once on the start page (lib/openPurchase.js),
+  // and give the button back after ten seconds instead of after a minute.
+  useEffect(() => {
+    if (!verifying || !pendingProduct) { setCanReopen(false); return undefined; }
+    rememberOpenPurchase(user?.id, pendingProduct);
+    const timer = setTimeout(() => setCanReopen(true), REOPEN_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [verifying, pendingProduct, user?.id]);
+
+  // The course has arrived: nothing is left open, so the start page says nothing.
+  useEffect(() => {
+    if (billingVerified && ownsCheckoutProduct(readOpenPurchase(user?.id), purchases)) forgetOpenPurchase();
+  }, [billingVerified, purchases, user?.id]);
+
+  // Once per visit to the price page inside the app.
+  useEffect(() => { trackPricingViewed(); }, []);
+
+  // "Open payment again" never opens anything itself. It reads the purchases
+  // first, and the effect below decides on that new list: a product that has
+  // arrived meanwhile opens its course, never a second payment.
+  const openPaymentAgain = (key) => {
+    if (!key || reopen || subLoading || reloading) return;
+    trackCheckoutReopened(key);
+    if (pollRef.current) clearInterval(pollRef.current);
+    pollRef.current = null;
+    setVerifying(false);
+    setReopen({ key, purchases });
+    refreshSubscription();
+  };
+  useEffect(() => {
+    if (!reopen) return;
+    // Unread billing sells nothing: the notice with "Try again" shows instead.
+    if (!billingVerified) { setReopen(null); return; }
+    // The list from before the click proves nothing. Wait for the read it started.
+    if (purchases === reopen.purchases) return;
+    setReopen(null);
+    const again = reopen.key === 'telc_b1_komplett' ? course : LEMONSQUEEZY_CONFIG.levelCourses[reopen.key] || LEMONSQUEEZY_CONFIG.offerProducts[reopen.key];
+    if (again && !again.comingSoon) startPurchase(reopen.key, again.variantId, again.price);
+    // startPurchase is new on every render; it refuses an owned product on its own.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reopen, purchases, billingVerified]);
+
+  // "Continue" on the start page (a payment closed earlier): show the course and
+  // its price again. Only the learner opens the payment page a second time.
+  useEffect(() => {
+    if (location.state?.paymentClosed) autoBuyRef.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Resume a checkout that signup interrupted: /pricing/ stored the product
   // key before sending the visitor to /signup, and every post-auth redirect
   // lands here with ?buy=<key>. Opens exactly once, after entitlements have
@@ -259,6 +319,17 @@ const SubscriptionPage = () => {
     setVerifying(false);
   };
 
+  // One sentence and one button for a payment page that was closed, in both
+  // places that wait for a payment: the chosen course, and the list below.
+  const closedPayment = isGerman
+    ? 'Haben Sie die Zahlungsseite geschlossen? Sie können sie erneut öffnen. Wenn Sie schon bezahlt haben, warten Sie bitte: Ihr Kurs öffnet sich von selbst.'
+    : 'Did you close the payment page? You can open it again. If you have already paid, please wait: your course opens by itself.';
+  const reopenButton = (key) => (
+    <Button onClick={() => openPaymentAgain(key)} disabled={Boolean(reopen) || subLoading || !billingVerified || reloading} className="mt-5 w-full" data-open-payment-again>
+      {reopen ? (isGerman ? 'Kurszugang wird geprüft …' : 'Checking course access…') : (isGerman ? 'Zahlung erneut öffnen' : 'Open payment again')}
+    </Button>
+  );
+
   return (
     <div className="relative min-h-screen overflow-hidden bg-paper pt-24 pb-12 px-4 font-body">
       <SEO title={checkout ? heading.title : 'Courses and purchases'} description={checkout ? heading.lead : 'Buy a course once or manage your purchases.'} path="/subscription" noindex />
@@ -293,7 +364,7 @@ const SubscriptionPage = () => {
                 <p className="mt-3 text-base leading-relaxed text-ink">{checkout.priceLine}</p>
                 <p className="mt-2 text-xs text-graphite" data-price-tax-note>{PRICE_TAX_NOTE}</p>
                 <p className="mt-4 text-sm leading-relaxed text-graphite">{COURSE_PAYMENT_REASSURANCE}</p>
-                <p className="mt-2 text-sm text-graphite">{checkout.proDays} days of AI tools included.</p>
+                <p className="mt-2 text-sm text-graphite">{checkout.proDays} days of AI Practice included.</p>
               </>
             )}
             {checkoutSeat ? (
@@ -305,27 +376,31 @@ const SubscriptionPage = () => {
                 {returningToCheckout && (
                   <div className="mt-4 border-t border-rule pt-4 text-sm text-graphite" data-checkout-return>
                     <p role="status">
-                      {verifying
-                        ? 'Checking course access for about a minute. If you cancelled, you can leave this page.'
-                        : reloading || subLoading
-                          ? 'Checking course access…'
-                          : 'No purchase confirmed yet. If you already paid, check access before paying again.'}
+                      {verifying && !canReopen
+                        ? isGerman
+                          ? 'Wir prüfen etwa eine Minute lang, ob Ihr Kurs geöffnet ist. Wenn Sie abgebrochen haben, können Sie diese Seite verlassen.'
+                          : 'Checking course access for about a minute. If you cancelled, you can leave this page.'
+                        : reloading || subLoading || reopen
+                          ? isGerman ? 'Kurszugang wird geprüft …' : 'Checking course access…'
+                          : closedPayment}
                     </p>
-                    {!verifying && (
+                    {!verifying && !reopen && (
                       <Button variant="secondary" onClick={reloadBilling} disabled={subLoading || reloading} className="mt-3 w-full">
-                        <RefreshCw size={16} aria-hidden="true" /> Check course access
+                        <RefreshCw size={16} aria-hidden="true" /> {isGerman ? 'Kurszugang prüfen' : 'Check course access'}
                       </Button>
                     )}
                   </div>
                 )}
-                <Button onClick={() => startPurchase(checkout.key, checkoutTarget.variantId, checkout.price)} disabled={subLoading || verifying || !billingVerified || reloading} className="mt-5 w-full">Continue to payment</Button>
+                {returningToCheckout && (!verifying || canReopen)
+                  ? reopenButton(checkout.key)
+                  : <Button onClick={() => startPurchase(checkout.key, checkoutTarget.variantId, checkout.price)} disabled={subLoading || verifying || !billingVerified || reloading} className="mt-5 w-full">{isGerman ? 'Weiter zur Zahlung' : 'Continue to payment'}</Button>}
               </>
             ) : <p role="status" className="mt-4 text-sm text-graphite">Checkout is unavailable right now. Please try again later.</p>}
           </Card>
         )}
 
         {/* Payment verification */}
-        {verifying && !returningToCheckout && (
+        {(verifying || reopen) && !returningToCheckout && (
           <Card tone="wash" className="mb-8 p-4 animate-pop-in">
             <div className="flex items-center gap-3">
               <Loader2 className="w-5 h-5 text-siegel animate-spin flex-shrink-0" aria-hidden="true" />
@@ -340,6 +415,12 @@ const SubscriptionPage = () => {
                 </p>
               </div>
             </div>
+            {pendingProduct && (canReopen || reopen) && (
+              <div className="mt-3 border-t border-rule pt-3">
+                <p className="text-sm text-siegel-deep">{closedPayment}</p>
+                {reopenButton(pendingProduct)}
+              </div>
+            )}
           </Card>
         )}
 
@@ -603,7 +684,7 @@ const SubscriptionPage = () => {
             <div className="mt-4 flex flex-col items-center gap-3">
               {!checkout && <label className="flex flex-col gap-1 text-sm text-graphite">
                 {isGerman ? 'Gutschein für' : 'Coupon for'}
-                <select value={couponProduct} onChange={(event) => setCouponProduct(event.target.value)} className="rounded-clay border border-rule bg-white px-3 py-2 text-ink">
+                <select value={couponProduct} onChange={(event) => setCouponProduct(event.target.value)} className="rounded-clay border border-rule bg-white px-3 py-2 text-base text-ink">
 
                   {!courseSeat && orderedLevelCourses.filter((c) => c.variantId && !c.comingSoon && !ownsCheckoutProduct(c.key, purchases)).map((c) => (
                     <option key={c.key} value={c.key}>{isGerman ? c.nameDe : c.name}</option>
@@ -654,7 +735,7 @@ const SubscriptionPage = () => {
               },
               {
                 icon: '🗣️',
-                title: isGerman ? `${selectedCourse.proDays} Tage KI-Werkzeuge` : `${selectedCourse.proDays} days of AI tools`,
+                title: isGerman ? `${selectedCourse.proDays} Tage AI Practice` : `${selectedCourse.proDays} days of AI Practice`,
                 desc: isGerman ? 'KI-Sprechen, Schreibkorrektur und Satz-Röntgen inklusive' : 'AI speaking, writing feedback and Sentence X-Ray included',
               },
             ]).map((item, i) => (

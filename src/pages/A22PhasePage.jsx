@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Headphones, Mic, PenTool, Search, Target, ClipboardCheck } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { PROGRAM, PROGRAM_KEY, allItemIds } from '../data/programs/a22Phase';
-import { getProgramProgress, setProgramItemDone } from '../services/programProgress';
+import { setProgramItemDone } from '../services/programProgress';
+import PhasePlanGate from '../components/programs/PhasePlanGate.jsx';
 import Card from '../components/ui/Card.jsx';
 import Chip from '../components/ui/Chip.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
@@ -31,23 +32,11 @@ const TYPE_ICON = {
   review: Target,
 };
 
-const A22PhasePage = () => {
+const A22Plan = ({ saved }) => {
   const { user } = useAuth();
-  const [done, setDone] = useState(() => new Set());
-  const [loaded, setLoaded] = useState(false);
+  const [done, setDone] = useState(saved);
 
   const totalItems = useMemo(() => allItemIds().length, []);
-
-  useEffect(() => {
-    if (!user) return;
-    let cancelled = false;
-    getProgramProgress(user.id, PROGRAM_KEY).then((set) => {
-      if (cancelled) return;
-      setDone(set);
-      setLoaded(true);
-    });
-    return () => { cancelled = true; };
-  }, [user]);
 
   const toggle = (itemId) => {
     const next = new Set(done);
@@ -63,7 +52,8 @@ const A22PhasePage = () => {
 
   return (
     <div className="min-h-screen bg-paper font-body text-ink">
-      <div className="max-w-3xl mx-auto px-4 py-10">
+      {/* pt-20: the menu bar is fixed (h-16); with py-10 it covered the label on top. */}
+      <div className="max-w-3xl mx-auto px-4 pb-10 pt-20 sm:pt-24">
         <header className="relative overflow-hidden rounded-clay mb-8 -mx-2 px-2 py-4">
           <Aurora />
           <div className="relative">
@@ -125,7 +115,6 @@ const A22PhasePage = () => {
                             id={`item-${item.id}`}
                             checked={isDone}
                             onChange={() => toggle(item.id)}
-                            disabled={!loaded}
                             className="w-5 h-5 accent-siegel shrink-0"
                           />
                           <Icon size={16} className="text-siegel shrink-0" aria-hidden="true" />
@@ -160,7 +149,7 @@ const A22PhasePage = () => {
         <footer className="border-t border-rule pt-6 text-sm text-graphite">
           <p>
             Arbeiten Sie in Ihrem Tempo — der Plan geht von einer Einheit pro Tag aus, aber nichts läuft ab.
-            Jeder Kurs ist ein separater Einmalkauf mit enthaltenen KI-Werkzeugen. Ihren Zugang sehen Sie auf{' '}
+            Jeder Kurs ist ein separater Einmalkauf. AI Practice ist enthalten. Ihren Zugang sehen Sie auf{' '}
             <Link to="/subscription" className="font-bold text-siegel transition-colors hover:text-siegel-deep">Ihrer Kursübersicht</Link>.
           </p>
         </footer>
@@ -168,5 +157,8 @@ const A22PhasePage = () => {
     </div>
   );
 };
+
+// Retired from the interface (2026-12-25): the plan opens only for a learner who has started it.
+const A22PhasePage = () => <PhasePlanGate level="a2.2" programKey={PROGRAM_KEY} Plan={A22Plan} />;
 
 export default A22PhasePage;

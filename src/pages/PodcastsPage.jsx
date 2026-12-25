@@ -7,8 +7,9 @@ import { useSubscription } from '../contexts/SubscriptionContext';
 import { isLevelFree } from '../config/freeTier';
 import SEO from '../components/SEO';
 import { seoProps } from '../data/seoRoutes.js';
-import { FREE_LEVEL_LABEL, LEVEL_COUNT, PODCAST_EPISODE_COUNT, TRIAL_DAYS } from '../data/marketing.js';
+import { FREE_LEVEL_LABEL, PODCAST_LEVELS, TRIAL_DAYS } from '../data/marketing.js';
 import { withTimeout } from '../utils/withTimeout';
+import { difficultyLabel } from '../lib/podcastDifficulty.js';
 import Button from '../components/ui/Button.jsx';
 import Card from '../components/ui/Card.jsx';
 import Chip from '../components/ui/Chip.jsx';
@@ -97,10 +98,9 @@ const PodcastsPage = () => {
             "@context": "https://schema.org",
             "@type": "PodcastSeries",
             "name": "DeutschMeister German Learning Podcast",
-            "description": `German language learning podcast with ${PODCAST_EPISODE_COUNT} episodes covering levels A1 to B2. Each episode features native speaker conversations at a defined CEFR level. ${FREE_LEVEL_LABEL} is free; higher levels require course access or a qualifying existing subscription.`,
+            "description": `German language learning podcast from ${PODCAST_LEVELS[0]} to ${PODCAST_LEVELS.at(-1)}. Each episode is a conversation on an everyday topic at a defined CEFR level. ${FREE_LEVEL_LABEL} is free; higher levels require course access or a qualifying existing subscription.`,
             "webFeed": "https://deutsch-meister.de/podcast-feed.xml",
             "inLanguage": ["de", "en"],
-            "numberOfEpisodes": PODCAST_EPISODE_COUNT,
             "genre": ["Education", "Language Learning"],
             "author": {
               "@type": "Organization",
@@ -119,7 +119,7 @@ const PodcastsPage = () => {
                 "name": "What level are the German podcasts?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": `We have ${PODCAST_EPISODE_COUNT} podcast episodes covering all levels from A1 (complete beginner) to B2 (upper intermediate). Each episode is labeled with its CEFR level so you can find content that matches your skills.`
+                  "text": `The published episodes run from ${PODCAST_LEVELS[0]} to ${PODCAST_LEVELS.at(-1)}. Each episode is labeled with its CEFR level so you can find content that matches your skills.`
                 }
               },
               {
@@ -135,7 +135,7 @@ const PodcastsPage = () => {
                 "name": "How many podcast episodes are there?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": `We have ${PODCAST_EPISODE_COUNT} episodes total — ${PODCAST_EPISODE_COUNT / LEVEL_COUNT} episodes for each of the ${LEVEL_COUNT} CEFR levels (${LEVEL_ORDER.join(', ')}).`
+                  "text": `This page lists every published episode under its level: ${PODCAST_LEVELS.join(', ')}.`
                 }
               }
             ]
@@ -159,7 +159,7 @@ const PodcastsPage = () => {
             <Reveal as="div">
               <Chip tone="aprikose" size="md">
                 <Radio className="w-4 h-4" />
-                {loading || loadError || !totalCount ? 'Podcasts' : `${totalCount} Episode${totalCount === 1 ? '' : 's'} Available`}
+                {loading || loadError || !totalCount ? 'Podcasts' : `Episodes available: ${totalCount}`}
               </Chip>
             </Reveal>
             <Reveal
@@ -170,10 +170,10 @@ const PodcastsPage = () => {
               German Podcasts for Learners
             </Reveal>
             <Reveal as="p" delay={120} className="mt-4 mx-auto max-w-2xl text-[1.0625rem] leading-relaxed text-graphite sm:text-[1.1875rem]">
-              Native speaker audio • Levels A1 to B2
+              {`Conversations on everyday topics • ${PODCAST_LEVELS[0]} to ${PODCAST_LEVELS.at(-1)}`}
             </Reveal>
             <Reveal as="p" delay={180} className="mt-2 mx-auto max-w-xl text-[0.9375rem] leading-relaxed text-graphite">
-              Listen to authentic German conversations designed for language learners, graded by level so you always understand most of what you hear.
+              Listen to German conversations designed for language learners, graded by level so you always understand most of what you hear.
             </Reveal>
           </div>
         </div>
@@ -226,7 +226,7 @@ const PodcastsPage = () => {
                           <p className="text-sm text-graphite">{levelInfo.name}</p>
                         </div>
                         <div className="font-data text-[0.8125rem] text-graphite">
-                          {podcasts.length} episode{podcasts.length !== 1 ? 's' : ''}
+                          {podcasts.length === 1 ? '1 episode' : `${podcasts.length} episodes`}
                         </div>
                       </div>
                     </div>
@@ -235,18 +235,18 @@ const PodcastsPage = () => {
                     <div className="p-6">
                       {podcasts.length === 0 ? (
                         <p className="text-graphite text-center py-8">
-                          New episodes coming soon!
+                          No episodes for this level yet.
                         </p>
                       ) : (
                         <div className="space-y-3">
                           {podcasts.map((podcast, podcastIndex) => {
-                            // A real link to the level's podcast tab: Tab reaches it and
-                            // Enter opens it (a clickable div was mouse-only).
+                            // A real link: Tab reaches it, Enter opens it (a clickable div was
+                            // mouse-only), and the level's podcast tab opens this episode's player.
                             const row = (
                               <Card
                                 interactive
                                 as={Link}
-                                to={`/level/${level.toLowerCase()}?tab=podcasts`}
+                                to={`/level/${level.toLowerCase()}?tab=podcasts&episode=${podcast.id}`}
                                 className="group flex items-start gap-4 p-4"
                               >
                                 {/* Thumbnail */}
@@ -278,7 +278,7 @@ const PodcastsPage = () => {
                                     )}
                                     {podcast.difficulty && (
                                       <Chip tone={DIFFICULTY_TONE[podcast.difficulty] || 'quiet'}>
-                                        {podcast.difficulty}
+                                        {difficultyLabel(podcast.difficulty)}
                                       </Chip>
                                     )}
                                   </div>
@@ -306,7 +306,7 @@ const PodcastsPage = () => {
                           to={`/level/${level.toLowerCase()}?tab=podcasts`}
                           className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-siegel transition-colors hover:text-siegel-deep"
                         >
-                          View all {level} podcasts
+                          {`View all ${level} podcasts`}
                           <ChevronRight className="w-4 h-4" />
                         </Link>
                       )}
@@ -326,18 +326,18 @@ const PodcastsPage = () => {
             </h2>
             <div className="max-w-none">
               <p className="text-[0.9375rem] leading-relaxed text-graphite mb-4 sm:text-base">
-                Our German podcasts are designed specifically for language learners. Each episode features native speakers in natural conversations, graded by CEFR level so the vocabulary stays within reach.
+                Our German podcasts are designed specifically for language learners. Each episode is a conversation on an everyday topic, graded by CEFR level so the vocabulary stays within reach.
               </p>
 
               <h3 className="font-display text-xl font-semibold text-ink mt-6 mb-3">Why learn with podcasts?</h3>
               <ul className="space-y-2 text-[0.9375rem] leading-relaxed text-graphite sm:text-base">
                 <li className="flex items-start gap-2">
                   <span className="text-siegel mt-1">•</span>
-                  <span>Improve listening comprehension with native speaker audio</span>
+                  <span>Improve listening comprehension with whole conversations</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-siegel mt-1">•</span>
-                  <span>Learn natural speech patterns and pronunciation</span>
+                  <span>Get used to the rhythm and sound of spoken German</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-siegel mt-1">•</span>
@@ -347,15 +347,11 @@ const PodcastsPage = () => {
                   <span className="text-siegel mt-1">•</span>
                   <span>Graded by level, so you understand most of what you hear</span>
                 </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-siegel mt-1">•</span>
-                  <span>Vocabulary highlights teach you new words in context</span>
-                </li>
               </ul>
 
-              <h3 className="font-display text-xl font-semibold text-ink mt-6 mb-3">Podcasts for every level</h3>
+              <h3 className="font-display text-xl font-semibold text-ink mt-6 mb-3">Podcasts by level</h3>
               <p className="text-[0.9375rem] leading-relaxed text-graphite sm:text-base">
-                Whether you're just starting with German (A1) or working toward fluency (B2), we have {PODCAST_EPISODE_COUNT} episodes across all {LEVEL_COUNT} CEFR levels. Each podcast is labeled with its level so you always know it's right for you.
+                {`So far there are episodes from ${PODCAST_LEVELS[0]} to ${PODCAST_LEVELS.at(-1)}. Each one is labeled with its level so you always know it's right for you.`}
               </p>
             </div>
 
@@ -366,7 +362,7 @@ const PodcastsPage = () => {
                 <Play className="w-5 h-5" />
               </Button>
               <Button href="/signup?entry=free" size="lg" variant="secondary">
-                Sign Up Free
+                Create a free account
                 <ChevronRight className="w-5 h-5" />
               </Button>
             </div>

@@ -14,7 +14,7 @@ import Logo from '../components/Logo';
 // The playbook form field (docs/design/playbook.md §1), with room for the
 // leading icon. The focus ring comes from the global *:focus-visible rule.
 const FIELD =
-  'w-full rounded-clay border border-rule bg-white py-3 pl-12 pr-4 text-ink placeholder:text-graphite focus:border-siegel transition-colors';
+  'w-full rounded-clay border border-rule bg-white py-3 ps-12 pe-4 text-base text-ink placeholder:text-graphite focus:border-siegel transition-colors';
 const TEXT_LINK = 'font-bold text-siegel transition-colors hover:text-siegel-deep';
 
 const ResetPasswordPage = () => {
@@ -127,8 +127,8 @@ const ResetPasswordPage = () => {
               <label htmlFor="reset-email" className="block text-sm font-bold text-ink mb-2">
                 {t('auth.email')}
               </label>
-              <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-graphite" aria-hidden="true" />
+              <div className="relative" dir="ltr">
+                <Mail className="absolute start-4 top-1/2 -translate-y-1/2 w-5 h-5 text-graphite" aria-hidden="true" />
                 <input
                   id="reset-email"
                   type="email"

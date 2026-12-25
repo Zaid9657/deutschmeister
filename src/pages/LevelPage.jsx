@@ -2,12 +2,14 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, BookOpen, BookMarked, MessageSquare, Headphones, Radio, Sun, TreePine, Waves, Moon, Loader2, Filter, FileText, ClipboardCheck, ArrowRight } from 'lucide-react';
+import { ArrowLeft, BookOpen, BookMarked, MessageSquare, Headphones, Radio, Sun, TreePine, Waves, Moon, Loader2, Filter, FileText, ArrowRight } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useProgress } from '../contexts/ProgressContext';
 import { useAuth } from '../contexts/AuthContext';
+import { useSubscription } from '../contexts/SubscriptionContext';
+import useUiText from '../hooks/useUiText.js';
 import { enqueueWords } from '../services/srsService';
-import { levels, levelThemes as contentLevelThemes } from '../data/content';
+import { levels } from '../data/content';
 import { fetchWordsForLevel, fetchSentencesForLevel } from '../services/vocabularyService';
 import { fetchTopicsForLevel } from '../services/grammarService';
 import { getReadingLessonsByLevel } from '../services/readingService';
@@ -18,6 +20,7 @@ import ReadingLessonCard from '../components/ReadingLessonCard';
 import PodcastsTab from '../components/level/PodcastsTab';
 import { useLevelExercises } from '../hooks/useListening';
 import { courseFor } from '../data/courses/index.js';
+import { courseDestination } from '../lib/courseLibrary.js';
 import ExerciseCard from '../components/listening/ExerciseCard';
 import SEO from '../components/SEO';
 import EmptyState from '../components/EmptyState';
@@ -40,22 +43,21 @@ const iconMap = {
   'b2.2': Moon,
 };
 
-// Per-level 28-day plan routes (src/data/programs/a11Phase.js, a12Phase.js);
-// a level without an entry renders no plan card.
-const PHASE_PLAN = {
-  'a1.1': { href: '/a1-1-phase', title: 'A1.1-Phase: 28 Tage bis zum Abschlusstest' },
-  'a1.2': { href: '/a1-2-phase', title: 'A1.2-Phase: 28 Tage bis zum Abschlusstest' },
-  'a2.1': { href: '/a2-1-phase', title: 'A2.1-Phase: 28 Tage bis zum Abschlusstest' },
-  'a2.2': { href: '/a2-2-phase', title: 'A2.2-Phase: 28 Tage bis zum Abschlusstest' },
-};
-
+// This page is the LIBRARY of a level: words, sentences, grammar, texts and
+// listening, in any order. The course is somewhere else and keeps its own
+// progress, so nothing here counts a percentage or looks like a second course
+// (site check of 2026-12-25). It carries one way back to the course.
 const LevelPage = () => {
   const { level } = useParams();
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const { say } = useUiText();
   const { setCurrentLevel } = useTheme();
-  const { getLevelProgress, getGrammarTopicProgress, isItemLearned } = useProgress();
+  const { getGrammarTopicProgress, isItemLearned } = useProgress();
   const { user } = useAuth();
+  const { hasFullCourse, courseSeat } = useSubscription();
+  // A2.1 to B2.2 bought: that course has its own player, not the /course/:level page.
+  const ownsEdition = !level.startsWith('a1.') && hasFullCourse(level);
 
   // "In den Trainer": enqueue the visible words as SRS cards (idempotent).
   // 'added' only when the write landed (enqueueWords returns 0 on an error),
@@ -93,6 +95,7 @@ const LevelPage = () => {
     const next = new URLSearchParams(searchParams);
     if (tabId === 'vocabulary') next.delete('tab');
     else next.set('tab', tabId);
+    next.delete('episode');
     setSearchParams(next, { replace: true });
   };
 
@@ -119,9 +122,7 @@ const LevelPage = () => {
   // Listening exercises for this level
   const { exercises: listeningExercises, loading: listeningLoading } = useLevelExercises(level.toUpperCase());
 
-  const progress = getLevelProgress(level);
   const Icon = iconMap[level] || Sun;
-  const levelInfo = contentLevelThemes[level] || {};
 
   useEffect(() => {
     if (!levels.includes(level)) {
@@ -216,11 +217,11 @@ const LevelPage = () => {
   };
   const listeningSeo = {
     title: `German Listening Practice ${displayLevel} - Audio Exercises`,
-    desc: `Improve your German comprehension with ${displayLevel} listening exercises. Native speaker dialogues with multiple choice questions and instant feedback.`,
+    desc: `Improve your German comprehension with ${displayLevel} listening exercises. Dialogues with multiple choice questions and instant feedback.`,
   };
   const podcastsSeo = {
     title: `German Learning Videos ${displayLevel} - Podcasts`,
-    desc: `Watch German learning videos for level ${displayLevel}. Video lessons covering grammar and vocabulary with native speakers. Free to access.`,
+    desc: `Watch German learning videos for level ${displayLevel}. Conversations on everyday topics for learners.`,
   };
 
   const tabSeoMap = {
@@ -260,7 +261,7 @@ const LevelPage = () => {
         path={`/level/${level}`}
         structuredData={{
           "@context": "https://schema.org",
-          "@type": "Course",
+          "@type": "LearningResource",
           "name": seo.title,
           "description": seo.desc,
           "provider": { "@type": "Organization", "@id": "https://deutsch-meister.de/#organization", "name": "DeutschMeister", "url": "https://deutsch-meister.de" },
@@ -277,110 +278,37 @@ const LevelPage = () => {
           <div className="relative">
             <button
               onClick={() => navigate('/dashboard')}
-              className="flex items-center gap-2 text-graphite hover:text-siegel-deep mb-6 transition-colors"
+              className="mb-3 flex min-h-11 items-center gap-2 text-graphite transition-colors hover:text-siegel-deep"
             >
               <ArrowLeft className="w-5 h-5" />
               {t('common.back')}
             </button>
 
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-clay bg-siegel-wash text-siegel flex items-center justify-center shrink-0">
-                  <Icon className="w-8 h-8" />
-                </div>
-                <div>
-                  <Reveal as="div" className="flex flex-wrap items-center gap-2">
-                    <Chip tone="label">{displayLevel}</Chip>
-                    {levelInfo.part && <Chip tone="quiet">Part {levelInfo.part} of 2</Chip>}
-                  </Reveal>
-                  <Reveal
-                    as="h1"
-                    delay={60}
-                    className="mt-3 font-display text-[2.125rem] font-semibold leading-[1.05] tracking-[-0.022em] sm:text-[3rem]"
-                  >
-                    {t(`levels.${level}.name`, { defaultValue: displayLevel })}
-                  </Reveal>
-                  <Reveal as="p" delay={120} className="mt-2 text-[0.9375rem] leading-relaxed text-graphite sm:text-base">
-                    {t(`levels.${level}.theme`, { defaultValue: levelInfo.name || '' })}
-                  </Reveal>
-                </div>
+            <div className="flex items-start gap-4">
+              <div className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-clay bg-siegel-wash text-siegel sm:flex">
+                <Icon className="w-8 h-8" />
               </div>
-
-              {/* Progress */}
-              <div className="flex items-center gap-4">
-                <div className="text-right">
-                  <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel">{t('dashboard.progress')}</p>
-                  <p className="font-display text-[1.75rem] font-semibold leading-none tracking-[-0.02em] text-ink">{progress}%</p>
-                </div>
-                <div className="w-24 h-24 relative">
-                  <svg className="w-full h-full -rotate-90">
-                    <circle
-                      cx="48"
-                      cy="48"
-                      r="40"
-                      className="fill-none stroke-rule"
-                      strokeWidth="8"
-                    />
-                    <motion.circle
-                      cx="48"
-                      cy="48"
-                      r="40"
-                      className="fill-none stroke-siegel-lift"
-                      strokeWidth="8"
-                      strokeLinecap="round"
-                      initial={{ strokeDasharray: '0 251.2' }}
-                      animate={{ strokeDasharray: `${(progress / 100) * 251.2} 251.2` }}
-                      transition={{ duration: 1, ease: 'easeOut' }}
-                    />
-                  </svg>
-                </div>
+              <div className="min-w-0">
+                <Reveal as="h1" className="font-display text-[2rem] font-semibold leading-[1.08] tracking-[-0.022em] sm:text-[2.75rem]">
+                  {say(`${displayLevel} library: extra practice`, `Bibliothek ${displayLevel}: zusätzlich üben`)}
+                </Reveal>
+                <Reveal as="p" delay={60} className="mt-2 max-w-[60ch] text-[0.9375rem] leading-relaxed text-graphite sm:text-base">
+                  {say('Practise in any order. This does not change your place in the course.', 'Üben Sie in beliebiger Reihenfolge. Ihr Platz im Kurs ändert sich dadurch nicht.')}
+                </Reveal>
               </div>
             </div>
           </div>
         </div>
 
-        {/* The 28-day plan to this level's Abschlusstest — A1.1-Phase (Course
-            Factory Wave 2 PR D) and A1.2-Phase (Wave 3 PR D). Both routes sit
-            behind LevelSubscriptionGuard for their own level, so the card
-            shows the same gate this page already passed. */}
-        {/* The guided course is the front door of a level (decision 2026-09-08):
-            one path, one next lesson. This library view stays for browsing
-            and the vocabulary trainer; the plan page remains reachable below. */}
-        {courseFor(level) ? (
+        {/* The guided course is the front door of a level (decision 2026-09-08): one path, one next
+            lesson. An owner of A2.1 to B2.2 goes to the course they bought. */}
+        {(courseFor(level) || ownsEdition) && (
           <Reveal className="mb-8">
-            <Card raised edge="siegel" className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-clay bg-siegel text-white shadow-raise-siegel">
-                  <ClipboardCheck className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="font-bold text-ink">The guided {level.toUpperCase()} course</p>
-                  <p className="text-sm text-graphite">Lesson by lesson, in order, to the final test. Your progress is saved. This page below is the level library for browsing.</p>
-                </div>
-              </div>
-              <div className="flex shrink-0 items-center gap-3">
-                {PHASE_PLAN[level] && (
-                  <Link to={PHASE_PLAN[level].href} className="text-sm font-bold text-siegel transition-colors hover:text-siegel-deep">28-day plan</Link>
-                )}
-                <Link to={`/course/${level}`} className="inline-flex items-center gap-2 rounded-clay bg-siegel px-5 py-3 text-sm font-bold text-white shadow-raise-siegel transition-all hover:bg-siegel-lift active:translate-y-1 active:shadow-none">
-                  Open the course <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-            </Card>
-          </Reveal>
-        ) : PHASE_PLAN[level] && (
-          <Reveal className="mb-8">
-            <Card interactive as={Link} to={PHASE_PLAN[level].href} className="flex items-center justify-between gap-4 p-5">
-              <div className="flex items-center gap-4">
-                <div className="w-11 h-11 rounded-clay bg-siegel-wash text-siegel flex items-center justify-center shrink-0">
-                  <ClipboardCheck className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="font-bold text-ink">{PHASE_PLAN[level].title}</p>
-                  <p className="text-sm text-graphite">Dein Plan durch alle Themen dieser Stufe, Tag für Tag.</p>
-                </div>
-              </div>
-              <ArrowRight className="w-4 h-4 text-siegel shrink-0" />
+            <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+              <p className="font-bold text-ink">{say(`Your next lesson is in the ${displayLevel} course.`, `Ihre nächste Lektion finden Sie im Kurs ${displayLevel}.`)}</p>
+              {ownsEdition
+                ? <Button href={courseDestination(level, courseSeat)} className="shrink-0">{say('Open the course', 'Kurs öffnen')} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>
+                : <Button to={`/course/${level}`} className="shrink-0">{say('Open the course', 'Kurs öffnen')} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>}
             </Card>
           </Reveal>
         )}
@@ -397,7 +325,7 @@ const LevelPage = () => {
                 tone={activeTab === tab.id ? 'ink' : 'quiet'}
                 onClick={() => selectTab(tab.id)}
                 aria-pressed={activeTab === tab.id}
-                className="whitespace-nowrap"
+                className="min-h-11 whitespace-nowrap"
               >
                 <tab.icon className="w-4 h-4" />
                 {tab.label}

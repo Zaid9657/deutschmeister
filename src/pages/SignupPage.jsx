@@ -1,7 +1,7 @@
 import { AUTH_CONTINUITY_ENABLED } from '../lib/authContinuityFlag.js';
 import { confirmationEmailRedirect, authEntryPath, confirmationDestinationLabel } from '../lib/confirmationContinuity.js';
 import { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   trackSignupStarted,
   trackVerificationPageViewed,
@@ -30,9 +30,16 @@ import { FREE_COURSE_HREF } from '../data/offers.js';
 import { pendingPlacement } from '../lib/placement.js';
 import { postAuthPath } from '../lib/buyIntent';
 import { peekBuyIntent } from '../lib/buyIntent.js';
-import { COURSES, PLANS, LEVEL_COURSES, courseForProduct, currentPrice, coursePriceLine, eur } from '../data/pricing.js';
+import { PLANS, LEVEL_COURSES, courseForProduct, currentPrice, coursePriceLine, eur } from '../data/pricing.js';
 import { usePriceNow } from '../components/CoursePrice.jsx';
-import PurchaseSummary from '../components/PurchaseSummary.jsx';
+import PurchaseSummary, { PurchaseNotes, RefundLink } from '../components/PurchaseSummary.jsx';
+import EmailCodeForm from '../components/EmailCodeForm.jsx';
+import useUiText from '../hooks/useUiText.js';
+import { accountWord } from '../lib/accountWords.js';
+import { packWords } from '../lib/purchaseContents.js';
+import { FIRST_LESSON_HREF } from '../lib/firstRun.js';
+import { signupTask } from '../lib/taskSignupCopy.js';
+import { letterDoorFrom } from '../lib/taskReturn.js';
 
 // A signed-out Buy click (/pricing/, /courses/, the homepage line) stored what
 // the visitor wanted before sending them here (lib/buyIntent.js). Say so: the
@@ -45,9 +52,8 @@ const pendingPurchase = (now = Date.now()) => {
   if (course) {
     const level = LEVEL_COURSES[key]?.levels[0];
     const price = level ? currentPrice(level, now) : course.price;
-    return { name: course.name, label: course.name, price, priceLine: level ? coursePriceLine(level, now) : eur(price), once: true };
+    return { key, levels: course.levels, name: course.name, label: course.name, price, priceLine: level ? coursePriceLine(level, now) : eur(price), once: true };
   }
-  if (key === 'telc_b1_komplett') return { label: COURSES.telc_b1_komplett.name, price: COURSES.telc_b1_komplett.price, priceLine: eur(COURSES.telc_b1_komplett.price), once: true };
   const plan = PLANS[key];
   if (plan) return { label: plan.name, price: plan.price, priceLine: eur(plan.price), once: false, interval: plan.interval };
   return null;
@@ -58,7 +64,7 @@ import { existingAccount } from '../lib/signupConfirmation.js';
 // The playbook form field (docs/design/playbook.md §1), with room for the
 // leading icon. The focus ring comes from the global *:focus-visible rule.
 const FIELD =
-  'w-full rounded-clay border border-rule bg-white py-3 pl-12 pr-4 text-ink placeholder:text-graphite focus:border-siegel transition-colors';
+  'w-full rounded-clay border border-rule bg-white py-3 ps-12 pe-4 text-base text-ink placeholder:text-graphite focus:border-siegel transition-colors';
 const TEXT_LINK = 'font-bold text-siegel transition-colors hover:text-siegel-deep';
 
 const logFailedSignup = (email, error) => {
@@ -78,7 +84,11 @@ const logFailedSignup = (email, error) => {
 const SignupPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const { signUp } = useAuth();
+  const { lang, say } = useUiText();
+  const german = lang === 'de';
+  const tr = (english) => accountWord(lang, english);
 
   // A level-test result taken signed out on this browser, waiting to be saved
   // (src/lib/placement.js). Read once: the line below names the level the
@@ -86,7 +96,18 @@ const SignupPage = () => {
   const [placedLevel] = useState(() => pendingPlacement());
   const priceNow = usePriceNow();
   const [checkoutElsewhere, setCheckoutElsewhere] = useState(false);
-  const purchase = checkoutElsewhere ? null : pendingPurchase(priceNow);
+  // The code from the e-mail was entered in this tab, so the sign-in that
+  // follows happened here and this tab goes on, to a checkout as well.
+  const [codeHere, setCodeHere] = useState(false);
+  const continuesElsewhere = checkoutElsewhere && !codeHere;
+  const purchase = continuesElsewhere ? null : pendingPurchase(priceNow);
+  const pack = packWords(purchase, lang);
+  // The exam task the visitor came for: from the practice tests' door
+  // (components/TaskSignupDoor.jsx) or from the panel under their letter
+  // (components/WritingAccountAsk.jsx), which is a page load without router state.
+  const from = location.state?.from || letterDoorFrom(location.search);
+  const task = purchase ? null : signupTask(from, lang);
+  const loginState = from ? { from } : undefined;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -250,23 +271,36 @@ const SignupPage = () => {
     setError('');
   };
 
-  if (checkoutElsewhere) {
+  // Where the code leads. The listener above moves on by itself, except to a
+  // checkout, which it leaves to the tab the link opened; here that is this tab.
+  const afterCode = useRef(null);
+  const codeStarted = () => {
+    afterCode.current = postAuthPath();
+    setCodeHere(true);
+  };
+  const codeConfirmed = () => {
+    const destination = afterCode.current;
+    afterCode.current = null;
+    if (destination?.startsWith('/subscription?buy=')) navigate(destination, { replace: true });
+  };
+
+  if (continuesElsewhere) {
     return (
       <div className="mx-auto max-w-lg px-4 pt-20 sm:pt-28">
         <SEO title="Signed in" path="/signup" noindex />
         <Card className="p-6 text-center sm:p-10">
           <div role="status">
             <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-siegel" aria-hidden="true" />
-            <h1 className="font-display text-3xl font-semibold text-ink">You’re signed in</h1>
+            <h1 className="font-display text-3xl font-semibold text-ink">{german ? 'Sie sind angemeldet' : 'You’re signed in'}</h1>
             <p className="mt-3 leading-relaxed text-graphite">
-              Continue checkout in the tab where you opened your email link.
+              {german ? 'Setzen Sie den Kauf in dem Tab fort, in dem Sie den Link aus der E-Mail geöffnet haben.' : 'Continue checkout in the tab where you opened your email link.'}
             </p>
             <p className="mt-3 text-sm leading-relaxed text-graphite">
-              Closed that tab? Check your purchases before trying again.
+              {german ? 'Haben Sie den Tab geschlossen? Sehen Sie zuerst unter Ihren Käufen nach.' : 'Closed that tab? Check your purchases before trying again.'}
             </p>
           </div>
-          <Button to="/subscription" className="mt-6 w-full">View courses and purchases</Button>
-          <Link to="/dashboard" className={`mt-2 inline-flex min-h-11 items-center ${TEXT_LINK}`}>Go to dashboard</Link>
+          <Button to="/subscription" className="mt-6 w-full">{german ? 'Kurse und Käufe ansehen' : 'View courses and purchases'}</Button>
+          <Link to="/dashboard" className={`mt-2 inline-flex min-h-11 items-center ${TEXT_LINK}`}>{german ? 'Zum Dashboard' : 'Go to dashboard'}</Link>
         </Card>
       </div>
     );
@@ -274,7 +308,7 @@ const SignupPage = () => {
 
   return (
     <div className="relative mx-auto flex min-h-screen max-w-6xl items-start justify-center gap-12 bg-paper px-4 pb-12 pt-20 font-body sm:px-6 sm:pt-24 lg:pt-28">
-      <SEO title="Sign Up Free" description="Create a free DeutschMeister account and start mastering German grammar with clear English explanations." path="/signup" />
+      <SEO title="Create account" description="Create a free DeutschMeister account: your progress is saved on every device, with a short AI Practice trial." path="/signup" />
       <motion.div
         initial={false}
         animate={{ opacity: 1, y: 0 }}
@@ -289,14 +323,33 @@ const SignupPage = () => {
               have and lands the user on NotFoundPage. */}
           <div className="hidden sm:block"><Logo size={64} showWordmark={false} className="mb-6" /></div>
           <h1
-            className="hero-line font-display text-dm-hero text-ink mb-2"
+            className={`hero-line font-display text-ink mb-2 ${purchase || task ? 'text-[1.625rem] font-semibold leading-[1.15] sm:text-[2.25rem]' : 'text-dm-hero'}`}
             style={{ '--d': '120ms' }}
           >
-            {purchase ? (sentTo ? 'Confirm your email to buy this course' : 'Create your account to buy this course') : <>Try A1.1 Lektion 1 free. Try AI Practice for {TRIAL_DAYS} days.</>}
+            {purchase
+              ? pack?.[sentTo ? 'confirm' : 'signup'] || tr(sentTo ? 'Confirm your email to buy this course' : 'Create your account to buy this course')
+              : task ? task.title
+                : say(
+                  <>Keep your progress on every device. Try AI Practice for {TRIAL_DAYS} days.</>,
+                  <>Ihr Fortschritt auf jedem Gerät. Dazu {TRIAL_DAYS} Tage AI Practice zum Testen.</>,
+                  <>احفظ تقدّمك على كل أجهزتك. وجرّب AI Practice لمدة {TRIAL_DAYS} أيام.</>,
+                )}
           </h1>
-          <p className="hero-line text-[0.9375rem] leading-relaxed text-graphite sm:text-base mb-4" style={{ '--d': '220ms' }}>
-            {purchase ? (sentTo ? 'Open the confirmation email to continue to your course checkout.' : 'Create your account, confirm your email, then pay for your course.') : 'Lektion 1 of A1.1 is free. Your account also includes a limited AI Practice trial. Buy each course separately to open its guided lessons. No payment details needed.'}
-          </p>
+          {task && !sentTo && (
+            <div className="hero-line text-[0.9375rem] leading-relaxed text-graphite sm:text-base" style={{ '--d': '220ms' }} data-signup-task>
+              {task.name && <p className="font-bold text-ink">{task.name}</p>}
+              <p className="mt-1">{task.lead}</p>
+            </div>
+          )}
+          {!purchase && !task && (
+            <p className="hero-line text-[0.9375rem] leading-relaxed text-graphite sm:text-base mb-4" style={{ '--d': '220ms' }}>
+              {say(
+                'Your lessons and results are saved and open wherever you log in. The account also includes a limited AI Practice trial. Buy each course separately to open its guided lessons. No payment details needed.',
+                'Ihre Lektionen und Ergebnisse werden gespeichert und öffnen sich überall, wo Sie sich anmelden. Zum Konto gehört auch eine begrenzte Testzeit für AI Practice. Die geführten Lektionen eines Kurses kaufen Sie einzeln. Sie brauchen keine Zahlungsdaten.',
+                'تُحفظ دروسك ونتائجك وتجدها أينما سجّلت الدخول. ويشمل الحساب أيضًا تجربة محدودة لـ AI Practice. تشتري كل دورة على حدة لفتح دروسها. ولا تحتاج إلى بيانات دفع.',
+              )}
+            </p>
+          )}
           {purchase && <PurchaseSummary purchase={purchase} confirming={Boolean(sentTo)} />}
         </div>
 
@@ -304,8 +357,13 @@ const SignupPage = () => {
         <Card className="p-5 sm:p-8">
           {placedLevel && (
             <p className="mb-6 rounded-clay border border-rule bg-siegel-wash px-4 py-3 text-sm leading-relaxed text-ink">
-              Your level test result, <span className="font-bold">{placedLevel}</span>, is saved to your
-              account the first time you sign in on this browser.
+              {german ? <>
+                Ihr Ergebnis im Einstufungstest, <span className="font-bold">{placedLevel}</span>, wird in Ihrem Konto
+                gespeichert, sobald Sie sich zum ersten Mal in diesem Browser anmelden.
+              </> : <>
+                Your level test result, <span className="font-bold">{placedLevel}</span>, is saved to your
+                account the first time you sign in on this browser.
+              </>}
             </p>
           )}
           {error && (
@@ -315,25 +373,27 @@ const SignupPage = () => {
               className="mb-6 flex items-center gap-3 rounded-clay bg-accent-himbeer-wash px-4 py-3 text-accent-himbeer-ink"
             >
               <AlertCircle className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-              <p className="text-sm font-semibold">{error}</p>
+              <p className="text-sm font-semibold">{tr(error)}</p>
             </motion.div>
           )}
 
           {knownAddress && (
-            <div role="status" className="mb-6 rounded-clay border border-rule bg-siegel-wash px-4 py-3 text-left text-sm leading-relaxed text-ink">
+            <div role="status" className="mb-6 rounded-clay border border-rule bg-siegel-wash px-4 py-3 text-start text-sm leading-relaxed text-ink">
               <p ref={knownHeading} tabIndex={-1} className="font-bold">
-                This address already has an account
+                {tr('This address already has an account')}
               </p>
               <p className="mt-1 font-data text-[0.8125rem] font-semibold text-siegel-deep break-all">{knownAddress}</p>
               <p className="mt-2 text-graphite">
-                No new email was sent. Log in with your password, or set a new one if you have forgotten it.
+                {german
+                  ? 'Es wurde keine neue E-Mail verschickt. Melden Sie sich mit Ihrem Passwort an oder setzen Sie ein neues, wenn Sie es vergessen haben.'
+                  : <>No new email was sent. Log in with your password, or set a new one if you have forgotten it.</>}
               </p>
               <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
-                <Link to={authEntryPath('/login', postAuthPath())} className={TEXT_LINK}>
-                  Log in
+                <Link to={authEntryPath('/login', postAuthPath())} state={loginState} className={TEXT_LINK}>
+                  {t('auth.login')}
                 </Link>
                 <Link to="/reset-password" className={TEXT_LINK}>
-                  Reset your password
+                  {tr('Reset your password')}
                 </Link>
               </p>
             </div>
@@ -349,18 +409,46 @@ const SignupPage = () => {
                 tabIndex={-1}
                 className="font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] text-ink mb-3"
               >
-                {purchase ? 'Check your inbox to continue your purchase' : 'Check your inbox'}
+                {tr(purchase ? 'Check your inbox to continue your purchase' : 'Check your inbox')}
               </h2>
-              <p className="text-graphite mb-1">We sent the confirmation link to this address:</p>
+              <p className="text-graphite mb-1">{tr('We sent the confirmation link to this address:')}</p>
               <p className="font-data text-[0.8125rem] font-semibold text-siegel-deep mb-5 break-all">{sentTo}</p>
-              <p className="text-left text-sm leading-relaxed text-graphite mb-6">
-                Open the email with the subject{' '}
-                <span className="font-semibold text-ink">&ldquo;Confirm your DeutschMeister account&rdquo;</span> and click the confirmation link in it.
-                Check your spam folder too. If a welcome email arrives as well, use the link in the confirmation email.
+              <p className="text-start text-sm leading-relaxed text-graphite mb-6">
+                {german ? 'Öffnen Sie die E-Mail mit dem Betreff' : 'Open the email with the subject'}{' '}
+                <span className="font-semibold text-ink" translate="no">&ldquo;Confirm your DeutschMeister account&rdquo;</span>{' '}
+                {german ? <>
+                  und klicken Sie auf den Bestätigungslink. Sehen Sie auch im Spam-Ordner nach. Wenn außerdem eine
+                  Willkommens-E-Mail kommt: Nehmen Sie den Link aus der Bestätigungs-E-Mail.
+                </> : <>
+                  and click the confirmation link in it.
+                  Check your spam folder too. If a welcome email arrives as well, use the link in the confirmation email.
+                </>}
               </p>
 
-              {AUTH_CONTINUITY_ENABLED && confirmationDestinationLabel(postAuthPath()) && (
-                <p className="mb-4 text-sm text-graphite">After that: {confirmationDestinationLabel(postAuthPath())}.</p>
+              <EmailCodeForm
+                email={sentTo}
+                onStart={codeStarted}
+                onRefused={() => setCodeHere(false)}
+                onConfirmed={codeConfirmed}
+                loginTo={authEntryPath('/login', postAuthPath())}
+                loginState={loginState}
+              />
+
+              {AUTH_CONTINUITY_ENABLED && confirmationDestinationLabel(postAuthPath(), lang) && (
+                <p className="mb-4 text-sm text-graphite">{german ? 'Danach' : 'After that'}: {confirmationDestinationLabel(postAuthPath(), lang)}.</p>
+              )}
+              {task && (
+                <p className="mb-6 text-start text-sm leading-relaxed text-graphite">
+                  {task.letter ? say(
+                    'Open the link in this browser: it brings you back to your text. On another device the text is not there.',
+                    'Öffnen Sie den Link in diesem Browser: Er führt Sie zu Ihrem Text zurück. Auf einem anderen Gerät ist der Text nicht da.',
+                    'افتح الرابط في هذا المتصفح ليعيدك إلى نصّك. أما على جهاز آخر فلن تجد النص.',
+                  ) : say(
+                    'Open the link in this browser: it brings you back to your task. On another device, log in there and open the task again.',
+                    'Öffnen Sie den Link in diesem Browser: Er führt Sie zu Ihrer Aufgabe zurück. Auf einem anderen Gerät melden Sie sich dort an und öffnen die Aufgabe noch einmal.',
+                    'افتح الرابط في هذا المتصفح ليعيدك إلى مهمتك. أما على جهاز آخر فسجّل الدخول هناك وافتح المهمة من جديد.',
+                  )}
+                </p>
               )}
 
               {resendState === 'sent' && (
@@ -369,17 +457,23 @@ const SignupPage = () => {
                   className="mb-4 flex items-center justify-center gap-2 rounded-clay bg-accent-limette-wash px-4 py-3 text-sm font-semibold text-accent-limette-ink"
                 >
                   <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                  Sent again. Use the link in the newest email.
+                  {tr('Sent again. Use the link in the newest email.')}
                 </p>
               )}
 
               {limitReached && (
                 <p
                   role="status"
-                  className="mb-4 rounded-clay bg-accent-aprikose-wash px-4 py-3 text-left text-sm font-semibold text-accent-aprikose-ink"
+                  className="mb-4 rounded-clay bg-accent-aprikose-wash px-4 py-3 text-start text-sm font-semibold text-accent-aprikose-ink"
                 >
-                  The limit for confirmation emails is reached for now, so we cannot send another one. Please try again
-                  later, and look in your spam folder for the email we already sent.
+                  {german ? <>
+                    Im Moment können wir keine weitere Bestätigungs-E-Mail schicken, weil das Limit erreicht ist.
+                    Versuchen Sie es später noch einmal und sehen Sie im Spam-Ordner nach der E-Mail, die wir schon
+                    geschickt haben.
+                  </> : <>
+                    The limit for confirmation emails is reached for now, so we cannot send another one. Please try again
+                    later, and look in your spam folder for the email we already sent.
+                  </>}
                 </p>
               )}
 
@@ -395,21 +489,41 @@ const SignupPage = () => {
                 ) : (
                   <RefreshCw className="w-4 h-4" />
                 )}
-                {cooldown > 0 ? `Send it again in ${cooldown} s` : 'Send it again'}
+                {cooldown > 0
+                  ? say(`Send it again in ${cooldown} s`, `Noch einmal senden in ${cooldown} s`, `إعادة الإرسال بعد ${cooldown} ث`)
+                  : tr('Send it again')}
               </Button>
 
+              {/* Waiting is not a dead end: the first lesson needs no account. Not for
+                  somebody who is buying; their next step is the email. */}
+              {!purchase && (
+                <div className="mt-6 rounded-clay bg-siegel-wash px-4 py-4 text-start" data-while-waiting>
+                  <Button to={FIRST_LESSON_HREF} className="w-full">
+                    {say('Start lesson 1 while you wait', 'Inzwischen Lektion 1 starten', 'ابدأ الدرس الأول في أثناء الانتظار')}
+                  </Button>
+                  <p className="mt-2 text-sm leading-relaxed text-graphite">
+                    {say(
+                      'Your progress is kept in this browser and moves to your account when you log in here.',
+                      'Ihr Fortschritt bleibt in diesem Browser und kommt in Ihr Konto, sobald Sie sich hier anmelden.',
+                      'يبقى تقدّمك محفوظًا في هذا المتصفح وينتقل إلى حسابك عندما تسجّل الدخول منه.',
+                    )}
+                  </p>
+                </div>
+              )}
+
               <p className="mt-6 text-sm text-graphite">
-                Wrong address?{' '}
-                <button type="button" onClick={changeAddress} className={TEXT_LINK}>
-                  Use a different email
+                {tr('Wrong address?')}{' '}
+                <button type="button" onClick={changeAddress} className={`${TEXT_LINK} min-h-11`}>
+                  {tr('Use a different email')}
                 </button>
               </p>
-              <p className="mt-2 text-sm text-graphite">
-                Signed up with this address before?{' '}
-                <Link to={authEntryPath('/login', postAuthPath())} className={TEXT_LINK}>
-                  Log in
+              <p className="text-sm text-graphite">
+                {tr('Signed up with this address before?')}{' '}
+                <Link to={authEntryPath('/login', postAuthPath())} state={loginState} className={`${TEXT_LINK} inline-flex min-h-11 items-center`}>
+                  {t('auth.login')}
                 </Link>
               </p>
+              {purchase && <PurchaseNotes purchase={purchase} confirming />}
             </div>
           ) : (
             <>
@@ -420,8 +534,8 @@ const SignupPage = () => {
               <label htmlFor="signup-field-1" className="block text-sm font-bold text-ink mb-2">
                 {t('auth.email')}
               </label>
-              <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-graphite" aria-hidden="true" />
+              <div className="relative" dir="ltr">
+                <Mail className="absolute start-4 top-1/2 -translate-y-1/2 w-5 h-5 text-graphite" aria-hidden="true" />
                 <input
                   id="signup-field-1"
                   name="email"
@@ -442,7 +556,7 @@ const SignupPage = () => {
                 {t('auth.password')}
               </label>
               <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-graphite" aria-hidden="true" />
+                <Lock className="absolute start-4 top-1/2 -translate-y-1/2 w-5 h-5 text-graphite" aria-hidden="true" />
                 <input
                   id="signup-field-2"
                   name="password"
@@ -452,13 +566,13 @@ const SignupPage = () => {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   minLength={6}
-                  className={`${FIELD} pr-12`}
-                  placeholder="At least 6 characters"
+                  className={`${FIELD} pe-12`}
+                  placeholder={tr('At least 6 characters')}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-graphite transition-colors hover:text-siegel-deep"
+                  className="absolute end-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-graphite transition-colors hover:text-siegel-deep"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
@@ -475,39 +589,41 @@ const SignupPage = () => {
               {loading ? (
                 <>
                   <Loader2 className="w-5 h-5 animate-spin" />
-                  Creating account...
+                  {tr('Creating account...')}
                 </>
               ) : (
-                purchase ? 'Create account and continue' : t('auth.signup')
+                purchase ? tr('Create account and continue') : t('auth.signup')
               )}
             </Button>
           </form>
 
           {/* Trust line */}
           {/* EN: No credit card required · Cancel anytime */}
-          <p className="mt-3 text-center font-data text-[0.6875rem] tracking-[0.02em] text-graphite">
-            {purchase ? 'Your account is free. You pay for the course at checkout.' : 'Free account · no credit card · no automatic charge when the trial ends'}
+          <p className="mt-3 text-center text-xs text-graphite">
+            {pack?.pay || tr(purchase ? 'Your account is free. You pay for the course at checkout.' : 'Free account · no credit card · no automatic charge when the trial ends')}
           </p>
+          {purchase && <p className="text-center"><RefundLink /></p>}
 
           {/* Login link */}
-          <p className="mt-5 text-center text-graphite">
+          <p className={`${purchase ? 'mt-1' : 'mt-3'} text-center text-graphite`}>
             {t('auth.hasAccount')}{' '}
-            <Link to={authEntryPath('/login', postAuthPath())} className={TEXT_LINK}>
+            <Link to={authEntryPath('/login', postAuthPath())} state={loginState} className={`${TEXT_LINK} inline-flex min-h-11 items-center`}>
               {t('auth.login')}
             </Link>
           </p>
+          {purchase && <PurchaseNotes purchase={purchase} />}
             </>
           )}
         </Card>
         {!purchase && <section className="mt-6 text-center" aria-label="Trial allowances">
           {/* Free tier value list */}
-          <ul className="hero-line text-left inline-block space-y-1 mb-2" style={{ '--d': '320ms' }}>
+          <ul className="hero-line text-start inline-block space-y-1 mb-2" style={{ '--d': '320ms' }}>
             {[
-              `Lektion 1 of ${FREE_LEVEL_LABEL} is free, with or without an account`,
-              `${TRIAL_SPEAKING_SESSIONS} AI speaking sessions of ${PRO_INCLUDED_SESSION_MINUTES} minutes during the trial`,
-              `${TRIAL_DAILY_LIMIT} Sentence X-Ray analyses per day during the trial`,
-              `${TRIAL_WRITING_EVALUATIONS} AI writing evaluations during the trial`,
-            ].map((item) => (
+              [`Lektion 1 of ${FREE_LEVEL_LABEL} is free, with or without an account`, `Lektion 1 von ${FREE_LEVEL_LABEL} ist kostenlos, mit und ohne Konto`],
+              [`${TRIAL_SPEAKING_SESSIONS} AI speaking sessions of ${PRO_INCLUDED_SESSION_MINUTES} minutes during the trial`, `${TRIAL_SPEAKING_SESSIONS} KI-Gespräche von ${PRO_INCLUDED_SESSION_MINUTES} Minuten in der Testzeit`],
+              [`${TRIAL_DAILY_LIMIT} Sentence X-Ray analyses per day during the trial`, `${TRIAL_DAILY_LIMIT} Satzanalysen (Sentence X-Ray) pro Tag in der Testzeit`],
+              [`${TRIAL_WRITING_EVALUATIONS} AI writing evaluations during the trial`, `${TRIAL_WRITING_EVALUATIONS} KI-Bewertungen von Texten in der Testzeit`],
+            ].map(([en, de]) => say(en, de)).map((item) => (
               <li key={item} className="flex items-center gap-2 text-sm text-graphite">
                 <Check className="w-4 h-4 text-siegel flex-shrink-0" aria-hidden="true" />
                 {item}
@@ -518,8 +634,10 @@ const SignupPage = () => {
               not the grammar library: Lektion 1 is where the save-progress ask
               brings a hesitant visitor back here. tests/free-door.test.mjs. */}
           <p className="hero-line mt-3 text-sm text-graphite" style={{ '--d': '380ms' }}>
-            Want to look around first?{' '}
-            <Link to={FREE_COURSE_HREF} className={TEXT_LINK}>Start the {FREE_LEVEL_LABEL} course without an account.</Link>
+            {german ? 'Möchten Sie sich erst umsehen?' : 'Want to look around first?'}{' '}
+            <Link to={FREE_COURSE_HREF} className={TEXT_LINK}>{german
+              ? <>Kurs {FREE_LEVEL_LABEL} ohne Konto beginnen.</>
+              : <>Start the {FREE_LEVEL_LABEL} course without an account.</>}</Link>
           </p>
         </section>}
       </motion.div>

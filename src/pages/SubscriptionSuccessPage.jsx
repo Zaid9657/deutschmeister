@@ -8,6 +8,7 @@ import Card from '../components/ui/Card.jsx';
 import ReportProblemLink from '../components/ReportProblemLink.jsx';
 import confettiBurst from '../lib/confetti.js';
 import { consumeCheckoutSuccess } from '../lib/funnelTracking';
+import { forgetOpenPurchase } from '../lib/openPurchase.js';
 import { courseHomeFor } from '../lib/courseEntry.js';
 import { ALL_LEVELS, COURSE_PRO_DAYS, courseForProduct, ownedPurchases } from '../data/pricing.js';
 import { checkoutEntitlementConfirmed, checkoutProductKey, hasRecurringBilling, isRecurringProduct } from '../lib/checkoutAccess.js';
@@ -47,10 +48,21 @@ export const proLineFor = ({ proUntil, renewing, recurringBilling }) => {
   if (renewing) return 'Your AI Practice subscription already covers the AI tools and keeps renewing as before.';
   const open = proUntil
     ? `AI speaking, writing feedback and Sentence X-Ray are open until ${proUntil}.`
-    : 'AI speaking, writing feedback and Sentence X-Ray are available during the included AI tools window. Each course is a separate one-time purchase.';
+    : 'AI speaking, writing feedback and Sentence X-Ray are available during the included AI Practice window. Each course is a separate one-time purchase.';
   return recurringBilling
     ? `${open} The course itself never renews.`
-    : `${open} After that the AI tools return to the free allowance — you are never charged again.`;
+    : `${open} After that AI Practice returns to the free allowance — you are never charged again.`;
+};
+
+/**
+ * The heading of a confirmed purchase: what is open now, by name. A bundle
+ * covers several levels, so it names none of them.
+ */
+export const openHeading = ({ course, telc }) => {
+  if (telc) return 'Your telc B1 plan is open.';
+  if (!course) return 'Welcome to AI Practice.';
+  if (!course.levels.length) return `Your ${course.code} is open.`;
+  return course.levels.length === 1 ? `Your ${course.code} course is open.` : 'Your courses are open.';
 };
 
 const formatDate = (iso) => {
@@ -186,9 +198,14 @@ const SubscriptionSuccessPage = () => {
     }
   };
 
+  // The provider sends people here after a payment. It may still be on its way
+  // to us, so the start page must not offer to pay for it again.
+  useEffect(() => { forgetOpenPurchase(); }, []);
+
   const loading = polling && !verified;
+  const heading = openHeading({ course: courseBought, telc: telcBought });
   const seoTitle = !verified ? 'Confirming your payment' : previousAccess ? 'Course access' :
-    courseBought || telcBought ? 'Your ticket is valid' : 'Welcome to AI Practice';
+    heading.replace(/\.$/, '');
   const stopIndex = firstLevel ? ALL_LEVELS.indexOf(firstLevel) : -1;
 
   return (
@@ -220,7 +237,7 @@ const SubscriptionSuccessPage = () => {
           <>
             <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel-deep">Payment confirmed</p>
             <h1 className="mt-3 font-sign text-[clamp(2.25rem,8vw,3.5rem)] font-extrabold leading-[0.95] [font-stretch:78%]">
-              {courseBought || telcBought ? 'Your ticket is valid.' : 'Welcome to AI Practice.'}
+              {heading}
             </h1>
 
             {/* The ticket: what was bought, what it carries, until when. */}
@@ -233,14 +250,14 @@ const SubscriptionSuccessPage = () => {
                   {courseBought ? courseBought.code : telcBought ? 'telc B1' : 'AI Practice'}
                 </p>
                 {stopIndex >= 0 && (
-                  <p className="font-data text-[0.75rem] font-bold">Stop {stopIndex + 1} of {ALL_LEVELS.length}</p>
+                  <p className="font-data text-[0.75rem] font-bold">{`Stop ${stopIndex + 1} of ${ALL_LEVELS.length}`}</p>
                 )}
               </div>
               <div className="p-6">
                 <ul className="space-y-3 text-[0.9375rem] leading-relaxed">
                   {courseBought && (
                     <li>
-                      <strong>{courseBought.name}, yours to keep{courseBought.allExamPacks ? ' — courses and exam packs as released' : ''}</strong>
+                      <strong>{`${courseBought.name}, yours to keep${courseBought.allExamPacks ? ' — courses and exam packs as released' : ''}`}</strong>
                       <span className="block text-graphite">{courseBought.key === 'a1_exam_pack' ? 'Your A1 exam plan, short practice test and practice tasks — no expiry, nothing renews.' : courseBought.allExamPacks ? 'A1.1, A1.2 and the A1 Exam Pack are ready. Everything else is coming next, included when released.' : 'The guided course and its practice material stay in your account. Nothing renews.'}</span>
                     </li>
                   )}
@@ -252,7 +269,7 @@ const SubscriptionSuccessPage = () => {
                   )}
                   {(courseBought || telcBought) && (
                     <li>
-                      <strong>{courseBought?.proDays || COURSE_PRO_DAYS} days of AI Practice on board</strong>
+                      <strong>{`${courseBought?.proDays || COURSE_PRO_DAYS} days of AI Practice on board`}</strong>
                       <span className="block text-graphite">{proLine}</span>
                     </li>
                   )}
@@ -301,14 +318,12 @@ const SubscriptionSuccessPage = () => {
             </p>
 
             <div className="flex flex-col items-center gap-3">
-              <Button variant="secondary" size="sm" onClick={checkAgain}>
+              <Button size="lg" onClick={checkAgain}>
                 Check again
               </Button>
-
-              <Button size="lg" onClick={() => navigate('/dashboard')}>
+              <button type="button" onClick={() => navigate('/dashboard')} className="inline-flex min-h-11 items-center text-sm font-bold text-siegel hover:underline">
                 Go to Dashboard
-                <ArrowRight className="h-5 w-5" aria-hidden="true" />
-              </Button>
+              </button>
               <ReportProblemLink topic="payment" />
             </div>
           </Card>
