@@ -47,7 +47,7 @@ export const GUIDES = Object.freeze([
   { slug: 'start-deutsch-1', title: 'Start Deutsch 1 / Goethe-Zertifikat A1: Ablauf, Punkte und Vorbereitung' },
   { slug: 'goethe-a2', title: 'Goethe-Zertifikat A2: Ablauf, Punkte und Vorbereitung' },
   { slug: 'brief-schreiben-b1', title: 'Brief schreiben auf B1: der Aufbau, der in jeder Prüfung funktioniert' },
-  { slug: 'modelltest-deutsch-b1', title: 'Modelltest Deutsch B1: Wo du ihn findest — und wie du ihn richtig nutzt' },
+  { slug: 'modelltest-deutsch-b1', title: 'Modelltest Deutsch B1: Wo Sie ihn finden — und wie Sie ihn richtig nutzen' },
   { slug: 'telc-b1-brief-beschwerde', title: 'telc B1 Beschwerde schreiben: Musterbrief, Redemittel und Bewertung' },
   { slug: 'telc-b1-email-einladung', title: 'telc B1 informelle E-Mail: auf eine Einladung antworten — mit Musterbrief' },
   { slug: 'telc-b1-sprechen-ueber-ein-thema', title: 'telc B1 Sprechen Teil 2: über ein Thema sprechen — Ablauf, Beispiel und Redemittel' },
@@ -72,7 +72,7 @@ export const PRACTICE_AREAS = Object.freeze([
   { route: '/speaking', title: 'German Speaking Practice with AI', words: ['speaking', 'KI-Sprechtraining', 'Sprechtraining'] },
   { route: '/level-test', title: 'Free German Level Test (A1–B2)', words: ['level test', 'level-test', 'Einstufungstest'] },
   { route: '/analyze', title: 'Sentence X-Ray — Analyze German Sentences', words: ['X-Ray', 'Satz-Röntgen'] },
-  { route: '/podcasts', title: 'German Podcasts for Learners A1–B2', words: ['podcast'] },
+  { route: '/podcasts', title: 'German Podcasts for Learners A1–B1', words: ['podcast'] },
   { route: '/listening', title: 'German Listening Practice A1–B2', words: ['listening', 'Hörverstehen', 'Hörtraining'] },
   { route: '/reading', title: 'German Reading Practice A1–B2', words: ['reading', 'Leseverstehen', 'Lesetraining'] },
 ]);
