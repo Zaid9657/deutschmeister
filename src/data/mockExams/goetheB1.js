@@ -115,7 +115,7 @@ export const goetheB1Mock = {
       title: 'Hören',
       minutes: 15,
       instructions:
-        'Zwei Hörübungen mit Muttersprachler-Dialogen auf B1-Niveau. Du kannst jede Aufnahme wie in der Prüfung nur begrenzt oft abspielen.',
+        'Zwei Hörübungen mit Dialogen auf B1-Niveau. Du kannst jede Aufnahme wie in der Prüfung nur begrenzt oft abspielen.',
       parts: [
         {
           key: 'hoeren-1',
