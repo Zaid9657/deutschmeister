@@ -10,8 +10,9 @@
  },
  "items": {
   "62b2c518-9a21-5382-82e6-6efd80e34306": {
-   "questionEn": "You ___ an exercise book. (verb: kaufen, du)",
-   "reason": "Heft is „exercise book“ everywhere else in the course, not „notebook“ (Loop round 2, 2026-11-25)."
+   "questionEn": "You are buying an exercise book.",
+   "reason": "Heft is „exercise book“ everywhere else in the course, not „notebook“ (Loop round 2, 2026-11-25). December 2026: the English line says the whole sentence, not a copy with a gap.",
+   "questionDe": "Du ___ ein Heft. (kaufen)"
   },
   "f9df3cd7-3f05-53c4-abd0-4853ce942dc5": {
    "explanationDe": "In der offiziellen Zeit kommt zuerst die Stunde, dann „Uhr“, und dann kommen die Minuten: 20:45 = zwanzig Uhr fünfundvierzig.",
@@ -98,7 +99,8 @@
   "b19be5e4-48c0-5fad-a8a7-e16bf8e1772f": {
    "explanationDe": "Die Tasche ist feminin, deshalb steht das Pronomen sie.",
    "explanationEn": "**Die Tasche** is feminine, so the pronoun is **sie**: die Tasche → sie.",
-   "reason": "„wird sie zu sie“ is garbled."
+   "questionDe": "Die Tasche ist teuer. ___ ist schön. (Personalpronomen)",
+   "reason": "„wird sie zu sie“ is garbled. Independent reader, 24 December 2026: only the English line asked for the pronoun; „Die ist schön.“ is right German too."
   },
   "cb35f9d0-86d8-4f7c-b41d-3e6c1e2e1e4c": {
    "questionEn": "He is hungry.",
@@ -127,10 +129,10 @@
   },
   "dd1c3d60-8ae7-4c94-8990-19633dcba36f": {
    "questionDe": "Meine Mutter ist hier. ___ spricht Deutsch.",
-   "questionEn": "My mother is here. ___ speaks German. Refer to meine Mutter.",
+   "questionEn": "My mother is here. She speaks German.",
    "explanationDe": "Meine Mutter ist feminin: Das Pronomen ist sie.",
    "explanationEn": "The antecedent **meine Mutter** is feminine: use **sie**.",
-   "reason": "A pronoun gap names its antecedent; Es ist meine Mutter was also correct in the isolated identification sentence."
+   "reason": "A pronoun gap names its antecedent; Es ist meine Mutter was also correct in the isolated identification sentence. December 2026: the English line says the whole sentence, not a copy with a gap."
   },
   "e0ac0425-9aea-44f8-8354-7c41cfbcb0d3": {
    "questionEn": "the chair → the chairs: which article does the plural take?",
@@ -141,8 +143,9 @@
    "reason": "questionEn repeated the German stem; the English line now says what the item asks (2026-11-23 screen walk)."
   },
   "1ce4f35f-6067-4fdf-a16b-689bb598fd67": {
+   "questionDe": "Das ist ___ Stuhl. (ein oder eine?)",
    "questionEn": "That is a chair.",
-   "reason": "questionEn repeated the German stem; the English line now says what the item asks (2026-11-23 screen walk)."
+   "reason": "The bracket „(ein)“ was the answer (review of 2026-12-23). questionEn repeated the German stem; the English line now says what the item asks (2026-11-23 screen walk)."
   },
   "404c4a60-3448-46bf-99ed-3405eda0bd0f": {
    "questionEn": "I have a sister.",
@@ -194,7 +197,8 @@
   },
   "7f4e5108-b840-59d7-bd86-f4b855f04391": {
    "questionEn": "She closes the door. (verb: zumachen, sie = she)",
-   "reason": "questionEn repeated the German stem; the English line now says what the item asks (2026-11-23 screen walk)."
+   "questionDe": "Sie ___ die Tür zu. (zumachen, sie = eine Frau)",
+   "reason": "questionEn repeated the German stem; the English line now says what the item asks (2026-11-23 screen walk). Independent reader, 24 December 2026: „Sie“ opens the sentence and can also be the polite form."
   },
   "1173ceb0-6080-5b4d-af12-0c6783e3339c": {
    "questionEn": "The train arrives at 9 o'clock. (verb: ankommen, er = der Zug)",
@@ -304,6 +308,52 @@
    "questionDe": "Es ist ___. (0:00, offiziell; Schreiben Sie die Uhrzeit in Worten)",
    "questionEn": "It is midnight (0:00). (official, 24-hour: write the time in words)",
    "reason": "The German prompt says “in words” as the English does: „8 Uhr“ was refused without a word about it (Codex score of fd8f8dba, 2026-11-25)."
+  },
+  "3286c2b6-0c89-5187-ae66-841a73bcc4c4": {
+   "questionDe": "Sie ___ Zeit. (haben, sie = eine Frau)",
+   "reason": "Independent reader, 24 December 2026: „Sie“ opens the sentence and can also be the polite form."
   }
+ },
+ "taskEn": {
+  "_doc": "What the sentence means, in place of an English copy with a gap („German ___ I every day.“). Set at the very end of the build: the bank line still carries the verb cue „(verb: …, ich)“ that the build reads (24 December 2026).",
+  "f2555a1b-d961-4a7f-b185-a621309d3649": "The table is brown.",
+  "c68e4835-4ac3-4cc6-9372-3b67f4a09daf": "The woman works here.",
+  "fbc025da-31e9-44c1-9191-aab034a4e538": "The man is cooking.",
+  "88087bc2-73f6-5e32-a234-6674fcfff68e": "The car is old.",
+  "1beeb08a-c03e-5ab8-8969-b3aec12ef2e5": "The computer is new.",
+  "05649f0e-7308-50dd-8593-ac61018ef7e2": "That is a window.",
+  "bb5c0422-921b-5e81-86fc-aa36c456ae8a": "I have a bag.",
+  "f12e69ee-d9c6-54f1-a2e7-b93304d4713c": "That is a computer.",
+  "319b95b6-ca95-5b56-b585-09aaaba51d9c": "The mother is making coffee.",
+  "f153c9f2-8ecc-586d-8b69-550edaf75dd1": "The wine is good.",
+  "b19be5e4-48c0-5fad-a8a7-e16bf8e1772f": "The bag is expensive. It is beautiful.",
+  "0ef58eff-0411-5dc0-9115-e607c9648f80": "I am here.",
+  "4299d5ca-a80e-5528-a6b9-0ac7bee052bb": "You are my friends. (to several people)",
+  "58dd25ce-36c5-4e52-a4cc-8ebddbdd8da0": "You work a lot.",
+  "23cda354-67fa-4f71-8753-af3b48d540ed": "What is your name?",
+  "02374938-9977-52c2-8828-2929e8075633": "I play football.",
+  "5ae0746e-85ff-5cd9-a807-f3487450694c": "You live in Berlin.",
+  "877e964c-ed46-512b-ad1a-8b390a459e1d": "We listen to music.",
+  "d8082071-f2e5-5a17-84ff-c7335b4b14bc": "They work together.",
+  "10822333-762f-5cf7-a878-3934135461a5": "He is learning English.",
+  "1981fa95-43a3-5ac5-87e5-0367f8b1e27f": "What are you doing? (to several people)",
+  "898a0861-f041-509c-84ba-57bf2f027afb": "I work a lot.",
+  "af4fc6ff-5616-5fb8-9ae3-6fa201d36fd3": "You say “bye”. (to several people)",
+  "4416ce85-3576-5677-9dea-08f332dbdd97": "You are working today. (to several people)",
+  "3286c2b6-0c89-5187-ae66-841a73bcc4c4": "She has time.",
+  "e8388d41-3d49-59c8-ac5b-020c596c2649": "Do you have time? (polite)",
+  "7b8f0fd0-cce3-51e8-8430-4a4ecb5c47c3": "Do you have a brother?",
+  "1e3a7370-9e9c-55ea-b513-496b45421861": "They are colleagues.",
+  "19f1aa27-7634-5599-8a61-8f69e259f6d4": "That is coffee.",
+  "459b2960-6610-57b4-b4f9-631bf6eeed01": "She is my sister.",
+  "1958acf0-ed11-583e-88e0-6a55fab00172": "Write the sentence: We are doing our shopping today.",
+  "e52a4dca-4065-58a0-ae8f-de107844d5f2": "Write the question: Do you live in Cologne?",
+  "20edbc50-95ff-5914-9381-9673b2716b68": "Write the question: Do you come from Poland?",
+  "78abfd45-9be5-51ff-a294-12c1aa43d6e9": "Write the polite question: Do you live in Berlin?",
+  "6f0fbd89-79de-53ab-9b82-67b4f5f734ed": "Write the polite question: Do you have children?",
+  "96b41b81-d57b-5bfe-91c8-93ef7d8982ca": "Write the sentence: I get up at 7 o'clock.",
+  "fa2176d8-3252-57b7-8e4e-0c009303f306": "Write the question: Are you coming along on Saturday?",
+  "51d74698-b413-58f3-bbc5-1fde9f41f83b": "Write the sentence: He is picking you up at 8 o'clock.",
+  "0b5c7d74-0e60-51b3-802e-50a4c8457f36": "Write the question: Are you tired?"
  }
 }

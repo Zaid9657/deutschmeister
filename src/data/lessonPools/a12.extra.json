@@ -1,7 +1,7 @@
 {
   "level": "a1.2",
   "authored": "2026-09-13",
-  "why": "Hand-written situational practice items for ALL twelve A1.2 Lektionen, in the shape scripts/build-lesson-pool.mjs merges (id `extra-a12-lNN-XX`, so scripts/validate-curriculum.mjs can tell which Lektion an item belongs to and check its lexis under RULE 11). WHY THEY EXIST. docs/course-factory/a12-rebuild/CONTRACT.md §5 measured, with quality.js's filterPool at level a1.2 over grammar-content-cache.json, what the legacy bank can supply per Lektion on its primary slug: eleven Lektionen can fill their seven controlled items out of drill that mentions nothing from their own situation — the finding the four A1.1 DaF reviews spent four rounds on — and Lektion 4 cannot fill them at all, because `negation` keeps 4 of 21 items (13 fail NEGATION_WITHOUT_CUE: the prompt asks for kein/nicht with nothing in the German that calls for a negation, the first BLOCKER of DaF review #1, still unrepaired in the A1.2 bank) and 4 is exactly PRIMARY_MIN, so L4 would draw the same four items on every attempt. THE RULES EVERY ITEM HERE OBEYS, each one a finding of REVIEW-daf-1..5 rather than a preference: (1) the answer follows unambiguously from the GERMAN prompt — a verb gap carries its infinitive in brackets („(nehmen)\"), a bare-article gap carries the task formula („(bestimmter Artikel)\"), a number gap carries the digit („(480)\") and a Dativ chunk carries its parts („(mit + dem)\"); (2) typed production only (fill_blank without options, sentence_building, error_correction), German in prompt and answer, `accepted` carries the answer and the lowercase variant exactly where the gap opens the sentence; (3) `caseSensitive: true` only where the capital letter IS the task — the höfliche „Ihnen\" in L6 and „Sie\" in L9, whose explanations name the capital — and nowhere else (REVIEW #5 BLOCKER 3, measured in both directions by tests/lesson-extra-items-a12.test.mjs); (4) every item is situational: it uses the Wortfeld of its own Lektion, so `relevanceScore` ranks it above the legacy drill and it is actually drawn; (5) RULE 11 with the A1.2 ratchet at 0 — every token of prompt, answer and accepted is a word A1.1 or an earlier A1.2 Lektion has taught, which is why the ASCII fallbacks the A1.1 file carries („dreissig\", „fuer\") are absent here (the engine compares ae/ä-blind anyway) and why every task formula is one of the strings ITEM_FORMULA_RE strips; (6) no Vorgriff on the grammar: the Akkusativpräpositionen wait for L10 and the Dativ for L11, exactly as the notices sequence them; (7) no explanation claims a percentage, „immer\" or „ohne Ausnahme\" (MAJOR 7). WHAT THEY DRILL. A topic mark is a routing label, so the guard suite measures the ANSWER: negation items answer nicht/kein-, accusative items den/einen/keinen, question-word items the W-word or the whole question, imperative items the imperative, modal items the Satzklammer, perfekt items the Partizip II, numbers the number word from a digit in the German prompt, stem-changing verbs the CHANGED form (the Sie-form shows no change and does not count), prepositions the preposition or the preposition+article chunk. Measured per Lektion: L1 8/9, L2 9/9, L3 9/11, L4 13/13, L5 9/9, L6 9/10, L7 8/9, L8 9/9, L9 8/9, L10 8/8, L11 9/9, L12 11/11 — 110 of 116. NOT YET MEASURED: src/data/lessonPools/a12.json does not exist (CONTRACT §1 and §6.0 — the pool build, the POOL_LOADERS entry and the route land in one change), so nobody has yet seen the DRAW these items produce. The two pool tests of the A1.1 suite (\"the shipped pool contains them\", \"THE DRAW\") have no counterpart in tests/lesson-extra-items-a12.test.mjs and belong in that change.",
+  "why": "Hand-written situational practice items for ALL twelve A1.2 Lektionen, in the shape scripts/build-lesson-pool.mjs merges (id `extra-a12-lNN-XX`, so scripts/validate-curriculum.mjs can tell which Lektion an item belongs to and check its lexis under RULE 11). WHY THEY EXIST. docs/course-factory/a12-rebuild/CONTRACT.md §5 measured, with quality.js's filterPool at level a1.2 over grammar-content-cache.json, what the legacy bank can supply per Lektion on its primary slug: eleven Lektionen can fill their seven controlled items out of drill that mentions nothing from their own situation — the finding the four A1.1 DaF reviews spent four rounds on — and Lektion 4 cannot fill them at all, because `negation` keeps 4 of 21 items (13 fail NEGATION_WITHOUT_CUE: the prompt asks for kein/nicht with nothing in the German that calls for a negation, the first BLOCKER of DaF review #1, still unrepaired in the A1.2 bank) and 4 is exactly PRIMARY_MIN, so L4 would draw the same four items on every attempt. THE RULES EVERY ITEM HERE OBEYS, each one a finding of REVIEW-daf-1..5 rather than a preference: (1) the answer follows unambiguously from the GERMAN prompt — a verb gap carries its infinitive in brackets („(nehmen)\"), a bare-article gap carries the task formula („(bestimmter Artikel)\"), a number gap carries the digit („(480)\") and a Dativ chunk carries its parts („(mit + Artikel)\"); (2) typed production only (fill_blank without options, sentence_building, error_correction), German in prompt and answer, `accepted` carries the answer and the lowercase variant exactly where the gap opens the sentence; (3) `caseSensitive: true` only where the capital letter IS the task — the höfliche „Ihnen\" in L6 and „Sie\" in L9, whose explanations name the capital — and nowhere else (REVIEW #5 BLOCKER 3, measured in both directions by tests/lesson-extra-items-a12.test.mjs); (4) every item is situational: it uses the Wortfeld of its own Lektion, so `relevanceScore` ranks it above the legacy drill and it is actually drawn; (5) RULE 11 with the A1.2 ratchet at 0 — every token of prompt, answer and accepted is a word A1.1 or an earlier A1.2 Lektion has taught, which is why the ASCII fallbacks the A1.1 file carries („dreissig\", „fuer\") are absent here (the engine compares ae/ä-blind anyway) and why every task formula is one of the strings ITEM_FORMULA_RE strips; (6) no Vorgriff on the grammar: the Akkusativpräpositionen wait for L10 and the Dativ for L11, exactly as the notices sequence them; (7) no explanation claims a percentage, „immer\" or „ohne Ausnahme\" (MAJOR 7). WHAT THEY DRILL. A topic mark is a routing label, so the guard suite measures the ANSWER: negation items answer nicht/kein-, accusative items den/einen/keinen, question-word items the W-word or the whole question, imperative items the imperative, modal items the Satzklammer, perfekt items the Partizip II, numbers the number word from a digit in the German prompt, stem-changing verbs the CHANGED form (the Sie-form shows no change and does not count), prepositions the preposition or the preposition+article chunk. Measured per Lektion: L1 8/9, L2 9/9, L3 9/11, L4 13/13, L5 9/9, L6 9/10, L7 8/9, L8 9/9, L9 8/9, L10 8/8, L11 9/9, L12 11/11 — 110 of 116. NOT YET MEASURED: src/data/lessonPools/a12.json does not exist (CONTRACT §1 and §6.0 — the pool build, the POOL_LOADERS entry and the route land in one change), so nobody has yet seen the DRAW these items produce. The two pool tests of the A1.1 suite (\"the shipped pool contains them\", \"THE DRAW\") have no counterpart in tests/lesson-extra-items-a12.test.mjs and belong in that change.",
   "items": [
     {
       "id": "extra-a12-l01-01",
@@ -279,8 +279,8 @@
       "stage": 4,
       "difficulty": 1,
       "order": 7,
-      "questionDe": "Ergänzen Sie: Der Balkon kostet ___ im Monat. (30; Schreiben Sie die Zahl in Worten)",
-      "questionEn": "The balcony costs 30 a month. Write the number as a word.",
+      "questionDe": "Ergänzen Sie: Die Lampe für die Küche kostet ___ Euro. (30; Schreiben Sie die Zahl in Worten)",
+      "questionEn": "The lamp for the kitchen costs 30 euros. Write the number as a word.",
       "options": null,
       "answer": "dreißig",
       "accepted": [
@@ -297,7 +297,7 @@
       "stage": 4,
       "difficulty": 1,
       "order": 8,
-      "questionDe": "Die Wohnung ist im 3. Stockwerk. Ergänzen Sie: Das ___ Stockwerk ist frei.",
+      "questionDe": "Die Wohnung ist im 3. Stockwerk. Schreiben Sie das Wort: Das ___ Stockwerk ist frei.",
       "questionEn": "The flat is on the 3rd floor. The third floor is free.",
       "options": null,
       "answer": "dritte",
@@ -331,7 +331,7 @@
       "stage": 4,
       "difficulty": 2,
       "order": 10,
-      "questionDe": "Ergänzen Sie die Ordnungszahl: Die Nachbarin hat Geburtstag. Heute ist der ___ Mai. (20.)",
+      "questionDe": "Ergänzen Sie die Ordnungszahl: Die Nachbarin hat Geburtstag. Heute ist der ___ Mai. (20.; Schreiben Sie die Zahl in Worten)",
       "questionEn": "The neighbour has her birthday. Today is the 20th of May.",
       "options": null,
       "answer": "zwanzigste",
@@ -505,7 +505,7 @@
       "stage": 5,
       "difficulty": 2,
       "order": 9,
-      "questionDe": "Bilden Sie den Satz: [Ana / kaufen / Kuchen / im Geschäft] (mit bestimmtem Artikel) (Präsens)",
+      "questionDe": "Bilden Sie den Satz: [Ana / kaufen / der Kuchen / im Geschäft] (mit bestimmtem Artikel) (Präsens)",
       "questionEn": "Use the present tense (Präsens). Build the sentence about buying the cake.",
       "options": null,
       "answer": "Ana kauft den Kuchen im Geschäft.",
@@ -523,8 +523,8 @@
       "stage": 5,
       "difficulty": 2,
       "order": 10,
-      "questionDe": "Korrigieren Sie: „Ich brauche ein Markt im Zentrum.“",
-      "questionEn": "Fix the case.",
+      "questionDe": "Korrigieren Sie: „Ich brauche ein Markt im Zentrum.“ (mit unbestimmtem Artikel)",
+      "questionEn": "Fix the case. Keep the indefinite article.",
       "options": null,
       "answer": "Ich brauche einen Markt im Zentrum.",
       "accepted": [
@@ -541,8 +541,8 @@
       "stage": 5,
       "difficulty": 2,
       "order": 11,
-      "questionDe": "Korrigieren Sie: „Tim bezahlt der Kuchen an der Kasse.“",
-      "questionEn": "Fix the case.",
+      "questionDe": "Korrigieren Sie: „Tim bezahlt der Kuchen an der Kasse.“ (mit bestimmtem Artikel, Singular)",
+      "questionEn": "Fix the case. Keep the definite article, singular.",
       "options": null,
       "answer": "Tim bezahlt den Kuchen an der Kasse.",
       "accepted": [
@@ -1346,7 +1346,9 @@
       "answer": "Wer",
       "accepted": [
         "Wer",
-        "wer"
+        "wer",
+        "Welche Person",
+        "welche Person"
       ],
       "explanationDe": "Die Frage nach dem Subjekt heißt wer.",
       "hint": null
@@ -1804,7 +1806,7 @@
       "stage": 4,
       "difficulty": 1,
       "order": 5,
-      "questionDe": "Wann ___ der Bus abfahren? (sollen)",
+      "questionDe": "Wann ___ der Bus abfahren? (sollen, Präsens)",
       "questionEn": "When is the bus supposed to leave?",
       "options": null,
       "answer": "soll",
@@ -1827,7 +1829,8 @@
       "answer": "Ich muss den Müll nach Hause nehmen.",
       "accepted": [
         "Ich muss den Müll nach Hause nehmen.",
-        "Ich muss den Müll nach Hause nehmen"
+        "Ich muss den Müll nach Hause nehmen",
+        "Ich muss den Müll mit nach Hause nehmen."
       ],
       "explanationDe": "Das Modalverb auf Position 2, nehmen ganz am Ende.",
       "hint": null
@@ -1840,7 +1843,7 @@
       "difficulty": 2,
       "order": 7,
       "questionDe": "Bilden Sie die Frage: [wo / dürfen / ich / langsam / fahren]",
-      "questionEn": "Build the question about cycling slowly.",
+      "questionEn": "Build the question: Where may I drive slowly?",
       "options": null,
       "answer": "Wo darf ich langsam fahren?",
       "accepted": [
@@ -1857,7 +1860,7 @@
       "stage": 5,
       "difficulty": 2,
       "order": 8,
-      "questionDe": "Korrigieren Sie: „Ich kann fliegen um neun Uhr.“ (Infinitiv am Satzende)",
+      "questionDe": "Korrigieren Sie: „Ich kann fliegen um neun Uhr.“ (Infinitiv am Satzende) (Beginnen Sie mit „Ich“)",
       "questionEn": "Fix the word order.",
       "options": null,
       "answer": "Ich kann um neun Uhr fliegen.",
@@ -2086,8 +2089,8 @@
       "stage": 5,
       "difficulty": 2,
       "order": 8,
-      "questionDe": "Korrigieren Sie: „Ana geht ohne der Schal ins Kaufhaus.“",
-      "questionEn": "Fix the case after the preposition.",
+      "questionDe": "Korrigieren Sie: „Ana geht ohne der Schal ins Kaufhaus.“ (mit bestimmtem Artikel)",
+      "questionEn": "Fix the case after the preposition. Keep the definite article.",
       "options": null,
       "answer": "Ana geht ohne den Schal ins Kaufhaus.",
       "accepted": [
@@ -2172,7 +2175,7 @@
       "stage": 4,
       "difficulty": 1,
       "order": 13,
-      "questionDe": "Korrigieren Sie: „Die Hose gefällt mich.“ (Wort mich)",
+      "questionDe": "Korrigieren Sie: „Die Hose gefällt mich.“ (Wort mich) (Beginnen Sie mit „Die Hose“)",
       "questionEn": "Correct the sentence: I like the trousers.",
       "options": null,
       "answer": "Die Hose gefällt mir.",
@@ -2294,7 +2297,7 @@
       "stage": 4,
       "difficulty": 1,
       "order": 5,
-      "questionDe": "Die Sonne kommt ___ Regen. (nach + dem)",
+      "questionDe": "Die Sonne kommt ___ Regen. (nach + bestimmter Artikel)",
       "questionEn": "The sun comes after the rain.",
       "options": null,
       "answer": "nach dem",
@@ -2311,7 +2314,7 @@
       "stage": 4,
       "difficulty": 1,
       "order": 6,
-      "questionDe": "Bei Schnee fährt Ana ___ Bus in die Stadt. (mit + dem)",
+      "questionDe": "Bei Schnee fährt Ana ___ Bus in die Stadt. (mit + bestimmter Artikel)",
       "questionEn": "In the snow Ana goes to town by bus.",
       "options": null,
       "answer": "mit dem",
@@ -2328,7 +2331,7 @@
       "stage": 4,
       "difficulty": 1,
       "order": 7,
-      "questionDe": "Im Gewitter kommt Tim ___ Kirche. (aus + der)",
+      "questionDe": "Im Gewitter kommt Tim ___ Kirche. (aus + bestimmter Artikel)",
       "questionEn": "In the thunderstorm Tim comes out of the church.",
       "options": null,
       "answer": "aus der",
@@ -2364,8 +2367,8 @@
       "stage": 5,
       "difficulty": 2,
       "order": 9,
-      "questionDe": "Korrigieren Sie: „Im Sommer fahren wir mit die Straßenbahn zum Bahnhof.“",
-      "questionEn": "Fix the case after the preposition.",
+      "questionDe": "Korrigieren Sie: „Im Sommer fahren wir mit die Straßenbahn zum Bahnhof.“ (mit bestimmtem Artikel)",
+      "questionEn": "Fix the case after the preposition. Keep the definite article.",
       "options": null,
       "answer": "Im Sommer fahren wir mit der Straßenbahn zum Bahnhof.",
       "accepted": [
@@ -2553,13 +2556,13 @@
       "stage": 5,
       "difficulty": 2,
       "order": 8,
-      "questionDe": "Bilden Sie den Satz: [ich / haben / die Kartoffel / kaufen] (Perfekt)",
-      "questionEn": "Use the perfect tense (Perfekt). Build the sentence about the potato.",
+      "questionDe": "Bilden Sie den Satz: [ich / haben / die Kartoffeln / kaufen] (Perfekt)",
+      "questionEn": "Use the perfect tense (Perfekt). Build the sentence about the potatoes.",
       "options": null,
-      "answer": "Ich habe die Kartoffel gekauft.",
+      "answer": "Ich habe die Kartoffeln gekauft.",
       "accepted": [
-        "Ich habe die Kartoffel gekauft.",
-        "Ich habe die Kartoffel gekauft"
+        "Ich habe die Kartoffeln gekauft.",
+        "Ich habe die Kartoffeln gekauft"
       ],
       "explanationDe": "Perfekt: haben auf Position 2, das Partizip am Ende.",
       "hint": null
@@ -2607,7 +2610,7 @@
       "stage": 5,
       "difficulty": 2,
       "order": 11,
-      "questionDe": "Korrigieren Sie: „Wir haben das Fleisch kaufen.“ (Verb)",
+      "questionDe": "Korrigieren Sie nur den Fehler im Perfekt: „Wir haben das Fleisch kaufen.“ (Verb)",
       "questionEn": "Fix the participle.",
       "options": null,
       "answer": "Wir haben das Fleisch gekauft.",

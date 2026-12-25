@@ -11,7 +11,7 @@
    "difficulty": 1,
    "order": 1,
    "questionDe": "Ich sehe ___ Mann.",
-   "questionEn": "I see ___ man.",
+   "questionEn": "I see the man.",
    "options": [
     "der",
     "des",
@@ -52,7 +52,7 @@
    "difficulty": 1,
    "order": 2,
    "questionDe": "Er hat ___ Schwester.",
-   "questionEn": "He has ___ sister.",
+   "questionEn": "He has a sister.",
    "options": [
     "einer",
     "einen",
@@ -93,7 +93,7 @@
    "difficulty": 1,
    "order": 3,
    "questionDe": "Wir kaufen ___ Auto.",
-   "questionEn": "We buy ___ car.",
+   "questionEn": "We are buying the car.",
    "options": [
     "den",
     "das",
@@ -172,7 +172,7 @@
    "difficulty": 1,
    "order": 6,
    "questionDe": "Sie trinkt ___ Tee.",
-   "questionEn": "She drinks ___ tea.",
+   "questionEn": "She is drinking the tea.",
    "options": [
     "der",
     "den",
@@ -234,7 +234,7 @@
    "difficulty": 1,
    "order": 8,
    "questionDe": "Er braucht ___ Computer. (ein)",
-   "questionEn": "He needs ___ computer. (use ein)",
+   "questionEn": "He needs a computer. (use ein)",
    "options": [
     "der",
     "den",
@@ -347,7 +347,8 @@
    "options": null,
    "answer": "Ich brauche den Kugelschreiber für das Formular.",
    "accepted": [
-    "Ich brauche den Kugelschreiber für das Formular."
+    "Ich brauche den Kugelschreiber für das Formular.",
+    "Ich brauche die Kugelschreiber für das Formular."
    ],
    "explanationDe": "Präsens: Das Objekt steht im Akkusativ: der wird den, ein wird einen.",
    "explanationEn": "Präsens: The object takes the accusative: masculine der becomes den and ein becomes einen.",
@@ -397,7 +398,8 @@
    "options": null,
    "answer": "Ich kaufe den Computer.",
    "accepted": [
-    "Ich kaufe den Computer."
+    "Ich kaufe den Computer.",
+    "Ich kaufe die Computer."
    ],
    "explanationDe": "Präsens: Das Objekt steht im Akkusativ: der wird den, ein wird einen.",
    "explanationEn": "Präsens: The object takes the accusative: masculine der becomes den and ein becomes einen.",
@@ -497,7 +499,8 @@
    "options": null,
    "answer": "Paul braucht den Kugelschreiber im Büro.",
    "accepted": [
-    "Paul braucht den Kugelschreiber im Büro."
+    "Paul braucht den Kugelschreiber im Büro.",
+    "Paul braucht die Kugelschreiber im Büro."
    ],
    "explanationDe": "Präsens: Das Objekt steht im Akkusativ: der wird den, ein wird einen.",
    "explanationEn": "Präsens: The object takes the accusative: masculine der becomes den and ein becomes einen.",
@@ -572,7 +575,8 @@
    "options": null,
    "answer": "Wir brauchen den Schlüssel für die Wohnung.",
    "accepted": [
-    "Wir brauchen den Schlüssel für die Wohnung."
+    "Wir brauchen den Schlüssel für die Wohnung.",
+    "Wir brauchen die Schlüssel für die Wohnung."
    ],
    "explanationDe": "Präsens: Das Objekt steht im Akkusativ: der wird den, ein wird einen.",
    "explanationEn": "Präsens: The object takes the accusative: masculine der becomes den and ein becomes einen.",
@@ -684,7 +688,7 @@
    "stage": 5,
    "difficulty": 2,
    "order": 9,
-   "questionDe": "Bilden Sie den Satz (Beginnen Sie mit „Ana“): [Ana / kaufen / Kuchen / im Geschäft] (mit bestimmtem Artikel) (Präsens)",
+   "questionDe": "Bilden Sie den Satz (Beginnen Sie mit „Ana“): [Ana / kaufen / der Kuchen / im Geschäft] (mit bestimmtem Artikel) (Präsens)",
    "questionEn": "Use the present tense (Präsens). Build the sentence about buying the cake. Begin with “Ana”. Use a definite article.",
    "options": null,
    "answer": "Ana kauft den Kuchen im Geschäft.",
@@ -706,8 +710,8 @@
    "stage": 5,
    "difficulty": 2,
    "order": 10,
-   "questionDe": "Korrigieren Sie den Artikel: „Ich brauche ein Markt im Zentrum.“ (Beginnen Sie mit „Ich“)",
-   "questionEn": "Fix the case. Begin with “Ich”. Write the whole sentence; change only the article.",
+   "questionDe": "Korrigieren Sie den Artikel: „Ich brauche ein Markt im Zentrum.“ (mit unbestimmtem Artikel) (Beginnen Sie mit „Ich“)",
+   "questionEn": "Fix the case. Keep the indefinite article. Begin with “Ich”. Write the whole sentence; change only the article.",
    "options": null,
    "answer": "Ich brauche einen Markt im Zentrum.",
    "accepted": [
@@ -728,8 +732,8 @@
    "stage": 5,
    "difficulty": 2,
    "order": 11,
-   "questionDe": "Korrigieren Sie den Artikel: „Tim bezahlt der Kuchen an der Kasse.“ (Beginnen Sie mit „Tim“)",
-   "questionEn": "Fix the case. Begin with “Tim”. Write the whole sentence; change only the article.",
+   "questionDe": "Korrigieren Sie den Artikel: „Tim bezahlt der Kuchen an der Kasse.“ (mit bestimmtem Artikel, Singular) (Beginnen Sie mit „Tim“)",
+   "questionEn": "Fix the case. Keep the definite article, singular. Begin with “Tim”. Write the whole sentence; change only the article.",
    "options": null,
    "answer": "Tim bezahlt den Kuchen an der Kasse.",
    "accepted": [
@@ -751,7 +755,7 @@
    "difficulty": 1,
    "order": 16,
    "questionDe": "Ich trinke ___ Kaffee. (der Kaffee)",
-   "questionEn": "I drink the coffee. (accusative direct object, definite article)",
+   "questionEn": "I drink the coffee.",
    "options": null,
    "answer": "den",
    "accepted": [
@@ -770,7 +774,7 @@
    "difficulty": 2,
    "order": 18,
    "questionDe": "Ich habe ___ Schlüssel. (kein Schlüssel)",
-   "questionEn": "I have no key. (accusative direct object, negated)",
+   "questionEn": "I have no key.",
    "options": null,
    "answer": "keinen",
    "accepted": [
@@ -789,7 +793,7 @@
    "difficulty": 1,
    "order": 20,
    "questionDe": "Ich lese ___ Buch. (das Buch)",
-   "questionEn": "I read the book. (accusative direct object, neuter — no change from nominative)",
+   "questionEn": "I read the book.",
    "options": null,
    "answer": "das",
    "accepted": [
@@ -808,7 +812,7 @@
    "difficulty": 2,
    "order": 21,
    "questionDe": "Ich rufe ___ Freund an. (mein Freund)",
-   "questionEn": "I am calling my friend. (accusative object, separable verb anrufen)",
+   "questionEn": "I am calling my friend.",
    "options": null,
    "answer": "meinen",
    "accepted": [
@@ -827,7 +831,7 @@
    "difficulty": 1,
    "order": 22,
    "questionDe": "Schreiben Sie den Satz (Beginnen Sie mit „Ich“): [ich / einen / Onkel / haben] (Präsens)",
-   "questionEn": "Use the present tense (Präsens). Write the sentence: I have an uncle. (accusative direct object, indefinite article) Begin with “Ich”.",
+   "questionEn": "Use the present tense (Präsens). Write the sentence: I have an uncle. Begin with “Ich”.",
    "options": null,
    "answer": "Ich habe einen Onkel.",
    "accepted": [
@@ -847,7 +851,7 @@
    "difficulty": 1,
    "order": 24,
    "questionDe": "Ich sehe ___ Lampe. (die Lampe)",
-   "questionEn": "I see the lamp. (accusative direct object, feminine — no change from nominative)",
+   "questionEn": "I see the lamp.",
    "options": null,
    "answer": "die",
    "accepted": [
@@ -974,7 +978,7 @@
    "difficulty": 1,
    "order": 1,
    "questionDe": "Morgen ___ ich nach Berlin.",
-   "questionEn": "Tomorrow ___ I to Berlin.",
+   "questionEn": "Tomorrow I am flying to Berlin.",
    "options": [
     "ich fliege",
     "fliege",
@@ -996,7 +1000,7 @@
    "difficulty": 1,
    "order": 2,
    "questionDe": "Heute ___ müde.",
-   "questionEn": "Today ___ tired.",
+   "questionEn": "Today I am tired.",
    "options": [
     "bin",
     "bin ich",
@@ -1018,7 +1022,7 @@
    "difficulty": 1,
    "order": 4,
    "questionDe": "In Berlin ___ meine Familie.",
-   "questionEn": "In Berlin ___ my family.",
+   "questionEn": "My family lives in Berlin.",
    "options": [
     "meine Familie wohnt",
     "wohnt",
@@ -1040,7 +1044,7 @@
    "difficulty": 1,
    "order": 5,
    "questionDe": "Heute ___ wir ins Kino.",
-   "questionEn": "Today we ___ (gehen) to the cinema.",
+   "questionEn": "Today we are going to the cinema.",
    "options": [
     "gehen",
     "geht",
@@ -1064,7 +1068,7 @@
    "difficulty": 1,
    "order": 7,
    "questionDe": "Hier ___ Deutsch.",
-   "questionEn": "Here ___ German.",
+   "questionEn": "German is spoken here.",
    "options": [
     "spricht man",
     "man spricht",
@@ -1088,7 +1092,7 @@
    "difficulty": 1,
    "order": 8,
    "questionDe": "Deutsch ___ ich jeden Tag.",
-   "questionEn": "German ___ I every day.",
+   "questionEn": "I learn German every day.",
    "options": [
     "lerne",
     "ich lerne",
@@ -1293,7 +1297,7 @@
    "difficulty": 2,
    "order": 16,
    "questionDe": "Schreiben Sie den Satz (Beginnen Sie mit „Morgen“): [morgen / ich / aufstehen / früh]",
-   "questionEn": "Write the sentence: Tomorrow I am getting up early. (time-first inversion, separable verb aufstehen) Begin with “Morgen”.",
+   "questionEn": "Write the sentence: Tomorrow I am getting up early. Begin with “Morgen”.",
    "options": null,
    "answer": "Morgen stehe ich früh auf.",
    "accepted": [
@@ -1313,7 +1317,7 @@
    "difficulty": 2,
    "order": 17,
    "questionDe": "Schreiben Sie den Satz (Beginnen Sie mit „Am Montag“): [am Montag / wir / einkaufen]",
-   "questionEn": "Write the sentence: On Monday we are going shopping. (time-first inversion, separable verb einkaufen) Begin with “Am Montag”.",
+   "questionEn": "Write the sentence: On Monday we are doing our shopping. Begin with “Am Montag”.",
    "options": null,
    "answer": "Am Montag kaufen wir ein.",
    "accepted": [
@@ -1333,7 +1337,7 @@
    "difficulty": 2,
    "order": 18,
    "questionDe": "Schreiben Sie den Satz: [heute / meine Mutter / kochen / das Essen] (Beginnen Sie mit „Heute“) (Präsens)",
-   "questionEn": "Use the present tense (Präsens). Write the sentence: Today my mother is cooking the food. (time-first inversion) Begin with “Heute”.",
+   "questionEn": "Use the present tense (Präsens). Write the sentence: Today my mother is cooking the food. Begin with “Heute”.",
    "options": null,
    "answer": "Heute kocht meine Mutter das Essen.",
    "accepted": [
@@ -1355,7 +1359,7 @@
    "difficulty": 1,
    "order": 21,
    "questionDe": "Schreiben Sie den Satz (Beginnen Sie mit „Am Samstag“): [am Samstag / wir / nach Berlin / fliegen]",
-   "questionEn": "Write the sentence: On Saturday we are flying to Berlin. (time-first inversion, plain verb) Begin with “Am Samstag”.",
+   "questionEn": "Write the sentence: On Saturday we are flying to Berlin. Begin with “Am Samstag”.",
    "options": null,
    "answer": "Am Samstag fliegen wir nach Berlin.",
    "accepted": [
@@ -1375,7 +1379,7 @@
    "difficulty": 2,
    "order": 23,
    "questionDe": "Schreiben Sie den Satz: [Fußball / wir / am Wochenende / spielen] (Beginnen Sie mit „Fußball“) (Präsens)",
-   "questionEn": "Use the present tense (Präsens). Write the sentence: We play football on the weekend. Start with 'Fußball'. (object-first, for emphasis) Begin with “Fußball”.",
+   "questionEn": "Use the present tense (Präsens). Write the sentence: We play football on the weekend. Begin with “Fußball”.",
    "options": null,
    "answer": "Fußball spielen wir am Wochenende.",
    "accepted": [
@@ -1395,7 +1399,7 @@
    "difficulty": 2,
    "order": 24,
    "questionDe": "Am Freitag ___ meine Eltern nicht zu Hause. (sein) (Präsens)",
-   "questionEn": "Use the present tense (Präsens). On Friday my parents are not home. (time-first inversion, verb sein, plural)",
+   "questionEn": "Use the present tense (Präsens). On Friday my parents are not home.",
    "options": null,
    "answer": "sind",
    "accepted": [
@@ -1414,7 +1418,7 @@
    "difficulty": 1,
    "order": 25,
    "questionDe": "Am Abend ___ ich Musik. (hören)",
-   "questionEn": "In the evening I listen to music. (time-first inversion, verb hören)",
+   "questionEn": "In the evening I listen to music.",
    "options": null,
    "answer": "höre",
    "accepted": [
@@ -1838,7 +1842,7 @@
    "stage": 4,
    "difficulty": 1,
    "order": 5,
-   "questionDe": "Die Sonne kommt ___ Regen. (nach + dem)",
+   "questionDe": "Die Sonne kommt ___ Regen. (nach + bestimmter Artikel)",
    "questionEn": "The sun comes after the rain.",
    "options": null,
    "answer": "nach dem",
@@ -1876,7 +1880,7 @@
    "stage": 4,
    "difficulty": 1,
    "order": 6,
-   "questionDe": "Bei Schnee fährt Ana ___ Bus in die Stadt. (mit + dem)",
+   "questionDe": "Bei Schnee fährt Ana ___ Bus in die Stadt. (mit + bestimmter Artikel)",
    "questionEn": "In the snow Ana goes to town by bus.",
    "options": null,
    "answer": "mit dem",
@@ -1917,7 +1921,7 @@
    "stage": 4,
    "difficulty": 1,
    "order": 7,
-   "questionDe": "Im Gewitter kommt Tim ___ Kirche. (aus + der)",
+   "questionDe": "Im Gewitter kommt Tim ___ Kirche. (aus + bestimmter Artikel)",
    "questionEn": "In the thunderstorm Tim comes out of the church.",
    "options": null,
    "answer": "aus der",
@@ -2177,7 +2181,7 @@
    "difficulty": 3,
    "order": 3,
    "questionDe": "Schreiben Sie den Satz: [ich / wohnen / bei / meine Eltern] (Beginnen Sie mit „Ich“) (Präsens)",
-   "questionEn": "Use the present tense (Präsens). Write the sentence: I live with my parents. Start with ich. [ich / wohnen / bei / meine Eltern] Begin with “Ich”.",
+   "questionEn": "Use the present tense (Präsens). Write the sentence: I live with my parents. Begin with “Ich”.",
    "options": null,
    "answer": "Ich wohne bei meinen Eltern.",
    "accepted": [
@@ -2196,7 +2200,7 @@
    "difficulty": 1,
    "order": 4,
    "questionDe": "Schreiben Sie den Satz: [ich / arbeiten / bei / die Bank] (mit bestimmtem Artikel) (Beginnen Sie mit „Ich“) (Präsens)",
-   "questionEn": "Use the present tense (Präsens). Write the sentence: I work at the bank. Start with ich. [ich / arbeiten / bei / die Bank] Begin with “Ich”. Use a definite article.",
+   "questionEn": "Use the present tense (Präsens). Write the sentence: I work at the bank. Begin with “Ich”. Use a definite article.",
    "options": null,
    "answer": "Ich arbeite bei der Bank.",
    "accepted": [
@@ -2215,7 +2219,7 @@
    "difficulty": 2,
    "order": 5,
    "questionDe": "Schreiben Sie den Satz: [das Buch / sein / von / meine Mutter] (Beginnen Sie mit „Das Buch“) (Präsens)",
-   "questionEn": "Use the present tense (Präsens). Write the sentence: The book is from my mother. Start with das Buch. [das Buch / sein / von / meine Mutter] Begin with “Das Buch”.",
+   "questionEn": "Use the present tense (Präsens). Write the sentence: The book is from my mother. Begin with “Das Buch”.",
    "options": null,
    "answer": "Das Buch ist von meiner Mutter.",
    "accepted": [
@@ -2233,8 +2237,8 @@
    "stage": 5,
    "difficulty": 2,
    "order": 8,
-   "questionDe": "Ich bin ___ meiner Freundin. (bei + Dativ)",
-   "questionEn": "Fill in bei — use the full form, not a contraction: I'm at my girlfriend's. (bei + Dativ)",
+   "questionDe": "Wo sind Sie jetzt? — Ich bin ___ meiner Freundin. (bei, mit oder von?)",
+   "questionEn": "Where are you now? — I'm at my girlfriend's. (bei, mit or von?)",
    "options": null,
    "answer": "bei",
    "accepted": [
@@ -2293,8 +2297,8 @@
    "stage": 5,
    "difficulty": 2,
    "order": 9,
-   "questionDe": "Korrigieren Sie den Artikel: „Im Sommer fahren wir mit die Straßenbahn zum Bahnhof.“ (Beginnen Sie mit „Im Sommer“)",
-   "questionEn": "Fix the case after the preposition. Begin with “Im Sommer”. Write the whole sentence; change only the article.",
+   "questionDe": "Korrigieren Sie den Artikel: „Im Sommer fahren wir mit die Straßenbahn zum Bahnhof.“ (mit bestimmtem Artikel) (Beginnen Sie mit „Im Sommer“)",
+   "questionEn": "Fix the case after the preposition. Keep the definite article. Begin with “Im Sommer”. Write the whole sentence; change only the article.",
    "options": null,
    "answer": "Im Sommer fahren wir mit der Straßenbahn zum Bahnhof.",
    "accepted": [
@@ -2442,9 +2446,12 @@
    "accepted": [
     "komm",
     "komme",
+    "komm bitte",
+    "bitte komm",
     "komm du",
     "Komm du",
-    "komme du"
+    "komme du",
+    "bitte komm du"
    ],
    "explanationDe": "Die du-Form des Imperativs heißt komm.",
    "hint": null,
@@ -2465,8 +2472,11 @@
    "accepted": [
     "Iss",
     "iss",
+    "Iss bitte",
+    "Bitte iss",
     "Iss du",
-    "iss du"
+    "iss du",
+    "Bitte iss du"
    ],
    "explanationDe": "essen wechselt e→i bei du; der Imperativ behält diesen Wechsel.",
    "explanationEn": "essen changes e→i in du; the imperative keeps this change.",
@@ -2551,8 +2561,11 @@
    "accepted": [
     "Kommt",
     "kommt",
+    "Kommt bitte",
+    "Bitte kommt",
     "Kommt ihr",
-    "kommt ihr"
+    "kommt ihr",
+    "Bitte kommt ihr"
    ],
    "explanationDe": "ihr-Imperativ: Kommt! Normalerweise ohne Pronomen; zur Betonung möglich: Kommt ihr!",
    "explanationEn": "The ihr-imperative: Kommt! Normally without a pronoun; possible for emphasis: Kommt ihr!",
@@ -2712,7 +2725,7 @@
    "stage": 5,
    "difficulty": 3,
    "order": 1,
-   "questionDe": "Schreiben Sie die Bitte: [Sie / bitte / das Fenster / zumachen]",
+   "questionDe": "Schreiben Sie die Bitte: [Sie / bitte / das Fenster / zumachen] (Imperativ)",
    "questionEn": "Write the request: Please close the window. (formal, Sie)",
    "options": null,
    "answer": "Machen Sie bitte das Fenster zu!",
@@ -2779,11 +2792,27 @@
     "Mach die Tür auf.",
     "Mache die Tür auf!",
     "Mache die Tür auf",
+    "Mach bitte die Tür auf!",
+    "Mach bitte die Tür auf",
+    "Bitte mach die Tür auf!",
+    "Bitte mach die Tür auf",
+    "Mach die Tür auf, bitte!",
+    "Mach die Tür auf, bitte",
+    "Mach die Tür bitte auf!",
+    "Mach die Tür bitte auf",
     "Mach du die Tür auf!",
     "Mach du die Tür auf",
     "Mach du die Tür auf.",
     "Mache du die Tür auf!",
-    "Mache du die Tür auf"
+    "Mache du die Tür auf",
+    "Mach du bitte die Tür auf!",
+    "Mach du bitte die Tür auf",
+    "Bitte mach du die Tür auf!",
+    "Bitte mach du die Tür auf",
+    "Mach du die Tür auf, bitte!",
+    "Mach du die Tür auf, bitte",
+    "Mach du die Tür bitte auf!",
+    "Mach du die Tür bitte auf"
    ],
    "explanationDe": "du-Imperativ von aufmachen: Mach ... auf, Präfix am Ende.",
    "explanationEn": "du-imperative of aufmachen: Mach ... auf, prefix at the end.",
@@ -2804,8 +2833,24 @@
    "accepted": [
     "Warte in der Garage!",
     "Warte in der Garage",
+    "Warte bitte in der Garage!",
+    "Warte bitte in der Garage",
+    "Bitte warte in der Garage!",
+    "Bitte warte in der Garage",
+    "Warte in der Garage, bitte!",
+    "Warte in der Garage, bitte",
+    "Warte in der Garage bitte!",
+    "Warte in der Garage bitte",
     "Warte du in der Garage!",
-    "Warte du in der Garage"
+    "Warte du in der Garage",
+    "Warte du bitte in der Garage!",
+    "Warte du bitte in der Garage",
+    "Bitte warte du in der Garage!",
+    "Bitte warte du in der Garage",
+    "Warte du in der Garage, bitte!",
+    "Warte du in der Garage, bitte",
+    "Warte du in der Garage bitte!",
+    "Warte du in der Garage bitte"
    ],
    "explanationDe": "Bei du fällt das Pronomen weg: Warte!",
    "hint": null,
@@ -2819,16 +2864,28 @@
    "stage": 5,
    "difficulty": 1,
    "order": 3,
-   "questionDe": "Schreiben Sie die Bitte: [ihr / pünktlich / kommen]",
+   "questionDe": "Schreiben Sie die Bitte: [ihr / pünktlich / kommen] (Imperativ)",
    "questionEn": "Write the request: Come on time! (informal plural, ihr)",
    "options": null,
    "answer": "Kommt pünktlich!",
    "accepted": [
     "Kommt pünktlich",
     "Kommt pünktlich.",
+    "Kommt bitte pünktlich!",
+    "Kommt bitte pünktlich",
+    "Bitte kommt pünktlich!",
+    "Bitte kommt pünktlich",
+    "Kommt pünktlich, bitte!",
+    "Kommt pünktlich, bitte",
     "Kommt ihr pünktlich!",
     "Kommt ihr pünktlich",
-    "Kommt ihr pünktlich."
+    "Kommt ihr pünktlich.",
+    "Kommt ihr bitte pünktlich!",
+    "Kommt ihr bitte pünktlich",
+    "Bitte kommt ihr pünktlich!",
+    "Bitte kommt ihr pünktlich",
+    "Kommt ihr pünktlich, bitte!",
+    "Kommt ihr pünktlich, bitte"
    ],
    "explanationDe": "ihr-Imperativ: Kommt! Normalerweise ohne Pronomen; zur Betonung möglich: Kommt ihr!",
    "explanationEn": "The ihr-imperative: Kommt! Normally without a pronoun; possible for emphasis: Kommt ihr!",
@@ -2849,8 +2906,24 @@
    "accepted": [
     "Holen Sie das Sofa aus der Garage!",
     "Holen Sie das Sofa aus der Garage",
+    "Holen Sie bitte das Sofa aus der Garage!",
+    "Holen Sie bitte das Sofa aus der Garage",
+    "Bitte holen Sie das Sofa aus der Garage!",
+    "Bitte holen Sie das Sofa aus der Garage",
+    "Holen Sie das Sofa aus der Garage, bitte!",
+    "Holen Sie das Sofa aus der Garage, bitte",
     "Holen Sie aus der Garage das Sofa!",
-    "Holen Sie aus der Garage das Sofa"
+    "Holen Sie bitte aus der Garage das Sofa!",
+    "Holen Sie das Sofa bitte aus der Garage!",
+    "Holen Sie das Sofa aus der Garage bitte!",
+    "Holen Sie aus der Garage bitte das Sofa!",
+    "Holen Sie aus der Garage das Sofa bitte!",
+    "Holen Sie aus der Garage das Sofa",
+    "Holen Sie bitte aus der Garage das Sofa",
+    "Holen Sie das Sofa bitte aus der Garage",
+    "Holen Sie das Sofa aus der Garage bitte",
+    "Holen Sie aus der Garage bitte das Sofa",
+    "Holen Sie aus der Garage das Sofa bitte"
    ],
    "explanationDe": "Bei Sie bleibt das Pronomen hinter dem Verb.",
    "hint": null,
@@ -2864,7 +2937,7 @@
    "stage": 5,
    "difficulty": 3,
    "order": 4,
-   "questionDe": "Schreiben Sie die Bitte: [Sie / bitte / das Buch / lesen]",
+   "questionDe": "Schreiben Sie die Bitte: [Sie / bitte / das Buch / lesen] (Imperativ)",
    "questionEn": "Write the request: Please read the book. (formal, Sie)",
    "options": null,
    "answer": "Lesen Sie bitte das Buch!",
@@ -2925,10 +2998,26 @@
     "Du, mache den Fernseher aus",
     "Mache den Fernseher aus!",
     "Mache den Fernseher aus",
+    "Mach bitte den Fernseher aus!",
+    "Mach bitte den Fernseher aus",
+    "Bitte mach den Fernseher aus!",
+    "Bitte mach den Fernseher aus",
+    "Mach den Fernseher aus, bitte!",
+    "Mach den Fernseher aus, bitte",
+    "Mach den Fernseher bitte aus!",
+    "Mach den Fernseher bitte aus",
     "Mach du den Fernseher aus!",
     "Mach du den Fernseher aus",
     "Mache du den Fernseher aus!",
-    "Mache du den Fernseher aus"
+    "Mache du den Fernseher aus",
+    "Mach du bitte den Fernseher aus!",
+    "Mach du bitte den Fernseher aus",
+    "Bitte mach du den Fernseher aus!",
+    "Bitte mach du den Fernseher aus",
+    "Mach du den Fernseher aus, bitte!",
+    "Mach du den Fernseher aus, bitte",
+    "Mach du den Fernseher bitte aus!",
+    "Mach du den Fernseher bitte aus"
    ],
    "explanationDe": "Die Vorsilbe aus steht am Ende: Mach … aus!",
    "hint": null,
@@ -3032,7 +3121,7 @@
    "stage": 5,
    "difficulty": 3,
    "order": 13,
-   "questionDe": "Schreiben Sie die Bitte: [Sie / bitte / Platz / nehmen]",
+   "questionDe": "Schreiben Sie die Bitte: [Sie / bitte / Platz / nehmen] (Imperativ)",
    "questionEn": "Write the request: Please have a seat. (formal, Sie)",
    "options": null,
    "answer": "Nehmen Sie bitte Platz!",
@@ -3063,7 +3152,13 @@
    "options": null,
    "answer": "Warten Sie im Wohnzimmer!",
    "accepted": [
-    "Warten Sie im Wohnzimmer!"
+    "Warten Sie im Wohnzimmer!",
+    "Warten Sie bitte im Wohnzimmer!",
+    "Warten Sie bitte im Wohnzimmer",
+    "Warten Sie im Wohnzimmer, bitte!",
+    "Warten Sie im Wohnzimmer, bitte",
+    "Warten Sie im Wohnzimmer bitte!",
+    "Warten Sie im Wohnzimmer bitte"
    ],
    "explanationDe": "Beim Sie-Imperativ steht das Verb vor Sie.",
    "explanationEn": "The formal imperative places the verb before Sie.",
@@ -3088,7 +3183,13 @@
    "options": null,
    "answer": "Warten Sie in der Garage!",
    "accepted": [
-    "Warten Sie in der Garage!"
+    "Warten Sie in der Garage!",
+    "Warten Sie bitte in der Garage!",
+    "Warten Sie bitte in der Garage",
+    "Warten Sie in der Garage, bitte!",
+    "Warten Sie in der Garage, bitte",
+    "Warten Sie in der Garage bitte!",
+    "Warten Sie in der Garage bitte"
    ],
    "explanationDe": "Beim Sie-Imperativ steht das Verb vor Sie.",
    "explanationEn": "The formal imperative places the verb before Sie.",
@@ -3109,7 +3210,7 @@
    "difficulty": 1,
    "order": 1,
    "questionDe": "Ich ___ Deutsch sprechen.",
-   "questionEn": "I ___ speak German.",
+   "questionEn": "I can speak German.",
    "options": [
     "könne",
     "kann",
@@ -3150,7 +3251,7 @@
    "difficulty": 1,
    "order": 2,
    "questionDe": "Er ___ heute arbeiten.",
-   "questionEn": "He ___ work today.",
+   "questionEn": "He has to work today.",
    "options": [
     "muss",
     "müssen",
@@ -3228,7 +3329,7 @@
    "stage": 4,
    "difficulty": 1,
    "order": 5,
-   "questionDe": "Wann ___ der Bus abfahren? (sollen)",
+   "questionDe": "Wann ___ der Bus abfahren? (sollen, Präsens)",
    "questionEn": "When is the bus supposed to leave?",
    "options": null,
    "answer": "soll",
@@ -3248,7 +3349,7 @@
    "difficulty": 1,
    "order": 6,
    "questionDe": "Wir ___ heute ins Kino gehen.",
-   "questionEn": "We ___ go to the cinema today.",
+   "questionEn": "We want to go to the cinema today.",
    "options": [
     "will",
     "wollen",
@@ -3575,6 +3676,7 @@
    "accepted": [
     "Ich muss den Müll nach Hause nehmen.",
     "Ich muss den Müll nach Hause nehmen",
+    "Ich muss den Müll mit nach Hause nehmen.",
     "Ich muss nach Hause den Müll nehmen.",
     "Ich muss nach Hause den Müll nehmen"
    ],
@@ -3591,7 +3693,7 @@
    "difficulty": 2,
    "order": 7,
    "questionDe": "Bilden Sie die Frage (Beginnen Sie mit „Wo“): [wo / dürfen / ich / langsam / fahren]",
-   "questionEn": "Build the question about cycling slowly. Begin with “Wo”.",
+   "questionEn": "Build the question: Where may I drive slowly? Begin with “Wo”.",
    "options": null,
    "answer": "Wo darf ich langsam fahren?",
    "accepted": [
@@ -3610,8 +3712,8 @@
    "stage": 5,
    "difficulty": 2,
    "order": 8,
-   "questionDe": "Korrigieren Sie nur den Fehler: „Ich kann fliegen um neun Uhr.“ (Infinitiv am Satzende)",
-   "questionEn": "Fix the word order. Write the whole sentence; change only the error. Put the infinitive at the end of the sentence.",
+   "questionDe": "Korrigieren Sie nur den Fehler: „Ich kann fliegen um neun Uhr.“ (Infinitiv am Satzende) (Beginnen Sie mit „Ich“)",
+   "questionEn": "Fix the word order. Begin with “Ich”. Write the whole sentence; change only the error. Put the infinitive at the end of the sentence.",
    "options": null,
    "answer": "Ich kann um neun Uhr fliegen.",
    "accepted": [
@@ -3653,7 +3755,7 @@
    "difficulty": 2,
    "order": 16,
    "questionDe": "Schreiben Sie den Satz (Beginnen Sie mit „Ich“; „nicht“ steht vor „arbeiten“): [ich / heute / nicht / können / arbeiten]",
-   "questionEn": "Write the sentence: I can't work today. (modal kann in position 2, infinitive at the end) Begin with “Ich”. Put “nicht” before “arbeiten”.",
+   "questionEn": "Write the sentence: I can't work today. Begin with “Ich”. Put “nicht” before “arbeiten”.",
    "options": null,
    "answer": "Ich kann heute nicht arbeiten.",
    "accepted": [
@@ -3673,7 +3775,7 @@
    "difficulty": 2,
    "order": 17,
    "questionDe": "Schreiben Sie den Satz (Beginnen Sie mit „Wir“): [wir / am Sonntag / wollen / Fußball / spielen]",
-   "questionEn": "Write the sentence: We want to play football on Sunday. (modal wollen, infinitive at the end) Begin with “Wir”.",
+   "questionEn": "Write the sentence: We want to play football on Sunday. Begin with “Wir”.",
    "options": null,
    "answer": "Wir wollen am Sonntag Fußball spielen.",
    "accepted": [
@@ -3695,7 +3797,7 @@
    "difficulty": 1,
    "order": 23,
    "questionDe": "Ich ___ jetzt nach Hause gehen. (müssen)",
-   "questionEn": "I have to go home now. (modal conjugation, ich-form)",
+   "questionEn": "I have to go home now.",
    "options": null,
    "answer": "muss",
    "accepted": [
@@ -4014,7 +4116,8 @@
    "options": null,
    "answer": "Ich brauche kein Kissen.",
    "accepted": [
-    "Ich brauche kein Kissen."
+    "Ich brauche kein Kissen.",
+    "Ich brauche keine Kissen."
    ],
    "explanationDe": "Präsens: Kein verneint ein Nomen ohne bestimmten Artikel; nicht verneint eine Eigenschaft oder Aussage.",
    "explanationEn": "Präsens: Use kein with a noun without a definite article; nicht negates a property or statement.",
@@ -4289,7 +4392,8 @@
    "options": null,
    "answer": "Das Zimmer hat keinen Spiegel.",
    "accepted": [
-    "Das Zimmer hat keinen Spiegel."
+    "Das Zimmer hat keinen Spiegel.",
+    "Das Zimmer hat keine Spiegel."
    ],
    "explanationDe": "Präsens: Kein verneint ein Nomen ohne bestimmten Artikel; nicht verneint eine Eigenschaft oder Aussage.",
    "explanationEn": "Präsens: Use kein with a noun without a definite article; nicht negates a property or statement.",
@@ -4385,7 +4489,7 @@
    "difficulty": 1,
    "order": 9,
    "questionDe": "Ich habe ___ Bruder. (kein)",
-   "questionEn": "I have no brother. (kein + der Bruder, accusative)",
+   "questionEn": "I have no brother.",
    "options": null,
    "answer": "keinen",
    "accepted": [
@@ -4484,7 +4588,7 @@
    "difficulty": 2,
    "order": 17,
    "questionDe": "Schreiben Sie den Satz (Beginnen Sie mit „Ich“): [ich / kein / Computer / haben] (Präsens)",
-   "questionEn": "Use the present tense (Präsens). Write the sentence: I have no computer. (kein + masculine noun — must inflect to keinen) Begin with “Ich”.",
+   "questionEn": "Use the present tense (Präsens). Write the sentence: I have no computer. Begin with “Ich”.",
    "options": null,
    "answer": "Ich habe keinen Computer.",
    "accepted": [
@@ -4504,7 +4608,7 @@
    "difficulty": 1,
    "order": 18,
    "questionDe": "Schreiben Sie den Satz (Beginnen Sie mit „Wir“): [wir / keine / Zeit / haben] (Präsens)",
-   "questionEn": "Use the present tense (Präsens). Write the sentence: We have no time. (kein + feminine noun, wir-form of haben) Begin with “Wir”.",
+   "questionEn": "Use the present tense (Präsens). Write the sentence: We have no time. Begin with “Wir”.",
    "options": null,
    "answer": "Wir haben keine Zeit.",
    "accepted": [
@@ -4524,7 +4628,7 @@
    "difficulty": 2,
    "order": 19,
    "questionDe": "Schreiben Sie den Satz: [wir / das Auto / kaufen / nicht] (Beginnen Sie mit „Wir“; „nicht“ steht am Satzende) (Präsens)",
-   "questionEn": "Use the present tense (Präsens). Write the sentence: We are not buying the car. (nicht after a definite direct object) Begin with “Wir”. Put “nicht” at the end of the sentence.",
+   "questionEn": "Use the present tense (Präsens). Write the sentence: We are not buying the car. Begin with “Wir”. Put “nicht” at the end of the sentence.",
    "options": null,
    "answer": "Wir kaufen das Auto nicht.",
    "accepted": [
@@ -4644,7 +4748,9 @@
    "answer": "Wer",
    "accepted": [
     "Wer",
-    "wer"
+    "wer",
+    "Welche Person",
+    "welche Person"
    ],
    "explanationDe": "Die Frage nach dem Subjekt heißt wer.",
    "hint": null,
@@ -4741,7 +4847,7 @@
    "difficulty": 1,
    "order": 7,
    "questionDe": "Morgen kommt ___ Chef.",
-   "questionEn": "Tomorrow comes ___ boss.",
+   "questionEn": "The boss is coming tomorrow.",
    "options": [
     "der",
     "den",
@@ -5086,8 +5192,8 @@
    "stage": 5,
    "difficulty": 1,
    "order": 16,
-   "questionDe": "___ Zug kommt pünktlich. (der Zug)",
-   "questionEn": "The train arrives on time. (nominative subject, definite article)",
+   "questionDe": "___ Zug kommt pünktlich. (der oder den?)",
+   "questionEn": "The train arrives on time.",
    "options": null,
    "answer": "Der",
    "accepted": [
@@ -5105,8 +5211,8 @@
    "stage": 5,
    "difficulty": 2,
    "order": 17,
-   "questionDe": "Heute arbeitet ___ Lehrer nicht. (der)",
-   "questionEn": "Today the teacher is not working. (nominative subject, unchanged article under inversion)",
+   "questionDe": "Heute arbeitet ___ Lehrer nicht. (der oder den?)",
+   "questionEn": "Today the teacher is not working.",
    "options": null,
    "answer": "der",
    "accepted": [
@@ -5125,7 +5231,7 @@
    "difficulty": 2,
    "order": 18,
    "questionDe": "___ Familie wohnt in Köln. (unser)",
-   "questionEn": "Our family lives in Cologne. (nominative subject, feminine possessive)",
+   "questionEn": "Our family lives in Cologne.",
    "options": null,
    "answer": "Unsere",
    "accepted": [
@@ -5144,7 +5250,7 @@
    "difficulty": 2,
    "order": 19,
    "questionDe": "Sie bleibt ___ Freundin. (mein)",
-   "questionEn": "She remains my friend. (nominative predicate after bleiben, possessive)",
+   "questionEn": "She remains my friend.",
    "options": null,
    "answer": "meine",
    "accepted": [
@@ -5162,8 +5268,8 @@
    "stage": 5,
    "difficulty": 1,
    "order": 20,
-   "questionDe": "Wer kommt heute? — ___ kommen heute. (wir)",
-   "questionEn": "Who is coming today? We are coming today. (nominative subject pronoun)",
+   "questionDe": "Wer kommt heute? — ___ kommen heute. (wir oder uns?)",
+   "questionEn": "Who is coming today? We are coming today.",
    "options": null,
    "answer": "Wir",
    "accepted": [
@@ -5182,7 +5288,7 @@
    "difficulty": 2,
    "order": 21,
    "questionDe": "Schreiben Sie den Satz: [der Lehrer / heute / krank / sein] (Beginnen Sie mit „Der Lehrer“) (Präsens)",
-   "questionEn": "Use the present tense (Präsens). Write the sentence: The teacher is sick today. Start with 'der Lehrer'. (nominative subject, sein) Begin with “Der Lehrer”.",
+   "questionEn": "Use the present tense (Präsens). Write the sentence: The teacher is sick today. Begin with “Der Lehrer”.",
    "options": null,
    "answer": "Der Lehrer ist heute krank.",
    "accepted": [
@@ -5202,7 +5308,7 @@
    "difficulty": 1,
    "order": 22,
    "questionDe": "Wer ist das? — Das ist ___ Kollege. (mein)",
-   "questionEn": "Who is that? That is my colleague. (nominative predicate after sein, possessive)",
+   "questionEn": "Who is that? That is my colleague.",
    "options": null,
    "answer": "mein",
    "accepted": [
@@ -5516,8 +5622,8 @@
    "stage": 4,
    "difficulty": 1,
    "order": 7,
-   "questionDe": "Ergänzen Sie: Der Balkon kostet ___ im Monat. (30; Schreiben Sie die Zahl in Worten)",
-   "questionEn": "The balcony costs 30 a month. Write the number as a word.",
+   "questionDe": "Ergänzen Sie: Die Lampe für die Küche kostet ___ Euro. (30; Schreiben Sie die Zahl in Worten)",
+   "questionEn": "The lamp for the kitchen costs 30 euros. Write the number as a word.",
    "options": null,
    "answer": "dreißig",
    "accepted": [
@@ -5557,7 +5663,7 @@
    "stage": 4,
    "difficulty": 1,
    "order": 8,
-   "questionDe": "Die Wohnung ist im 3. Stockwerk. Ergänzen Sie: Das ___ Stockwerk ist frei.",
+   "questionDe": "Die Wohnung ist im 3. Stockwerk. Schreiben Sie das Wort: Das ___ Stockwerk ist frei.",
    "questionEn": "The flat is on the 3rd floor. The third floor is free.",
    "options": null,
    "answer": "dritte",
@@ -5595,7 +5701,7 @@
    "stage": 4,
    "difficulty": 2,
    "order": 10,
-   "questionDe": "Ergänzen Sie die Ordnungszahl: Die Nachbarin hat Geburtstag. Heute ist der ___ Mai. (20.)",
+   "questionDe": "Ergänzen Sie die Ordnungszahl: Die Nachbarin hat Geburtstag. Heute ist der ___ Mai. (20.; Schreiben Sie die Zahl in Worten)",
    "questionEn": "The neighbour has her birthday. Today is the 20th of May.",
    "options": null,
    "answer": "zwanzigste",
@@ -6889,7 +6995,7 @@
    "difficulty": 2,
    "order": 2,
    "questionDe": "Schreiben Sie den Satz im Perfekt (Beginnen Sie mit „Wir“): [wir / heute / einkaufen]",
-   "questionEn": "Write the sentence in the Perfekt: We went shopping today. Start with wir. [wir / heute / einkaufen] Begin with “Wir”.",
+   "questionEn": "Write the sentence in the Perfekt: We went shopping today. Begin with “Wir”.",
    "options": null,
    "answer": "Wir haben heute eingekauft.",
    "accepted": [
@@ -6909,7 +7015,7 @@
    "difficulty": 3,
    "order": 3,
    "questionDe": "Schreiben Sie den Satz im Perfekt (Beginnen Sie mit „Ich“): [ich / früh / aufstehen]",
-   "questionEn": "Write the sentence in the Perfekt: I got up early. Start with ich. [ich / früh / aufstehen] Begin with “Ich”.",
+   "questionEn": "Write the sentence in the Perfekt: I got up early. Begin with “Ich”.",
    "options": null,
    "answer": "Ich bin früh aufgestanden.",
    "accepted": [
@@ -6946,18 +7052,18 @@
    "stage": 5,
    "difficulty": 2,
    "order": 8,
-   "questionDe": "Bilden Sie den Satz (Beginnen Sie mit „Ich“): [ich / haben / die Kartoffel / kaufen] (Perfekt)",
-   "questionEn": "Use the perfect tense (Perfekt). Build the sentence about the potato. Begin with “Ich”.",
+   "questionDe": "Bilden Sie den Satz (Beginnen Sie mit „Ich“): [ich / haben / die Kartoffeln / kaufen] (Perfekt)",
+   "questionEn": "Use the perfect tense (Perfekt). Build the sentence about the potatoes. Begin with “Ich”.",
    "options": null,
-   "answer": "Ich habe die Kartoffel gekauft.",
+   "answer": "Ich habe die Kartoffeln gekauft.",
    "accepted": [
-    "Ich habe die Kartoffel gekauft.",
-    "Ich habe die Kartoffel gekauft"
+    "Ich habe die Kartoffeln gekauft.",
+    "Ich habe die Kartoffeln gekauft"
    ],
    "explanationDe": "Perfekt: haben auf Position 2, das Partizip am Ende.",
    "hint": null,
    "minLektion": 12,
-   "explanationEn": "Requested perfect tense (Perfekt): **haben** takes position 2 and the participle goes to the end: **Ich habe die Kartoffel gekauft.**"
+   "explanationEn": "Requested perfect tense (Perfekt): **haben** takes position 2 and the participle goes to the end: **Ich habe die Kartoffeln gekauft.**"
   },
   {
    "id": "b2912ee9-51c3-551b-8c92-de9d5e10451d",
@@ -6966,7 +7072,7 @@
    "stage": 5,
    "difficulty": 2,
    "order": 9,
-   "questionDe": "Sie ___ heute lange gearbeitet. (arbeiten, Perfekt, sie = eine Person)",
+   "questionDe": "Sie ___ heute lange gearbeitet. (arbeiten, Perfekt, sie = eine Frau)",
    "questionEn": "Fill in haben for sie (she): She worked long today. (arbeiten, Perfekt)",
    "options": null,
    "answer": "hat",
@@ -7069,7 +7175,7 @@
    "stage": 5,
    "difficulty": 2,
    "order": 11,
-   "questionDe": "Korrigieren Sie nur den Fehler: „Wir haben das Fleisch kaufen.“ (Verb) (Beginnen Sie mit „Wir“)",
+   "questionDe": "Korrigieren Sie nur den Fehler im Perfekt: „Wir haben das Fleisch kaufen.“ (Verb) (Beginnen Sie mit „Wir“)",
    "questionEn": "Fix the participle. Begin with “Wir”. Write the whole sentence; change only the error. Change only the verb.",
    "options": null,
    "answer": "Wir haben das Fleisch gekauft.",
@@ -7192,7 +7298,7 @@
    "difficulty": 1,
    "order": 1,
    "questionDe": "Das ist für ___ Mann.",
-   "questionEn": "That is for ___ man.",
+   "questionEn": "That is for the man.",
    "options": [
     "den",
     "dem",
@@ -7233,7 +7339,7 @@
    "difficulty": 1,
    "order": 2,
    "questionDe": "Wir gehen durch ___ Park.",
-   "questionEn": "We walk through ___ park.",
+   "questionEn": "We are walking through the park.",
    "options": [
     "der",
     "den",
@@ -7274,7 +7380,7 @@
    "difficulty": 1,
    "order": 3,
    "questionDe": "Ich komme ohne ___ Schwester.",
-   "questionEn": "I come without ___ sister.",
+   "questionEn": "I am coming without my sister.",
    "options": [
     "meinen",
     "mein",
@@ -7334,7 +7440,7 @@
    "difficulty": 1,
    "order": 7,
    "questionDe": "Ich gehe nicht ohne ___ Freund.",
-   "questionEn": "I don't go without ___ friend.",
+   "questionEn": "I am not going without my friend.",
    "options": [
     "mein",
     "meine",
@@ -7434,8 +7540,8 @@
    "stage": 4,
    "difficulty": 1,
    "order": 13,
-   "questionDe": "Korrigieren Sie nur den Fehler: „Die Hose gefällt mich.“ (Wort mich)",
-   "questionEn": "Correct the sentence: I like the trousers. Write the whole sentence; change only the error. Change only the word “mich”.",
+   "questionDe": "Korrigieren Sie nur den Fehler: „Die Hose gefällt mich.“ (Wort mich) (Beginnen Sie mit „Die Hose“)",
+   "questionEn": "Correct the sentence: I like the trousers. Begin with “Die Hose”. Write the whole sentence; change only the error. Change only the word “mich”.",
    "options": null,
    "answer": "Die Hose gefällt mir.",
    "accepted": [
@@ -7522,7 +7628,8 @@
    "options": null,
    "answer": "Wir gehen ohne den Nachbarn.",
    "accepted": [
-    "Wir gehen ohne den Nachbarn."
+    "Wir gehen ohne den Nachbarn.",
+    "Wir gehen ohne die Nachbarn."
    ],
    "explanationDe": "Präsens: Für, ohne und durch stehen mit Akkusativ.",
    "explanationEn": "Präsens: Für, ohne and durch take the accusative.",
@@ -7654,8 +7761,8 @@
    "stage": 5,
    "difficulty": 2,
    "order": 8,
-   "questionDe": "Korrigieren Sie den Artikel: „Ana geht ohne der Schal ins Kaufhaus.“ (Beginnen Sie mit „Ana“)",
-   "questionEn": "Fix the case after the preposition. Begin with “Ana”. Write the whole sentence; change only the article.",
+   "questionDe": "Korrigieren Sie den Artikel: „Ana geht ohne der Schal ins Kaufhaus.“ (mit bestimmtem Artikel) (Beginnen Sie mit „Ana“)",
+   "questionEn": "Fix the case after the preposition. Keep the definite article. Begin with “Ana”. Write the whole sentence; change only the article.",
    "options": null,
    "answer": "Ana geht ohne den Schal ins Kaufhaus.",
    "accepted": [
@@ -7721,7 +7828,7 @@
    "difficulty": 2,
    "order": 16,
    "questionDe": "Schreiben Sie den Satz: [ich / kaufen / ein Geschenk / für / meine Mutter] (Beginnen Sie mit „Ich“) (Präsens)",
-   "questionEn": "Use the present tense (Präsens). Write the sentence: I am buying a gift for my mother. (für + accusative, feminine — no change) Begin with “Ich”.",
+   "questionEn": "Use the present tense (Präsens). Write the sentence: I am buying a gift for my mother. Begin with “Ich”.",
    "options": null,
    "answer": "Ich kaufe ein Geschenk für meine Mutter.",
    "accepted": [
@@ -7743,7 +7850,7 @@
    "difficulty": 1,
    "order": 17,
    "questionDe": "Ich habe eine Frage für ___ Lehrer. (ein Lehrer)",
-   "questionEn": "I have a question for a teacher. (für + accusative, indefinite article)",
+   "questionEn": "I have a question for a teacher.",
    "options": null,
    "answer": "einen",
    "accepted": [
@@ -7762,7 +7869,7 @@
    "difficulty": 1,
    "order": 18,
    "questionDe": "Wir laufen um ___ Stuhl. (der Stuhl)",
-   "questionEn": "We walk around the chair. (um + accusative, definite article)",
+   "questionEn": "We walk around the chair.",
    "options": null,
    "answer": "den",
    "accepted": [
@@ -7781,7 +7888,7 @@
    "difficulty": 1,
    "order": 20,
    "questionDe": "Wir gehen durch ___ Supermarkt. (der Supermarkt)",
-   "questionEn": "We walk through the supermarket. (durch + accusative, definite article)",
+   "questionEn": "We walk through the supermarket.",
    "options": null,
    "answer": "den",
    "accepted": [
@@ -7800,7 +7907,7 @@
    "difficulty": 1,
    "order": 21,
    "questionDe": "Wir laufen um ___ Schule. (die Schule)",
-   "questionEn": "We walk around the school. (um + accusative, feminine — no change from nominative)",
+   "questionEn": "We walk around the school.",
    "options": null,
    "answer": "die",
    "accepted": [
@@ -7819,7 +7926,7 @@
    "difficulty": 2,
    "order": 24,
    "questionDe": "Ich gehe nie ohne ___ Schlüssel. (mein)",
-   "questionEn": "I never leave without my key. (ohne + accusative, possessive)",
+   "questionEn": "I never leave without my key.",
    "options": null,
    "answer": "meinen",
    "accepted": [
@@ -7838,7 +7945,7 @@
    "difficulty": 2,
    "order": 25,
    "questionDe": "Schreiben Sie den Satz: [ich / fahren / nicht / ohne / mein Bruder] (Beginnen Sie mit „Ich“; „nicht“ steht vor „ohne“) (Präsens)",
-   "questionEn": "Use the present tense (Präsens). Write the sentence: I am not driving without my brother. (mein must be inflected to meinen — ohne + accusative) Begin with “Ich”. Put “nicht” before “ohne”.",
+   "questionEn": "Use the present tense (Präsens). Write the sentence: I am not driving without my brother. Begin with “Ich”. Put “nicht” before “ohne”.",
    "options": null,
    "answer": "Ich fahre nicht ohne meinen Bruder.",
    "accepted": [
@@ -8094,7 +8201,7 @@
    "difficulty": 1,
    "order": 6,
    "questionDe": "___ kostet das? — Drei Euro.",
-   "questionEn": "___ kostet das? — Three euros.",
+   "questionEn": "How much is that? — Three euros.",
    "options": [
     "Wie viel",
     "Wann",
@@ -8486,7 +8593,7 @@
    "stage": 5,
    "difficulty": 2,
    "order": 15,
-   "questionDe": "Antwort: Ich spreche Deutsch und Englisch. Frage: ___ Sprachen sprichst du?",
+   "questionDe": "Antwort: Ich spreche Deutsch und Englisch. Frage: ___ Sprachen sprichst du? (nicht „Wie viele“)",
    "questionEn": "Answer: I speak German and English. Produce the question word that asks which languages, not how many.",
    "options": null,
    "answer": "Welche",
@@ -8546,7 +8653,7 @@
    "difficulty": 2,
    "order": 19,
    "questionDe": "Schreiben Sie die Frage (Beginnen Sie mit „Wie“): [wie viele / Kinder / du / haben] (Präsens)",
-   "questionEn": "Use the present tense (Präsens). Write the sentence: How many children do you have? Start with 'wie viele'. (W-word + verb + subject order) Begin with “Wie”. Build a question.",
+   "questionEn": "Use the present tense (Präsens). Write the sentence: How many children do you have? Begin with “Wie”. Build a question.",
    "options": null,
    "answer": "Wie viele Kinder hast du?",
    "accepted": [
@@ -8566,7 +8673,7 @@
    "difficulty": 2,
    "order": 20,
    "questionDe": "Schreiben Sie die Frage (Beginnen Sie mit „Wann“): [wann / ihr / ankommen]",
-   "questionEn": "Write the sentence: When do you (pl.) arrive? Start with 'wann'. (W-word + verb + subject order, separable verb ankommen) Begin with “Wann”. Build a question.",
+   "questionEn": "Write the sentence: When do you (pl.) arrive? Begin with “Wann”. Build a question.",
    "options": null,
    "answer": "Wann kommt ihr an?",
    "accepted": [
@@ -9174,7 +9281,7 @@
    "difficulty": 2,
    "order": 6,
    "questionDe": "Schreiben Sie den Satz: [er / mit dem Zug / fahren] (Beginnen Sie mit „Er“) (Präsens)",
-   "questionEn": "Use the present tense (Präsens). Write the sentence: He goes by train. (subject: er) Begin with “Er”.",
+   "questionEn": "Use the present tense (Präsens). Write the sentence: He goes by train. Begin with “Er”.",
    "options": null,
    "answer": "Er fährt mit dem Zug.",
    "accepted": [
@@ -9194,7 +9301,7 @@
    "difficulty": 2,
    "order": 8,
    "questionDe": "Schreiben Sie den Satz (Beginnen Sie mit „Wir“): [wir / am Morgen / fernsehen]",
-   "questionEn": "Write the sentence: We watch TV in the morning. (subject: wir) Begin with “Wir”.",
+   "questionEn": "Write the sentence: We watch TV in the morning. Begin with “Wir”.",
    "options": null,
    "answer": "Wir sehen am Morgen fern.",
    "accepted": [
