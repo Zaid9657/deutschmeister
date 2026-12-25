@@ -1,0 +1,106 @@
+---
+// "Follow Ana": twelve stops on one line. A plain list in a scroller, so it works with a thumb, a
+// keyboard and a screen reader and needs no JavaScript.
+import { A11_ART } from '../../../../src/data/curricula/a11.art.js';
+import CoursePrice from '../CoursePrice.astro';
+import { ANA_STOPS, ANA_TEXT, sceneSources } from '../../data/anaStory.js';
+// `offer`: the course line below the story. Off where the course card follows directly (home pages).
+interface Props { lang?: 'en' | 'ar'; offer?: boolean; }
+const { lang = 'en', offer = true } = Astro.props;
+const w = ANA_TEXT[lang];
+const ar = lang === 'ar';
+const lesson = ar ? '/course/a1.1/l/1?ui=ar' : '/course/a1.1/l/1';
+// Plain on both pages: the Arabic build turns it into /ar/courses/a1-1/ (the page exists only after it).
+const course = '/courses/a1-1/';
+const pad = (n) => String(n).padStart(2, '0');
+---
+<section class="ana" aria-labelledby="ana-h">
+  <div class="c4-wrap ana-head">
+    <h2 id="ana-h">{w.title[0]}<br /><span>{w.title[1]}</span></h2>
+    <p>{w.lead}</p>
+  </div>
+  <div class="ana-scroll" tabindex="0" role="group" aria-label={w.scenes}>
+    <ol class="ana-track">
+      {ANA_STOPS.map((s) => {
+        const art = A11_ART.situations[`a1.1-l${pad(s.nr)}`];
+        const img = sceneSources(art.src);
+        return (
+          <li class:list={['ana-stop', s.nr === 1 && 'is-open']}>
+            <img src={img.small} srcset={img.srcset} sizes="(max-width: 800px) 76vw, 340px" width="1168" height="880" alt="" loading="lazy" decoding="async" />
+            <span class="ana-dot" aria-hidden="true"></span>
+            <p class="ana-place"><b><bdi dir="ltr">{s.nr} / {ANA_STOPS.length}</bdi></b> {ar ? s.placeAr : s.place}</p>
+            <p class="ana-line" lang="de" dir="ltr" translate="no">{s.line}</p>
+            <p class="ana-en">{ar ? s.ar : s.en}</p>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+  <div class="c4-wrap ana-foot">
+    <a class="c4-button" href={lesson} data-track="course_selected" data-track-level="a1.1" data-track-surface="ana_line">{w.start} <span aria-hidden="true">{w.arrow}</span></a>
+    <div class="ana-move" data-ana-move hidden>
+      <button type="button" data-step="-1" aria-label={w.previous}><span aria-hidden="true">{ar ? '→' : '←'}</span></button>
+      <button type="button" data-step="1" aria-label={w.next}><span aria-hidden="true">{w.arrow}</span></button>
+    </div>
+  </div>
+  {offer && <div class="c4-wrap ana-offer">
+    <p><strong>{w.offer}</strong> {w.offerMore} <CoursePrice level="a1.1" language={lang} /></p>
+    <a class="c4-button c4-button-outline" href={course} data-track="course_selected" data-track-level="a1.1" data-track-surface="ana_line_course">{w.course} <span aria-hidden="true">{w.arrow}</span></a>
+  </div>}
+</section>
+
+<script>
+  // Two arrows for the strip: without them little on a phone says that it moves sideways.
+  for (const section of document.querySelectorAll<HTMLElement>('.ana')) {
+    const scroller = section.querySelector<HTMLElement>('.ana-scroll');
+    const stop = section.querySelector<HTMLElement>('.ana-stop');
+    const move = section.querySelector<HTMLElement>('[data-ana-move]');
+    if (!scroller || !stop || !move) continue;
+    const buttons = [...move.querySelectorAll<HTMLButtonElement>('button')];
+    const forward = getComputedStyle(scroller).direction === 'rtl' ? -1 : 1;
+    const update = () => {
+      const at = Math.abs(scroller.scrollLeft);
+      buttons[0].disabled = at < 8;
+      buttons[1].disabled = at > scroller.scrollWidth - scroller.clientWidth - 8;
+    };
+    for (const button of buttons) button.addEventListener('click', () => {
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      scroller.scrollBy({ left: Number(button.dataset.step) * forward * stop.offsetWidth, behavior: calm ? 'auto' : 'smooth' });
+    });
+    scroller.addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    move.hidden = false;
+    update();
+  }
+</script>
+
+<style>
+.ana { scroll-margin-top: 4rem; padding-block: clamp(2.5rem, 6vw, 4.5rem); background: theme('colors.siegel.wash'); overflow: hidden; }
+.ana-head { display: grid; gap: 1rem 4rem; grid-template-columns: 1fr 1fr; align-items: end; margin-bottom: 2rem; }
+.ana-head p { max-width: 34rem; font-size: 1.05rem; line-height: 1.55; color: theme('colors.graphite'); }
+.ana-scroll { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: theme('colors.siegel.DEFAULT') transparent; padding-bottom: 1rem; }
+.ana-scroll:focus-visible { outline: 3px solid theme('colors.siegel.DEFAULT'); outline-offset: -3px; }
+.ana-track { --edge: max(2.5rem, calc((100vw - 80rem) / 2)); position: relative; display: flex; width: max-content; margin: 0; padding: 0; padding-inline: var(--edge); list-style: none; }
+.ana-stop { position: relative; width: min(76vw, 21.25rem); padding-inline-end: 1.5rem; scroll-snap-align: start; scroll-margin-inline-start: var(--edge); }
+.ana-stop img { display: block; width: 100%; height: auto; aspect-ratio: 1168 / 880; object-fit: cover; border-radius: 1.25rem; }
+.ana-offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid theme('colors.rule'); }
+.ana-offer p { max-width: 44rem; font-size: 1.05rem; line-height: 1.55; }
+/* The line: one piece per stop, so it can never miss a dot. */
+.ana-stop::before { content: ''; position: absolute; inset-inline: 0; top: calc((min(76vw, 21.25rem) - 1.5rem) * 880 / 1168 + 1.7rem); height: 4px; background: theme('colors.siegel.DEFAULT'); }
+.ana-stop:last-child::before { inset-inline-end: calc(100% - 1rem); }
+.ana-dot { position: relative; display: block; width: 1.4rem; height: 1.4rem; margin-block: 1.1rem .8rem; border: 4px solid theme('colors.siegel.DEFAULT'); border-radius: 50%; background: theme('colors.white'); }
+.is-open .ana-dot { background: theme('colors.coral'); }
+.ana-place { font-size: .85rem; font-weight: 700; color: theme('colors.siegel.deep'); }
+.ana-place b { margin-inline-end: .3rem; }
+.ana-line { margin-top: .3rem; font-family: theme('fontFamily.display'); font-weight: 650; font-size: 1.3rem; line-height: 1.22; letter-spacing: -.015em; color: theme('colors.ink'); text-align: start; }
+.ana-en { margin-top: .4rem; font-size: 1rem; line-height: 1.45; color: theme('colors.graphite'); }
+.ana-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+.ana-move:not([hidden]) { display: flex; gap: .5rem; }
+.ana-move button { width: 48px; height: 48px; border: 2px solid theme('colors.siegel.DEFAULT'); border-radius: 50%; background: theme('colors.white'); color: theme('colors.siegel.deep'); font-size: 1.2rem; font-weight: 800; }
+.ana-move button:disabled { opacity: .35; }
+:global([dir='rtl']) .ana-line { text-align: right; }
+@media (max-width: 800px) {
+  .ana-head { grid-template-columns: 1fr; margin-bottom: 1.4rem; }
+  .ana-track { --edge: 1rem; }
+}
+</style>
