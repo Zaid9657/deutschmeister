@@ -86,7 +86,7 @@ export default function SupportRequestForm({ initialCategory = 'technical' }) {
     }
   };
 
-  const inputCls = 'w-full rounded-lg border border-rule bg-white px-3 py-2 text-sm text-ink focus:border-siegel focus:outline-none';
+  const inputCls = 'w-full rounded-lg border border-rule bg-white px-3 py-2 text-base text-ink focus:border-siegel focus:outline-none';
   return (
     <div>
       {done ? <p className="mb-3 rounded-lg bg-siegel-wash px-3 py-2 text-sm text-siegel-deep">Danke — Ihre Anfrage {done} ist eingegangen. Wir antworten per E-Mail.</p> : null}

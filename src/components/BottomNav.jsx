@@ -44,7 +44,7 @@ const englishLabels = { home: 'Home', course: 'Course', library: 'Library', exam
 // that render the footer, so no paper band shows under it on a phone.
 const buildTabs = ({ hasAccess, courseHome }) => {
   const course = { key: 'course', label: 'Kurs', href: courseHome, Icon: Route };
-  const home = { key: 'home', label: 'Home', href: '/dashboard', Icon: LayoutDashboard };
+  const home = { key: 'home', label: 'Start', href: '/dashboard', Icon: LayoutDashboard };
   return [
     ...(hasAccess ? [home, course] : [course]),
     { key: 'library', label: 'Material', href: '/#free-library', Icon: Library, fullLoad: true },

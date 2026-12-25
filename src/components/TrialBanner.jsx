@@ -31,7 +31,9 @@ const TrialBanner = () => {
   const now = Date.now();
   const endsMs = new Date(trialEndsAt).getTime();
   if (!Number.isFinite(endsMs)) return null;
-  if (endsMs <= now) return <TrialReturnCard key={user.id} banner courseHome={chromeFor(location.pathname) === 'course'} />;
+  // The course page already leads with the free next step (the review first) and names its price:
+  // there the card would only push both below the screen of a phone.
+  if (endsMs <= now) return chromeFor(location.pathname) === 'course' ? null : <TrialReturnCard key={user.id} banner />;
   if (dismissed) return null;
 
   const msRemaining = endsMs - now;
@@ -68,7 +70,8 @@ const TrialBanner = () => {
   } else {
     urgency = 'normal';
     icon = <Zap className="w-4 h-4 flex-shrink-0 text-siegel" aria-hidden="true" />;
-    message = `You have ${daysRemaining} days of full access remaining.`;
+    // The trial opens the AI tools; the paid lessons stay closed, so never "full access".
+    message = `Your AI practice trial has ${daysRemaining} days left.`;
     bandClass = 'bg-siegel-wash text-siegel-deep border-b border-rule';
     dismissClass = 'text-siegel-deep hover:bg-siegel/10';
   }
@@ -82,7 +85,7 @@ const TrialBanner = () => {
       <div className="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2 text-sm font-semibold min-w-0">
           {icon}
-          <span className="truncate">{message}</span>
+          <span className="leading-snug">{message}</span>
         </div>
 
         <div className="flex items-center gap-3 flex-shrink-0">

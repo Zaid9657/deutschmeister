@@ -58,7 +58,7 @@ export default function CouponField({ onApplied, productKey, isGerman = false })
   return (
     <form onSubmit={check} className="flex flex-wrap items-center gap-2">
       <label className="sr-only" htmlFor="coupon-code">{isGerman ? 'Gutscheincode' : 'Coupon code'}</label>
-      <input id="coupon-code" value={code} onChange={(e) => { requestRef.current += 1; setCode(e.target.value.toUpperCase()); setResult(null); onApplied?.(null); }} placeholder={isGerman ? 'Gutscheincode' : 'Coupon code'} className="w-44 rounded-lg border border-rule bg-white px-3 py-2 font-data text-sm uppercase text-ink focus:border-siegel focus:outline-none" maxLength={32} />
+      <input id="coupon-code" value={code} onChange={(e) => { requestRef.current += 1; setCode(e.target.value.toUpperCase()); setResult(null); onApplied?.(null); }} placeholder={isGerman ? 'Gutscheincode' : 'Coupon code'} className="w-44 rounded-lg border border-rule bg-white px-3 py-2 font-data text-base uppercase text-ink focus:border-siegel focus:outline-none" maxLength={32} />
       <Button type="submit" variant="secondary" size="sm" disabled={busy || !code.trim() || !productKey}>{busy ? '…' : isGerman ? 'Prüfen' : 'Apply'}</Button>
       {result ? <span className={`text-sm ${result.ok ? 'text-siegel-deep' : 'text-graphite'}`}>{result.ok ? couponAppliedLine(result, isGerman) : result.message}</span> : null}
     </form>
