@@ -1,10 +1,7 @@
 // Public chapter headings and unit counts from the released course plans. No exercises or answer keys.
+// The name, picture and description of a course are not here: src/data/courseGuide.js is their only place.
 export const outlines = {
   "a2.1": {
-    "headline": "Make arrangements",
-    "summary": "Change an appointment, explain a problem at home and ask a pharmacist to repeat an instruction.",
-    "image": "scene-doctor",
-    "alt": "A visit to a medical practice",
     "units": 22,
     "lessons": [
       "Der Termin passt nicht mehr",
@@ -22,10 +19,6 @@ export const outlines = {
     ]
   },
   "a2.2": {
-    "headline": "Handle letters and requests",
-    "summary": "Check a delivery, find a deadline in a letter and write to the town office to change a date.",
-    "image": "cando-flat",
-    "alt": "A learner outside a city apartment",
     "units": 28,
     "lessons": [
       "Im Sprachcafé",
@@ -43,10 +36,6 @@ export const outlines = {
     ]
   },
   "b1.1": {
-    "headline": "Make a case for your choice",
-    "summary": "Compare course timetables and costs, divide up work with a team and explain a change of travel plans.",
-    "image": "scene-work",
-    "alt": "A conversation at work",
     "units": 30,
     "lessons": [
       "Neu im Team",
@@ -64,10 +53,6 @@ export const outlines = {
     ]
   },
   "b1.2": {
-    "headline": "Compare different accounts",
-    "summary": "Put events in order, question a claim about a cause and explain your view in a discussion about local transport.",
-    "image": "cando-chat",
-    "alt": "People discussing their plans",
     "units": 37,
     "lessons": [
       "Das sehe ich anders",
@@ -85,10 +70,6 @@ export const outlines = {
     ]
   },
   "b2.1": {
-    "headline": "Report and respond",
-    "summary": "Pass on a message without overstating it. Weigh objections, defend a recommendation and change your tone for different readers.",
-    "image": "scene-work",
-    "alt": "Colleagues sharing ideas",
     "units": 39,
     "lessons": [
       "Homeoffice oder Büro? Zwei Positionen im Team",
@@ -106,10 +87,6 @@ export const outlines = {
     ]
   },
   "b2.2": {
-    "headline": "Negotiate a compromise",
-    "summary": "Compare three sources, lead a meeting and negotiate terms. Turn a formal document into a clear explanation for two audiences.",
-    "image": "pricing-hero",
-    "alt": "A learner reviewing notes",
     "units": 39,
     "lessons": [
       "Drei Quellen, ein Überblick: Die Vier-Tage-Woche im Planungsbüro",

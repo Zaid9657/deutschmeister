@@ -22,20 +22,16 @@ import {
 } from './pricing.js';
 import {
   LEVELS, LEVEL_COUNT, PRO_DAILY_LIMIT, PRO_WRITING_EVALUATIONS_PER_MONTH,
-  ANON_DAILY_LIMIT, FREE_DAILY_LIMIT, FREE_LEKTION_LABEL, READING_LESSON_COUNTS_BY_LEVEL, PLACEMENT_TEST_MINUTES,
+  ANON_DAILY_LIMIT, FREE_DAILY_LIMIT, FREE_LESSON_LABEL, PLACEMENT_TEST_MINUTES,
 } from './marketing.js';
 import { outlines } from './courseOutlines.js';
-import { COURSE_CONTENTS, GUIDED_PLANS, LEVEL_OUTCOME_EN, levelToSlug } from './courseContents.js';
+import { COURSE_CONTENTS, LEVEL_OUTCOME_EN, SITUATIONAL_COURSES, levelToSlug } from './courseContents.js';
 
 /** The free first stop. Its course needs no account (src/config/freeTier.js). */
 export const FREE_LEVEL = 'a1.1';
 
 /** The door every "start free" link uses (tests/astro-course-front-door.test.mjs). */
 export const FREE_COURSE_HREF = '/course/a1.1';
-
-const hours = (minutes) => Math.round(minutes / 60);
-/** Planned minutes per plan day, rounded to 5. */
-export const minutesPerDay = (plan) => Math.round(plan.minutes / plan.days / 5) * 5;
 
 /**
  * One station per sub-level, ladder order.
@@ -57,7 +53,7 @@ export const STATIONS = ALL_LEVELS.map((level, index) => {
     productKey: course ? course.key : null,
     get price() { return course ? currentPrice(level) : null; },
     get priceLabel() { return course ? coursePriceLine(level) : null; },
-    plan: outlines[level] ? { chapters: outlines[level].lessons.length, units: outlines[level].units } : GUIDED_PLANS[level] || null,
+    plan: outlines[level] ? { chapters: outlines[level].lessons.length, units: outlines[level].units } : SITUATIONAL_COURSES[level] || null,
     contents: COURSE_CONTENTS[level],
     coursePage: `/courses/${levelToSlug(level)}/`,
     index,
@@ -76,13 +72,12 @@ export const stationStatusLine = (station) => {
   return `Pay once · this course, yours to keep`;
 };
 
-/** What one level's guided plan is, in one honest line. */
+/** What one level's course is, in one honest line. */
 export const planLine = (station) => {
   if (!station.plan) return null;
-  if (station.plan.chapters) return `${station.plan.chapters} chapters and ${station.plan.units} units, with four checkpoints and a final test.`;
-  const c = station.contents;
-  const test = c && c.finalTest ? ', ending in an adapted course assessment (scope and course pass rule on the course page)' : '';
-  return `A ${station.plan.days}-day guided plan: ${station.plan.steps} steps, about ${hours(station.plan.minutes)} hours of practice${test}.`;
+  const { chapters, units, lessons, checkpoints } = station.plan;
+  if (chapters) return `${chapters} chapters and ${units} units, with four checkpoints and a final test.`;
+  return `${lessons} lessons, ${checkpoints} checkpoints and a final test.`;
 };
 
 /**
@@ -94,12 +89,11 @@ export const planLine = (station) => {
 export const ticketLines = (level) => {
   const s = stationFor(level);
   if (!s || s.status !== 'ticket') return [];
-  const c = s.contents;
   return [
     {
       key: 'plan',
       title: `${s.code}, yours to keep`,
-      body: s.plan?.chapters ? planLine(s) : `${planLine(s)} Grammar with exercises, ${READING_LESSON_COUNTS_BY_LEVEL[s.level]} reading lessons, ${c.listening.length} listening sets with ${c.listeningQuestions} questions, ${c.words} words for review and ${c.missions} speaking missions.`,
+      body: s.plan?.chapters ? planLine(s) : `${planLine(s)} The course stays yours. AI Practice is included for ${COURSE_PRO_DAYS} days.`,
       removes: 'guessing what to study next.',
     },
     {
@@ -111,7 +105,7 @@ export const ticketLines = (level) => {
     {
       key: 'terms',
       title: 'One payment. No subscription.',
-      body: `Nothing renews and nothing is charged again. When the ${COURSE_PRO_DAYS} days end, ${s.code} stays yours and the AI tools return to the free allowance.`,
+      body: `Nothing renews and nothing is charged again. When the ${COURSE_PRO_DAYS} days end, ${s.code} stays yours and AI Practice goes back to the free allowance.`,
       removes: 'paying every month for a level you finish once.',
     },
     {
@@ -139,7 +133,7 @@ export const PRO_OFFER = {
 };
 
 /** A one-line, derived comparison the ticket may carry: AI Practice alone, per month. */
-export const proAloneLine = () => 'New AI Practice subscriptions are off sale. Each course includes its own AI tools window.';
+export const proAloneLine = () => 'New AI Practice subscriptions are off sale. Each course includes its own days of AI Practice.';
 
 /** The separate telc B1 exam course (its own page). */
 export const EXAM_COURSE = EXAM_COURSES.telc_b1_komplett;
@@ -186,23 +180,24 @@ export const FIT_CHOICES = [
  * The route for visitors already past A2: the B1/B2 stations are Im Bau.
  * No price for the telc B1 course: this copy renders on the homepage, /courses/,
  * /pricing/ and the level-test result whatever its sale switch says, and until
- * 2026-10-25 it quoted the package on all four while it was off sale. Its page
- * (linked below) states the price and whether it can be bought
+ * 2026-10-25 it quoted the package on all four while it was off sale. The link
+ * goes to the telc B1 exam page, which lists what can be used today; the
+ * package's own page is no destination for a new visitor while it is off sale
  * (tests/telc-pilot-gate.test.mjs, scripts/check-built-html.mjs).
  */
 export const EXAM_ROUTE = {
   title: 'Looking ahead to B1 or B2?',
-  body: "Choose any of the eight levels from A1.1 to B2.2. Try the first lesson of A1.1 for free. Each course is a separate one-time purchase. The separate telc B1 package is not on sale.",
+  body: "Choose any of the eight levels from A1.1 to B2.2. From A2.1 on, you can try the first part of every course for free. Each course is a separate one-time purchase. The separate telc B1 package is not on sale.",
   links: [
     { label: 'See courses', href: '/courses/' },
     { label: 'Exam routes · DE', href: '/pruefung/', lang: 'de' },
-    { label: 'telc B1 course · DE', href: '/telc-b1-komplettvorbereitung/', lang: 'de' },
+    { label: 'telc B1 practice · DE', href: '/pruefung/telc-b1/', lang: 'de' },
   ],
 };
 
 /** What the free first stop includes (no account). */
 export const FREE_STOP_LINES = [
-  `${FREE_LEKTION_LABEL} of ${STATIONS[0].code} is free, with no account`,
+  `${FREE_LESSON_LABEL} of the ${STATIONS[0].code} course: free, with no account`,
   `Sentence X-Ray: ${ANON_DAILY_LIMIT} free analysis a day`,
   `The grammar explanations of all ${LEVEL_COUNT} levels, to read`,
 ];
@@ -215,23 +210,23 @@ export const FREE_STOP_LINES = [
 export const OFFER_FAQ = [
   {
     q: 'I don’t know my level. Where should I start?',
-    a: `Start with A1.1 if you are a beginner, or take the free ${PLACEMENT_TEST_MINUTES}-minute level test. Lektion 1 of A1.1 is free, so you can try it and move up if it feels easy.`,
+    a: `Start with A1.1 if you are a beginner, or take the free ${PLACEMENT_TEST_MINUTES}-minute level test. The first ${STATIONS[0].code} lesson is free, so you can try it and move up if it feels easy.`,
   },
   {
     q: 'What does buying a level give me, exactly?',
-    a: `That level for good, with its guided plan, exercises, reading, listening, vocabulary and final test, plus ${COURSE_PRO_DAYS} days of AI Practice. One payment, nothing renews.`,
+    a: `That level for good, with its lessons, exercises, reading, listening, vocabulary and final test, plus ${COURSE_PRO_DAYS} days of AI Practice. One payment, nothing renews.`,
   },
   {
     q: `What happens when the ${COURSE_PRO_DAYS} days of AI Practice end?`,
-    a: `The level you bought stays open. The AI tools go back to the free allowance (Sentence X-Ray: ${FREE_DAILY_LIMIT} a day). Nothing renews automatically.`,
+    a: `The level you bought stays open. AI Practice goes back to the free allowance (Sentence X-Ray: ${FREE_DAILY_LIMIT} a day). Nothing renews automatically.`,
   },
   {
     q: 'Does one purchase open other courses?',
-    a: `Each course purchase opens that course only, including its lessons, checkpoints, final test, review and certificate. It includes ${COURSE_PRO_DAYS} days of AI tools. Existing subscriptions and older purchases keep their current access.`,
+    a: `Each course purchase opens that course only, including its lessons, checkpoints, final test, review and certificate. It includes ${COURSE_PRO_DAYS} days of AI Practice. Existing subscriptions and older purchases keep their current access.`,
   },
   {
-    q: 'How much AI practice do I get?',
-    a: `The AI tools are metered so they stay fast: on AI Practice, and during a ticket’s ${COURSE_PRO_DAYS} days, AI speaking practice, ${PRO_WRITING_EVALUATIONS_PER_MONTH} writing feedbacks a month and ${PRO_DAILY_LIMIT} Sentence X-Ray analyses a day.`,
+    q: 'How much AI Practice do I get?',
+    a: `AI Practice has limits so that it stays fast. During the ${COURSE_PRO_DAYS} days included with a course you get AI speaking practice, ${PRO_WRITING_EVALUATIONS_PER_MONTH} writing feedbacks a month and ${PRO_DAILY_LIMIT} Sentence X-Ray analyses a day.`,
   },
   {
     q: 'I’m nervous about speaking.',
@@ -239,7 +234,7 @@ export const OFFER_FAQ = [
   },
   {
     q: 'I only have a little time each day.',
-    a: `A plan day is about ${minutesPerDay(GUIDED_PLANS['a1.2'])} minutes, split into short steps, and your place in the plan is saved after every finished step. Fewer minutes a day simply means more days.`,
+    a: `In A1.1 and A1.2 a lesson takes about ${SITUATIONAL_COURSES['a1.2'].minutes.lo} to ${SITUATIONAL_COURSES['a1.2'].minutes.hi} minutes (our estimate). You can stop after each part.`,
   },
   {
     q: 'Who do I contact if something goes wrong?',

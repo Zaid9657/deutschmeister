@@ -30,6 +30,7 @@
   "questions": [
     {
       "id": "A1-001",
+      "sample": true,
       "level": "A1",
       "sublevel": "A1.1",
       "type": "grammar",
