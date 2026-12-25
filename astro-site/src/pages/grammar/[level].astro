@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import { getTopicsForLevel, SUB_LEVELS, LEVEL_META } from '../../lib/grammar.js';
 import { ORGANIZATION, SITE_PUBLISHED } from '../../lib/siteMeta.js';
+import CourseLine from '../../components/concept/CourseLine.astro';
 import '../../styles/global.css';
 
 export async function getStaticPaths() {
@@ -62,8 +63,10 @@ const LEVEL_CHIP =
   'rounded-pill bg-siegel-wash px-2.5 py-1 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel-deep';
 const CARD_INTERACTIVE =
   'rounded-xl border border-rule bg-white transition-transform duration-feedback ease-out-strong active:translate-y-px active:shadow-none';
+// Path links are small text with a full-size target (44 px high).
+const CRUMB = 'inline-flex min-h-11 min-w-6 items-center transition-colors hover:text-siegel-deep';
 const CHIP_PRESSABLE =
-  'rounded-pill border border-rule bg-white px-3 py-1.5 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel-deep transition-transform duration-feedback ease-out-strong hover:border-siegel active:translate-y-px active:shadow-none';
+  'inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill border border-rule bg-white px-4 font-data text-sm font-bold text-siegel-deep transition-transform duration-feedback ease-out-strong hover:border-siegel active:translate-y-px active:shadow-none';
 ---
 
 <Layout title={title} description={description} canonical={`https://deutsch-meister.de/grammar/${level}/`} jsonLd={jsonLd} lang="en">
@@ -73,10 +76,10 @@ const CHIP_PRESSABLE =
     <section class="relative" aria-labelledby="level-h">
       <div class="relative mx-auto max-w-4xl px-5 pt-10 pb-10 sm:pt-14">
         <!-- Breadcrumb -->
-        <nav class="hero-line mb-8 flex items-center gap-2 font-data text-[0.8125rem] text-graphite" aria-label="Breadcrumb" style="--d:0ms">
-          <a href="https://deutsch-meister.de/" class="transition-colors hover:text-siegel-deep">Home</a>
+        <nav class="hero-line mb-5 flex flex-wrap items-center gap-x-2 font-data text-sm text-graphite" aria-label="Breadcrumb" style="--d:0ms">
+          <a href="https://deutsch-meister.de/" class={CRUMB}>Home</a>
           <span>/</span>
-          <a href="/grammar/" class="transition-colors hover:text-siegel-deep">Grammar</a>
+          <a href="/grammar/" class={CRUMB}>Grammar</a>
           <span>/</span>
           <span class="font-semibold text-ink">{meta.label}</span>
         </nav>
@@ -136,6 +139,8 @@ const CHIP_PRESSABLE =
           </a>
         ))}
       </div>
+
+      <CourseLine level={level} />
 
       <!-- Level navigation -->
       <div class="reveal mt-12 border-t border-rule pt-8">

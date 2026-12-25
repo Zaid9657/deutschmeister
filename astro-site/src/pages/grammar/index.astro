@@ -59,7 +59,7 @@ const jsonLd = [
 // Playful Depth vocabulary (docs/design/playbook.md). Level codes are data, so
 // they wear the `label` chip — never a level colour (rule 1: colour means case).
 const BTN =
-  'inline-flex items-center justify-center gap-2 rounded-xl text-base font-bold transition-transform duration-feedback ease-out-strong select-none';
+  'inline-flex items-center justify-center gap-2 rounded-pill text-base font-bold transition-transform duration-feedback ease-out-strong select-none';
 const BTN_PRIMARY = `${BTN} bg-siegel px-7 py-3.5 text-white hover:bg-siegel-lift active:translate-y-px active:shadow-none`;
 const LEVEL_CHIP =
   'rounded-pill bg-siegel-wash px-2.5 py-1 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel-deep';
@@ -141,7 +141,7 @@ const H2 = 'font-display text-dm-section sm:text-dm-section-wide';
                     </div>
                     <span
                       id="gm-hero-btn"
-                      class="btn-shimmer relative hidden flex-shrink-0 select-none items-center justify-center gap-2 overflow-hidden rounded-xl bg-siegel px-7 py-3.5 text-base font-bold text-white transition-transform duration-feedback ease-out-strong group-hover:bg-siegel-lift group-active:translate-y-px group-active:shadow-none sm:inline-flex"
+                      class="btn-shimmer relative hidden flex-shrink-0 select-none items-center justify-center gap-2 overflow-hidden rounded-pill bg-siegel px-7 py-3.5 text-base font-bold text-white transition-transform duration-feedback ease-out-strong group-hover:bg-siegel-lift group-active:translate-y-px group-active:shadow-none sm:inline-flex"
                       data-atropos-offset="8"
                     >
                       <span id="gm-hero-btn-label" class="relative z-10">Start learning</span>
@@ -219,7 +219,7 @@ const H2 = 'font-display text-dm-section sm:text-dm-section-wide';
         </p>
         <div class="reveal mt-8" style="--rd:160ms">
           <a href={onsiteHref('signup', 'grammar', 'index')} class={BTN_PRIMARY}>
-            Start free — includes {TRIAL_DAYS} days of AI Practice
+            Create a free account — includes {TRIAL_DAYS} days of AI Practice
           </a>
         </div>
       </div>
