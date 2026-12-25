@@ -19,6 +19,7 @@ import LanguageNotice from '../../components/LanguageNotice.astro';
 import { ORGANIZATION } from '../../lib/siteMeta.js';
 import { GUIDES, guideReadingMinutes, guideUrl } from '../../data/guides/index.js';
 import { onsiteHref } from '../../lib/onsiteLinks.js';
+import { PLACEMENT_TEST_MINUTES } from '../../data/marketing.js';
 
 const title = 'Leitfäden für deutsche Sprachprüfungen | DeutschMeister';
 const description =
@@ -117,7 +118,7 @@ const CARD_INTERACTIVE =
         <p class="mt-3 text-[0.9375rem] leading-[1.7] text-graphite">
           Unsicher, wo Sie gerade stehen? Der
           <a href={onsiteHref('levelTest', 'leitfaden', 'index')} class="font-bold text-siegel transition-colors hover:text-siegel-deep">kostenlose Einstufungstest</a>
-          gibt Ihnen eine erste Orientierung zu Ihrem Niveau in wenigen Minuten.
+          gibt Ihnen in etwa {PLACEMENT_TEST_MINUTES} Minuten eine erste Orientierung zu Ihrem Niveau.
         </p>
       </section>
 
