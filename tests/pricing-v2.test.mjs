@@ -94,7 +94,7 @@ test('course access copy guard rejects both languages and preserves explicit sub
   for (const text of [
     'Existing subscribers keep their current course access.',
     'Manage or cancel your subscription', 'Your last subscription payment failed.',
-    'One payment. No subscription.', 'Each course includes 90 days of AI tools.',
+    'One payment. No subscription.', 'Each course includes 90 days of AI Practice.',
   ]) assert.equal(obsoleteAccessClaim(text), null, text);
 });
 
@@ -344,8 +344,10 @@ test('a static page left open across midnight updates both displayed price and e
   assert.equal(JSON.parse(schema.textContent).offers.price, '20.00');
   for (const node of compact) {
     const level = node.dataset.coursePriceDisplay;
-    assert.deepEqual(node.children.map(el => el.textContent), ['€' + launchPrice(level), '€' + regularPrice(level)]);
-    assert.match(node.until.textContent, /31 Jan 2027/);
+    // One amount: the price charged now. The later price is said in the sentence with its date and is
+    // never a struck-through amount, which reads as a price the course used to have.
+    assert.deepEqual(node.children.map(el => el.textContent), ['€' + launchPrice(level)]);
+    assert.equal(node.until.textContent, `Launch price until 31 January 2027, then ${pricing.eur(regularPrice(level))} from 1 February 2027. `);
   }
   clock = end + 1000;
   timers.shift()();

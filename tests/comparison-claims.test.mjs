@@ -166,13 +166,13 @@ test('the status symbols are read from the learner\'s side: ad-free is never a r
 
 test('"Was drin ist" counts what the product contains, and the page claims no fresher date than its data', () => {
   // 480 is dialogue LINES (marketing.js LISTENING_DIALOGUE_COUNT); a tile may
-  // show it only labelled as lines. The podcast tile waits for the owner's 24
-  // vs 14 decision. The Stand stamp dates the competitor data, not our counts.
+  // show it only labelled as lines. No podcast tile: 24 were claimed, 14 were
+  // published. The Stand stamp dates the competitor data, not our counts.
   const stats = page.match(/const STATS = \[([\s\S]*?)\];/);
   assert.ok(stats, 'the STATS block of vergleich/[slug].astro');
   for (const line of stats[1].split('\n').filter((l) => l.includes('value:'))) {
     if (/LISTENING_DIALOGUE_COUNT/.test(line)) assert.match(line, /Dialogzeilen/, `480 dialogue lines labelled as dialogues: ${line.trim()}`);
-    assert.doesNotMatch(line, /PODCAST_EPISODE_COUNT/, 'the podcast tile is back before the owner settled the count');
+    assert.doesNotMatch(line, /PODCAST|Folgen/i, 'a typed podcast count is back');
   }
   assert.ok(LISTENING_DIALOGUE_COUNT > 0);
   const section = page.match(/Was drin ist<\/p>([\s\S]*?)<\/section>/);

@@ -11,14 +11,17 @@ test('desktop navigation uses accessible native disclosures in both renderers', 
   const spa = read('src/components/Navbar.jsx'); const astro = read('astro-site/src/layouts/Layout.astro');
   for (const source of [spa, astro]) {
     assert.match(source, /c4-nav-dropdown/); assert.match(source, /<summary>/);
-    assert.match(source, /Try A1\.1 Lektion 1 free/); assert.match(source, /NAV_GROUPS/);
+    assert.match(source, /NAV_GROUPS/);
   }
+  // English text says "lesson"; the app's menu may still carry the German word.
+  assert.match(astro, /Try A1\.1 lesson 1 free/); assert.doesNotMatch(astro, /Lektion 1/);
+  assert.match(spa, /Try A1\.1 (?:Lektion|lesson) 1 free/);
   assert.match(spa, /aria-expanded=\{isOpen\}/); assert.match(astro, /<details class="c4-mobile-menu"/);
 });
 
 test('pricing separates the free lesson, paid course and preserved billing', () => {
   const pricing = read('astro-site/src/pages/pricing.astro');
-  assert.match(pricing, /Lektion 1 of A1.1 is free/);
+  assert.match(pricing, /The first A1\.1 lesson is free, with no account needed/);
   assert.match(pricing, /FREE_COURSE_HREF/);
   assert.match(pricing, /Each purchase opens that course only/);
   assert.match(pricing, /Manage or cancel your subscription/);
@@ -27,7 +30,10 @@ test('pricing separates the free lesson, paid course and preserved billing', () 
 test('signup describes the trial without presenting A1.1 as account-gated', () => {
   const signup = read('src/pages/SignupPage.jsx');
 
-  assert.match(signup, /Try A1\.1 Lektion 1 free\. Try AI Practice for \{TRIAL_DAYS\} days/);
+  // The headline gives the true reasons for an account; the free lesson needs none, so the
+  // headline must not offer it (it has its own door under the form).
+  assert.match(signup, /Keep your progress on every device\. Try AI Practice for \{TRIAL_DAYS\} days/);
+  assert.doesNotMatch(signup, /Try A1\.1 Lektion 1 free\. Try AI Practice/);
   assert.doesNotMatch(signup, /All \$\{LEVEL_COUNT\} levels/);
   assert.match(signup, /Buy each course separately/);
   // The way out opens the free course itself (tests/free-door.test.mjs).

@@ -250,7 +250,7 @@ test('a certificate cannot render its completion claim or print action while pro
 // MAJOR 5 (2026-11-25): a guest read „wird geprüft …" for ever, in German under English chrome, and the
 // certificate carried the day it was opened.
 test('a guest on the certificate page is told why and gets a way on, in the chrome language', async () => {
-  for (const [lang, said, other] of [['de', /Melden Sie sich an/, /Sign in/], ['en', /Sign in to open it/, /Melden|Anmelden|Kursfortschritt/]]) {
+  for (const [lang, said, other] of [['de', /Melden Sie sich an/, /Sign in|Log in/], ['en', /Log in to open it/, /Melden|Anmelden|Kursfortschritt|Sign in/]]) {
     const state = hooks();
     const tree = state.render(await certificate(state, { lang }), {});
     assert.match(words(tree), said);

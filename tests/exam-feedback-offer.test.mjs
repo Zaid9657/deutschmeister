@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { examFeedbackOffer, writingOfferMoment, proFeedbackDoor } from '../src/lib/examFeedbackOffer.js';
 import { EXAM_COURSE, stationFor } from '../src/data/offers.js';
 import { EXAM_TRACKS } from '../src/data/examTracks.js';
-import { levelsForProduct } from '../src/data/pricing.js';
+import { isProductOnSale, levelsForProduct } from '../src/data/pricing.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
@@ -40,7 +40,9 @@ test('a trial learner sees the matching offer; AI Practice, a covering course an
   assert.equal(examFeedbackOffer({ examKey: 'unknown' }), null);
 });
 
-test('off-sale feedback uses the existing pilot course door, never checkout', () => {
+// 2026-12-25: the pilot page's product is retired, so the off-sale offer is the
+// B1.2 course (sold on its own page), no longer the page of a plan nobody can book.
+test('off-sale feedback offers the course of the exam level, never the retired plan or a checkout', () => {
   // Evaluate the existing client's gate with fake settings, including a
   // configured product id while the sale switch is OFF. No actual env reads.
   const config = read('src/config/lemonsqueezy.js');
@@ -49,10 +51,13 @@ test('off-sale feedback uses the existing pilot course door, never checkout', ()
   for (const sale of [undefined, 'false', 'true']) {
     const telcVariantId = gate({ PUBLIC_TELC_B1_ON_SALE: sale, VITE_LEMONSQUEEZY_TELC_B1_VARIANT_ID: 'checkout-id' });
     const offer = examFeedbackOffer({ examKey: 'telc_b1', telcVariantId, ...trial });
-    assert.equal(offer.title, EXAM_COURSE.name);
-    assert.equal(offer.href, sale === 'true' ? `/subscription?buy=${EXAM_COURSE.key}` : '/telc-b1-komplettvorbereitung/');
+    assert.equal(offer.title, sale === 'true' ? EXAM_COURSE.name : stationFor('b1.2').name);
+    assert.equal(offer.href, sale === 'true' ? `/subscription?buy=${EXAM_COURSE.key}` : '/courses/b1-2/');
   }
-  assert.equal(examFeedbackOffer({ examKey: 'telc_b1', ...trial }).href, '/telc-b1-komplettvorbereitung/');
+  const offSale = examFeedbackOffer({ examKey: 'telc_b1', ...trial });
+  assert.deepEqual(offSale, { title: stationFor('b1.2').name, href: stationFor('b1.2').coursePage, cta: 'Kurs ansehen' });
+  assert.doesNotMatch(offSale.href, /telc|subscription|checkout/);
+  assert.equal(isProductOnSale('course_b1_2'), true, 'the offered course is really on sale');
 });
 
 test('other writing exams receive the matching existing station or AI Practice offer', () => {

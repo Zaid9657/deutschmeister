@@ -10,7 +10,7 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 const telc = read('astro-site/src/pages/telc-b1-komplettvorbereitung.astro');
 
 test('telc offers an honest off-sale next step, with trial limits from the shared source', () => {
-  assert.match(telc, /!variantId && <p[^>]*data-telc-availability>Der Kurs ist derzeit nicht buchbar/);
+  assert.match(telc, /!variantId && <p[^>]*data-telc-availability>Der Kurs ist nicht mehr buchbar/);
   assert.match(telc, /\) : \(\s*<a href=\{signupHref\}[^>]*>\{TRIAL_DAYS\} Tage AI Practice kostenlos testen/);
   for (const name of ['TRIAL_WRITING_EVALUATIONS', 'TRIAL_SPEAKING_SESSIONS', 'PRO_INCLUDED_SESSION_MINUTES']) {
     assert.match(telc, new RegExp(`\\{${name}\\}`));

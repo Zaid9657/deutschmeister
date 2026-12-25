@@ -167,6 +167,7 @@ test("the confirmation nudge's link lands on /login, which runs postAuthPath()",
       createClient: () => ({
         auth: { admin: {
           getUserById: async (id) => ({ data: { user: users[id] } }),
+          updateUserById: async () => ({ error: null }),
           generateLink: async (args) => { links.push(args); return { data: { properties: { action_link: 'https://auth.example/verify?token=x' } } }; },
         } },
       }),

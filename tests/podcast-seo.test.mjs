@@ -5,7 +5,8 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
-import { FREE_LEVEL_LABEL, LEVEL_COUNT, LEVELS, PODCAST_EPISODE_COUNT, TRIAL_DAYS } from '../src/data/marketing.js';
+import { FREE_LEVEL_LABEL, LEVELS, PODCAST_LEVELS, TRIAL_DAYS } from '../src/data/marketing.js';
+import { difficultyLabel } from '../src/lib/podcastDifficulty.js';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
@@ -27,7 +28,7 @@ const reactSource = read('src/pages/PodcastsPage.jsx');
 const reactData = reactSource.match(/structuredData=\{([\s\S]*?)\}\s*\/>/);
 assert.ok(reactData, 'expected the podcast page to pass structuredData to SEO');
 const reactSchemas = runInNewContext(`(${reactData[1]})`, {
-  FREE_LEVEL_LABEL, LEVEL_COUNT, LEVEL_ORDER: LEVELS.map((level) => level.code), PODCAST_EPISODE_COUNT, TRIAL_DAYS,
+  FREE_LEVEL_LABEL, PODCAST_LEVELS, TRIAL_DAYS,
 });
 
 function checkAccessClaim(text) {
@@ -47,13 +48,62 @@ test('podcast FAQ and metadata explain free and entitled access on both render p
     checkAccessClaim(answer);
     const series = schemas.find((schema) => schema['@type'] === 'PodcastSeries');
     assert.equal(series.isAccessibleForFree, false, 'the whole catalogue is not free');
-    assert.equal(series.numberOfEpisodes, PODCAST_EPISODE_COUNT);
+    assert.equal(series.numberOfEpisodes, undefined, 'no typed episode count: 24 was claimed while 14 were published');
     assert.ok(series.description.includes(`${FREE_LEVEL_LABEL} is free`));
     assert.match(series.description, /higher levels require course access or a qualifying existing subscription/);
   }
   const accessAnswer = prerenderSchemas.find((schema) => schema['@type'] === 'FAQPage')
     .mainEntity.find((entry) => entry.name === 'Are the German podcasts free?').acceptedAnswer.text;
   assert.ok(html.includes(accessAnswer), 'the prerendered visible FAQ must match its schema');
+});
+
+// Until 2026-12-23 both render paths said "24 episodes", "3 for each of the 8
+// levels" and "A1 to B2", while the feed carried 14, from A1.1 to B1.1. The copy
+// names the levels that have episodes and never a number of episodes; the page
+// itself counts what it lists.
+const levelRange = `${PODCAST_LEVELS[0]} to ${PODCAST_LEVELS.at(-1)}`;
+
+test('the podcast copy names the levels that have episodes, and no episode count', () => {
+  const codes = LEVELS.map((level) => level.code);
+  assert.deepEqual(PODCAST_LEVELS, codes.filter((code) => PODCAST_LEVELS.includes(code)), 'real levels, in order');
+  const visible = html.match(/<div id="root">([\s\S]*?)<script/)?.[1] ?? '';
+  assert.ok(visible.includes('German Podcasts for Learners'), 'the prerendered body was found');
+  const rendered = {
+    'the prerendered page': visible.replace(/<[^>]+>/g, ' '),
+    // The other blocks of the page (WebSite, Organization) are about the whole site, which does reach B2.2.
+    'the prerendered JSON-LD': JSON.stringify(prerenderSchemas.filter((schema) => ['PodcastSeries', 'FAQPage'].includes(schema['@type']))),
+    'the React JSON-LD': JSON.stringify(reactSchemas),
+    'the search description': html.match(/<meta name="description"[^>]*content="([^"]+)"/)?.[1] ?? '',
+  };
+  for (const [where, text] of Object.entries(rendered)) {
+    assert.ok(text.includes(levelRange), `${where} does not name ${levelRange}`);
+    assert.doesNotMatch(text, /\b\d+ (?:podcast )?episodes?\b/i, `${where} types an episode count`);
+    assert.doesNotMatch(text, /\bB1\.2\b|\bB2\b/, `${where} names a level without episodes`);
+  }
+  assert.match(reactSource, /`Conversations on everyday topics • \$\{PODCAST_LEVELS\[0\]\} to \$\{PODCAST_LEVELS\.at\(-1\)\}`/, 'the React hero names the same range');
+  assert.doesNotMatch(reactSource, /coming soon/i, 'an empty level promises episodes nobody is making');
+});
+
+// The titles live in the database; their Arabic lives here and is found by the exact English text.
+test('every corrected episode title and description has its Arabic version', () => {
+  const rows = [...read('migrations/2026-12-23-podcast-and-video-titles.sql').split('BEGIN;')[1].matchAll(/^ {2}\('[0-9a-f-]{36}', ((?:'(?:[^']|'')*', ){5})(\d+)\)[,;]$/gm)]
+    .map(([, texts]) => [...texts.matchAll(/'((?:[^']|'')*)', /g)].map(([, text]) => text.replaceAll("''", "'")));
+  assert.equal(rows.length, 13);
+  const arabic = JSON.parse(read('translations/media.json'));
+  for (const [, titleEn, titleDe, descriptionEn, descriptionDe] of rows) {
+    for (const text of [titleEn, descriptionEn]) assert.match(arabic[text] ?? '', /[\u0600-\u06ff]/, text);
+    assert.match(descriptionDe, /^Zwei Personen sprechen über .+\.$/, titleDe);
+  }
+  for (const stored of ['easy', 'normal', 'challenging']) for (const german of [false, true]) assert.match(arabic[difficultyLabel(stored, german)] ?? '', /^الصعوبة: /, stored);
+  assert.equal(difficultyLabel('new word'), 'new word');
+});
+
+test('an episode row opens that episode, not only the level page', () => {
+  assert.match(reactSource, /to=\{`\/level\/\$\{level\.toLowerCase\(\)\}\?tab=podcasts&episode=\$\{podcast\.id\}`\}/);
+  const tab = read('src/components/level/PodcastsTab.jsx');
+  assert.match(tab, /const linkedEpisode = searchParams\.get\('episode'\);/);
+  assert.match(tab, /podcasts\.find\(\(p\) => p\.id === linkedEpisode\);\n\s*if \(episode\) setSelectedPodcast\(episode\);/, 'the tab opens the linked episode once the list is there');
+  assert.match(tab, /next\.delete\('episode'\);\n\s*setSearchParams\(next, \{ replace: true \}\);/, 'closing the player clears the link, so a reload does not reopen it');
 });
 
 test('React and prerendered PodcastSeries identify the RSS feed', () => {
@@ -117,7 +167,7 @@ test('the feed links the canonical /podcasts/ and states no episode count of its
   assert.ok(links.length >= 3, 'channel, image and item links');
   for (const link of links) assert.equal(link, 'https://deutsch-meister.de/podcasts/', 'the slash-less /podcasts 301s');
   const channel = res.body.slice(0, res.body.indexOf('<item>'));
-  assert.doesNotMatch(channel, /\b\d+\s+episodes\b/i, 'the channel retypes an episode count (24 claimed, 14 published: an owner decision)');
+  assert.doesNotMatch(channel, /\b\d+\s+episodes\b/i, 'the channel retypes an episode count (24 was claimed while 14 were published)');
   assert.doesNotMatch(channel, /\bA1 to B2\b/, 'the channel states a level range the published episodes do not cover');
 });
 

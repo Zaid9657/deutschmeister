@@ -78,12 +78,15 @@ test('single purpose: a confirmation-nudge token never verifies here, nor this o
 
 // ─── 2. the destination ──────────────────────────────────────────────────────
 
-const SAFE = ['/course/a1.1', '/course/a1.1/l/1', '/course/a1.1/l/12', '/course/a1.2/checkpoint/4', '/course/a1.2/l/7'];
+const SAFE = ['/course/a1.1', '/course/a1.1/l/1', '/course/a1.1/l/12', '/course/a1.2/checkpoint/4', '/course/a1.2/l/7', '/course/a1.1/review', '/course/a1.2/review'];
 const UNSAFE = [
   'https://evil.example/', '//evil.example', '/\\evil.example', '/login', '/admin', '/dashboard', '/subscription?buy=monthly',
   '/course/a1.1/', '/course/a1.1/l/1?x=1', '/course/a1.1/l/1#x', '/course/a1.1/l/13', '/course/a1.1/l/0', '/course/a1.1/l/01',
   '/course/a1.1/checkpoint/5', '/course/b1.1', '/course/a1.1/../admin', '/course/A1.1', '/modelltest/abschlusstest-a1-1',
   '/course/a1.1/l/1\n', '', null, undefined, 42,
+  // The review is one page per live level, nothing under it and nothing like it (2026-12-25).
+  '/course/a1.1/review/', '/course/a1.1/review/1', '/course/a1.1/reviews', '/course/a1.1/review?x=1', '/course/a1.1/review#x',
+  '/course/a1.1/l/review', '/course/b1.1/review', '/course/A1.1/review', '/course/review', '/course/a1.1/review\n',
 ];
 
 test('only the course’s own pages are destinations, checked when built and when clicked', () => {
@@ -242,8 +245,8 @@ test('nextStepPath names the page the course opens next', () => {
 });
 
 /** The reads resolveNextPaths makes, over fixed tables. */
-function progressDb({ lesson_progress = [], program_progress = [], exam_attempts = [], fail = null } = {}) {
-  const tables = { lesson_progress, program_progress, exam_attempts };
+function progressDb({ lesson_progress = [], program_progress = [], exam_attempts = [], profiles = [], subscriptions = [], purchases = [], fail = null } = {}) {
+  const tables = { lesson_progress, program_progress, exam_attempts, profiles, subscriptions, purchases };
   class Q {
     constructor(name) { this.name = name; this.rows = [...(tables[name] || [])]; this.lo = 0; this.hi = Infinity; }
     select() { return this; }
@@ -285,7 +288,8 @@ const MAILERS = [
 ];
 
 test('each changed mail’s button is a signed continue URL to that learner’s next step, and the click opens it signed in', async () => {
-  const db = progressDb({ lesson_progress: ['a1.1-l1', 'a1.1-l2', 'a1.1-l3', 'a1.1-cp1', 'a1.1-l4'].map((id) => ({ user_id: UID, lektion_id: id, status: 'complete' })) });
+  const db = progressDb({ lesson_progress: ['a1.1-l1', 'a1.1-l2', 'a1.1-l3', 'a1.1-cp1', 'a1.1-l4'].map((id) => ({ user_id: UID, lektion_id: id, status: 'complete' })),
+    purchases: [{ user_id: UID, product_key: 'course_a1_1', status: 'active', created_at: '2026-12-20T10:00:00Z' }] });
   for (const [kind, mailer, campaign] of MAILERS) {
     const [recipient] = await mailer.withNextPaths(kind, [{ id: UID, email: 'learner@example.test' }], db);
     assert.equal(recipient.nextPath, '/course/a1.1/l/5', kind);
@@ -303,6 +307,30 @@ test('each changed mail’s button is a signed continue URL to that learner’s 
     const landing = new URL(auth.calls[1][1].options.redirectTo);
     assert.equal(loginNextPath(landing.searchParams.get('next')), '/course/a1.1/l/5', `${kind}: LoginPage sends the signed-in learner to the step`);
     assert.equal(landing.searchParams.get('utm_campaign'), campaign, kind);
+  }
+});
+
+test('a trial mail never leads to a locked lesson: whoever finished what is free gets their free review and the price', async () => {
+  const done = (id, ...items) => items.map((item) => ({ user_id: id, lektion_id: item, status: 'complete' }));
+  const db = progressDb({
+    lesson_progress: [...done('free', 'a1.1-l1'), ...done('owner', 'a1.1-l1'), ...done('checkpoint', 'a1.1-l1', 'a1.1-l2', 'a1.1-l3')],
+    profiles: ['free', 'owner', 'checkpoint', 'fresh'].map((id) => ({ id, created_at: '2026-12-10T10:00:00Z', trial_ends_at: '2026-12-17T10:00:00Z', is_subscribed: false })),
+    purchases: [{ user_id: 'owner', product_key: 'course_a1_1', status: 'active', created_at: '2026-12-20T10:00:00Z' }],
+  });
+  const people = ['free', 'owner', 'checkpoint', 'fresh'].map((id) => ({ id, email: `${id}@example.test` }));
+  for (const kind of ['trial_day3', 'trial_ended']) {
+    const got = Object.fromEntries((await trial.withNextPaths(kind, people, db)).map((r) => [r.id, [r.nextPath, r.locked]]));
+    assert.deepEqual(got, {
+      free: ['/course/a1.1/review', 'a1.1'], owner: ['/course/a1.1/l/2', null],
+      checkpoint: ['/course/a1.1/review', 'a1.1'], fresh: ['/course/a1.1/l/1', null],
+    }, kind);
+    const [free, owner] = await trial.withNextPaths(kind, people, db);
+    const locked = trial.mailItem(kind, { ...free, id: UID }, { now: NOW }).html, open = trial.mailItem(kind, { ...owner, id: UID }, { now: NOW }).html;
+    assert.match(locked, /Start my free review/); assert.match(locked, /the A1\.1 course: €\d/); assert.match(locked, /one-time purchase/);
+    assert.doesNotMatch(locked, /Open your next course step|may ask you to buy/);
+    assert.ok(cont.isContinuePath(free.nextPath), 'the continue link accepts the review');
+    assert.match(open, /Open your next course step/);
+    await assert.rejects(trial.withNextPaths(kind, people, progressDb({ lesson_progress: done('free', 'a1.1-l1'), fail: 'purchases' })), /purchase read failed/, 'an unread account sends nothing');
   }
 });
 

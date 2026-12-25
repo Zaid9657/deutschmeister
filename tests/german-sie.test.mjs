@@ -248,7 +248,7 @@ test('the listening results upgrade card speaks Sie and means the trial (conv-b1
 // aufhören“ while the course it reminds of says Sie. The rule, not a list of
 // lines: every function file with a German branch is rendered here (or named
 // with the reason it renders no German text), and no visible string says du.
-const GERMAN_FUNCTION_SURFACES = ['netlify/functions/_shared/lateTrial.mjs', 'netlify/functions/course-reminder.mjs', 'netlify/functions/unsubscribe.mjs', 'netlify/functions/_shared/socialLinks.mjs'];
+const GERMAN_FUNCTION_SURFACES = ['netlify/functions/activation-lifecycle.mjs', 'netlify/functions/confirmation-nudge.mjs', 'netlify/functions/send-welcome-email.mjs', 'netlify/functions/_shared/lateTrial.mjs', 'netlify/functions/course-reminder.mjs', 'netlify/functions/unsubscribe.mjs', 'netlify/functions/_shared/socialLinks.mjs'];
 const NO_GERMAN_TEXT = { 'netlify/functions/_shared/unsubscribe.mjs': 'only adds &lang=de to the link; the page renders the German' };
 
 const visibleStrings = (html) => html
@@ -270,6 +270,9 @@ test('German mail and pages from netlify/functions speak Sie, never du', async (
   const course = await import('../netlify/functions/course-reminder.mjs');
   const late = await import('../netlify/functions/_shared/lateTrial.mjs');
   const unsubscribe = await import('../netlify/functions/unsubscribe.mjs');
+  const { bodyHtml: nudgeHtml } = await import('../netlify/functions/confirmation-nudge.mjs');
+  const activation = await import('../netlify/functions/activation-lifecycle.mjs');
+  const { welcomeHtml } = await import('../netlify/functions/send-welcome-email.mjs');
   const { socialFooterLine } = await import('../netlify/functions/_shared/socialLinks.mjs');
   const { unsubscribeToken } = await import('../netlify/functions/_shared/unsubscribe.mjs');
 
@@ -277,9 +280,13 @@ test('German mail and pages from netlify/functions speak Sie, never du', async (
   const learner = { id: uid, email: 'learner@example.test' };
   const html = [
     ...Object.keys(late.LATE_TRIAL_DAYS).map((kind) => late.lateTrialItem(kind, learner).html),
-    ...[{ level: 'a1.1', nextNr: 4 }, { level: 'a1.2', nextNr: 1, vorname: 'Ana' }, { level: 'a1.1', checkpointNr: 2 }, { level: 'a1.2', finalTest: true }, { level: 'b1.1' }]
+    ...[{ level: 'a1.1', nextNr: 4 }, { level: 'a1.2', nextNr: 1, vorname: 'Ana' }, { level: 'a1.1', checkpointNr: 2 }, { level: 'a1.2', finalTest: true }, { level: 'b1.1' },
+      { level: 'a1.1', review: { word: 20, pattern: 1, sentence: 4, total: 25, first: true } }, { level: 'a1.1', review: { word: 1, pattern: 0, sentence: 0, total: 1, first: false } }]
       .map((shape) => course.reminderItem({ ...learner, ...shape }).html),
     socialFooterLine('#000', 'de'),
+    activation.mailItem('activation_d1', { ...learner, examTrack: 'telc_b1' }).html,
+    welcomeHtml('learner@example.test'),
+    nudgeHtml('https://deutsch-meister.de/.netlify/functions/confirm-continue?uid=x&exp=1&token=y'),
   ];
   const client = { from: () => ({ update: () => ({ eq: async () => ({ error: null }) }) }) };
   const qs = { uid, token: unsubscribeToken(uid), lang: 'de' };
@@ -295,4 +302,8 @@ test('German mail and pages from netlify/functions speak Sie, never du', async (
   // And it is German that was checked, not an empty render.
   assert.ok(html.join(' ').includes('Sie können jederzeit aufhören.'));
   assert.ok(html.join(' ').includes('E-Mails von DeutschMeister abbestellen?'));
+  assert.ok(html.join(' ').includes('Ihr Lernfortschritt wird jetzt in Ihrem Konto gespeichert.'));
+  assert.ok(html.join(' ').includes('Bitte bestätigen Sie Ihre E-Mail-Adresse.'));
+  assert.ok(html.join(' ').includes('Sie haben Lektion 1 abgeschlossen.'));
+  assert.ok(html.join(' ').includes('Beginnen Sie mit dem kostenlosen Prüfungsguide.'));
 });

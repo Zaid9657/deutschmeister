@@ -3,8 +3,8 @@
 //
 //   1. Every station says what the commerce layer says: status from pricing.js,
 //      price derived, the free stop is A1.1, "Im Bau" levels are never sold.
-//   2. The content facts a ticket states are counted, not typed: the guided
-//      plans are recounted from the program modules the course player walks.
+//   2. The content facts a ticket states are counted, not typed: the lessons,
+//      checkpoints and lesson times are recounted from the live curricula.
 //   3. The fit chooser and the course pages describe a level in the same words.
 //   4. The claims this business does not make never appear on an offer
 //      surface: no "most popular", scarcity, countdown, guarantee, learner
@@ -16,12 +16,13 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import {
-  STATIONS, TICKET_STATIONS, FIT_CHOICES, FREE_COURSE_HREF, stationFor, ticketLines, planLine, OFFER_FAQ, minutesPerDay,
+  STATIONS, TICKET_STATIONS, FIT_CHOICES, FREE_COURSE_HREF, stationFor, ticketLines, planLine, OFFER_FAQ,
 } from '../src/data/offers.js';
 import { COMING_SOON_LEVELS, COURSE_PRO_DAYS, ALL_LEVELS, currentPrice, coursePriceLine, productKeyForLevel } from '../src/data/pricing.js';
 import { PRO_WRITING_EVALUATIONS_PER_MONTH, PRO_DAILY_LIMIT } from '../src/data/marketing.js';
-import { GUIDED_PLANS, COURSE_CONTENTS, LEVEL_OUTCOME_EN } from '../src/data/courseContents.js';
-import { COURSES as GUIDED_COURSES } from '../src/data/courses/index.js';
+import { LEVEL_OUTCOME_EN, SITUATIONAL_COURSES } from '../src/data/courseContents.js';
+import { curriculumFor } from '../src/data/curricula/index.js';
+import { courseMinutesEstimate } from '../src/data/curricula/a11.meta.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -43,24 +44,34 @@ test('stations follow the commerce layer: current ticket prices, Im Bau never so
   assert.equal(FREE_COURSE_HREF, '/course/a1.1');
 });
 
-test('the guided-plan facts are recounted from the programs the course player walks', () => {
-  for (const [level, course] of Object.entries(GUIDED_COURSES)) {
-    const days = course.program.weeks.flatMap((w) => w.days);
-    const items = days.flatMap((d) => d.items || []);
-    const minutes = items.reduce((sum, it) => sum + (it.minutes || 0), 0);
-    assert.deepEqual(GUIDED_PLANS[level], { days: days.length, steps: items.length, minutes }, `${level}: refresh GUIDED_PLANS in courseContents.js`);
+test('the course facts are recounted from the curriculum a buyer opens', () => {
+  for (const [level, facts] of Object.entries(SITUATIONAL_COURSES)) {
+    const curriculum = curriculumFor(level);
+    assert.deepEqual(facts, {
+      lessons: curriculum.lektionen.length, checkpoints: curriculum.checkpoints.length, minutes: courseMinutesEstimate(curriculum),
+    }, `${level}: refresh SITUATIONAL_COURSES in courseContents.js`);
   }
   for (const s of TICKET_STATIONS) {
-    assert.ok(s.plan, `${s.code} has a guided plan`);
+    assert.ok(s.plan, `${s.code} says what the course is`);
     if (s.plan.chapters) {
       assert.equal(s.plan.chapters, 12);
       assert.equal(s.plan.units, ({'a2.1':22, 'a2.2':28, 'b1.1':30, 'b1.2':37, 'b2.1':39, 'b2.2':39})[s.level]);
       assert.match(planLine(s), new RegExp(`12 chapters and ${s.plan.units} units`));
       continue;
     }
-    assert.match(planLine(s), new RegExp(`${s.plan.days}-day guided plan: ${s.plan.steps} steps`));
+    assert.equal(planLine(s), `${s.plan.lessons} lessons, ${s.plan.checkpoints} checkpoints and a final test.`);
   }
-  assert.ok(minutesPerDay(GUIDED_PLANS['a1.2']) % 5 === 0);
+  assert.deepEqual(Object.keys(SITUATIONAL_COURSES), TICKET_STATIONS.filter((s) => !s.plan.chapters).map((s) => s.level));
+});
+
+test('no offer describes the retired 28-day plans, and the lesson time is named as our estimate', () => {
+  const text = [...TICKET_STATIONS.flatMap((s) => [planLine(s), ...ticketLines(s.level).map((l) => l.body)]), ...OFFER_FAQ.map((f) => f.a)].join(' ');
+  assert.doesNotMatch(text, /28-day|plan day|\d+ steps|words for review|speaking missions/);
+  const { a: time } = OFFER_FAQ.find((f) => /little time/.test(f.q));
+  for (const level of ['a1.1', 'a1.2']) {
+    const { lo, hi } = courseMinutesEstimate(curriculumFor(level));
+    assert.ok(time.includes(level.toUpperCase()) && time.includes(`${lo} to ${hi} minutes (our estimate)`), `${level}: ${time}`);
+  }
 });
 
 test('every ticket line states derived figures, never typed ones', () => {
@@ -68,8 +79,7 @@ test('every ticket line states derived figures, never typed ones', () => {
     const lines = ticketLines(s.level);
     assert.equal(lines.length, 4);
     const text = lines.map((l) => `${l.title} ${l.body}`).join(' ');
-    const c = COURSE_CONTENTS[s.level];
-    for (const fact of [COURSE_PRO_DAYS, PRO_WRITING_EVALUATIONS_PER_MONTH, PRO_DAILY_LIMIT, ...(s.plan.chapters ? [s.plan.chapters, s.plan.units] : [c.words, c.missions, c.listeningQuestions])]) {
+    for (const fact of [COURSE_PRO_DAYS, PRO_WRITING_EVALUATIONS_PER_MONTH, PRO_DAILY_LIMIT, ...(s.plan.chapters ? [s.plan.chapters, s.plan.units] : [`${s.plan.lessons} lessons`, `${s.plan.checkpoints} checkpoints`])]) {
       assert.ok(text.includes(String(fact)), `${s.code}: the ticket states ${fact}`);
     }
     assert.match(text, /No subscription/);

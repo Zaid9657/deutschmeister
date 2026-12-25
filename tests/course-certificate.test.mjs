@@ -84,9 +84,9 @@ async function loadNextStepFor() {
   const { courseFor } = await import('../src/data/courses/index.js');
   const { curriculumFor } = await import('../src/data/curricula/index.js');
   const { stationFor, ticketLines } = await import('../src/data/offers.js');
-  const { productKeyForLevel } = await import('../src/data/pricing.js');
+  const { productKeyForLevel, SELLABLE_LEVELS } = await import('../src/data/pricing.js');
   const { courseHome } = await import('../src/lib/courseFlow.js');
-  const context = vm.createContext({ courseFor, curriculumFor, stationFor, ticketLines, productKeyForLevel, courseHome });
+  const context = vm.createContext({ courseFor, curriculumFor, stationFor, ticketLines, productKeyForLevel, SELLABLE_LEVELS, courseHome });
   vm.runInContext(fn[0].replace('export function', 'function'), context);
   return { nextStepFor: context.nextStepFor, stationFor, ticketLines, productKeyForLevel };
 }
@@ -107,13 +107,26 @@ test('after A1.1 the next step is the live A1.2 course: the course itself with a
   assert.equal(nextStepFor('a1.2', none).kind, 'offer');
   assert.equal(nextStepFor('a1.2', none).level, 'a2.1');
   assert.equal(nextStepFor('a2.1', (level) => level === 'a2.2').to, '/course/a2.2');
-  // Only a level without any course is the draft.
-  assert.deepEqual(JSON.parse(JSON.stringify(nextStepFor('a2.2', none))), { kind: 'draft', level: 'b1.1' });
+  // 2026-12-25: B1.1 is on sale, so whoever finishes A2.2 is not told it is „a paused draft“.
+  const afterA2 = nextStepFor('a2.2', none);
+  assert.equal(afterA2.kind, 'offer');
+  assert.equal(afterA2.productKey, productKeyForLevel('b1.1'));
+  assert.equal(afterA2.coursePage, '/courses/b1-1/');
+  assert.equal(nextStepFor('a2.2', (level) => level === 'b1.1').kind, 'continue');
+  // Only a level without any course, and not on sale, is the draft: none today.
+  const { SELLABLE_LEVELS } = await import('../src/data/pricing.js');
+  for (const level of ['a1.1', 'a1.2', 'a2.1', 'a2.2']) {
+    const step = nextStepFor(level, none);
+    assert.equal(step.kind === 'draft', !SELLABLE_LEVELS.includes(step.level), `${level}: a draft exactly when the next one is not on sale`);
+  }
 });
 
 test('the next-step card renders what nextStepFor decided: the course, the offer with a gated Buy, or the draft', () => {
   const src = read('src/pages/CourseCompletePage.jsx');
   assert.match(src, /const step = subLoading \? null : nextStepFor\(level, hasLevelAccess\);/, 'no offer before entitlements load');
+  // The A1.2 card says what the course holds, counted from the course, before the older 28-day line.
+  assert.match(src, /courseInside\(step\.level\) \|\| step\.ticket\.body/);
+  assert.match(src, /courseInside\(step\.level, true\) \|\| 'Lernen Sie/);
   // The draft sentence and the catalogue link are the draft branch, and only that branch.
   const draft = src.slice(src.indexOf("step?.kind === 'draft' ? ("), src.indexOf(') : (', src.indexOf("step?.kind === 'draft' ? (")));
   assert.match(draft, /paused draft/);

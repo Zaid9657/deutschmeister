@@ -15,7 +15,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { onsiteHref, DOORS } from '../astro-site/src/lib/onsiteLinks.js';
+import { letterHref, onsiteHref, DOORS } from '../astro-site/src/lib/onsiteLinks.js';
+import { writingTasksForExam } from '../src/data/writingTasks.js';
 
 import {
   GUIDES,
@@ -220,6 +221,13 @@ test('internal links follow the three trailing-slash cases', () => {
         continue;
       }
       const path = href.split('#')[0];
+      // One letter by its address: it must be a task of that exam, and the one this guide explains.
+      const [, exam, task] = /^\/schreiben\/([a-z0-9-]+)\?task=([a-z0-9-]+)$/.exec(path) || [];
+      if (task) {
+        const known = writingTasksForExam(exam.replaceAll('-', '_')).some((t) => t.taskKey === task);
+        if (!known || task !== g.letterTask) failures.push(`${g.slug}: ${href} is not the letter of this guide`);
+        continue;
+      }
       if (NO_SLASH_ROUTES.includes(path.replace(/\/$/, ''))) {
         if (path.endsWith('/')) failures.push(`${g.slug}: ${href} must NOT end with a slash`);
         continue;
@@ -362,4 +370,31 @@ test('the product name never stands where the German word "pro" belongs', () => 
     const hit = JSON.stringify(guide).match(broken);
     assert.equal(hit, null, `${guide.slug}: "${hit?.[0]}" — the German "pro" was replaced by the product name`);
   }
+});
+
+// Site check 2026-12-25 (exam report, change 6): three guides explain one letter and led to the level
+// test first; the letter itself was a text link to the start of the writing page.
+test('the three B1 letter guides open their own letter first, the level test second', () => {
+  const LETTERS = { 'brief-schreiben-b1': 'beschwerde-lieferung', 'telc-b1-brief-beschwerde': 'beschwerde-lieferung', 'telc-b1-email-einladung': 'einladung-absage' };
+  assert.deepEqual(Object.fromEntries(GUIDES.filter((g) => g.letterTask).map((g) => [g.slug, g.letterTask])), LETTERS);
+  for (const [slug, task] of Object.entries(LETTERS)) {
+    assert.ok(writingTasksForExam('telc_b1').some((t) => t.taskKey === task), task);
+    const url = new URL(letterHref(task, slug), 'https://deutsch-meister.de');
+    assert.equal(url.pathname, '/schreiben/telc-b1');
+    assert.deepEqual(Object.fromEntries(url.searchParams), { ref: 'leitfaden', utm_medium: 'onsite', utm_content: slug, task });
+  }
+  const page = readFileSync(new URL('../astro-site/src/pages/leitfaden/[slug].astro', import.meta.url), 'utf8');
+  const hero = page.slice(page.indexOf('<header'), page.indexOf('</header>'));
+  assert.match(hero, /\{letter && <a href=\{letter\.href\} class=\{BTN_PRIMARY\} data-letter-door>\{letter\.label\}<\/a>\}\s*<a href=\{doors\.levelTest\} class=\{letter \? BTN_SECONDARY : BTN_PRIMARY\}>/);
+  assert.match(page, /: letter\s*\? letter\s*: \{ href: doors\.levelTest/, 'the closing block leads with the letter too, unless the guide has an offer');
+  assert.match(page, /letter: 'Diesen Brief jetzt schreiben'/);
+  assert.match(page, /letter: 'Write this letter now'/);
+  assert.equal(JSON.parse(readFileSync(new URL('../translations/site-fixes.json', import.meta.url), 'utf8'))['Diesen Brief jetzt schreiben'], 'اكتب هذه الرسالة الآن');
+});
+
+test('the exam pages say that writing is open and only its assessment needs an account', () => {
+  const hub = readFileSync(new URL('../astro-site/src/pages/pruefung/[slug].astro', import.meta.url), 'utf8');
+  assert.equal((hub.match(/'Schreiben ohne Konto, Bewertung mit kostenlosem Konto'/g) || []).length, 2, 'under the buttons and at the step');
+  assert.doesNotMatch(hub, /Schreibübung mit kostenlosem Konto/);
+  assert.match(hub, /if \(step\.href === '\/speaking\/'\) return 'Mit kostenlosem Konto';/);
 });

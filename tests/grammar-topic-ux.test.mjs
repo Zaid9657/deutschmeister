@@ -51,7 +51,8 @@ test('a topic a Lektion practises names that Lektion', () => {
   const { courseOffer, courseLektion } = courseOfferFor('a1.2', lektion.grammarSlugs[0]);
   assert.ok(courseOffer, 'A1.2 is a ticket level');
   assert.equal(courseLektion?.nr, a12.lektionen.find((l) => l.grammarSlugs?.includes(lektion.grammarSlugs[0])).nr);
-  assert.match(source, /Lektion \{courseLektion\.nr\}/);
+  assert.match(source, /practised in lesson \{courseLektion\.nr\}/);
+  assert.doesNotMatch(source, /in Lektion \{/, 'the English sentence says lesson');
   assert.equal(courseOfferFor('a1.2', 'no-such-topic').courseLektion, null);
 });
 

@@ -50,7 +50,11 @@ import {
   isWithinWindow, overWeeklyCap, reminderKindFor,
   LEKTION_TITLES, CHECKPOINT_AFTER, FINAL_TESTS, nextLektion, checkpointFor, buildMessage, greeting,
   reminderItem, FOOTER_HREF, finalTestNodeId, programKeyFor,
+  REVIEW_KINDS, REVIEW_COPY_AR_DRAFT, reviewMinutes, reviewReminderEnabled,
 } from '../netlify/functions/course-reminder.mjs';
+import { CONTINUE_FUNCTION_PATH, verifyContinue } from '../netlify/functions/continue.mjs';
+import { cardKinds } from '../src/lib/review/ladder.js';
+import { beyondFreeLektionen } from '../src/config/freeTier.js';
 import { CURRICULA, curriculumPath, levelTestNodeId } from '../src/data/curricula/index.js';
 import { courseTestBySlug } from '../src/data/courseTests/index.js';
 
@@ -423,4 +427,101 @@ test('netlify.toml declares the same schedule (integrator step)', (t) => {
   }
   const fn = SRC.match(/schedule\('([^']+)'/);
   assert.equal(block[1], fn[1], 'the two schedule declarations disagree');
+});
+
+// ---------------------------------------------------------------------------
+// 8. the free-review mail (2026-12-25): copy, link, unsubscribe
+// ---------------------------------------------------------------------------
+//
+// Sent only with COURSE_REMINDER_REVIEW_ENABLED on, to a learner whose next
+// step is locked (selection: tests/course-reminder-checkpoints.test.mjs). It may
+// state two facts, the finished Lektion and the number of cards, because both
+// are read in the same run. It may not name the locked Lektion, a price or an
+// offer, and it may not blame.
+
+const REVIEW_ID = '00000000-0000-4000-8000-000000000001';
+const LEKTION_1 = { word: 20, pattern: 1, sentence: 4, total: 25, first: true };
+const reviewItem = (review = LEKTION_1) => reminderItem({ id: REVIEW_ID, email: 'learner@example.test', level: 'a1.1', review });
+const visible = (html) => html.replace(/<title>[\s\S]*?<\/title>/, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+test('the free-review mail says what comes back today, in English and German, with the real numbers', () => {
+  process.env.UNSUB_SECRET = process.env.UNSUB_SECRET || 'test-only-unsub-secret';
+  const item = reviewItem();
+  const text = visible(item.html);
+  assert.equal(item.subject, 'Your words from lesson 1 are ready');
+  assert.ok(text.includes('You finished lesson 1. Today 25 cards come back: words, one rule and 4 sentences. About 4 minutes, free.'), text);
+  assert.ok(text.includes('Ihre Wörter aus Lektion 1 sind bereit'), text);
+  assert.ok(text.includes('Sie haben Lektion 1 abgeschlossen. Heute kommen 25 Karten zurück: Wörter, eine Regel und 4 Sätze. Etwa 4 Minuten, kostenlos.'), text);
+  assert.ok(text.includes('Start my review →') && text.includes('Wiederholung starten'));
+  assert.match(item.html, /<html lang="en">/);
+  assert.match(item.html, /<div lang="de"/, 'the German part is marked as German');
+
+  // Every number follows the learner's own cards.
+  const some = visible(reviewItem({ word: 0, pattern: 2, sentence: 1, total: 3, first: true }).html);
+  assert.ok(some.includes('Today 3 cards come back: 2 rules and one sentence. About one minute, free.'), some);
+  assert.ok(some.includes('Heute kommen 3 Karten zurück: 2 Regeln und ein Satz. Etwa eine Minute, kostenlos.'), some);
+  assert.equal(reviewItem({ word: 0, pattern: 2, sentence: 1, total: 3, first: true }).subject, 'Your review cards are ready', 'no words due: the subject does not promise words');
+  const one = visible(reviewItem({ word: 1, pattern: 0, sentence: 0, total: 1, first: true }).html);
+  assert.ok(one.includes('Today one card comes back: one word.') && one.includes('Heute kommt eine Karte zurück: ein Wort.'), one);
+  // Past Lektion 1 the mail does not say which Lektion the cards are from.
+  const later = reviewItem({ ...LEKTION_1, first: false });
+  assert.equal(later.subject, 'Your review cards are ready');
+  assert.doesNotMatch(visible(later.html), /lesson 1|Lektion 1|finished|abgeschlossen/);
+  assert.deepEqual([25, 12, 3, 1].map(reviewMinutes), [4, 2, 1, 1]);
+});
+
+test('the numbers in the approved wording are a finished Lektion 1, counted as the app seeds it', () => {
+  const [l1] = CURRICULA['a1.1'].lektionen;
+  assert.deepEqual([...REVIEW_KINDS].sort(), Object.values(cardKinds).sort(), 'the mailer counts every card kind the app writes');
+  const sentences = new Set([...l1.hoeren.lines, ...l1.sprechen.readAloud]).size;
+  assert.deepEqual([l1.wortfeld.length, l1.practiceRule?.topics?.length ?? l1.grammarSlugs.length, sentences], [LEKTION_1.word, LEKTION_1.pattern, LEKTION_1.sentence]);
+});
+
+test('the free-review mail makes no offer, names no locked step and puts no pressure on the reader', () => {
+  for (const review of [LEKTION_1, { ...LEKTION_1, first: false }, { word: 1, pattern: 0, sentence: 0, total: 1, first: true }]) {
+    const item = reviewItem(review);
+    const text = `${item.subject} ${visible(item.html)}`;
+    assert.doesNotMatch(text, /lesson 2|Lektion 2|course|\bKurs\b|unlock|freischalten|buy|kaufen|Angebot|offer|price|Preis|€|trial|Testphase/i, text);
+    assert.doesNotMatch(text, /streak|Serie|last chance|letzte Chance|only today|nur noch|nur heute|hurry|missed|verpasst|vergessen|forget|yet\b|noch nicht/i, text);
+    assert.ok(!text.includes('!'), text);
+    for (const sentence of [...item.html.matchAll(/<div lang="de"[\s\S]*?<\/div>/g)][0][0].replace(/<[^>]+>/g, '. ').split(/[.!?](?:\s|$)/).map((x) => x.trim()).filter(Boolean)) {
+      assert.ok(sentence.split(/\s+/).length <= 12, `too long for A1: ${sentence}`);
+    }
+  }
+});
+
+test('the free-review button is a signed link to the review page, and the unsubscribe link and headers stay', () => {
+  const item = reviewItem();
+  const hrefs = [...item.html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
+  const signed = hrefs.filter((h) => new URL(h).pathname === CONTINUE_FUNCTION_PATH).map((h) => new URL(h).searchParams);
+  assert.deepEqual(signed.map((q) => [q.get('dest'), q.get('utm_source'), q.get('utm_medium'), q.get('utm_campaign'), q.get('utm_content')]), [
+    ['/course/a1.1/review', 'email', 'lifecycle', 'course-reminder', 'review-de'],
+    ['/course/a1.1/review', 'email', 'lifecycle', 'course-reminder', 'review'],
+  ]);
+  for (const q of signed) assert.ok(verifyContinue(Object.fromEntries(q)), 'signed for this learner and this page');
+  assert.ok(!hrefs.some((h) => /\/(pricing|subscription|checkout)|\/l\/\d/.test(decodeURIComponent(h))), 'no link to an offer or a Lektion');
+  assert.ok(hrefs.includes(FOOTER_HREF));
+  const unsub = hrefs.filter((h) => h.includes('/.netlify/functions/unsubscribe'));
+  assert.equal(unsub.length, 1);
+  assert.equal(item.headers['List-Unsubscribe'], `<${unsub[0]}>`);
+  assert.equal(item.headers['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
+  assert.match(visible(item.html), /Unsubscribe from DeutschMeister emails E-Mails von DeutschMeister abbestellen/);
+  // The page exists and no lock sits on it: the guard treats only Lektionen and checkpoints as gated.
+  assert.match(read('src/App.jsx'), /path="\/course\/:level\/review"/);
+  assert.equal(beyondFreeLektionen('/course/a1.1/review'), false);
+});
+
+test('the Arabic review text is prepared and never sent', () => {
+  assert.ok(Object.values(REVIEW_COPY_AR_DRAFT).every((s) => /[\u0600-\u06FF]/.test(s)));
+  assert.doesNotMatch(JSON.stringify(reviewItem()), /[\u0600-\u06FF]/);
+  assert.equal((SRC.match(/REVIEW_COPY_AR_DRAFT/g) || []).length, 1, 'declared once, used nowhere');
+});
+
+test('the review mail goes through the reminder\'s own claim, cap and switch', () => {
+  const handler = SRC.slice(SRC.indexOf('const innerHandler'));
+  assert.ok(!/review/i.test(handler), 'the handler does not know the difference: one kind, one claim, one send loop');
+  assert.ok(SRC.indexOf('.filter((r) => !overWeeklyCap(') < SRC.indexOf('if (!reviewReminderEnabled()) return out;'), 'cap before the review branch');
+  assert.equal(reviewReminderEnabled({}), false);
+  assert.equal(reviewReminderEnabled({ COURSE_REMINDER_REVIEW_ENABLED: 'True' }), false);
+  assert.equal(reviewReminderEnabled({ COURSE_REMINDER_REVIEW_ENABLED: 'true' }), true);
 });

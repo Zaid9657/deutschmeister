@@ -331,7 +331,95 @@ test('checkout_completed carries the pricing.js list price in EUR, never a retyp
   for (const key of ['not-a-product', 'constructor', undefined, null]) assert.equal(checkoutPrice(key), null, String(key));
   assert.equal(pricing.CURRENCY, 'EUR');
   const ft = read('src/lib/funnelTracking.js');
-  assert.match(ft, /const value = checkoutPrice\(plan\);/);
+  assert.match(ft, /const value = chargedPrice\(plan\);/);
   // The whole call is pinned: no transaction_id, the browser never learns the order id.
   assert.match(ft, /value === null \? \{ plan, amount \} : \{ plan, amount, value, currency: CURRENCY \}\);/);
+});
+
+// --- 2026-12-25: what a started checkout says, and names nobody could read ----
+
+/** src/lib/funnelTracking.js run with the real pricing data, a fake clock and a recording track(). */
+async function loadFunnel(now = Date.parse('2026-12-25T12:00:00Z')) {
+  const access = await import(pathToFileURL(join(ROOT, 'src/lib/checkoutAccess.js')).href);
+  const pricing = await import(pathToFileURL(join(ROOT, 'src/data/pricing.js')).href);
+  const calls = [];
+  const stored = new Map();
+  const source = read('src/lib/funnelTracking.js').replace(/^import .*;\r?\n/gm, '').replace(/^export const (\w+)/gm, 'const $1 = exported.$1');
+  const exported = {};
+  vm.runInContext(source, vm.createContext({
+    exported, checkoutPrice: access.checkoutPrice, checkoutProductKey: access.checkoutProductKey,
+    CURRENCY: pricing.CURRENCY, LEVEL_COURSES: pricing.LEVEL_COURSES, currentPrice: (level) => pricing.currentPrice(level, now),
+    track: (name, props) => { calls.push(props === undefined ? [name] : [name, { ...props }]); },
+    safeGetJSON: (k, fallback) => stored.get(k) ?? fallback, safeSetJSON: (k, v) => stored.set(k, v), safeRemove: (k) => stored.delete(k),
+  }));
+  return { ...exported, calls, pricing };
+}
+
+test('checkout_started carries the course and the price on the button, both from pricing.js', async () => {
+  for (const now of ['2026-12-25T12:00:00Z', '2027-02-01T12:00:00Z'].map(Date.parse)) {
+    const { markCheckoutStarted, calls, pricing } = await loadFunnel(now);
+    const { PLANS, COURSES, LEVEL_COURSES, OFFER_PRODUCTS } = pricing;
+    for (const [key, product] of Object.entries({ ...PLANS, ...COURSES, ...LEVEL_COURSES, ...OFFER_PRODUCTS })) {
+      const amount = key in LEVEL_COURSES ? pricing.currentPrice(product.levels[0], now) : product.price;
+      calls.length = 0;
+      markCheckoutStarted(key, 'typed text');
+      assert.deepEqual(calls, [['checkout_started', { plan: key, amount }]], key);
+      assert.equal(typeof amount, 'number', key);
+      assert.deepEqual(sanitizeProps(calls[0][1]), calls[0][1], `${key}: nothing is dropped on the way to GA4`);
+    }
+  }
+  // The launch price while it runs, the regular one after it.
+  const during = await loadFunnel(Date.parse('2026-12-25T12:00:00Z'));
+  during.trackCheckoutStarted('course_a1_2');
+  assert.equal(during.calls[0][1].amount, during.pricing.launchPrice('a1.2'));
+  const after = await loadFunnel(Date.parse('2027-02-01T12:00:00Z'));
+  after.trackCheckoutStarted('course_a1_2');
+  assert.equal(after.calls[0][1].amount, after.pricing.regularPrice('a1.2'));
+  // A key pricing.js does not know never travels.
+  for (const key of ['learner@example.test', 'constructor', '', null, undefined]) {
+    after.calls.length = 0;
+    after.trackCheckoutStarted(key);
+    assert.deepEqual(after.calls, [['checkout_started']], String(key));
+  }
+});
+
+test('the app keeps one flag per checkout: a success is still reported once, as before', async () => {
+  const { markCheckoutStarted, consumeCheckoutSuccess, calls, pricing } = await loadFunnel();
+  assert.equal(consumeCheckoutSuccess(), false);
+  markCheckoutStarted('course_a1_2', 20);
+  assert.equal(consumeCheckoutSuccess(), true);
+  assert.equal(consumeCheckoutSuccess(), false);
+  assert.deepEqual(calls[1], ['checkout_completed', { plan: 'course_a1_2', amount: 20, value: pricing.currentPrice('a1.2'), currency: 'EUR' }]);
+  assert.equal(calls.length, 2);
+  // The launch price is what is charged while it runs, the list price after it.
+  const during = await loadFunnel(Date.parse('2027-01-15T12:00:00Z'));
+  during.trackCheckoutCompleted('course_a1_2', 20);
+  assert.equal(during.calls[0][1].value, during.pricing.launchPrice('a1.2'));
+  const after = await loadFunnel(Date.parse('2027-02-01T12:00:00Z'));
+  after.trackCheckoutCompleted('course_a1_2', 20);
+  assert.equal(after.calls[0][1].value, after.pricing.regularPrice('a1.2'));
+});
+
+test('pricing_viewed and verification_email_resent are registered; the unused names are gone', () => {
+  const ft = read('src/lib/funnelTracking.js');
+  for (const name of ['pricing_viewed', 'verification_email_resent']) {
+    assert.ok(isFunnelEvent(name), name);
+    assert.ok(ft.includes(`'${name}'`), `${name} can be sent`);
+  }
+  assert.ok(!('pricing_viewed' in GA4_STANDARD_EVENTS) && !('verification_email_resent' in GA4_STANDARD_EVENTS), 'neither is a conversion');
+  // Three screens send it, each only after the mail went out.
+  for (const file of ['src/pages/SignupPage.jsx', 'src/pages/LoginPage.jsx', 'src/pages/VerifyEmailPage.jsx']) {
+    assert.equal((read(file).match(/trackVerificationEmailResent\(\)/g) || []).length, 1, file);
+  }
+  for (const name of ['landing_viewed', 'speaking_session_started', 'speaking_session_completed', 'paywall_dismissed',
+    'comparison_hub_viewed', 'comparison_page_viewed', 'comparison_cta_clicked', 'leitfaden_viewed']) {
+    assert.ok(!ft.includes(`'${name}'`), `${name} had no caller`);
+  }
+  // Every tracker a page imports still exists.
+  const exported = new Set([...ft.matchAll(/export const (\w+)/g)].map((m) => m[1]));
+  for (const file of walk('src').filter((f) => /\.(jsx?|mjs)$/.test(f))) {
+    for (const m of read(file).matchAll(/import \{([^}]*)\} from '[^']*\/funnelTracking(?:\.js)?'/g)) {
+      for (const name of m[1].split(',').map((s) => s.trim().split(/\s+as\s+/)[0]).filter(Boolean)) assert.ok(exported.has(name), `${file}: ${name}`);
+    }
+  }
 });

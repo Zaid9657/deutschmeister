@@ -241,3 +241,16 @@ test('LevelTest keeps the snapshot in this tab on every step and clears it on re
   assert.match(resumeBranch, /<Button size="lg" shimmer onClick=\{onResume\}>/, 'continuing is primary');
   assert.match(resumeBranch, /<Button size="sm" variant="secondary" className="mt-3" onClick=\{onStart\}>Start a new test/, 'one primary action: a fresh start turns secondary');
 });
+
+test('the sample on the landing page is shown with its answer, so no run ever asks it', async () => {
+  const { PLACEMENT_PREVIEW } = await import('../src/data/placementPreview.js');
+  const samples = BANK.filter((q) => q.sample);
+  assert.equal(samples.length, 1, 'exactly one sample in the bank');
+  assert.equal(PLACEMENT_PREVIEW.question, samples[0].question);
+  for (let seed = 1; seed <= 200; seed++) {
+    const draw = drawQuestions(BANK, { random: seeded(seed) });
+    assert.ok(!draw.some((q) => q.question === PLACEMENT_PREVIEW.question), `seed ${seed}`);
+  }
+  // The band it was taken from still fills its ten questions.
+  assert.ok(BANK.filter((q) => q.level === samples[0].level && !q.sample).length >= 10);
+});

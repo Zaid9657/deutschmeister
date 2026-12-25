@@ -31,8 +31,8 @@ test('the dashboard retains the site shell but owns its next action', () => {
     assert.equal(isDashboard(path), false);
   }
   assert.match(source('TrialBanner'), /isDashboard\(location\.pathname\)/);
-  assert.match(source('TrialBanner'), /courseHome=\{chromeFor\(location\.pathname\) === 'course'\}/);
-  assert.match(source('TrialReturnCard'), /courseHome \? 'mt-\[calc\(4rem\+env\(safe-area-inset-top\)\)\]'/);
+  // After the trial the card stays away from the course page: the free next step and the price already lead there.
+  assert.match(source('TrialBanner'), /chromeFor\(location\.pathname\) === 'course' \? null : <TrialReturnCard key=\{user\.id\} banner \/>/);
   assert.match(source('CourseReturnBar'), /isDashboard\(pathname\)/);
   assert.match(source('FloatingIntroButton'), /SUPPRESSED_ROUTES = \[[^\]]*'\/dashboard'/);
 });

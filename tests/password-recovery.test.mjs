@@ -149,7 +149,11 @@ test('both password pages name their fields, set autocomplete and label the togg
     assert.match(update, new RegExp(`id="${id}"\\s+type=\\{showPassword \\? 'text' : 'password'\\}\\s+autoComplete="new-password"`));
   }
   assert.match(update, /aria-label=\{showPassword \? 'Hide password' : 'Show password'\}/);
-  assert.match(update, /className="absolute right-1 top-1\/2 flex h-11 w-11 /, 'a 44 px target, like the login toggle');
+  assert.match(update, /className="absolute end-1 top-1\/2 flex h-11 w-11 /, 'a 44 px target, like the login toggle');
+  // On the Arabic page the eye changes sides with the text; fixed to the right it covered the hint.
+  for (const page of ['UpdatePasswordPage', 'ResetPasswordPage', 'SignupPage', 'LoginPage']) {
+    assert.doesNotMatch(code(read(`src/pages/${page}.jsx`)), /\b(?:left|right|pl|pr)-\d/, page);
+  }
 
   const reset = code(read('src/pages/ResetPasswordPage.jsx'));
   assert.match(reset, /<label htmlFor="reset-email"/);

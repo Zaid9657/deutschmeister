@@ -159,6 +159,10 @@ test('narrow price cards group the canonical price and dates without altering th
     renderCoursePrice(node, line);
     assert.equal(node.textContent, line);
     assert.equal(node.children[0].tag, 'strong');
+    // The dot between two clauses is an element of its own, so the styles can hide it and no line opens with it.
+    const separators = node.children.filter((part) => Object.hasOwn(part.attributes, 'data-price-separator'));
+    assert.equal(separators.length, line.split(' · ').length - 1);
+    for (const part of node.children.filter((p) => !separators.includes(p))) assert.doesNotMatch(part.textContent, /^\s*·|·\s*$/);
     assert.equal(node.children[0].textContent, eur(currentPrice(level, now)));
     for (const date of node.children.flatMap((part) => part.children).filter((part) => typeof part !== 'string')) {
       assert.ok(Object.hasOwn(date.attributes, 'data-price-date'));
@@ -167,10 +171,11 @@ test('narrow price cards group the canonical price and dates without altering th
   }
   const css = read('astro-site/src/styles/concept4.css');
   assert.match(css, /\[data-price-date\][^}]*white-space: nowrap/);
+  assert.match(css, /\[data-price-separator\] \{ display: none; \}/);
   const page = read('astro-site/src/pages/courses/[level].astro');
   assert.match(page, /<CoursePrice level=\{level\} stacked/);
-  assert.match(page, /Try Lektion 1 <Icon name="arrow-right"/);
-  assert.doesNotMatch(page, /Try Lektion 1 \?/);
+  assert.match(page, /Try lesson 1 <Icon name="arrow-right"/);
+  assert.doesNotMatch(page, /Try (?:Lektion|lesson) 1 \?/);
   assert.match(read('astro-site/src/components/concept/Icon.astro'), /'arrow-right':/);
 });
 
@@ -190,7 +195,7 @@ test('included AI durations use pricing days on every sales and account surface'
   assert.equal(purchaseStory(key).proDays, COURSE_PRO_DAYS);
 });
 
-test('every intro branch follows the interface language and retains its destination and lock', () => {
+test('every intro branch follows the interface language and retains its destination and what it says about it', () => {
   const en = introCopy('en');
   const de = introCopy('de-DE');
   assert.deepEqual(Object.keys(en), Object.keys(de));
@@ -204,7 +209,9 @@ test('every intro branch follows the interface language and retains its destinat
       const english = onboardingGoalAction({ examTrack: track.key, hasLevelAccess, language: 'en' });
       const german = onboardingGoalAction({ examTrack: track.key, hasLevelAccess, language: 'de' });
       assert.equal(english.href, german.href);
-      assert.equal(english.locked, german.locked);
+      assert.ok(english.notes.length && english.notes.length === german.notes.length);
+      english.notes.forEach((note, i) => assert.notEqual(note, german.notes[i]));
+      assert.ok(!('locked' in english), 'no first step is locked');
       assert.match(english.label, /^Open /);
       assert.match(german.label, /öffnen$/);
       assert.match(confirmationDestinationLabel(english.href, 'de'), /öffnen$/);
@@ -217,7 +224,9 @@ test('every intro branch follows the interface language and retains its destinat
   assert.match(slides, /introCopy\(language\)/);
   assert.match(slides, /language,[\s\S]*examTrack:/);
   assert.match(slides, /copy\[slide\.headline\]/);
-  for (const field of ['placementBody', 'taskBody', 'beginner', 'placement', 'dashboard', 'noExam', 'locked']) assert.ok(slides.includes(`copy.${field}`));
+  for (const field of ['placementBody', 'taskBody', 'beginner', 'placement', 'dashboard', 'noExam']) assert.ok(slides.includes(`copy.${field}`));
+  assert.match(slides, /goalAction\.notes\.map\(/, 'the card says what the account includes');
+  assert.doesNotMatch(slides + read('src/lib/introCopy.js'), /\blocked\b/);
 });
 
 test('the purchase heading takes priority over trial and subscription copy', () => {
