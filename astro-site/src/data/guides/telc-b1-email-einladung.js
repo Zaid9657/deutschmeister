@@ -13,6 +13,8 @@
 
 export const telcB1EmailEinladung = {
   slug: 'telc-b1-email-einladung',
+  // The letter this guide explains, opened by its first button (src/data/writingTasks.js, telc_b1).
+  letterTask: 'einladung-absage',
   lang: 'de',
   offer: 'telc',
   title: 'telc B1 informelle E-Mail: Einladung beantworten',
@@ -187,7 +189,7 @@ export const telcB1EmailEinladung = {
         },
         {
           type: 'p',
-          text: 'Im <a href="/schreiben">KI-Schreibtraining</a> bekommen Sie zu jeder E-Mail eine Bewertung nach Aufgabenerfüllung, Aufbau, Korrektheit und Wortschatz — mit konkreten Korrekturen an Ihren Sätzen. Für die halbformelle Variante lesen Sie den <a href="/leitfaden/telc-b1-brief-beschwerde/">Musterbrief zur Beschwerde</a>; die Grammatik für Nebensätze und Konjunktiv finden Sie in der <a href="/grammar/b1.1/">B1.1-Grammatik</a>.',
+          text: 'Im <a href="/schreiben/telc-b1?task=einladung-absage">KI-Schreibtraining</a> bekommen Sie zu jeder E-Mail eine Bewertung nach Aufgabenerfüllung, Aufbau, Korrektheit und Wortschatz — mit konkreten Korrekturen an Ihren Sätzen. Für die halbformelle Variante lesen Sie den <a href="/leitfaden/telc-b1-brief-beschwerde/">Musterbrief zur Beschwerde</a>; die Grammatik für Nebensätze und Konjunktiv finden Sie in der <a href="/grammar/b1.1/">B1.1-Grammatik</a>.',
         },
       ],
     },

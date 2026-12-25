@@ -15,6 +15,8 @@
 
 export const telcB1BriefBeschwerde = {
   slug: 'telc-b1-brief-beschwerde',
+  // The letter this guide explains, opened by its first button (src/data/writingTasks.js, telc_b1).
+  letterTask: 'beschwerde-lieferung',
   lang: 'de',
   offer: 'telc',
   title: 'telc B1 Beschwerde-E-Mail: Musterbrief & Redemittel',
@@ -251,7 +253,7 @@ export const telcB1BriefBeschwerde = {
         },
         {
           type: 'p',
-          text: 'Feedback macht den Unterschied: Im <a href="/schreiben">KI-Schreibtraining</a> bewerten Sie Ihre E-Mail nach Aufgabenerfüllung, Aufbau, Korrektheit und Wortschatz und sehen konkrete Korrekturen an Ihren eigenen Sätzen. Sätze, die Sie nicht verstehen, zerlegt der <a href="/analyze/">Satz-Röntgen</a> nach Wortstellung und Kasus.',
+          text: 'Feedback macht den Unterschied: Im <a href="/schreiben/telc-b1?task=beschwerde-lieferung">KI-Schreibtraining</a> bewerten Sie Ihre E-Mail nach Aufgabenerfüllung, Aufbau, Korrektheit und Wortschatz und sehen konkrete Korrekturen an Ihren eigenen Sätzen. Sätze, die Sie nicht verstehen, zerlegt der <a href="/analyze/">Satz-Röntgen</a> nach Wortstellung und Kasus.',
         },
         {
           type: 'p',
