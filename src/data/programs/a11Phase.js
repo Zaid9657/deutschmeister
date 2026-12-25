@@ -355,17 +355,17 @@ const checkpointProbe = (id, nr) => ({
 
 // Hand-off to the next course, Tag 28 only — a real, clickable exit rather
 // than only plain-text prose (the Woche-4 `intro` renders inside a bare
-// `<p>` and cannot itself carry an href). Points at the A1.2-Phase plan
-// (/a1-2-phase, A12PhasePage.jsx via App.jsx + the netlify.toml allow-list —
-// an exact-match SPA route, no trailing slash, case 3, so `external` is
-// correctly omitted), not straight at the 30-day Start-Deutsch-1 plan: that
-// one starts where A1.2 ends (see a12Phase.js's own `nextCourse`).
+// `<p>` and cannot itself carry an href). Points at the A1.2 course
+// (/course/a1.2, an SPA route without a trailing slash, case 3, so `external`
+// is correctly omitted). Until 2026-12-25 it was the A1.2 28-day plan, which is
+// retired (src/lib/phasePlans.js): a learner of this plan starts no second one.
+// The id stays, because the ticks are saved by id.
 const nextCourse = (id, minutes = 5) => ({
   id,
   type: 'exam',
-  title: 'Weiter mit A1.2: die zweite Phase bis zum Abschlusstest A1.2',
+  title: 'Weiter mit dem Kurs A1.2',
   minutes,
-  href: '/a1-2-phase',
+  href: '/course/a1.2',
 });
 
 // -----------------------------------------------------------------------
@@ -515,7 +515,7 @@ const WEEKS = [
       'deiner Sprechmissionen noch einmal, deine dritte Schreibaufgabe, eine Probe mit den drei Checkpoints (neue ' +
       'Aufgaben, nicht die des Abschlusstests) und zuletzt der ' +
       'gewertete Abschlusstest A1.1. Fertig, wenn der Abschlusstest absolviert ist. Dein Ergebnis zeigt dir, ' +
-      'welche Themen du vor A1.2 noch einmal ansehen solltest. Weiter geht es mit der A1.2-Phase.',
+      'welche Themen du vor A1.2 noch einmal ansehen solltest. Weiter geht es mit dem Kurs A1.2.',
     days: [
       {
         label: 'Tag 22',
@@ -580,7 +580,7 @@ export const PROGRAM = {
   title: PROGRAM_TITLE,
   subtitle:
     `Ca. ${PROGRAM_HOURS} Stunden in 28 Tagen, 55–75 Minuten pro Tag — die erste Phase auf dem Weg zu Start ` +
-    'Deutsch 1, mit dem Abschlusstest A1.1 als Etappenziel. Danach folgen die A1.2-Phase und die echte Prüfung.',
+    'Deutsch 1, mit dem Abschlusstest A1.1 als Etappenziel. Danach folgen der Kurs A1.2 und die echte Prüfung.',
   weeks: WEEKS,
 };
 

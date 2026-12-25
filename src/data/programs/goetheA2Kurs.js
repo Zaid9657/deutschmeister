@@ -331,12 +331,12 @@ const WEEKS = [
   {
     title: 'Woche 1 — Ankommen im Prüfungsformat',
     intro:
-      'In dieser Woche wiederholst du dein A2-Wissen und lernst das Prüfungsformat kennen. ' +
-      'An Tag 5 wiederholst du den Abschlusstest A2.1.',
+      'In dieser Woche wiederholen Sie Ihr A2-Wissen und lernen das Prüfungsformat kennen. ' +
+      'An Tag 5 wiederholen Sie den Abschlusstest A2.1.',
     days: [
       {
         label: 'Tag 1',
-        items: [orientation('d1-orientation'), reading('d1-reading', 'a2.1'), xray('d1-xray', 10, 'X-Ray: dein erster Satz zur Aufwärmung')],
+        items: [orientation('d1-orientation'), reading('d1-reading', 'a2.1'), xray('d1-xray', 10, 'X-Ray: Ihr erster Satz zur Aufwärmung')],
       },
       {
         label: 'Tag 2',
@@ -377,15 +377,15 @@ const WEEKS = [
       },
       {
         label: 'Tag 7',
-        items: [srsReview('d7-srs'), hubReview('d7-review', 'a2.1', 'Wiederholen: deine A2.1-Grammatik aus Woche 1', 20)],
+        items: [srsReview('d7-srs'), hubReview('d7-review', 'a2.1', 'Wiederholen: Ihre A2.1-Grammatik aus Woche 1', 20)],
       },
     ],
   },
   {
     title: 'Woche 2 — Schreiben Teil 1 und Wiederholung',
     intro:
-      'Diese Woche übst du die erste Schreibaufgabe und wiederholst wichtige Grammatik. ' +
-      'An Tag 12 wiederholst du den Abschlusstest A2.2.',
+      'Diese Woche üben Sie die erste Schreibaufgabe und wiederholen wichtige Grammatik. ' +
+      'An Tag 12 wiederholen Sie den Abschlusstest A2.2.',
     days: [
       {
         label: 'Tag 8',
@@ -413,7 +413,7 @@ const WEEKS = [
       },
       {
         label: 'Tag 11',
-        items: [schreiben('d11-schreiben', 'sms', 2, 20), listening('d11-listening', 4), xray('d11-xray', 15, 'X-Ray: fünf Sätze aus deiner zweiten SMS')],
+        items: [schreiben('d11-schreiben', 'sms', 2, 20), listening('d11-listening', 4), xray('d11-xray', 15, 'X-Ray: fünf Sätze aus Ihrer zweiten SMS')],
       },
       { label: 'Tag 12', items: [probeAbschlusstest('d12-probe', 'a2.2')] },
       {
@@ -422,14 +422,14 @@ const WEEKS = [
       },
       {
         label: 'Tag 14 — Puffertag',
-        items: [srsReview('d14-srs', 25), hubReview('d14-review', 'a2.2', 'Wiederholen: deine A2.2-Grammatik aus Woche 2', 15)],
+        items: [srsReview('d14-srs', 25), hubReview('d14-review', 'a2.2', 'Wiederholen: Ihre A2.2-Grammatik aus Woche 2', 15)],
       },
     ],
   },
   {
     title: 'Woche 3 — Schreiben Teil 2, Hören und Sprechen',
     intro:
-      'Diese Woche übst du die zweite Schreibaufgabe und trainierst dein Hörverstehen. ' +
+      'Diese Woche üben Sie die zweite Schreibaufgabe und trainieren Ihr Hörverstehen. ' +
       'Dazu kommen zwei weitere Sprechübungen.',
     days: [
       {
@@ -438,7 +438,7 @@ const WEEKS = [
       },
       {
         label: 'Tag 16',
-        items: [reading('d16-reading', 'a2.1'), listening('d16-listening', 6), xray('d16-xray', 15, 'X-Ray: fünf indirekte Fragen aus deiner E-Mail')],
+        items: [reading('d16-reading', 'a2.1'), listening('d16-listening', 6), xray('d16-xray', 15, 'X-Ray: fünf indirekte Fragen aus Ihrer E-Mail')],
       },
       {
         label: 'Tag 17',
@@ -481,8 +481,8 @@ const WEEKS = [
   {
     title: 'Woche 4 — Übungstest-Woche',
     intro:
-      'Diese Woche arbeitest du mit den offiziellen Übungsmaterialien vom Goethe-Institut. ' +
-      'An Tag 26 machst du deinen ersten gewerteten Übungstest.',
+      'Diese Woche arbeiten Sie mit den offiziellen Übungsmaterialien vom Goethe-Institut. ' +
+      'An Tag 26 machen Sie Ihren ersten gewerteten Übungstest.',
     days: [
       {
         label: 'Tag 22',
@@ -520,8 +520,8 @@ const WEEKS = [
           // Weak spots after the first Übungstest can sit in EITHER level —
           // two hub items, not one A2.2-only review, so an A2.1 gap is not
           // silently skipped.
-          hubReview('d27-review-a21', 'a2.1', 'Wiederholen: deine schwächsten Themen aus A2.1', 15),
-          hubReview('d27-review-a22', 'a2.2', 'Wiederholen: deine schwächsten Themen aus A2.2', 15),
+          hubReview('d27-review-a21', 'a2.1', 'Wiederholen: Ihre schwächsten Themen aus A2.1', 15),
+          hubReview('d27-review-a22', 'a2.2', 'Wiederholen: Ihre schwächsten Themen aus A2.2', 15),
           // Woche 4's Schreiben touch (B2) — a re-run of the first E-Mail
           // task, which also lifts this day out of the sub-45-minute range.
           schreiben('d27-schreiben', 'email', 1, 20, 2),
@@ -541,7 +541,7 @@ const WEEKS = [
     title: 'Pufferzeit',
     intro:
       'Zwei Tage Reserve für Wiederholung und Pause vor der Prüfung. ' +
-      'Am Ende machst du deinen zweiten gewerteten Übungstest.',
+      'Am Ende machen Sie Ihren zweiten gewerteten Übungstest.',
     days: [
       { label: 'Tag 29 — Puffertag', items: [srsReview('d29-srs', 25), xray('d29-xray', 15, 'X-Ray: letzte Aufwärmübung vor der Prüfung')] },
       { label: 'Tag 30', items: [mockExam('d30-mock-2', 2, 60)] },
@@ -565,9 +565,9 @@ export const PROGRAM = {
   title: PROGRAM_TITLE,
   subtitle:
     `Rund ${PROGRAM_HOURS} Stunden in 30 Tagen bis zur Goethe-Zertifikat-A2-Prüfung. ` +
-    'Du hast A2.1 und A2.2 schon beendet. ' +
+    'Sie haben A2.1 und A2.2 schon beendet. ' +
     'Der Übungstest prüft Lesen, Hören und Schreiben, aber nicht Sprechen. ' +
-    'Sprechen übst du im Sprechen-Bereich oder mit einer Partnerin oder einem Partner.',
+    'Sprechen üben Sie im Sprechen-Bereich oder mit einer Partnerin oder einem Partner.',
   weeks: WEEKS,
 };
 

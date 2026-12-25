@@ -5,10 +5,9 @@
 //
 // Product framing: A2.1 is sold as a standalone paid course. This plan ends at
 // its own half-length course test — the "Abschlusstest A2.1", in the style of
-// Goethe-Zertifikat A2 — not at the real exam. Since Wave 5 PR D2 the A2.2
-// plan exists (a22Phase.js, /a2-2-phase), so Tag 28's hand-off links it (the
-// A1 chain's a12Phase.js keeps its own Start-Deutsch-1 hand-off; nothing here
-// redirects A1 learners into A2.1).
+// Goethe-Zertifikat A2 — not at the real exam. Tag 28's hand-off links the A2.2
+// course (the A1 chain's a12Phase.js keeps its own Start-Deutsch-1 hand-off;
+// nothing here redirects A1 learners into A2.1).
 //
 // Same-wave forward references this module depends on but does not itself
 // ship (see notes.md for what is verified today vs. still pending):
@@ -373,16 +372,17 @@ const modelltest = (id, title, minutes) => ({
 });
 
 // Hand-off on Tag 28 — a real, clickable exit rather than prose alone (the
-// week `intro` renders inside a bare <p> and cannot carry an href). Since
-// Wave 5 PR D2 the A2.2 course plan exists, so this points at it: /a2-2-phase
-// is an SPA route in the netlify.toml allow-list (no trailing slash, case 3),
-// so `external` is correctly omitted. tests/purchases.test.mjs pins the href.
+// week `intro` renders inside a bare <p> and cannot carry an href). It points at
+// the A2.2 course: /course/a2.2 is an SPA route (no trailing slash, case 3), so
+// `external` is correctly omitted. Until 2026-12-25 it was the A2.2 28-day plan,
+// which is retired (src/lib/phasePlans.js). The id stays, because the ticks are
+// saved by id. tests/purchases.test.mjs pins the href.
 const nextLevel = (id, minutes = 5) => ({
   id,
   type: 'exam',
-  title: 'Weiter: A2.2-Phase',
+  title: 'Weiter mit dem Kurs A2.2',
   minutes,
-  href: '/a2-2-phase',
+  href: '/course/a2.2',
 });
 
 // -----------------------------------------------------------------------
