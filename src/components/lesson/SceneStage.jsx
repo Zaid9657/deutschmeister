@@ -4,6 +4,7 @@ import Card from '../ui/Card.jsx';
 import SituationScene from '../illustrations/SituationScene.jsx';
 import { GlossLine } from './DialogStage.jsx';
 import PlayButton from './PlayButton.jsx';
+import PlayLines from './PlayLines.jsx';
 import ReadAloudLine from './ReadAloudLine.jsx';
 import LangToggle from './LangToggle.jsx';
 import CommandHelp from './CommandHelp.jsx';
@@ -19,6 +20,7 @@ export default function SceneStage({ stage, lektionId, itemIndex, onItemChange, 
   const [lang] = useLessonLang();
   const arabic = typeof window !== 'undefined' && window.dmReviewLanguage === 'ar';
   const [openGloss, setOpenGloss] = useState(null);
+  const [heardNow, setHeardNow] = useState(null);
   const index = Math.min(Math.floor(itemIndex / SCENE_PHASES.length), stage.chunks.length - 1);
   const phase = SCENE_PHASES[itemIndex % SCENE_PHASES.length];
   const chunk = stage.chunks[index];
@@ -47,11 +49,12 @@ export default function SceneStage({ stage, lektionId, itemIndex, onItemChange, 
       <SituationScene lektionId={lektionId} className="w-full rounded-3xl border border-rule object-cover" />
       <div className="my-3 flex items-center justify-between gap-3"><p className="font-data text-xs text-nacht-muted">{t('scene.chunk', lang, { n: index + 1, total: stage.chunks.length })}</p><LangToggle /></div>
       <CommandHelp stage={stage} />
-      <FeedbackArabicHelp keys={['scene.hear', 'scene.meaning', 'scene.say', 'scene.name', 'scene.surname', 'scene.enterName']} />
+      <FeedbackArabicHelp keys={['scene.hear', 'scene.playAll', 'audio.stop', 'scene.meaning', 'scene.say', 'scene.name', 'scene.surname', 'scene.enterName']} />
       {phase === 'hear' && <h1 className="mb-3 font-display text-2xl font-semibold text-siegel">{t('scene.hear', lang)}</h1>}
+      {phase === 'hear' && <PlayLines key={index} lektionId={lektionId} lines={chunk.lines} onLine={setHeardNow} />}
       {shown.length > 0 && <ol className="space-y-3">
-        {shown.map((line) => <li key={line.index}>
-          <Card className="rounded-3xl border border-nacht-rule p-4">
+        {shown.map((line) => <li key={line.index} aria-current={line.index === heardNow || undefined}>
+          <Card className={`rounded-3xl border p-4 ${line.index === heardNow ? 'border-siegel bg-siegel-wash' : 'border-nacht-rule'}`}>
             <p className="font-data text-xs text-nacht-muted">{line.speaker}</p>
             <GlossLine line={line.de} lineIndex={line.index} lexicon={lexicon} lang={lang} openGloss={openGloss} setOpenGloss={setOpenGloss} />
             {arabic && phase === 'say' && <details className="dm-translation"><summary>عرض الترجمة</summary><p>{line.en}</p></details>}

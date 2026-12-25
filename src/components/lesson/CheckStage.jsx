@@ -43,6 +43,8 @@ function CheckTurn({ turn, n, total, part, lektion, partner, opening, openingEn,
   const [beyondSaid, setBeyondSaid] = useState('');
   const start = beyondStart(turn, beyondSaid);
   const correct = outcome === 'shown' || outcome === 'practised';
+  // A wrong answer to a number whose sound did not come or broke off says nothing about the learner's ear.
+  const judged = outcome === 'missed' && listening && !heard && !showLetters ? 'unverified' : outcome;
   const verdict = outcome === 'practised' ? (showLetters ? 'check.practised' : 'check.notHeard') : 'feedback.correct';
   const onBeyond = (said = '') => { if (beyond) setOutcome('unverified'); else { setBeyond(true); setRetry(null); setBeyondSaid(said); } };
 
@@ -62,6 +64,11 @@ function CheckTurn({ turn, n, total, part, lektion, partner, opening, openingEn,
     else if (r.attempts >= SPOKEN_TRIES) setMode('type'); // speech recognition may be the problem, not the learner
   };
 
+  // Wherever the lesson's answer is shown, it can be heard — not only after an answer that was wrong.
+  const hearModel = (turn.example || !ownAnswer(turn)) && !turn.listen && (
+    <div className="mt-3"><PlayButton lektionId={lektion.id} audioKey={`check-answer-${n}`} text={modelAnswer(turn)} label={t('action.listen', lang)} /></div>
+  );
+
   return (
     <StageShell
       eyebrow={t('check.eyebrow', lang, { n, total })}
@@ -70,7 +77,7 @@ function CheckTurn({ turn, n, total, part, lektion, partner, opening, openingEn,
       onBack={onBack}
       primaryLabel={t('action.next', lang)}
       primaryDisabled={!outcome}
-      onPrimary={() => onOutcome({ outcome, revealed: showLetters, listened: listening && heard && outcome === 'shown' }, answer)}
+      onPrimary={() => onOutcome({ outcome: judged, revealed: showLetters, listened: listening && heard && outcome === 'shown' }, answer)}
     >
       {n === 1 && <OtterSays lektionId={lektion.id} className="mb-5">{opening}</OtterSays>}
       {n === 1 && openingEn && <TaskArabicHelp taskEn={openingEn} />}
@@ -88,14 +95,14 @@ function CheckTurn({ turn, n, total, part, lektion, partner, opening, openingEn,
           <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">{partner}</p>
           {/* Without sound there is nothing to write down: the turn can be passed over, neither right nor wrong. */}
           <div className="mt-3"><PlayButton lektionId={lektion.id} audioKey={`check-listen-${n}`} text={turn.spoken} rate={0.8} label={t('action.listen', lang)}
-            onPlayed={outcome ? undefined : () => setHeard(true)}
+            onHeard={outcome ? undefined : setHeard}
             onFallback={outcome ? undefined : () => onOutcome({ outcome: 'unverified', revealed: false, listened: false }, '')} fallbackLabel={t('audio.skipItem', lang)} /></div>
           <FeedbackArabicHelp keys={['audio.skipItem']} />
         </Card>
       )}
       {turn.spell && (
         <Card tone="wash" className="mb-4 p-5">
-          <PlayButton lektionId={lektion.id} audioKey={`check-spell-${n}`} text={turn.spoken} rate={0.7} label={t('action.listen', lang)} onPlayed={outcome ? undefined : () => setHeard(true)} />
+          <PlayButton lektionId={lektion.id} audioKey={`check-spell-${n}`} text={turn.spoken} rate={0.7} label={t('action.listen', lang)} onHeard={outcome ? undefined : setHeard} />
           {showLetters
             ? <p className="mt-3 text-[1.0625rem] text-ink" lang="de">{turn.letterNames}</p>
             : !outcome && <button type="button" className="mt-3 min-h-11 text-sm font-bold text-siegel-deep underline" onClick={() => setShowLetters(true)}>{t('check.letters', lang)}</button>}
@@ -103,11 +110,12 @@ function CheckTurn({ turn, n, total, part, lektion, partner, opening, openingEn,
         </Card>
       )}
 
-      {beyond && !correct && (
+      {beyond && !correct && outcome !== 'missed' && (
         <Card tone="wash" className="mb-4 p-5" role="status">
           <p className="text-[0.9375rem] leading-snug text-ink">{t(outcome ? 'check.beyond.end' : start.started ? 'check.beyond.started' : 'check.beyond', lang)}</p>
           <FeedbackArabicHelp keys={[outcome ? 'check.beyond.end' : start.started ? 'check.beyond.started' : 'check.beyond']} />
           <p className="mt-2 font-display text-xl font-semibold text-ink" lang="de">{outcome ? modelAnswer(turn) : start.text}</p>
+          {outcome && hearModel}
         </Card>
       )}
       {!outcome && mode === 'speak' && (
@@ -168,7 +176,7 @@ function CheckTurn({ turn, n, total, part, lektion, partner, opening, openingEn,
           <p className="text-sm text-graphite">{t(turn.example ? 'check.example' : 'feedback.correctIs', lang)}</p>
           <FeedbackArabicHelp keys={['otter.check.missed', turn.example ? 'check.example' : 'feedback.correctIs']} />
           <p className="mt-1 font-display text-xl font-semibold text-ink" lang="de">{modelAnswer(turn)}</p>
-          {(turn.example || !ownAnswer(turn)) && !turn.listen && <div className="mt-3"><PlayButton lektionId={lektion.id} audioKey={`check-answer-${n}`} text={modelAnswer(turn)} label={t('action.listen', lang)} /></div>}
+          {hearModel}
         </Card>
       )}
     </StageShell>

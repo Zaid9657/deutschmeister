@@ -22,7 +22,7 @@ export default function ListenSelectItem({ item, lektionId, index, total, onResu
   const [picked, setPicked] = useState(null);
   const [state, setState] = useState(null);
   const [retried, setRetried] = useState(false);
-  // A choice made without the line ever playing is a guess between written lines, not listening:
+  // A choice made without the line playing (or after it broke off) is a guess between written lines, not listening:
   // it is recorded `listened: false` and left out of the practice score (mastery.isFirstPass).
   const [heard, setHeard] = useState(false);
   const key = `line-${item.lineIndex}`;
@@ -55,7 +55,7 @@ export default function ListenSelectItem({ item, lektionId, index, total, onResu
         {/* No sound, no item: showing the text would hand over the answer, so a learner who cannot
             hear the line skips it — nothing is recorded, it is neither right nor wrong. */}
         <div className="mt-4">
-          <PlayButton lektionId={lektionId} audioKey={key} text={item.answer} rate={0.9} label={t('action.listen', lang)} onFallback={onNext} fallbackLabel={t('audio.skipItem', lang)} onPlayed={() => setHeard(true)} />
+          <PlayButton lektionId={lektionId} audioKey={key} text={item.answer} rate={0.9} label={t('action.listen', lang)} onFallback={onNext} fallbackLabel={t('audio.skipItem', lang)} onHeard={setHeard} />
         </div>
 
         <div className="mt-5 flex flex-col gap-2">

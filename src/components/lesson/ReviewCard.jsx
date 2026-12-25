@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Check, Volume2, X } from 'lucide-react';
 import Button from '../ui/Button.jsx';
 import Card from '../ui/Card.jsx';
 import Chip from '../ui/Chip.jsx';
 import { AudioSourceBadge } from './DialogStage.jsx';
+import { FeedbackArabicHelp } from './ArabicHelp.jsx';
 import { inline } from './NoticeStage.jsx';
+import { SoundIcon } from './PlayButton.jsx';
+import { usePlayback } from '../../lib/lesson/usePlayback.js';
 import { t } from '../../lib/lesson/strings.js';
 
 // The per-mode review-card renderer, pulled out of src/pages/lesson/ReviewPage.jsx
@@ -35,9 +38,9 @@ export const modeForCard = (kind, index) => {
  * due card; the player's warm-up grades the same way but never blocks the
  * lesson on the write (see LessonPlayerPage.jsx's warm-up section).
  *
- * `onPlay()` resolves to the checked player's `{ ok, reason }` (speech.js): the listening face says
- * when no sound started and offers to try again or show the text (Codex rescore, 2026-10-15 — the
- * deck and the warm-up used unchecked playback, so a silent card looked like a heard one).
+ * `onPlay()` begins the card's sound and resolves to the checked player's result (speech.js). A listening card starts
+ * it by itself, and the card says when no sound came or it broke off, with the way out: try again, or show the text
+ * (Codex rescore, 2026-10-15 — a silent card looked like a heard one). A press while it plays stops it.
  */
 export default function ReviewCard({
   content,
@@ -53,17 +56,17 @@ export default function ReviewCard({
   hasRecording,
   onGrade,
 }) {
-  const [failed, setFailed] = useState(null);
-  useEffect(() => { setFailed(null); }, [content]);
+  const sound = usePlayback({ item: content });
+  const listen = () => sound.play(onPlay);
+  useEffect(() => {
+    if (content && mode === 'listening') listen();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new card speaks once, not every new callback
+  }, [content, mode]);
   if (!content) return null;
   // An empty typed answer is not an answer (the checkpoint's rule): it used to lock the card as wrong.
   const canCheck = String(typed || '').trim().length > 0;
   // A typed answer that was wrong is graded: „Knew it" beside it saved „wrong" all the same.
   const missed = mode === 'typed' && verdict === false;
-  const listen = async () => {
-    const result = await onPlay();
-    setFailed(result && result.ok === false ? result.reason || 'error' : null);
-  };
   return (
     <Card className="mt-6 p-5 sm:p-6">
       <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -78,27 +81,11 @@ export default function ReviewCard({
       {mode === 'listening' ? (
         <>
           <div className="flex flex-wrap items-center gap-3">
-            <Button variant="secondary" onClick={listen}>
-              <Volume2 className="h-4 w-4" aria-hidden="true" /> {t('action.listenAgain', lang)}
+            <Button variant="secondary" onClick={sound.state === 'playing' ? sound.stop : listen} disabled={sound.state === 'loading' || sound.locked} aria-busy={sound.state === 'loading'}>
+              <SoundIcon state={sound.state} idle={Volume2} /> {t(sound.state === 'playing' ? 'audio.stop' : 'action.listenAgain', lang)}
             </Button>
-            <AudioSourceBadge recorded={hasRecording} />
+            <AudioSourceBadge recorded={hasRecording && !sound.device} />
           </div>
-          <p className="sr-only" aria-live="polite">{failed ? t(`audio.failed.${failed}`, lang) : ''}</p>
-          {failed && (
-            <div className="mt-3 rounded-clay border border-accent-aprikose bg-accent-aprikose-wash p-3 text-[0.875rem] text-accent-aprikose-ink">
-              <p className="font-bold">{t(`audio.failed.${failed}`, lang)}</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" onClick={listen} className="min-h-11 rounded-pill border border-current bg-white/70 px-3 font-bold">
-                  {t('audio.retry', lang)}
-                </button>
-                {!revealed && (
-                  <button type="button" onClick={onReveal} className="min-h-11 rounded-pill border border-current bg-white/70 px-3 font-bold">
-                    {t('audio.showText', lang)}
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
           {revealed && <p className="mt-4 font-display text-xl text-ink" lang="de">{content.front}</p>}
         </>
       ) : mode === 'typed' ? (
@@ -141,9 +128,27 @@ export default function ReviewCard({
         </>
       )}
 
+      <p className="sr-only" aria-live="polite">{sound.state === 'failed' ? t(`audio.failed.${sound.reason}`, lang) : ''}</p>
+      {sound.state === 'failed' && (
+        <div className="mt-3 rounded-clay border border-accent-aprikose bg-accent-aprikose-wash p-3 text-[0.875rem] text-accent-aprikose-ink">
+          <p className="font-bold">{t(`audio.failed.${sound.reason}`, lang)}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" onClick={listen} className="min-h-11 rounded-pill border border-current bg-white/70 px-3 font-bold">
+              {t('audio.retry', lang)}
+            </button>
+            {!revealed && (
+              <button type="button" onClick={onReveal} className="min-h-11 rounded-pill border border-current bg-white/70 px-3 font-bold">
+                {t('audio.showText', lang)}
+              </button>
+            )}
+          </div>
+          <FeedbackArabicHelp keys={[`audio.failed.${sound.reason}`]} />
+        </div>
+      )}
+
       <div className="mt-6 flex flex-wrap gap-3">
         {!revealed && mode !== 'typed' && (
-          <Button onClick={() => { onReveal(); if (mode === 'say') onPlay(); }}>
+          <Button onClick={() => { onReveal(); if (mode === 'say') listen(); }}>
             {t(mode === 'say' ? 'review.sayReveal' : 'review.reveal', lang)}
           </Button>
         )}

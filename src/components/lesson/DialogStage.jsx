@@ -3,7 +3,7 @@ import { Play, Languages, Mic, Cpu, ListEnd } from 'lucide-react';
 import Card from '../ui/Card.jsx';
 import StageShell from './StageShell.jsx';
 import CharacterAvatar from '../illustrations/CharacterAvatar.jsx';
-import { audioFor, playChecked, speechAvailable } from '../../lib/lesson/speech.js';
+import { audioFor, failureOf, playChecked, speechAvailable } from '../../lib/lesson/speech.js';
 import { AudioFailureNotice } from './PlayButton.jsx';
 import { t, useLessonLang } from '../../lib/lesson/strings.js';
 import { buildLexicon, glossTokens, parseLektionId, popoverShift } from '../../lib/lesson/gloss.js';
@@ -20,16 +20,14 @@ import { buildLexicon, glossTokens, parseLektionId, popoverShift } from '../../l
  * table (English chrome by default, Deutsch-Modus on the toggle); the lines
  * themselves are German content.
  *
- * Audio is the recording when scripts/generate-course-audio.mjs has rendered
- * the line (manifest src/data/curricula/<level>.audio.js, key `line-<i>`) and
- * `window.speechSynthesis` otherwise. The learner is told which one they are
+ * Audio is the course's recording of the line (src/data/curricula/<level>.audio.js,
+ * key `line-<i>`) and `window.speechSynthesis` only when there is none or it does not load. The learner is told which one they are
  * getting — see AudioSourceBadge.
  */
 
 /**
- * "Recording" vs "Computer voice" (Deutsch-Modus: „Aufnahme" / „Computerstimme"),
- * honest until the whole level is recorded
- * (plan P1). Word AND icon, never colour alone — and it is a label, not a
+ * "AI recording" vs "Computer voice" (Deutsch-Modus: „KI-Aufnahme" / „Computerstimme"):
+ * the recordings are made with an AI voice, and the label says so, as in the course edition. Word AND icon, never colour alone — and it is a label, not a
  * control, so it carries no interactive colour (design tokens: one interactive
  * colour, `siegel`). Exported because the dictation and pretest screens show
  * exactly the same badge; all three are one component on purpose.
@@ -160,7 +158,7 @@ export default function DialogStage({ stage, lektionId, onBack, onDone }) {
   const play = (i, text) => {
     setPlayed((prev) => new Set(prev).add(i));
     setAudioFail(null);
-    playChecked(id, `line-${i}`, text).then((r) => setAudioFail(r.ok ? null : r.reason));
+    playChecked(id, `line-${i}`, text).then(failureOf).then(setAudioFail);
   };
 
   return (

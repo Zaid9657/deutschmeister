@@ -5,7 +5,9 @@ import Chip from '../ui/Chip.jsx';
 import StageShell from './StageShell.jsx';
 import SituationScene from '../illustrations/SituationScene.jsx';
 import GuideOtter from '../illustrations/GuideOtter.jsx';
-import { playWord } from '../../lib/lesson/speech.js';
+import { AudioFailureNotice, SoundIcon } from './PlayButton.jsx';
+import { audioFor, paceFor, playRecordingChecked, speakGermanChecked } from '../../lib/lesson/speech.js';
+import { usePlayback } from '../../lib/lesson/usePlayback.js';
 import { t, useLessonLang } from '../../lib/lesson/strings.js';
 import { WORTFELD_ICONS, WORTFELD_ICON_FALLBACK } from '../../data/curricula/meta.js';
 import { CURRICULA } from '../../data/curricula/index.js';
@@ -61,6 +63,9 @@ function lektionIdFromWords(words) {
   return found ? found.id : null;
 }
 
+/** The recording of a word: the course's own, said in the voice of the word list, else the one in the words table. */
+const wordUrl = (lektionId, w) => audioFor(lektionId, null, w.de || w.word) || (w.db && w.db.audioUrl) || w.audioUrl || '';
+
 function iconFor(word) {
   const name = (word && WORTFELD_ICONS[word]) || WORTFELD_ICON_FALLBACK;
   return WORTFELD_ICON_COMPONENTS[name] || WORTFELD_ICON_COMPONENTS[WORTFELD_ICON_FALLBACK];
@@ -69,10 +74,9 @@ function iconFor(word) {
 // MEMORY MODE (2026-11-17, from the partner's lesson picture): the card starts on its picture and
 // English, and a tap shows the German — recalling a word beats re-reading it. The dialogue line
 // waits for the tap too, because it spells the word.
-function WordCard({ w, lang, flipped, onToggle, line, memory = false }) {
+function WordCard({ w, lang, flipped, onToggle, onListen, sound = 'idle', line, memory = false }) {
   const article = w.article || (w.db && w.db.article) || '';
   const plural = w.plural || (w.db && w.db.plural) || '';
-  const audioUrl = (w.db && w.db.audioUrl) || w.audioUrl || '';
   const spoken = w.de || w.word || '';
   const english = w.en || (w.db && w.db.english) || '';
   const Icon = iconFor(w.word || w.de);
@@ -126,11 +130,13 @@ function WordCard({ w, lang, flipped, onToggle, line, memory = false }) {
 
       <button
         type="button"
-        onClick={() => playWord(audioUrl, spoken)}
-        aria-label={t('wortfeld.listen', lang, { word: spoken })}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-siegel-wash text-siegel transition-colors duration-100 hover:bg-siegel hover:text-white motion-reduce:transition-none"
+        onClick={onListen}
+        disabled={sound === 'loading'}
+        aria-busy={sound === 'loading'}
+        aria-label={sound === 'playing' ? t('audio.stop', lang) : t('wortfeld.listen', lang, { word: spoken })}
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-siegel-wash text-siegel transition-colors duration-100 hover:bg-siegel hover:text-white disabled:cursor-wait motion-reduce:transition-none"
       >
-        <Volume2 className="h-4 w-4" />
+        <SoundIcon state={sound} idle={Volume2} />
       </button>
     </Card>
   );
@@ -141,16 +147,14 @@ function WordCard({ w, lang, flipped, onToggle, line, memory = false }) {
  * "Computer voice"/"Recording" badge repeated on all 20 cards — the
  * per-card speaker button still plays each word, this just states once
  * whether the set is recorded, synthetic, or a mix. Word AND icon, never
- * colour alone, same rule as the per-card badge it replaces.
+ * colour alone, same rule as the per-card badge it replaces. `device`: the
+ * recording of the last word did not come and the computer voice said it.
  */
-function WortfeldAudioBadge({ words, lang }) {
+function WortfeldAudioBadge({ words, lektionId, device, lang }) {
   const total = words.length;
   if (total === 0) return null;
-  const recordedCount = words.reduce((n, w) => {
-    const audioUrl = (w.db && w.db.audioUrl) || w.audioUrl || '';
-    return n + (audioUrl ? 1 : 0);
-  }, 0);
-  const state = recordedCount === 0 ? 'synthetic' : recordedCount === total ? 'recorded' : 'mixed';
+  const recordedCount = words.filter((w) => wordUrl(lektionId, w)).length;
+  const state = recordedCount === 0 || device ? 'synthetic' : recordedCount === total ? 'recorded' : 'mixed';
   const key = state === 'synthetic' ? 'wortfeld.audioBadge.computer' : state === 'recorded' ? 'wortfeld.audioBadge.recordings' : 'wortfeld.audioBadge.mixed';
 
   return (
@@ -171,6 +175,14 @@ export default function WortfeldStage({ stage, lektionId, group: savedGroup = 0,
   const [lang] = useLessonLang();
   const id = lektionId || stage.lektionId || lektionIdFromWords(words);
   const headingRef = useRef(null);
+  const sound = usePlayback({ item: savedGroup });
+  const soundOf = (i) => (sound.which === i ? sound.state : 'idle');
+  const listen = (w, i) => {
+    if (soundOf(i) === 'playing') { sound.stop(); return; }
+    const url = wordUrl(id, w);
+    const spoken = w.de || w.word || '';
+    sound.play(() => (url ? playRecordingChecked(url, spoken, { rate: paceFor(id, null, spoken) }) : speakGermanChecked(spoken)), i);
+  };
 
   // Index-keyed so the flip state survives paging. Every word stays in a group: each one can come
   // up in the match exercise, the checkpoints and review, so none may be presented as optional.
@@ -208,8 +220,10 @@ export default function WortfeldStage({ stage, lektionId, group: savedGroup = 0,
   const card = ({ w, i }) => {
     const spoken = w.de || w.word || '';
     return (
-      <li key={`${spoken}-${i}`}>
-        <WordCard w={w} lang={lang} memory={memory} flipped={open.has(i)} onToggle={() => toggle(i)} line={w.exampleDe || lineFor(spoken, stage.lines)} />
+      <li key={`${spoken}-${i}`} className="flex flex-col">
+        <WordCard w={w} lang={lang} memory={memory} flipped={open.has(i)} onToggle={() => toggle(i)} onListen={() => listen(w, i)} sound={soundOf(i)} line={w.exampleDe || lineFor(spoken, stage.lines)} />
+        {/* At the word that stayed silent: under the whole list it stood below the edge of a phone's screen. */}
+        {soundOf(i) === 'failed' && <AudioFailureNotice reason={sound.reason} />}
       </li>
     );
   };
@@ -233,7 +247,7 @@ export default function WortfeldStage({ stage, lektionId, group: savedGroup = 0,
         <h3 ref={headingRef} tabIndex={-1} className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite outline-none">
           {t('wortfeld.group', lang, { from, to: from + shown.length - 1, n: words.length })}
         </h3>
-        <WortfeldAudioBadge words={words} lang={lang} />
+        <WortfeldAudioBadge words={words} lektionId={id} device={sound.device} lang={lang} />
         <button
           type="button"
           onClick={toggleMemory}
