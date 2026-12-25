@@ -44,7 +44,7 @@ const id = `course-proof-${level.replace('.', '-')}-${mode}`;
           <p class="mt-2 text-lg" lang="de">{proof.lesson.pretest.promptDe}</p>
           {!de && <p class="mt-1 text-sm text-graphite">{proof.lesson.pretest.promptEn}</p>}
           <blockquote class="mt-4 rounded-xl border border-rule bg-siegel-wash p-4 text-xl" lang="de">{proof.lesson.pretest.model}</blockquote>
-          <p class="mt-4 text-sm leading-relaxed text-graphite">{(de ? proof.lesson.notice.bodyDe : proof.lesson.notice.bodyEn).replace(/\*\*/g, '')}</p>
+          <p class="mt-4 text-sm leading-relaxed text-graphite">{(de ? proof.lesson.notice.bodyDe : proof.lesson.notice.bodyEn).replaceAll('*', '')}</p>
           <p class="mt-4 border-t border-rule pt-3 text-sm"><strong>{t.next}:</strong> {proof.curriculum.lektionen[1].title}</p>
         </div>
       </div>
