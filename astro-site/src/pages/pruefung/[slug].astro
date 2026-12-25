@@ -12,11 +12,16 @@
 import Layout from '../../layouts/Layout.astro';
 import ExamTaskPreview from '../../components/proof/ExamTaskPreview.astro';
 import LanguageNotice from '../../components/LanguageNotice.astro';
+import Step1Handover from '../../components/Step1Handover.astro';
+import CoursePrice from '../../components/CoursePrice.astro';
 import '../../styles/global.css';
 import { ORGANIZATION } from '../../lib/siteMeta.js';
 import { EXAM_HUBS, examHubUrl } from '../../data/exams/index.js';
+import { PLAN_DAYS } from '../../../../src/lib/examDoor.js';
 import { FOUNDER_LINE_DE, FREE_LEKTION_LABEL, FREE_LEVEL_LABEL } from '../../data/marketing.js';
 import { stationFor } from '../../data/offers.js';
+import { telcPilotVariant } from '../../lib/courseVariants.js';
+import { OFFER_PRODUCTS, PRICE_TAX_NOTE_DE, isProductOnSale } from '../../data/pricing.js';
 
 export function getStaticPaths() {
   return EXAM_HUBS.map((hub) => ({ params: { slug: hub.slug }, props: { hub } }));
@@ -40,6 +45,40 @@ const planCourse = (() => {
   const station = stationFor(hub.sublevels?.[hub.sublevels.length - 1]);
   return station && station.status === 'ticket' ? station : null;
 })();
+
+// A product whose own home IS this plan opens it too (pricing.js `home`; the SPA guard's
+// `programme`): the A1 Exam Pack for Start Deutsch 1. The plan link alone ended at a payment box
+// for the level course that never named it.
+const planPack = Object.values(OFFER_PRODUCTS).find((p) => hub.courseHref && p.home === hub.courseHref && isProductOnSale(p.key)) || null;
+
+// telc B1 is the exception: its plan is a product of its own, no level course opens it, and it is
+// not sold at present (courseVariants.js holds the one sale switch). Off sale the page offers what
+// exists and does not send a visitor to a page that ends with "nicht buchbar".
+const ownPlanPage = hub.courseHref?.startsWith('/telc-b1-komplettvorbereitung/') ?? false;
+const planClosed = ownPlanPage && !telcPilotVariant();
+// The length the plan pages really have (src/lib/examDoor.js, tests/exam-door.test.mjs).
+const planDays = PLAN_DAYS[hub.key] ?? 30;
+const levelCourses = hub.sublevels.map(stationFor).filter((s) => s?.status === 'ticket');
+const writingStep = hub.path.find((step) => step.href.startsWith('/schreiben/'));
+const mockStep = hub.path.find((step) => step.href.startsWith('/modelltest/'));
+// Who may open what, beside the buttons (App.jsx guards: writing is open, its assessment needs any account, the practice
+// test the course or, for Start Deutsch 1, the exam pack).
+const mockAccess = `im ${hub.sublevels[hub.sublevels.length - 1].toUpperCase()}-Kurs${planPack ? ` und im ${planPack.name}` : ''} enthalten`;
+const access = [
+  writingStep && 'Schreiben ohne Konto, Bewertung mit kostenlosem Konto',
+  mockStep && `Übungstest ${mockAccess}`,
+  'Leitfaden frei lesbar',
+  'keine offizielle Prüfung',
+].filter(Boolean).join(' · ');
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
+const stepAccess = (step) => {
+  if (step === writingStep) return 'Schreiben ohne Konto, Bewertung mit kostenlosem Konto';
+  if (step.href === '/speaking/') return 'Mit kostenlosem Konto';
+  if (step === mockStep) return capital(mockAccess);
+  const listening = step.href.match(/^\/listening\/(.+)$/)?.[1].toUpperCase();
+  if (listening) return listening === FREE_LEVEL_LABEL ? 'Frei, ohne Konto' : `Im ${listening}-Kurs enthalten`;
+  return null;
+};
 
 // Step badges rotate through the accents (energy, never meaning — rule 2);
 // the last step lands on siegel like the homepage's "rehearse" step.
@@ -99,8 +138,8 @@ const BTN_SECONDARY = `${BTN} border border-rule bg-white px-6 py-3.5 text-ink h
             <a href={firstPractice.href} class={BTN_PRIMARY}>{firstPractice.linkLabel}</a>
             <a href="#exam-reference" class={BTN_SECONDARY}>Format und Quellen</a>
           </div>
+          <p class="mt-3 text-sm leading-relaxed text-graphite">{access}</p>
           <ExamTaskPreview examKey={hub.key} />
-          <p class="mt-3 text-sm text-graphite">Übung mit Konto · Prüfungsleitfaden frei lesbar · keine offizielle Prüfung</p>
         </div>
       </header>
 
@@ -129,15 +168,51 @@ const BTN_SECONDARY = `${BTN} border border-rule bg-white px-6 py-3.5 text-ink h
                 <p class="mt-3 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel">{step.eyebrow}</p>
                 <h3 class="mt-1 font-display text-[1.125rem] font-semibold text-ink">{step.title}</h3>
                 <p class="mt-2 text-[0.9375rem] leading-[1.7] text-graphite [&>a]:font-bold [&>a]:text-siegel hover:[&>a]:text-siegel-deep" set:html={step.body} />
-                <a href={step.href} class="mt-4 inline-flex items-center gap-1.5 text-[0.875rem] font-bold text-siegel transition-colors hover:text-siegel-deep">
+                <a href={step.href} class="mt-2 inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-bold text-siegel transition-colors hover:text-siegel-deep">
                   {step.linkLabel} <span aria-hidden="true">→</span>
                 </a>
+                {stepAccess(step) && <p class="text-sm text-graphite">{stepAccess(step)}</p>}
               </li>
             ))}
           </ol>
         </section>
 
-        {hub.courseHref && (
+        {planClosed && (
+          <section class="mt-14 rounded-clay border border-rule bg-white p-7 sm:p-8" aria-labelledby="courses-h" data-plan-closed>
+            <p class="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel">Kurse für {hub.level}</p>
+            <h2 id="courses-h" class="mt-2 font-display text-[1.375rem] font-semibold text-ink sm:text-[1.625rem]">
+              Lernen Sie bis {hub.level} mit unseren Kursen
+            </h2>
+            <p class="mt-3 text-[0.9375rem] leading-relaxed text-graphite">
+              Der Prüfungsplan für {hub.nameDe} ist nicht mehr buchbar.
+              Für das Niveau {hub.level} gibt es die Kurse {levelCourses.map((c) => c.code).join(' und ')}.
+            </p>
+            <div class="mt-5 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+              {levelCourses.map((course, i) => (
+                <a href={course.coursePage} class={i === 0 ? BTN_PRIMARY : BTN_SECONDARY}>Zum {course.code}-Kurs</a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* An exam without a plan of its own: the course of the level that opens its practice test. */}
+        {!hub.courseHref && planCourse && (
+          <section class="mt-14 rounded-clay border border-rule bg-white p-7 sm:p-8" aria-labelledby="courses-h" data-exam-course={planCourse.level}>
+            <h2 id="courses-h" class="font-display text-[1.375rem] font-semibold text-ink sm:text-[1.625rem]">
+              Der passende Kurs: {planCourse.code}
+            </h2>
+            <p class="mt-3 text-[0.9375rem] leading-relaxed text-graphite">
+              Er behandelt das Niveau{mockStep && ' und öffnet unseren kurzen Übungstest'}. Er ist kein Prüfungskurs.
+            </p>
+            <div class="mt-4 [&_strong]:text-[1.75rem] [&_strong]:leading-tight [&_strong]:text-siegel" data-course-cost>
+              <CoursePrice level={planCourse.level} language="de" compact />
+              <p class="mt-1 text-sm leading-relaxed text-graphite">Einmal bezahlen, kein Abo. <span data-price-until></span>{PRICE_TAX_NOTE_DE}</p>
+            </div>
+            <a href={planCourse.coursePage} class={`${BTN_PRIMARY} mt-5`}>Zum {planCourse.code}-Kurs</a>
+          </section>
+        )}
+
+        {hub.courseHref && !planClosed && (
           <section class="mt-14">
             <div class="atropos" data-atropos-card>
               <div class="atropos-scale"><div class="atropos-rotate"><div class="atropos-inner !overflow-visible">
@@ -147,22 +222,27 @@ const BTN_SECONDARY = `${BTN} border border-rule bg-white px-6 py-3.5 text-ink h
                     Lieber einen fertigen Plan statt eigener Planung?
                   </h2>
                   <p class="mt-3 text-[0.9375rem] leading-relaxed text-graphite" data-atropos-offset="2">
-                    Die Komplettvorbereitung ist ein fester 4-Wochen-Plan über genau diese Bibliothek:
+                    Die Komplettvorbereitung ist ein fester {planDays}-Tage-Plan über genau diese Bibliothek:
                     jeden Tag eine Aufgabe, in der Reihenfolge, die zur Prüfung führt.
-                    {planCourse && ` Der Plan ist im ${planCourse.code}-Kurs enthalten.`}
+                    {planCourse && !ownPlanPage && ` Der Plan ist im ${planCourse.code}-Kurs${planPack ? ` und im ${planPack.name}` : ''} enthalten.`}
                   </p>
-                  {planCourse ? (
+                  {planCourse && !ownPlanPage ? (
                     <div class="mt-5 flex flex-col items-start gap-3 sm:flex-row sm:items-center" data-atropos-offset="6">
                       <a href={planCourse.coursePage} class={BTN_PRIMARY}>
                         Zum {planCourse.code}-Kurs
                       </a>
+                      {planPack && (
+                        <a href={`/courses/${planPack.slug}/`} class={BTN_SECONDARY}>
+                          Zum {planPack.name}
+                        </a>
+                      )}
                       <a href={hub.courseHref} class={BTN_SECONDARY}>
-                        Zum 4-Wochen-Plan
+                        Zum {planDays}-Tage-Plan
                       </a>
                     </div>
                   ) : (
                     <a href={hub.courseHref} class={`${BTN_PRIMARY} mt-5`} data-atropos-offset="6">
-                      Zum 4-Wochen-Plan
+                      Zum {planDays}-Tage-Plan
                     </a>
                   )}
                 </div>
@@ -188,6 +268,8 @@ const BTN_SECONDARY = `${BTN} border border-rule bg-white px-6 py-3.5 text-ink h
             </a>
           </div>
         </section>
+
+        <Step1Handover medium="exam_page" slug={hub.slug} />
 
         <!-- Other exams -->
         <nav class="mt-14 border-t border-rule pt-8" aria-labelledby="more-exams-h">
