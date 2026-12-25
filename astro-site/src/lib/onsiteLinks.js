@@ -44,6 +44,10 @@ export const DOORS = Object.freeze({
   // invitation door (docs/telc-pilot/README.md); exam long-tail guides send
   // their readers here with a campaign label (d2, 2026-10-26).
   telcOffer: '/telc-b1-komplettvorbereitung/',
+  // Where the same guides send their readers while that package cannot be bought.
+  telcExam: '/pruefung/telc-b1/',
+  // The telc B1 letters (SPA route, no slash). A guide about one letter names it: letterHref().
+  letter: '/schreiben/telc-b1',
 });
 
 /**
@@ -63,6 +67,12 @@ export function onsiteHref(door, source, content, campaign) {
   if (content) params.set('utm_content', String(content).toLowerCase());
   return `${path}?${params}`;
 }
+
+/**
+ * From a letter guide to the letter it explains (guide.letterTask, a key of
+ * src/data/writingTasks.js). Opens without an account.
+ */
+export const letterHref = (taskKey, slug) => `${onsiteHref('letter', 'leitfaden', slug)}&task=${encodeURIComponent(taskKey)}`;
 
 /** The surface a page belongs to, from its path — null outside the registered surfaces. */
 export function surfaceForPath(pathname = '') {

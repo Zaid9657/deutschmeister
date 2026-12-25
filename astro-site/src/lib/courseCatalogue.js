@@ -42,6 +42,7 @@ if (root) {
       open.textContent = 'Open ' + level.toUpperCase() + ' →';
       details.classList.remove('button');
       details.textContent = 'Course details';
+      panel.querySelector('[data-course-door]')?.remove();
       panel.querySelector('[data-free-lesson]')?.remove();
       panel.querySelector('[data-course-cost]')?.remove();
       details.after(open);
