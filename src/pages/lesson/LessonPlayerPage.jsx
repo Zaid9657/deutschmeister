@@ -25,7 +25,8 @@ import PhonetikStage from '../../components/lesson/PhonetikStage.jsx';
 import ReviewCard, { modeForCard } from '../../components/lesson/ReviewCard.jsx';
 import { gradeCard } from '../../services/reviewService.js';
 import { gradeTypedReview } from '../../lib/checkpoint/reviewGrading.js';
-import { speakGermanChecked } from '../../lib/lesson/speech.js';
+import { playChecked, speakGermanChecked, stopSound } from '../../lib/lesson/speech.js';
+import { cardClip } from '../../lib/review/cardSound.js';
 import PretestStage from '../../components/lesson/PretestStage.jsx';
 import PracticeItem from '../../components/lesson/PracticeItem.jsx';
 import DictationItem from '../../components/lesson/DictationItem.jsx';
@@ -325,19 +326,20 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
   const stage = stages[stageIndex] || null;
   const warmupCard = stage && stage.kind === 'warmup' ? (stage.cards || [])[itemIndex] || null : null;
   const warmupMode = warmupCard ? modeForCard(warmupCard.kind, warmupCard.step ?? itemIndex) : null;
-  const playWarmupCard = useCallback(
-    (content) => speakGermanChecked((content && (content.speak || content.front)) || ''),
-    [],
-  );
+  const warmupClip = cardClip(curriculum.level, warmupCard?.cardKey, warmupCard);
+  const playWarmupCard = (content) => (warmupClip
+    ? playChecked(warmupClip.lektionId, warmupClip.key, warmupClip.text)
+    : speakGermanChecked((content && (content.speak || content.front)) || ''));
+
+  // The next step, or the way out, ends the voice of this one.
+  useEffect(() => stopSound, [stageIndex, itemIndex]);
 
   useEffect(() => {
     if (!warmupCard) return;
     setWarmupRevealed(false);
     setWarmupTyped('');
     setWarmupVerdict(null);
-    if (warmupMode === 'listening') playWarmupCard(warmupCard);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [warmupCard, warmupMode]);
+  }, [warmupCard]);
 
   const checkWarmupTyped = useCallback(() => {
     if (!warmupCard) return;
@@ -557,7 +559,7 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
             onCheckTyped={checkWarmupTyped}
             verdict={warmupVerdict}
             onPlay={() => playWarmupCard(warmupCard)}
-            hasRecording={false}
+            hasRecording={!!warmupClip}
             onGrade={gradeWarmupCard}
           />
         </StageShell>
