@@ -1,5 +1,6 @@
 import { DEFAULT_LESSON_LANG, normalizeLessonLang } from './lessonLang.js';
 import { SESSION_COUNT } from './sessions.js';
+import { uiLanguage } from '../uiLanguage.js';
 
 // The lesson chrome's string table (Wave 1, 2026-09-19).
 //
@@ -40,7 +41,7 @@ export const STRINGS = {
     'offer.bridge': 'You have finished this lesson. The next situation to practise is “{title}”.',
     'offer.opens': 'Your purchase opens the remaining {remaining} lessons and {checkpoints} checkpoints.',
     'offer.opensWithTest': 'Your purchase opens the remaining {remaining} lessons and {checkpoints} checkpoints, plus the final test.',
-    'offer.once': 'Pay once for this course only, with {proDays} days of AI tools included.',
+    'offer.once': 'Pay once for this course only, with {proDays} days of AI Practice included.',
     'offer.buy': 'Buy {code}',
     'offer.coursePage': 'View the course',
     'help.commandsArabic': 'Task commands · مساعدة بالعربية',
@@ -243,7 +244,7 @@ export const STRINGS = {
 
     // ── "explain this" answer box ────────────────────────────────────────────
     'explain.loading': 'Writing your explanation …',
-    'explain.anon': 'Sign in to get explanations.',
+    'explain.anon': 'Log in to get explanations.',
     'explain.limit': "You've used all of today's explanations{limit}. There are new ones tomorrow.",
     'explain.error': "The explanation isn't working right now. The rule is on this lesson's grammar card.",
 
@@ -284,7 +285,7 @@ export const STRINGS = {
     'writing.formcheckLive.formular': 'Form check: only the form (every field filled in, and a name, a country, a time, a number and so on where the field asks for one) — not a grade yet.',
     'writing.done': 'done',
     'writing.missing': 'still missing',
-    'writing.signInForAi': 'Sign in to get an AI assessment.',
+    'writing.signInForAi': 'Log in to get an AI assessment.',
     'writing.fallbackPlain': 'Form check, no AI assessment.',
     'writing.fallbackLeft': 'Form check, no AI assessment — {left} AI assessments left.',
     'writing.courseQuotaUsed': "Your writing allowance for this course is used up. Form check, no AI assessment.",
@@ -489,8 +490,8 @@ export const STRINGS = {
     'review.lead': 'Words, patterns and sentences come back after {days} days.',
     'review.loading': 'Loading …',
     'review.nothingDue': 'Nothing is due today.',
-    'review.signIn': 'Sign in so your reviews are saved.',
-    'review.signInLink': 'Sign in',
+    'review.signIn': 'Log in so your reviews are saved.',
+    'review.signInLink': 'Log in',
     'review.mode.flashcard': 'Card',
     'review.mode.listening': 'Listening',
     'review.mode.typed': 'Writing',
@@ -577,7 +578,7 @@ export const STRINGS = {
     'offer.bridge': 'Sie haben diese Lektion abgeschlossen. Als Nächstes üben Sie die Situation „{title}“.',
     'offer.opens': 'Mit dem Kauf öffnen Sie die übrigen {remaining} Lektionen und {checkpoints} Checkpoints.',
     'offer.opensWithTest': 'Mit dem Kauf öffnen Sie die übrigen {remaining} Lektionen und {checkpoints} Checkpoints sowie den Abschlusstest.',
-    'offer.once': 'Einmal zahlen. Nur dieser Kurs, mit {proDays} Tagen KI-Werkzeugen inklusive.',
+    'offer.once': 'Einmal zahlen. Nur dieser Kurs, mit {proDays} Tagen AI Practice inklusive.',
     'offer.buy': '{code} kaufen',
     'offer.coursePage': 'Kurs ansehen',
     'help.commandsArabic': 'Aufgaben verstehen · مساعدة بالعربية',
@@ -1096,6 +1097,14 @@ export const STRINGS = {
   },
 };
 
+// Lines that changed after the Arabic catalogue was written (public/arabic.js
+// matches the English sentence); they bring their own Arabic.
+const NEW_ARABIC = {
+  'explain.anon': 'سجّل الدخول للحصول على الشروحات.',
+  'writing.signInForAi': 'سجّل الدخول للحصول على تقييم بالذكاء الاصطناعي.',
+  'review.signIn': 'سجّل الدخول لحفظ مراجعاتك.',
+};
+
 // ponytail: below half of the words recognised counts as "unclear"; tune once real recordings are reviewed.
 export const UNCLEAR_BELOW = 0.5;
 /** What a mic-scored line shows instead of a percentage: speech recognition is not a pronunciation grade. */
@@ -1107,6 +1116,7 @@ export const speechLine = (pct, lang) => t(pct < UNCLEAR_BELOW ? 'otter.unclear'
  * failure mode a reviewer notices. `{name}` placeholders are filled from `vars`.
  */
 export function t(key, lang = DEFAULT_LESSON_LANG, vars = null) {
+  if (NEW_ARABIC[key] && uiLanguage(lang) === 'ar') return NEW_ARABIC[key];
   const table = STRINGS[normalizeLessonLang(lang)] || STRINGS.en;
   let s = table[key];
   if (s === undefined) s = STRINGS.en[key];
