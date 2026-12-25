@@ -6,6 +6,9 @@ import { useProgress } from '../contexts/ProgressContext';
 import Button from './ui/Button.jsx';
 import Card from './ui/Card.jsx';
 import Chip from './ui/Chip.jsx';
+import { AudioFailureNotice, SoundIcon } from './lesson/PlayButton.jsx';
+import { playWord } from '../lib/lesson/speech.js';
+import { usePlayback } from '../lib/lesson/usePlayback.js';
 
 /**
  * One example sentence as a clay card.
@@ -23,14 +26,8 @@ const SentenceCard = ({ sentence, level }) => {
 
   const learned = isItemLearned(level, 'sentences', sentence.id);
 
-  const handleSpeak = () => {
-    if ('speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(sentence.german);
-      utterance.lang = 'de-DE';
-      utterance.rate = 0.85;
-      speechSynthesis.speak(utterance);
-    }
-  };
+  const { state: sound, reason, play, stop } = usePlayback({ item: sentence.id });
+  const handleSpeak = sound === 'playing' ? stop : () => play(() => playWord(null, sentence.german, { rate: 0.85 }));
 
   const toggleLearned = () => {
     if (learned) {
@@ -63,12 +60,14 @@ const SentenceCard = ({ sentence, level }) => {
               </p>
               <button
                 onClick={handleSpeak}
+                disabled={sound === 'loading'}
                 className="p-2 rounded-pill text-siegel hover:bg-siegel-wash transition-colors flex-shrink-0"
                 title={t('levelPage.listenPronunciation')}
               >
-                <Volume2 className="w-5 h-5" />
+                <SoundIcon state={sound} idle={Volume2} className="w-5 h-5" />
               </button>
             </div>
+            <AudioFailureNotice reason={reason} />
           </div>
 
           {/* Translation toggle */}

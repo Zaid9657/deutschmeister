@@ -6,7 +6,10 @@ import { useProgress } from '../contexts/ProgressContext';
 import Button from './ui/Button.jsx';
 import Card from './ui/Card.jsx';
 import Chip from './ui/Chip.jsx';
-import { hasArticlePrefix } from '../utils/wordDisplay';
+import { AudioFailureNotice, SoundIcon } from './lesson/PlayButton.jsx';
+import { displayGerman, hasArticlePrefix } from '../utils/wordDisplay';
+import { playWord } from '../lib/lesson/speech.js';
+import { usePlayback } from '../lib/lesson/usePlayback.js';
 
 /**
  * A vocabulary word as a clay card.
@@ -25,31 +28,14 @@ const WordCard = ({ word, level }) => {
   const learned = isItemLearned(level, 'vocabulary', word.id);
 
   // The recording (words.audio_url) is of the HEADWORD only, so only the
-  // headword button may play it. The example sentence has no recording and is
-  // always spoken by the synthesiser — it used to go through this same path and
-  // played the word's recording instead of the sentence.
-  const speakWord = () => {
-    if (word.audioUrl) {
-      const audio = new Audio(word.audioUrl);
-      audio.play().catch(() => {
-        // Fall back to speech synthesis if audio_url fails
-        speakWithSynthesis(word.word);
-      });
-    } else {
-      speakWithSynthesis(word.word);
-    }
-  };
-
-  const speakExample = () => speakWithSynthesis(word.example);
-
-  const speakWithSynthesis = (text) => {
-    if ('speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'de-DE';
-      utterance.rate = 0.9;
-      speechSynthesis.speak(utterance);
-    }
-  };
+  // headword button may play it. The example sentence is spoken by its own words
+  // (a recording of the course that says exactly them, else the synthesiser) — it
+  // used to go through this same path and played the word's recording instead.
+  const sound = usePlayback({ item: word.id });
+  const soundOf = (which) => (sound.which === which ? sound.state : 'idle');
+  const speak = (which, url, text) => (soundOf(which) === 'playing' ? sound.stop() : sound.play(() => playWord(url, text), which));
+  const speakWord = () => speak('word', word.audioUrl, displayGerman(word.article, word.word)); // the article too, as the card shows it
+  const speakExample = () => speak('example', null, word.example);
 
   const toggleLearned = () => {
     if (learned) {
@@ -98,12 +84,14 @@ const WordCard = ({ word, level }) => {
               </h3>
               <button
                 onClick={speakWord}
+                disabled={soundOf('word') === 'loading'}
                 className="p-2 rounded-pill text-siegel hover:bg-siegel-wash transition-colors"
                 title={t('levelPage.listenPronunciation')}
               >
-                <Volume2 className="w-5 h-5" />
+                <SoundIcon state={soundOf('word')} idle={Volume2} className="w-5 h-5" />
               </button>
             </div>
+            {soundOf('word') === 'failed' && <AudioFailureNotice reason={sound.reason} />}
             <p className="text-graphite">{word.translation}</p>
           </div>
 
@@ -120,11 +108,14 @@ const WordCard = ({ word, level }) => {
                   <p className="text-ink font-medium">{word.example}</p>
                   <button
                     onClick={speakExample}
+                    disabled={soundOf('example') === 'loading'}
+                    title={t('levelPage.listenPronunciation')}
                     className="p-1 text-graphite hover:bg-siegel-wash hover:text-siegel-deep rounded-pill transition-colors flex-shrink-0 ml-2"
                   >
-                    <Volume2 className="w-4 h-4" />
+                    <SoundIcon state={soundOf('example')} idle={Volume2} className="w-4 h-4" />
                   </button>
                 </div>
+                {soundOf('example') === 'failed' && <AudioFailureNotice reason={sound.reason} />}
               </motion.div>
             )}
           </AnimatePresence>
