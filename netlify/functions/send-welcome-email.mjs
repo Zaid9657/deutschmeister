@@ -12,6 +12,11 @@ import { socialFooterLine } from './_shared/socialLinks.mjs';
 // 'welcome' kind in lifecycle_emails BEFORE sending, so one account gets one
 // welcome, whichever path reaches it first.
 //
+// So the reader is always confirmed, and the copy says so (2026-12-25): it kept
+// asking them to "confirm your address with the other email", which was true
+// only while the mail went out at account creation. The two sentences that
+// matter stand in English and in German, above the one button.
+//
 // Until migrations/2026-11-15-welcome-after-confirmation.sql admits the kind,
 // the claim fails with a CHECK violation: this handler then sends unclaimed to
 // a confirmed address (what it did before), and the hourly job sends nothing.
@@ -38,15 +43,19 @@ export const ledgerLacksWelcome = (error) => error?.code === '23514';
 // instead of untracked or a webmail host. Fixed strings: no id, address or date.
 //
 // The button opens Lektion 1 of the free A1.1 course (2026-10-25; it opened
-// Sentence X-Ray before). The mail arrives with, often before, the confirmation
-// mail, and a first lesson row is the activation event: Lektion 1 works with no
-// account, and its save-progress ask leads back to the account. An SPA route, so
+// Sentence X-Ray before): a first lesson row is the activation event. An SPA route, so
 // no trailing slash (src/lib/firstRun.js FIRST_LESSON_HREF; tests/welcome-links
 // pins the two together). X-Ray stays as a text link.
 const WELCOME_UTM = { medium: 'lifecycle', campaign: 'welcome' };
 export const WELCOME_CTA_HREF = tagEmailLink('https://deutsch-meister.de/course/a1.1/l/1', { ...WELCOME_UTM, content: 'cta' });
 export const WELCOME_XRAY_HREF = tagEmailLink('https://deutsch-meister.de/analyze/', { ...WELCOME_UTM, content: 'xray' });
 export const WELCOME_FOOTER_HREF = tagEmailLink('https://deutsch-meister.de/', { ...WELCOME_UTM, content: 'footer' });
+
+/** What is true when this mail is sent: only a confirmed address gets it (both send paths check). */
+export const WELCOME_CONFIRMED = {
+  en: 'Your address is confirmed. Your progress is now saved to your account.',
+  de: 'Ihre Adresse ist bestätigt. Ihr Lernfortschritt wird jetzt in Ihrem Konto gespeichert.',
+};
 
 const WELCOME_HTML = (_email) => `<!DOCTYPE html>
 <html lang="en">
@@ -81,7 +90,15 @@ const WELCOME_HTML = (_email) => `<!DOCTYPE html>
               </p>
 
               <p style="margin:0 0 16px;font-size:16px;color:#475569;line-height:1.6;">
+                ${WELCOME_CONFIRMED.en}
+              </p>
+
+              <p style="margin:0 0 16px;font-size:16px;color:#475569;line-height:1.6;">
                 The first thing I'd suggest is <strong style="color:#1e293b;">Lektion 1</strong> of the A1.1 course. It is free and starts with the first Hallo, one short step per screen.
+              </p>
+
+              <p lang="de" style="margin:0 0 16px;padding:0 0 0 14px;border-left:3px solid #e2e8f0;font-size:16px;color:#475569;line-height:1.6;">
+                ${WELCOME_CONFIRMED.de} Beginnen Sie am besten mit Lektion 1 im Kurs A1.1. Sie ist kostenlos.
               </p>
 
               <!-- CTA -->
@@ -95,10 +112,6 @@ const WELCOME_HTML = (_email) => `<!DOCTYPE html>
                   </td>
                 </tr>
               </table>
-
-              <p style="margin:0 0 16px;font-size:16px;color:#475569;line-height:1.6;">
-                Confirm your address with the other email to save progress.
-              </p>
 
               <p style="margin:0 0 16px;font-size:16px;color:#475569;line-height:1.6;">
                 Already reading German? Paste any sentence into <a href="${WELCOME_XRAY_HREF}" style="color:#0F766E;font-weight:600;">Sentence X-Ray</a> and it shows what each word is doing: the cases, the roles, and <em>why</em>. Everything else — grammar lessons, listening, podcasts — is there when you're ready.

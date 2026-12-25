@@ -1,0 +1,20 @@
+---
+// The way on to the sister site, below everything an exam page or a guide says itself: the reader
+// has the exam facts and the next step here first. Flat, one quiet link, no button: it is reference,
+// not an offer. Texts, addresses and the page-to-guide choice: ../data/step1germany.js.
+import { STEP1_BLOCK, step1Guide } from '../data/step1germany.js';
+
+/** medium: 'exam_page' | 'guide'; slug: this page; lang: the page's language ('de' | 'en'). */
+const { medium, slug, lang = 'de' } = Astro.props;
+const text = STEP1_BLOCK[lang];
+const guide = step1Guide(medium, slug);
+---
+
+<section class="mt-14 border-t border-rule pt-8" aria-labelledby="step1-h" data-step1-handover>
+  <h2 id="step1-h" class="font-display text-[1.1875rem] font-semibold leading-snug text-ink">{text.heading}</h2>
+  <p class="mt-2 text-[0.9375rem] leading-[1.7] text-graphite">{text.body}</p>
+  <p class="mt-3 text-[0.9375rem] leading-[1.7]">
+    <a href={guide.href} target="_blank" rel="noopener" class="font-bold text-siegel underline underline-offset-2 hover:text-siegel-deep">{guide[lang]}</a>
+    {text.language && <span class="text-graphite">{text.language}</span>}
+  </p>
+</section>

@@ -22,10 +22,10 @@ export const telcB2 = {
     'telc B2 Prüfung, telc Deutsch B2, telc B2 Vorbereitung, telc B2 bestehen, telc B2 Sprachbausteine, Deutsch B2 Prüfung',
   badge: 'Leitfaden',
   lead:
-    'B2 ist kein größeres B1. Auf B1 zeigst du, dass du dich verständigen kannst; auf B2 sollst du <strong>argumentieren, abwägen und zusammenhängend darstellen</strong> — und das unter deutlich mehr Zeitdruck. Dieser Leitfaden zeigt den Aufbau der telc Deutsch B2 Prüfung, wo die Punkte liegen und wie sich der Sprung von B1 planen lässt.',
+    'B2 ist kein größeres B1. Auf B1 zeigen Sie, dass Sie sich verständigen können; auf B2 sollen Sie <strong>argumentieren, abwägen und zusammenhängend darstellen</strong> — und das unter deutlich mehr Zeitdruck. Dieser Leitfaden zeigt den Aufbau der telc Deutsch B2 Prüfung, wo die Punkte liegen und wie sich der Sprung von B1 planen lässt.',
   datePublished: '2026-08-22',
   answer:
-    'Die telc Deutsch B2 Prüfung besteht aus einem schriftlichen Teil (maximal 225 Punkte) und einer mündlichen Paarprüfung (maximal 75 Punkte). Zum Bestehen brauchst du mindestens 60 % in beiden Teilen getrennt: 135 der 225 Punkte schriftlich und 45 der 75 mündlich. Lesen und Hören bringen zusammen 150 der 225 schriftlichen Punkte, die Sprachbausteine nur 30 — der kleinste Posten der Prüfung.',
+    'Die telc Deutsch B2 Prüfung besteht aus einem schriftlichen Teil (maximal 225 Punkte) und einer mündlichen Paarprüfung (maximal 75 Punkte). Zum Bestehen brauchen Sie mindestens 60 % in beiden Teilen getrennt: 135 der 225 Punkte schriftlich und 45 der 75 mündlich. Lesen und Hören bringen zusammen 150 der 225 schriftlichen Punkte, die Sprachbausteine nur 30 — der kleinste Posten der Prüfung.',
   factsCheckedOn: '2026-12-23',
   sources: [
     { label: 'telc — telc Deutsch B2', url: 'https://www.telc.net/sprachpruefungen/zertifikatspruefung/deutsch/telc-deutsch-b2/' },
@@ -42,15 +42,15 @@ export const telcB2 = {
       blocks: [
         {
           type: 'p',
-          text: 'B2 ist die vierte Stufe des Gemeinsamen Europäischen Referenzrahmens. Du verstehst die Hauptinhalte komplexer Texte, kannst dich spontan und fließend verständigen und einen Standpunkt zu einer aktuellen Frage erklären — mit Vor- und Nachteilen.',
+          text: 'B2 ist die vierte Stufe des Gemeinsamen Europäischen Referenzrahmens. Sie verstehen die Hauptinhalte komplexer Texte, können sich spontan und fließend verständigen und einen Standpunkt zu einer aktuellen Frage erklären — mit Vor- und Nachteilen.',
         },
         {
           type: 'p',
-          text: 'Der praktische Unterschied zu <a href="/leitfaden/telc-b1/">B1</a> ist weniger der Wortschatz als die <strong>Textsorte im Kopf</strong>. Auf B1 reicht es, zu berichten: was passiert ist, was du willst. Auf B2 musst du eine Position aufbauen, sie begründen, Gegenargumente einräumen und zu einem Schluss kommen. Genau daran scheitern Kandidaten, deren Grammatik längst gut genug ist.',
+          text: 'Der praktische Unterschied zu <a href="/leitfaden/telc-b1/">B1</a> ist weniger der Wortschatz als die <strong>Textsorte im Kopf</strong>. Auf B1 reicht es, zu berichten: was passiert ist, was Sie wollen. Auf B2 müssen Sie eine Position aufbauen, sie begründen, Gegenargumente einräumen und zu einem Schluss kommen. Genau daran scheitern Kandidaten, deren Grammatik längst gut genug ist.',
         },
         {
           type: 'p',
-          text: 'telc Deutsch B2 wird von Arbeitgebern und Hochschulen häufig verlangt. Für viele reglementierte Berufe — zum Beispiel Ärztin oder Pflegefachmann — sind bestimmte Deutschkenntnisse Voraussetzung für die Berufszulassung und damit für die Anerkennung. Welches Niveau für deinen Beruf gilt, zeigt der Anerkennungs-Finder des Portals „Anerkennung in Deutschland"; verbindlich entscheidet die zuständige Stelle.',
+          text: 'telc Deutsch B2 wird von Arbeitgebern und Hochschulen häufig verlangt. Für viele reglementierte Berufe — zum Beispiel Ärztin oder Pflegefachmann — sind bestimmte Deutschkenntnisse Voraussetzung für die Berufszulassung und damit für die Anerkennung. Welches Niveau für Ihren Beruf gilt, zeigt der Anerkennungs-Finder des Portals „Anerkennung in Deutschland"; verbindlich entscheidet die zuständige Stelle.',
         },
       ],
     },
@@ -75,7 +75,7 @@ export const telcB2 = {
         },
         {
           type: 'p',
-          text: 'Die mündliche Prüfung findet in der Regel als Paarprüfung statt und dauert etwa 15 Minuten pro Paar; davor hast du 20 Minuten Vorbereitungszeit für die Diskussion und die gemeinsame Planung. Den ersten Teil, „Über Erfahrungen sprechen“, bereitest du in der Regel schon zu Hause vor. Meldet sich nur eine Person an, ist eine Einzelprüfung möglich.',
+          text: 'Die mündliche Prüfung findet in der Regel als Paarprüfung statt und dauert etwa 15 Minuten pro Paar; davor haben Sie 20 Minuten Vorbereitungszeit für die Diskussion und die gemeinsame Planung. Den ersten Teil, „Über Erfahrungen sprechen“, bereiten Sie in der Regel schon zu Hause vor. Meldet sich nur eine Person an, ist eine Einzelprüfung möglich.',
         },
         { type: 'h3', text: 'Wo die Punkte wirklich liegen' },
         {
@@ -94,11 +94,11 @@ export const telcB2 = {
       blocks: [
         {
           type: 'p',
-          text: 'Du brauchst mindestens <strong>60 % in beiden Teilen getrennt</strong>: 135 der 225 Punkte im schriftlichen Teil und 45 der 75 Punkte im mündlichen. Ein sehr gutes Ergebnis in einem Teil gleicht ein schwaches im anderen nicht aus.',
+          text: 'Sie brauchen mindestens <strong>60 % in beiden Teilen getrennt</strong>: 135 der 225 Punkte im schriftlichen Teil und 45 der 75 Punkte im mündlichen. Ein sehr gutes Ergebnis in einem Teil gleicht ein schwaches im anderen nicht aus.',
         },
         {
           type: 'p',
-          text: 'Wie auf B1 musst du nach einem nicht bestandenen Versuch nicht alles wiederholen: Den schriftlichen oder den mündlichen Teil kannst du einzeln nachholen. Die Frist setzt telc selbst — innerhalb von zwölf Monaten nach der ersten Prüfung. Dass der bestandene Teil angerechnet werden soll, teilst du dem Prüfungszentrum bei der Anmeldung mit; einzelne Aufgaben lassen sich nicht wiederholen.',
+          text: 'Wie auf B1 müssen Sie nach einem nicht bestandenen Versuch nicht alles wiederholen: Den schriftlichen oder den mündlichen Teil können Sie einzeln nachholen. Die Frist setzt telc selbst — innerhalb von zwölf Monaten nach der ersten Prüfung. Dass der bestandene Teil angerechnet werden soll, teilen Sie dem Prüfungszentrum bei der Anmeldung mit; einzelne Aufgaben lassen sich nicht wiederholen.',
         },
         {
           type: 'callout',
@@ -116,7 +116,7 @@ export const telcB2 = {
         },
         {
           type: 'p',
-          text: 'Wenn du nicht sicher bist, ob dein B1 wirklich sitzt: <a href="/level-test/">Einstufungstest</a> zuerst.',
+          text: 'Wenn Sie nicht sicher sind, ob Ihr B1 wirklich sitzt: <a href="/level-test/">Einstufungstest</a> zuerst.',
         },
         {
           type: 'steps',
@@ -163,7 +163,7 @@ export const telcB2 = {
                 'Schreiben mit Zeitlimit und fester Struktur',
                 'Mündliche Prüfung simulieren: darstellen, diskutieren, planen',
               ],
-              tip: 'Das Sentence X-Ray hilft bei den Sprachbausteinen: Es zeigt an deinen eigenen Sätzen, welcher Fall und welche Struktur verlangt ist.',
+              tip: 'Das Sentence X-Ray hilft bei den Sprachbausteinen: Es zeigt an Ihren eigenen Sätzen, welcher Fall und welche Struktur verlangt ist.',
             },
             {
               label: 'Woche 9',
@@ -212,7 +212,7 @@ export const telcB2 = {
             },
             {
               title: 'Im Mündlichen nur den eigenen Beitrag vorbereiten',
-              body: 'Im Diskussionsteil wird bewertet, ob du auf Argumente eingehst — zustimmst, einschränkst, widersprichst. Ein auswendig gelernter Vortrag neben einem zweiten Vortrag erfüllt die Aufgabe nicht.',
+              body: 'Im Diskussionsteil wird bewertet, ob Sie auf Argumente eingehen — zustimmen, einschränken, widersprechen. Ein auswendig gelernter Vortrag neben einem zweiten Vortrag erfüllt die Aufgabe nicht.',
             },
             {
               title: 'Beim Schreiben keine Struktur setzen',
@@ -236,12 +236,12 @@ export const telcB2 = {
             {
               eyebrow: 'Mündliche Prüfung',
               title: 'KI-Sprechtraining',
-              body: 'Übe Position beziehen und begründen im freien Gespräch, danach mit einer Auswertung zu Grammatik und Ausdruck — täglich, ohne Termin.',
+              body: 'Üben Sie Position beziehen und begründen im freien Gespräch, danach mit einer Auswertung zu Grammatik und Ausdruck — täglich, ohne Termin.',
             },
             {
               eyebrow: 'Hörverstehen',
               title: 'Hörübungen bis B2',
-              body: 'Dialoge und Monologe von Muttersprachlern, nach Niveau sortiert, für das tägliche Training, das dieser Prüfungsteil verlangt.',
+              body: 'Dialoge und Monologe, nach Niveau sortiert, für das tägliche Training, das dieser Prüfungsteil verlangt.',
             },
             {
               eyebrow: 'Sprachbausteine',
@@ -257,7 +257,7 @@ export const telcB2 = {
         },
         {
           type: 'p',
-          text: 'Die <a href="/grammar/b2.1/">B2-Grammatik</a> deckt die Strukturen ab, die den Unterschied zwischen B1- und B2-Ausdruck ausmachen. Wenn du noch nicht sicher auf B1 bist, fang beim <a href="/leitfaden/telc-b1/">telc-B1-Leitfaden</a> an.',
+          text: 'Die <a href="/grammar/b2.1/">B2-Grammatik</a> deckt die Strukturen ab, die den Unterschied zwischen B1- und B2-Ausdruck ausmachen. Wenn Sie noch nicht sicher auf B1 sind, fangen Sie beim <a href="/leitfaden/telc-b1/">telc-B1-Leitfaden</a> an.',
         },
       ],
     },
@@ -266,7 +266,7 @@ export const telcB2 = {
   faq: [
     {
       q: 'Wie unterscheidet sich telc B2 von telc B1?',
-      a: 'Der Aufbau ist ähnlich — schriftlicher und mündlicher Teil, Sprachbausteine als eigener Bereich — aber die Anforderung ist eine andere. Auf B1 berichtest du, auf B2 argumentierst du: Position beziehen, begründen, Gegenargumente einräumen. Texte und Hörbeiträge sind außerdem länger und dichter.',
+      a: 'Der Aufbau ist ähnlich — schriftlicher und mündlicher Teil, Sprachbausteine als eigener Bereich — aber die Anforderung ist eine andere. Auf B1 berichten Sie, auf B2 argumentieren Sie: Position beziehen, begründen, Gegenargumente einräumen. Texte und Hörbeiträge sind außerdem länger und dichter.',
     },
     {
       q: 'Wie viele Punkte braucht man für telc B2?',
@@ -278,28 +278,28 @@ export const telcB2 = {
     },
     {
       q: 'Was sind Sprachbausteine bei telc B2?',
-      a: 'Zwei Lückentexte, in denen Grammatik und Wortschatz im Kontext geprüft werden — Konnektoren, Präpositionen, feste Wendungen. Im ersten wählst du aus vorgegebenen Antworten, im zweiten aus einer Wortliste. Zusammen bringen sie maximal 30 Punkte von 225 im schriftlichen Teil.',
+      a: 'Zwei Lückentexte, in denen Grammatik und Wortschatz im Kontext geprüft werden — Konnektoren, Präpositionen, feste Wendungen. Im ersten wählen Sie aus vorgegebenen Antworten, im zweiten aus einer Wortliste. Zusammen bringen sie maximal 30 Punkte von 225 im schriftlichen Teil.',
     },
     {
       q: 'Kann ich einen Teil der telc B2 Prüfung wiederholen?',
-      a: 'Ja. Wer nur den schriftlichen oder nur den mündlichen Teil nicht besteht, kann diesen Teil innerhalb von zwölf Monaten nach der ersten Prüfung einzeln wiederholen. Das bestandene Teilergebnis wird angerechnet, wenn du das bei der Anmeldung angibst. Die ganze Prüfung kannst du beliebig oft wiederholen.',
+      a: 'Ja. Wer nur den schriftlichen oder nur den mündlichen Teil nicht besteht, kann diesen Teil innerhalb von zwölf Monaten nach der ersten Prüfung einzeln wiederholen. Das bestandene Teilergebnis wird angerechnet, wenn Sie das bei der Anmeldung angeben. Die ganze Prüfung können Sie beliebig oft wiederholen.',
     },
     {
       q: 'Brauche ich B2 für die Arbeit in Deutschland?',
-      a: 'Das hängt vom Beruf ab. Für viele reglementierte Berufe wie Ärztin oder Pflegefachmann sind bestimmte Deutschkenntnisse für die Berufszulassung nötig; das verlangte Niveau richtet sich in der Regel nach dem Gemeinsamen Europäischen Referenzrahmen und steht für jeden Beruf im Anerkennungs-Finder. Welcher Nachweis in deinem Fall verlangt wird, entscheidet die zuständige Anerkennungsstelle.',
+      a: 'Das hängt vom Beruf ab. Für viele reglementierte Berufe wie Ärztin oder Pflegefachmann sind bestimmte Deutschkenntnisse für die Berufszulassung nötig; das verlangte Niveau richtet sich in der Regel nach dem Gemeinsamen Europäischen Referenzrahmen und steht für jeden Beruf im Anerkennungs-Finder. Welcher Nachweis in Ihrem Fall verlangt wird, entscheidet die zuständige Anerkennungsstelle.',
     },
     {
       q: 'Was kostet die telc B2 Prüfung?',
-      a: 'Die Gebühren setzt jedes Prüfungszentrum selbst fest und sie ändern sich regelmäßig. Frag bei einer Volkshochschule oder einem telc-Prüfungszentrum in deiner Nähe nach dem aktuellen Preis.',
+      a: 'Die Gebühren setzt jedes Prüfungszentrum selbst fest und sie ändern sich regelmäßig. Fragen Sie bei einer Volkshochschule oder einem telc-Prüfungszentrum in Ihrer Nähe nach dem aktuellen Preis.',
     },
     {
       q: 'Ist telc B2 oder Goethe B2 leichter?',
-      a: 'Beide prüfen dasselbe GER-Niveau. telc hat Sprachbausteine als eigenen Teil und bewertet schriftlich und mündlich als Blöcke; das Goethe-Zertifikat ist modular aufgebaut. Welche Prüfung besser passt, hängt davon ab, ob du gleichmäßig stark bist oder einen Bereich einzeln angehen willst.',
+      a: 'Beide prüfen dasselbe GER-Niveau. telc hat Sprachbausteine als eigenen Teil und bewertet schriftlich und mündlich als Blöcke; das Goethe-Zertifikat ist modular aufgebaut. Welche Prüfung besser passt, hängt davon ab, ob Sie gleichmäßig stark sind oder einen Bereich einzeln angehen wollen.',
     },
   ],
 
   cta: {
     heading: 'Bereit für den Sprung auf B2?',
-    body: 'Prüf zuerst, ob dein B1 wirklich sitzt — danach weißt du, ob du absichern oder schon argumentieren üben solltest.',
+    body: 'Prüfen Sie zuerst, ob Ihr B1 wirklich sitzt — danach wissen Sie, ob Sie absichern oder schon argumentieren üben sollten.',
   },
 };

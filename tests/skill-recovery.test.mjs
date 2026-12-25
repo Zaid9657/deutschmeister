@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
+import { hasRecording } from '../src/lib/listeningRecording.js';
+
 const read = path => readFileSync(new URL('../src/' + path, import.meta.url), 'utf8');
 
 test('reading index requests only IDs and levels and rejects partial progress', async () => {
@@ -28,7 +30,8 @@ test('listening picker offers only populated levels even when the progress looku
     .split('export function useLevelExercises')[0];
   const states = [];
   let effect;
-  const catalogue = [{ level: 'a1.1', id: 'a' }, { level: 'A1.1', id: 'b' }];
+  // An exercise without a recording is not offered, so it is not counted either; a level that has only such exercises is empty.
+  const catalogue = [{ level: 'a1.1', id: 'a', status: 'completed' }, { level: 'A1.1', id: 'b' }, { level: 'A1.1', id: 'c', status: 'pending' }, { level: 'A1.2', id: 'd', status: 'pending' }];
   const supabase = { from: () => ({
     select() { return this; }, order() { return this; },
     eq() { return { error: new Error('offline') }; },
@@ -41,7 +44,7 @@ test('listening picker offers only populated levels even when the progress looku
     },
     useEffect(fn) { effect = fn; },
     useCallback: fn => fn, useAuth: () => ({ user: { id: 'fixture' } }),
-    withTimeout: promise => promise, LEVEL_ORDER: ['A1.1', 'A1.2'], supabase, isListeningDone: () => false,
+    withTimeout: promise => promise, LEVEL_ORDER: ['A1.1', 'A1.2'], supabase, isListeningDone: () => false, hasRecording,
   });
   render();
   effect();

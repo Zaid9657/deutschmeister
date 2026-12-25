@@ -13,6 +13,17 @@ const releases = Object.freeze({
   'b21': 'ae14822edbeaf4bc64e75890482a49d5460ab82719e866fc9bc12311b0039aac',
   'b22': 'b87bab59bc9da6d772f061fb0701eaefd5fbae6346f34d5279205475689df073'
 });
+// The first part of each of these courses (about 15 minutes of chapter 1) is open to everybody, without an account
+// (owner decision 2026-12-25). It is a package of its own: these manifests name no other lesson of the course.
+// Built and searched for paid texts by release/first-lesson/build in the course workspace.
+const firstParts = Object.freeze({
+  'a21': '64e37dead89d79971f2a28422f036fb31857e0c964a0ab980829c1d007f0a65e',
+  'a22': '7639f95ce7eaf2c9a8999b958bcafe922fcb4b475397d0a4a4f9ad4fdc7fd3ce',
+  'b11': 'c7055947368fcbe2ba4afd115daa2595dfb2b58a85fe5354a855fde77287dd4d',
+  'b12': 'eaad2edf423f8b8a6e7cda3ca5c81a00dd51223fb4bb0483ad16ec9da15bebee',
+  'b21': 'f5e1e15779b4bc7b5ae09db5c5de11e92c04dfe5142badfa4bbce0bcea5bbab0',
+  'b22': '39f1ee3661619a7932bf82d3504bf403a0763f75182b45d690afa4866ce3a10d'
+});
 const origin = 'https://deutsch-meister.de';
 const bucket = 'dm-learner-edition';
 const base = {
@@ -45,13 +56,15 @@ async function object(file, start, length) {
   return length && r.status === 200 ? bytes.subarray(start, start + length) : bytes;
 }
 
-export function editionHandler({ identify = getAuthenticatedUserId, permit = control, read = object, version = manifest, course = '' } = {}) {
-  const folder = course ? course + '/' : '';
-  const cookieName = '__Secure-dm_edition' + (course ? '_' + course : '');
-  const sessionCookie = value => ticketCookie(cookieName, folder, value);
-  const authorize = args => permit(course ? { ...args, course, edition: version } : args);
+const lessonFile = /^(engine|__course_audio|__course_art|art|extra-art)\/[a-zA-Z0-9_/.~-]+$/;
+const extension = name => name.split('.').pop();
+/** Only the folders and file types a lesson has. */
+const allowed = name => lessonFile.test(name) && !name.includes('..') && Object.hasOwn(media, extension(name));
+
+/** Reads files of one immutable manifest. Every file is checked against the digest the manifest states. */
+function shelf(read, version) {
   let index;
-  async function asset(name) {
+  return async name => {
     if (!index) {
       const file = await read(version + '.bin');
       if (sha(file) !== version) throw new Error('Edition mismatch');
@@ -62,11 +75,73 @@ export function editionHandler({ identify = getAuthenticatedUserId, permit = con
     const bytes = await read(part, offset, length);
     if (bytes.length !== length || sha(bytes) !== digest) throw new Error('Invalid lesson file');
     return bytes;
+  };
+}
+
+/** One lesson file as an answer; a recording also in pieces, as phones ask for it. */
+function fileResponse(name, bytes, headers, method, common) {
+  const extra = { 'Content-Type': media[extension(name)] };
+  let statusCode = 200;
+  if (name.startsWith('engine/')) extra['Content-Encoding'] = 'gzip';
+  if (extension(name) === 'm4a') {
+    extra['Accept-Ranges'] = 'bytes';
+    const size = bytes.length;
+    if (headers.range) {
+      const m = /^bytes=(\d*)-(\d*)$/.exec(headers.range);
+      const start = m?.[1] ? Number(m[1]) : Math.max(0, size - Number(m?.[2]));
+      const end = m?.[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+      if (!Number.isInteger(start) || start > end) return response(416, null, { 'Content-Range': 'bytes */' + size });
+      extra['Content-Range'] = `bytes ${start}-${end}/${size}`;
+      bytes = bytes.subarray(start, end + 1);
+      statusCode = 206;
+    }
   }
+  return { statusCode, headers: { ...common, ...extra, 'Content-Length': String(bytes.length) },
+    isBase64Encoded: true, body: method === 'HEAD' ? '' : bytes.toString('base64') };
+}
+
+const prefixes = ['/lesson-files/', '/.netlify/functions/course-edition/'];
+const lowerCase = headers => Object.fromEntries(Object.entries(headers || {}).map(([k, v]) => [k.toLowerCase(), v]));
+
+/**
+ * The free first part. It only reads, from its own manifest: no account, no cookie, no ticket, no database.
+ * The answer is the same for everybody, so browsers and the CDN may keep it for an hour (a new release clears the CDN).
+ */
+export function firstPartHandler({ read = object, course, version }) {
+  const asset = shelf(read, version);
+  const common = {
+    'Cache-Control': 'public, max-age=3600', 'Netlify-CDN-Cache-Control': 'public, max-age=3600',
+    'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin',
+    'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex, nofollow'
+  };
   return async event => {
-    const headers = Object.fromEntries(Object.entries(event.headers || {}).map(([k, v]) => [k.toLowerCase(), v]));
+    const prefix = prefixes.map(p => p + course + '-first/').find(p => (event.path || '').startsWith(p));
+    if (!prefix) return response(404);
+    if (!['GET', 'HEAD'].includes(event.httpMethod)) return response(405);
+    const name = event.path.slice(prefix.length);
+    if (!allowed(name)) return response(404);
+    try {
+      const bytes = await asset(name);
+      if (!bytes) return response(404);
+      const headers = lowerCase(event.headers);
+      const answer = fileResponse(name, bytes, headers, event.httpMethod, common);
+      // A piece of a recording is never kept as if it were the whole file.
+      if (headers.range) answer.headers['Netlify-CDN-Cache-Control'] = 'no-store';
+      return answer;
+    } catch { return response(503); }
+  };
+}
+
+export function editionHandler({ identify = getAuthenticatedUserId, permit = control, read = object, version = manifest, course = '' } = {}) {
+  const folder = course ? course + '/' : '';
+  const cookieName = '__Secure-dm_edition' + (course ? '_' + course : '');
+  const sessionCookie = value => ticketCookie(cookieName, folder, value);
+  const authorize = args => permit(course ? { ...args, course, edition: version } : args);
+  const asset = shelf(read, version);
+  return async event => {
+    const headers = lowerCase(event.headers);
     const path = event.path || '';
-    const prefix = ['/lesson-files/', '/.netlify/functions/course-edition/'].find(p => path.startsWith(p));
+    const prefix = prefixes.find(p => path.startsWith(p));
     if (!prefix) return response(404);
     if (!path.startsWith(prefix + folder)) return response(404);
     const name = path.slice(prefix.length + folder.length);
@@ -101,42 +176,28 @@ export function editionHandler({ identify = getAuthenticatedUserId, permit = con
         return response(200, data, issue ? { 'Set-Cookie': sessionCookie(value) } : {});
       }
       if (!['GET', 'HEAD'].includes(event.httpMethod)) return response(405);
-      const ext = name.split('.').pop();
-      if (!/^(engine|__course_audio|__course_art|art|extra-art)\/[a-zA-Z0-9_/.~-]+$/.test(name) ||
-          name.includes('..') || !Object.hasOwn(media, ext)) return response(404);
+      if (!allowed(name)) return response(404);
       if (!proof || (await authorize({ op: 'asset', proof })) !== true) return response(403);
-      let bytes = await asset(name);
+      const bytes = await asset(name);
       if (!bytes) return response(404);
-      const extra = { 'Content-Type': media[ext] };
-      let statusCode = 200;
-      if (name.startsWith('engine/')) extra['Content-Encoding'] = 'gzip';
-      if (ext === 'm4a') {
-        extra['Accept-Ranges'] = 'bytes';
-        const size = bytes.length;
-        if (headers.range) {
-          const m = /^bytes=(\d*)-(\d*)$/.exec(headers.range);
-          const start = m?.[1] ? Number(m[1]) : Math.max(0, size - Number(m?.[2]));
-          const end = m?.[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
-          if (!Number.isInteger(start) || start > end) return response(416, null, { 'Content-Range': 'bytes */' + size });
-          extra['Content-Range'] = `bytes ${start}-${end}/${size}`;
-          bytes = bytes.subarray(start, end + 1);
-          statusCode = 206;
-        }
-      }
-      return { statusCode, headers: { ...base, ...extra, 'Content-Length': String(bytes.length) },
-        isBase64Encoded: true, body: event.httpMethod === 'HEAD' ? '' : bytes.toString('base64') };
+      return fileResponse(name, bytes, headers, event.httpMethod, base);
     } catch { return response(503); }
   };
 }
 // The reviewer handler is never selected by an unrecognised course path.
 // Each level has its own immutable manifest, allow-list, cookie and database ticket.
-export function courseRouter(options = {}, versions = releases) {
+export function courseRouter(options = {}, versions = releases, first = firstParts) {
   const reviewer = editionHandler(options);
   const players = new Map(Object.entries(versions).map(([course, version]) => [
     course, editionHandler({ ...options, course, version })
   ]));
+  // `a21-first` is a folder of its own beside `a21`: neither handler can reach the other's files.
+  const open = new Map(Object.entries(first).map(([course, version]) => [
+    course + '-first', firstPartHandler({ ...(options.read && { read: options.read }), course, version })
+  ]));
   return event => {
     const part = /^\/(?:lesson-files|\.netlify\/functions\/course-edition)\/([^/]+)/.exec(event.path || '')?.[1];
+    if (open.has(part)) return open.get(part)(event);
     if (players.has(part)) return players.get(part)(event);
     if (!['session','engine','__course_audio','__course_art','art','extra-art'].includes(part)) return response(404);
     return reviewer(event);

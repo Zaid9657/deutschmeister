@@ -133,11 +133,15 @@ export const LEVEL_COUNT = 8;
 /** Grammar topics (A1.1, A1.2, A2.1, A2.2 and B1.1 have 12; every other level has 8). Source: counted against grammar-content-cache.json on 2026-09-07 (Wave 7 PR A). */
 export const GRAMMAR_TOPIC_COUNT = 84;
 
-/** Native-speaker listening dialogue lines, audio confirmed in Storage. Source: EVALUATION.md content audit (2026-08-16). */
+/** Listening dialogue lines, audio confirmed in Storage. Source: EVALUATION.md content audit (2026-08-16).
+ *  NOTE: never call them native speakers. Every exercise stores a computer-voice speed (-20 %), and no
+ *  human speaker is on record (measured 2026-12-22). */
 export const LISTENING_DIALOGUE_COUNT = 480;
 
-/** Podcast episodes, all with audio. Source: EVALUATION.md content audit (2026-08-16). NOTE: transcripts are empty — never claim transcripts. */
-export const PODCAST_EPISODE_COUNT = 24;
+/** The levels that have published podcast episodes, first to last. Source: the public feed /podcast-feed.xml (2026-12-23).
+ *  No episode count on purpose: 24 was claimed while 14 were published, two of them the same file. The page
+ *  counts what it lists. NOTE: transcripts are empty — never claim transcripts; no human speaker is on record. */
+export const PODCAST_LEVELS = ['A1.1', 'A1.2', 'A2.1', 'A2.2', 'B1.1'];
 
 /** Grammar rule explanations across all 84 topics. Source: counted against grammar-content-cache.json on 2026-09-08 (Wave 7 PR A2). */
 export const GRAMMAR_RULE_COUNT = 672;
@@ -192,6 +196,8 @@ export const FREE_LEVEL_LABEL = 'A1.1';
  * Source: FREE_LEKTIONEN, src/config/freeTier.js (tests/free-claims.test.mjs holds them together).
  */
 export const FREE_LEKTION_LABEL = 'Lektion 1';
+/** The same free part in the English of the static pages, which say "lesson", never "Lektion". */
+export const FREE_LESSON_LABEL = 'Lesson 1';
 
 /**
  * The CEFR ladder the product is built on, in order. Codes match the DB's
@@ -249,7 +255,7 @@ export const FREE_OFFER_LINE_DE = `${FREE_LEKTION_LABEL} von ${FREE_LEVEL_LABEL}
  * Owner decision 2026-09-02: stays anonymous — no name, no Person schema.
  */
 export const FOUNDER_LINE_DE =
-  'Gegründet von einem Arzt in Deutschland — kennt den Lernweg aus eigener Erfahrung.';
+  'Entwickelt von einem Team von Ärzten in Deutschland, die den Lernweg aus eigener Erfahrung kennen.';
 
 /**
  * The same sanctioned line for the English pages (homepage proof section,
@@ -257,7 +263,16 @@ export const FOUNDER_LINE_DE =
  * rules — anonymous, no name, no Person schema; link to /ueber-uns/ for the story.
  */
 export const FOUNDER_LINE_EN =
-  'Founded by a doctor in Germany who knows this learning path from experience.';
+  'Built by a team of doctors in Germany who know this learning path from experience.';
+
+/**
+ * Three facts every buyer asks for before paying (2026-12-25): you learn alone and at your own pace, there
+ * is no live teacher, and the explanations are in English or German with help in Arabic. Checked against the
+ * lesson data and the players of all eight courses on that date: every course has English and German
+ * explanations and an Arabic help text. It stands on the course pages, the course list and the price page.
+ */
+export const COURSE_FACTS_EN = 'Learn alone, at your own pace. No live teacher. Explanations in English or German, with help in Arabic.';
+export const COURSE_FACTS_DE = 'Allein lernen, im eigenen Tempo. Ohne Live-Lehrkraft. Erklärungen auf Englisch oder Deutsch, mit Hilfe auf Arabisch.';
 
 /**
  * Price + what it buys, in one string, so the two can never be separated by a
@@ -270,16 +285,15 @@ export const monthlyPriceLineDe = () =>
 export const yearlyPriceLine = () => `${eur(YEARLY_PRICE_EUR)}/year — ${UNLIMITED_CONTENT_LINE}, ${SPEAKING_LINE}`;
 
 /**
- * THE PROMISE. Founder's words, 2026-11-09: "we offer the best online courses for learning German that
- * people will profit 10x from it and learn 10x faster and 10x better than anyone else", refined the same
- * day to "10 times more efficient". It is stated as OUR PROMISE (never as a measured comparison) and always
- * with its reason beside it. Founder's rule, same day: the promise never comes with a repayment pledge of
- * any kind (tests/refund-claims.test.mjs guards that). Only this sanctioned wording may render;
- * tests/promise.test.mjs pins it.
+ * THE PROMISE. Until 2026-12-25 it read "The best … 10 times more …" (founder's words, 2026-11-09). No
+ * measurement stands behind either half, so it now says something a visitor can check in one click: the
+ * whole first lesson, before paying and without an account (src/config/freeTier.js). It still renders with
+ * its reason beside it. Founder's rule: the promise never comes with a repayment pledge of any kind
+ * (tests/refund-claims.test.mjs guards that). tests/promise.test.mjs pins the wording and bans superlatives.
  */
 export const PROMISE_LABEL = 'Our promise';
-export const PROMISE_LINE = 'The best online German courses. 10 times more efficient.';
+export const PROMISE_LINE = 'Try a full lesson before you pay. No account needed.';
 export const PROMISE_REASON =
   'In a group class you wait for your turn. Here every minute is yours: you write and speak, and each answer is checked in seconds.';
 // Short Arabic restatement of the promise and its reason above, without a new outcome claim.
-export const PROMISE_START_AR = 'وعدنا تعلّم أكثر كفاءة عبر الإنترنت، فكل دقيقة لك للكتابة والتحدّث مع التحقّق من كل إجابة خلال ثوانٍ.';
+export const PROMISE_START_AR = 'جرّب درسًا كاملًا قبل أن تدفع، ودون حساب. كل دقيقة لك للكتابة والتحدّث مع التحقّق من كل إجابة خلال ثوانٍ.';

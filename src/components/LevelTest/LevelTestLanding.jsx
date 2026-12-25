@@ -79,7 +79,7 @@ const LevelTestLanding = ({ onStart, resumeAt = null, onResume }) => {
               <div data-level-test-resume>
                 <Button size="lg" shimmer onClick={onResume}>
                   Continue your test
-                  <ChevronRight size={20} />
+                  <ChevronRight size={20} className="rtl:rotate-180" />
                 </Button>
                 <p className="mt-3 text-sm text-graphite">You stopped at {resumeAt}. Your answers so far are kept in this tab.</p>
                 <Button size="sm" variant="secondary" className="mt-3" onClick={onStart}>Start a new test</Button>
@@ -87,7 +87,7 @@ const LevelTestLanding = ({ onStart, resumeAt = null, onResume }) => {
             ) : (
               <Button size="lg" shimmer onClick={onStart}>
                 Start the Test
-                <ChevronRight size={20} />
+                <ChevronRight size={20} className="rtl:rotate-180" />
               </Button>
             )}
             <p className="mt-4 font-data text-[0.75rem] text-graphite">No account required • Results are instant • 100% free</p>

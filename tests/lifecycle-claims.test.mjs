@@ -158,6 +158,8 @@ test('no mailer states a placement-test duration other than PLACEMENT_TEST_MINUT
   const mails = [
     ...trial.TRIAL_KINDS.map((kind) => [kind, trial.mailItem(kind, r)]),
     ...Object.keys(activation.TEMPLATES).map((kind) => [kind, activation.mailItem(kind, r)]),
+    ...['goethe_a2', 'telc_b1', 'goethe_b1', 'dtz', 'telc_b2'].map((examTrack) => [`activation_d1 ${examTrack}`, activation.mailItem('activation_d1', { ...r, examTrack })]),
+    ['course-reminder free review', course.reminderItem({ ...r, level: 'a1.1', review: { word: 20, pattern: 1, sentence: 4, total: 25, first: true } })],
     ['course-reminder lektion', course.reminderItem({ ...r, level: 'a1.1', nextNr: 4 })],
     ['course-reminder checkpoint', course.reminderItem({ ...r, level: 'a1.2', checkpointNr: 2 })],
     ['course-reminder final test', course.reminderItem({ ...r, level: 'a1.1', finalTest: true })],

@@ -210,3 +210,104 @@ test('the weekly run adds the cohort to the stored course block, and a failed re
   assert.ok(rpc > 0 && cohort > rpc && store > cohort, 'computed after the SQL and before the row is stored');
   assert.match(fn.slice(cohort - 200, cohort + 400), /catch \(e\)/, 'a failed cohort read must not lose the week\'s row');
 });
+
+// ---------------------------------------------------------------------------
+// People by sign-up week (2026-12-25)
+// ---------------------------------------------------------------------------
+// migrations/2026-12-25-weekly-people.sql is applied by hand, so the mail must
+// read exactly as before until then, and a failure there must never cost the
+// week's row. The SQL itself was run in an in-memory Postgres when written.
+
+const PEOPLE = {
+  weeks: [
+    { week: '2026-12-14', signed_up: 14, with_google: 4, confirmed_1d: 11, second_day: 1, second_day_final: false, bought: 1, refunded: 0, bought_again: 0 },
+    { week: '2026-11-30', signed_up: 20, with_google: 6, confirmed_1d: 15, second_day: 3, second_day_final: true, bought: 2, refunded: 1, bought_again: 1 },
+  ],
+  ever: { bought: 7, refunded: 2, bought_again: 1 },
+  courses: [{ level: 'a2.1', learners_7d: 2, parts_finished_7d: 5 }, { level: 'b2.2', learners_7d: 0, parts_finished_7d: 0 }],
+};
+const BASE = { measured_at: '2026-12-21T06:00:00Z', users: { total: 10 }, webhooks_7d: { failed_7d: 0 } };
+
+test('the Monday mail follows the people of each sign-up week', async () => {
+  const { renderSummary } = await import('../netlify/functions/weekly-truth.mjs');
+  const text = renderSummary({ ...BASE, people: PEOPLE }, null);
+  assert.ok(text.includes('- 2026-12-14: 14 signed up (4 with Google), 11 confirmed within a day, 1 back on a second day so far, 1 bought, 0 refunded, 0 bought again'), text);
+  assert.ok(text.includes('- 2026-11-30: 20 signed up (6 with Google), 15 confirmed within a day, 3 back on a second day, 2 bought, 1 refunded, 1 bought again'), text);
+  assert.ok(text.includes('All accounts ever: 7 bought, 2 refunded, 1 bought again'));
+  assert.ok(text.includes('Newer courses, last 7 days: A2.1 2 learners, 5 lesson parts finished; B2.2 0 learners, 0 lesson parts finished'));
+  assert.ok(!/undefined|null|NaN/.test(text.split('Raw JSON:')[0].split('People by sign-up week')[1]));
+  const blind = renderSummary({ ...BASE, people: { ...PEOPLE, courses: null } }, null);
+  assert.ok(blind.includes('Newer courses A2.1 to B2.2: not measured'), 'a table that cannot be read is said, never shown as 0');
+});
+
+test('without the people function the mail, the stored row and the figures are as before', async () => {
+  const { peopleMetrics, renderPeople, renderSummary } = await import('../netlify/functions/weekly-truth.mjs');
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    const client = (answer) => ({ rpc: async (name) => { assert.equal(name, 'weekly_people_metrics'); return answer(); } });
+    assert.equal(await peopleMetrics(client(() => ({ data: null, error: { code: 'PGRST202', message: 'Could not find the function' } }))), null);
+    assert.equal(await peopleMetrics(client(() => ({ data: {}, error: null }))), null);
+    assert.equal(await peopleMetrics(client(() => { throw new Error('network'); })), null);
+    assert.deepEqual(await peopleMetrics(client(() => ({ data: PEOPLE, error: null }))), PEOPLE);
+  } finally { console.warn = warn; }
+  for (const none of [undefined, null, {}, 'x']) assert.deepEqual(renderPeople(none), []);
+  const before = renderSummary(BASE, null);
+  assert.ok(!before.includes('People by') && !before.includes('Newer courses'));
+  assert.ok(before.includes('Webhooks: undefined events, 0 failed\n\nRule of thumb'), 'no empty lines where the section would be');
+});
+
+test('the whole Monday run, without a network: the row is stored first, with the people only when they were measured', async () => {
+  const keys = ['SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_URL', 'CAMPAIGN_SECRET', 'RESEND_API_KEY', 'WEEKLY_TRUTH_RECIPIENT'];
+  const before = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+  const real = { fetch: globalThis.fetch, warn: console.warn, log: console.log };
+  Object.assign(process.env, { SUPABASE_SERVICE_ROLE_KEY: 'test-only', SUPABASE_URL: 'http://database.test', CAMPAIGN_SECRET: 'test-only', RESEND_API_KEY: 'test-only', WEEKLY_TRUTH_RECIPIENT: 'owner@example.test' });
+  console.warn = () => {}; console.log = () => {};
+  const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+  try {
+    const { handler, renderSummary } = await import('../netlify/functions/weekly-truth.mjs?whole-run');
+    for (const measured of [false, true]) {
+      const calls = [];
+      globalThis.fetch = async (url, init = {}) => {
+        const { pathname, host } = new URL(String(url));
+        const body = init.body ? JSON.parse(init.body) : null;
+        calls.push({ host, pathname, method: init.method || 'GET', body });
+        if (host === 'api.resend.com') return json({ id: 'not-sent' });
+        assert.equal(host, 'database.test');
+        if (pathname.endsWith('/rpc/weekly_truth_metrics')) return json(BASE);
+        if (pathname.endsWith('/rpc/weekly_people_metrics')) return measured ? json(PEOPLE) : json({ code: 'PGRST202', message: 'Could not find the function' }, 404);
+        return (init.method || 'GET') === 'POST' ? new Response(null, { status: 201 }) : json([]);
+      };
+      const res = await handler({ body: '{}', headers: {}, queryStringParameters: { secret: 'test-only' } });
+      assert.deepEqual(JSON.parse(res.body), { stored: true, emailed: true });
+      const stored = calls.findIndex((c) => c.method === 'POST' && c.pathname.endsWith('/weekly_metrics'));
+      const mail = calls.findIndex((c) => c.host === 'api.resend.com');
+      assert.ok(stored >= 0 && stored < mail, 'stored before mailed');
+      const expected = measured ? { ...BASE, people: PEOPLE } : BASE;
+      assert.deepEqual(calls[stored].body.metrics, expected);
+      assert.equal(calls[mail].body.text, renderSummary(expected, null));
+      assert.deepEqual(calls[mail].body.to, ['owner@example.test']);
+    }
+  } finally {
+    globalThis.fetch = real.fetch; console.warn = real.warn; console.log = real.log;
+    for (const k of keys) { if (before[k] === undefined) delete process.env[k]; else process.env[k] = before[k]; }
+  }
+});
+
+test('the people function is service-role only, returns counts and changes nothing else', () => {
+  const file = read('migrations/2026-12-25-weekly-people.sql');
+  const sql = file.replace(/--[^\n]*/g, '');
+  assert.match(file, /DRAFT \/ NOT APPLIED\. OWNER-APPLIED\./);
+  assert.match(sql, /CREATE OR REPLACE FUNCTION public\.weekly_people_metrics\(\)[\s\S]*STABLE\s+SECURITY DEFINER\s+SET search_path TO ''/);
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.weekly_people_metrics\(\) FROM PUBLIC, anon, authenticated;/);
+  assert.deepEqual([...sql.matchAll(/GRANT[^;]*;/g)].map((m) => m[0]), ['GRANT EXECUTE ON FUNCTION public.weekly_people_metrics() TO service_role;']);
+  // One function and its two grants: no table, policy or data, and never the old function.
+  assert.doesNotMatch(sql, /\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE|CREATE TABLE|CREATE POLICY)\b/);
+  assert.doesNotMatch(sql, /weekly_truth_metrics/);
+  // Paid orders only; no address, name or order id leaves it.
+  assert.match(sql, /coalesce\(price_paid, 0\) > 0/);
+  assert.doesNotMatch(sql, /\bu\.email\b|full_name|lemonsqueezy_order_id/);
+  // The courses the figures left out, and the tables that may be missing.
+  for (const level of ['a2.1', 'a2.2', 'b1.1', 'b1.2', 'b2.1', 'b2.2']) assert.ok(sql.includes(`('${level}', '${level.replace('.', '')}')`), level);
+  assert.match(sql, /WHEN undefined_table OR undefined_column OR invalid_schema_name OR insufficient_privilege THEN/);
+});

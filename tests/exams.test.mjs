@@ -13,6 +13,7 @@
 //      dist/ by the netlify build command, whitelisted in the sitemap filter,
 //      and required by check-built-html.
 
+import { writingBankKey } from '../src/lib/writingStandIn.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -104,7 +105,13 @@ test('each hub\'s writing and mock steps open that hub\'s own exam', async () =>
       }
     }
   }
-  assert.equal(writing, EXAM_TRACKS.filter((t) => t.hasWriting).length, 'one writing step per writing-enabled hub');
+  // Every hub: an exam without letters of its own opens another exam's and says so in the step.
+  assert.equal(writing, EXAM_TRACKS.length, 'one writing step per hub');
+  for (const hub of EXAM_HUBS.filter((h) => !h.hasWriting)) {
+    const step = hub.path.find((s) => s.href.startsWith('/schreiben/'));
+    const bank = EXAM_TRACKS.find((t) => t.key === writingBankKey(hub));
+    assert.ok(step.body.includes(`Eigene Aufgaben für ${hub.nameDe} haben wir noch nicht`) && step.body.includes(bank.nameDe), hub.slug);
+  }
   assert.equal(mocks, EXAM_TRACKS.filter((t) => t.hasMock).length, 'one mock step per hub with a mock');
   assert.match(netlifyToml, /from = "\/schreiben\/\*"/, 'the slugged writing route is in the SPA allow-list');
 });

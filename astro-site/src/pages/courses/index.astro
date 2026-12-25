@@ -3,22 +3,34 @@ import Layout from '../../layouts/Layout.astro';
 import CoursePrice from '../../components/CoursePrice.astro';
 import Scene from '../../components/concept/Scene.astro';
 import Icon from '../../components/concept/Icon.astro';
+import PurchaseDoor from '../../components/concept/PurchaseDoor.astro';
+import CourseCheckout from '../../components/CourseCheckout.astro';
 import { ALL_LEVELS, OFFER_PRODUCTS, courseForLevel, COURSE_PRO_DAYS, PRICE_TAX_NOTE } from '../../data/pricing.js';
 import { salesCurriculum } from '../../data/salesCurriculum.js';
 import { outlines } from '../../data/courseOutlines.js';
 import { levelToSlug } from '../../data/courseContents.js';
+import { levelCoursesWithVariants } from '../../lib/courseVariants.js';
 import { courseGuide } from '../../../../src/data/courseGuide.js';
+import { firstPartOf, firstPartHref } from '../../../../src/data/firstParts.js';
+import TeamLine from '../../components/concept/TeamLine.astro';
+import { COURSE_FACTS_EN } from '../../data/marketing.js';
+import { inside } from '../../data/courseInside.js';
+import { EXAM_TRACKS } from '../../data/examTracks.js';
 import '../../styles/global.css';
 import '../../../../src/components/course-library.css';
 
 const title = 'German Courses from A1.1 to B2.2 | DeutschMeister';
-const description = 'Explore eight German courses from A1.1 to B2.2. Compare prices, try a German phrase and preview the lessons in each course. Try the first lesson of A1.1 for free.';
+const description = 'Explore eight German courses from A1.1 to B2.2. Compare prices, try a German phrase and preview the lessons in each course. Try lesson 1 of A1.1 or the first part of any course from A2.1 for free.';
+// Buy is on the card only when the checkout can open; otherwise the course page is the one button.
+const buyable = new Set(levelCoursesWithVariants().filter((c) => c.variantId).flatMap((c) => c.levels));
 const levels = ALL_LEVELS.map((level) => {
   const outline = outlines[level];
-  const lessons = outline?.lessons || salesCurriculum(level).lessons.map(l => l.titleEn);
+  // English title first, the German one under it.
+  const lessons = outline ? outline.lessons.map((de, i) => ({ de, en: inside[level].chapters[i] }))
+    : salesCurriculum(level).lessons.map((l) => ({ de: l.title, en: l.titleEn }));
   const slug = levelToSlug(level);
   return { level, slug, code: level.toUpperCase(), guide: courseGuide[level], lessons, units: outline?.units,
-    course: courseForLevel(level), href: `/courses/${slug}/` };
+    course: courseForLevel(level), buyable: buyable.has(level), href: `/courses/${slug}/` };
 });
 const bands = [...new Set(levels.map(r => r.code.split('.')[0]))];
 const pack = OFFER_PRODUCTS.a1_exam_pack;
@@ -34,13 +46,14 @@ const jsonLd = {
       <h1 class="library-heading" id="courses-h">German courses</h1>
       <div class="helper"><span class="hint">Unsure where to start?</span><a href="/level-test/">Free level test →</a></div>
     </div>
+    <div class="facts"><p>{COURSE_FACTS_EN}</p><TeamLine /></div>
     <div class="spread">
       <nav class="selector" aria-label="Choose a course">
         <div class="options">
           {bands.map(band => <div class="band" role="group" aria-label={band}>
           {levels.filter(r => r.code.startsWith(band + '.')).map(r => <a class="choice" href={'#'+r.slug} aria-controls={r.slug} aria-label={r.code+' · '+r.guide.name}>
             <span class="node" aria-hidden="true"></span><span class="code">{r.code}</span>
-            <span class="name">{r.guide.name}</span><Icon name="arrow-right" size={18} />
+            <span class="name">{r.guide.name}</span>{!r.course.comingSoon && <span class="cost"><CoursePrice level={r.level} amount /></span>}
           </a>)}
           </div>)}
         </div>
@@ -65,42 +78,41 @@ const jsonLd = {
               <small data-price-tax-note><span data-price-until></span>{PRICE_TAX_NOTE}</small>
             </div>}
             <div class="actions">
-              {r.level === 'a1.1' && <a href="/course/a1.1" data-free-lesson>Try lesson 1 free</a>}
-              <a href={r.href} class="button" data-details>Explore {r.code}<Icon name="arrow-right" size={18}/></a>
+              {r.buyable && <PurchaseDoor level={r.level} surface="catalogue" />}
+              <a href={r.href} class:list={[!r.buyable && 'button']} data-details>{`See the ${r.code} course`}<Icon name="arrow-right" size={18}/></a>
+              {r.level === 'a1.1' && <a href="/course/a1.1/l/1" data-free-lesson>Try lesson 1 free</a>}
+              {r.buyable && firstPartOf(r.level) && <a href={firstPartHref(r.level)} data-free-lesson data-track="course_selected" data-track-level={r.level} data-track-surface="free_part_catalogue">Try the first part free</a>}
             </div>
           </div>
           <details class="syllabus">
             <summary>View all {r.lessons.length} {r.units ? `chapters · ${r.units} units` : 'lessons'}</summary>
-            <ol lang={r.units ? 'de' : 'en'}>{r.lessons.map(name => <li>{name}</li>)}</ol>
-            <p>Lifetime access to this course and {COURSE_PRO_DAYS} days of AI tools within usage limits.</p>
+            {r.units && <p>A chapter is one situation from everyday life, split into one to four units.</p>}
+            <ol>{r.lessons.map((lesson) => <li><span>{lesson.en}</span><small lang="de" translate="no">{lesson.de}</small></li>)}</ol>
+            <p>Lifetime access to this course and {COURSE_PRO_DAYS} days of AI Practice within usage limits.</p>
           </details>
+          <p class="exam-link"><span>Preparing for an exam?</span>
+            {EXAM_TRACKS.filter((track) => track.sublevels.includes(r.level)).map((track) => <a href={`/pruefung/${track.slug}/`}>{`${track.nameDe} · DE →`}</a>)}
+            {r.level.startsWith('a1.') && <a href={`/courses/${pack.slug}/`}>{`See the ${pack.name} →`}</a>}
+          </p>
         </article>)}
       </div>
     </div>
-    <aside class="exam-link">
-      <span>Preparing for an exam?</span>
-      <a href={`/courses/${pack.slug}/`}>Explore {pack.name} →</a>
-    </aside>
+    <p class="all-exams"><a href="/pruefung/">All exam pages · DE →</a></p>
   </section>
+  <CourseCheckout />
 </Layout>
 <script>
   import '../../lib/courseCatalogue.js';
 </script>
 <style is:global>
-  .c4-site-nav .library-home { padding: .5rem 1rem; min-height: 42px; white-space: nowrap; font-size: .9rem; }
+  /* "My courses" is there for a signed-in learner only (Layout.astro), so the header makes room for it only then. */
+  .c4-site-nav .library-home { padding: .5rem 1rem; min-height: 44px; white-space: nowrap; font-size: .9rem; }
   @media (max-width: 620px) {
-    .c4-nav-inner:has(.library-home) { gap: .4rem; }
-    .c4-nav-inner:has(.library-home) .c4-brand { font-size: 1rem; gap: .35rem; }
+    .c4-nav-inner:has(.library-home:not([style*='none'])) { gap: .4rem; }
     .c4-site-nav .library-home { padding-inline: .8rem; font-size: .84rem; }
   }
   @media (max-width: 440px) {
-    .c4-nav-inner:has(.library-home) .c4-brand { font-size: .92rem; }
-    .c4-nav-inner:has(.library-home) .c4-brand-mark { width: 30px; height: 30px; font-size: .9rem; }
-    .c4-nav-inner:has(.library-home) { gap: .25rem; }
-    .c4-site-nav .library-home { padding-inline: .65rem; }
-  }
-  @media (max-width: 382px) {
-    .c4-nav-inner:has(.library-home) .c4-brand > span:last-child { display: none; }
+    .c4-nav-inner:has(.library-home:not([style*='none'])) .c4-brand > span:last-child { display: none; }
   }
 </style>
 <style>
@@ -108,15 +120,31 @@ const jsonLd = {
   .dm-library.catalogue .choice { min-height: 54px; }
   .dm-library.catalogue .choice .node:after { height: 42px; }
   .dm-library.catalogue figure :global(img) { height: clamp(10rem, 18vw, 15rem); object-position: 50% 36%; }
-  .exam-link { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1rem; padding: 1rem; margin-block: 1.5rem; background: var(--soft); border-radius: 1rem; }
-  .exam-link a { display: inline-flex; align-items: center; min-height: 44px; }
+  .dm-library.catalogue .actions { flex-wrap: wrap; row-gap: .25rem; }
+  /* The library resets every button to plain text; the buy button (or „My courses") is the main action. */
+  .dm-library.catalogue .actions :global(.c4-button) { padding: .65rem 1.5rem; border-radius: 28px; background: var(--action); color: var(--white); font-weight: 800; }
+  .dm-library.catalogue .actions :global(.c4-button:hover) { background: var(--hover); }
+  .dm-library.catalogue details.syllabus summary::after { margin-inline: auto 0; }
+  .dm-library.catalogue .actions a:not(.button) { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; }
+  .facts { margin-block: -1rem 1.75rem; font-size: 1.05rem; line-height: 1.5; font-weight: 700; color: var(--text); }
+  .exam-link { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1rem; padding: 1rem; margin-block: 1.5rem .5rem; background: var(--soft); border-radius: 1rem; }
+  .exam-link a, .all-exams a { display: inline-flex; align-items: center; min-height: 44px; }
+  .all-exams { text-align: end; }
+  .dm-library.catalogue .choice .cost { margin-inline-start: auto; font-weight: 800; color: var(--text); white-space: nowrap; }
+  .dm-library.catalogue .choice[aria-current="true"] .cost { color: inherit; }
+  /* The amount is written by the script that knows today's price. Without it the full terms stand below. */
+  .dm-library.catalogue:not([data-enhanced]) .choice .cost { display: none; }
+  .dm-library.catalogue details.syllabus li small { display: block; font-size: .9rem; color: var(--body); }
+  :global([dir='rtl']) .dm-library.catalogue details.syllabus li small[lang='de'] { text-align: right; }
+  :global([dir='rtl']) .dm-library.catalogue details.syllabus ol { padding-inline: 1.6rem 0; }
   @media (max-width: 900px) {
-    .dm-library.catalogue .options { grid-template-columns: repeat(4, minmax(0,1fr)); gap: .65rem; }
+    /* Two columns: code and price in one line, the name under them. */
+    .dm-library.catalogue .options { grid-template-columns: minmax(0,1fr); gap: .4rem; }
     .dm-library.catalogue .band + .band { border-top: none; margin: 0; padding: 0; }
-    .dm-library.catalogue .band { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .25rem; }
-    .dm-library.catalogue .choice { min-height: 44px; }
-  }
-  @media (max-width: 560px) {
-    .dm-library.catalogue .options { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .45rem 1rem; }
+    .dm-library.catalogue .band { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .4rem; }
+    .dm-library.catalogue .choice { display: grid; grid-template-columns: auto 1fr; gap: 0 .5rem; align-content: center; min-height: 56px; padding: .4rem .75rem; }
+    .dm-library.catalogue .choice .name { display: block; grid-row: 2; grid-column: 1 / -1; font-size: .875rem; line-height: 1.25; font-weight: 700; }
+    .dm-library.catalogue .choice .cost { justify-self: end; font-size: .95rem; }
+    .facts { margin-block: -.35rem 1rem; font-size: .95rem; }
   }
 </style>

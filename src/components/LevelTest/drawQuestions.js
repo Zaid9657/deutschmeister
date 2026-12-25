@@ -43,10 +43,12 @@ export function withOptionOrder(question, order) {
   };
 }
 
-/** A fresh run: ten random questions per band, each with its own option order. */
+/** A fresh run: ten random questions per band, each with its own option order. The
+ * bank's `sample` question is shown with its answer on the landing page, so it is
+ * never asked; a run saved before that rule can still be finished. */
 export function drawQuestions(bank, { random = Math.random } = {}) {
   return PLACEMENT_BANDS.flatMap((band) =>
-    shuffle(bank.filter((q) => q.level === band), random)
+    shuffle(bank.filter((q) => q.level === band && !q.sample), random)
       .slice(0, QUESTIONS_PER_BAND)
       .map((q) => withOptionOrder(q, shuffle(q.options.map((_, i) => i), random))));
 }

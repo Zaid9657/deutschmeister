@@ -7,7 +7,8 @@ import { courseBuyDestination } from '../../lib/course/buyDestination.js';
 import { t } from '../../lib/lesson/strings.js';
 import Button from '../ui/Button.jsx';
 
-export default function CourseBuyAction({ level, language = 'en', surface = 'lock' }) {
+/** `second`: the course stands below another offer on the same lock, which carries the one primary key. */
+export default function CourseBuyAction({ level, language = 'en', surface = 'lock', second = false }) {
   const { user } = useAuth();
   const location = useLocation();
   const course = courseForLevel(level);
@@ -18,7 +19,7 @@ export default function CourseBuyAction({ level, language = 'en', surface = 'loc
   return <div className="mt-4">
     {/* The payment line belongs to a real Buy button, never to the course-page fallback. */}
     {buyable && <p className="mb-3 text-sm leading-relaxed text-graphite">{language === 'de' ? COURSE_PAYMENT_REASSURANCE_DE : COURSE_PAYMENT_REASSURANCE}</p>}
-    <Button {...destination} variant={buyable ? 'primary' : 'secondary'}>
+    <Button {...destination} variant={buyable && !second ? 'primary' : 'secondary'}>
       {t(buyable ? 'offer.buy' : 'offer.coursePage', language, { code: course.code })}
     </Button>
   </div>;

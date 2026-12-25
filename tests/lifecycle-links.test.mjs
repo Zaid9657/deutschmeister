@@ -46,6 +46,7 @@ const activation = await import('../netlify/functions/activation-lifecycle.mjs')
 const { EMAIL_LABEL, tagEmailLink } = await import('../netlify/functions/_shared/emailLinks.mjs');
 const { isSocialHref } = await import('../netlify/functions/_shared/socialLinks.mjs');
 const { FIRST_LESSON_HREF } = await import('../src/lib/firstRun.js');
+const { EXAM_TRACKS } = await import('../src/data/examTracks.js');
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -230,6 +231,53 @@ test('activation_d1 opens Lektion 1 where the SPA first run opens it (review 202
   assert.equal(EXPECTED.activation_d1.links.cta, FIRST_LESSON_HREF);
   assert.equal(new URL(activation.TEMPLATES.activation_d1.ctaHref).pathname, FIRST_LESSON_HREF);
   assert.equal(activation.TEMPLATES.activation_d1.ctaLabel, 'Start Lektion 1 →');
+});
+
+// 2026-12-25: whoever chose an A2, B1 or B2 exam was sent to A1.1's first "Hallo".
+test('the first mail opens the free guide of an A2, B1 or B2 exam goal, and Lektion 1 for everyone else', async () => {
+  const learner = { id: USER_ID, email: 'learner@example.test' };
+  const plain = activation.mailItem('activation_d1', learner, { now: NOW });
+  const guides = new Set((await import('../astro-site/src/data/guides/index.js')).GUIDES.map((g) => g.slug));
+  // Written out, so a renamed exam or a moved guide fails here.
+  const GOALS = { goethe_a2: 'goethe-a2', telc_b1: 'telc-b1', goethe_b1: 'goethe-b1', dtz: 'dtz', telc_b2: 'telc-b2' };
+  assert.deepEqual(Object.keys(GOALS).sort(), EXAM_TRACKS.filter((t) => t.level !== 'A1').map((t) => t.key).sort(), 'every exam above A1');
+  for (const [key, slug] of Object.entries(GOALS)) {
+    const track = EXAM_TRACKS.find((t) => t.key === key);
+    assert.equal(track.guideSlug, slug, `${key}: the guide the exam registry names`);
+    assert.ok(guides.has(slug), `${key}: /leitfaden/${slug}/ exists`);
+    const item = activation.mailItem('activation_d1', { ...learner, examTrack: key }, { now: NOW });
+    const text = item.html.replace(/<title>[\s\S]*?<\/title>/, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    assert.equal(item.subject, `Your free exam guide: ${track.nameDe}`);
+    assert.ok(text.includes(`You chose ${track.nameDe} . Start with the free exam guide. It shows you every part of the exam.`), text);
+    assert.ok(text.includes(`Sie haben ${track.nameDe} gewählt. Beginnen Sie mit dem kostenlosen Prüfungsguide. Er zeigt Ihnen alle Teile der Prüfung.`), text);
+    const links = hrefs(item.html).filter((h) => !isUnsubscribe(h)).map((h) => new URL(h));
+    assert.deepEqual(Object.fromEntries(links.map((u) => [u.searchParams.get('utm_content'), u.pathname])), { 'exam-guide': `/leitfaden/${slug}/`, 'level-test': '/level-test/', footer: '/' });
+    for (const u of links) assert.deepEqual(['utm_source', 'utm_medium', 'utm_campaign'].map((k) => u.searchParams.get(k)), ['email', 'lifecycle', 'activation-d1']);
+    // No offer, no Lektion 1, no price, no minutes, no promise; same unsubscribe as before.
+    assert.doesNotMatch(`${item.subject} ${text}`, /Lektion 1|Hallo|\bcourses?\b|\bKurse?\b|€|\bprice|Preis|\bbuy\b|kaufen|offer|Angebot|minutes?|Minuten|pass the exam|bestehen|prepares/i);
+    assert.deepEqual(item.headers, plain.headers);
+    assert.equal(hrefs(item.html).filter(isUnsubscribe).length, 1);
+  }
+  for (const examTrack of ['goethe_a1', 'none', null, undefined, '', 'unknown_exam']) {
+    assert.deepEqual(activation.mailItem('activation_d1', { ...learner, examTrack }, { now: NOW }), plain, `${examTrack}: unchanged`);
+  }
+  // Only the first mail: day 4 is the same for everyone.
+  assert.deepEqual(activation.mailItem('activation_d4', { ...learner, examTrack: 'telc_b1' }, { now: NOW }), activation.mailItem('activation_d4', learner, { now: NOW }));
+});
+
+test('the exam goal is read before the claim, for the first mail only, and a failed read sends the ordinary mail', async () => {
+  const people = ['b1', 'a1', 'none', 'b2'].map((id) => ({ id, email: `${id}@example.test` }));
+  const profiles = [{ id: 'b1', exam_track: 'telc_b1' }, { id: 'a1', exam_track: 'goethe_a1' }, { id: 'none', exam_track: 'none' }, { id: 'b2', exam_track: 'telc_b2' }];
+  const reads = [];
+  const db = (error = null) => ({ from: (table) => ({ select: (columns) => ({ in: async (column, ids) => { reads.push([table, columns, column, ids]); return error ? { data: null, error } : { data: profiles, error: null }; } }) }) });
+  const got = await activation.withNextPaths('activation_d1', people, db());
+  assert.deepEqual(got.map((r) => [r.id, r.examTrack]), [['b1', 'telc_b1'], ['a1', undefined], ['none', undefined], ['b2', 'telc_b2']]);
+  assert.deepEqual(reads, [['profiles', 'id, exam_track', 'id', ['b1', 'a1', 'none', 'b2']]]);
+  assert.equal(await activation.withNextPaths('activation_d1', people, db({ message: 'down' })), people);
+  assert.deepEqual(await activation.withNextPaths('activation_d1', [], db()), []);
+  // sendKind resolves it once, before the re-read, the claim and the send (order pinned in tests/continue-link.test.mjs).
+  const src = read('netlify/functions/activation-lifecycle.mjs');
+  assert.ok(!src.slice(src.indexOf('export async function selectCandidates('), src.indexOf('async function sendKind(')).includes('exam_track'), 'who is due does not depend on the exam');
 });
 
 test('labels follow the naming rule and are fixed strings, so a mail renders the same bytes', () => {

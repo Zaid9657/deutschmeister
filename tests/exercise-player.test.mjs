@@ -178,7 +178,7 @@ test('an exam hub whose band has a course on sale leads with that course', () =>
   assert.match(hub, /const station = stationFor\(hub\.sublevels\?\.\[hub\.sublevels\.length - 1\]\);/);
   assert.match(hub, /return station && station\.status === 'ticket' \? station : null;/);
   assert.match(hub, /<a href=\{planCourse\.coursePage\} class=\{BTN_PRIMARY\}>/);
-  assert.match(hub, /<a href=\{hub\.courseHref\} class=\{BTN_SECONDARY\}>\s*Zum 4-Wochen-Plan/);
+  assert.match(hub, /<a href=\{hub\.courseHref\} class=\{BTN_SECONDARY\}>\s*Zum \{planDays\}-Tage-Plan/);
   // Which hubs that is today: the plans gated on a1.2 and a2.2 (App.jsx).
   assert.equal(stationFor('a1.2').coursePage, '/courses/a1-2/');
   assert.equal(stationFor('a2.2').coursePage, '/courses/a2-2/');

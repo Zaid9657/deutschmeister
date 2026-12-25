@@ -12,8 +12,8 @@
 // Measured 2026-10-07 (read-only SQL): 14 podcast episodes are published, and
 // transcript_de and transcript_en are empty on all 14. So the answer says the
 // podcasts exist and that they have no transcripts. It carries no episode count
-// and no level range: the site-wide "24 episodes, A1 to B2" against 14 published
-// (A1.1-B1.1) is an open owner decision, and a count retyped here would drift.
+// and no level range: a count retyped here would drift, as "24 episodes, A1 to
+// B2" did against 14 published (A1.1-B1.1, corrected 2026-12-23).
 //
 // The transcript rule is stated over every /faq/ answer, not only the new one:
 // the claim "podcasts come with transcripts" has been removed from three surfaces
@@ -77,7 +77,7 @@ test('no /faq/ answer carries a phrase the built-HTML check bans', () => {
 
 test('the podcast answer quotes no episode count or level', () => {
   const [item] = ITEMS.filter((i) => PODCAST.test(i.q));
-  assert.doesNotMatch(item.a, /\d/, 'no digits: the episode count and level range are an open owner decision (24 claimed, 14 published)');
+  assert.doesNotMatch(item.a, /\d/, 'no digits: the page counts its episodes itself (24 were claimed while 14 were published)');
 });
 
 test('the FAQPage JSON-LD carries the podcast question', () => {

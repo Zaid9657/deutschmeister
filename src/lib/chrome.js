@@ -23,9 +23,13 @@ const COURSE_HOME_ROUTE = /^\/course\/[^/]+\/?$/;
 // Keep the rest of the shell, but leave that action clear of floating prompts.
 export const isDashboard = (pathname) => /^\/dashboard\/?$/i.test(pathname);
 
-// Only new dashboard journeys start at the top. Preserve hash targets and Back.
+// The day-by-day plans (/start-deutsch-1-kurs, /goethe-a2-kurs, /a1-1-phase …) are long
+// lists: a task opened from week 3 used to show the end of the next page.
+const isPlan = (pathname) => /^\/[a-z0-9-]+-(kurs|phase)\/?$/.test(pathname);
+
+// Only new journeys from or to the dashboard or a plan start at the top. Preserve hash targets and Back.
 export const resetDashboardScroll = (from, to, hash, navigationType) =>
-  from !== to && !hash && navigationType !== 'POP' && (isDashboard(from) || isDashboard(to));
+  from !== to && !hash && navigationType !== 'POP' && [from, to].some((path) => isDashboard(path) || isPlan(path));
 
 export const chromeFor = (pathname) => {
   const p = String(pathname || '');

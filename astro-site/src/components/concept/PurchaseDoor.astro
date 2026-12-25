@@ -1,11 +1,10 @@
 ---
 import { levelCoursesWithVariants } from '../../lib/courseVariants.js';
-const { level = 'a1.2', surface = 'course', coral = false } = Astro.props;
+const { level = 'a1.2', surface = 'course' } = Astro.props;
 const course = levelCoursesWithVariants().find((c) => c.levels.includes(level));
-const buttonClass = `c4-button ${coral ? 'c4-button-coral' : ''}`;
 ---
-<div data-course-door={level} data-course-code={level.toUpperCase()} data-course-open-class={buttonClass}>
+<div data-course-door={level} data-course-code={level.toUpperCase()} data-course-open-class="c4-button">
   {course?.comingSoon ? <span class="c4-coming">Coming next</span>
-    : course?.variantId ? <button type="button" class={buttonClass} data-course-variant={course.variantId} data-course-key={course.key} data-course-price={course.price} data-track-surface={surface}>Get the {course.code} course <span aria-hidden="true">→</span></button>
+    : course?.variantId ? <button type="button" class="c4-button" data-course-variant={course.variantId} data-course-key={course.key} data-course-price={course.price} data-track-surface={surface}>Get the {course.code} course <span aria-hidden="true">→</span></button>
     : null}
 </div>

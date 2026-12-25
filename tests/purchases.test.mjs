@@ -338,7 +338,7 @@ const KNOWN_SPA_ROUTES = [
   /^\/vocabulary$/, /^\/level\/[ab][12]\.[12]$/, /^\/reading\/[ab][12]\.[12]$/,
   /^\/listening\/[ab][12]\.[12]$/, /^\/listening\/[ab][12]\.[12]\/[1-6]$/,
   /^\/schreiben\/[a-z0-9-]+$/, /^\/modelltest\/[a-z0-9-]+$/,
-  /^\/start-deutsch-1-kurs$/, /^\/goethe-a2-kurs$/, /^\/a1-[12]-phase$/, /^\/a2-[12]-phase$/,
+  /^\/start-deutsch-1-kurs$/, /^\/goethe-a2-kurs$/, /^\/course\/[ab][12]\.[12]$/,
   /^\/course\/[ab][12]\.[12]\/checkpoint\/[1-9]$/,
 ];
 const KNOWN_SLASH_ROUTES = [/^\/speaking\/$/, /^\/analyze\/$/]; // prerendered SPA routes (case 2)
@@ -424,16 +424,17 @@ test('every a11_phase, a12_phase and a21_phase href resolves to a known SPA rout
       }
     }
   }
-  // The A1.1 plan hands off to the A1.2 plan, the A1.2 plan to the 30-day SD1
-  // plan, the A2.1 plan to the A2.2 plan and the A2.2 plan to the 30-day
-  // Goethe-A2 plan — never an A1 learner into A2.1.
+  // The A1.1 plan hands off to the A1.2 course, the A1.2 plan to the 30-day SD1
+  // plan, the A2.1 plan to the A2.2 course and the A2.2 plan to the 30-day
+  // Goethe-A2 plan — never an A1 learner into A2.1, and never into a second
+  // 28-day plan: those are retired since 2026-12-25 (tests/plans-retired.test.mjs).
   const lastA11 = A11_PROGRAM.weeks.at(-1).days.at(-1).items.at(-1);
   const lastA12 = A12_PROGRAM.weeks.at(-1).days.at(-1).items.at(-1);
   const lastA21 = A21_PROGRAM.weeks.at(-1).days.at(-1).items.at(-1);
   const lastA22 = A22_PROGRAM.weeks.at(-1).days.at(-1).items.at(-1);
-  assert.equal(lastA11.href, '/a1-2-phase');
+  assert.equal(lastA11.href, '/course/a1.2');
   assert.equal(lastA12.href, '/start-deutsch-1-kurs');
-  assert.equal(lastA21.href, '/a2-2-phase'); // flipped from /level/a2.2 in Wave 5 PR D2
+  assert.equal(lastA21.href, '/course/a2.2');
   assert.equal(lastA22.href, '/goethe-a2-kurs'); // flipped from /modelltest/goethe-a2 in Wave 6 PR B
 });
 
@@ -495,10 +496,11 @@ test('the a21_phase course route exists in both App.jsx and the netlify.toml all
   const pageSrc = read('src/pages/A21PhasePage.jsx');
   assert.match(pageSrc, /programs\/a21Phase/);
   assert.match(pageSrc, /\/modelltest\/abschlusstest-a2-1/);
-  // The hub, the level page and the result screen all know the plan / the next level.
-  assert.match(read('src/pages/Modelltest/ModelltestHub.jsx'), /'a2\.1': '\/a2-1-phase'/);
-  assert.match(read('src/pages/LevelPage.jsx'), /'a2\.1': \{ href: '\/a2-1-phase'/);
-  assert.match(read('src/pages/Modelltest/ModelltestResult.jsx'), /'a2\.1': \{[\s\S]*?to: '\/a2-2-phase'/);
+  // The result screen knows the next course. The hub's link to the plan is for learners who have
+  // started it (tests/plans-retired.test.mjs).
+  // 2026-12-25: the level page is the library of the level. It names one way to the course and no plan beside it.
+  assert.doesNotMatch(read('src/pages/LevelPage.jsx'), /-phase|28-day|28 Tage/);
+  assert.match(read('src/pages/Modelltest/ModelltestResult.jsx'), /'a2\.1': \{[^}]*primary: \{ level: 'a2\.2'/);
 });
 
 // ---------------------------------------------------------------------------
@@ -545,9 +547,10 @@ test('the a22_phase course route exists in both App.jsx and the netlify.toml all
   const pageSrc = read('src/pages/A22PhasePage.jsx');
   assert.match(pageSrc, /programs\/a22Phase/);
   assert.match(pageSrc, /\/modelltest\/abschlusstest-a2-2/);
-  // The hub, the level page and the result screen all know the plan / the next step.
-  assert.match(read('src/pages/Modelltest/ModelltestHub.jsx'), /'a2\.2': '\/a2-2-phase'/);
-  assert.match(read('src/pages/LevelPage.jsx'), /'a2\.2': \{ href: '\/a2-2-phase'/);
+  // The result screen knows the next step. The hub's link to the plan is for learners who have
+  // started it (tests/plans-retired.test.mjs).
+  // 2026-12-25: the level page is the library of the level. It names one way to the course and no plan beside it.
+  assert.doesNotMatch(read('src/pages/LevelPage.jsx'), /-phase|28-day|28 Tage/);
   assert.match(read('src/pages/Modelltest/ModelltestResult.jsx'), /'a2\.2': \{[\s\S]*?to: '\/goethe-a2-kurs'/);
 });
 

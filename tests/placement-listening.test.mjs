@@ -10,6 +10,10 @@
 //   2. A failed load shows Retry and Skip (X-078). The loading screen was
 //      checked before the error, and a failed load leaves stage 'loading', so
 //      the spinner turned forever and a reload threw away the written answers.
+//   3. It never draws an exercise without a recording, and it promises the number
+//      of clips the tester really hears (2026-12-23): six A1.1 exercises exist as
+//      rows without sound, and the database gives a signed-out tester the free
+//      level only, while the intro promised "4 audio clips".
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -19,6 +23,8 @@ import { dirname, join } from 'node:path';
 import {
   placementListeningQuestions, isChoiceQuestion, PLACEMENT_LISTENING_MAX,
 } from '../src/components/LevelTest/drawQuestions.js';
+import { hasRecording } from '../src/lib/listeningRecording.js';
+import { FREE_LEVELS, isLevelFree } from '../src/config/freeTier.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -114,19 +120,23 @@ test('the step renders and scores the selected questions, and waits only for tho
 // ── 2. a failed load ────────────────────────────────────────────────────────
 
 /** Run the component's own loadExercises against a failing database; returns the state it leaves. */
-async function failedLoad(failure) {
+const failedLoad = (failure) => load(['A1.1', 'A2.1', 'B1.1', 'B2.1'], () => failure);
+
+/** Run the component's own loadExercises; `answer(table, filters)` is the database. */
+async function load(testLevels, answer, random = Math.random) {
   const src = read(COMPONENT);
   const body = src.match(/ {2}const loadExercises = async \(\) => \{([\s\S]*?)\n {2}\};/)[1];
   const state = { stage: 'intro', error: 'old error' };
-  const query = (result) => {
-    const chain = { select: () => chain, eq: () => chain, order: () => chain, limit: () => Promise.resolve(result), then: (f, r) => Promise.resolve(result).then(f, r) };
+  const from = (table) => {
+    const filters = {};
+    const result = () => Promise.resolve(answer(table, filters));
+    const chain = { select: () => chain, eq: (column, value) => { filters[column] = value; return chain; }, order: () => chain, then: (f, r) => result().then(f, r) };
     return chain;
   };
-  const supabase = { from: () => query(failure) };
-  const run = new Function('setStage', 'setError', 'testLevels', 'supabase', 'placementListeningQuestions', 'setExercises', 'setCurrentQuestions', 'console',
+  const run = new Function('setStage', 'setError', 'testLevels', 'supabase', 'placementListeningQuestions', 'hasRecording', 'setExercises', 'setCurrentQuestions', 'console', 'Math',
     `return (async () => {${body}\n})();`);
-  await run((s) => { state.stage = s; }, (e) => { state.error = e; }, ['A1.1', 'A2.1', 'B1.1', 'B2.1'], supabase,
-    placementListeningQuestions, () => { state.exercises = true; }, () => {}, { error: () => {} });
+  await run((s) => { state.stage = s; }, (e) => { state.error = e; }, testLevels, { from },
+    placementListeningQuestions, hasRecording, (list) => { state.exercises = list; }, () => {}, { error: () => {} }, { floor: Math.floor, random });
   return state;
 }
 
@@ -160,4 +170,44 @@ test('a failed load shows Try Again and Skip Listening, not an endless spinner',
   // A load that has not failed still shows the spinner, and the intro still opens the step.
   assert.match(screenFor({ stage: 'loading', error: null }), /Loading Exercises/);
   assert.match(screenFor({ stage: 'intro', error: null }), /Start Listening Test/);
+});
+
+// ── 3. only clips with sound, and the number the tester really hears ────────
+
+/** The rows as they are live: 1–6 recorded, 7–12 of A1.1 marked 'pending'. */
+const rowsOf = (level) => Array.from({ length: level === 'A1.1' ? 12 : 6 }, (_, k) => ({
+  id: `${level}/${k + 1}`, level, exercise_number: k + 1, status: k < 6 ? 'completed' : 'pending',
+}));
+const database = (table, filters) => ({
+  data: table === 'listening_exercises' ? rowsOf(filters.level) : originals(filters.exercise_id), error: null,
+});
+
+test('an exercise without a recording is never drawn', async () => {
+  const drawn = new Set();
+  for (let step = 0; step < 60; step++) {
+    const { exercises, error } = await load(['A1.1', 'B2.1'], database, () => step / 60);
+    assert.equal(error, null);
+    assert.deepEqual(exercises.map((e) => e.level), ['A1.1', 'B2.1']);
+    for (const { exercise } of exercises) { assert.ok(hasRecording(exercise), exercise.id); drawn.add(exercise.id); }
+  }
+  assert.equal(drawn.size, 12, 'and every recorded one can be');
+  // A level whose only rows have no recording is left out, never played silent.
+  const none = await load(['A1.1'], () => ({ data: rowsOf('A1.1').slice(6), error: null }));
+  assert.equal(none.error, 'No listening exercises available');
+  // Rows without any status stay in: only the mark 'pending' hides one.
+  assert.ok(hasRecording({ status: null }) && hasRecording({}) && !hasRecording({ status: 'pending' }));
+});
+
+test('the intro promises the clips the tester hears: one signed out, four with an account', () => {
+  const src = read(COMPONENT);
+  const line = src.match(/const testLevels = (\[[^\]]+\]\.filter\([\s\S]*?\));\n/);
+  assert.ok(line, 'the levels follow the account');
+  const levelsFor = (user) => new Function('user', 'isLevelFree', `return ${line[1]};`)(user, isLevelFree);
+  assert.deepEqual(levelsFor(null).map((level) => level.toLowerCase()), FREE_LEVELS, 'signed out: the levels the database gives a guest');
+  assert.deepEqual(levelsFor({ id: 'u1' }), ['A1.1', 'A2.1', 'B1.1', 'B2.1']);
+  assert.match(src, /const clips = testLevels\.length;/);
+  assert.doesNotMatch(src, />\s*4 exercises|hear 4 audio clips, one/, 'the number is typed again');
+  // One clip is no level range, on the intro or on the result.
+  const results = read('src/components/LevelTest/LevelTestResults.jsx');
+  assert.doesNotMatch(results, /listening comprehension at this level/i, 'one A1.1 clip says nothing about the placed level');
 });

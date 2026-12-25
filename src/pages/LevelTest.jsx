@@ -251,7 +251,7 @@ const LevelTest = () => {
                 "name": "What does the German level test include?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "The test includes three sections: written comprehension (grammar and vocabulary), listening comprehension with native speaker audio, and speaking assessment with AI feedback."
+                  "text": "The test includes three sections: written comprehension (grammar and vocabulary), listening comprehension with recorded dialogues, and speaking assessment with AI feedback."
                 }
               },
               {

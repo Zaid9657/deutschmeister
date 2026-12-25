@@ -1,6 +1,9 @@
 import { useState, useRef } from 'react';
 import { Headphones, Play, Pause, Loader2, Volume2, ChevronRight, AlertCircle } from 'lucide-react';
 import { supabase } from '../../utils/supabase';
+import { useAuth } from '../../contexts/AuthContext';
+import { isLevelFree } from '../../config/freeTier';
+import { hasRecording } from '../../lib/listeningRecording.js';
 import Button from '../ui/Button.jsx';
 import Card from '../ui/Card.jsx';
 import Chip from '../ui/Chip.jsx';
@@ -37,8 +40,12 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
   const audioRef = useRef(null);
   const maxPlays = 3;
 
-  // Levels to test (one exercise per main level)
-  const testLevels = ['A1.1', 'A2.1', 'B1.1', 'B2.1'];
+  // Levels to test (one exercise per main level). Signed out, the database hands
+  // out the free level only (migrations/2026-08-16-fix-rls-security.sql), so a
+  // guest hears one clip, and the intro says one.
+  const { user } = useAuth();
+  const testLevels = ['A1.1', 'A2.1', 'B1.1', 'B2.1'].filter((level) => user || isLevelFree(level));
+  const clips = testLevels.length;
 
   // Fetch one exercise from each level
   const loadExercises = async () => {
@@ -51,14 +58,14 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
           .from('listening_exercises')
           .select('*')
           .eq('level', level)
-          .limit(6);
+          .order('exercise_number');
 
         if (exError) throw exError;
-        if (!exerciseData || exerciseData.length === 0) return null;
+        const playable = (exerciseData || []).filter(hasRecording);
+        if (playable.length === 0) return null;
 
         // Pick a random exercise
-        const randomIndex = Math.floor(Math.random() * exerciseData.length);
-        const exercise = exerciseData[randomIndex];
+        const exercise = playable[Math.floor(Math.random() * playable.length)];
 
         // Fetch questions
         const { data: questionsData, error: qError } = await supabase
@@ -248,14 +255,14 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
                 Listening Test
               </h2>
               <p className="mt-2 text-[0.9375rem] leading-relaxed text-graphite">
-                Test your comprehension across all levels
+                {clips === 1 ? 'Test your listening comprehension' : 'Test your comprehension across all levels'}
               </p>
             </div>
 
             <div className="mt-6 flex flex-col items-center justify-center gap-3 border-y border-rule py-4 sm:flex-row sm:gap-8">
               <span className="inline-flex items-center gap-2 font-data text-[0.8125rem] text-graphite">
                 <Volume2 size={18} className="text-siegel" aria-hidden="true" />
-                4 exercises
+                {clips === 1 ? '1 exercise' : `${clips} exercises`}
               </span>
               <span className="inline-flex items-center gap-2 font-data text-[0.8125rem] text-graphite">
                 <Play size={18} className="text-siegel" aria-hidden="true" />
@@ -266,7 +273,11 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
             <div className="mt-6">
               <h3 className="font-display text-[1.0625rem] font-semibold text-ink">How it works</h3>
               <ul className="mt-3 list-disc space-y-2 pl-5 text-[0.9375rem] leading-relaxed text-graphite marker:text-siegel">
-                <li>You'll hear 4 audio clips, one from each level (A1 → B2)</li>
+                <li>
+                  {clips === 1
+                    ? "You'll hear 1 audio clip at level A1.1. With an account you hear 4, from A1 to B2."
+                    : `You'll hear ${clips} audio clips, one from each level (A1 → B2)`}
+                </li>
                 <li>Listen carefully — you can replay each audio up to 3 times</li>
                 <li>Answer the comprehension questions for each clip</li>
                 <li>Your listening level will be determined by your accuracy</li>

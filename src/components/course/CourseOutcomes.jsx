@@ -11,7 +11,7 @@ export default function CourseOutcomes({ code = 'A1.1', outcomes = [], lang = 'e
   const de = lang === 'de';
   return (
     <Card as="section" aria-labelledby="dm-course-outcomes" className={`p-5 ${className}`.trim()}>
-      <p className="font-data text-[0.625rem] font-bold uppercase tracking-[0.13em] text-graphite">{de ? 'Was Sie lernen' : 'What you will practise'}</p>
+      <p className="font-data text-xs font-bold uppercase tracking-[0.13em] text-graphite">{de ? 'Was Sie lernen' : 'What you will practise'}</p>
       <h2 id="dm-course-outcomes" className="mt-1 font-display text-xl font-semibold leading-tight text-ink">
         {de ? `Ihre Ziele in ${code}` : `Your goals in ${code}`}
       </h2>
@@ -23,7 +23,7 @@ export default function CourseOutcomes({ code = 'A1.1', outcomes = [], lang = 'e
           </li>
         ))}
       </ul>
-      <p className="mt-4 font-data text-[0.6875rem] text-graphite">
+      <p className="mt-4 font-data text-xs text-graphite">
         {de
           ? 'Jede Zeile ist eines der „Ich kann …“-Ziele des Kurses, nach den Kannbeschreibungen für Goethe A1.'
           : 'Each line is one of the course’s own „Ich kann …“ goals, following the Goethe A1 can-do descriptions.'}

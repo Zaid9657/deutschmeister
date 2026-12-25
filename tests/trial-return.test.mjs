@@ -36,13 +36,15 @@ test('banner is absent on all billing routes; expiry card has its own seven-day 
 test('saved work uses actual recognized rows and dates, never invented completions', () => {
   const lesson = CURRICULA['a1.1'].lektionen[2];
   const task = savedWork({ lessons: [{ level: 'A1.1', lektion_id: lesson.id, status: 'started', updated_at: new Date(now).toISOString() }] });
-  assert.ok(task.label.includes(lesson.title));
-  assert.equal(task.detail, 'Begonnen');
+  assert.ok(task.label.every((text) => text.includes(lesson.title)));
+  assert.deepEqual(task.detail.slice(0, 2), ['Started', 'Begonnen']);
   assert.equal(task.href, '/course/a1.1');
   assert.equal(savedWork({ lessons: [{ level: 'a1.1', lektion_id: 'made-up', updated_at: new Date(now).toISOString() }] }), null);
   const grammar = savedWork({ grammar: [{ last_accessed: new Date(now).toISOString(), grammar_topics: { sub_level: 'B1.1', slug: 'konjunktiv', title_de: 'Konjunktiv' } }] });
   assert.equal(grammar.external, true, 'Astro grammar requires a full load');
   assert.equal(grammar.href, '/grammar/b1.1/konjunktiv/');
+  for (const text of [task.label, task.detail, task.next, grammar.label, grammar.detail, grammar.next]) assert.equal(text.length, 3, 'English, German and Arabic');
+  for (const text of [task.detail, task.next, grammar.label, grammar.next]) assert.match(text[2], /[\u0600-\u06ff]/);
   assert.equal(savedWork(), null);
 });
 test('saved work reads are user scoped, bounded, and a failed read is not an empty history', async () => {
@@ -55,12 +57,16 @@ test('saved work reads are user scoped, bounded, and a failed read is not an emp
 });
 test('only a configured live course is offered; prices and free door come from canonical data', () => {
   assert.equal(returnOffer('b1.1').href, '/courses/');
-  assert.ok(returnOffer('a1.2', { course_a1_2: { variantId: 'configured' } }).label.includes(LEVEL_COURSES.course_a1_2.nameDe));
-  assert.ok(returnOffer('b1.1', { course_b1_1: { variantId: 'configured' } }).label.includes(LEVEL_COURSES.course_b1_1.nameDe));
+  assert.ok(returnOffer('a1.2', { course_a1_2: { variantId: 'configured' } }).label.includes(LEVEL_COURSES.course_a1_2.code));
+  assert.ok(returnOffer('b1.1', { course_b1_1: { variantId: 'configured' } }).label.includes(LEVEL_COURSES.course_b1_1.code));
   assert.equal(freeReturnOption.href, FREE_COURSE_HREF);
+  const german = (en, de) => de;
+  assert.equal(returnOffer('b1.1', {}, german).label, 'Kurse ansehen');
+  assert.equal(returnOffer('a1.2', { course_a1_2: { variantId: 'configured' } }, german).label, 'Kurs A1.2 ansehen');
   const card = readFileSync(new URL('../src/components/TrialReturnCard.jsx', import.meta.url), 'utf8');
   assert.match(card, /work\?\.userId === userId/);
   assert.match(card, /current = false/);
+  assert.doesNotMatch(card, /lang="de"|>\s*[A-ZÄÖÜ][a-zäöüß]+ [a-zäöüß]/, 'no sentence in one language only');
   assert.match(card, /href=\{offer.href\}/, 'offer anchor scrolls natively, including on the subscription page');
   assert.doesNotMatch(card, /countdown|setInterval|\bdu\b|\bdein\b/i);
 });

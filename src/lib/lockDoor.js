@@ -33,3 +33,9 @@ function courseSignupHref(level, ref) {
 
 export const levelLockSignupHref = (level) => courseSignupHref(level, LEVEL_LOCK_REF);
 export const lessonEndOfferSignupHref = (level) => courseSignupHref(level, LESSON_END_OFFER_REF);
+
+/** The lock's door for a product that is not a level course (the exam pack): the same tag, with the product as its content. */
+export const productLockSignupHref = (slug) => {
+  const params = new URLSearchParams({ ref: LEVEL_LOCK_REF, utm_medium: 'onsite', utm_content: slug });
+  return `/signup?${params}`;
+};

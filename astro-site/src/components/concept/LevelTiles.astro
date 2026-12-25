@@ -1,0 +1,24 @@
+---
+// The eight courses at a glance on the homepage: level, topic and today's price, each a door to its page.
+import CoursePrice from '../CoursePrice.astro';
+import { ALL_LEVELS, courseForLevel } from '../../data/pricing.js';
+import { levelToSlug } from '../../data/courseContents.js';
+import { courseGuide } from '../../../../src/data/courseGuide.js';
+---
+<ul class="level-tiles" data-level-tiles>
+  {ALL_LEVELS.map((level) => <li><a href={`/courses/${levelToSlug(level)}/`} data-track="course_selected" data-track-level={level} data-track-surface="home_tiles">
+    <span class="top"><strong>{level.toUpperCase()}</strong>{!courseForLevel(level).comingSoon && <span class="cost"><CoursePrice level={level} amount /></span>}</span>
+    <span class="topic">{courseGuide[level].name}</span>
+  </a></li>)}
+</ul>
+
+<style>
+  .level-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin-block: 1rem 1.25rem; }
+  a { display: grid; align-content: start; gap: .2rem; height: 100%; min-height: 72px; padding: .8rem 1rem; border: 1px solid theme('colors.rule'); border-radius: 1rem; background: theme('colors.white'); }
+  @media (hover: hover) and (pointer: fine) { a:hover { border-color: theme('colors.siegel.DEFAULT'); background: theme('colors.siegel.wash'); } }
+  .top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 .5rem; }
+  .top strong { font-size: 1.1rem; color: theme('colors.siegel.deep'); }
+  .cost { font-weight: 700; }
+  .topic { font-size: .95rem; line-height: 1.35; color: theme('colors.graphite'); }
+  @media (max-width: 800px) { .level-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } a { padding: .7rem .85rem; } }
+</style>

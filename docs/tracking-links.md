@@ -58,10 +58,11 @@ are pages, not channels.
 |---|---|---|
 | `xray` | the offer under an X-Ray result and at the anonymous limit (`src/lib/xray.js`) | — |
 | `grammar` | every grammar lesson (both signup doors, the locked-exercise door, the signed-out finish line, the free-course door on A1 pages), the `/grammar/` hub, the nav trial button on `/grammar/**` | the topic slug, `index`, or `nav` |
-| `leitfaden` | every guide's CTA (level test, account, prices), the `/leitfaden/` hub, the nav trial button on `/leitfaden/**`; since 2026-10-26 the exam long-tail guides lead with an offer door carrying `utm_campaign`: `telc-b1-offer` (to `/telc-b1-komplettvorbereitung/`), `dtz-waitlist` or `goethe-b1-waitlist` (to `/signup`) — `GUIDE_OFFERS` in `astro-site/src/data/guides/index.js` | the guide slug, `index`, or `nav` |
+| `leitfaden` | every guide's CTA (level test, account, prices) and the first button of the three B1 letter guides (`letterHref()`, to `/schreiben/telc-b1?task=…`), the `/leitfaden/` hub, the nav trial button on `/leitfaden/**`; since 2026-10-26 the exam long-tail guides lead with an offer door carrying `utm_campaign`: `telc-b1-offer` (to `/telc-b1-komplettvorbereitung/`), `dtz-waitlist` or `goethe-b1-waitlist` (to `/signup`) — `GUIDE_OFFERS` in `astro-site/src/data/guides/index.js` | the guide slug, `index`, or `nav` |
 | `level-test` | "Sign up free — save my results" under a signed-out level-test result (`src/lib/placement.js`, 2026-09-28). The result itself travels in localStorage `dm_placement` and is written to `profiles.current_level` at the first sign-in on that browser | the placed sub-level (`b1.2`) |
 | `save-progress-first` | "Save my progress — create a free account" on the A1.1 lesson player's save-progress ask, once per Lektion, on the screen after a signed-out learner's first checked answer (`src/lib/course/saveProgressAsk.js`, 2026-10-06) | level and Lektion (`a1.1-l1`) |
 | `save-progress-recap` | "Save progress" on the same ask's recap card, after a signed-out learner finished a Lektion (`SaveProgressCard.jsx`, tagged 2026-10-06) | the level (`a1.1`) |
+| `save-letter` | "Create account and assess my text" under a finished exam letter of somebody without an account (`WritingAccountAsk.jsx`, `letterSignupHref()` in `src/lib/taskReturn.js`, 2026-12-25). The text itself stays in localStorage `dm_letter_drafts` and is in no address | the exam slug (`telc-b1`) |
 | `level-lock` | "Sign Up Free" on the signed-out level lock (`LockedContentOverlay.jsx`, every level that is not free; `src/lib/lockDoor.js`, 2026-10-08) | the locked level (`b1.1`) |
 | `lesson-end-offer` | Buy on the recap of the last free Lektion (`CourseOfferCard.jsx`, shared `CourseBuyAction.jsx`; `src/lib/lockDoor.js`) | the course level (`a1.1`) |
 | `ar-home` | Free-account step on `/ar/` and its shared menu signup link (`astro-site/src/lib/onsiteLinks.js`) | `steps` or `nav` |
@@ -92,7 +93,7 @@ the first touch is a channel (say `google`), the channel stays in
 ```sql
 select acquisition_last_source, acquisition_content, count(*) from profiles
 where created_at > now() - interval '30 days'
-  and acquisition_last_source in ('grammar', 'leitfaden', 'xray', 'level-test', 'save-progress-first', 'save-progress-recap', 'level-lock', 'lesson-end-offer', 'ar-home')
+  and acquisition_last_source in ('grammar', 'leitfaden', 'xray', 'level-test', 'save-progress-first', 'save-progress-recap', 'save-letter', 'level-lock', 'lesson-end-offer', 'ar-home')
 group by 1, 2 order by 3 desc;
 ```
 

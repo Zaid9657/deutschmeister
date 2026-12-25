@@ -71,7 +71,7 @@ async function fast(work) {
   const awake = setInterval(() => {}, 1000); // the timers of AbortSignal.timeout keep nobody awake
   Date.now = () => base + (performance.now() - from) * 100;
   AbortSignal.timeout = (ms) => slow.timeout.call(AbortSignal, Math.ceil(ms / 100));
-  globalThis.setTimeout = (work, ms, ...more) => slow.wait(work, ms / 100, ...more);
+  globalThis.setTimeout = (work, ms, ...more) => slow.wait(work, Math.ceil(ms / 100), ...more); // a timer cuts off fractions: 19.98 would be 19
   try {
     const begun = Date.now();
     const patience = new Promise((_, reject) => { slow.wait(() => reject(new assert.AssertionError({ message: 'nobody ended this wait' })), 6000).unref(); });

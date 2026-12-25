@@ -54,14 +54,42 @@ const MAILS = {
   'confirm-nudge': { html: () => nudge.bodyHtml(CONTINUE), campaign: 'confirm-nudge', links: { footer: '/' } },
 };
 
-test('the welcome button opens Lektion 1 where the SPA first run does, and asks for the confirmation (review 2026-10-25)', () => {
+test('the welcome button opens Lektion 1 where the SPA first run does', () => {
   assert.equal(MAILS.welcome.links.cta, FIRST_LESSON_HREF);
   assert.equal(new URL(welcome.WELCOME_CTA_HREF).pathname, FIRST_LESSON_HREF);
   const html = welcome.welcomeHtml(ADDRESS);
   assert.match(html, /Start Lektion 1 →/);
   assert.doesNotMatch(html, /Try Sentence X-Ray/, 'X-Ray is a text link now, not the button');
-  // The mail arrives with the confirmation mail; progress is saved to a confirmed account.
-  assert.match(html, /Confirm your address with the other email to save progress\./);
+});
+
+// Both send paths reach confirmed addresses only (pinned below), so since
+// 2026-12-25 the mail states that, in English and German, and asks for nothing
+// the reader has already done.
+test('the welcome mail says the address is confirmed, in English and German, and never asks for a confirmation', () => {
+  const html = welcome.welcomeHtml(ADDRESS);
+  const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  assert.ok(text.includes('Your address is confirmed. Your progress is now saved to your account.'), text);
+  assert.ok(text.includes('Ihre Adresse ist bestätigt. Ihr Lernfortschritt wird jetzt in Ihrem Konto gespeichert.'), text);
+  assert.doesNotMatch(text, /confirm your|please confirm|other email|bestätigen Sie|andere E-Mail/i, 'the reader is confirmed already');
+  // Said before the button, and the German part is marked as German for a screen reader.
+  for (const said of [welcome.WELCOME_CONFIRMED.en, welcome.WELCOME_CONFIRMED.de]) assert.ok(html.indexOf(said) !== -1 && html.indexOf(said) < html.indexOf('Start Lektion 1 →'), said);
+  assert.match(html, /<p lang="de"[^>]*>\s*Ihre Adresse ist bestätigt\./);
+  assert.ok(!/€\s?\d|\d+[.,]\d\d\s?€/.test(text), 'no price in the welcome');
+});
+
+// The nudge is written an hour or two after the signup (MIN_AGE_HOURS) and to
+// accounts up to 90 days old, so it may name no time since the signup.
+test('the confirmation reminder names the one open step, in English and German, and no time since the signup', () => {
+  const html = nudge.bodyHtml(CONTINUE);
+  const text = html.replace(/<title>[\s\S]*?<\/title>/, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  assert.ok(text.includes('You created an account. One step is still open: please confirm your email address. After that you can log in.'), text);
+  assert.ok(text.includes('Sie haben ein Konto angelegt. Ein Schritt fehlt noch: Bitte bestätigen Sie Ihre E-Mail-Adresse. Danach können Sie sich anmelden.'), text);
+  assert.doesNotMatch(text, /a while ago|days? ago|hours? ago|yesterday|last week|vor (einiger|kurzer|langer) Zeit|vor \w+ (Stunden?|Tagen?)|gestern/i, 'the mail cannot know how long ago it was');
+  assert.doesNotMatch(text, /never happened|turning you away|frustrating/i, 'no blame');
+  assert.match(html, /<p lang="de"[^>]*>Sie haben ein Konto angelegt\./);
+  // The one-shot promise is made in both languages (the ledger keeps it).
+  assert.match(text, /It's the only reminder we'll send/);
+  assert.match(text, /Wir schicken keine weitere Erinnerung\./);
 });
 
 function attribution() {
@@ -225,11 +253,11 @@ test('the webhook before the migration sends unclaimed, as before; any other fai
 });
 
 /** auth users, lifecycle_emails and profiles, behind the reads selectWelcomeRecipients makes. */
-function sweepDb({ users, claimed = [], optedOut = [], failLedger = false }) {
+function sweepDb({ users, claimed = [], optedOut = [], failLedger = false, sentAt = '2026-11-16T12:00:00Z' }) {
   class Q {
     constructor(name) {
       this.name = name;
-      this.rows = name === 'lifecycle_emails' ? claimed.map((id) => ({ user_id: id, kind: 'welcome' }))
+      this.rows = name === 'lifecycle_emails' ? claimed.map((id) => ({ user_id: id, kind: 'welcome', sent_at: sentAt }))
         : name === 'profiles' ? users.map((u) => ({ id: u.id, email_daily_sentence: !optedOut.includes(u.id) })) : [];
       this.lo = 0; this.hi = Infinity;
     }
@@ -267,6 +295,29 @@ test('the hourly job welcomes addresses confirmed in the last 72 hours, once, an
   assert.equal(nudge.WELCOME_WINDOW_HOURS, 72);
   assert.deepEqual((await nudge.selectWelcomeRecipients(db, { now, limit: 1 })).map((r) => r.id), ['earlier']);
   await assert.rejects(nudge.selectWelcomeRecipients(sweepDb({ users, failLedger: true }), { now }), /welcome ledger read failed/, 'a failed ledger read would welcome twice');
+});
+
+// Until the owner applies 2026-11-15-welcome-after-confirmation.sql the webhook
+// welcomes a Google sign-up without a ledger row, and an email sign-up gets
+// nothing. On the day it is applied the sweep must welcome the second group and
+// not write to the first one again.
+test('applying the migration late welcomes the email sign-ups of the last 72 hours and never a Google sign-up twice', async () => {
+  const now = Date.parse('2026-12-25T12:20:00Z');
+  const H = 3600000;
+  const iso = (t) => new Date(t).toISOString();
+  const user = (id, provider, createdAgo, confirmedAgo) => ({ id, email: `${id}@example.test`, created_at: iso(now - createdAgo * H), email_confirmed_at: iso(now - confirmedAgo * H), app_metadata: { provider } });
+  const users = [
+    user('mail-60h', 'email', 60, 59), // unwelcomed: the hourly job's claim failed until now
+    user('google-50h', 'google', 50, 50), // welcomed by the webhook, unrecorded
+    user('mail-3h', 'email', 3, 2),
+    user('google-2h', 'google', 2, 2),
+  ];
+  const ids = async (opts) => (await nudge.selectWelcomeRecipients(sweepDb({ users, ...opts }), { now })).map((r) => r.id);
+  assert.deepEqual(await ids({}), ['mail-60h', 'mail-3h'], 'first run after the migration: no welcome row exists yet');
+  // Ten hours after the first recorded welcome: the older Google account stays out;
+  // the newer one has no row although the ledger could take it, so its webhook
+  // failed and the sweep sends it.
+  assert.deepEqual(await ids({ claimed: ['mail-60h'], sentAt: iso(now - 10 * H) }), ['mail-3h', 'google-2h']);
 });
 
 test('the hourly job claims before it sends, and its welcome is the webhook’s bytes', () => {

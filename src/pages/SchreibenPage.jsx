@@ -16,10 +16,15 @@ import Reveal from '../components/ui/Reveal.jsx';
 import Stat from '../components/ui/Stat.jsx';
 import { examFeedbackOffer, writingOfferMoment } from '../lib/examFeedbackOffer.js';
 import { levelsForProduct } from '../data/pricing.js';
-import { trackPaywallShown } from '../lib/funnelTracking.js';
+import { trackLetterAskShown, trackLetterStarted, trackPaywallShown } from '../lib/funnelTracking.js';
 import { LEMONSQUEEZY_CONFIG } from '../config/lemonsqueezy.js';
+import { writingPractice, writingTaskPath } from '../lib/writingPractice.js';
+import { standInNote, writtenIn } from '../lib/writingCopy.js';
+import useLetterDraft from '../hooks/useLetterDraft.js';
+import useUiText from '../hooks/useUiText.js';
+import WritingAccountAsk from '../components/WritingAccountAsk.jsx';
 
-const FIELD = 'w-full rounded-clay border border-rule bg-white px-4 py-3 text-sm text-ink placeholder:text-graphite focus:border-siegel focus:outline-none';
+const FIELD = 'w-full rounded-clay border border-rule bg-white px-4 py-3 text-base text-ink placeholder:text-graphite focus:border-siegel focus:outline-none';
 const CRITERIA = [['task', 'Aufgabe'], ['structure', 'Aufbau'], ['accuracy', 'Korrektheit'], ['vocabulary', 'Wortschatz']];
 // Each criterion carries an equal share of the server's maximum (derive, never retype).
 const CRITERION_MAX = MAX_WRITING_POINTS / CRITERIA.length;
@@ -52,6 +57,15 @@ const nextTaskKey = (list, current) => {
 //                    the editor when it was loaded there for THIS task (a task
 //                    switch releases the editor) — Codex review of PR B.
 // The page speaks Sie, like the course (CLAUDE.md).
+//
+// WITHOUT AN ACCOUNT (site check 2026-12-25, exam report, change 2) the page
+// opens too: the visitor reads the task and writes, the text stays on the
+// device (hooks/useLetterDraft.js), and „Bewerten lassen" shows what the
+// assessment needs instead of sending anything (WritingAccountAsk.jsx). After
+// the sign-up or log-in they are back here with their text.
+//
+// An exam without writing tasks of its own (/schreiben/goethe-b1, /schreiben/dtz)
+// says so and opens the letters of the exam lib/writingPractice.js names.
 const SchreibenPage = () => {
   const { examSlug } = useParams();
   const [searchParams] = useSearchParams();
@@ -62,11 +76,16 @@ const SchreibenPage = () => {
   const hasPaidAccess = (level) => (typeof hasActiveSubscription === 'function' && hasActiveSubscription())
     || (purchases || []).some((p) => levelsForProduct(p.product_key).includes(level));
 
-  const defaultExamKey = useMemo(() => {
+  const { lang, say } = useUiText();
+  const speech = writtenIn(lang); // for the sentences that follow the reader's language on this German page
+
+  const wantedExam = useMemo(() => {
     if (examSlug) return examTrackBySlug(examSlug)?.key || 'telc_b1';
     if (profile?.exam_track && profile.exam_track !== 'none') return profile.exam_track;
     return 'telc_b1';
   }, [examSlug, profile?.exam_track]);
+  const practice = writingPractice(wantedExam);
+  const defaultExamKey = practice?.bank.key || wantedExam;
 
   const [examKey, setExamKey] = useState(defaultExamKey);
   useEffect(() => setExamKey(defaultExamKey), [defaultExamKey]);
@@ -98,6 +117,8 @@ const SchreibenPage = () => {
   const [result, setResult] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);
   const [errorBody, setErrorBody] = useState(null); // the refusal behind errorMsg, if the server sent one
+  const [asking, setAsking] = useState(false); // without an account: the panel under the text
+  const [cleared, setCleared] = useState(null); // the text "Text löschen" just took away, until the next word
   const [history, setHistory] = useState([]);
 
   const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
@@ -119,6 +140,8 @@ const SchreibenPage = () => {
   const [loadedFor, setLoadedFor] = useState(null);
   const textRef = useRef(text);
   useEffect(() => { textRef.current = text; }, [text]);
+  const draft = useLetterDraft({ userId: user?.id, examKey, taskKey: activeTask?.taskKey, setText, textRef });
+  useEffect(() => { setAsking(false); setCleared(null); }, [examKey, activeTask?.taskKey]);
   useEffect(() => {
     if (!user || !revising) return undefined;
     let alive = true;
@@ -161,6 +184,12 @@ const SchreibenPage = () => {
 
   const submit = async () => {
     if (!activeTask || submitting) return;
+    // No account: nothing leaves this device. The panel says what the assessment needs.
+    if (!user) {
+      if (!asking) trackLetterAskShown(activeTask.taskKey);
+      setAsking(true);
+      return;
+    }
     setSubmitting(true);
     setErrorMsg(null);
     setErrorBody(null);
@@ -187,6 +216,8 @@ const SchreibenPage = () => {
         setErrorMsg(data.message);
       } else {
         setResult(data);
+        // Assessed and in the account: the copy on this device has done its work.
+        if (data.saved !== false) draft.forget();
       }
     } catch (e) {
       console.error('evaluate-writing call failed:', e);
@@ -208,6 +239,48 @@ const SchreibenPage = () => {
     reset();
   };
 
+  // The exam this page stands for; the letters may be another exam's.
+  const standIn = practice?.standIn && examKey === defaultExamKey ? practice.track : null;
+  const pageTrack = standIn || EXAM_TRACKS.find((t) => t.key === examKey);
+  const [pathname, query] = activeTask ? writingTaskPath(pageTrack, activeTask).split('?') : ['/schreiben', ''];
+
+  const editor = useRef(null);
+  // Back from the sign-up with a letter: show the letter, not the top of the page, where it seems to be lost.
+  const cameBack = Boolean(user) && draft.held;
+  useEffect(() => { if (cameBack) editor.current?.scrollIntoView({ block: 'center' }); }, [cameBack]);
+  const started = useRef(new Set()); // the tasks this visitor began on this page view
+  const typing = (value) => {
+    if (!user && value.trim() && !started.current.has(activeTask.taskKey)) {
+      started.current.add(activeTask.taskKey);
+      if (!text.trim()) trackLetterStarted(activeTask.taskKey);
+    }
+    setCleared(null);
+    draft.write(value);
+  };
+  const clearText = () => {
+    setCleared(text);
+    draft.write(''); // off this device at once; "Rückgängig machen" works from this page's memory
+    setAsking(false);
+    editor.current?.focus();
+  };
+  const restoreText = () => {
+    typing(cleared);
+    editor.current?.focus();
+  };
+  const backToText = () => {
+    setAsking(false);
+    editor.current?.focus();
+  };
+  const copyText = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      editor.current?.select(); // no clipboard in this browser: the text is marked, ready to copy
+      return false;
+    }
+  };
+
   const inRange = activeTask ? wordCount >= activeTask.minWords && wordCount <= activeTask.maxWords : false;
 
   return (
@@ -221,6 +294,13 @@ const SchreibenPage = () => {
           title="Der Brief, den die Prüfung von Ihnen will"
           lead="Schreiben Sie die Aufgabe unter echten Bedingungen – die KI bewertet nach den vier dokumentierten Kriterien: Aufgabe, Aufbau, Korrektheit, Wortschatz, mit konkreten Korrekturen."
         />
+
+        {standIn && (
+          <Card tone="wash" className="mt-6 p-4 text-start" data-stand-in {...speech}>
+            <p className="font-bold text-ink" {...writtenIn('de')}>{standIn.nameDe}</p>
+            <p className="mt-1 text-base leading-relaxed text-ink">{standInNote(lang)}</p>
+          </Card>
+        )}
 
         {/* Exam picker */}
         <Reveal delay={180} className="mt-6">
@@ -338,20 +418,44 @@ const SchreibenPage = () => {
 
             <div className="mt-4">
               <textarea
+                ref={editor}
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => typing(e.target.value)}
                 rows={12}
+                {...writtenIn('de')} // on the Arabic page too: read from the right, every full stop stood on the wrong side
+                aria-label="Ihr Text"
+                aria-describedby={draft.held ? 'draft-note' : undefined}
                 placeholder="Schreiben Sie Ihren Text hier …"
                 className={`${FIELD} p-4 leading-relaxed`}
               />
+              {draft.held && (!user || text || cleared) && (
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 text-start" data-draft-note {...speech}>
+                  <p id="draft-note" className="py-2 text-sm leading-relaxed text-graphite">
+                    {!draft.stored
+                      ? say('This browser does not keep your text. Copy it before you leave.', 'Dieser Browser speichert Ihren Text nicht. Kopieren Sie ihn, bevor Sie die Seite verlassen.', 'لا يحفظ هذا المتصفح نصّك. انسخه قبل مغادرة الصفحة.')
+                      : user
+                        ? text && say('Your text is still here. After the assessment it is removed from this device.', 'Ihr Text ist noch da. Nach der Bewertung wird er von diesem Gerät gelöscht.', 'ما زال نصّك هنا. وبعد التقييم يُحذف من هذا الجهاز.')
+                        : say('Write without an account. Your text stays on this device.', 'Schreiben Sie ohne Konto. Ihr Text bleibt auf diesem Gerät.', 'اكتب دون حساب. يبقى نصّك على هذا الجهاز.')}
+                  </p>
+                  {(text || cleared) && (
+                    <button
+                      type="button"
+                      onClick={text ? clearText : restoreText}
+                      className="min-h-11 text-sm font-bold text-siegel underline underline-offset-2 hover:text-siegel-deep"
+                    >
+                      {text ? say('Delete text', 'Text löschen', 'احذف النص') : say('Undo', 'Rückgängig machen', 'تراجع')}
+                    </button>
+                  )}
+                </div>
+              )}
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                 <Chip tone={inRange ? 'limette' : 'quiet'} size="md" className="font-data tabular-nums">
-                  {wordCount} Wörter
+                  {say(`${wordCount} words`, `${wordCount} Wörter`, `${wordCount} كلمة`)}
                 </Chip>
                 <div className="flex flex-wrap items-center justify-end gap-3">
                   {wordCount < minWords && (
                     <span id="submit-floor" className="text-xs text-graphite">
-                      Mindestens {minWords} Wörter – dann können Sie den Text bewerten lassen.
+                      {say(`At least ${minWords} words, then you can have the text assessed.`, `Mindestens ${minWords} Wörter – dann können Sie den Text bewerten lassen.`, `اكتب ${minWords} كلمة على الأقل، ثم يمكنك طلب تقييم النص.`)}
                     </span>
                   )}
                   <Button
@@ -361,10 +465,21 @@ const SchreibenPage = () => {
                     aria-describedby={wordCount < minWords ? 'submit-floor' : undefined}
                   >
                     {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <PenTool className="w-4 h-4" />}
-                    {submitting ? 'Wird bewertet…' : 'Bewerten lassen'}
+                    {submitting ? say('Assessing…', 'Wird bewertet…', 'جارٍ التقييم…') : say('Assess my text', 'Bewerten lassen', 'طلب التقييم')}
                   </Button>
                 </div>
               </div>
+              {asking && !user && wordCount >= minWords && (
+                <WritingAccountAsk
+                  track={pageTrack}
+                  from={{ pathname, search: `?${query}` }}
+                  words={wordCount}
+                  asked={Number(activeTask?.minWords) || 0}
+                  stored={draft.stored}
+                  onCopy={copyText}
+                  onClose={backToText}
+                />
+              )}
             </div>
           </>
         )}

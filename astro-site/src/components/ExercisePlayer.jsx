@@ -28,7 +28,7 @@ const ICONS = {
 // — never colour alone. Rule 2: `siegel` is the only interactive colour; the
 // `celebrate` (himbeer) button appears only on a perfect run.
 const BTN =
-  'inline-flex select-none items-center justify-center gap-2 rounded-clay font-bold transition-all duration-100 ease-snap';
+  'inline-flex select-none items-center justify-center gap-2 rounded-pill font-bold transition-all duration-100 ease-snap';
 const BTN_PRIMARY = `${BTN} bg-siegel px-5 py-2.5 text-sm text-white shadow-raise-siegel hover:bg-siegel-lift active:translate-y-1 active:shadow-none`;
 const BTN_PRIMARY_LG = `${BTN} bg-siegel px-7 py-3.5 text-base text-white shadow-raise-siegel hover:bg-siegel-lift active:translate-y-1 active:shadow-none`;
 const BTN_CELEBRATE = `${BTN} bg-accent-himbeer px-7 py-3.5 text-base text-ink shadow-raise-himbeer hover:brightness-105 active:translate-y-1 active:shadow-none`;
@@ -205,7 +205,7 @@ function FillBlank({ exercise, onAnswer, answered }) {
           onKeyDown={(e) => e.key === 'Enter' && submit()}
           disabled={submitted}
           placeholder="Type your answer…"
-          className={`w-full rounded-clay border px-4 py-3 text-[0.9375rem] transition-all placeholder:text-graphite focus:outline-none ${
+          className={`w-full rounded-clay border px-4 py-3 text-base transition-all placeholder:text-graphite focus:outline-none ${
             submitted
               ? isCorrect
                 ? 'border-accent-limette bg-accent-limette-wash pr-11 text-accent-limette-ink'
@@ -256,7 +256,7 @@ function LockedExercises({ level, signedIn, count, signupHref }) {
   useEffect(() => {
     setLoginHref(`/login?next=${encodeURIComponent(window.location.pathname)}`);
   }, []);
-  const BTN = 'inline-flex select-none items-center justify-center gap-2 rounded-clay font-bold transition-all duration-100 ease-snap';
+  const BTN = 'inline-flex select-none items-center justify-center gap-2 rounded-pill font-bold transition-all duration-100 ease-snap';
   const primary = `${BTN} bg-siegel px-6 py-3 text-sm text-white shadow-raise-siegel hover:bg-siegel-lift active:translate-y-1 active:shadow-none`;
   const secondary = `${BTN} border border-rule bg-white px-6 py-3 text-sm text-ink shadow-raise hover:border-siegel hover:text-siegel-deep active:translate-y-1 active:shadow-none`;
   return (
@@ -270,9 +270,9 @@ function LockedExercises({ level, signedIn, count, signupHref }) {
       <p className="mx-auto mt-2 max-w-md text-[0.9375rem] leading-relaxed text-graphite">
         {signedIn
           ? buyable
-            ? `Your account does not include ${code} yet. Buy the ${code} course once and keep it, with AI tools included.`
+            ? `Your account does not include ${code} yet. Buy the ${code} course once and keep it, with AI Practice included.`
             : `Your account does not include ${code} yet. The ${code} course is coming next and is not on sale.`
-          : `Lektion 1 of ${FREE_LEVEL_LABEL} is free with no account. A free account adds ${TRIAL_DAYS} days of limited AI tools; paid courses are separate.`}
+          : `The first ${FREE_LEVEL_LABEL} lesson is free, with no account. A free account adds ${TRIAL_DAYS} days of limited AI Practice; paid courses are separate.`}
       </p>
       <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
         {signedIn ? (

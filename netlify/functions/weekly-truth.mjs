@@ -107,6 +107,40 @@ export function renderCourseLine(course) {
     + ` · L3 beendet ${n(course.l03_finished)} · L12 beendet ${n(course.l12_finished)} · CP1 bestanden ${n(course.checkpoint1_passed)} · aktiv (7d) ${n(course.active_learners_7d)}`;
 }
 
+/**
+ * What became of the people of each sign-up week, and who works in A2.1 to
+ * B2.2 (migrations/2026-12-25-weekly-people.sql, applied by hand). Returns null
+ * when the function is missing or fails: the mail then reads as it did before.
+ */
+export async function peopleMetrics(client) {
+  try {
+    const { data, error } = await client.rpc('weekly_people_metrics');
+    if (error || !Array.isArray(data?.weeks)) {
+      console.warn('[weekly-truth] people by sign-up week not measured (2026-12-25-weekly-people.sql applied?):', error?.message || 'empty');
+      return null;
+    }
+    return data;
+  } catch (e) {
+    console.warn('[weekly-truth] people by sign-up week not measured:', e.message);
+    return null;
+  }
+}
+
+/** The lines for peopleMetrics(); [] without them, so the mail stays as it was. */
+export function renderPeople(people) {
+  if (!Array.isArray(people?.weeks)) return [];
+  const lines = ['', 'People by sign-up week (Monday to Sunday, German time)'];
+  for (const w of people.weeks) {
+    lines.push(`- ${w.week}: ${w.signed_up} signed up (${w.with_google} with Google), ${w.confirmed_1d} confirmed within a day, ${w.second_day} back on a second day${w.second_day_final ? '' : ' so far'}, ${w.bought} bought, ${w.refunded} refunded, ${w.bought_again} bought again`);
+  }
+  if (people.ever) lines.push(`All accounts ever: ${people.ever.bought} bought, ${people.ever.refunded} refunded, ${people.ever.bought_again} bought again`);
+  lines.push('"Back on a second day" = used something on two different days within 14 days of signing up.');
+  lines.push(Array.isArray(people.courses)
+    ? `Newer courses, last 7 days: ${people.courses.map((c) => `${String(c.level).toUpperCase()} ${c.learners_7d} learners, ${c.parts_finished_7d} lesson parts finished`).join('; ')}`
+    : 'Newer courses A2.1 to B2.2: not measured, their tables could not be read. Their learners are missing from "second day" too.');
+  return lines;
+}
+
 /** The email body. Pure so tests and dry runs can render it. */
 export function renderSummary(m, prev) {
   const p = prev || {};
@@ -129,6 +163,7 @@ export function renderSummary(m, prev) {
   if (m.acquisition) {
     lines.push(`Acquisition (first-touch source): signups 7d ${JSON.stringify(m.acquisition.signups_by_source_7d || {})}; signups 30d ${JSON.stringify(m.acquisition.signups_by_source_30d || {})}; course sales 30d ${JSON.stringify(m.acquisition.purchases_by_source_30d || {})}; campaigns 30d ${JSON.stringify(m.acquisition.signups_by_campaign_30d || {})} — "untracked" = signed up before 2026-09-20 or arrived direct`);
   }
+  lines.push(...renderPeople(m.people));
   lines.push('');
   lines.push('Rule of thumb: €10k/month needs ~80 bundle sales a month. Everything above is measured, nothing is estimated.');
   lines.push('');
@@ -169,6 +204,10 @@ const innerHandler = async (event) => {
       console.error('[weekly-truth] L1→L2 cohort read failed:', e.message);
     }
   }
+
+  // Joins the stored row as `people`, only when it could be measured.
+  const people = await peopleMetrics(supabase);
+  if (people) metrics.people = people;
 
   const { data: prevRows } = await supabase
     .from('weekly_metrics')

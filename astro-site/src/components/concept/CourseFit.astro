@@ -1,0 +1,28 @@
+---
+// Who a course is for, and the way one step down or up. The level test names the same half-levels.
+import { ALL_LEVELS } from '../../data/pricing.js';
+import { levelToSlug } from '../../data/courseContents.js';
+const { level } = Astro.props;
+const place = ALL_LEVELS.indexOf(level);
+const [easier, harder] = [ALL_LEVELS[place - 1], ALL_LEVELS[place + 1]];
+const fit = easier
+  ? `For you if you have finished ${easier.toUpperCase()}, or the level test says ${level.toUpperCase()}.`
+  : 'For you if you are starting German from the beginning.';
+---
+<section class="c4-wrap" aria-label="Is this the right level?">
+  <div class="fit">
+    <p>{fit}</p>
+    <p class="steps">
+      {easier && <a href={`/courses/${levelToSlug(easier)}/`}>{`One step easier: ${easier.toUpperCase()}`}</a>}
+      {harder && <a href={`/courses/${levelToSlug(harder)}/`}>{`One step harder: ${harder.toUpperCase()}`}</a>}
+    </p>
+  </div>
+</section>
+
+<style>
+  .fit { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .25rem 2rem; padding: .6rem 1.25rem; margin-block: 1.25rem; border-block: 1px solid theme('colors.rule'); }
+  .fit > p:first-child { font-weight: 700; }
+  .steps { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  .steps a { display: inline-flex; align-items: center; min-height: 44px; font-size: .95rem; font-weight: 800; color: theme('colors.siegel.deep'); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: theme('colors.nacht.rule'); }
+  @media (max-width: 640px) { .fit { padding-inline: 0; margin-block: .5rem 1rem; } }
+</style>

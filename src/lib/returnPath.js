@@ -1,6 +1,6 @@
 import { AUTH_CONTINUITY_ENABLED } from './authContinuityFlag.js';
 import { EXAM_TRACKS } from '../data/examTracks.js';
-import { writingTasksForExam } from '../data/writingTasks.js';
+import { writingPractice, writingTaskPath } from './writingPractice.js';
 import { safeGetJSON, safeSetJSON, safeRemove } from '../utils/safeStorage.js';
 
 // Where a signed-out learner was when the course sent them to sign in or up (course v2's
@@ -27,7 +27,7 @@ export const isExamReturnPath = (path) => {
   if (typeof path !== 'string') return false;
   return EXAM_TRACKS.some((track) => (
     (track.hasMock && path === `/modelltest/${track.slug}`)
-    || writingTasksForExam(track.key).some((task) => path === `/schreiben/${track.slug}?task=${encodeURIComponent(task.taskKey)}`)
+    || writingPractice(track.key)?.tasks.some((task) => path === writingTaskPath(track, task))
   ));
 };
 export const isSafeReturnPath = (path, enabled = AUTH_CONTINUITY_ENABLED) =>

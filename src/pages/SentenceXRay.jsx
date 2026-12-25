@@ -294,7 +294,7 @@ function UsageBar({ usage, isLoggedIn }) {
         {remaining} of {limit} left today
         {!isLoggedIn && (
           <a href={XRAY_OFFER.signupHref} className="ml-1.5 font-bold text-siegel hover:text-siegel-deep underline underline-offset-2">
-            Sign up for more
+            Create a free account
           </a>
         )}
       </span>

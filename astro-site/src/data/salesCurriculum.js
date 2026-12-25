@@ -17,6 +17,27 @@ const A12_OUTCOMES = [
   { nr: 5, index: 3, en: 'Arrange a trip or a concert.', image: 'cando-chat', icon: 'chat' },
   { nr: 3, index: 1, en: 'Pay at the checkout and ask for a receipt.', image: 'cando-market', icon: 'gift' },
 ];
+// The same for A1.1: English and German wording both come from the course (a11.meta.js, a11.js).
+const A11_OUTCOMES = [
+  { nr: 1, index: 0, image: 'cando-chat', icon: 'chat' },
+  { nr: 4, index: 1, image: 'cando-market', icon: 'gift' },
+  { nr: 8, index: 1, image: 'cando-appointment', icon: 'book' },
+  { nr: 9, index: 0, image: 'scene-cafe', icon: 'chat' },
+];
+// A unit's picture shows what its heading, the title of its first lesson, names. `alt` says what is
+// in the picture. A unit without a fitting picture has none (A1.2: the hotel, buying clothes).
+const UNIT_PICTURES = {
+  'a1.1': {
+    1: { name: 'cando-chat', alt: 'Two people talking over coffee' },
+    2: { name: 'cando-market', alt: 'A customer buying from a market stall' },
+    3: { name: 'pricing-hero', alt: 'A woman taking a break by the river' },
+    4: { name: 'tram-route', alt: 'A yellow tram in Berlin' },
+  },
+  'a1.2': {
+    1: { name: 'offer-pass', alt: 'Three friends walking through Berlin' },
+    3: { name: 'hero-group', alt: 'Three people talking at a café table' },
+  },
+};
 export function salesCurriculum(level) {
   const curriculum = curriculumFor(level);
   if (!curriculum) return null;
@@ -26,10 +47,12 @@ export function salesCurriculum(level) {
   }));
   const units = curriculum.checkpoints.map((cp, i) => ({
     checkpoint: cp,
+    picture: UNIT_PICTURES[level]?.[cp.nr] || null,
     lessons: lessons.filter((l) => l.nr > (curriculum.checkpoints[i - 1]?.afterLektion || 0) && l.nr <= cp.afterLektion),
   }));
-  const outcomes = level === 'a1.2'
-    ? A12_OUTCOMES.map((o) => ({ ...o, lessonId: lessons.find((l) => l.nr === o.nr).id, source: lessons.find((l) => l.nr === o.nr).canDo[o.index] }))
-    : lessons.slice(0, 4).map((l, i) => ({ nr: l.nr, index: 0, en: A11_META.lektionIntro[l.id].canDoEn[0], source: l.canDo[0], lessonId: l.id, image: ['cando-chat', 'cando-appointment', 'cando-flat', 'cando-market'][i], icon: 'chat' }));
+  const outcomes = (level === 'a1.2' ? A12_OUTCOMES : A11_OUTCOMES).map((o) => {
+    const lesson = lessons.find((l) => l.nr === o.nr);
+    return { ...o, en: o.en ?? A11_META.lektionIntro[lesson.id].canDoEn[o.index], lessonId: lesson.id, source: lesson.canDo[o.index] };
+  });
   return { curriculum, lessons, units, outcomes };
 }

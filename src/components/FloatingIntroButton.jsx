@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play, X } from 'lucide-react';
+import { blockedLevelFrom } from '../lib/checkoutAccess.js';
+import { isLevelFree } from '../config/freeTier.js';
 
 const DISMISS_KEY = 'dm_intro_dismissed';
 const DISMISS_DAYS = 7;
@@ -23,16 +25,30 @@ const SUPPRESSED_ROUTES = [
   '/modelltest',
   // The course pages: on a phone the pill covered the button of the completion page and the certificate.
   '/course',
+  // Paying: on a phone the pill lay over the pay button, and stayed there after the payment
+  // (/subscription/success is covered by the same entry).
+  '/subscription',
+  // Paid course areas whose first screen can be the lock with its buy button.
+  '/start-deutsch-1-kurs',
+  '/goethe-a2-kurs',
+  '/a1-2-phase',
+  '/a2-1-phase',
+  '/a2-2-phase',
 ];
+
+/** True where the pill must not appear: the routes above, and every level page that can be locked. */
+export const introPillHidden = (pathname) => {
+  const level = blockedLevelFrom(pathname);
+  return SUPPRESSED_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))
+    || Boolean(level && !isLevelFree(level));
+};
 
 const FloatingIntroButton = () => {
   const [visible, setVisible] = useState(false);
   const [dismissed, setDismissed] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
-  const isSuppressedRoute = SUPPRESSED_ROUTES.some((route) => (
-    location.pathname === route || location.pathname.startsWith(`${route}/`)
-  ));
+  const isSuppressedRoute = introPillHidden(location.pathname);
 
   // Check dismissal state on mount
   useEffect(() => {

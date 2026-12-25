@@ -11,8 +11,8 @@
 - A1.1 course: 12 situational lessons, €100.00 regular price from 1 February 2027, one-time
 - A1.2 course: 12 situational lessons, €100.00 regular price from 1 February 2027, one-time
 - Free exam guides for 18 topics (German; 2 in English) and prep hubs for 6 exams (telc, Goethe, DTZ)
-- 48 listening exercises containing 480 native-speaker dialogue lines
-- 24 podcast episodes with native-speaker audio
+- 48 listening exercises containing 480 dialogue lines
+- Podcast episodes on everyday topics, A1.1 to B1.1
 - 2,561 vocabulary words and 945 example sentences
 - Free CEFR level test (about 20 min, speaking included)
 - Sentence X-Ray: paste any German sentence, get case/role/structure analysis
@@ -20,9 +20,10 @@
 ## Access Model (accurate)
 - **Free, no signup required:** Lektion 1 of the 12-lesson guided A1.1 course and all 12 A1.1 grammar topics
 - **Anonymous visitors:** 1 Sentence X-Ray analysis per day
+- **Free, no signup required:** the first part of chapter 1 of the courses A2.1, A2.2, B1.1, B1.2, B2.1, B2.2, inside the course itself (planned for about 15 minutes)
 - **Free account:** 7-day AI Practice trial; 2 AI speaking sessions total; 10 Sentence X-Ray analyses/day
 - **One-time level courses (no subscription), current prices at https://deutsch-meister.de/pricing/:** each sub-level is its own lifetime purchase, (A1.1 €100.00, A1.2 €100.00, A2.1 €110.00, A2.2 €120.00, B1.1 €130.00, B1.2 €140.00, B2.1 €150.00, B2.2 €160.00; regular prices from 1 February 2027), with 3 months of AI Practice included.
-- **telc B1 Komplettvorbereitung:** starts soon, not on sale yet — a fixed 4-week telc B1 exam plan: https://deutsch-meister.de/telc-b1-komplettvorbereitung/
+- **telc B1 Komplettvorbereitung:** no longer on sale — a fixed 4-week telc B1 exam plan: https://deutsch-meister.de/telc-b1-komplettvorbereitung/
 - **AI tools:** included with a course purchase, at the paid allowances: 20 writing feedbacks/month, AI speaking practice and 50 Sentence X-Ray analyses/day. New AI Practice subscriptions are off sale. Existing subscribers keep their current access and billing portal.
 - Payments handled by Lemon Squeezy as merchant of record.
 
@@ -65,7 +66,7 @@
 - Start Deutsch 1 / Goethe-Zertifikat A1: Ablauf, Punkte und Vorbereitung: https://deutsch-meister.de/leitfaden/start-deutsch-1/
 - Goethe-Zertifikat A2: Ablauf, Punkte und Vorbereitung: https://deutsch-meister.de/leitfaden/goethe-a2/
 - Brief schreiben auf B1: der Aufbau, der in jeder Prüfung funktioniert: https://deutsch-meister.de/leitfaden/brief-schreiben-b1/
-- Modelltest Deutsch B1: Wo du ihn findest — und wie du ihn richtig nutzt: https://deutsch-meister.de/leitfaden/modelltest-deutsch-b1/
+- Modelltest Deutsch B1: Wo Sie ihn finden — und wie Sie ihn richtig nutzen: https://deutsch-meister.de/leitfaden/modelltest-deutsch-b1/
 - telc B1 Beschwerde schreiben: Musterbrief, Redemittel und Bewertung: https://deutsch-meister.de/leitfaden/telc-b1-brief-beschwerde/
 - telc B1 informelle E-Mail: auf eine Einladung antworten — mit Musterbrief: https://deutsch-meister.de/leitfaden/telc-b1-email-einladung/
 - telc B1 Sprechen Teil 2: über ein Thema sprechen — Ablauf, Beispiel und Redemittel: https://deutsch-meister.de/leitfaden/telc-b1-sprechen-ueber-ein-thema/

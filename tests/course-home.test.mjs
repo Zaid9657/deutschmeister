@@ -41,12 +41,18 @@ test('CurriculumHomePage reads per-curriculum metadata and authored welcome copy
   assert.match(src, /<CourseWelcome curriculum=\{curriculum\} meta=\{welcomeMeta\}/);
 });
 
-test('the welcome shows while nothing is finished, and otherwise behind an aria-expanded toggle', () => {
+test('the explanations are one closed box for everybody, between the next step and the lessons, with their text in the page', () => {
+  // 2026-12-25: open for a visitor, the welcome put twelve phone screens between the start and the lessons.
   const src = read(HOME);
   assert.match(src, /const fresh = loaded && doneCount === 0;/, 'fresh = nothing finished (after load, so a signed-in user never sees a flash)');
-  assert.match(src, /const welcomeOpen = fresh \|\| showWelcome;/);
-  assert.match(src, /aria-expanded=\{showWelcome\}/, 'the header toggle must announce its state');
-  assert.match(src, /How this course works/, 'the header toggle copy');
+  const box = src.match(/\{welcomeMeta && \(\s*<details id="dm-course-welcome-panel"([^>]*)>([\s\S]*?)<\/details>\s*\)\}/);
+  assert.ok(box, 'one native details element (it announces its own state), whatever the learner has finished');
+  assert.doesNotMatch(box[1], /\bopen\b(?!:)/, 'closed at first');
+  assert.match(box[2], /<summary[\s\S]*'So funktioniert der Kurs' : 'How this course works'[\s\S]*<\/summary>\s*<CourseWelcome curriculum=/, 'its name, then the whole text without a condition: a search engine reads it closed too');
+  assert.equal(src.split('<CourseWelcome').length - 1, 1, 'said once');
+  const order = ['as="h1"', 'data-review-due', 'hrefFor(level, current)', 'data-lektion-gate', 'id="dm-course-welcome-panel"', 'chapters.map('].map((part) => src.indexOf(part));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b), 'title, review, next step, price, the box, the lessons');
+  assert.doesNotMatch(read('src/components/course/CourseWelcome.jsx'), /<Button|no account needed|ohne Konto/, 'explanations only: the start stands at the top, and a learner with an account is never told about having none');
 });
 
 test('chapter banners render the chapter titleEn, the German title as a small line, and the story', () => {
@@ -61,12 +67,12 @@ test('chapter banners render the chapter titleEn, the German title as a small li
 
 test('no tour opens by itself: the welcome is the one orientation (Wave 1, 2026-10-14)', () => {
   // The three-step FirstRunTour opened over the welcome that already says the same — a dialog
-  // between a first-time learner and the Start button. The welcome shows while nothing is done
-  // (test above) and is one tap away after, behind "How this course works".
+  // between a first-time learner and the Start button. The welcome is always one tap away,
+  // in the box "How this course works" (test above).
   const src = read(HOME);
   assert.doesNotMatch(src, /import FirstRunTour|<FirstRunTour|data-tour=/);
   assert.ok(!existsSync(join(ROOT, 'src/components/course/FirstRunTour.jsx')), 'the tour component is gone, not just unmounted');
-  assert.match(src, /welcomeMeta && !fresh && \(\s*<button[\s\S]{0,200}onClick=\{\(\) => setShowWelcome\(\(v\) => !v\)\}/, 'one tap re-opens the welcome');
+  assert.doesNotMatch(src, /showWelcome|<details[^>]*\bopen=/, 'and nothing on the page opens the box but the learner');
 });
 
 // ---------------------------------------------------------------------------

@@ -3,7 +3,7 @@
 //
 // WHY. "Find your level — free" is the homepage's primary button (twice), and
 // 14 of the 15 attributed signups since 2026-09-20 landed on the homepage. The
-// test ends on a card that says "Sign up free — save my results". It saved
+// test ends on a card that offers to save the result. It saved
 // nothing: the result lived in React state only, the link went to
 // /signup?level=B1.2 and SignupPage never read `level`, so a visitor who took a
 // 15–20 minute test and signed up to keep it arrived with the column default

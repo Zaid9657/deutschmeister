@@ -1,8 +1,14 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GraduationCap, ArrowRight, ClipboardCheck } from 'lucide-react';
 import { EXAM_TRACKS, MOCK_DISCLAIMER_DE } from '../../data/examTracks';
 import { MOCK_EXAMS } from '../../data/mockExams';
 import { COURSE_TESTS, courseTestDescription } from '../../data/courseTests';
+import { useAuth } from '../../contexts/AuthContext';
+import { useSubscription } from '../../contexts/SubscriptionContext';
+import { startedPrograms } from '../../services/programProgress';
+import { courseLink } from '../../lib/courseLibrary.js';
+import { PHASE_PLAN_KEYS, startedPlans } from '../../lib/phasePlans.js';
 import SEO from '../../components/SEO';
 import Card from '../../components/ui/Card.jsx';
 import Chip from '../../components/ui/Chip.jsx';
@@ -12,10 +18,30 @@ import Tilt from '../../components/ui/Tilt.jsx';
 
 // /modelltest — which practice exams exist. Auth-gated (SubscriptionGuard in
 // App.jsx); noindex like every app screen behind the shell.
-// Each course test's 28-day plan route, by course level (Wave 2/3 PR D).
-const PHASE_PLAN_BY_LEVEL = { 'a1.1': '/a1-1-phase', 'a1.2': '/a1-2-phase', 'a2.1': '/a2-1-phase', 'a2.2': '/a2-2-phase' };
+//
+// Under each course test stands the course of its level. Until 2026-12-25 it was
+// the level's 28-day plan; that link is now only for a learner who has started
+// the plan (lib/phasePlans.js), and it stands beside the course, so nothing moves
+// or changes its address when the answer arrives.
+const UNDER_LINK = 'inline-flex min-h-11 items-center gap-1 text-sm font-bold text-siegel transition-colors hover:text-siegel-deep';
+
+/** A page of the app opens in place, every other address with a full page load. */
+const CourseLink = ({ to, href, children }) => to
+  ? <Link to={to} className={UNDER_LINK}>{children}</Link>
+  : <a href={href} className={UNDER_LINK}>{children}</a>;
 
 const ModelltestHub = () => {
+  const { user } = useAuth();
+  const { hasFullCourse, courseSeat } = useSubscription();
+  const userId = user?.id;
+  const [started, setStarted] = useState(null);
+  useEffect(() => {
+    if (!userId) return undefined;
+    let alive = true;
+    startedPrograms(userId, PHASE_PLAN_KEYS).catch(() => null).then((keys) => { if (alive) setStarted(keys); });
+    return () => { alive = false; };
+  }, [userId]);
+  const myPlans = startedPlans(started);
   const tracksWithMocks = EXAM_TRACKS.filter((t) => MOCK_EXAMS[t.key]);
   const tracksComing = EXAM_TRACKS.filter((t) => !MOCK_EXAMS[t.key]);
 
@@ -84,9 +110,11 @@ const ModelltestHub = () => {
             </p>
             <ul className="grid gap-4 sm:grid-cols-2">
               {COURSE_TESTS.map((ct, i) => {
+                const plan = myPlans.find((p) => p.level === ct.level);
                 return (
-                  <Reveal as="li" key={ct.key} delay={90 * (tracksWithMocks.length + tracksComing.length + i)} className="h-full">
-                    <Tilt className="h-full">
+                  <Reveal as="li" key={ct.key} delay={90 * (tracksWithMocks.length + tracksComing.length + i)} className="flex h-full flex-col">
+                    {/* The card takes what the links leave: at full height it covered them. */}
+                    <Tilt className="flex-1">
                       <Card interactive as={Link} to={`/modelltest/${ct.slug}`} className="flex h-full flex-col p-6">
                         <div className="flex items-center justify-between gap-3" data-atropos-offset="6">
                           <div className="w-11 h-11 rounded-clay bg-siegel text-white flex items-center justify-center shadow-raise-siegel">
@@ -105,14 +133,16 @@ const ModelltestHub = () => {
                         </span>
                       </Card>
                     </Tilt>
-                    {PHASE_PLAN_BY_LEVEL[ct.level] && (
-                      <Link
-                        to={PHASE_PLAN_BY_LEVEL[ct.level]}
-                        className="mt-2 inline-flex items-center gap-1 text-sm font-bold text-siegel transition-colors hover:text-siegel-deep"
-                      >
-                        Zum 28-Tage-Plan <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
-                    )}
+                    <div className="mt-1 flex flex-wrap gap-x-5">
+                      <CourseLink {...courseLink(ct.level, { hasFullCourse, courseSeat })}>
+                        {`Zum Kurs ${ct.level.toUpperCase()}`} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </CourseLink>
+                      {plan && (
+                        <Link to={plan.href} className={UNDER_LINK}>
+                          Zum 28-Tage-Plan <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </Link>
+                      )}
+                    </div>
                   </Reveal>
                 );
               })}

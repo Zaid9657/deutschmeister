@@ -24,7 +24,7 @@
 // tests/claims.test.mjs asserts both consumers actually read from here.
 
 import {
-  PODCAST_EPISODE_COUNT,
+  PODCAST_LEVELS,
   LISTENING_EXERCISE_COUNT,
   LISTENING_DIALOGUE_COUNT,
   READING_LESSON_COUNT,
@@ -79,8 +79,8 @@ export const SEO_ROUTES = {
   },
   '/podcasts': {
     updated: '2026-10-22',
-    title: 'German Podcasts for Learners A1–B2',
-    description: `German podcasts for learners: ${PODCAST_EPISODE_COUNT} episodes of native-speaker audio graded A1 to B2, with free public listening material. Build listening skills while you commute or relax.`,
+    title: 'German Podcasts for Learners A1–B1',
+    description: `German podcasts for learners: conversations on everyday topics, graded from ${PODCAST_LEVELS[0]} to ${PODCAST_LEVELS.at(-1)}, with free public listening material. Build listening skills while you commute or relax.`,
     keywords:
       'German podcast for beginners, learn German podcast, German listening practice, German audio lessons, German podcast by CEFR level',
   },
@@ -88,7 +88,7 @@ export const SEO_ROUTES = {
     updated: '2026-08-24',
     // "48 exercises built from 480 dialogue lines", not "480 dialogues" — the
     // flat form overstated the count by an order of magnitude (lines ≠ dialogues).
-    description: `Improve your German listening comprehension with ${LISTENING_EXERCISE_COUNT} exercises built from ${LISTENING_DIALOGUE_COUNT} native-speaker dialogue lines, across all CEFR levels. Questions and instant feedback.`,
+    description: `Improve your German listening comprehension with ${LISTENING_EXERCISE_COUNT} exercises built from ${LISTENING_DIALOGUE_COUNT} dialogue lines, across all CEFR levels. Questions and instant feedback.`,
     title: 'German Listening Practice A1–B2',
     keywords:
       'German listening practice, German audio exercises, German listening comprehension, learn German listening, German dialogues',
@@ -96,7 +96,7 @@ export const SEO_ROUTES = {
   '/reading': {
     updated: '2026-08-24',
     title: 'German Reading Practice A1–B2',
-    description: `Improve your German reading comprehension with ${READING_LESSON_COUNT} leveled reading passages. Authentic texts with comprehension questions for all CEFR levels from A1 to B2.`,
+    description: `Improve your German reading comprehension with ${READING_LESSON_COUNT} leveled reading passages. Everyday texts with comprehension questions for all CEFR levels from A1 to B2.`,
     keywords:
       'German reading practice, German reading comprehension, learn German reading, German texts for learners, CEFR reading exercises',
   },

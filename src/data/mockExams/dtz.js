@@ -142,7 +142,7 @@ export const dtzMock = {
       title: 'Hören',
       minutes: 15,
       instructions:
-        'Zwei Hörübungen mit Muttersprachler-Dialogen — eine auf A2-, eine auf B1-Niveau, wie die gestufte Prüfung selbst. Du kannst jede Aufnahme nur begrenzt oft abspielen.',
+        'Zwei Hörübungen mit Dialogen — eine auf A2-, eine auf B1-Niveau, wie die gestufte Prüfung selbst. Du kannst jede Aufnahme nur begrenzt oft abspielen.',
       parts: [
         {
           key: 'hoeren-1',

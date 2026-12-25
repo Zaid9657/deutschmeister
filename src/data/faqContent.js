@@ -45,6 +45,9 @@ const examList = `${EXAM_NAMES.slice(0, -1).join(', ')}, and ${EXAM_NAMES.at(-1)
 // without the scheme like the /pricing/ answer. tests/cancel-path.test.mjs.
 const BILLING_PORTAL_LABEL = BILLING_PORTAL_URL.replace(/^https:\/\//, '');
 
+/** The address of one question on the FAQ page: /faq/#can-i-request-a-refund. */
+export const faqAnchor = (question) => question.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
 export const FAQ_CATEGORIES = [
   {
     title: 'About DeutschMeister',
@@ -107,7 +110,7 @@ export const FAQ_CATEGORIES = [
     items: [
       {
         q: 'How much does DeutschMeister cost?',
-        a: `Each course is a separate one-time purchase with ${COURSE_PRO_DAYS} days of AI tools included. New AI Practice subscriptions are off sale. ${EXISTING_SUBSCRIBER_BILLING_COPY}`,
+        a: `Each course is a separate one-time purchase with ${COURSE_PRO_DAYS} days of AI Practice included. New AI Practice subscriptions are off sale. ${EXISTING_SUBSCRIBER_BILLING_COPY}`,
       },
       {
         q: 'Is there a free version?',

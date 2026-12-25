@@ -2,11 +2,10 @@ const { createClient } = require('@supabase/supabase-js');
 
 // No episode count and no level range: the channel description said "24
 // episodes … for levels A1 to B2" while the feed carries the published episodes
-// only (14, A1.1 to B1.1, measured 2026-10-07). Which count the site states is
-// an open owner decision (src/data/marketing.js PODCAST_EPISODE_COUNT), and the
-// items below are the count a directory shows anyway.
+// only (14, A1.1 to B1.1, measured 2026-10-07). The items below are the count a
+// directory shows anyway. And no "native speakers": no human speaker is on record.
 const CHANNEL_DESCRIPTION =
-  'German language learning podcast: native speaker conversations, each episode graded by CEFR level. Perfect for improving your German listening skills.';
+  'German language learning podcast: conversations on everyday topics, each episode graded by CEFR level. Perfect for improving your German listening skills.';
 
 exports.handler = async (_event) => {
   // No hardcoded key fallback. The literal that used to live here was a valid

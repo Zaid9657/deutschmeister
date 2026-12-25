@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { nextStep, canOpenLevel, selectRecipients, passesFinalTest, FINAL_TESTS } from '../netlify/functions/course-reminder.mjs';
+import { nextStep, canOpenLevel, selectRecipients, passesFinalTest, FINAL_TESTS, endOfGermanDay } from '../netlify/functions/course-reminder.mjs';
 import { COURSE_TESTS } from '../src/data/courseTests/index.js';
 import { attemptVerdict, sectionGuessCeiling } from '../src/services/examScoring.js';
 
@@ -148,8 +148,8 @@ const FUTURE = '2026-11-30T00:00:00.000Z';
 const PAST = '2026-10-01T00:00:00.000Z';
 
 /** The reads selectRecipients makes, over in-memory tables. `fail` names a table whose read errors. */
-function reminderDb({ candidates, progress = [], profiles = [], subscriptions = [], purchases = [], programProgress = [], examAttempts = [], fail = null }) {
-  const tables = { lesson_progress: progress, profiles, subscriptions, purchases, program_progress: programProgress, exam_attempts: examAttempts, lifecycle_emails: [] };
+function reminderDb({ candidates, progress = [], profiles = [], subscriptions = [], purchases = [], programProgress = [], examAttempts = [], reviewCards = [], ledger = [], fail = null }) {
+  const tables = { lesson_progress: progress, profiles, subscriptions, purchases, program_progress: programProgress, exam_attempts: examAttempts, review_cards: reviewCards, lifecycle_emails: ledger };
   const users = candidates.map((c) => ({ id: c.user_id, email: `${c.user_id}@example.test`, email_confirmed_at: PAST }));
   const reads = [];
   class Q {
@@ -158,6 +158,7 @@ function reminderDb({ candidates, progress = [], profiles = [], subscriptions = 
     eq(k, v) { this.rows = this.rows.filter((r) => r[k] === v); return this; }
     in(k, vs) { this.rows = this.rows.filter((r) => vs.includes(r[k])); return this; }
     gte(k, v) { this.rows = this.rows.filter((r) => r[k] >= v); return this; }
+    lte(k, v) { this.rows = this.rows.filter((r) => r[k] <= v); return this; }
     like(k, p) { const pre = p.replace(/%$/, ''); this.rows = this.rows.filter((r) => String(r[k]).startsWith(pre)); return this; }
     order() { return this; }
     range(a, b) { this.lo = a; this.hi = b; return this; }
@@ -290,4 +291,106 @@ test('an A1.1 selection reads access rows since the Lektion gate, and a failed s
     const db = reminderDb({ candidates: [candidate('b', 'a1.2', 2)], fail });
     await assert.rejects(selectRecipients({ client: db, now: NOW }), /read failed/, `${fail}: a guess at a Lektion or a lock is worse than no mail`);
   }
+});
+
+// ---------------------------------------------------------------------------
+// The free review instead of a lock (2026-12-25)
+// ---------------------------------------------------------------------------
+//
+// Since the Lektion gate a learner who finished Lektion 1 without buying was
+// dropped here (Lektion 2 is the pay screen), so the reminder reached nobody
+// after the free Lektion. Behind its own switch, off by default, they are
+// reminded of the cards that come back free that day. Same claim, cap, window
+// and hygiene; no locked step and no offer is ever named.
+
+const AFTER_GATE = '2026-12-01T00:00:00.000Z';
+/** A finished Lektion 1's deck: 20 words, one rule, 4 sentences (reviewService.js cardsForLektion). */
+const deckOf = (user_id, due_at, level = 'a1.1') => [
+  ...Array.from({ length: 20 }, (_, i) => ({ user_id, card_key: `word:${i}`, kind: 'word', level, due_at })),
+  { user_id, card_key: 'pattern:alphabet-pronunciation', kind: 'pattern', level, due_at },
+  ...[0, 6, 7, 9].map((i) => ({ user_id, card_key: `sentence:a1.1-l01:${i}`, kind: 'sentence', level, due_at })),
+];
+const withSwitch = async (value, run) => {
+  const before = process.env.COURSE_REMINDER_REVIEW_ENABLED;
+  if (value === undefined) delete process.env.COURSE_REMINDER_REVIEW_ENABLED;
+  else process.env.COURSE_REMINDER_REVIEW_ENABLED = value;
+  try {
+    return await run();
+  } finally {
+    if (before === undefined) delete process.env.COURSE_REMINDER_REVIEW_ENABLED;
+    else process.env.COURSE_REMINDER_REVIEW_ENABLED = before;
+  }
+};
+const TODAY = new Date(NOW - 3600000).toISOString();
+
+test('the free-review mail is off unless its own switch is exactly "true", and then nothing changes and no card is read', async () => {
+  const make = () => reminderDb({
+    candidates: [candidate('locked', 'a1.1', 2), candidate('member', 'a1.1', 2)],
+    progress: [...rowsFor('locked', 'a1.1', ['l01']), ...rowsFor('member', 'a1.1', ['l01'])],
+    profiles: [{ id: 'locked', created_at: AFTER_GATE }, { id: 'member', created_at: PAST }],
+    reviewCards: deckOf('locked', TODAY),
+  });
+  for (const value of [undefined, '', 'false', '1', 'TRUE', 'yes']) {
+    const db = make();
+    const got = await withSwitch(value, () => selectRecipients({ client: db, now: NOW }));
+    assert.deepEqual(got.map((r) => [r.id, r.nextNr, r.review]), [['member', 2, undefined]], String(value));
+    assert.ok(!db.reads.includes('review_cards'), `${value}: off reads no cards`);
+  }
+  const on = await withSwitch('true', () => selectRecipients({ client: make(), now: NOW }));
+  assert.deepEqual(on.map((r) => [r.id, r.nextNr ?? null, r.review ?? null]), [
+    ['member', 2, null],
+    ['locked', null, { word: 20, pattern: 1, sentence: 4, total: 25, first: true }],
+  ], 'the learner who can open Lektion 2 keeps the ordinary reminder');
+});
+
+test('only a learner whose next step is locked, whose level is open and who has cards due today gets the review mail', async () => {
+  const locked = ['due', 'later', 'noCards', 'optedOut', 'capped', 'three', 'otherLevel'];
+  const db = reminderDb({
+    candidates: [
+      ...locked.map((id) => ({ ...candidate(id, 'a1.1', 2), email_opted_out: id === 'optedOut' })),
+      candidate('lapsedA12', 'a1.2', 2), // the whole level is locked: its review page too
+      candidate('buyer', 'a1.1', 2),
+    ],
+    progress: [
+      ...locked.filter((id) => id !== 'three').flatMap((id) => rowsFor(id, 'a1.1', ['l01'])),
+      ...rowsFor('three', 'a1.1', lektionen(3)), // access ended after Lektion 3: Checkpoint 1 is locked
+      ...rowsFor('lapsedA12', 'a1.2', ['l01']), ...rowsFor('buyer', 'a1.1', ['l01']),
+    ],
+    profiles: [...locked, 'lapsedA12', 'buyer'].map((id) => ({ id, created_at: AFTER_GATE })),
+    purchases: [{ user_id: 'buyer', product_key: 'course_a1_1', status: 'active', access_until: null, created_at: AFTER_GATE }],
+    reviewCards: [
+      // Two of the 25 are not due before the German day ends (23:00 UTC in winter).
+      ...deckOf('due', TODAY).slice(0, 23), ...deckOf('due', '2026-10-25T23:30:00.000Z').slice(23),
+      ...deckOf('later', '2026-10-26T18:00:00.000Z'),
+      ...deckOf('optedOut', TODAY), ...deckOf('capped', TODAY), ...deckOf('three', TODAY), ...deckOf('lapsedA12', TODAY, 'a1.2'), ...deckOf('buyer', TODAY),
+      ...deckOf('otherLevel', TODAY, 'a1.2'),
+    ],
+    ledger: ['2026-10-22', '2026-10-23', '2026-10-24'].map((d) => ({ user_id: 'capped', kind: `course_reminder_${d}`, sent_at: `${d}T18:00:00.000Z` })),
+  });
+  const got = await withSwitch('true', () => selectRecipients({ client: db, now: NOW }));
+  assert.deepEqual(Object.fromEntries(got.map((r) => [r.id, r.review ?? { nextNr: r.nextNr }])), {
+    buyer: { nextNr: 2 },
+    due: { word: 20, pattern: 1, sentence: 2, total: 23, first: true },
+    three: { word: 20, pattern: 1, sentence: 4, total: 25, first: false },
+  });
+  assert.equal(new Set(got.map((r) => r.id)).size, got.length, 'one mail each');
+});
+
+test('a card due later the same evening counts, a failed card read costs only the review mails, and the count is the German day', async () => {
+  assert.equal(endOfGermanDay(Date.parse('2026-12-25T18:00:00Z')), '2026-12-25T22:59:59.999Z', 'winter');
+  assert.equal(endOfGermanDay(Date.parse('2026-07-01T18:00:00Z')), '2026-07-01T21:59:59.999Z', 'summer');
+  assert.equal(endOfGermanDay(Date.parse('2026-07-01T22:30:00Z')), '2026-07-02T21:59:59.999Z', 'after midnight in Germany');
+  assert.equal(endOfGermanDay(Date.parse('2026-10-25T18:00:00Z')), '2026-10-25T22:59:59.999Z', 'the day summer time ends');
+  assert.equal(endOfGermanDay(Date.parse('2027-03-28T18:00:00Z')), '2027-03-28T21:59:59.999Z', 'the day it starts');
+
+  const make = (fail) => reminderDb({
+    candidates: [candidate('evening', 'a1.1', 2), candidate('member', 'a1.1', 2)],
+    progress: [...rowsFor('evening', 'a1.1', ['l01']), ...rowsFor('member', 'a1.1', ['l01'])],
+    profiles: [{ id: 'evening', created_at: AFTER_GATE }, { id: 'member', created_at: PAST }],
+    // Finished yesterday at 21:00 German time, so due today at 21:00, two hours after the run.
+    reviewCards: deckOf('evening', '2026-10-25T20:00:00.000Z'),
+    fail,
+  });
+  assert.deepEqual((await withSwitch('true', () => selectRecipients({ client: make(null), now: NOW }))).map((r) => r.id), ['member', 'evening']);
+  assert.deepEqual((await withSwitch('true', () => selectRecipients({ client: make('review_cards'), now: NOW }))).map((r) => r.id), ['member'], 'no guess at a number of cards');
 });

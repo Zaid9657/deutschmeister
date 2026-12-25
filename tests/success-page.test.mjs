@@ -69,7 +69,7 @@ test('ACC-08: a course-only buyer reads the window, the free allowance after it 
   const line = proLineFor({ proUntil: '20 January 2027', renewing: false, recurringBilling: false });
   assert.match(line, /open until 20 January 2027\./);
   assert.doesNotMatch(line, /every level/);
-  assert.match(line, /return to the free allowance — you are never charged again\./);
+  assert.match(line, /AI Practice returns to the free allowance — you are never charged again\./);
 });
 
 test('ACC-08: a buyer whose plan can still charge (failed, paused, cancelling) gets no "never charged" promise', () => {
@@ -83,7 +83,7 @@ test('ACC-08: a legacy purchase without a stored deadline invents no date', () =
   for (const recurringBilling of [false, true]) {
     const line = proLineFor({ proUntil: null, renewing: false, recurringBilling });
     assert.doesNotMatch(line, /until|null|undefined/);
-    assert.match(line, /included AI tools window/);
+    assert.match(line, /included AI Practice window/);
     assert.doesNotMatch(line, /every level/);
   }
   assert.match(proLineFor({ proUntil: null, renewing: true, recurringBilling: true }), /already covers/);

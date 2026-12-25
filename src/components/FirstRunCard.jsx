@@ -50,7 +50,7 @@ const COPY = {
   }),
   course: () => ({
     title: 'Your course',
-    lead: `Your placement test suggests you are past the start. Lektion 1 of A1.1 stays free. Each course is a one-time purchase with ${COURSE_PRO_DAYS} days of AI tools included.`,
+    lead: `Your placement test suggests you are past the start. Lektion 1 of A1.1 stays free. Each course is a one-time purchase with ${COURSE_PRO_DAYS} days of AI Practice included.`,
     cta: 'Open the course',
   }),
 };

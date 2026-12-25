@@ -11,6 +11,9 @@ import { getProgramProgress } from '../services/programProgress';
 import { loadDashboardStats } from '../services/dashboardStats';
 import { curriculumPath, levelTestNodeId } from '../data/curricula/index.js';
 import { SUPPORT_LINK } from '../data/navigation.js';
+import { reviewLoad } from '../lib/reviewLoad.js';
+import OpenPurchaseLine from '../components/course/OpenPurchaseLine.jsx';
+import StartedPlanLinks from '../components/course/StartedPlanLinks.jsx';
 import { isLevelFree, freeLektionen } from '../config/freeTier.js';
 import { hasLocalProgress, localDoneIds, mergeLocalProgress } from '../lib/course/localProgress.js';
 import { flushOutbox } from '../lib/course/syncOutbox.js';
@@ -69,11 +72,13 @@ import { setReturnPath } from '../lib/returnPath.js';
 //   * chapter banners carry the chapter's English name, its German name as a
 //     small line and the one-line story, instead of "Lektion 1–3";
 //   * CourseWelcome (what this is, how a Lektion works, who you meet, what you
-//     will be able to do) renders above the path while nothing is finished,
-//     and afterwards behind a "How this course works" toggle in the header;
+//     will be able to do) sits above the path in ONE closed box, "How this
+//     course works", for everybody. Until 2026-12-25 it stood open for a
+//     visitor, and on a phone the lessons began twelve screens further down.
+//     Closed or open, its text is always in the page;
 //   * no tour opens by itself (Wave 1, 2026-10-14): the three-step FirstRunTour
 //     sat on top of the welcome that already says the same, so it is gone and
-//     the welcome is the one orientation, one tap away once something is done;
+//     the welcome is the one orientation, always one tap away;
 //   * ENDOWED progress: a learner whose placement test (profiles.current_level,
 //     UPPERCASE in the DB) suggests a level above this one, or who arrives from
 //     the results page with `?from=placement`, has every node open. Nothing is
@@ -109,7 +114,7 @@ const finalTestLabel = (level, lang) => {
   if (lang === 'de') return free ? 'Abschlusstest · frei' : 'Abschlusstest';
   return free ? 'Final test · free' : 'Final test';
 };
-const kindLabelFor = (level, lang) => ({ lektion: 'Lektion', checkpoint: 'Checkpoint', leveltest: finalTestLabel(level, lang) });
+const kindLabelFor = (level, lang) => ({ lektion: lang === 'de' ? 'Lektion' : 'Lesson', checkpoint: 'Checkpoint', leveltest: finalTestLabel(level, lang) });
 const KIND_ICON = { lektion: BookOpen, checkpoint: ClipboardCheck, leveltest: Trophy };
 // The path's sideways sway, as a share of `--sway-amp` (set on the <ol>): 24px on a phone, 72px from
 // `sm` up. A fixed ±72px on full-width rows pushed the document to 416px at a 360px viewport
@@ -147,7 +152,8 @@ export default function CurriculumHomePage({ curriculum }) {
   // Cards due today. Review leads the home, ahead of the next session (Wave 1, Codex review).
   const [reviewDue, setReviewDue] = useState(0);
   const [openChapter, setOpenChapter] = useState(null);
-  const [showWelcome, setShowWelcome] = useState(false);
+  // The step an owner tapped ahead of the order: one question is asked under it (id), nothing is closed.
+  const [ask, setAsk] = useState(null);
 
   const path = useMemo(() => curriculumPath(curriculum), [curriculum]);
   // A Lektion's and a checkpoint's time as the range their own steps give (a11.meta.js), the final test's as its own minutes.
@@ -230,13 +236,16 @@ export default function CurriculumHomePage({ curriculum }) {
   // resume action, keeping a separate link only for a different unfinished lesson.
   const resumeCurrent = loaded && current && unfinished?.id === current.id;
   const complete = firstOpenIndex === -1;
+  // The next step is behind the purchase while cards from the free Lektion are due: the free review
+  // is then the step this person can take, and it carries the main button.
+  const nextLocked = payNotice && Boolean(current) && (current.kind !== 'lektion' || current.nr > freeNr);
+  const reviewFirst = reviewDue > 0 && nextLocked;
   const doneCount = path.filter((n) => done.has(n.id)).length;
   // Endowed: the placement test suggests a higher level, so every node is open
   // (never done). `?from=placement` covers the signed-out visitor whose result
   // could not be written to a profile.
   const endowed = placedAbove(profile?.current_level, level) || searchParams.get('from') === 'placement';
   const fresh = loaded && doneCount === 0;
-  const welcomeOpen = fresh || showWelcome;
   const pct = Math.round((doneCount / path.length) * 100);
   const wordsTotal = curriculum.lektionen.reduce((s, l) => s + (l.wortfeld?.length || 0), 0);
 
@@ -260,60 +269,29 @@ export default function CurriculumHomePage({ curriculum }) {
         <header className="relative mb-8 overflow-hidden rounded-clay">
           <Aurora />
           <div className="relative px-2 py-4">
-            <Reveal className="flex flex-wrap items-center justify-between gap-2">
-              <Chip tone="label">{curriculum.code} · {de ? 'Kurs' : 'Course'}</Chip>
-              {welcomeMeta && !fresh && (
-                <button
-                  type="button"
-                  onClick={() => setShowWelcome((v) => !v)}
-                  aria-expanded={showWelcome}
-                  aria-controls="dm-course-welcome-panel"
-                  className="inline-flex items-center gap-1 rounded-pill bg-white/70 px-3 py-1 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel-deep ring-1 ring-rule hover:bg-siegel-wash"
-                >
-                  <Compass className="h-3.5 w-3.5" aria-hidden="true" /> {de ? 'So funktioniert der Kurs' : 'How this course works'}
-                </button>
-              )}
+            <Reveal>
+              <Chip tone="label" className="!text-xs">{curriculum.code} · {de ? 'Kurs' : 'Course'}</Chip>
             </Reveal>
             <Reveal as="h1" delay={60} className="mt-3 font-display text-[2rem] font-semibold leading-[1.05] tracking-[-0.022em] sm:text-[2.75rem]">
               {de ? 'Deutsch' : 'German'} {curriculum.code}
             </Reveal>
             <Reveal as="p" delay={100} className="mt-2 text-[0.9375rem] text-graphite sm:text-base">
-              {de ? `${curriculum.lektionen.length} Lektionen · ${curriculum.checkpoints.length} Checkpoints · ${wordsTotal} Wörter` : `${curriculum.lektionen.length} Lektionen · ${curriculum.checkpoints.length} checkpoints · ${wordsTotal} words`}
-              {/* The open welcome ends with the same description: said once on a screen. */}
-              {level !== 'a1.2' && !(welcomeMeta && welcomeOpen) && <> · {courseTestDescription(curriculum.testSlug, lang)}</>}
+              {de ? `${curriculum.lektionen.length} Lektionen · ${curriculum.checkpoints.length} Checkpoints · ${wordsTotal} Wörter` : `${curriculum.lektionen.length} lessons · ${curriculum.checkpoints.length} checkpoints · ${wordsTotal} words`}
             </Reveal>
 
             {payNotice && !subLoading && unverified && <CourseAccessRetry inline de={de} />}
-            {loaded && curriculum.lektionen.some((l) => done.has(l.id)) && (
-              <Reveal delay={140} className="mt-5">
-                <KannIch
-                  items={canDoList(curriculum, done, checksShown())}
-                  checkpointsPassed={curriculum.checkpoints.filter((cp) => done.has(cp.id)).length}
-                  checkpointsTotal={curriculum.checkpoints.length}
-                  streak={streak}
-                />
-              </Reveal>
-            )}
-
-            {loaded && <MilestoneCard streak={streak} />}
-
-            <Reveal delay={180} className="mt-4">
-              <div className="h-3 overflow-hidden rounded-pill bg-siegel-wash" role="progressbar" aria-label={de ? 'Kursfortschritt' : 'Course progress'} aria-valuetext={de ? `${doneCount} von ${path.length} abgeschlossen` : `${doneCount} of ${path.length} done`} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-                <div className="h-full rounded-pill bg-siegel transition-all duration-700 motion-reduce:transition-none" style={{ width: `${pct}%` }} />
-              </div>
-              {endowed && (
-                <p className="mt-2 inline-flex items-center gap-1.5 rounded-pill bg-white/80 px-3 py-1 font-data text-[0.6875rem] font-bold text-siegel-deep ring-1 ring-rule" data-endowed>
-                  <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  {de ? `Ihr Test deutet auf ein Niveau über ${curriculum.code} hin.${payNotice ? '' : ' Alle Schritte sind offen. Wählen Sie Ihren Einstieg.'}` : `Your test suggests a level above ${curriculum.code}${payNotice ? '.' : ' — everything here is open; start where you like.'}`}
-                </p>
-              )}
+            {/* The next step stands directly under the title (2026-12-25). The rule of the final test, the
+                can-dos and the bar used to come first, and on a phone the review was below the screen. */}
+            <Reveal delay={140}>
               {reviewDue > 0 && !complete && (
-                <div className="mt-4 flex flex-col gap-3 rounded-clay border border-rule bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-[0.9375rem] text-ink">
-                    <span className="font-bold">{de ? `${reviewDue} Karten zum Wiederholen` : `${reviewDue} ${reviewDue === 1 ? 'card' : 'cards'} to review first`}</span>
-                    <span className="text-graphite">{de ? ` — etwa ${Math.max(1, Math.round(reviewDue / 6))} Min., dann der nächste Schritt.` : ` — about ${Math.max(1, Math.round(reviewDue / 6))} min, then your next step.`}</span>
-                  </p>
-                  <Button to={`/course/${level}/review`} variant="secondary" className="shrink-0">{de ? 'Wiederholen' : 'Review'} →</Button>
+                <div className="mt-4 flex flex-col gap-3 rounded-clay border border-rule bg-white p-4 sm:flex-row sm:items-center sm:justify-between" data-review-due>
+                  <div className="text-[0.9375rem] text-ink">
+                    <p className="font-bold">{reviewFirst
+                      ? de ? `Ihre Wörter aus Lektion ${freeNr} sind bereit` : `Your words from lesson ${freeNr} are ready`
+                      : de ? 'Zuerst kurz wiederholen' : 'A short review first'}</p>
+                    <p className="text-graphite">{reviewLoad(reviewDue, de)}</p>
+                  </div>
+                  <Button to={`/course/${level}/review`} variant={reviewFirst ? 'primary' : 'secondary'} className="shrink-0">{de ? 'Wiederholung starten' : 'Start my review'} →</Button>
                 </div>
               )}
               {/* Until the account's progress is in, no step is named: the first Lektion flashed as „Start here". */}
@@ -328,12 +306,12 @@ export default function CurriculumHomePage({ curriculum }) {
                   <div className="flex min-w-0 items-center gap-3">
                     {(() => { const I = KIND_ICON[current.kind]; return <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-siegel-wash text-siegel"><I className="h-5 w-5" /></span>; })()}
                     <div className="min-w-0">
-                      <p className="font-data text-[0.625rem] font-bold uppercase tracking-[0.13em] text-graphite">{resumeCurrent ? (de ? 'Hier fortsetzen' : 'Pick up where you stopped') : doneCount === 0 ? (de ? 'Hier starten' : 'Start here') : (de ? 'Als Nächstes' : 'Up next')} · {firstOpenIndex + 1} {de ? 'von' : 'of'} {path.length}</p>
+                      <p className="font-data text-xs font-bold uppercase tracking-[0.13em] text-graphite">{`${resumeCurrent ? (de ? 'Hier fortsetzen' : 'Pick up where you stopped') : doneCount === 0 ? (de ? 'Hier starten' : 'Start here') : (de ? 'Als Nächstes' : 'Up next')} · ${firstOpenIndex + 1} ${de ? 'von' : 'of'} ${path.length}`}</p>
                       <p className="truncate font-bold text-ink">{current.title}</p>
-                      <p className="font-data text-[0.6875rem] text-graphite">{KIND_LABEL[current.kind]}{timeOf(current)}</p>
+                      <p className="font-data text-xs text-graphite">{KIND_LABEL[current.kind]}{timeOf(current)}</p>
                     </div>
                   </div>
-                  <Button to={hrefFor(level, current)} variant="primary" size="lg" shimmer disabled={!loaded && !!user} className="shrink-0">
+                  <Button to={hrefFor(level, current)} variant={reviewFirst ? 'secondary' : 'primary'} size="lg" shimmer={!reviewFirst} disabled={!loaded && !!user} className="shrink-0">
                     {resumeCurrent ? (de ? 'Fortsetzen' : 'Resume') : doneCount === 0 ? (de ? 'Starten' : 'Start') : (de ? 'Weiter' : 'Continue')} →
                   </Button>
                 </div>
@@ -341,11 +319,47 @@ export default function CurriculumHomePage({ curriculum }) {
               {loaded && unfinished && !resumeCurrent && !done.has(unfinished.id) && (
                 <p className="mt-3 text-[0.875rem] text-graphite">
                   <Link to={`/course/${level}/l/${unfinished.nr}`} className="inline-flex min-h-11 items-center font-bold text-siegel-deep underline underline-offset-2 hover:text-ink">
-                    {de ? `Lektion ${unfinished.nr} ist noch offen — setzen Sie dort fort` : `Lektion ${unfinished.nr} is half-done — pick up where you stopped`} →
+                    {de ? `Lektion ${unfinished.nr} ist noch offen — setzen Sie dort fort` : `Lesson ${unfinished.nr} is half-done — pick up where you stopped`} →
                   </Link>
                 </p>
               )}
-              {level === 'a1.2' && !(welcomeMeta && welcomeOpen) && (
+              {welcomeMeta && fresh && !endowed && (
+                <p className="mt-2 text-[0.875rem]">
+                  <Link to="/level-test/" className="inline-flex min-h-11 items-center font-bold text-siegel-deep underline underline-offset-2 hover:text-ink">
+                    {de ? `Nicht sicher, ob ${curriculum.code} Ihr Niveau ist? Zum Einstufungstest` : `Not sure ${curriculum.code} is your level? Take the placement test`}
+                  </Link>
+                </p>
+              )}
+            </Reveal>
+
+            <Reveal delay={180} className="mt-5">
+              {/* Nothing is finished yet: an empty bar would say nothing. */}
+              {!fresh && <div className="h-3 overflow-hidden rounded-pill bg-siegel-wash" role="progressbar" aria-label={de ? 'Kursfortschritt' : 'Course progress'} aria-valuetext={de ? `${doneCount} von ${path.length} abgeschlossen` : `${doneCount} of ${path.length} done`} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                <div className="h-full rounded-pill bg-siegel transition-all duration-700 motion-reduce:transition-none" style={{ width: `${pct}%` }} />
+              </div>}
+              {endowed && (
+                <p className="mt-2 inline-flex items-center gap-1.5 rounded-pill bg-white/80 px-3 py-1 font-data text-xs font-bold text-siegel-deep ring-1 ring-rule" data-endowed>
+                  <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  {de ? `Ihr Test deutet auf ein Niveau über ${curriculum.code} hin.${payNotice ? '' : ' Alle Schritte sind offen. Wählen Sie Ihren Einstieg.'}` : `Your test suggests a level above ${curriculum.code}${payNotice ? '.' : ' — everything here is open; start where you like.'}`}
+                </p>
+              )}
+            </Reveal>
+            {loaded && curriculum.lektionen.some((l) => done.has(l.id)) && (
+              <Reveal delay={140} className="mt-5">
+                <KannIch
+                  items={canDoList(curriculum, done, checksShown())}
+                  checkpointsPassed={curriculum.checkpoints.filter((cp) => done.has(cp.id)).length}
+                  checkpointsTotal={curriculum.checkpoints.length}
+                  streak={streak}
+                />
+              </Reveal>
+            )}
+
+            {loaded && <MilestoneCard streak={streak} />}
+
+            <Reveal delay={200}>
+              {/* A level with welcome copy says this at the end of „How this course works“. */}
+              {!welcomeMeta && (
                 <details className="mt-3 text-sm text-graphite">
                   <summary className="min-h-11 cursor-pointer content-center font-bold text-siegel-deep">
                     {de ? 'Wie funktioniert der Abschlusstest?' : 'How does the final test work?'}
@@ -356,10 +370,13 @@ export default function CurriculumHomePage({ curriculum }) {
               <ExamDatePlan curriculum={curriculum} path={path} doneIds={done} />
             </Reveal>
 
+            {/* After the trial this page is the start page of a free learner: a payment left open is offered here too. */}
+            {user && <OpenPurchaseLine userId={user.id} de={de} className="mt-4" />}
+
             {payNotice && !subLoading && !unverified && (
               <Reveal delay={220} data-lektion-gate className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-clay border border-rule bg-white p-4">
                 <p className="text-[0.9375rem] font-bold text-ink">
-                  {de ? `Lektion ${freeNr} ist kostenlos. Den restlichen Kurs kaufen Sie einmalig.` : `Lektion ${freeNr} is free. The rest of this course is a one-time purchase.`}
+                  {de ? `Lektion ${freeNr} ist kostenlos. Den restlichen Kurs kaufen Sie einmalig.` : `Lesson ${freeNr} is free. The rest of this course is a one-time purchase.`}
                   {' '}<CoursePrice level={level} language={lang} />
                 </p>
                 {buyable && (
@@ -375,11 +392,15 @@ export default function CurriculumHomePage({ curriculum }) {
           </div>
         </header>
 
-        {welcomeMeta && welcomeOpen && (
-          <div id="dm-course-welcome-panel" className="mb-10">
-            <CourseWelcome curriculum={curriculum} meta={welcomeMeta} className="!px-0" />
-            <hr className="mt-10 border-rule" />
-          </div>
+        {welcomeMeta && (
+          <details id="dm-course-welcome-panel" className="group mb-8 rounded-clay border border-rule bg-white">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-clay px-4 py-2 font-bold text-siegel-deep hover:bg-siegel-wash [&::-webkit-details-marker]:hidden">
+              <Compass className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span>{de ? 'So funktioniert der Kurs' : 'How this course works'}</span>
+              <ChevronDown className="ms-auto h-5 w-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+            </summary>
+            <CourseWelcome curriculum={curriculum} meta={welcomeMeta} className="pb-6 pt-3" />
+          </details>
         )}
 
         <div>
@@ -404,10 +425,13 @@ export default function CurriculumHomePage({ curriculum }) {
                     className="mb-3 aspect-[3/1] w-full rounded-clay object-cover object-[50%_20%] opacity-90"
                   />
                 )}
-                <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-white">{de ? 'Kapitel' : 'Chapter'} {ci + 1}</p>
+                <p className="font-data text-xs font-bold uppercase tracking-[0.13em] text-white">{de ? 'Kapitel' : 'Chapter'} {ci + 1}</p>
                 <h2 className="mt-1 font-display text-[1.25rem] font-semibold leading-tight">{title}</h2>
                 {chapterMeta && (
-                  <p className="font-data text-[0.75rem] text-white" lang="de">{!de && `${chapterMeta.titleDe} · `}Lektion {lektionen[0]?.nr}–{lektionen[lektionen.length - 1]?.nr}</p>
+                  <p className="font-data text-[0.75rem] text-white">
+                    {!de && <><span lang="de">{chapterMeta.titleDe}</span>{' · '}</>}
+                    <span>{`${de ? 'Lektion' : 'Lessons'} ${lektionen[0]?.nr}–${lektionen[lektionen.length - 1]?.nr}`}</span>
+                  </p>
                 )}
                 {chapterMeta ? (
                   <p className="mt-2 text-[0.8125rem] leading-snug text-white">{de ? lektionen.map((l) => l.situation).join(' · ') : chapterMeta.storyEn}</p>
@@ -417,14 +441,14 @@ export default function CurriculumHomePage({ curriculum }) {
                 <p className="mt-2 font-data text-[0.75rem] text-white">{chapterDone}/{nodes.length} {de ? 'abgeschlossen' : 'done'}{words ? ` · ${words} ${de ? 'Wörter' : 'words'}` : ''}</p>
                 {canDos.length > 0 && (
                   <button type="button" onClick={() => setOpenChapter(open ? null : ci)} aria-expanded={open}
-                    className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-pill bg-siegel-deep px-3 py-1 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-white ring-1 ring-white/40 hover:bg-siegel-edge">
+                    className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-pill bg-siegel-deep px-3 py-1 font-data text-xs font-bold uppercase tracking-[0.13em] text-white ring-1 ring-white/40 hover:bg-siegel-edge">
                     {de ? 'Lehrplan' : 'Syllabus'} <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
                   </button>
                 )}
               </div>
               {open && (
                 <div className="mt-2 rounded-clay border border-rule bg-white p-4 text-[0.875rem]">
-                  <p className="font-data text-[0.625rem] font-bold uppercase tracking-[0.13em] text-graphite">{de ? 'Das kann ich danach' : 'What I can do afterwards'}</p>
+                  <p className="font-data text-xs font-bold uppercase tracking-[0.13em] text-graphite">{de ? 'Das kann ich danach' : 'What I can do afterwards'}</p>
                   <ul className="mt-2 list-disc space-y-1 pl-5 text-ink">{lektionen.flatMap((l) => canDoLines(l, lang)).map((c) => <li key={c}>{c}</li>)}</ul>
                   {teile.length > 0 && <p className="mt-3 text-graphite"><span className="font-bold text-ink">{de ? 'Prüfungsteile:' : 'Exam parts:'}</span> <span lang="de">{teile.join(' · ')}</span></p>}
                 </div>
@@ -439,20 +463,29 @@ export default function CurriculumHomePage({ curriculum }) {
                   const Icon = KIND_ICON[node.kind];
                   const sway = SWAY[idx % SWAY.length];
                   const lektion = node.kind === 'lektion' ? curriculum.lektionen.find((l) => l.id === node.id) : null;
-                  const state = isDone ? 'done' : isCurrent ? 'current' : unlocked ? 'open' : 'locked';
+                  // `locked` = part of the purchase: the tap opens the step's own page, which says what opens it.
+                  // `later` = yours, but not next in order: the guard opens it for an owner by its address
+                  // (LevelSubscriptionGuard), so there is no lock, only one question. `waiting` = not known yet.
+                  const known = !user || (loaded && !subLoading);
+                  const paid = payNotice && (node.kind !== 'lektion' || node.nr > freeNr);
+                  const state = isDone ? 'done' : !known ? 'waiting' : paid ? 'locked' : isCurrent ? 'current' : unlocked ? 'open' : 'later';
                   return (
                     <li key={node.id} className="relative flex max-w-full flex-col items-center pt-3" style={{ transform: `translateX(calc(var(--sway-amp) * ${sway}))` }}>
                       <span aria-hidden="true" className={`h-6 w-0.5 border-l-2 border-dashed ${isDone ? 'border-siegel' : 'border-rule'}`} />
-                      {isCurrent && (
-                        <span className="mb-1 animate-bounce rounded-pill bg-white px-3 py-1 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel shadow-raise ring-1 ring-siegel motion-reduce:animate-none">Start</span>
+                      {state === 'current' && (
+                        <span className="mb-1 animate-bounce rounded-pill bg-white px-3 py-1 font-data text-xs font-bold uppercase tracking-[0.13em] text-siegel shadow-raise ring-1 ring-siegel motion-reduce:animate-none">Start</span>
                       )}
                       <LessonRing state={state} size={node.kind !== 'lektion' ? 112 : 96}>
-                        <Node to={unlocked || isDone ? hrefFor(level, node) : null} state={state} Icon={Icon} label={node.title} lang={lang} big={node.kind !== 'lektion'} />
+                        <Node to={hrefFor(level, node)} state={state} Icon={Icon} label={node.title} code={curriculum.code} nr={node.kind === 'lektion' ? node.nr : null}
+                          lang={lang} big={node.kind !== 'lektion'} asked={ask === node.id} onAsk={() => setAsk(ask === node.id ? null : node.id)} />
                       </LessonRing>
-                      <p className={`mt-2 max-w-[14rem] text-center text-[0.8125rem] font-bold leading-snug ${isDone || unlocked ? 'text-ink' : 'text-graphite'}`}>{node.title}</p>
-                      <p className="max-w-[14rem] text-center font-data text-[0.6875rem] text-graphite">
+                      <p className={`mt-2 max-w-[14rem] text-center text-[0.8125rem] font-bold leading-snug ${state === 'locked' || state === 'waiting' ? 'text-graphite' : 'text-ink'}`}>{node.title}</p>
+                      <p className="max-w-[14rem] text-center font-data text-xs text-graphite">
                         {KIND_LABEL[node.kind]}{timeOf(node)}{lektion?.situation ? ` · ${situationOf(lektion)}` : ''}
                       </p>
+                      {state === 'later' && ask === node.id && current && (
+                        <OutOfOrder id={`ask-${node.id}`} first={current} firstHref={hrefFor(level, current)} href={hrefFor(level, node)} de={de} />
+                      )}
                     </li>
                   );
                 })}
@@ -462,24 +495,53 @@ export default function CurriculumHomePage({ curriculum }) {
         })}
         </div>
 
+        {/* A free learner's start page after the trial, so whoever has started the old A1 plan finds it here too. */}
+        {user && <StartedPlanLinks key={user.id} userId={user.id} level={level} className="mt-4 pb-5" />}
+
         <footer className="mt-4 border-t border-rule pt-6 text-sm text-graphite">
-          {de ? (endowed ? `${payNotice ? '' : 'Alle Lektionen sind für Sie offen. '}Ihr Fortschritt wird nach jedem Schritt gespeichert.` : 'Lektionen öffnen sich der Reihe nach. Ihr Fortschritt wird nach jedem Schritt gespeichert.') : (endowed ? `${payNotice ? 'Your progress saves' : 'Every Lektion is open for you and saves'} on every step.` : 'Lektionen open in order and save on every step.')}
-          {de ? (user ? ' Auf jedem Gerät.' : ' Bis zur Anmeldung bleibt Ihr Fortschritt auf diesem Gerät.') : (user ? ' On any device.' : ' Your progress saves on this device until you sign in.')}{' '}
-          <Link to={`/course/${level}/review`} className="font-bold text-siegel hover:text-siegel-deep">{de ? 'Wiederholen' : 'Review'}</Link> ·{' '}
-          <Link to={`/modelltest/${curriculum.testSlug}`} className="font-bold text-siegel hover:text-siegel-deep">{finalTestLabel(level, lang)}</Link> ·{' '}
-          <Link to={`/courses/${level.replace('.', '-')}/`} className="font-bold text-siegel hover:text-siegel-deep" reloadDocument>{de ? 'Lehrplan' : 'Syllabus'}</Link> ·{' '}
-          <Link to="/courses/" className="font-bold text-siegel hover:text-siegel-deep" reloadDocument>{de ? 'Alle Kurse' : 'All courses'}</Link> ·{' '}
-          {/* The course home drops the site footer (src/lib/chrome.js), so the
-              way to reach a human has to live in this one-line footer too. */}
-          <Link to={SUPPORT_LINK.href} className="font-bold text-siegel hover:text-siegel-deep">{de ? SUPPORT_LINK.labelDe : SUPPORT_LINK.labelEn}</Link>
+          <p>
+            {de ? (endowed ? `${payNotice ? '' : 'Alle Lektionen sind für Sie offen. '}Ihr Fortschritt wird nach jedem Schritt gespeichert.` : 'Wir empfehlen die Lektionen der Reihe nach. Ihr Fortschritt wird nach jedem Schritt gespeichert.') : (endowed ? `${payNotice ? 'Your progress saves' : 'Every lesson is open for you and saves'} on every step.` : 'We suggest the lessons in order. Your progress saves on every step.')}
+            {de ? (user ? ' Auf jedem Gerät.' : ' Bis zur Anmeldung bleibt Ihr Fortschritt auf diesem Gerät.') : (user ? ' On any device.' : ' Your progress saves on this device until you sign in.')}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-x-5">
+            <Link to={`/course/${level}/review`} className={FOOT_LINK}>{de ? 'Wiederholen' : 'Review'}</Link>
+            <Link to={`/modelltest/${curriculum.testSlug}`} className={FOOT_LINK}>{finalTestLabel(level, lang)}</Link>
+            <Link to={`/courses/${level.replace('.', '-')}/`} className={FOOT_LINK} reloadDocument>{de ? 'Lehrplan' : 'Syllabus'}</Link>
+            <Link to="/courses/" className={FOOT_LINK} reloadDocument>{de ? 'Alle Kurse' : 'All courses'}</Link>
+            {/* The course home drops the site footer (src/lib/chrome.js), so the
+                way to reach a human has to live in this one-line footer too. */}
+            <Link to={SUPPORT_LINK.href} className={FOOT_LINK}>{de ? SUPPORT_LINK.labelDe : SUPPORT_LINK.labelEn}</Link>
+          </div>
         </footer>
       </div>
     </div>
   );
 }
 
+const FOOT_LINK = 'inline-flex min-h-11 items-center font-bold text-siegel hover:text-siegel-deep';
 
-function Node({ to, state, Icon, label, big, lang }) {
+/** An owner tapped a step ahead of the order: say what we suggest, and leave the choice to the learner. */
+function OutOfOrder({ id, first, firstHref, href, de }) {
+  const at = first.kind === 'lektion' ? [`lesson ${first.nr}`, `Lektion ${first.nr}`] : first.kind === 'checkpoint' ? [`checkpoint ${first.nr}`, `Checkpoint ${first.nr}`] : ['the final test', 'den Abschlusstest'];
+  return (
+    <div
+      id={id}
+      role="group"
+      tabIndex={-1}
+      aria-labelledby={`${id}-text`}
+      ref={(node) => { if (node && !node.contains(document.activeElement)) { node.focus({ preventScroll: true }); node.scrollIntoView({ block: 'nearest' }); } }}
+      className="z-10 mt-3 w-64 max-w-full rounded-clay border border-rule bg-white p-4 text-center shadow-raise focus:outline-none"
+    >
+      <p id={`${id}-text`} className="text-[0.9375rem] font-bold text-ink">{de ? `Wir empfehlen zuerst ${at[1]}. Trotzdem öffnen?` : `We suggest ${at[0]} first. Open this one anyway?`}</p>
+      <div className="mt-3 flex flex-col gap-2">
+        <Button to={firstHref}>{de ? `Zu ${at[1]}` : `Go to ${at[0]}`}</Button>
+        <Button to={href} variant="secondary">{de ? 'Trotzdem öffnen' : 'Open anyway'}</Button>
+      </div>
+    </div>
+  );
+}
+
+function Node({ to, state, Icon, label, code, nr, big, lang, asked, onAsk }) {
   const de = lang === 'de';
   const size = big ? 'h-[5.25rem] w-[5.25rem]' : 'h-[4.5rem] w-[4.5rem]';
   const base = `relative flex ${size} items-center justify-center rounded-full transition-all duration-100 ease-snap motion-reduce:transition-none`;
@@ -487,17 +549,26 @@ function Node({ to, state, Icon, label, big, lang }) {
     done: `${base} bg-siegel text-white shadow-raise-siegel hover:bg-siegel-lift active:translate-y-1 active:shadow-none`,
     current: `${base} bg-white text-siegel ring-4 ring-siegel shadow-raise-lg hover:-translate-y-0.5 active:translate-y-1 active:shadow-none`,
     open: `${base} bg-white text-siegel ring-2 ring-siegel shadow-raise hover:-translate-y-0.5 active:translate-y-1 active:shadow-none`,
-    locked: `${base} bg-paper-sunk text-graphite ring-1 ring-rule cursor-not-allowed`,
+    later: `${base} bg-white text-graphite ring-1 ring-rule hover:text-siegel-deep hover:ring-siegel active:translate-y-px`,
+    locked: `${base} bg-paper-sunk text-graphite ring-1 ring-rule hover:text-siegel-deep hover:ring-siegel active:translate-y-px`,
+    waiting: `${base} bg-paper-sunk text-graphite ring-1 ring-rule`,
   };
-  const inner = state === 'done' ? <Check className="h-7 w-7" aria-hidden="true" /> : state === 'locked' ? <Lock className="h-6 w-6" aria-hidden="true" /> : <Icon className="h-7 w-7" aria-hidden="true" />;
-  // The name says the state in words (never by colour or icon alone). A role-less <span> may not
-  // carry aria-label (aria-prohibited-attr), so a locked node's words are sr-only text.
-  if (!to) return <span className={styles.locked}>{inner}<span className="sr-only">{`${label} (${de ? 'gesperrt' : 'locked'})`}</span></span>;
-  const stateWord = state === 'done' ? (de ? ' (abgeschlossen)' : ' (done)') : state === 'current' ? (de ? ' (als Nächstes)' : ' (next)') : '';
+  const mark = nr ? <span aria-hidden="true" className="font-display text-2xl font-semibold leading-none">{nr}</span> : <Icon className="h-7 w-7" aria-hidden="true" />;
+  const inner = state === 'done' ? <Check className="h-7 w-7" aria-hidden="true" /> : state === 'locked' ? <Lock className="h-6 w-6" aria-hidden="true" /> : mark;
+  // The name says the state in words (never by colour or icon alone), as text of its own: the
+  // title is German on every page, the words after it belong to the page's language.
+  const name = <span className="sr-only" lang="de">{label}</span>;
+  if (state === 'waiting') return <span className={styles.waiting}>{inner}{name}</span>;
+  if (state === 'later') return <button type="button" onClick={onAsk} aria-expanded={asked} className={styles.later}>{inner}{name}</button>;
+  if (state === 'locked') {
+    return <Link to={to} className={styles.locked}>{inner}{name}<span className="sr-only">{' · '}</span><span className="sr-only">{de ? `Teil des ganzen Kurses ${code}` : `Part of the full ${code} course`}</span></Link>;
+  }
+  const stateWord = state === 'done' ? (de ? '(abgeschlossen)' : '(done)') : state === 'current' ? (de ? '(als Nächstes)' : '(next)') : '';
   return (
-    <Link to={to} className={styles[state]} aria-label={`${label}${stateWord}`}>
+    <Link to={to} className={styles[state]}>
       {state === 'current' && <span aria-hidden="true" className="absolute inset-0 -m-2 animate-ping rounded-full bg-siegel/20 motion-reduce:animate-none" />}
       <span className="relative">{inner}</span>
+      {name}{stateWord && <><span className="sr-only">{' '}</span><span className="sr-only">{stateWord}</span></>}
     </Link>
   );
 }

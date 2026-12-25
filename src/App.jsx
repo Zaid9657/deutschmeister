@@ -10,6 +10,8 @@ import CourseReturnBar from './components/CourseReturnBar';
 import BottomNav from './components/BottomNav';
 import LemonSqueezyProvider from './components/LemonSqueezyProvider';
 import ProtectedRoute from './components/ProtectedRoute';
+import TaskSignupDoor from './components/TaskSignupDoor.jsx';
+import WritingRoute from './components/WritingRoute.jsx';
 import SubscriptionGuard from './components/SubscriptionGuard';
 import ExamSubscriptionGuard from './components/ExamSubscriptionGuard';
 import PurchaseGuard from './components/PurchaseGuard';
@@ -30,6 +32,7 @@ const SignupPage = lazy(() => import('./pages/SignupPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const UpdatePasswordPage = lazy(() => import('./pages/UpdatePasswordPage'));
 const EditionPage = lazy(() => import('./pages/EditionPage'));
+const FirstPartPage = lazy(() => import('./pages/FirstPartPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const LevelPage = lazy(() => import('./pages/LevelPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
@@ -124,7 +127,7 @@ function Shell() {
     }
   }, [pathname, hash, navigationType]);
   const [lessonLang] = useLessonLang();
-  const chrome = pathname === '/course/edition' ? 'player' : chromeFor(pathname);
+  const chrome = ['/course/edition', '/course/first'].includes(pathname) ? 'player' : chromeFor(pathname);
   const focused = chrome === 'player';
   // Only the course speaks German on request (Deutsch-Modus); every other page of the app is English.
   const de = lessonLang === 'de' && pathname.startsWith('/course/');
@@ -152,6 +155,10 @@ function Shell() {
                     full-viewport shifts, CLS 2.0 on /dashboard → /login. */}
                 <main id="main" tabIndex={-1} className="min-h-screen">
                 <Suspense fallback={<PageLoader />}>
+                  {/* Only for a visitor without a session on a writing task or the
+                      practice-test overview: the sign-up page that names the task.
+                      Every route below keeps its own guard. */}
+                  <TaskSignupDoor>
                   <Routes>
                     {/* Public routes */}
                     {/* No "/" route on purpose. In production netlify.toml serves the
@@ -379,6 +386,8 @@ function Shell() {
                         lesson, plus completion and certificate. Same gate as
                         /level/:level — the guard reads :level from the route. */}
                     <Route path="/course/edition" element={<ProtectedRoute><EmailVerificationGate><EditionPage /></EmailVerificationGate></ProtectedRoute>} />
+                    {/* The free first part of A2.1 to B2.2: open to everybody, no account (src/data/firstParts.js). */}
+                    <Route path="/course/first" element={<FirstPartPage />} />
                     <Route path="/course/:level" element={<LevelSubscriptionGuard><EmailVerificationGate><CourseHomePage /></EmailVerificationGate></LevelSubscriptionGuard>} />
                     <Route path="/course/:level/complete" element={<LevelSubscriptionGuard><EmailVerificationGate><CourseCompletePage /></EmailVerificationGate></LevelSubscriptionGuard>} />
                     <Route path="/course/:level/certificate" element={<LevelSubscriptionGuard><EmailVerificationGate><CourseCertificatePage /></EmailVerificationGate></LevelSubscriptionGuard>} />
@@ -525,31 +534,31 @@ function Shell() {
                       }
                     />
 
-                    {/* Writing — same posture as speaking: the page renders for
-                        signed-in users, the AI cost is gated server-side in
-                        evaluate-writing.mjs (JWT identity + per-tier limits). */}
+                    {/* Writing: the page opens for everybody, a guest's text stays on
+                        the device (WritingRoute). The AI cost is gated server-side
+                        in evaluate-writing.mjs (JWT identity + per-tier limits). */}
                     <Route
                       path="/schreiben"
                       element={
-                        <ProtectedRoute>
+                        <WritingRoute>
                           <EmailVerificationGate>
                             <OnboardingGate>
                               <SchreibenPage />
                             </OnboardingGate>
                           </EmailVerificationGate>
-                        </ProtectedRoute>
+                        </WritingRoute>
                       }
                     />
                     <Route
                       path="/schreiben/:examSlug"
                       element={
-                        <ProtectedRoute>
+                        <WritingRoute>
                           <EmailVerificationGate>
                             <OnboardingGate>
                               <SchreibenPage />
                             </OnboardingGate>
                           </EmailVerificationGate>
-                        </ProtectedRoute>
+                        </WritingRoute>
                       }
                     />
 
@@ -585,6 +594,7 @@ function Shell() {
                     {/* 404 page */}
                     <Route path="*" element={<NotFoundPage />} />
                   </Routes>
+                  </TaskSignupDoor>
                 </Suspense>
                 </main>
                 <OutsideAdmin><CourseReturnBar /></OutsideAdmin>

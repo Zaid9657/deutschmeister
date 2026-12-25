@@ -6,7 +6,9 @@
 // audit's diagnosed cliff, where ~85% of ~170 monthly signups stall. Two
 // messages, once each, per user:
 //
-//   activation_d1 — day 1–2 after signup, zero lessons: Lektion 1 of the free course
+//   activation_d1 — day 1–2 after signup, zero lessons: Lektion 1 of the free
+//                   course, or, for a learner who chose an A2, B1 or B2 exam,
+//                   that exam's free guide (2026-12-25)
 //   activation_d4 — day 4–5, still zero lessons: the one feature worth seeing
 //
 // The windows are chosen to be DISJOINT from the trial sequence's (days 3–4,
@@ -52,6 +54,7 @@ import { unsubscribeSecret, unsubscribeUrl, unsubscribeHeaders } from './_shared
 import { utcDayStart } from './trial-lifecycle.mjs';
 import { continueUrl } from './continue.mjs';
 import { resolveNextPaths, FIRST_STEP_PATH } from './course-reminder.mjs';
+import { EXAM_TRACKS } from './_shared/supportCatalog.mjs';
 
 const supabaseUrl = process.env.SUPABASE_URL || 'https://omqyueddktqeyrrqvnyq.supabase.co';
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -173,6 +176,33 @@ export const TEMPLATES = {
   },
 };
 
+// The first mail for an A2, B1 or B2 exam goal (2026-12-25). Someone who told us
+// they are preparing for telc B1 was invited to "the first Hallo" of A1.1. Their
+// free exam guide is the useful first page: /leitfaden/<slug>/ explains the exam
+// part by part and offers no course (the /pruefung/ hub does, and this mail makes
+// no offer). An A1 goal, no goal, and a key this list does not know keep
+// Lektion 1. English with the same message in German; the guide itself is in
+// German, and the mail says so.
+export const examGoal = (key) => EXAM_TRACKS.find((track) => track.key === key && track.level !== 'A1') || null;
+
+const examGuideTemplate = (exam) => ({
+  subject: `Your free exam guide: ${exam.nameDe}`,
+  ctaHref: `${BASE_URL}/leitfaden/${exam.slug}/`,
+  ctaContent: 'exam-guide',
+  ctaLabel: 'Open the exam guide →',
+  body:
+    P('Hey! Thanks for signing up to DeutschMeister. Here is a good first page for you.') +
+    P(`You chose <strong style="color:${BRAND.ink};">${exam.nameDe}</strong>. Start with the free exam guide. It shows you every part of the exam. The guide is written in German.`) +
+    `<p lang="de" style="margin:0 0 16px;padding:0 0 0 14px;border-left:3px solid ${BRAND.rule};font-size:16px;color:${BRAND.graphite};line-height:1.6;">Sie haben ${exam.nameDe} gewählt. Beginnen Sie mit dem kostenlosen Prüfungsguide. Er zeigt Ihnen alle Teile der Prüfung.</p>` +
+    P(`Not sure where you stand? The <a href="${LEVEL_TEST_HREF}" style="color:${BRAND.siegel};">level test</a> tells you which lesson to start with.`),
+});
+
+/** The template for one learner: the exam guide for an A2–B2 goal in the first mail, else the kind's own. */
+export function templateFor(kind, { examTrack = null } = {}) {
+  const exam = kind === 'activation_d1' ? examGoal(examTrack) : null;
+  return exam ? examGuideTemplate(exam) : TEMPLATES[kind];
+}
+
 // Every link into the site carries the lifecycle UTM tags, so a click reaches
 // dm_attribution as source "email" instead of untracked or a webmail host
 // (docs/tracking-links.md, "Our own email"). The campaign is the kind with
@@ -182,15 +212,15 @@ export const TEMPLATES = {
 // unsubscribe link is never tagged. A `nextStep` button is the signed continue
 // link to `nextPath`, tagged the same way; `now` fixes its expiry for tests.
 // Exported for tests/lifecycle-links.test.mjs.
-export function renderHtml(kind, userId, { nextPath = FIRST_STEP_PATH, now = Date.now() } = {}) {
-  const tpl = TEMPLATES[kind];
+export function renderHtml(kind, userId, { nextPath = FIRST_STEP_PATH, now = Date.now(), examTrack = null } = {}) {
+  const tpl = templateFor(kind, { examTrack });
   const tags = { medium: 'lifecycle', campaign: kind.replaceAll('_', '-') };
   return SHELL({
     heading: tpl.subject,
     body: tpl.body,
     ctaHref: tpl.nextStep
       ? continueUrl(userId, nextPath, { ...tags, content: 'cta' }, { now })
-      : tagEmailLink(tpl.ctaHref, { ...tags, content: 'cta' }),
+      : tagEmailLink(tpl.ctaHref, { ...tags, content: tpl.ctaContent || 'cta' }),
     ctaLabel: tpl.ctaLabel,
     footerHref: tagEmailLink(`${BASE_URL}/`, { ...tags, content: 'footer' }),
     unsubUrl: unsubscribeUrl(userId),
@@ -203,8 +233,8 @@ export function mailItem(kind, recipient, { now = Date.now() } = {}) {
     from: FROM_ADDRESS,
     to: [recipient.email],
     reply_to: 'zaid@deutsch-meister.de',
-    subject: TEMPLATES[kind].subject,
-    html: renderHtml(kind, recipient.id, { nextPath: recipient.nextPath || FIRST_STEP_PATH, now }),
+    subject: templateFor(kind, recipient).subject,
+    html: renderHtml(kind, recipient.id, { nextPath: recipient.nextPath || FIRST_STEP_PATH, now, examTrack: recipient.examTrack }),
     headers: unsubscribeHeaders(unsubscribeUrl(recipient.id)),
   };
 }
@@ -212,8 +242,29 @@ export function mailItem(kind, recipient, { now = Date.now() } = {}) {
 /** The kinds whose button opens the learner's own next step. */
 export const NEXT_STEP_KINDS = Object.freeze(Object.keys(TEMPLATES).filter((kind) => TEMPLATES[kind].nextStep));
 
-/** `recipients` with each one's next step as `nextPath` (trial-lifecycle.mjs withNextPaths). Before the claim; throws on a failed read. */
+/**
+ * `recipients` with the exam goal of those who chose an A2–B2 exam as
+ * `examTrack` (profiles.exam_track, set in the first run or the profile). A
+ * failed read changes nobody: everyone then gets the ordinary first mail, which
+ * is true for them too, and the day's window is not lost.
+ */
+async function withExamTracks(recipients, client) {
+  const { data, error } = await client.from('profiles').select('id, exam_track').in('id', recipients.map((r) => r.id));
+  if (error) {
+    console.error('[activation-lifecycle] exam goals not readable, sending Lektion 1 to all:', error.message);
+    return recipients;
+  }
+  const goals = new Map((data || []).filter((row) => examGoal(row.exam_track)).map((row) => [row.id, row.exam_track]));
+  return goals.size === 0 ? recipients : recipients.map((r) => (goals.has(r.id) ? { ...r, examTrack: goals.get(r.id) } : r));
+}
+
+/**
+ * `recipients` with the page each one's mail opens, resolved before the claim:
+ * the next step as `nextPath` for a `nextStep` kind (trial-lifecycle.mjs
+ * withNextPaths; throws on a failed read), the exam goal for the first mail.
+ */
 export async function withNextPaths(kind, recipients, client = supabase) {
+  if (kind === 'activation_d1' && recipients.length > 0) return withExamTracks(recipients, client);
   if (!NEXT_STEP_KINDS.includes(kind) || recipients.length === 0) return recipients;
   const paths = await resolveNextPaths(client, recipients.map((r) => r.id));
   return recipients.map((r) => ({ ...r, nextPath: paths.get(r.id) || FIRST_STEP_PATH }));

@@ -20,9 +20,9 @@ export default function LangToggle({ className = '' }) {
     <div data-language-picker
       role="group"
       aria-label={t('lang.label', lang)}
-      className={`inline-flex shrink-0 items-center rounded-pill border border-rule bg-white p-0.5 ${className}`}
+      className={`inline-flex shrink-0 items-center rounded-pill border border-rule bg-white ${className}`}
     >
-      <Languages className="ml-1.5 h-3.5 w-3.5 text-graphite" aria-hidden="true" />
+      <Languages className="me-1 ms-2.5 h-4 w-4 text-graphite max-sm:hidden" aria-hidden="true" />
       {(review ? [...LESSON_LANGS, 'ar'] : LESSON_LANGS).map((code) => {
         const on = (arabic ? 'ar' : lang) === code;
         return (
@@ -31,7 +31,7 @@ export default function LangToggle({ className = '' }) {
             type="button"
             onClick={() => arabic || code === 'ar' ? window.dmSelectLanguage(code) : setLang(code)}
             aria-pressed={on}
-            className={`min-h-[1.75rem] min-w-[2rem] rounded-pill px-2 py-1 font-data text-[0.6875rem] font-bold uppercase tracking-[0.08em] transition-colors duration-100 motion-reduce:transition-none ${
+            className={`min-h-11 min-w-11 rounded-pill px-1.5 font-data text-xs font-bold uppercase tracking-[0.02em] sm:px-2 sm:tracking-[0.08em] transition-colors duration-100 motion-reduce:transition-none ${
               on ? 'bg-siegel text-white' : 'text-graphite hover:text-siegel-deep'
             }`}
           >

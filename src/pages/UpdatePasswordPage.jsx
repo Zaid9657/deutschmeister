@@ -15,7 +15,7 @@ import Logo from '../components/Logo';
 // The playbook form field (docs/design/playbook.md §1), with room for the
 // leading icon. The focus ring comes from the global *:focus-visible rule.
 const FIELD =
-  'w-full rounded-clay border border-rule bg-white py-3 pl-12 pr-4 text-ink placeholder:text-graphite focus:border-siegel transition-colors';
+  'w-full rounded-clay border border-rule bg-white py-3 ps-12 pe-4 text-base text-ink placeholder:text-graphite focus:border-siegel transition-colors';
 const TEXT_LINK = 'font-bold text-siegel transition-colors hover:text-siegel-deep';
 
 // Who this page may change the password of. It used to accept a new password
@@ -194,7 +194,7 @@ const UpdatePasswordPage = () => {
                   {t('auth.newPassword')}
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-graphite" aria-hidden="true" />
+                  <Lock className="absolute start-4 top-1/2 -translate-y-1/2 w-5 h-5 text-graphite" aria-hidden="true" />
                   <input
                     id="new-password"
                     type={showPassword ? 'text' : 'password'}
@@ -203,13 +203,13 @@ const UpdatePasswordPage = () => {
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     minLength={6}
-                    className={`${FIELD} pr-12`}
+                    className={`${FIELD} pe-12`}
                     placeholder="At least 6 characters"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-graphite transition-colors hover:text-siegel-deep"
+                    className="absolute end-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-graphite transition-colors hover:text-siegel-deep"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
@@ -223,7 +223,7 @@ const UpdatePasswordPage = () => {
                   {t('auth.confirmPassword')}
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-graphite" aria-hidden="true" />
+                  <Lock className="absolute start-4 top-1/2 -translate-y-1/2 w-5 h-5 text-graphite" aria-hidden="true" />
                   <input
                     id="confirm-password"
                     type={showPassword ? 'text' : 'password'}

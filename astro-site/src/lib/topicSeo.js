@@ -1492,7 +1492,7 @@ export const TOPIC_SEO = {
       },
       {
         "q": "Are German -ung nouns always feminine?",
-        "a": "Yes, without exception. die Entwicklung, die Hoffnung, die Überraschung, die Bedeutung, die Erklärung and die Lösung are all feminine. The suffix attaches to a verb stem and names the action or its result, so it is one of the most reliable gender rules in the whole language."
+        "a": "Nouns with the ending -ung are always feminine: die Entwicklung, die Hoffnung, die Überraschung, die Bedeutung, die Erklärung and die Lösung. The ending attaches to a verb stem and names the action or its result, so it is one of the most reliable gender rules in the whole language. In der Sprung or der Schwung, -ung is not an ending but part of the stem."
       },
       {
         "q": "When should you use nominalization in German?",

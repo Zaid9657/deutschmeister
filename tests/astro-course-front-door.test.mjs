@@ -54,6 +54,9 @@ function destination(href) {
   }
   return href;
 }
+// The free first part of a course from A2.1 (src/data/firstParts.js) is a door of its own: a button that
+// names the part opens the part, through the one function that knows its address.
+const isFirstPart = ({ href, text }) => /first part/i.test(text) && /^firstPartHref\([\w.]*level\)$/.test(href);
 
 // <a … href="…" | href={`…`} | href={…} …>text</a>
 const ANCHOR = /<a\b[^>]*?\bhref=(?:"([^"]*)"|\{`([^`]*)`\}|\{([^}]*)\})[^>]*>([\s\S]*?)<\/a>/g;
@@ -80,9 +83,12 @@ test('every "start free" CTA on the Astro site opens the course, never the gramm
       const { text } = anchor;
       const href = destination(anchor.href);
       assert.doesNotMatch(href, /\/grammar\//, `${page}: "${text}" points at the grammar index (${href})`);
-      if (isTrialSignup({ href, text })) continue;
+      if (isTrialSignup({ href, text }) || isFirstPart({ href, text })) continue;
       if (page === 'astro-site/src/pages/index.astro') {
         assert.equal(href, '/course/a1.1/l/1', 'the homepage starts the first guided lesson directly');
+      } else if (/lesson 1/i.test(text) && href === '/course/a1.1/l/1') {
+        // A button that names the lesson opens the lesson, not the course page above it.
+        continue;
       } else assert.match(href, COURSE_DOOR, `${page}: "${text}" must open /course/a1.1 (got ${href})`);
       assert.doesNotMatch(href, /\/$/, `${page}: "${text}" — SPA route, no trailing slash (${href})`);
     }
@@ -101,7 +107,7 @@ test('the known front-door CTAs still exist (the scan is not vacuous)', () => {
     'astro-site/src/pages/courses/[level].astro': 1,
   };
   const template = readFileSync(join(PAGES, 'courses', '[level].astro'), 'utf8');
-  assert.equal((template.match(/<PurchaseDoor level=\{level\}/g) || []).length, 3, 'A1 hero and closing doors plus the higher-level hero use PurchaseDoor');
+  assert.equal((template.match(/<PurchaseDoor level=\{level\}/g) || []).length, 4, 'the hero and the closing door of both kinds of course page use PurchaseDoor');
   for (const [page, count] of Object.entries(expected)) {
     const anchors = byPage.get(page) ?? [];
     assert.ok(anchors.length >= count, `${page}: expected ≥${count} free-Lektion CTA(s), found ${anchors.length}`);

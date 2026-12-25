@@ -108,6 +108,30 @@ test('an owner gets Open instead of Buy; the levels they do not own keep Buy', a
   assert.equal(continueLink(pricingA21), undefined, 'and no access to it, so no continue link');
 });
 
+test('the course page shows its price to everybody but the person who owns the course', async () => {
+  const offer = () => {
+    const price = new FakeElement('p', { 'data-buyer-only': '' });
+    const other = new FakeElement('a', { href: '/level-test/' });
+    const box = new FakeElement('aside', { 'data-course-offer': '' }, [price, door('a1.2', [buyButton('course_a1_2')]), other]);
+    return { box, price, other };
+  };
+  for (const [name, who, shown] of [
+    ['owner', { snapshot: snap(ENDED, [{ product_key: 'course_a1_2' }]) }, false],
+    ['owner of another course', { snapshot: snap(ENDED, [{ product_key: 'course_a2_1' }]) }, true],
+    ['old subscriber, who has not bought it', { snapshot: snap(PRO) }, true],
+    ['refunded', { snapshot: snap(ENDED, [{ product_key: 'course_a1_2', status: 'refunded' }]) }, true],
+    ['visitor', { signedIn: false, snapshot: { signedIn: false } }, true],
+    ['account that could not be read', { snapshot: new Error('offline') }, true],
+  ]) {
+    const { box, price, other } = offer();
+    await runCourseCheckout({ body: new FakeElement('body', {}, [box]), ...who }).settle();
+    assert.equal(box.children.includes(price), shown, name);
+    assert.ok(box.children.includes(other), `${name}: everything else stays`);
+  }
+  const page = readFileSync(new URL('../astro-site/src/pages/courses/[level].astro', import.meta.url), 'utf8');
+  assert.equal(page.match(/<CoursePrice level=\{level\} stacked/g).length, page.match(/data-buyer-only><CoursePrice level=\{level\} stacked/g).length, 'every price of the page is marked');
+});
+
 test('a retired course_a1 owner gets Open for A1.1 and A1.2', async () => {
   const a11 = door('a1.1', [new FakeElement('a', { href: '/course/a1.1' })]);
   const a12 = door('a1.2', [buyButton('course_a1_2')]);

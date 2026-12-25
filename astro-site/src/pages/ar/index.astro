@@ -1,10 +1,13 @@
 ---
 import FreeLibrary from '../../components/concept/FreeLibrary.astro';
+import HomeDoors from '../../components/concept/HomeDoors.astro';
 import Layout from '../../layouts/Layout.astro';
 import CoursePrice from '../../components/CoursePrice.astro';
 import { PRICE_TAX_NOTE_AR } from '../../data/pricing.js';
 import { FREE_LEKTION_LABEL, FREE_LEVEL_LABEL, PROMISE_START_AR, COURSE_PAYMENT_REASSURANCE_AR } from '../../data/marketing.js';
 import { onsiteHref } from '../../lib/onsiteLinks.js';
+import AnaHero from '../../components/story/AnaHero.astro';
+import AnaLine from '../../components/story/AnaLine.astro';
 import '../../styles/global.css';
 
 const title = 'تعلّم الألمانية: من أين البداية؟ | DeutschMeister';
@@ -15,12 +18,13 @@ const signupHref = onsiteHref('signup', 'ar-home', 'steps');
   <section class="c4-wrap c4-ar-start" aria-labelledby="ar-title">
     <h1 id="ar-title">تعلّم الألمانية: من أين البداية؟</h1>
     <p>تخيّل أنّك وصلت إلى بريمن. كيف تعرّف عن نفسك بالألمانية؟ استمع إلى آنا، واكتب جملتك الأولى، وتحقّق من الإجابة.</p>
+    <div class="ana-ar-art"><AnaHero /></div>
     <ol class="c4-ar-steps">
       <li>
         <p>البداية مع <bdi dir="ltr">{FREE_LEKTION_LABEL}</bdi> من <bdi dir="ltr">{FREE_LEVEL_LABEL}</bdi> مجانًا، دون حساب.</p>
         <a href="/course/a1.1/l/1" class="c4-button" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="ar-hero">ابدأ الدرس الأول مجاناً ←</a>
         <a href="/level-test/" class="c4-text-link">اختبر مستواك</a>
-        <a href="/course/a1.1" class="c4-button c4-button-coral" data-auth-only data-continue-course style="display:none">متابعة التعلّم</a>
+        <a href="/course/a1.1" class="c4-button" data-auth-only data-continue-course style="display:none">متابعة التعلّم</a>
       </li>
       <li><a href={signupHref} data-anon-only class="c4-text-link">إنشاء حساب مجاني لحفظ تقدّمك.</a></li>
       <li>
@@ -35,6 +39,8 @@ const signupHref = onsiteHref('signup', 'ar-home', 'steps');
     <p>{COURSE_PAYMENT_REASSURANCE_AR}</p></details>
     <a href="/" lang="en" hreflang="en" dir="ltr" class="c4-text-link">English</a>
   </section>
+  <AnaLine lang="ar" offer={false} />
+  <HomeDoors arabic />
   <FreeLibrary arabic />
 </Layout>
 
@@ -43,4 +49,8 @@ const signupHref = onsiteHref('signup', 'ar-home', 'steps');
 .c4-ar-start .c4-ar-steps li:first-child .c4-text-link{display:inline-flex;margin-inline-start:1rem}
 .c4-ar-start .c4-ar-steps li:last-child{background:theme('colors.siegel.wash');border-radius:1rem;padding:.9rem 1.3rem;margin-top:1rem}
 .c4-ar-start summary{color:theme('colors.siegel.DEFAULT');font-weight:bold;cursor:pointer;padding:.6rem 0}
+</style>
+
+<style>
+.ana-ar-art { height: clamp(190px, 50vw, 330px); margin-block: 1.25rem; border-radius: 1.25rem; overflow: hidden; }
 </style>

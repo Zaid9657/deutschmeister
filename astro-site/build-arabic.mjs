@@ -5,7 +5,9 @@ import { dirname } from 'node:path';
 import { coursePriceLine, coursePriceFallback } from '../src/data/pricing.js';
 import { stampSitemap } from '../scripts/sitemap-lastmod.mjs';
 import { arabicJsonLd, readJsonLd, scriptJson } from './arabic-jsonld.mjs';
+import { arabicHref } from './arabic-links.mjs';
 import { itemsOf, itemProblems, arabicItemProblems } from '../scripts/structured-data-guard.mjs';
+import { fold } from './arabic-leftovers.mjs';
 
 const read = file => readFileSync(file, 'utf8');
 const save = (file, data) => {
@@ -24,6 +26,22 @@ const catalogs = readdirSync('translations').filter(f => f.endsWith('.json')).so
 const load = f => JSON.parse(read('translations/' + f));
 const manual = Object.assign(Object.create(null), ...catalogs.filter(f => !['choice-labels.json','graded.json','feedback.json'].includes(f) && !f.startsWith('reviewed-') && !f.startsWith('a11-') && !f.startsWith('level-')).map(load));
 const tableTerms = load('snapshot/tables.json');
+// Whole sentences for paragraphs that RichText.astro prints with bold words inside, and
+// the English notes that stand in elements marked as German (arabic-leftovers.mjs says why).
+const byFold = catalog => new Map(Object.entries(catalog).map(([key, value]) => [fold(key), value]));
+const sentences = byFold(load('snapshot/sentences.json'));
+const germanMarked = byFold(load('snapshot/german-marked.json'));
+const textOf = n => n.value ?? (n.childNodes || []).map(textOf).join('');
+// A column headed "English" is Arabic on these pages. It keeps its name only where it shows
+// the English articles themselves ("a / an", "the (one word)") beside the German ones.
+function showsEnglishArticles(th) {
+  const headings = th.parentNode.childNodes.filter(c => c.tagName === 'th');
+  let table = th.parentNode;
+  while (table && table.tagName !== 'table') table = table.parentNode;
+  const rows = [];
+  (function collect(n) { if (n?.tagName === 'tr') rows.push(n); else (n?.childNodes || []).forEach(collect); })(table);
+  return rows.some(tr => /^(the|a ?\/ ?an)( \(|$)/.test(normalize(textOf(tr.childNodes.filter(c => c.tagName === 'td')[headings.indexOf(th)] || {}))));
+}
 const choices = load('choice-labels.json');
 const course = load('courses.json');
 const prices = {};
@@ -43,7 +61,8 @@ const guideTerms = {
 const guideExamples = {
   '/leitfaden/goethe-b1-writing-examples/': {dir:'dir','Hast du':'Hast du',und:'und',Schreiben:'Schreiben'},
   '/leitfaden/goethe-b1-speaking-presentation/': {Sprechen:'Sprechen'},
-  '/leitfaden/telc-b1-brief-beschwerde/': {nicht:'غير'}
+  '/leitfaden/telc-b1-brief-beschwerde/': {nicht:'غير'},
+  '/leitfaden/goethe-a2/': {erreichen:'إجمالًا'}
 };
 const levels = Object.fromEntries(catalogs.filter(f => f.startsWith('level-')).map(f => [f.slice(6,-5),load(f)]));
 function disclose(n) {
@@ -62,13 +81,6 @@ function set(n, k, v) {
   n.attrs.push({ name:k, value:v });
 }
 const origin = 'https://deutsch-meister.de';
-function link(href) {
-  if (!href?.startsWith('/') || href.startsWith('//') || href.startsWith('/ar/')) return href;
-  const url = new URL(href, origin);
-  if (routes.has(url.pathname)) return '/ar' + href;
-  if (!/\.|^\/api\//.test(url.pathname.replace(/[ab][12]\.[12]/g,''))) url.searchParams.set('ui','ar');
-  return url.pathname + url.search + url.hash;
-}
 function page(file) {
   const path = route(file);
   const doc = parse(read('astro-site/dist/' + file));
@@ -80,7 +92,9 @@ function page(file) {
     if (!k) return s;
     const local = path.startsWith('/leitfaden/') ? {...guideTerms,...guideExamples[path]} : scoped[path] || levels[path.split('/')[2]];
     const special = local && Object.hasOwn(local,k) && local[k];
-    const term = german ? (k === '(blank)' ? manual[k] : path.startsWith('/courses/') && Object.hasOwn(course,k) && course[k]) : special || manual[k];
+    const grammar = path.startsWith('/grammar/');
+    const term = german ? (k === '(blank)' ? manual[k] : grammar ? germanMarked.get(fold(k)) : path.startsWith('/courses/') && Object.hasOwn(course,k) && course[k])
+      : grammar && sentences.get(fold(k)) || special || manual[k];
     const reviewed = !german && useReviewed && !scoped[path] && secondaryCatalog[k];
     if (term || reviewed) {
       row[term ? 'manual':'reviewed']++;
@@ -105,16 +119,33 @@ function page(file) {
       const cell = n.parentNode;
       const text = normalize(n.value);
       if (path.startsWith('/grammar/') && ['td','th'].includes(cell.tagName) && !german) {
+        // The cells below it are Arabic on this page, no longer English.
+        if (cell.tagName === 'th' && /^Englis(h|ch)$/.test(text) && !showsEnglishArticles(cell)) { n.value = 'العربية'; row.manual++; return; }
+        // "you" is one word in English; the row says whether one person or several are meant.
+        if (text === 'you/you/to you' && textOf(cell.parentNode).trim().startsWith('ihr')) { n.value = 'أنتم، إيّاكم، لكم'; row.manual++; return; }
         const gloss = (attr(cell,'class') || '').includes('italic');
         const terms = gloss ? tableTerms.meaning : tableTerms.label;
         if (Object.hasOwn(terms,text)) { n.value = terms[text]; row.manual++; return; }
-        if (!gloss && /^(von|man|am|und|oder|in)$/.test(text)) return;
+        if (!gloss && /^(von|man|am|und|oder|in)$/.test(text) && !(scoped[path] && Object.hasOwn(scoped[path],text))) return;
         if (!gloss && /^(maskulin|feminin): /.test(text)) {
           n.value = text.replace(/^(maskulin|feminin)/, word => terms[word]);
           return;
         }
       }
-      n.value = translate(n.value,german);
+      const before = n.value;
+      n.value = translate(before,german);
+      if (n.value !== before && !german) {
+        // German opens with a comma or a dash where Arabic opens with a word, and the other
+        // way round: the space beside a link or bold word follows the Arabic sentence.
+        const at = cell.childNodes.indexOf(n);
+        const left = cell.childNodes[at-1], right = cell.childNodes[at+1];
+        const inline = x => ['a','strong','em','b'].includes(x?.tagName);
+        if (inline(left)) {
+          if (/^\s+[،؛؟.]/.test(n.value)) n.value = n.value.trimStart();
+          else if (/^[ء-ي]/.test(n.value)) n.value = ' ' + n.value;
+        }
+        if (inline(right) && /[،؛؟.:]$/.test(n.value)) n.value += ' ';
+      }
       return;
     }
     if (['style','script','svg','code','template','textarea'].includes(tag)) return;
@@ -138,6 +169,8 @@ export default el => (component, props, slots, options) =>
       return;
     }
     if (tag === 'html') { set(n,'lang','ar'); set(n,'dir','rtl'); }
+    // The site's own words, in German on a German page: translated like the rest, not taught.
+    else if (attr(n,'data-ui-text') !== undefined) { set(n,'lang','ar'); set(n,'dir','rtl'); }
     else if (attr(n,'lang') === 'de' || (tag === 'div' && n.parentNode?.tagName === 'figure' && path.startsWith('/leitfaden/'))) {
       german = true;
       set(n,'lang','de'); set(n,'dir','ltr');
@@ -147,7 +180,7 @@ export default el => (component, props, slots, options) =>
       n.childNodes[0].value = lang === 'de' ? 'Deutsch' : 'English';
       return;
     }
-    if (tag === 'a' && attr(n,'href')) set(n,'href',link(attr(n,'href')));
+    if (tag === 'a' && attr(n,'href')) set(n,'href',arabicHref(attr(n,'href'),routes));
     if (tag === 'option' && attr(n,'value') === undefined) set(n,'value', normalize(n.childNodes[0]?.value || ''));
     if (tag === 'link' && attr(n,'rel') === 'canonical') set(n,'href',origin + '/ar' + path);
     if (tag === 'meta') {
@@ -156,6 +189,8 @@ export default el => (component, props, slots, options) =>
       if (key === 'og:locale') set(n,'content','ar_AR');
       if (/^(?:(?:og|twitter):)?(?:title|description|image:alt)$/.test(key)) set(n,'content',translate(attr(n,'content') || ''));
     }
+    // A drawn arrow after a link or between two boxes points the way the page reads: left.
+    if (attr(n,'aria-hidden') === 'true' && n.childNodes?.length === 1 && n.childNodes[0].value?.trim() === '→') n.childNodes[0].value = '←';
     for (const a of n.attrs || []) {
       if (['aria-label','alt','placeholder','title'].includes(a.name)) a.value = translate(a.value);
       if (a.name === 'data-price-language') a.value = 'ar';
@@ -164,7 +199,8 @@ export default el => (component, props, slots, options) =>
     const level = attr(n,'data-course-price-display');
     if (level) {
       const ar = coursePriceLine(level,builtAt,'ar');
-      const full = course[coursePriceLine(level,builtAt,'en')];
+      // Every amount after the first is one left-to-right unit too, so its euro sign stays put.
+      const full = course[coursePriceLine(level,builtAt,'en')]?.replace(/(?<!^)€[\d.,]*\d/g, m => '\u2066'+m+'\u2069');
       if (full) prices[ar] = full;
       const fallback = n.childNodes.find(c => attr(c,'data-price-fallback') !== undefined);
       const tpl = n.childNodes.find(c => c.tagName === 'template');
@@ -173,6 +209,17 @@ export default el => (component, props, slots, options) =>
       return;
     }
     if (n.childNodes) n.childNodes = n.childNodes.filter(child => attr(child,'aria-label') !== 'Language information');
+    // One sentence, one translation: a bold word inside it must not cut it into pieces.
+    if (path.startsWith('/grammar/') && n.childNodes?.some(c => c.tagName === 'strong') &&
+        n.childNodes.every(c => c.nodeName === '#text' || (c.tagName === 'strong' && attr(c,'class') === 'font-semibold'))) {
+      const whole = (german ? germanMarked : sentences).get(fold(textOf(n)));
+      if (whole) {
+        row.manual++;
+        n.childNodes = [{ nodeName:'#text', value:whole, parentNode:n }];
+        if (german) { set(n,'lang','ar'); set(n,'dir','rtl'); }
+        return;
+      }
+    }
     for (const child of n.childNodes || []) walk(child,german);
     if (n.childNodes && tag !== 'astro-island') {
       const elements = n.childNodes.filter(c => c.tagName);
@@ -236,7 +283,9 @@ const client = Object.assign(Object.create(null), ...catalogs.filter(f => /^revi
 const common = Object.assign(Object.create(null), ...['home','courses','legal','start'].map(n => load(n+'.json')));
 const grammar = Object.assign(Object.create(null), common, load('grammar-ui.json'), load('grammar.json'), load('reviewed-exercises.json'), load('feedback.json'), load('published.json'), load('graded.json'));
 function writeClient(name, dict, glossaries = {}) {
-  save('dist/arabic-'+name+'.js','window.dmArabic=' + JSON.stringify({ routes:[...routes], choices:name==='grammar' ? load('choice-labels.json') : {}, manual:{...dict,...prices}, scoped:glossaries }) + ';');
+  // Questions of the live exercises whose text is English although the player marks it German.
+  const german = name === 'grammar' ? { german:load('snapshot/german-marked.json') } : {};
+  save('dist/arabic-'+name+'.js','window.dmArabic=' + JSON.stringify({ routes:[...routes], choices:name==='grammar' ? load('choice-labels.json') : {}, manual:{...dict,...prices}, scoped:glossaries, ...german }) + ';');
 }
 writeClient('data',client);
 writeClient('static',common);

@@ -171,7 +171,7 @@ export const telcB1Form2Mock = {
       title: 'Hörverstehen',
       minutes: 15,
       instructions:
-        'Zwei Hörübungen mit Muttersprachler-Dialogen auf B1-Niveau. Sie können jede Aufnahme wie in der Prüfung nur begrenzt oft abspielen.',
+        'Zwei Hörübungen mit Dialogen auf B1-Niveau. Sie können jede Aufnahme wie in der Prüfung nur begrenzt oft abspielen.',
       parts: [
         {
           // B1.1 exercises 5 and 6 (Reiseplanung; Nachrichten und Medien): the

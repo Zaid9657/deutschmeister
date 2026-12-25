@@ -6,6 +6,8 @@ import Motion from '../components/concept/Motion.astro';
 import '../styles/concept4.css';
 import { onsiteHref, surfaceForPath } from '../lib/onsiteLinks.js';
 import { STATIONS, FREE_COURSE_HREF } from '../data/offers.js';
+import { courseNames } from '../../../src/data/courseNames.js';
+import { STEP1_FOOTER, STEP1_WELCOME, step1Home, isBuyingPage } from '../data/step1germany.js';
 import 'atropos/css';
 import '../styles/showtime.css';
 import '../styles/linie.css';
@@ -16,6 +18,8 @@ export interface Props {
   canonical?: string;
   ogType?: string;
   ogImage?: string;
+  /** What the share picture shows; needed whenever a page brings its own. */
+  ogImageAlt?: string;
   jsonLd?: object | object[];
   noindex?: boolean;
   keywords?: string;
@@ -35,6 +39,7 @@ const {
   canonical,
   ogType = 'website',
   ogImage = 'https://deutsch-meister.de/og-image.png',
+  ogImageAlt = 'The Meister-Siegel seal beside the words “Learn German grammar, listening and speaking — A1 to B2”',
   jsonLd,
   noindex = false,
   keywords,
@@ -73,9 +78,14 @@ const navItems = NAV_GROUPS.flatMap((g) => g.items);
 // up from the nav. Other pages explicitly distinguish this free entry from a purchase.
 const surface = surfaceForPath(Astro.url.pathname);
 const navSignupHref = surface ? onsiteHref('signup', surface, 'nav') : '/signup?entry=free';
-// v3 chrome ("Die Linie"): Courses and Pricing sit in the bar itself — the two
-// doors a buyer looks for — and leave their groups so no link appears twice.
-const PROMOTED = ['ai-practice', 'how-it-works', 'pricing'];
+// v3 chrome ("Die Linie"): Courses, Pricing and Exams sit in the bar and on the first
+// level of the phone menu — the doors a buyer and an exam candidate look for — and
+// leave their groups so no link appears twice.
+const PROMOTED = ['ai-practice', 'how-it-works', 'pricing', 'pruefung'];
+const libraryHref = lang === 'ar' ? '/ar/#free-library' : '/#free-library';
+const libraryLabel = lang === 'ar' ? 'المكتبة المجانية' : 'Free library';
+const libraryLang = lang === 'ar' ? 'ar' : 'en';
+const onCatalogue = Astro.url.pathname === '/courses/';
 const promoted = PROMOTED.map((key) => navItems.find((i) => i.key === key)).filter(Boolean);
 const navGroups = NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => !PROMOTED.includes(i.key)) })).filter((g) => g.items.length);
 const night = false;
@@ -84,6 +94,11 @@ const themeColor = night ? nacht.DEFAULT : color.paper;
 // Token values for the two inline scripts below (they cannot import modules):
 // one place, so the course return bar never carries its own hex again.
 const rootVars = `:root{--dm-siegel:${color.siegel};--dm-siegel-edge:${color.siegelEdge};--dm-edge:${color.edge};--dm-graphite:${color.graphite};--dm-linie:${linie.DEFAULT};--dm-nacht:${nacht.DEFAULT}}`;
+// The sister site (src/data/step1germany.js): the welcome for its readers, and one footer line that
+// stays off the pages that sell something.
+const welcome = STEP1_WELCOME[lang] ?? STEP1_WELCOME.en;
+const welcomeUi = lang === 'ar' ? '?ui=ar' : ''; // the generated Arabic pages get theirs from arabic-links.mjs
+const sisterLine = isBuyingPage(Astro.url.pathname) ? null : STEP1_FOOTER[lang] ?? STEP1_FOOTER.en;
 const authAttrs = (item) =>
   item.auth === 'authed'
     ? { 'data-auth-only': '', style: 'display:none' }
@@ -127,7 +142,7 @@ const authAttrs = (item) =>
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The Meister-Siegel seal beside the words “Learn German grammar, listening and speaking — A1 to B2”" />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta property="og:site_name" content="DeutschMeister" />
     <meta property="og:locale" content={lang === 'ar' ? 'ar_AR' : lang === 'de' ? 'de_DE' : 'en_US'} />
     <meta property="og:locale:alternate" content={lang === 'de' ? 'en_US' : 'de_DE'} />
@@ -169,39 +184,56 @@ const authAttrs = (item) =>
     <nav class="c4-site-nav" aria-label="Main" data-ground="paper" lang="en" dir="ltr">
       <div class="c4-wrap c4-nav-inner">
         <a href="/" class="c4-brand" aria-label="DeutschMeister home"><span class="c4-brand-mark" aria-hidden="true">DM</span><span>DeutschMeister</span></a>
-        <a class="c4-library-link" href={lang === 'ar' ? '/ar/#free-library' : '/#free-library'} lang={lang === 'ar' ? 'ar' : 'en'}>{lang === 'ar' ? 'المكتبة المجانية' : 'Free library'}</a>
+        {/* On a phone the bar carries the site's name; this door sits in the menu there. */}
+        <a class="c4-library-link c4-library-wide" href={libraryHref} lang={libraryLang}>{libraryLabel}</a>
         <div class="c4-desktop-nav">
           <details class="c4-nav-dropdown"><summary>Courses <span aria-hidden="true">⌄</span></summary><div class="c4-dropdown-panel"><a href="/courses/">All courses →</a>{navGroups.map((group) => <div><p>{group.labelEn}</p>{group.items.filter((i) => i.key !== 'courses').map((item) => <a href={item.href} {...authAttrs(item)}>{item.labelEn}</a>)}</div>)}</div></details>
           {promoted.map((item) => <a href={item.href} {...authAttrs(item)} aria-current={Astro.url.pathname === item.href ? 'page' : undefined}>{item.labelEn}</a>)}
         </div>
         <a href="/ar/" lang="ar" hreflang="ar" class="c4-language-link" aria-current={lang === 'ar' ? 'page' : undefined}>العربية</a>
-        {Astro.url.pathname === '/courses/' ? (
-          <a class="c4-button library-home" href="/dashboard">My courses</a>
-        ) : <div class="c4-nav-account">
+        {/* Only a signed-in visitor has courses to go back to: the catalogue shows a guest the usual doors. */}
+        {onCatalogue && <a class="c4-button library-home" data-auth-only style="display:none" href="/dashboard">My courses</a>}
+        <div class="c4-nav-account">
           <a href="/login" data-anon-only data-login-next>Log in</a>
           <a href={FREE_COURSE_HREF} data-anon-only class="c4-button" data-track="course_selected" data-track-level="a1.1" data-track-surface="nav">Start Learning</a>
-          <a href={FREE_COURSE_HREF} data-auth-only data-continue-course style="display:none" class="c4-button">Continue learning</a>
-          <a href="/pricing/" data-upgrade style="display:none">Upgrade</a>
-        </div>}
+          {!onCatalogue && <>
+            <a href={FREE_COURSE_HREF} data-auth-only data-continue-course style="display:none" class="c4-button">Continue learning</a>
+            <a href="/pricing/" data-upgrade style="display:none">Upgrade</a>
+          </>}
+        </div>
         <details class="c4-mobile-menu"><summary aria-label="Menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg></summary><div class="c4-mobile-panel">
           <a href="/courses/" class="c4-menu-heading">Courses</a>
-          <ol class="c4-mobile-levels" aria-label="Courses by level">{STATIONS.map((st) => <li><a href={st.coursePage}><strong>{st.code}</strong><span>{st.status === 'building' ? 'Coming next' : st.level === 'a1.1' ? 'Lektion 1 free' : 'Course'}</span></a></li>)}</ol>
+          <ol class="c4-mobile-levels" aria-label="Courses by level">{STATIONS.map((st) => <li><a href={st.coursePage}><strong>{st.code}</strong><span>{st.status === 'building' ? 'Coming next' : st.level === 'a1.1' ? 'Lesson 1 free' : courseNames[st.level].name}</span></a></li>)}</ol>
           {promoted.map((item) => <a href={item.href} {...authAttrs(item)}>{item.labelEn}</a>)}
+          <a href={libraryHref} lang={libraryLang} class="c4-library-item">{libraryLabel}</a>
           <details><summary>More ways to learn</summary>{navItems.filter((item) => !PROMOTED.includes(item.key) && item.key !== 'courses').map((item) => <a href={item.href} {...authAttrs(item)}>{item.labelEn}</a>)}</details>
-          <a href={FREE_COURSE_HREF} data-anon-only class="c4-button c4-button-coral">Try A1.1 Lektion 1 free →</a><a href={FREE_COURSE_HREF} data-auth-only data-continue-course style="display:none" class="c4-button">Continue learning →</a>
+          <a href={FREE_COURSE_HREF} data-anon-only class="c4-button">Try A1.1 lesson 1 free →</a><a href={FREE_COURSE_HREF} data-auth-only data-continue-course style="display:none" class="c4-button">Continue learning →</a>
           <a href={navSignupHref} data-anon-only>Create a free account</a><a href="/pricing/" data-upgrade style="display:none">Upgrade</a><a href="/login" data-anon-only data-login-next>Log in</a><a href={SUPPORT_LINK.href}>{SUPPORT_LINK.labelEn}</a>
         </div></details>
       </div>
     </nav>
     <script is:inline>
       // A same-document jump must also dismiss any menu covering the section.
-      document.querySelector('.c4-library-link')?.addEventListener('click', function () {
-        document.querySelectorAll('.c4-site-nav details[open]').forEach(function (menu) { menu.open = false; });
+      document.querySelectorAll('.c4-library-link, .c4-library-item').forEach(function (door) {
+        door.addEventListener('click', function () {
+          document.querySelectorAll('.c4-site-nav details[open]').forEach(function (menu) { menu.open = false; });
+        });
       });
     </script>
 
     <!-- Page content -->
     <main id="main" class="pt-[calc(4rem+env(safe-area-inset-top))]">
+      <!-- Readers sent by step1germany.com carry its label in the address. The line is in every page and
+           shown only to them, before the first paint: nobody else sees it or gets a layout shift, and
+           nothing is stored. -->
+      <div data-step1-welcome style="display:none" class="border-b border-rule bg-siegel-wash">
+        <p class="c4-wrap py-3 text-sm leading-relaxed text-ink [&>a]:font-bold [&>a]:text-siegel-deep [&>a]:underline [&>a]:underline-offset-2">{welcome.hello} <a href={`/level-test/${welcomeUi}`}>{welcome.test}</a>{welcome.or} <a href={`/course/a1.1/l/1${welcomeUi}`}>{welcome.lesson}</a>.</p>
+      </div>
+      <script is:inline>
+        if (new URLSearchParams(location.search).get('utm_source') === 'step1germany') {
+          document.querySelector('[data-step1-welcome]').style.display = '';
+        }
+      </script>
       <slot />
     </main>
 
@@ -216,6 +248,7 @@ const authAttrs = (item) =>
           {item.key === 'telegram' && <><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></>}
         </svg></a></li>)}</ul>
       </div>
+      {sisterLine && <p class="c4-wrap c4-footer-sister" lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-ui-text><a href={step1Home(lang)} target="_blank" rel="noopener">{sisterLine}</a></p>}
       <div class="c4-wrap c4-footer-legal">{LEGAL_LINKS.map((item) => <a href={item.href}>{item.labelEn}</a>)}<span>© {new Date().getFullYear()} DeutschMeister</span></div>
     </footer>
     <!-- Language: the SPA navbar's EN/DE toggle stores `dm_lang`, but these
@@ -322,7 +355,7 @@ const authAttrs = (item) =>
           var sitePath = function (p) { return typeof p === 'string' && /^\/(?![\/\\])/.test(p) ? p : null; };
           var home = sitePath(ctx.homeHref) || '/course/' + ctx.level;
           var returnTo = sitePath(ctx.returnTo);
-          var KEY = 'background:var(--dm-siegel);color:white;font-weight:700;font-size:.875rem;padding:.5rem 1rem;border-radius:.75rem;text-decoration:none;border:1px solid transparent;white-space:nowrap';
+          var KEY = 'background:var(--dm-siegel);color:white;font-weight:700;font-size:.875rem;padding:.65rem 1.1rem;border-radius:9999px;text-decoration:none;border:1px solid transparent;white-space:nowrap';
           var action = returnTo
             ? '<a href="' + esc(returnTo) + '" style="' + KEY + '">' + esc(ctx.returnLabel || 'Zurück zur Lektion') + ' &#8594;</a>'
             : '<a href="/course/' + esc(ctx.level) + '/' + encodeURIComponent(ctx.itemId) + '?done=1" style="' + KEY + '">&#10003; Done &#8594; next</a>';

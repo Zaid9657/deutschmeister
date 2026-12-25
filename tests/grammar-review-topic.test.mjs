@@ -80,5 +80,6 @@ test('the dashboard Review card opens the review topic, falling back to the curr
   assert.match(dash, /import \{ deriveCurrent, isTopicCompleted, topicPercent, reviewTopic \} from '\.\.\/services\/currentPosition';/);
   assert.match(dash, /reviewTopic\(progress, profile\?\.current_level\)/);
   assert.match(dash, /to: `\/grammar\/\$\{review\.level\}\/\$\{review\.topic\.slug\}\/`, fullLoad: true/, 'grammar is Astro-served: a full load with a slash');
-  assert.match(dash, /: \{ title: 'Review', en: 'Revisit your current grammar topic'/, 'the fallback');
+  assert.match(dash, /\? \{ title: say\('Review', 'Wiederholen'\), topic: say\(review\.topic\.titleEn, review\.topic\.titleDe\)/, 'the topic is named in the learner’s language');
+  assert.match(dash, /: \{ title: say\('Review', 'Wiederholen'\), topic: say\('Revisit your current grammar topic', '/, 'the fallback');
 });

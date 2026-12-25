@@ -7,9 +7,12 @@ import Benefits from '../components/concept/Benefits.astro';
 import ProofCounts from '../components/concept/ProofCounts.astro';
 import RouteBand from '../components/concept/RouteBand.astro';
 import Offers from '../components/concept/Offers.astro';
+import LevelTiles from '../components/concept/LevelTiles.astro';
+import HomeDoors from '../components/concept/HomeDoors.astro';
 import { PROMISE_LINE, PROMISE_REASON } from '../data/marketing.js';
 import FirstStop from '../components/linie/FirstStop.astro';
 import CourseCheckout from '../components/CourseCheckout.astro';
+import AnaLine from '../components/story/AnaLine.astro';
 import '../styles/global.css';
 const HOME_SIGNUP_HREF = '/signup?ref=home&utm_medium=onsite&utm_content=hero';
 const title = 'Learn German for Real Life | DeutschMeister';
@@ -43,6 +46,8 @@ const jsonLd = [
       </div>
       <FirstStop />
     </section>
+    <AnaLine offer={false} />
+    <HomeDoors />
     <FreeLibrary />
     <details class="c4-wrap dm-examples">
       <summary>What will I learn in everyday German?</summary>
@@ -61,8 +66,8 @@ const jsonLd = [
     </section>
     <div class="c4-wrap"><ProofCounts /></div>
     <section class="c4-wrap c4-home-offers" aria-labelledby="goals-h">
-      <div><h2 id="goals-h">Your next course</h2><p>Choose a level to see the lessons and one-time price.</p><a href={HOME_SIGNUP_HREF} class="c4-text-link" data-anon-only>Create a free account →</a></div>
-      <div><a href="/pricing/" class="c4-text-link">Compare course prices →</a><details class="dm-catalogue"><summary>Explore all courses and exam preparation</summary><Offers /></details></div>
+      <div><h2 id="goals-h">All eight levels</h2><p>Choose a level to see its lessons and its one-time price.</p><a href={HOME_SIGNUP_HREF} class="c4-text-link" data-anon-only>Create a free account →</a></div>
+      <div><LevelTiles /><a href="/pricing/" class="c4-text-link">Compare course prices →</a><details class="dm-catalogue"><summary>See all courses and the exam pack</summary><Offers /></details></div>
     </section>
     <CourseCheckout />
   </div>

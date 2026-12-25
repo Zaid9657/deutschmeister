@@ -2,6 +2,7 @@
 import { parse } from 'parse5';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { englishNote, englishWords, leftoverEnglish } from './arabic-leftovers.mjs';
 const pages = readdirSync('astro-site/dist',{recursive:true}).filter(f => f.endsWith('.html') && !f.startsWith('ar/'));
 const inspect = file => {
   const doc = parse(readFileSync(file,'utf8'));
@@ -75,3 +76,44 @@ for (const exercise of exercises) {
   }
 }
 console.log({grammarTopics:paths.size, exercises:exercises.length});
+
+// No English is left behind: not inside an Arabic sentence, not as a whole line, and not in
+// a line that calls itself German. The sentence is read as the visitor reads it, with its
+// links and bold words, because that is where a half-translated one shows.
+const WHOLE = new Set(['p','li','td','th','h1','h2','h3','h4','h5','summary','button','dt','dd','figcaption','blockquote','label','a','span','div']);
+const ENGLISH_ON_PURPOSE = new Set(['yes']); // the example for the sound J, a1.1/alphabet-pronunciation
+const at = (n,k) => n.attrs?.find(a => a.name === k)?.value;
+const silent = n => ['script','style','template','svg','code'].includes(n.tagName);
+const text = n => n.value ?? (silent(n) ? '' : (n.childNodes || []).map(text).join(''));
+const left = new Set();
+let lines = 0;
+for (const file of pages) {
+  const read = (n, german) => {
+    if (silent(n) || at(n,'hreflang')) return; // the language link names the other language
+    if (at(n,'lang')) german = at(n,'lang') === 'de';
+    if (WHOLE.has(n.tagName) && n.childNodes.some(c => c.nodeName === '#text' && c.value.trim())) {
+      const line = text(n).replace(/\s+/g,' ').trim();
+      const words = german ? englishNote(line) : /[ء-ي]/.test(line) ? leftoverEnglish(line) : englishWords(line);
+      if (words.length && !ENGLISH_ON_PURPOSE.has(line)) left.add(file+' ['+words.join(', ')+'] '+line);
+      lines++;
+    }
+    for (const c of n.childNodes || []) read(c, german);
+  };
+  read(parse(readFileSync('dist/ar/'+file,'utf8')), false);
+}
+assert.deepEqual([...left],[],'English left on an Arabic page');
+console.log({linesRead:lines, englishLeft:left.size});
+
+// Arrows follow the reading direction. The characters are turned in the page, the drawn
+// ones by arabic.css, which names their shapes: a new shape has to be named there too.
+const css = readFileSync('dist/arabic.css','utf8');
+const wrongWay = new Set();
+let arrows = 0;
+for (const file of pages) (function read(n) {
+  const d = n.tagName === 'path' ? at(n,'d') : '';
+  if (/(^|[ lm])-?7[ -]7[ -]7[ -]7$/.test(d || '')) { arrows++; if (!css.includes('[d="'+d+'"]')) wrongWay.add(file+' '+d); }
+  if (n.nodeName === '#text' && n.value.trim() === '→' && at(n.parentNode,'aria-hidden') === 'true') wrongWay.add(file+' →');
+  for (const c of n.childNodes || []) read(c);
+})(parse(readFileSync('dist/ar/'+file,'utf8')));
+assert.deepEqual([...wrongWay],[],'Arrow pointing the wrong way on an Arabic page');
+console.log({arrows});

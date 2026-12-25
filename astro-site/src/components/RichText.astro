@@ -11,11 +11,14 @@
  *   - a run of 2+ uppercase letters (German umlauts included), optionally with
  *     an internal hyphen/apostrophe (so "ALL-CAPS" counts, single letters don't),
  *   - NOT line-initial (line-initial caps are labels/headers like "MEANING:"),
- *   - NOT part of a mixed-case token (so "dER", "ÜBERrascht" are left alone).
+ *   - NOT part of a mixed-case token (so "dER", "ÜBERrascht" are left alone),
+ *   - NOT an abbreviation (TV, SMS, ID …): that is its normal spelling.
+ * A German noun keeps its capital letter ("PARTIZIP II" → "Partizip II"). In a German
+ * line (`lang="de"`) that is also true for words English writes small (Verb, Person).
  * Everything else — including reference tables and example sentences, which use
  * a different component path — is rendered verbatim.
  */
-const { text } = Astro.props;
+const { text, lang } = Astro.props;
 const raw = text == null ? '' : String(text);
 
 // 2+ uppercase run, may contain internal hyphen/apostrophe.
@@ -29,6 +32,14 @@ const ROMAN = new Set(['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', '
 // token to its correct display form. These render even line-initial (headings),
 // since the misspelling would otherwise leak through in that position too.
 const CAPS_OVERRIDE = new Map([['BLOSS', 'bloß']]);
+const ABBREVIATIONS = new Set(['BMW', 'GPS', 'ID', 'OK', 'PM', 'SMS', 'SVO', 'TV', 'USA']);
+const GERMAN_NOUNS = new Set([
+  'AKKUSATIV', 'ARTIKEL', 'BETONUNG', 'BUCH', 'DATIV', 'ENDE', 'GENITIV', 'GESCHLECHT', 'HAUPTVERB', 'INFINITIV',
+  'KONJUNKTION', 'KONJUNKTIV', 'MANN', 'MITTE', 'NEUTRUM', 'NOMINATIV', 'OBJEKT', 'PARTIZIP', 'PERSONEN',
+  'RELATIVPRONOMEN', 'SACHEN', 'SUBJEKT', 'TAUSCH',
+  ...(lang === 'de' ? ['INVERSION', 'PERSON', 'PLURAL', 'POSITION', 'VERB'] : []),
+]);
+const calm = (tok) => (GERMAN_NOUNS.has(tok) ? tok[0] + tok.slice(1).toLowerCase() : tok.toLowerCase());
 
 const segs = [];
 let last = 0;
@@ -44,9 +55,9 @@ for (const m of raw.matchAll(TOKEN)) {
   // Line-initial runs (labels/headings) and roman numerals stay as-is — unless the
   // token has an explicit spelling override, which must apply in every position.
   const lineInitial = /(^|\n)[^\S\n]*$/.test(raw.slice(0, i));
-  if (!override && (lineInitial || ROMAN.has(tok))) continue;
+  if (!override && (lineInitial || ROMAN.has(tok) || ABBREVIATIONS.has(tok))) continue;
   if (i > last) segs.push({ b: false, v: raw.slice(last, i) });
-  segs.push({ b: true, v: override ?? tok.toLowerCase() });
+  segs.push({ b: true, v: override ?? calm(tok) });
   last = end;
 }
 if (last < raw.length) segs.push({ b: false, v: raw.slice(last) });

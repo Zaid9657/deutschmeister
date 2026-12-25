@@ -47,7 +47,7 @@ test('a correct value-only hotel form can be sent: the floor is the task\'s mini
   assert.match(PAGE, /const minWords = submitWordFloor\(activeTask\);/);
   assert.match(PAGE, /disabled=\{submitting \|\| wordCount < minWords\}/);
   assert.doesNotMatch(PAGE, /wordCount < 10\b/);
-  assert.match(PAGE, /\{wordCount < minWords && \(\s*<span id="submit-floor"[^>]*>\s*Mindestens \{minWords\} Wörter – dann können Sie den Text bewerten lassen\./);
+  assert.match(PAGE, /\{wordCount < minWords && \(\s*<span id="submit-floor"[^>]*>\s*\{say\([^\n]*`Mindestens \$\{minWords\} Wörter – dann können Sie den Text bewerten lassen\.`/);
   assert.match(PAGE, /aria-describedby=\{wordCount < minWords \? 'submit-floor' : undefined\}/);
 });
 

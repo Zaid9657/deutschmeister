@@ -81,6 +81,7 @@ export class FakeElement {
   }
   set innerHTML(html) { this.html = html; this.children = []; }
   get innerHTML() { return this.html; }
+  remove() { if (this.parent) this.parent.children = this.parent.children.filter((child) => child !== this); this.parent = null; }
   replaceChildren(...nodes) { this.children = []; this.html = null; this.append(...nodes); }
   append(...nodes) {
     for (const node of nodes) {

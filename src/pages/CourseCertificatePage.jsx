@@ -39,6 +39,8 @@ export default function CourseCertificatePage() {
   const { user, loading: authLoading } = useAuth();
   const [lang] = useLessonLang();
   const de = lang === 'de';
+  // Newer than the Arabic catalogue, so this one sentence brings its own Arabic.
+  const arabic = typeof window !== 'undefined' && window.dmReviewLanguage === 'ar';
   useScreenTitle(`${de ? 'Teilnahmebescheinigung' : 'Certificate'} ${String(level || '').toUpperCase()}`, lang);
   const [done, setDone] = useState(() => new Set());
   const [completedAt, setCompletedAt] = useState(null);
@@ -75,13 +77,13 @@ export default function CourseCertificatePage() {
       <div className="mx-auto max-w-2xl">
         <p role="status">
           {guest
-            ? (de ? 'Die Bescheinigung trägt Ihren Namen und gehört zu einem Konto. Melden Sie sich an, um sie zu öffnen.' : 'The certificate carries your name and belongs to an account. Sign in to open it.')
+            ? (arabic ? 'تحمل الشهادة اسمك وترتبط بحسابك. سجّل الدخول لفتحها.' : de ? 'Die Bescheinigung trägt Ihren Namen und gehört zu einem Konto. Melden Sie sich an, um sie zu öffnen.' : 'The certificate carries your name and belongs to an account. Log in to open it.')
             : failed
               ? (de ? 'Der Fortschritt konnte nicht geladen werden. Bitte versuchen Sie es über den Lernpfad erneut.' : 'Your progress could not be loaded. Please try again from the path.')
               : (de ? 'Ihr Kursfortschritt wird geprüft …' : 'Checking your course progress …')}
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-4">
-          {guest && <Button to="/login" state={{ from: { pathname: courseCertificate(level) } }}>{de ? 'Anmelden' : 'Sign in'}</Button>}
+          {guest && <Button to="/login" state={{ from: { pathname: courseCertificate(level) } }}>{de ? 'Anmelden' : 'Log in'}</Button>}
           <Link to={courseHome(level)} className="inline-flex min-h-11 items-center font-bold text-siegel hover:text-siegel-deep">{de ? 'Zurück zum Lernpfad' : 'Back to the path'}</Link>
         </div>
       </div>

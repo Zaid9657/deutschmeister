@@ -1,0 +1,30 @@
+---
+// The practice tests a course opens, named on its page. Which level opens which test is the app's own
+// rule (src/data/modelltestGate.js), so the page cannot promise a test the course does not open.
+import { EXAM_TRACKS } from '../../data/examTracks.js';
+import { resolveModelltestGate } from '../../../../src/data/modelltestGate.js';
+
+const { level } = Astro.props;
+const exams = EXAM_TRACKS.filter((track) => resolveModelltestGate(track.slug)?.gateLevel === level);
+const names = exams.map((track) => track.nameDe).join(' and ');
+const copy = exams.length > 1
+  ? `This course also opens our short practice tests for ${names}. They are ours, not official papers.`
+  : `This course also opens our short practice test for ${names}. It is ours, not an official paper.`;
+---
+{exams.length > 0 && (
+  <section class="c4-wrap" aria-labelledby="exam-tests-h" data-exam-tests={level}>
+    <div class="box">
+      <h2 id="exam-tests-h">Preparing for an exam?</h2>
+      <p>{copy}</p>
+      <p class="links">{exams.map((track) => <a href={`/pruefung/${track.slug}/`} class="c4-text-link">{`${track.nameDe} · DE →`}</a>)}</p>
+    </div>
+  </section>
+)}
+
+<style>
+  .box { margin-block: 1.5rem; padding: 1.1rem 1.25rem; border-radius: 1rem; background: theme('colors.siegel.wash'); }
+  .box h2 { font-size: 1.35rem; line-height: 1.2; }
+  .box p { margin-top: .4rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  .links a { display: inline-flex; align-items: center; min-height: 44px; }
+</style>

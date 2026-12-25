@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, ArrowRight, BookOpen, MessageSquare, CreditCard, GraduationCap, Monitor } from 'lucide-react';
 import SEO from '../components/SEO';
 import { trackFAQViewed } from '../lib/funnelTracking';
-import { FAQ_CATEGORIES, faqPageJsonLd } from '../data/faqContent.js';
+import { FAQ_CATEGORIES, faqAnchor, faqPageJsonLd } from '../data/faqContent.js';
 import { seoProps } from '../data/seoRoutes.js';
 import Button from '../components/ui/Button.jsx';
 import Card from '../components/ui/Card.jsx';
@@ -27,7 +27,7 @@ const CATEGORY_ICONS = {
 // hairline border, no resting shadow — nothing here pretends to be a key.
 function AccordionItem({ q, a }) {
   return (
-    <Card as="details" className="overflow-hidden">
+    <Card as="details" id={faqAnchor(q)} className="scroll-mt-24 overflow-hidden">
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-medium text-ink">
         {q}<ChevronDown className="h-5 w-5 shrink-0" aria-hidden="true" />
       </summary>
@@ -37,7 +37,16 @@ function AccordionItem({ q, a }) {
 }
 
 const FAQPage = () => {
+  const { hash } = useLocation();
   useEffect(() => { trackFAQViewed(); }, []);
+  // A link to one question (/faq/#can-i-request-a-refund) opens that answer. The browser jumped while the
+  // prerendered page still showed every answer; the page is shorter now, so the jump is made again.
+  useEffect(() => {
+    const target = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
+    if (!target) return;
+    if (target.tagName === 'DETAILS') target.open = true;
+    target.scrollIntoView({ block: 'start' });
+  }, [hash]);
 
   return (
     <div className="min-h-screen bg-paper font-body text-ink">

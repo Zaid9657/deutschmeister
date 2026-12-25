@@ -26,10 +26,14 @@
 import Layout from '../../layouts/Layout.astro';
 import '../../styles/global.css';
 import LanguageNotice from '../../components/LanguageNotice.astro';
+import GuideExamLine from '../../components/GuideExamLine.astro';
+import Step1Handover from '../../components/Step1Handover.astro';
+import CourseLine from '../../components/concept/CourseLine.astro';
 import { BUILD_DATE, ORGANIZATION } from '../../lib/siteMeta.js';
 import { GUIDES, GUIDE_OFFERS, guideLang, guideToc, guideJsonLd, guideReadingMinutes, guideUrl } from '../../data/guides/index.js';
 import { FOUNDER_LINE_DE, FOUNDER_LINE_EN, TRIAL_DAYS } from '../../data/marketing.js';
-import { onsiteHref } from '../../lib/onsiteLinks.js';
+import { letterHref, onsiteHref } from '../../lib/onsiteLinks.js';
+import { telcPilotVariant } from '../../lib/courseVariants.js';
 
 export function getStaticPaths() {
   return GUIDES.map((guide) => ({ params: { slug: guide.slug }, props: { guide } }));
@@ -62,6 +66,7 @@ const T = lang === 'en'
       table: 'Table',
       faq: 'Frequently asked questions',
       levelTest: 'Take the placement test',
+      letter: 'Write this letter now',
       signup: 'Create a free account',
       trialLine: `With an account: ${TRIAL_DAYS} days of AI Practice included, no credit card`,
       pricing: 'See prices',
@@ -80,6 +85,7 @@ const T = lang === 'en'
       table: 'Tabelle',
       faq: 'Häufige Fragen',
       levelTest: 'Einstufungstest starten',
+      letter: 'Diesen Brief jetzt schreiben',
       signup: 'Kostenloses Konto erstellen',
       trialLine: `Mit Konto: ${TRIAL_DAYS} Tage AI Practice inklusive, keine Kreditkarte`,
       pricing: 'Preise ansehen',
@@ -109,6 +115,10 @@ const doors = {
   pricing: onsiteHref('pricing', 'leitfaden', guide.slug),
 };
 
+// A guide about one letter opens that letter (site check 2026-12-25, exam report, change 6): it is
+// the reader's own next step, so it comes first and the level test second.
+const letter = guide.letterTask ? { href: letterHref(guide.letterTask, guide.slug), label: T.letter } : null;
+
 // An exam long-tail guide (d2) leads with its offer: the telc B1 sales page or
 // a waitlist-labelled free account (GUIDE_OFFERS). The level test is then the
 // second button, so no page shows the same signup door twice.
@@ -119,17 +129,30 @@ if (guide.offer && !offerSpec) throw new Error(`guide ${guide.slug}: unknown off
 if (offerSpec?.door === 'telcOffer' && !/^telc-b1(?:-|$)/.test(guide.slug)) {
   throw new Error(`guide ${guide.slug}: a telc-B1 offer requires a telc-B1 guide`);
 }
-const primary = offerSpec
+// Off sale, the package page can only end with "nicht buchbar". The guide then says so itself and
+// leads to the exam page with the tasks and the B1 courses, under the same campaign label.
+const telcClosed = offerSpec?.door === 'telcOffer' && !telcPilotVariant();
+const TELC_CLOSED = {
+  heading: 'Für telc Deutsch B1 weiterüben',
+  body: 'Der feste telc-B1-Übungsplan ist nicht mehr buchbar. Auf der Prüfungsseite finden Sie Aufgaben im telc-Stil und die Kurse B1.1 und B1.2.',
+};
+const primary = telcClosed
+  ? { href: onsiteHref('telcExam', 'leitfaden', guide.slug, offerSpec.campaign), label: 'telc-B1-Vorbereitung ansehen' }
+  : offerSpec
   ? { href: onsiteHref(offerSpec.door, 'leitfaden', guide.slug, offerSpec.campaign), label: offerSpec.label }
+  : letter
+  ? letter
   : { href: doors.levelTest, label: T.levelTest };
 const secondary = offerSpec
+  ? { href: doors.levelTest, label: T.levelTest }
+  : letter
   ? { href: doors.levelTest, label: T.levelTest }
   : { href: doors.signup, label: T.signup };
 
 // Playbook class strings (docs/design/playbook.md §1) — same treatment as the
 // homepage, so both pages render one button.
 const BTN =
-  'inline-flex items-center justify-center gap-2 rounded-xl text-base font-bold transition-transform duration-feedback ease-out-strong select-none';
+  'inline-flex items-center justify-center gap-2 rounded-pill text-base font-bold transition-transform duration-feedback ease-out-strong select-none';
 const BTN_PRIMARY = `${BTN} btn-shimmer relative overflow-hidden bg-siegel px-7 py-3.5 text-white hover:bg-siegel-lift active:translate-y-px active:shadow-none`;
 const BTN_SECONDARY = `${BTN} border border-rule bg-white px-7 py-3.5 text-ink hover:border-siegel hover:text-siegel-deep active:translate-y-px active:shadow-none`;
 const CARD_INTERACTIVE =
@@ -152,15 +175,18 @@ const CARD_INTERACTIVE =
     <section class="relative" aria-labelledby="hero-h">
       <div class="relative mx-auto max-w-3xl px-5 pt-14 sm:pt-20">
         <header class="border-b border-rule pb-8">
+          <GuideExamLine slug={guide.slug} lang={lang} />
           <p class="hero-line font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel" style="--d:0ms">{guide.badge}</p>
           <h1 id="hero-h" class="hero-line mt-3 font-display text-[2.125rem] font-semibold leading-[1.05] tracking-[-0.025em] sm:text-[3rem]" style="--d:80ms">
             {guide.h1}
           </h1>
           <p class="hero-line mt-5 text-[1.0625rem] leading-relaxed text-graphite sm:text-[1.1875rem] [&>a]:font-bold [&>a]:text-siegel hover:[&>a]:text-siegel-deep" style="--d:220ms" set:html={guide.lead} />
           <div class="mt-5 flex flex-wrap gap-3">
-            <a href={doors.levelTest} class={BTN_PRIMARY}>{T.levelTest}</a>
-            <a href="#guide-contents" class={BTN_SECONDARY}>{T.contents}</a>
+            {letter && <a href={letter.href} class={BTN_PRIMARY} data-letter-door>{letter.label}</a>}
+            <a href={doors.levelTest} class={letter ? BTN_SECONDARY : BTN_PRIMARY}>{T.levelTest}</a>
+            {!letter && <a href="#guide-contents" class={BTN_SECONDARY}>{T.contents}</a>}
           </div>
+          {letter && <a href="#guide-contents" class="mt-2 inline-flex min-h-11 items-center font-bold text-siegel underline underline-offset-2">{T.contents}</a>}
           <p class="hero-line mt-5 font-data text-[0.75rem] text-graphite" style="--d:440ms">
             {T.readingLine(minutes, T.date(guide.factsCheckedOn))}
           </p>
@@ -322,8 +348,8 @@ const CARD_INTERACTIVE =
 
       <!-- CTA — raised clay card; the one shimmer on the page -->
       <section class="reveal mt-14 rounded-xl border border-rule bg-white p-8 text-center sm:p-10">
-        <h2 class="font-display text-[1.5rem] font-semibold leading-tight tracking-[-0.018em] text-ink sm:text-[1.75rem]">{guide.cta.heading}</h2>
-        <p class="mx-auto mt-3 max-w-md text-[0.9375rem] leading-relaxed text-graphite sm:text-base">{guide.cta.body}</p>
+        <h2 class="font-display text-[1.5rem] font-semibold leading-tight tracking-[-0.018em] text-ink sm:text-[1.75rem]">{telcClosed ? TELC_CLOSED.heading : guide.cta.heading}</h2>
+        <p class="mx-auto mt-3 max-w-md text-[0.9375rem] leading-relaxed text-graphite sm:text-base">{telcClosed ? TELC_CLOSED.body : guide.cta.body}</p>
         <div class="mt-7 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <a href={primary.href} class={BTN_PRIMARY}><span class="relative z-10">{primary.label}</span></a>
           <a href={secondary.href} class={BTN_SECONDARY}>{secondary.label}</a>
@@ -333,6 +359,9 @@ const CARD_INTERACTIVE =
           <a href={doors.pricing} class="font-bold text-siegel underline-offset-2 hover:underline">{T.pricing}</a>
         </p>
       </section>
+
+      <CourseLine guide={guide.slug} language={lang} />
+      <Step1Handover medium="guide" slug={guide.slug} lang={lang} />
 
       <!-- Other guides — clickable clay cards -->
       <nav class="reveal mt-14 border-t border-rule pt-8" aria-labelledby="more-h" style="--rd:80ms">

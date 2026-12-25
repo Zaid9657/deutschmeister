@@ -34,11 +34,12 @@ import {
 import {
   ANON_DAILY_LIMIT, TRIAL_DAILY_LIMIT, PRO_DAILY_LIMIT, PRO_WRITING_EVALUATIONS_PER_MONTH,
   TRIAL_SPEAKING_SESSIONS, TRIAL_DAYS, LEVEL_COUNT, GRAMMAR_TOPIC_COUNT, LISTENING_DIALOGUE_COUNT,
-  PODCAST_EPISODE_COUNT, GRAMMAR_RULE_COUNT, GRAMMAR_EXAMPLE_COUNT, GRAMMAR_EXERCISE_COUNT,
+  PODCAST_LEVELS, GRAMMAR_RULE_COUNT, GRAMMAR_EXAMPLE_COUNT, GRAMMAR_EXERCISE_COUNT,
   LISTENING_EXERCISE_COUNT, VOCAB_WORD_COUNT, VOCAB_SENTENCE_COUNT, READING_LESSON_COUNT,
   FREE_LEKTION_LABEL, FREE_LEVEL_LABEL, LEVELS, PLACEMENT_TEST_MINUTES,
 } from '../src/data/marketing.js';
 import { SEO_ROUTES } from '../src/data/seoRoutes.js';
+import { firstPartOf, firstParts } from '../src/data/firstParts.js';
 import { GUIDES } from '../astro-site/src/data/guides/index.js';
 import { EXAM_HUBS } from '../astro-site/src/data/exams/index.js';
 import { CURRICULUM_A11 } from '../src/data/curricula/a11.js';
@@ -94,11 +95,12 @@ export const telcOnSale = (env = process.env) =>
 const telcLine = (onSale) =>
   onSale
     ? `- **${telc.name}:** ${eur(telc.price)} one-time — a fixed 4-week telc B1 exam plan with ${COURSE_PRO_MONTHS} months of AI Practice included: ${SITE}/telc-b1-komplettvorbereitung/`
-    : `- **${telc.name}:** starts soon, not on sale yet — a fixed 4-week telc B1 exam plan: ${SITE}/telc-b1-komplettvorbereitung/`;
+    : `- **${telc.name}:** no longer on sale — a fixed 4-week telc B1 exam plan: ${SITE}/telc-b1-komplettvorbereitung/`;
 
 const accessLines = (onSale) => [
   `- **Free, no signup required:** Lektion 1 of the ${lektionen}-lesson guided ${FREE_LEVEL_LABEL} course and all ${byLevel[0].topics.length} ${FREE_LEVEL_LABEL} grammar topics`,
   `- **Anonymous visitors:** ${ANON_DAILY_LIMIT} Sentence X-Ray analysis per day`,
+  `- **Free, no signup required:** the first part of chapter 1 of the courses ${Object.keys(firstParts).filter(firstPartOf).map((l) => l.toUpperCase()).join(', ')}, inside the course itself (planned for about 15 minutes)`,
   `- **Free account:** ${TRIAL_DAYS}-day AI Practice trial; ${TRIAL_SPEAKING_SESSIONS} AI speaking sessions total; ${TRIAL_DAILY_LIMIT} Sentence X-Ray analyses/day`,
   `- **One-time level courses (no subscription), current prices at https://deutsch-meister.de/pricing/:** each sub-level is its own lifetime purchase, (${priceList}; regular prices from 1 February 2027), with ${COURSE_PRO_MONTHS} months of AI Practice included.${comingSoon ? ` ${comingSoon} are listed as coming soon and cannot be bought yet.` : ''}`,
   telcLine(onSale),
@@ -144,8 +146,8 @@ export function renderShort({ telcOnSale: onSale = telcOnSale() } = {}) {
 - Guided ${FREE_LEVEL_LABEL} course: ${lektionen} situational lessons, ${FREE_LEKTION_LABEL} free with no account needed
 ${paidCourses.map(paidCourseFact).join('\n')}
 - Free exam guides for ${GUIDES.length} topics (German; ${GUIDES.filter((g) => g.lang === 'en').length} in English) and prep hubs for ${EXAM_HUBS.length} exams (telc, Goethe, DTZ)
-- ${LISTENING_EXERCISE_COUNT} listening exercises containing ${LISTENING_DIALOGUE_COUNT} native-speaker dialogue lines
-- ${PODCAST_EPISODE_COUNT} podcast episodes with native-speaker audio
+- ${LISTENING_EXERCISE_COUNT} listening exercises containing ${LISTENING_DIALOGUE_COUNT} dialogue lines
+- Podcast episodes on everyday topics, ${PODCAST_LEVELS[0]} to ${PODCAST_LEVELS.at(-1)}
 - ${n(VOCAB_WORD_COUNT)} vocabulary words and ${VOCAB_SENTENCE_COUNT} example sentences
 - Free CEFR level test (about ${PLACEMENT_TEST_MINUTES} min, speaking included)
 - Sentence X-Ray: paste any German sentence, get case/role/structure analysis
@@ -247,7 +249,7 @@ ${paidCourses.map(paidCourseBlock).join('\n\n')}
 - ${LEVEL_COUNT} CEFR sub-levels (A1.1 … B2.2) — ${topicSplit}
 - ${GRAMMAR_RULE_COUNT} rule explanations, ${GRAMMAR_EXAMPLE_COUNT} worked examples, ${GRAMMAR_EXERCISE_COUNT} interactive exercises in total
 - Every example includes a word-by-word breakdown showing case and grammatical role
-- English explanations with authentic German examples
+- English explanations with German examples
 - Static, publicly readable lesson pages at /grammar/{level}/{topic}/
 - Note: grammar examples are currently text-only (no per-example audio)
 
@@ -271,12 +273,12 @@ ${paidCourses.map(paidCourseBlock).join('\n\n')}
 - URL: ${SITE}/analyze/
 
 ### Listening
-- ${LISTENING_EXERCISE_COUNT} exercises built from ${LISTENING_DIALOGUE_COUNT} native-speaker dialogue lines
+- ${LISTENING_EXERCISE_COUNT} exercises built from ${LISTENING_DIALOGUE_COUNT} dialogue lines
 - Audio playback with comprehension questions and instant feedback
 - URL: ${SITE}/listening/
 
 ### Podcasts
-- ${PODCAST_EPISODE_COUNT} episodes with native-speaker audio, graded by CEFR level
+- Conversations on everyday topics, graded by CEFR level (${PODCAST_LEVELS[0]} to ${PODCAST_LEVELS.at(-1)})
 - RSS: ${SITE}/podcast-feed.xml
 - URL: ${SITE}/podcasts/
 

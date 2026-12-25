@@ -88,3 +88,14 @@ jobs:
       - name: Verify built HTML
         run: node scripts/check-built-html.mjs dist
 
+      # Same order as netlify.toml. The Arabic pages are checked here and not in the
+      # Netlify command: a grammar text changed in the database must not stop a deploy.
+      - name: Build the Arabic pages
+        run: node astro-site/build-arabic.mjs
+
+      - name: Find English left on Arabic pages
+        run: node astro-site/check-arabic.mjs
+
+      - name: Keep private keys out of the public files
+        run: node scripts/check-bundle-secrets.mjs dist
+

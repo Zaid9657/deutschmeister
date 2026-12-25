@@ -11,8 +11,8 @@ import '../styles/global.css';
 import { ORGANIZATION } from '../lib/siteMeta.js';
 import { telcPilotVariant } from '../lib/courseVariants.js';
 import { onsiteHref } from '../lib/onsiteLinks.js';
-import { COURSES, CURRENCY, PLANS, num, deEur } from '../data/pricing.js';
-import { TRIAL_DAYS, TRIAL_WRITING_EVALUATIONS, TRIAL_SPEAKING_SESSIONS, PRO_INCLUDED_SESSION_MINUTES, FREE_LEKTION_LABEL } from '../data/marketing.js';
+import { COURSES, COURSE_PRO_DAYS, CURRENCY, PLANS, num, deEur } from '../data/pricing.js';
+import { TRIAL_DAYS, TRIAL_WRITING_EVALUATIONS, TRIAL_SPEAKING_SESSIONS, PRO_INCLUDED_SESSION_MINUTES, FREE_LEKTION_LABEL, UNLIMITED_CONTENT_LINE_DE } from '../data/marketing.js';
 import { fontPreloads, signFontPreloads } from '../data/design-tokens.js';
 import { PROGRAM, allDays, SHORT_TEST_MINUTES } from '../../../src/data/programs/telcB1Komplett.js';
 
@@ -33,11 +33,11 @@ const FAQS = [
   },
   {
     q: 'Was ist der Unterschied zwischen AI Practice und dem Kurs?',
-    a: `AI Practice umfasst KI-Werkzeuge mit den jeweiligen Nutzungslimits. Der Kurs ordnet Übungen in ${days.length} Trainingseinheiten und enthält ${course.proDays} Tage KI-Werkzeuge. Der kostenlose AI Practice-Test enthält den Kursplan nicht.`,
+    a: `AI Practice umfasst ${UNLIMITED_CONTENT_LINE_DE} mit den jeweiligen Nutzungslimits. Der Kurs ordnet Übungen in ${days.length} Trainingseinheiten und enthält ${course.proDays} Tage AI Practice. Der kostenlose AI Practice-Test enthält den Kursplan nicht.`,
   },
   {
     q: 'Wie lange bleibt der Kurs zugänglich?',
-    a: `Nach einem Kauf bleiben Ihnen der Kursbereich, Ihr Plan und Ihr Fortschritt dauerhaft erhalten. Die enthaltenen KI-Werkzeuge laufen ${course.proDays} Tage ab Kauf mit den bezahlten Nutzungslimits. Danach gilt für die KI-Werkzeuge wieder das kostenlose Kontingent. Nichts verlängert sich automatisch.`,
+    a: `Nach einem Kauf bleiben Ihnen der Kursbereich, Ihr Plan und Ihr Fortschritt dauerhaft erhalten. AI Practice läuft ${course.proDays} Tage ab Kauf mit den bezahlten Nutzungslimits. Danach gilt wieder das kostenlose Kontingent. Nichts verlängert sich automatisch.`,
   },
   {
     q: 'Bekomme ich Rückmeldung von einer Lehrkraft?',
@@ -45,7 +45,7 @@ const FAQS = [
   },
   {
     q: 'Was passiert nach dem kostenlosen Test?',
-    a: `Der AI Practice-Test endet nach ${TRIAL_DAYS} Tagen ohne automatische Abbuchung. KI-Werkzeuge sind beim Kauf eines verfügbaren Kurses enthalten. Lektion 1 des A1.1-Kurses bleibt kostenlos.`,
+    a: `Der AI Practice-Test endet nach ${TRIAL_DAYS} Tagen ohne automatische Abbuchung. Zu jedem Kurs, den Sie kaufen können, gehören ${COURSE_PRO_DAYS} Tage AI Practice. Lektion 1 des A1.1-Kurses bleibt kostenlos.`,
   },
   {
     q: 'Meldet mich der Kurs zur Prüfung an?',
@@ -73,21 +73,31 @@ const jsonLd = variantId ? [productSchema, faqSchema] : [faqSchema];
 <Layout title={title} description={description} canonical={canonical} jsonLd={jsonLd} lang="de" preloads={preloads}>
   <div class="bg-paper text-ink">
     <section class="border-b border-rule bg-nacht text-nacht-text" data-ground="nacht" aria-labelledby="telc-h">
-      <div class="mx-auto max-w-5xl px-5 py-12 sm:py-20">
+      <div class="mx-auto max-w-5xl px-5 py-10 sm:py-16">
+        {!variantId && <p class="text-lg font-bold" data-telc-availability>Der Kurs ist nicht mehr buchbar.</p>}
+        {!variantId && (
+          <div class="mb-10 mt-2 border-b border-rule pb-8">
+            <p class="max-w-2xl leading-relaxed text-nacht-muted">Für das Niveau B1 gibt es die Kurse B1.1 und B1.2. Aufgaben im telc-Stil finden Sie auf der Prüfungsseite. Wer den Plan früher gekauft hat, behält ihn.</p>
+            <div class="mt-4 flex flex-wrap gap-3">
+              <a href="/courses/b1-1/" class="dm-key dm-key-siegel">Zum B1.1-Kurs</a>
+              <a href="/courses/b1-2/" class="dm-key dm-key-ghost-nacht">Zum B1.2-Kurs</a>
+              <a href="/pruefung/telc-b1/" class="dm-key dm-key-ghost-nacht">telc-B1-Übungen ansehen</a>
+            </div>
+          </div>
+        )}
         <p class="font-data text-xs font-bold uppercase tracking-[0.13em] text-siegel-deep">telc B1 · Komplettvorbereitung</p>
         <h1 id="telc-h" class="sign-display mt-4 text-[clamp(2.5rem,7vw,4.75rem)]">Ihre Prüfung im Blick.<br />Ihre nächste Übung steht.</h1>
         <p class="mt-6 max-w-2xl text-lg leading-relaxed text-nacht-muted">
           Schreiben. Überarbeiten. Sprechen. Wiederholen. Der Plan führt Sie durch {days.length} Trainingseinheiten:
           mit eigenen Briefen, KI-Rückmeldung, Gesprächsproben und Kurztests.
         </p>
-        {!variantId && <p class="mt-5 font-bold" data-telc-availability>Der Kurs ist derzeit nicht buchbar</p>}
         <div class="mt-6 flex flex-wrap gap-3">
           {variantId ? (
             <button type="button" class="dm-key dm-key-siegel" data-course-variant={variantId} data-course-key={course.key} data-course-price={course.price} data-track-surface="telc_page">
               Kurs buchen — {deEur(course.price)} einmalig
             </button>
           ) : (
-            <a href={signupHref} class="dm-key dm-key-siegel">{TRIAL_DAYS} Tage AI Practice kostenlos testen</a>
+            <a href={signupHref} class="dm-key dm-key-ghost-nacht">{TRIAL_DAYS} Tage AI Practice kostenlos testen</a>
           )}
           <a href="#schreibbeispiel" class="dm-key dm-key-ghost-nacht">Ein Schreibbeispiel ansehen</a>
         </div>
@@ -112,7 +122,7 @@ const jsonLd = variantId ? [productSchema, faqSchema] : [faqSchema];
           <div>
             <p class="font-data text-xs font-bold uppercase tracking-[0.13em] text-siegel-deep">Selbst ausprobieren</p>
             <h2 id="try-h" class="sign-head mt-3 text-3xl sm:text-4xl">Jetzt sind Sie dran.</h2>
-            <p class="mt-4 leading-relaxed text-graphite">Schreiben Sie einen eigenen Text oder proben Sie ein Gespräch. Im kostenlosen AI Practice-Test lernen Sie die KI-Werkzeuge kennen.</p>
+            <p class="mt-4 leading-relaxed text-graphite">Schreiben Sie einen eigenen Text oder proben Sie ein Gespräch. Im kostenlosen AI Practice-Test lernen Sie die KI-Übungen kennen.</p>
             <p class="mt-4 leading-relaxed text-graphite">Der Kurs verbindet {count('writing')} Briefe mit je einer Überarbeitung, {count('speaking')} Sprechproben und {count('exam')} Kurztests. Hinzu kommen gezielte Übungen zu Ihren Lücken und Satz-Röntgen.</p>
             {variantId ? (
               <div class="mt-6 border-t border-rule pt-5">
@@ -120,7 +130,7 @@ const jsonLd = variantId ? [productSchema, faqSchema] : [faqSchema];
                 <button type="button" class="dm-key dm-key-siegel mt-4" data-course-variant={variantId} data-course-key={course.key} data-course-price={course.price} data-track-surface="telc_page_card">Kurs buchen — {deEur(course.price)}</button>
               </div>
             ) : (
-              <p class="mt-6 border-t border-rule pt-5 font-semibold">Der Kurs ist derzeit nicht buchbar. Sehen Sie sich unten den Plan an.</p>
+              <p class="mt-6 border-t border-rule pt-5 font-semibold">Der Kurs ist nicht mehr buchbar. Sehen Sie sich unten den Plan an.</p>
             )}
           </div>
           <div class="rounded-2xl border border-rule bg-white p-6 sm:p-8">
@@ -131,7 +141,7 @@ const jsonLd = variantId ? [productSchema, faqSchema] : [faqSchema];
               <li>Keine Kreditkarte. Keine automatische Abbuchung.</li>
             </ul>
             <a href={signupHref} class="dm-key dm-key-siegel mt-6 w-full">AI Practice kostenlos ausprobieren</a>
-            <p class="mt-4 text-sm leading-relaxed text-graphite">Der telc-B1-Kursplan ist nicht im Test enthalten. KI-Werkzeuge sind beim Kauf eines verfügbaren Kurses enthalten.</p>
+            <p class="mt-4 text-sm leading-relaxed text-graphite">Der telc-B1-Kursplan ist nicht im Test enthalten. Zu jedem Kurs, den Sie kaufen können, gehören {COURSE_PRO_DAYS} Tage AI Practice.</p>
           </div>
         </div>
       </section>

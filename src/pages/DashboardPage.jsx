@@ -1,18 +1,22 @@
 import CourseLibrary from '../components/dashboard/CourseLibrary.jsx';
+import CoursePath from '../components/dashboard/CoursePath.jsx';
+import MorePractice from '../components/dashboard/MorePractice.jsx';
 import { courseLibrary, courseDestination } from '../lib/courseLibrary.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, BookOpen, Check, FileText, Headphones, Lock, Mic, RotateCcw, ScanSearch } from 'lucide-react';
+import { ArrowRight, BookOpen, FileText, Headphones, Mic, RotateCcw, ScanSearch } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useProgress } from '../contexts/ProgressContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { courseForProduct, ownedPurchases, ownsExamProgramme, hasExamPracticeAccess } from '../data/pricing.js';
 import { examTrackByKey } from '../data/examTracks.js';
 import { lessonPreview } from '../data/dashboardPractice.js';
+import { lessonPreviewDe } from '../data/dashboardPracticeDe.js';
 import { GRAMMAR_TOPIC_COUNT } from '../data/marketing.js';
 import { programKeyForCourse } from '../lib/courseNext.js';
 import { STARTING_POINT_KEY } from '../lib/firstRun.js';
 import { dashboardPlan, dashboardCourseLevel } from '../lib/dashboardPlan.js';
+import { writingBankKey } from '../lib/writingStandIn.js';
 import { dashboardPath } from '../lib/dashboardPath.js';
 import { readDashboardLevel, selectDashboardLevel } from '../lib/dashboardSelection.js';
 import { readRun } from '../lib/lesson/runState.js';
@@ -21,6 +25,8 @@ import { track } from '../lib/analytics';
 import { deriveCurrent, isTopicCompleted, topicPercent, reviewTopic } from '../services/currentPosition';
 import { loadDashboardStats, DAILY_GOAL_TARGET } from '../services/dashboardStats';
 import { getProgramProgress } from '../services/programProgress';
+import { editionRequest } from '../lib/course/edition';
+import { editionProgress } from '../lib/course/editionProgress.js';
 import { fetchExamActivity } from '../services/examActivity';
 import { listAttempts } from '../services/examService';
 import { readinessFromAttempts } from '../services/readiness';
@@ -30,6 +36,11 @@ import Button from '../components/ui/Button.jsx';
 import QuickPractice from '../components/dashboard/QuickPractice.jsx';
 import RealLifePractice from '../components/dashboard/RealLifePractice.jsx';
 import LessonScene from '../components/dashboard/LessonScene.jsx';
+import ExamGoal from '../components/dashboard/ExamGoal.jsx';
+import OpenPurchaseLine from '../components/course/OpenPurchaseLine.jsx';
+import StartedPlanLinks from '../components/course/StartedPlanLinks.jsx';
+import { nextCourseLine } from '../lib/nextCourse.js';
+import useUiText from '../hooks/useUiText.js';
 
 const heading = 'font-display text-2xl font-semibold tracking-tight text-siegel-deep sm:text-[1.625rem]';
 const quietLink = 'inline-flex text-center min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-bold text-siegel hover:underline underline-offset-4';
@@ -40,74 +51,30 @@ function ActionLink({ action, ...props }) {
     : <Link to={action.href} {...props}>{action.cta}</Link>;
 }
 
-function CoursePath({ level, path }) {
-  return (
-    <section className="min-w-0" aria-labelledby="course-heading">
-      <div className="flex flex-wrap items-center justify-between gap-x-3">
-        <h2 id="course-heading" className={heading}>Your course</h2>
-        <Link to={`/course/${level}`} className={quietLink}>Full course <ArrowUpRight size={16} aria-hidden="true" /></Link>
-      </div>
-      <ol className="mt-1">
-        {path.visible.map((node, index) => {
-          const status = node.locked ? 'Full course required' : node.done ? 'Completed · Review' : node.current ? 'Up next' : 'Coming up';
-          const label = <><span className="block font-extrabold [overflow-wrap:anywhere]" lang={path.guided ? 'de' : undefined}>{node.title}</span>
-            <span className="block text-sm text-graphite">{status}</span></>;
-          return (
-            <li key={node.id} className="relative flex min-h-[4.25rem] items-center gap-4" aria-current={node.current ? 'step' : undefined}>
-              {index > 0 && <span className="absolute -top-1/2 left-[17px] h-full w-0.5 bg-rule" aria-hidden="true" />}
-              <span aria-hidden="true" className={`relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full border text-sm font-extrabold ${node.locked ? 'border-rule bg-paper-sunk text-graphite' : node.current ? 'border-siegel bg-siegel text-white' : 'border-siegel bg-white text-siegel'}`}>
-                {node.locked ? <Lock size={15} /> : node.done ? <Check size={18} /> : node.kind === 'checkpoint' ? 'C' + node.nr : node.kind === 'leveltest' ? <BookOpen size={16} /> : node.number}
-              </span>
-              {node.href ? <Link className="min-w-0 flex-1 rounded-lg py-2 hover:underline" to={node.href}>{label}</Link> : <div className="min-w-0 py-2">{label}</div>}
-            </li>
-          );
-        })}
-      </ol>
-    </section>
-  );
-}
-
-function ExamGoal({ examTrack, date, readiness, purchases, hasFullCourse }) {
-  const days = date ? Math.ceil((new Date(date) - Date.now()) / 86400000) : null;
-  const open = hasFullCourse(examTrack.sublevels.at(-1)) || ownsExamProgramme(purchases, examTrack.slug);
-  return <section className="min-w-0">
-    <h2 className={heading}>Your exam goal</h2>
-    <p className="mt-4 font-bold">{examTrack.nameDe}</p>
-    {days !== null && days >= 0 && <p>{days === 0 ? 'Exam day is today' : `${days} ${days === 1 ? 'day' : 'days'} to your exam`}</p>}
-    {!!readiness?.lastTwo.length && <p className="mt-2 text-graphite">
-      Recent practice {readiness.lastTwo.length === 1 ? 'test' : 'tests'} · {readiness.lastTwo.slice().reverse().map((a) => `${a.pct}%`).join(' → ')}
-    </p>}
-    <div className="flex flex-wrap gap-x-5">
-      <a className={quietLink} href={`/pruefung/${examTrack.slug}/`}>Exam guide</a>
-      {examTrack.hasMock && open && <Link className={quietLink} to={`/modelltest/${examTrack.slug}`}>Practice test</Link>}
-      {examTrack.hasWriting && <Link className={quietLink} to={`/schreiben/${examTrack.slug}`}>Writing practice</Link>}
-    </div>
-  </section>;
-}
-
 function StudyTools({ level, review, cur, canPractise, canOpen }) {
+  const { say } = useUiText();
   const practice = [
-    { title: 'Speaking', Icon: Mic, to: `/speaking/?level=${level}` },
-    { title: 'Sentence X-Ray', Icon: ScanSearch, to: '/analyze/' },
-    { title: 'Listening', Icon: Headphones, to: canPractise ? `/listening/${level}` : '/listening/' },
-    { title: 'Reading', Icon: FileText, to: canPractise ? `/reading/${level}` : '/reading/' },
+    { title: say('Speaking', 'Sprechen'), Icon: Mic, to: `/speaking/?level=${level}` },
+    { title: say('Sentence X-Ray', 'Satz-Analyse'), Icon: ScanSearch, to: '/analyze/' },
+    { title: say('Listening', 'Hören'), Icon: Headphones, to: canPractise ? `/listening/${level}` : '/listening/' },
+    { title: say('Reading', 'Lesen'), Icon: FileText, to: canPractise ? `/reading/${level}` : '/reading/' },
     review
-      ? { title: 'Review', en: review.topic.titleEn, Icon: RotateCcw, to: `/grammar/${review.level}/${review.topic.slug}/`, fullLoad: true }
-      : { title: 'Review', en: 'Revisit your current grammar topic', Icon: RotateCcw,
+      ? { title: say('Review', 'Wiederholen'), topic: say(review.topic.titleEn, review.topic.titleDe), Icon: RotateCcw, to: `/grammar/${review.level}/${review.topic.slug}/`, fullLoad: true }
+      : { title: say('Review', 'Wiederholen'), topic: say('Revisit your current grammar topic', 'Ihr aktuelles Grammatikthema noch einmal ansehen'), Icon: RotateCcw,
           to: cur.nextTopic ? `/grammar/${cur.level}/${cur.nextTopic.slug}/` : '/grammar/', fullLoad: true },
-    canOpen ? { title: `Explore ${level.toUpperCase()}`, Icon: BookOpen, to: `/level/${level}` }
-      : { title: `Explore ${level.toUpperCase()} grammar`, Icon: BookOpen, to: `/grammar/${level}/`, fullLoad: true },
+    canOpen ? { title: <MorePractice level={level} />, Icon: BookOpen, to: `/level/${level}` }
+      : { title: say(`Explore ${level.toUpperCase()} grammar`, `Grammatik ${level.toUpperCase()} ansehen`), Icon: BookOpen, to: `/grammar/${level}/`, fullLoad: true },
   ];
   return <section className="border-t border-rule pt-6">
-    <h2 className={heading}>More ways to practise</h2>
+    <h2 className={heading}>{say('More ways to practise', 'Weitere Übungen')}</h2>
     <div className="mt-4 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-      {practice.map(({ title, en, Icon, to, fullLoad }) => {
-        const body = <><Icon size={19} className="shrink-0" aria-hidden="true" /><span>{title}{en && <span className="block text-sm font-normal text-graphite">{en}</span>}</span></>;
+      {practice.map(({ title, topic, Icon, to, fullLoad }) => {
+        const body = <><Icon size={19} className="shrink-0" aria-hidden="true" /><span>{title}{topic && <span className="block text-sm font-normal text-graphite">{topic}</span>}</span></>;
         const classes = 'flex min-h-14 items-center gap-3 border-b border-rule py-3 font-extrabold text-siegel hover:underline';
-        return fullLoad ? <a key={title} href={to} className={classes}>{body}</a> : <Link key={title} to={to} className={classes}>{body}</Link>;
+        return fullLoad ? <a key={to} href={to} className={classes}>{body}</a> : <Link key={to} to={to} className={classes}>{body}</Link>;
       })}
     </div>
-    <a className={`${quietLink} mt-3`} href="/grammar/">Browse all {GRAMMAR_TOPIC_COUNT} grammar topics →</a>
+    <a className={`${quietLink} mt-3`} href="/grammar/">{say(<>Browse all {GRAMMAR_TOPIC_COUNT} grammar topics →</>, <>Alle {GRAMMAR_TOPIC_COUNT} Grammatikthemen ansehen →</>)}</a>
   </section>;
 }
 
@@ -118,6 +85,8 @@ export default function DashboardPage() {
 }
 
 function LearnerDashboard({ user }) {
+  const { lang, say } = useUiText();
+  const de = lang === 'de';
   const { progress, loading: progressLoading } = useProgress();
   const { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, isInFreeTrial,
     getTrialDaysRemaining, hasActiveSubscription, billingVerified, courseSeat } = useSubscription();
@@ -128,10 +97,12 @@ function LearnerDashboard({ user }) {
   const retryingHistory = !!stats?.retrying;
   const [exam, setExam] = useState(null);
   const [course, setCourse] = useState(null);
+  const [places, setPlaces] = useState(null);
   const viewed = useRef(false);
   const cur = useMemo(() => deriveCurrent(progress, profile?.current_level), [progress, profile?.current_level]);
   const examTrack = examTrackByKey(profile?.exam_track);
   const examKey = examTrack?.key;
+  const examWriting = !!writingBankKey(examTrack);
   const library = courseLibrary({ selected, purchases, profile, hasFullCourse, courseSeat });
   const selectedLevel = library.level;
   const edition = library.edition;
@@ -140,6 +111,8 @@ function LearnerDashboard({ user }) {
   // The protected player keeps its own progress. Never mix in a legacy
   // 28-day programme or a grammar walk for these levels.
   const courseLevel = edition ? null : dashboardCourseLevel(args);
+  // Only a learner whose next lesson can be locked is offered the free review first.
+  const mayReview = !!courseLevel && !hasFullCourse(courseLevel);
 
   useEffect(() => {
     let live = true;
@@ -153,26 +126,50 @@ function LearnerDashboard({ user }) {
   useEffect(() => {
     if (!examKey) return;
     let live = true;
-    withTimeout(Promise.all([fetchExamActivity(user.id), listAttempts(user.id, examKey)]))
-      .then(([activity, attempts]) => {
-        if (live) setExam({ key: examKey, activity, readiness: readinessFromAttempts(attempts) });
+    // On demand: the writing bank is large, and only an exam with writing needs it.
+    const nextWriting = examWriting
+      ? import('../services/nextWritingTask.js').then((m) => m.fetchNextWritingTask(user.id, examKey)).catch(() => null) : null;
+    withTimeout(Promise.all([fetchExamActivity(user.id), listAttempts(user.id, examKey), nextWriting]))
+      .then(([activity, attempts, writingTask]) => {
+        if (live) setExam({ key: examKey, activity, readiness: readinessFromAttempts(attempts), writingTask });
       })
       .catch(() => { if (live) setExam({ key: examKey, activity: null }); });
     return () => { live = false; };
-  }, [user.id, examKey, retry]);
+  }, [user.id, examKey, examWriting, retry]);
 
   useEffect(() => {
     if (!courseLevel) return;
     let live = true;
-    withTimeout(getProgramProgress(user.id, programKeyForCourse(courseLevel), { unknownOnError: true }))
-      .catch(() => null)
-      .then((done) => { if (live) setCourse({ level: courseLevel, done }); });
+    // The due cards are read before the first render, so the main button never changes under a finger.
+    // An unread count is no count: the page then shows the course, as before.
+    const due = mayReview
+      ? withTimeout(import('../services/reviewService.js').then((m) => m.fetchReviewCounts(user.id, courseLevel)))
+        .then((counts) => counts.due || 0).catch(() => 0) : 0;
+    Promise.all([
+      withTimeout(getProgramProgress(user.id, programKeyForCourse(courseLevel), { unknownOnError: true })).catch(() => null),
+      due,
+    ]).then(([done, reviewDue]) => { if (live) setCourse({ level: courseLevel, done, reviewDue }); });
     return () => { live = false; };
-  }, [user.id, courseLevel, retry]);
+  }, [user.id, courseLevel, mayReview, retry]);
 
-  const loading = progressLoading || !stats || (examKey && exam?.key !== examKey) || (courseLevel && course?.level !== courseLevel);
+  // Place and finished units of A2.1 to B2.2: read from the server, never written here. An access to
+  // all courses has one record for every level, a single course has its own. The page waits a moment
+  // for it and then goes on without it: the button says "Open B1.2" until the place is known.
+  const placesOf = edition ? (courseSeat ? 'all' : selectedLevel) : null;
+  useEffect(() => {
+    if (!placesOf) return;
+    let live = true;
+    const goOn = setTimeout(() => setPlaces((known) => known ?? { of: null }), 1200);
+    editionRequest(user.id, 'open', null, false, placesOf === 'all' ? '' : placesOf).catch(() => null)
+      .then((saved) => { if (live) setPlaces({ of: placesOf, saved }); });
+    return () => { live = false; clearTimeout(goOn); };
+  }, [user.id, placesOf, retry]);
+  const editionPlace = edition && places?.of === placesOf ? editionProgress(selectedLevel, places.saved, placesOf === 'all') : null;
+
+  const loading = progressLoading || !stats || (edition && !places) || (examKey && exam?.key !== examKey) || (courseLevel && course?.level !== courseLevel);
   const doneIds = courseLevel && course?.level === courseLevel ? course.done : null;
-  const plan = loading ? null : edition ? { kind: 'edition', level: selectedLevel } : dashboardPlan({ ...args, doneIds, lessonActivity: stats.lessonActivity, examActivity: exam?.activity });
+  const plan = loading ? null : edition ? { kind: 'edition', level: selectedLevel } : dashboardPlan({ ...args, doneIds, lessonActivity: stats.lessonActivity, examActivity: exam?.activity,
+    writingTask: exam?.writingTask, reviewDue: course?.reviewDue, say });
   const uncertain = billingVerified === false;
   const kind = plan?.kind;
   const level = plan?.level;
@@ -186,18 +183,19 @@ function LearnerDashboard({ user }) {
   const reload = () => {
     setStats(null);
     setCourse(null);
+    setPlaces(null);
     setExam(null);
     setRetry((n) => n + 1);
   };
-  if (uncertain) return <CourseAccessRetry />;
+  if (uncertain) return <CourseAccessRetry de={de} />;
   if (loading) return <div className="mx-auto min-h-screen max-w-6xl px-5 pt-28">
-    <p role="status">Finding your next step…</p>
+    <p role="status">{say('Finding your next step…', 'Ihr nächster Schritt wird geladen …')}</p>
   </div>;
 
   const path = edition || kind === 'unknown' ? null : dashboardPath(level, doneIds, level && hasFullCourse(level));
   const active = path?.active;
   const lesson = kind === 'course' && active?.kind === 'lektion' ? active : null;
-  const preview = lesson && lessonPreview(level, lesson.nr);
+  const preview = lesson && (de ? lessonPreviewDe : lessonPreview)(level, lesson.nr);
   const saved = lesson && readRun(level, lesson.id, Date.now(), user.id, 'guided');
   const practiceLesson = path?.review || lesson;
   const label = level?.toUpperCase();
@@ -210,93 +208,104 @@ function LearnerDashboard({ user }) {
   const freeLesson = lesson && !hasFullCourse(level);
   const previous = path?.review;
   const alternative = lesson && previous
-    ? { href: previous.href, cta: `Review lesson ${previous.nr}` }
+    ? { href: previous.href, cta: say(`Review lesson ${previous.nr}`, `Lektion ${previous.nr} wiederholen`) }
     : plan.secondary;
-  const caption = kind === 'exam' ? 'Exam preparation' : kind === 'placement' ? 'Placement test'
-    : kind === 'offer' ? 'Free lesson complete' : kind === 'grammar' ? 'Grammar' : freeLesson ? 'Free lesson'
-    : lesson ? `Your course · Lesson ${lesson.nr}` : kind === 'complete' ? 'Complete' : 'Your course';
-  const summary = courseSeat ? null : path?.completed ? `${path.completed} of ${path.total} ${path.guided ? 'lessons' : 'steps'} done`
-    : hasCourse ? `${label} is yours` : null;
+  const caption = kind === 'exam' ? say('Exam preparation', 'Prüfungsvorbereitung') : kind === 'placement' ? say('Placement test', 'Einstufungstest')
+    : kind === 'offer' || kind === 'review' ? say('Free lesson complete', 'Kostenlose Lektion abgeschlossen') : kind === 'grammar' ? say('Grammar', 'Grammatik') : freeLesson ? say('Free lesson', 'Kostenlose Lektion')
+    : lesson ? say(`Your course · Lesson ${lesson.nr}`, `Ihr Kurs · Lektion ${lesson.nr}`) : kind === 'complete' ? say('Complete', 'Abgeschlossen') : say('Your course', 'Ihr Kurs');
+  const summary = courseSeat ? null : path?.completed ? say(`${path.completed} of ${path.total} ${path.guided ? 'lessons' : 'steps'} done`, `${path.completed} von ${path.total} ${path.guided ? 'Lektionen' : 'Schritten'} abgeschlossen`)
+    : hasCourse ? say(`${label} is yours`, `${label} gehört Ihnen`) : null;
   const studyLevel = level || examTrack?.sublevels[0] || cur.level;
   const studyCur = studyLevel === cur.level ? cur : deriveCurrent(progress, studyLevel);
   const review = studyLevel === cur.level ? reviewTopic(progress, profile?.current_level) : reviewTopic(progress, studyLevel);
   const canOpen = hasLevelAccess(studyLevel);
   const canPractise = canOpen || hasExamPracticeAccess(purchases, studyLevel);
-  const examGoal = examTrack && <ExamGoal examTrack={examTrack} date={profile?.exam_date} readiness={exam?.readiness} purchases={purchases} hasFullCourse={hasFullCourse} />;
+  const examGoal = examTrack && <ExamGoal examTrack={examTrack} userId={user.id} readiness={exam?.readiness} />;
+  const nextCourse = nextCourseLine({ level, doneIds, hasFullCourse });
   const goal = profile?.daily_goal_target || DAILY_GOAL_TARGET;
   const trial = isInFreeTrial() && !hasActiveSubscription();
   const days = getTrialDaysRemaining();
   const grammarDone = studyCur.topics.filter((t) => isTopicCompleted(progress, studyCur.level, t.id)).length;
   const topicProgress = studyCur.nextTopic ? topicPercent(progress, studyCur.level, studyCur.nextTopic.id) : 0;
+  const resume = saved && say(`Resume lesson ${lesson.nr}`, `Lektion ${lesson.nr} fortsetzen`);
+  const placeSaved = saved ? say('Your place is saved. ', 'Ihr Stand ist gespeichert. ') : null;
   const historyFailed = stats.incomplete || stats.speakingSessions === null || stats.xrayChecks === null;
   const showProgress = historyFailed || stats.streakForgiving || stats.activitiesToday || stats.speakingSessions || stats.xrayChecks || grammarDone || topicProgress;
 
   return (
     <div className="mx-auto min-h-screen max-w-6xl px-4 pb-24 pt-20 font-body text-siegel-deep sm:px-8 sm:pt-24">
-      <SEO title="Dashboard - Your German Learning Progress" description="Return to your German course, review a lesson or practise for your exam." path="/dashboard" />
+      <SEO title={say('Dashboard - Your German Learning Progress', 'Dashboard – Ihr Lernfortschritt')} path="/dashboard"
+        description={say('Return to your German course, review a lesson or practise for your exam.', 'Lernen Sie in Ihrem Deutschkurs weiter, wiederholen Sie eine Lektion oder üben Sie für Ihre Prüfung.')} />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <p className="break-words text-base font-extrabold sm:text-lg">{welcomeBack ? 'Welcome back' : 'Guten Tag'}{nameText}</p>
+        <p className="break-words text-base font-extrabold sm:text-lg">{welcomeBack ? say('Welcome back', 'Willkommen zurück') : 'Guten Tag'}{nameText}</p>
         <div className="flex flex-wrap items-center gap-x-4">
           {summary && <p className="text-sm font-semibold text-graphite">{summary}</p>}
-          <a href="/#free-library" className={quietLink}><BookOpen size={16} aria-hidden="true" />Free library</a>
+          <a href="/#free-library" className={quietLink}><BookOpen size={16} aria-hidden="true" />{say('Free library', 'Gratis-Mediathek')}</a>
         </div>
       </div>
-      {library.level ? <CourseLibrary library={library} courseSeat={courseSeat}
+      {library.level ? <CourseLibrary library={library} courseSeat={courseSeat} place={editionPlace}
         onSelect={value => {
           selectDashboardLevel(user.id, value);
           setSelected(value);
           track('dashboard_action', { surface: 'dashboard', choice: 'switch', level: value, step: kind });
         }}
         title={preview?.title || plan.title}
-        detail={(saved ? 'Your place is saved. ' : '') + (preview?.detail || plan.detail || '')}
-        primary={edition ? null : { kind, target: target(plan), label: saved ? `Resume lesson ${lesson.nr}` : plan.cta }}
+        detail={<>{placeSaved}{preview?.detail || plan.detail}</>}
+        primary={edition ? null : { kind, target: target(plan), label: resume || plan.cta }}
         onOpen={() => record('primary')}
         secondary={<>
           {alternative && <ActionLink action={alternative} onClick={() => record('secondary')} className={quietLink} />}
-          {kind === 'unknown' && <button className={quietLink} onClick={reload}>Retry progress</button>}
+          {kind === 'unknown' && <button className={quietLink} onClick={reload}>{say('Retry progress', 'Fortschritt neu laden')}</button>}
         </>}
       /> : <section aria-labelledby="next-step" className="grid items-center overflow-hidden rounded-[1.25rem] bg-siegel-wash px-5 py-5 sm:rounded-[1.625rem] sm:px-9 sm:py-7 md:grid-cols-[1.32fr_1fr] md:gap-4 lg:px-12 lg:py-9">
         <div className="min-w-0">
           <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-siegel">{label && `${label} / `}{caption}</p>
           <h1 id="next-step" className="mt-3 font-display text-[2.1rem] font-semibold leading-[1.06] tracking-tight [overflow-wrap:anywhere] sm:text-5xl lg:text-[3.5rem]">{preview?.title || plan.title}</h1>
           <p className="mt-3 max-w-[42ch] text-base leading-relaxed text-graphite sm:text-lg">
-            {saved ? 'Your place is saved. ' : null}{preview?.detail || plan.detail}
+            {placeSaved}{preview?.detail || plan.detail}{plan.topic && <>{' '}<span>{plan.topic}</span></>}
           </p>
           <div className="mt-5 flex flex-col items-stretch gap-x-5 gap-y-1 sm:flex-row sm:flex-wrap sm:items-center">
-            <Button {...target(plan)} onClick={() => record('primary')} className="min-h-[3.25rem] !whitespace-normal text-center" data-dashboard-action={kind}>
-              {saved ? `Resume lesson ${lesson.nr}` : plan.cta}<ArrowRight aria-hidden="true" size={18} className="shrink-0" />
+            <Button {...target(plan)} onClick={() => record('primary')} className="min-h-[3.25rem] !whitespace-normal text-balance !px-3 text-center sm:!px-5" data-dashboard-action={kind}>
+              {resume || plan.cta}<ArrowRight aria-hidden="true" size={18} className="shrink-0" />
             </Button>
             {alternative && <ActionLink action={alternative} onClick={() => record('secondary')} className={quietLink} />}
-            {kind === 'unknown' && <button className={quietLink} onClick={reload}>Retry progress</button>}
+            {kind === 'unknown' && <button className={quietLink} onClick={reload}>{say('Retry progress', 'Fortschritt neu laden')}</button>}
           </div>
         </div>
         <LessonScene level={level} nr={lesson?.nr || previous?.nr} exam={kind === 'exam'} />
       </section>}
 
+      {/* At most one quiet line about a course: a payment left open, else the course after this one. */}
+      <OpenPurchaseLine userId={user.id} de={de} className="mt-3" fallback={nextCourse && kind !== 'complete' ? <p data-next-course={nextCourse.level} className="mt-3 flex flex-wrap items-center gap-x-5 border-b border-rule text-sm">
+        <span className="py-2 text-graphite">{say(`Your next course: ${nextCourse.code}.`, `Ihr nächster Kurs: ${nextCourse.code}.`)}</span>
+        <a href={nextCourse.href} className={quietLink}>{say('See what is inside', 'Kursinhalt ansehen')}</a>
+      </p> : null} />
+
       {!edition && <div className="my-6 grid gap-7 sm:my-9 md:grid-cols-[1.3fr_1fr] md:gap-[6%]">
         <div id="learning-path" className="min-w-0 scroll-mt-24" tabIndex={-1}>
-          {path ? <CoursePath level={level} path={path} /> : kind === 'exam' && examGoal ? examGoal :
+          {path ? <CoursePath level={level} path={path} heading={heading} linkClass={quietLink} /> : kind === 'exam' && examGoal ? examGoal :
             kind === 'grammar' ? <section>
-              <h2 className={heading}>Your grammar path</h2>
-              <p className="mt-2 text-graphite">{studyCur.level.toUpperCase()} · {studyCur.topics.length} topics</p>
+              <h2 className={heading}>{say('Your grammar path', 'Ihr Weg durch die Grammatik')}</h2>
+              <p className="mt-2 text-graphite">{studyCur.level.toUpperCase()} · {studyCur.topics.length}{say(' topics', ' Themen')}</p>
               {studyCur.topics.slice(studyCur.nextIndex, studyCur.nextIndex + 3).map((topic) =>
                 <a className="flex min-h-12 items-center justify-between gap-3 border-b border-rule py-2 font-bold text-siegel hover:underline"
-                  key={topic.id} href={`/grammar/${studyCur.level}/${topic.slug}/`}>{topic.titleEn}<ArrowRight aria-hidden="true" size={16} /></a>)}
+                  key={topic.id} href={`/grammar/${studyCur.level}/${topic.slug}/`}>{say(topic.titleEn, topic.titleDe)}<ArrowRight aria-hidden="true" size={16} /></a>)}
             </section> :
-            <section><h2 className={heading}>{kind === 'exam' ? 'Exam resources' : 'Your learning options'}</h2>
-              <p className="mt-3 text-graphite">{kind === 'exam' ? 'Explore the format and choose a skill to practise.' : 'Choose your own starting point and return to your course at any time.'}</p>
-              <a className={quietLink} href={kind === 'exam' ? '/pruefung/' : '/courses/'}>{kind === 'exam' ? 'Browse exams' : 'Browse courses'} →</a>
+            <section><h2 className={heading}>{kind === 'exam' ? say('Exam resources', 'Material zur Prüfung') : say('Your learning options', 'Ihre Lernmöglichkeiten')}</h2>
+              <p className="mt-3 text-graphite">{kind === 'exam' ? say('Explore the format and choose a skill to practise.', 'Lernen Sie das Format kennen und wählen Sie aus, was Sie üben möchten.')
+                : say('Choose your own starting point and return to your course at any time.', 'Wählen Sie selbst, wo Sie anfangen. Zu Ihrem Kurs können Sie jederzeit zurückkehren.')}</p>
+              <a className={quietLink} href={kind === 'exam' ? '/pruefung/' : '/courses/'}>{kind === 'exam' ? say('Browse exams', 'Prüfungen ansehen') : say('Browse courses', 'Kurse ansehen')} →</a>
             </section>}
         </div>
         <div id="practice" tabIndex={-1} className="min-w-0 scroll-mt-24">
           {practiceLesson ? <QuickPractice level={level} lessonNr={practiceLesson.nr} review={!!path.review} onAttempt={() => record('practice')} />
-            : kind === 'exam' ? <section><h2 className={heading}>Try a short reply</h2>
-              <p className="mt-4 border-t border-rule pt-4 text-graphite">A friend invites you to dinner. Thank them and ask what time to come.</p>
-              <details className="mt-3"><summary className={quietLink + ' cursor-pointer'}>Show an example</summary>
+            : kind === 'exam' ? <section><h2 className={heading}>{say('Try a short reply', 'Schreiben Sie eine kurze Antwort')}</h2>
+              <p className="mt-4 border-t border-rule pt-4 text-graphite">{say('A friend invites you to dinner. Thank them and ask what time to come.', 'Eine Freundin lädt Sie zum Abendessen ein. Bedanken Sie sich und fragen Sie, wann Sie kommen sollen.')}</p>
+              <details className="mt-3"><summary className={quietLink + ' cursor-pointer'}>{say('Show an example', 'Beispiel zeigen')}</summary>
                 <p lang="de" className="text-lg">Liebe Sara, vielen Dank für die Einladung! Wann soll ich kommen?</p></details></section>
-            : <section><h2 className={heading}>{review ? 'A quick review' : 'Grammar practice'}</h2>
-              <p className="mt-4 text-graphite">{review ? 'Revisit a topic you’ve studied.' : 'Read an explanation and try an example.'}</p>
-              <a className={quietLink} href={review ? `/grammar/${review.level}/${review.topic.slug}/` : `/grammar/${studyCur.level}/`}>{review?.topic.titleEn || `Explore ${studyCur.level.toUpperCase()} grammar`} →</a>
+            : <section><h2 className={heading}>{review ? say('A quick review', 'Kurze Wiederholung') : say('Grammar practice', 'Grammatik üben')}</h2>
+              <p className="mt-4 text-graphite">{review ? say('Revisit a topic you’ve studied.', 'Wiederholen Sie ein Thema, das Sie schon gelernt haben.') : say('Read an explanation and try an example.', 'Lesen Sie eine Erklärung und probieren Sie ein Beispiel aus.')}</p>
+              <a className={quietLink} href={review ? `/grammar/${review.level}/${review.topic.slug}/` : `/grammar/${studyCur.level}/`}>{review ? say(review.topic.titleEn, review.topic.titleDe) : say(`Explore ${studyCur.level.toUpperCase()} grammar`, `Grammatik ${studyCur.level.toUpperCase()} ansehen`)} →</a>
             </section>}
         </div>
       </div>}
@@ -305,33 +314,34 @@ function LearnerDashboard({ user }) {
         <RealLifePractice key={studyLevel} userId={user.id} level={studyLevel || profile?.current_level} onAction={record} />
       </div>
       {kind !== 'exam' && examTrack && <div className="mb-7 border-t border-rule pt-6">{examGoal}</div>}
+      <StartedPlanLinks userId={user.id} className="mb-6" />
       {(owned.length > 0 || trial) && <section className="mb-6 border-t border-rule pt-5">
-        <h2 className={heading}>Your access</h2>
+        <h2 className={heading}>{say('Your access', 'Ihr Zugang')}</h2>
         <div className="flex flex-wrap gap-x-6">
-          {products.map((product) => <Link key={product.key} className={quietLink} to={product.home || courseDestination(product.levels[0], courseSeat)}>{product.name} →</Link>)}
-          {owned.some((p) => p.product_key === 'telc_b1_komplett') && <Link to="/telc-b1-kurs" className={quietLink}>telc B1 exam plan →</Link>}
+          {products.map((product) => <Link key={product.key} className={quietLink} to={product.home || courseDestination(product.levels[0], courseSeat)}>{say(product.name, product.nameDe)} →</Link>)}
+          {owned.some((p) => p.product_key === 'telc_b1_komplett') && <Link to="/telc-b1-kurs" className={quietLink}>{say('telc B1 exam plan →', 'Prüfungsplan telc B1 →')}</Link>}
           {ownsExamProgramme(owned, 'start-deutsch-1') && !products.some((p) => p.home === '/start-deutsch-1-kurs') &&
-            <Link to="/start-deutsch-1-kurs" className={quietLink}>A1 exam plan →</Link>}
+            <Link to="/start-deutsch-1-kurs" className={quietLink}>{say('A1 exam plan →', 'Prüfungsplan A1 →')}</Link>}
         </div>
-        {trial && <p className="mt-2 text-graphite">Your AI practice trial has {days} {days === 1 ? 'day' : 'days'} left. Course purchases are separate. <a href="/pricing/" className={quietLink}>See courses →</a></p>}
+        {trial && <p className="mt-2 text-graphite">{say(`Your AI practice trial has ${days} ${days === 1 ? 'day' : 'days'} left.`, `Ihre Testphase für AI Practice läuft noch ${days} ${days === 1 ? 'Tag' : 'Tage'}.`)} {say('Course purchases are separate.', 'Kurse kaufen Sie einzeln.')} <a href="/pricing/" className={quietLink}>{say('See courses →', 'Kurse ansehen →')}</a></p>}
       </section>}
       {!!showProgress && <details className="mb-5 border-t border-rule pt-3">
-        <summary className="cursor-pointer py-3 font-bold">Your practice history{historyFailed && ' · Some activity unavailable'}</summary>
+        <summary className="cursor-pointer py-3 font-bold">{say('Your practice history', 'Ihr Übungsverlauf')}{historyFailed && say(' · Some activity unavailable', ' · nicht vollständig geladen')}</summary>
         {historyFailed && <div role="status" className="text-graphite">
-          <p>{stats.speakingSessions === null && stats.xrayChecks === null ? 'Speaking and Sentence X-Ray history is unavailable.'
-            : stats.speakingSessions === null ? 'Speaking history is unavailable.'
-            : stats.xrayChecks === null ? 'Sentence X-Ray history is unavailable.'
-            : 'We couldn’t load all your activity.'}</p>
+          <p>{stats.speakingSessions === null && stats.xrayChecks === null ? say('Speaking and Sentence X-Ray history is unavailable.', 'Ihr Verlauf zum Sprechen und zur Satz-Analyse ist nicht verfügbar.')
+            : stats.speakingSessions === null ? say('Speaking history is unavailable.', 'Ihr Verlauf zum Sprechen ist nicht verfügbar.')
+            : stats.xrayChecks === null ? say('Sentence X-Ray history is unavailable.', 'Ihr Verlauf zur Satz-Analyse ist nicht verfügbar.')
+            : say('We couldn’t load all your activity.', 'Wir konnten nicht alle Ihre Aktivitäten laden.')}</p>
           <button type="button" className={quietLink} disabled={retryingHistory}
-            onClick={() => { setStats({ ...stats, retrying: true }); setHistoryRetry((n) => n + 1); }}>{retryingHistory ? 'Checking history…' : 'Retry history'}</button>
+            onClick={() => { setStats({ ...stats, retrying: true }); setHistoryRetry((n) => n + 1); }}>{retryingHistory ? say('Checking history…', 'Ihr Verlauf wird geladen …') : say('Retry history', 'Verlauf neu laden')}</button>
         </div>}
         <ul className="flex flex-wrap gap-x-6 gap-y-2 py-3 text-graphite">
-          {!stats.incomplete && stats.streakForgiving > 0 && <li>Day streak · {stats.streakForgiving}</li>}
-          {!stats.incomplete && stats.activitiesToday > 0 && <li>Activities today · {stats.activitiesToday} (goal {goal})</li>}
-          {stats.speakingSessions > 0 && <li>Speaking sessions · {stats.speakingSessions}</li>}
-          {stats.xrayChecks > 0 && <li>Sentence X-Ray checks · {stats.xrayChecks}</li>}
-          {grammarDone > 0 && <li>{studyCur.level.toUpperCase()} grammar · {grammarDone} topics completed</li>}
-          {topicProgress > 0 && <li>{studyCur.nextTopic.titleEn} · {topicProgress}%</li>}
+          {!stats.incomplete && stats.streakForgiving > 0 && <li>{say(<>Day streak · {stats.streakForgiving}</>, <>Tage in Folge · {stats.streakForgiving}</>)}</li>}
+          {!stats.incomplete && stats.activitiesToday > 0 && <li>{say(<>Activities today · {stats.activitiesToday} (goal {goal})</>, <>Aktivitäten heute · {stats.activitiesToday} (Ziel: {goal})</>)}</li>}
+          {stats.speakingSessions > 0 && <li>{say(<>Speaking sessions · {stats.speakingSessions}</>, <>Sprechübungen · {stats.speakingSessions}</>)}</li>}
+          {stats.xrayChecks > 0 && <li>{say(<>Sentence X-Ray checks · {stats.xrayChecks}</>, <>Satz-Analysen · {stats.xrayChecks}</>)}</li>}
+          {grammarDone > 0 && <li>{say(<>{studyCur.level.toUpperCase()} grammar · {grammarDone} topics completed</>, <>Grammatik {studyCur.level.toUpperCase()} · {grammarDone} {grammarDone === 1 ? 'Thema' : 'Themen'} abgeschlossen</>)}</li>}
+          {topicProgress > 0 && <li>{say(<>{studyCur.nextTopic.titleEn} · {topicProgress}%</>, <>{studyCur.nextTopic.titleDe} · {`${topicProgress}\u00a0%`}</>)}</li>}
         </ul>
       </details>}
       <StudyTools level={studyLevel} review={review} cur={studyCur} canPractise={canPractise} canOpen={canOpen} />

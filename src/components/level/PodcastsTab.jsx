@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
+import { difficultyLabel } from '../../lib/podcastDifficulty.js';
 import { useTranslation } from 'react-i18next';
 import { Play, Headphones, Clock, X, Radio, Youtube } from 'lucide-react';
 import { YOUTUBE_CHANNEL_URL } from '../../data/navigation';
@@ -12,6 +14,8 @@ const PodcastsTab = ({ subLevel }) => {
   const [podcasts, setPodcasts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedPodcast, setSelectedPodcast] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const linkedEpisode = searchParams.get('episode');
   const isGerman = i18n.language === 'de';
 
   useEffect(() => {
@@ -29,6 +33,12 @@ const PodcastsTab = ({ subLevel }) => {
     fetchPodcasts();
   }, [subLevel]);
 
+  // A row on /podcasts/ links to its own episode: open that player.
+  useEffect(() => {
+    const episode = linkedEpisode && podcasts.find((p) => p.id === linkedEpisode);
+    if (episode) setSelectedPodcast(episode);
+  }, [linkedEpisode, podcasts]);
+
   const formatTime = (seconds) => {
     if (!seconds || isNaN(seconds)) return '0:00';
     const mins = Math.floor(seconds / 60);
@@ -42,6 +52,10 @@ const PodcastsTab = ({ subLevel }) => {
 
   const closePodcast = () => {
     setSelectedPodcast(null);
+    if (!linkedEpisode) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete('episode');
+    setSearchParams(next, { replace: true });
   };
 
   // Difficulty is a content label, not a case — it takes accent tones only.
@@ -64,19 +78,13 @@ const PodcastsTab = ({ subLevel }) => {
             <Radio className="w-10 h-10 text-white" />
           </div>
           <h3 className="font-display text-xl font-semibold text-ink mb-2">
-            {isGerman ? 'Neue Podcasts kommen bald!' : 'New podcasts coming soon!'}
+            {isGerman ? 'Noch keine Podcasts für dieses Niveau' : 'No podcasts for this level yet'}
           </h3>
           <p className="text-sm leading-relaxed text-graphite">
             {isGerman
-              ? 'Wir arbeiten an neuen Video-Lektionen für dieses Niveau. Schauen Sie bald wieder vorbei!'
-              : "We're working on new video lessons for this level. Check back soon!"}
+              ? 'Zum Hören gibt es für dieses Niveau die Hörübungen.'
+              : 'To listen at this level, use the listening exercises.'}
           </p>
-          <div className="mt-6">
-            <Chip tone="aprikose">
-              <span className="w-2 h-2 rounded-pill bg-accent-aprikose animate-pulse" />
-              {isGerman ? 'In Arbeit' : 'In progress'}
-            </Chip>
-          </div>
         </Card>
       </div>
     );
@@ -193,7 +201,7 @@ const PodcastsTab = ({ subLevel }) => {
                 )}
                 {podcast.difficulty && (
                   <Chip tone={difficultyTone(podcast.difficulty)}>
-                    {podcast.difficulty}
+                    {difficultyLabel(podcast.difficulty, isGerman)}
                   </Chip>
                 )}
               </div>

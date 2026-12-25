@@ -546,7 +546,7 @@ const ModelltestRun = () => {
                           key={i}
                           value={answers[gap.id] || ''}
                           onChange={(e) => setAnswer(gap.id, e.target.value)}
-                          className={`mx-1 rounded-md border bg-white px-2 py-1 text-sm font-bold focus:border-siegel focus:outline-none ${
+                          className={`mx-1 rounded-md border bg-white px-2 py-1 text-base font-bold focus:border-siegel focus:outline-none ${
                             answers[gap.id] ? 'border-siegel text-ink' : 'border-rule text-graphite'
                           }`}
                         >
@@ -584,7 +584,7 @@ const ModelltestRun = () => {
                     rows={10}
                     aria-label={part.label}
                     placeholder={writingPlaceholder(part.label)}
-                    className={`w-full p-4 text-sm leading-relaxed ${FIELD}`}
+                    className={`w-full p-4 text-base leading-relaxed ${FIELD}`}
                   />
                   <Card className="p-4">
                     <p className="text-sm font-bold text-ink mb-2">{copy.selfCheck}</p>

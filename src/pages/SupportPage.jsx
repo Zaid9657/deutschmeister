@@ -10,6 +10,7 @@ import SupportRequestForm from '../components/SupportRequestForm.jsx';
 import { SUPPORT_LINK } from '../data/navigation';
 import { ORGANIZATION_FULL } from '../data/organization.js';
 import { categoryForTopic } from '../lib/supportTicket.js';
+import useUiText from '../hooks/useUiText.js';
 
 // /support — THE way to reach a human (src/data/navigation.js SUPPORT_LINK).
 // Deliberately guard-free: the ticket form used to live only on /profile,
@@ -24,6 +25,7 @@ const SupportPage = () => {
   const { user, loading } = useAuth();
   const { i18n } = useTranslation();
   const isGerman = i18n.language === 'de';
+  const { say } = useUiText();
   const [searchParams] = useSearchParams();
   const initialCategory = categoryForTopic(searchParams.get('topic'));
 
@@ -58,16 +60,18 @@ const SupportPage = () => {
           ) : (
             <div>
               <p className="text-[0.9375rem] leading-relaxed text-graphite">
-                {isGerman
-                  ? 'Melden Sie sich an, damit wir Ihre Anfrage Ihrem Konto zuordnen können — Sie sehen den Stand danach hier.'
-                  : 'Sign in so we can link your request to your account — you can follow its status here afterwards.'}
+                {say(
+                  'Log in so we can link your request to your account. You can follow its status here afterwards.',
+                  'Melden Sie sich an, damit wir Ihre Anfrage Ihrem Konto zuordnen können. Den Stand sehen Sie danach hier.',
+                  'سجّل الدخول لنربط طلبك بحسابك، وستتمكّن بعدها من متابعة حالته هنا.',
+                )}
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <Button to="/login" state={{ from: { pathname: SUPPORT_LINK.href } }}>
-                  {isGerman ? 'Anmelden' : 'Sign in'}
+                  {isGerman ? 'Anmelden' : 'Log in'}
                 </Button>
                 <Link to="/signup" className="text-sm font-bold text-siegel hover:text-siegel-deep">
-                  {isGerman ? 'Konto erstellen' : 'Create an account'}
+                  {say('Create account', 'Konto erstellen', 'إنشاء حساب')}
                 </Link>
               </div>
               <p className="mt-6 flex items-start gap-2 border-t border-rule pt-5 text-sm text-graphite">

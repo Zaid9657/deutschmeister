@@ -73,7 +73,7 @@ export const startDeutsch1 = {
     'Start Deutsch 1, Goethe Zertifikat A1, Goethe A1 Prüfung, A1 Ehegattennachzug, Start Deutsch 1 Vorbereitung, Goethe A1 Modelltest',
   badge: 'Leitfaden',
   lead:
-    'Für die meisten, die diese Seite lesen, ist <strong>Start Deutsch 1</strong> keine akademische Übung, sondern ein Termin mit einem festen Datum davor — meist der <strong>Ehegattennachzug</strong>. Diese Prüfung unterscheidet sich von B1-Prüfungen in einem wichtigen Punkt: Es gibt <strong>keine Module und keine Mindestpunktzahl pro Teil</strong> — wer insgesamt durchfällt, wiederholt alles. Dieser Leitfaden zeigt dir den genauen Ablauf, die Punkteregel, wie du dich anmeldest und einen ehrlichen Lernplan.',
+    'Für die meisten, die diese Seite lesen, ist <strong>Start Deutsch 1</strong> keine akademische Übung, sondern ein Termin mit einem festen Datum davor — meist der <strong>Ehegattennachzug</strong>. Diese Prüfung unterscheidet sich von B1-Prüfungen in einem wichtigen Punkt: Es gibt <strong>keine Module und keine Mindestpunktzahl pro Teil</strong> — wer insgesamt durchfällt, wiederholt alles. Dieser Leitfaden zeigt Ihnen den genauen Ablauf, die Punkteregel, wie Sie sich anmelden und einen ehrlichen Lernplan.',
   datePublished: '2026-09-04',
   answer:
     'Start Deutsch 1 ist die A1-Prüfung von Goethe-Institut und telc und besteht aus vier Teilen: Hören (ca. 20 Min.), Lesen (25 Min.), Schreiben (20 Min.) und Sprechen (15 Min., in der Gruppe). Insgesamt sind 100 Punkte erreichbar, bestanden ist die Prüfung ab 60 Punkten. Es gibt keine Mindestpunktzahl pro Teil, aber auch keine Module: Wer insgesamt unter 60 bleibt, muss die komplette Prüfung wiederholen. Für den Ehegattennachzug ist dieses A1-Zeugnis eines Goethe-Instituts, von telc oder ÖSD die anerkannte Nachweisform — nicht ein Kursabschluss oder eine App.',
@@ -110,7 +110,7 @@ export const startDeutsch1 = {
         },
         {
           type: 'callout',
-          text: 'Wichtig für die Visumstelle: Als A1-Nachweis für den Ehegattennachzug dient ein Zeugnis über eine anerkannte standardisierte Sprachprüfung — in der Praxis vor allem Start Deutsch 1 von Goethe-Institut oder telc oder die A1-Prüfung des ÖSD. Über die Anerkennung entscheidet die deutsche Auslandsvertretung. Ein Kursabschluss, eine App-Zertifizierung oder ein Zertifikat von DeutschMeister ersetzt das nicht — wir bereiten dich auf genau diese Prüfung vor, stellen sie aber nicht aus.',
+          text: 'Wichtig für die Visumstelle: Als A1-Nachweis für den Ehegattennachzug dient ein Zeugnis über eine anerkannte standardisierte Sprachprüfung — in der Praxis vor allem Start Deutsch 1 von Goethe-Institut oder telc oder die A1-Prüfung des ÖSD. Über die Anerkennung entscheidet die deutsche Auslandsvertretung. Ein Kursabschluss, eine App-Zertifizierung oder ein Zertifikat von DeutschMeister ersetzt das nicht — wir bereiten Sie auf genau diese Prüfung vor, stellen sie aber nicht aus.',
         },
       ],
     },
@@ -120,7 +120,7 @@ export const startDeutsch1 = {
       blocks: [
         {
           type: 'p',
-          text: 'Start Deutsch 1 hat vier Teile — Hören, Lesen, Schreiben, Sprechen — die in der Regel an einem Tag geprüft werden: zuerst der schriftliche Teil, dann das Sprechen. Liegen beide nicht am selben Tag, dürfen höchstens 14 Tage dazwischen liegen. Anders als beim Goethe-Zertifikat B1 gibt es <strong>keine Module</strong>: Du kannst die Teile nicht einzeln ablegen oder einzeln wiederholen.',
+          text: 'Start Deutsch 1 hat vier Teile — Hören, Lesen, Schreiben, Sprechen — die in der Regel an einem Tag geprüft werden: zuerst der schriftliche Teil, dann das Sprechen. Liegen beide nicht am selben Tag, dürfen höchstens 14 Tage dazwischen liegen. Anders als beim Goethe-Zertifikat B1 gibt es <strong>keine Module</strong>: Sie können die Teile nicht einzeln ablegen oder einzeln wiederholen.',
         },
         {
           type: 'table',
@@ -138,11 +138,11 @@ export const startDeutsch1 = {
         },
         {
           type: 'p',
-          text: 'Im Sprechteil laufen die drei Aufgaben in fester Reihenfolge ab: Zuerst stellst du dich vor — Name, Alter, Land, Wohnort, Sprachen, Beruf, Hobby — und buchstabierst auf Nachfrage etwas, zum Beispiel deinen Namen oder Wohnort, und nennst eine Nummer, etwa deine Telefon- oder Hausnummer — genau das übst du am besten separat und laut, bis es automatisch sitzt. Danach erfragt und gibt ihr in der Gruppe Informationen anhand von Wortkarten, und zum Schluss formuliert und reagiert ihr auf Bitten anhand von Bildkarten (zum Beispiel: „Kannst du bitte das Fenster schließen?“).',
+          text: 'Im Sprechteil laufen die drei Aufgaben in fester Reihenfolge ab: Zuerst stellen Sie sich vor — Name, Alter, Land, Wohnort, Sprachen, Beruf, Hobby — und buchstabieren auf Nachfrage etwas, zum Beispiel Ihren Namen oder Wohnort, und nennen eine Nummer, etwa Ihre Telefon- oder Hausnummer — genau das üben Sie am besten separat und laut, bis es automatisch sitzt. Danach erfragen und geben Sie in der Gruppe Informationen anhand von Wortkarten, und zum Schluss formulieren Sie Bitten und reagieren auf Bitten, jeweils anhand von Bildkarten (zum Beispiel: „Kannst du bitte das Fenster schließen?“).',
         },
         {
           type: 'p',
-          text: 'Neu ab 2027: Das Goethe-Institut ändert die Gestaltung der Karten in Sprechen Teil 2 und Teil 3. Vom 1. Januar bis 31. März 2027 können dir noch beide Gestaltungen begegnen, ab dem 1. April 2027 nur noch die neue. Die Aufgaben bleiben dieselben: um Informationen bitten und Informationen geben in Teil 2, Bitten formulieren und darauf reagieren in Teil 3. Der aktuelle Modellsatz des Goethe-Instituts zeigt beide Varianten — üb mit der neuen.',
+          text: 'Neu ab 2027: Das Goethe-Institut ändert die Gestaltung der Karten in Sprechen Teil 2 und Teil 3. Vom 1. Januar bis 31. März 2027 können Ihnen noch beide Gestaltungen begegnen, ab dem 1. April 2027 nur noch die neue. Die Aufgaben bleiben dieselben: um Informationen bitten und Informationen geben in Teil 2, Bitten formulieren und darauf reagieren in Teil 3. Der aktuelle Modellsatz des Goethe-Instituts zeigt beide Varianten — üben Sie mit der neuen.',
         },
       ],
     },
@@ -160,11 +160,11 @@ export const startDeutsch1 = {
         },
         {
           type: 'p',
-          text: 'Die Prüfung kann beliebig oft wiederholt werden. Bei einer erneuten Anmeldung nach einem nicht bestandenen Versuch lohnt es sich, gezielt die Teile zu stärken, in denen die letzte Auswertung die wenigsten Punkte zeigte — die Auswertung, die du nach der Prüfung erhältst, zeigt das Ergebnis pro Teil, auch wenn am Ende nur die Gesamtsumme über Bestehen entscheidet.',
+          text: 'Die Prüfung kann beliebig oft wiederholt werden. Bei einer erneuten Anmeldung nach einem nicht bestandenen Versuch lohnt es sich, gezielt die Teile zu stärken, in denen die letzte Auswertung die wenigsten Punkte zeigte — die Auswertung, die Sie nach der Prüfung erhalten, zeigt das Ergebnis pro Teil, auch wenn am Ende nur die Gesamtsumme über Bestehen entscheidet.',
         },
         {
           type: 'callout',
-          text: 'Plane mit einem Sicherheitsabstand über 60 Punkten statt genau auf der Grenze. Nervosität am Prüfungstag kostet Punkte, besonders im Sprechen und Schreiben, wo mehr vom Gesamteindruck abhängt als beim Ankreuzen.',
+          text: 'Planen Sie mit einem Sicherheitsabstand über 60 Punkten statt genau auf der Grenze. Nervosität am Prüfungstag kostet Punkte, besonders im Sprechen und Schreiben, wo mehr vom Gesamteindruck abhängt als beim Ankreuzen.',
         },
       ],
     },
@@ -178,7 +178,7 @@ export const startDeutsch1 = {
         },
         {
           type: 'p',
-          text: 'Auf der Website deines zuständigen Goethe-Instituts findest du die genauen Termine, den Anmeldeweg und — kostenlos zum Download — offizielle <strong>Modellsätze</strong> mit Audiodateien und einem Beispielvideo zum Sprechteil. Diese Modellsätze sind das zuverlässigste Übungsmaterial, weil sie exakt Format und Schwierigkeitsgrad der echten Prüfung zeigen.',
+          text: 'Auf der Website Ihres zuständigen Goethe-Instituts finden Sie die genauen Termine, den Anmeldeweg und — kostenlos zum Download — offizielle <strong>Modellsätze</strong> mit Audiodateien und einem Beispielvideo zum Sprechteil. Diese Modellsätze sind das zuverlässigste Übungsmaterial, weil sie exakt Format und Schwierigkeitsgrad der echten Prüfung zeigen.',
         },
         {
           type: 'p',
@@ -192,11 +192,11 @@ export const startDeutsch1 = {
       blocks: [
         {
           type: 'p',
-          text: 'Das Goethe-Institut rechnet je nach Vorkenntnissen und Lernbedingungen mit <strong>80 bis 200 Unterrichtsstunden à 45 Minuten</strong> bis A1 — das sind rund 60 bis 150 Zeitstunden. Wer bei null anfängt und täglich 45–60 Minuten lernt, braucht am unteren Ende <strong>8 bis 12 Wochen</strong>, am oberen eher ein halbes Jahr. Von dieser Lernzeit fließen die letzten <strong>rund 25–30 Stunden</strong> in die reine Prüfungsphase: Modelltests, gezieltes Schließen von Lücken, Generalprobe (Woche 8–12 im Plan unten). Wenn deine Muttersprache nicht das lateinische Alphabet verwendet (zum Beispiel Arabisch, Urdu, Persisch oder Kyrillisch), plane für dieselbe Stundenzahl <strong>etwa die doppelte Zeit</strong> ein — nicht weil Deutsch schwerer wird, sondern weil Lesen und Schreiben selbst noch automatisiert werden müssen.',
+          text: 'Das Goethe-Institut rechnet je nach Vorkenntnissen und Lernbedingungen mit <strong>80 bis 200 Unterrichtsstunden à 45 Minuten</strong> bis A1 — das sind rund 60 bis 150 Zeitstunden. Wer bei null anfängt und täglich 45–60 Minuten lernt, braucht am unteren Ende <strong>8 bis 12 Wochen</strong>, am oberen eher ein halbes Jahr. Von dieser Lernzeit fließen die letzten <strong>rund 25–30 Stunden</strong> in die reine Prüfungsphase: Modelltests, gezieltes Schließen von Lücken, Generalprobe (Woche 8–12 im Plan unten). Wenn Ihre Muttersprache nicht das lateinische Alphabet verwendet (zum Beispiel Arabisch, Urdu, Persisch oder Kyrillisch), planen Sie für dieselbe Stundenzahl <strong>etwa die doppelte Zeit</strong> ein — nicht weil Deutsch schwerer wird, sondern weil Lesen und Schreiben selbst noch automatisiert werden müssen.',
         },
         {
           type: 'p',
-          text: 'Starte mit dem <a href="/level-test/">kostenlosen Einstufungstest</a>, damit du wirklich bei null beginnst und keine Zeit mit bereits Bekanntem verlierst.',
+          text: 'Starten Sie mit dem <a href="/level-test/">kostenlosen Einstufungstest</a>, damit Sie wirklich bei null beginnen und keine Zeit mit bereits Bekanntem verlieren.',
         },
         {
           type: 'steps',
@@ -320,7 +320,7 @@ export const startDeutsch1 = {
             {
               eyebrow: 'Hören',
               title: 'Hörübungen ab A1',
-              body: 'Kurze Dialoge und Durchsagen von Muttersprachlern im normalen Tempo — genau die Textsorten, an denen Start Deutsch 1 Teil 2 sich orientiert.',
+              body: 'Kurze Dialoge und Durchsagen in ruhigem Tempo — genau die Textsorten, an denen Start Deutsch 1 Teil 2 sich orientiert.',
             },
             {
               eyebrow: 'Schreiben',
@@ -377,12 +377,12 @@ export const startDeutsch1 = {
     },
     {
       q: 'Zählt ein DeutschMeister-Zertifikat für die Botschaft?',
-      a: 'Nein. Für Visumzwecke brauchst du ein Zeugnis über eine anerkannte standardisierte Sprachprüfung, zum Beispiel Start Deutsch 1 von Goethe-Institut oder telc; über die Anerkennung entscheidet die deutsche Auslandsvertretung. DeutschMeister bereitet gezielt auf genau diese Prüfung vor, ersetzt sie aber nicht — den offiziellen Termin buchst du direkt beim Prüfungszentrum.',
+      a: 'Nein. Für Visumzwecke brauchen Sie ein Zeugnis über eine anerkannte standardisierte Sprachprüfung, zum Beispiel Start Deutsch 1 von Goethe-Institut oder telc; über die Anerkennung entscheidet die deutsche Auslandsvertretung. DeutschMeister bereitet gezielt auf genau diese Prüfung vor, ersetzt sie aber nicht — den offiziellen Termin buchen Sie direkt beim Prüfungszentrum.',
     },
   ],
 
   cta: {
-    heading: 'Finde heraus, wo du vor Start Deutsch 1 stehst',
-    body: 'Der Einstufungstest zeigt dir in wenigen Minuten deinen Ausgangspunkt — danach weißt du, wie viel der 8–12 Wochen du wirklich brauchst.',
+    heading: 'Finden Sie heraus, wo Sie vor Start Deutsch 1 stehen',
+    body: 'Der Einstufungstest zeigt Ihnen in etwa 20 Minuten Ihren Ausgangspunkt — danach wissen Sie, wie viel der 8–12 Wochen Sie wirklich brauchen.',
   },
 };

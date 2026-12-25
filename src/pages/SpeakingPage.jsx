@@ -576,7 +576,7 @@ const SpeakingPage = () => {
           </div>
           <Reveal delay={240} className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button to="/signup" size="lg" shimmer>
-              Sign up free <ArrowRight className="w-5 h-5" />
+              Create a free account <ArrowRight className="w-5 h-5" />
             </Button>
             <Button to="/login" state={{ from: location }} size="lg" variant="secondary">
               Log in
@@ -721,22 +721,24 @@ const SpeakingPage = () => {
           <p className="text-sm text-graphite mb-6">{LEVEL_NAMES_EN[selectedLevel] || levelConfig.name}</p>
         </Reveal>
 
-        {/* Duration */}
-        <Reveal delay={90}>
-          <label className={FIELD_LABEL}>Duration</label>
-          <div className="relative mb-6">
-            <select
-              value={selectedMinutes}
-              onChange={(e) => setSelectedMinutes(Number(e.target.value))}
-              className="w-full appearance-none rounded-clay border border-rule bg-white px-4 py-3.5 pr-10 text-ink font-medium focus:border-siegel"
-            >
-              {DURATIONS.map((m) => (
-                <option key={m} value={m} disabled={unavailable(m)}>{durationLabel(m)}</option>
-              ))}
-            </select>
-            <Clock className="w-4 h-4 text-graphite absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-          </div>
-        </Reveal>
+        {/* Duration: only while a conversation can be started; the end-of-days offer below stands without it. */}
+        {!limitOffer && (
+          <Reveal delay={90}>
+            <label className={FIELD_LABEL}>Duration</label>
+            <div className="relative mb-6">
+              <select
+                value={selectedMinutes}
+                onChange={(e) => setSelectedMinutes(Number(e.target.value))}
+                className="w-full appearance-none rounded-clay border border-rule bg-white px-4 py-3.5 pr-10 text-ink font-medium focus:border-siegel"
+              >
+                {DURATIONS.map((m) => (
+                  <option key={m} value={m} disabled={unavailable(m)}>{durationLabel(m)}</option>
+                ))}
+              </select>
+              <Clock className="w-4 h-4 text-graphite absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
+          </Reveal>
+        )}
 
         {/* The course task, when the lesson handed one over without a mission.
             German first (it is what the learner speaks), the Goethe Teil as the

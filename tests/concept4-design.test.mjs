@@ -16,7 +16,15 @@ test('Concept 4 uses the sampled palette, self-hosted serif, and accessible acti
   assert.equal(color.siegel, '#035E53'); assert.equal(color.footer, '#05463F');
   assert.equal(color.coral, '#F95841'); assert.equal(color.siegelWash, '#EDF8F3');
   assert.match(font.display, /Fraunces/);
-  assert.ok(contrast(color.white, color.coral) >= 3, 'large bold coral entry text is AA');
+  // One buy button in one colour, on every level and in both languages: white on siegel. Coral carried white
+  // letters at 3.2:1 and stays a drawing colour (the pen stroke), never a button.
+  assert.ok(contrast(color.white, color.siegel) >= 4.5, 'the one button colour carries white text at AA');
+  const css = read('astro-site/src/styles/concept4.css');
+  assert.match(css, /\.c4-button \{[^}]*background: theme\('colors\.siegel\.DEFAULT'\)/);
+  assert.doesNotMatch(css, /c4-button-coral|\.c4-button[^{]*\{[^}]*coral/);
+  for (const file of readdirSync(new URL('../astro-site/src/', import.meta.url), { recursive: true }).map((f) => String(f).replaceAll('\\', '/')).filter((f) => /\.(?:astro|jsx)$/.test(f))) {
+    assert.doesNotMatch(read(`astro-site/src/${file}`), /c4-button-coral|\bcoral=|<(?:PurchaseDoor|ProductDoor)[^>]*\bcoral\b/, file);
+  }
   assert.ok(contrast(color.ink, color.coral) >= 4.5, 'small coral controls use dark ink');
   for (const bg of [color.siegel, color.footer, color.coralAccessible]) assert.ok(contrast(color.white, bg) >= 4.5, `${bg}: white action text is AA`);
   for (const fg of [color.ink, color.graphite, color.siegel]) assert.ok(contrast(fg, color.siegelWash) >= 4.5);

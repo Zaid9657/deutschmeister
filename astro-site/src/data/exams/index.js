@@ -15,7 +15,8 @@
 // Fact discipline is the guides' (see ../guides/index.js): no outcome
 // promises, no fees, provenance rendered on the page.
 
-import { EXAM_TRACKS } from '../examTracks.js';
+import { EXAM_TRACKS, examTrackByKey } from '../examTracks.js';
+import { WRITING_STAND_IN } from '../../../../src/lib/writingStandIn.js';
 import { telcB1 } from '../guides/telc-b1.js';
 import { goetheB1 } from '../guides/goethe-b1.js';
 import { dtz } from '../guides/dtz.js';
@@ -81,7 +82,7 @@ const HUB_COPY = {
     description:
       'DTZ (Deutsch-Test für Zuwanderer) online vorbereiten: Alltagsdeutsch A2–B1, Hörtraining mit Dialogen, Brieftraining und KI-Sprechen — Einstufungstest kostenlos.',
     intro:
-      'Der DTZ prüft Alltagsdeutsch auf zwei Niveaus gleichzeitig (A2–B1) — Ihr Ergebnis hängt davon ab, wie sicher Sie auf B1 antwortest. Dieser Weg durch DeutschMeister zielt genau darauf.',
+      'Der DTZ prüft Alltagsdeutsch auf zwei Niveaus gleichzeitig (A2–B1) — Ihr Ergebnis hängt davon ab, wie sicher Sie auf B1 antworten. Dieser Weg durch DeutschMeister zielt genau darauf.',
     focus:
       'Der DTZ belohnt Alltagsroutine: Ansagen verstehen, Briefe schreiben, über den eigenen Alltag sprechen. Genau diese Situationen enthalten die Hör-Dialoge und Sprechmissionen.',
   },
@@ -118,14 +119,14 @@ function buildPath(track) {
     {
       eyebrow: 'Schritt 2 · Grammatik',
       title: `Die Strukturen auf ${track.level}`,
-      body: `Die Grammatikthemen auf ${levelLinks} — jede Lektion mit Erklärung, Beispielen und Übungen (${GRAMMAR_TOPIC_COUNT} Themen insgesamt, A1.1–B2.2).`,
+      body: `Die Grammatikthemen auf ${levelLinks} — jedes Thema mit Erklärung, Beispielen und Übungen (${GRAMMAR_TOPIC_COUNT} Themen insgesamt, A1.1–B2.2).`,
       href: `/grammar/${track.sublevels[0]}/`,
       linkLabel: 'Grammatik öffnen',
     },
     {
       eyebrow: 'Schritt 3 · Hören & Lesen',
       title: 'Das Ohr und das Auge trainieren',
-      body: `${LISTENING_EXERCISE_COUNT} Hörübungen mit Muttersprachler-Dialogen und ${READING_LESSON_COUNT} Lesetexte, nach Niveau gestaffelt — täglich eine Einheit reicht.`,
+      body: `${LISTENING_EXERCISE_COUNT} Hörübungen mit Dialogen und ${READING_LESSON_COUNT} Lesetexte, nach Niveau gestaffelt — täglich eine Einheit reicht.`,
       href: `/listening/${track.sublevels[0]}`,
       linkLabel: 'Hörtraining öffnen',
     },
@@ -140,18 +141,27 @@ function buildPath(track) {
       ? [{
           eyebrow: 'Schritt 5 · Schreiben',
           title: 'Der Brief, den die Prüfung will',
-          body: 'Schreib die Prüfungsaufgabe (Brief/E-Mail mit Leitpunkten) und die KI bewertet nach den vier Kriterien — Aufgabe, Aufbau, Korrektheit, Wortschatz — mit konkreten Korrekturen.',
+          body: 'Schreiben Sie einen Text zu einer Aufgabe im Prüfungsstil (Brief oder E-Mail mit Leitpunkten). Die KI bewertet nach vier Kriterien — Aufgabe, Aufbau, Korrektheit, Wortschatz — mit konkreten Korrekturen.',
           href: `/schreiben/${track.slug}`,
           linkLabel: 'Schreibtraining öffnen',
         }]
-      : []),
+      : WRITING_STAND_IN[track.key]
+        // No letters of its own yet: the page behind the link opens another exam's and says so.
+        ? [{
+            eyebrow: 'Schritt 5 · Schreiben',
+            title: 'Briefe und E-Mails üben',
+            body: `Eigene Aufgaben für ${track.nameDe} haben wir noch nicht. Sie üben mit Briefen im Stil von ${examTrackByKey(WRITING_STAND_IN[track.key]).nameDe}; das Format Ihrer Prüfung ist anders. Die KI bewertet nach vier Kriterien und zeigt, was Sie verbessern können.`,
+            href: `/schreiben/${track.slug}`,
+            linkLabel: 'Schreibtraining öffnen',
+          }]
+        : []),
     ...(track.hasMock
       ? [{
           eyebrow: 'Ernstfall-Check',
           title: 'Der Ernstfall vor dem Ernstfall',
           body: 'Ein Übungstest im Stil der Prüfung, mit Zeitlimit und automatischer Auswertung gegen die dokumentierte Bestehensgrenze — damit Ihr erster Testlauf nicht der Prüfungstag ist.',
           href: `/modelltest/${track.slug}`,
-          linkLabel: 'Übungstest starten',
+          linkLabel: 'Übungstest ansehen',
         }]
       : []),
     {

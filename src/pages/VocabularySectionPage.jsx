@@ -131,7 +131,7 @@ function VocabularyLevelCard({
           <div className="text-center px-4">
             <Lock className="w-8 h-8 text-graphite mx-auto mb-2" />
             <p className="text-[0.8125rem] font-bold text-ink">
-              {user ? 'See courses' : 'Sign in to access'}
+              {user ? 'See courses' : 'Log in'}
             </p>
           </div>
         </div>
@@ -348,7 +348,7 @@ const VocabularySectionPage = () => {
                 </Button>
                 {!user && (
                   <Button size="lg" variant="secondary" onClick={() => navigate('/signup')}>
-                    Sign Up Free
+                    Create a free account
                   </Button>
                 )}
               </div>

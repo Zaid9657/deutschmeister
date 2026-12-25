@@ -61,8 +61,15 @@ import {
   TRIAL_DAYS,
   PLACEMENT_TEST_MINUTES,
 } from './marketing.js';
+import { COURSE_PRO_DAYS, LAUNCH_VALID_UNTIL, SELLABLE_LEVELS, deEur, launchPrice, regularPrice } from './pricing.js';
 
-const PRO_MONTHLY = 'Im Kurskauf enthalten';
+// Our cell in the price row, derived from pricing.js. It names both prices with the date, so
+// the sentence stays true on a page that was built before the launch price ended.
+const euro = (n) => deEur(n).replace(' ', '\u00a0'); // the amount and its sign stay on one line
+const euroRange = (values) => (Math.min(...values) === Math.max(...values)
+  ? euro(values[0])
+  : `${euro(Math.min(...values))} bis ${euro(Math.max(...values))}`);
+const OUR_PRICE = `Einmal zahlen, kein Abo: pro Kurs ${euroRange(SELLABLE_LEVELS.map(launchPrice))} bis zum ${LAUNCH_VALID_UNTIL.split('-').reverse().join('.')}, danach ${euroRange(SELLABLE_LEVELS.map(regularPrice))}. ${COURSE_PRO_DAYS} Tage AI Practice inklusive`;
 // AI Practice's speaking allowance, always with the length of the sessions it includes.
 const PRO_SPEAKING = 'KI-Sprechtraining';
 // What every conversation ends with — an evaluation after the session, never during it.
@@ -95,9 +102,9 @@ const competitorComparisons = {
       { feature: 'Offline-Modus', us: '✗ Browser-basiert, Internet erforderlich', them: '✓ Lektionen offline in der App verfügbar' },
       { feature: 'Einstufungstest', us: `✓ Kostenloser CEFR-Einstufungstest in etwa ${PLACEMENT_TEST_MINUTES} Minuten`, them: '✓ Einstufungstest beim Kursstart' },
       { feature: 'Kostenlose Inhalte', us: `✓ Erste Lektion kostenlos, ohne Konto + ${TRIAL_DAYS} Tage AI Practice-Testphase`, them: '○ Erste Lektion kostenlos, danach Abo nötig' },
-      { feature: 'Preis (monatlich, Stand: Mai 2026)', us: `Einmalkauf pro Kurs; ${PRO_MONTHLY}`, them: 'ab 6,99 €/Monat (12-Monats-Abo) – 12,99 €/Monat (3-Monats-Abo)' },
+      { feature: 'Preis (monatlich, Stand: Mai 2026)', us: OUR_PRICE, them: 'ab 6,99 €/Monat (12-Monats-Abo) – 12,99 €/Monat (3-Monats-Abo)' },
       { feature: 'Wer dahintersteht', us: '✓ Von Ärzten in Deutschland entwickelt — sie kennen den Lernweg aus eigener Erfahrung', them: '✓ Team aus Sprachwissenschaftlern in Berlin' },
-      { feature: 'Hörübungen mit Alltagsdialogen', us: '✓ Hörverständnis auf jedem Niveau mit authentischen Dialogen', them: '✓ Dialoge und Hörübungen in jeder Lektion' },
+      { feature: 'Hörübungen mit Alltagsdialogen', us: '✓ Hörverständnis auf jedem Niveau mit Alltagsdialogen', them: '✓ Dialoge und Hörübungen in jeder Lektion' },
       { feature: 'Werbung in der kostenlosen Version', us: '✓ Keine Werbung — auch nicht in der Gratisversion', them: '✓ Keine Werbung (reines Abo-Modell)' },
     ],
     whyUsBlocks: [
@@ -128,7 +135,7 @@ const competitorComparisons = {
       },
       {
         q: 'Wie unterscheiden sich die Kostenmodelle?',
-        a: `DeutschMeister verkauft Kurse einzeln. KI-Werkzeuge sind im Kurskauf enthalten. Die aktuellen Kurspreise finden Sie auf der Preisseite; die Babbel-Abo-Preise stehen im Vergleich oben.`,
+        a: `DeutschMeister verkauft Kurse einzeln: einmal zahlen, kein Abo. ${COURSE_PRO_DAYS} Tage AI Practice sind enthalten. Die aktuellen Kurspreise findest du auf der Preisseite; die Babbel-Abo-Preise stehen im Vergleich oben.`,
       },
       {
         q: 'Hat Babbel auch KI-Sprechtraining?',
@@ -136,7 +143,7 @@ const competitorComparisons = {
       },
       {
         q: 'Welche Plattform ist besser für Anfänger?',
-        a: 'Beide sind für Anfänger geeignet. Babbel hat eine starke App mit Offline-Modus. DeutschMeister erklärt Grammatik auf Englisch und hat einen kostenlosen Einstufungstest, der dein Niveau sofort findet.',
+        a: `Beide sind für Anfänger geeignet. Babbel hat eine starke App mit Offline-Modus. DeutschMeister erklärt Grammatik auf Englisch und hat einen kostenlosen Einstufungstest, der dir in etwa ${PLACEMENT_TEST_MINUTES} Minuten dein ungefähres Niveau zeigt.`,
       },
     ],
     ctaHeadline: 'Teste DeutschMeister kostenlos — und entscheide selbst.',
@@ -158,7 +165,7 @@ const competitorComparisons = {
       { feature: 'Kostenlose Version', us: `✓ Erste Lektion kostenlos, ${TRIAL_DAYS} Tage AI Practice-Testphase`, them: '✓ Komplett kostenlos nutzbar (mit Werbung und Herzen-System)' },
       { feature: 'Werbung', us: '✓ Keine Werbung — auch nicht in der Gratisversion', them: 'Werbung in der Gratisversion (entfällt mit Super-Abo)' },
       { feature: 'Gamification (Streaks, XP, Liga)', us: '○ Tages-Streak und Meilensteine, aber keine XP, Ligen oder Punkte', them: '✓ Stark gamifiziert: Streaks, XP, Ligen, Achievements' },
-      { feature: 'Preis (monatlich, Stand: Mai 2026)', us: `Einmalkauf pro Kurs; ${PRO_MONTHLY}`, them: 'Kostenlos / Super: ab 6,99 €/Monat (im Jahresabo)' },
+      { feature: 'Preis (monatlich, Stand: Mai 2026)', us: OUR_PRICE, them: 'Kostenlos / Super: ab 6,99 €/Monat (im Jahresabo)' },
       { feature: 'Offline-Modus', us: '✗ Browser-basiert', them: '✓ Lektionen offline verfügbar (mit Super)' },
       { feature: 'Einstufungstest', us: `✓ CEFR-Einstufungstest, etwa ${PLACEMENT_TEST_MINUTES} Minuten`, them: '✓ Placement Test beim Start' },
     ],
@@ -175,8 +182,8 @@ const competitorComparisons = {
       },
       {
         icon: 'GraduationCap',
-        title: 'Gezielt auf die Prüfung vorbereiten, nicht nur Streak halten',
-        body: 'DeutschMeister ist auf Goethe, telc und DTZ abgestimmt. Wenn du eine Prüfung vor dir hast, brauchst du gezielte Vorbereitung — kein Spiel, das dich für 50 XP lobt.',
+        title: 'Gezielt auf die Prüfung vorbereiten',
+        body: 'DeutschMeister ist auf Goethe, telc und DTZ abgestimmt. Wenn du eine Prüfung vor dir hast, übst du hier Aufgaben im Stil dieser Prüfung.',
       },
     ],
     faq: [
@@ -222,10 +229,10 @@ const competitorComparisons = {
       { feature: 'Gruppenunterricht', us: '✗ Einzellernen mit KI', them: '✓ Kleine Gruppen (3–5 Teilnehmer) oder Einzelstunden' },
       { feature: 'Abschlussbescheinigung', us: '✓ Teilnahmebescheinigung nach Kursabschluss (kein Goethe-/telc-Ergebnis)', them: '✓ Lingoda-Zertifikat nach Kursabschluss' },
       { feature: 'Wartezeit bis zur nächsten Übung', us: '✓ Keine — sofort loslegen, auch nachts', them: '○ Nächster freier Slot oft Stunden oder Tage entfernt' },
-      { feature: 'Preis pro Monat (Stand: Mai 2026)', us: `Einmalkauf pro Kurs; ${PRO_MONTHLY}`, them: 'Sprint: €310 / 2 Monate (15 Std./Monat), 50% Cashback bei voller Teilnahme' },
+      { feature: 'Preis pro Monat (Stand: Mai 2026)', us: OUR_PRICE, them: 'Sprint: €310 / 2 Monate (15 Std./Monat), 50% Cashback bei voller Teilnahme' },
       { feature: 'Grammatik-Erklärungen auf Englisch', us: '✓ Ausführlich, jederzeit nachschlagbar', them: '○ Abhängig vom Lehrer und der Unterrichtssprache' },
       { feature: 'Prüfungsvorbereitung', us: '✓ Gezielt auf Goethe/telc/DTZ abgestimmt', them: '○ Allgemeine Sprachkurse, Sprint-Programme' },
-      { feature: 'Stornierung / Flexibilität', us: '✓ Jederzeit kündbar, keine Vertragsbindung', them: '○ Sprint: 50% Cashback bei voller Teilnahme (Super Sprint: 100%), sonst keine Erstattung' },
+      { feature: 'Stornierung / Flexibilität', us: '✓ Einmal zahlen statt Abo: Nichts verlängert sich automatisch', them: '○ Sprint: 50% Cashback bei voller Teilnahme (Super Sprint: 100%), sonst keine Erstattung' },
     ],
     whyUsBlocks: [
       {
@@ -240,14 +247,14 @@ const competitorComparisons = {
       },
       {
         icon: 'Wallet',
-        title: `KI-Übungen als optionales Zusatzangebot`,
-        body: `Bei DeutschMeister sind die KI-Werkzeuge im Kurskauf enthalten — mit KI-Schreibfeedback, Satz-Röntgen und ${PRO_SPEAKING}; Kurse sind separat erhältlich. Den Lingoda-Preis findest du im Vergleich oben.`,
+        title: 'AI Practice ist im Kurs enthalten',
+        body: `Zu jedem Kurs gehören ${COURSE_PRO_DAYS} Tage AI Practice: KI-Schreibfeedback, Satz-Röntgen und ${PRO_SPEAKING}, innerhalb der Nutzungslimits. Den Lingoda-Preis findest du im Vergleich oben.`,
       },
     ],
     faq: [
       {
         q: 'Kann DeutschMeister einen echten Lehrer ersetzen?',
-        a: 'Nicht komplett. Echte Lehrer können auf individuelle Fragen eingehen und Fehler im Kontext erklären. Die DeutschMeister-Kurse verbinden selbstständiges Lernen mit KI-Werkzeugen innerhalb der enthaltenen Nutzungsgrenzen.',
+        a: 'Nicht komplett. Echte Lehrer können auf individuelle Fragen eingehen und Fehler im Kontext erklären. Die DeutschMeister-Kurse verbinden selbstständiges Lernen mit AI Practice innerhalb der enthaltenen Nutzungslimits.',
       },
       {
         q: 'Ist Lingoda besser für Fortgeschrittene?',

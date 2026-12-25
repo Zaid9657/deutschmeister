@@ -1,15 +1,18 @@
 import { useId, useState } from 'react';
 import { Check } from 'lucide-react';
 import { practiceForLesson } from '../../data/dashboardPractice.js';
+import { practiceForLessonDe } from '../../data/dashboardPracticeDe.js';
+import useUiText from '../../hooks/useUiText.js';
 import Button from '../ui/Button.jsx';
 
 export default function QuickPractice({ level, lessonNr, review = false, onAttempt }) {
-  const practice = practiceForLesson(level, lessonNr);
+  const { lang, say } = useUiText();
+  const practice = (lang === 'de' ? practiceForLessonDe : practiceForLesson)(level, lessonNr);
   if (!practice) return null;
-  return <Question key={`${level}:${lessonNr}`} practice={practice} review={review} onAttempt={onAttempt} />;
+  return <Question key={`${level}:${lessonNr}:${practice.answer}`} practice={practice} review={review} say={say} onAttempt={onAttempt} />;
 }
 
-function Question({ practice, review, onAttempt }) {
+function Question({ practice, review, say, onAttempt }) {
   const { prompt, sentence, choices, answer, hint, explanation, choiceLang } = practice;
   const [choice, setChoice] = useState(null);
   const solved = choice === answer;
@@ -25,7 +28,7 @@ function Question({ practice, review, onAttempt }) {
   return (
     <section aria-labelledby={heading} className="min-w-0">
       <h2 id={heading} className="font-display text-2xl font-semibold tracking-tight text-siegel-deep sm:text-[1.625rem]">
-        {review ? 'A quick review' : 'Try one now'}
+        {review ? say('A quick review', 'Kurze Wiederholung') : say('Try one now', 'Gleich eine Aufgabe')}
       </h2>
       <div className="mt-4 border-t border-rule pt-4">
         <div id={question}>
@@ -52,7 +55,7 @@ function Question({ practice, review, onAttempt }) {
         <p role="status" aria-atomic="true" className="mt-3 text-base leading-relaxed text-graphite">
           {choice !== null && (
             <>
-              <span className="font-bold text-siegel-deep">{solved ? 'Correct.' : 'Try again.'}</span>{' '}
+              <span className="font-bold text-siegel-deep">{solved ? say('Correct.', 'Richtig.') : say('Try again.', 'Noch einmal.')}</span>{' '}
               {solved ? explanation : hint}
             </>
           )}

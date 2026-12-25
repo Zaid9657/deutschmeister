@@ -1,9 +1,11 @@
 import { AUTH_CONTINUITY_ENABLED } from '../../lib/authContinuityFlag.js';
 import { peekReturnPath, clearReturnPath } from '../../lib/returnPath.js';
 import { confirmationDestinationLabel } from '../../lib/confirmationContinuity.js';
+import { peekTaskReturn, taskOpenLabel } from '../../lib/taskReturn.js';
 import { useEffect, useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { introCopy } from '../../lib/introCopy.js';
+import { uiLanguage } from '../../lib/uiLanguage.js';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Rocket, ChevronLeft, ChevronRight, Bug, GraduationCap } from 'lucide-react';
 import { useOnboarding } from '../../hooks/useOnboarding';
@@ -66,7 +68,7 @@ export default function IntroSlides({ onComplete }) {
   const { currentStep, setCurrentStep, completeOnboarding: completeStandaloneOnboarding, needsOnboarding } = useOnboarding();
   const completeOnboarding = onComplete || completeStandaloneOnboarding;
   const { user } = useAuth();
-  const { refreshSubscription, profile, hasLevelAccess } = useSubscription();
+  const { refreshSubscription, profile } = useSubscription();
   const [examTrack, setExamTrack] = useState(null);
   // The exam_track write, kept so every exit can wait for it (true = saved).
   const examSave = useRef(null);
@@ -140,12 +142,13 @@ export default function IntroSlides({ onComplete }) {
     examTrack: examTrack ?? profile?.exam_track,
     currentLevel: profile?.current_level,
     startingPoint: user?.user_metadata?.[STARTING_POINT_KEY],
-    hasLevelAccess,
   };
-  const resumePath = AUTH_CONTINUITY_ENABLED && examTrack === null ? peekReturnPath() : null;
-  const resumeLabel = confirmationDestinationLabel(resumePath, language);
+  // The task the learner signed up for (lib/taskReturn.js) is their next step.
+  const task = peekTaskReturn();
+  const resumePath = task || (AUTH_CONTINUITY_ENABLED && examTrack === null ? peekReturnPath() : null);
+  const resumeLabel = task ? taskOpenLabel(task, uiLanguage(language)) : confirmationDestinationLabel(resumePath, language);
   const goalAction = resumePath && resumeLabel
-    ? { href: resumePath, label: resumeLabel, locked: false }
+    ? { href: resumePath, label: resumeLabel, notes: [] }
     : onboardingGoalAction(goalPreferences);
 
   return (
@@ -220,7 +223,7 @@ export default function IntroSlides({ onComplete }) {
                         : () => finish('exam-task', goalPreferences)} shimmer size="lg" className="w-full">
                         {goalAction.label}
                       </Button>
-                      {goalAction.locked && <p className="text-sm text-graphite">{copy.locked}</p>}
+                      {goalAction.notes.map((note) => <p key={note} dir="auto" className="text-sm leading-relaxed text-graphite">{note}</p>)}
                     </>
                   ) : (
                     <Button onClick={() => chooseStart(STARTING_POINTS.NEW)} shimmer size="lg" className="w-full">

@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Navigate, useLocation, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { useTranslation } from 'react-i18next';
-import { trackPaywallShown } from '../lib/funnelTracking';
 // Only the gate: the full resolver (src/data/modelltest.js) imports every mock
 // body, and this guard is in the SPA entry chunk.
 import { resolveModelltestGate } from '../data/modelltestGate';
 import { ownsExamProgramme } from '../data/pricing.js';
 import LockedContentOverlay from './LockedContentOverlay';
+import CourseAccessRetry from './CourseAccessRetry.jsx';
 
 // Same brand-new-user race as SubscriptionGuard (see there for the full note).
 const NEW_USER_WINDOW_MS = 10 * 60 * 1000;
@@ -31,14 +31,16 @@ const NEW_USER_WINDOW_MS = 10 * 60 * 1000;
 // trial, log-in door with `from`), not a bare "Welcome Back" login form:
 // exam pages are where the exam-bound visitors arrive, and a login form is a
 // dead end for someone with no account yet (business review 2026-10-11).
+// A signed-in learner without the purchase meets the same lock (2026-12-25):
+// it names the exam and the products that open the test, where the redirect to
+// /subscription named neither. The lock reports paywall_shown itself.
 // The Abschlusstest A1.2 (Wave 3 PR D) gates on 'a1.2' — NOT free — so it
 // opens through the course entitlement, exactly like /level/a1.2.
 // New AI Practice subscriptions do not bypass a course or its final test.
 const ExamSubscriptionGuard = ({ children }) => {
   const { examSlug } = useParams();
   const { user, loading: authLoading } = useAuth();
-  const { hasAccess, hasFullCourse, purchases, loading: subLoading, refreshSubscription } = useSubscription();
-  const location = useLocation();
+  const { hasAccess, hasFullCourse, purchases, loading: subLoading, accountVerified, refreshSubscription } = useSubscription();
   const { t } = useTranslation();
   const [retrying, setRetrying] = useState(false);
   const retriedRef = useRef(false);
@@ -59,13 +61,11 @@ const ExamSubscriptionGuard = ({ children }) => {
       retriedRef.current = true;
       setRetrying(true);
       refreshSubscription().finally(() => setRetrying(false));
-      return;
     }
-    trackPaywallShown(location.pathname);
     // refreshSubscription is not memoised in the provider; the effect's real
     // inputs are the loading/access flags.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authLoading, subLoading, user, canOpen, isBrandNew, location.pathname]);
+  }, [authLoading, subLoading, user, canOpen, isBrandNew]);
 
   if (authLoading || subLoading || retrying) {
     return (
@@ -83,7 +83,7 @@ const ExamSubscriptionGuard = ({ children }) => {
   }
 
   if (!canOpen) {
-    // Hold the redirect until the one brand-new-user retry has actually run.
+    // Hold the lock until the one brand-new-user retry has actually run.
     if (isBrandNew && !retriedRef.current) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-paper">
@@ -91,7 +91,8 @@ const ExamSubscriptionGuard = ({ children }) => {
         </div>
       );
     }
-    return <Navigate to="/subscription" state={{ from: location }} replace />;
+    if (!accountVerified) return <CourseAccessRetry />;
+    return <LockedContentOverlay level={resolved?.gateLevel} />;
   }
 
   return children;

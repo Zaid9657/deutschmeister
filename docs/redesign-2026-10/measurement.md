@@ -26,7 +26,9 @@ Every Astro event also carries `entry_page`, `signed_in` and the first-touch `dm
 | | `demo_completed` | All three demo items answered correctly | `result` |
 | Choose | `course_selected` | A station, a fit answer or a course card is chosen | `level`, `choice`, `surface` |
 | Want it | `checkout_intent` | Buy or Pro is pressed, before the sign-in check | `product`, `amount`, `surface` |
-| Account | `signup_started` / `signup_completed` | Form submitted (SignupPage's submit, after the client-side checks; the only emitter) / first confirmed sign-in on this browser (`src/lib/signupCompletion.js`) | — |
+| Account | `signup_started` / `signup_completed` | Form submitted (SignupPage's submit, after the client-side checks; the only emitter) / first confirmed sign-in on this browser (`src/lib/signupCompletion.js`) | `surface = save-letter` on `signup_completed` when the last touch was the panel under an exam letter |
+| Write first | `letter_started` | Somebody without an account types the first word of an exam letter (`/schreiben/…`), once per task and page view; not for a text that was already there | `surface`, `topic` (the task key), `signed_in` |
+| | `letter_ask_shown` | They press "Bewerten lassen" and the panel says what the assessment needs. Neither event ever carries a word of the text | same |
 | Pay | `checkout_opened` (Astro) / `checkout_started` (SPA) | The Lemon Squeezy checkout opens for a signed-in buyer | `product`, `amount` |
 | Paid (observed) | `checkout_completed` | The app sees the success screen once (`dm_checkout_pending` → `consumeCheckoutSuccess`) | `plan`, `amount` |
 | Paid (real) | — | A `purchases` row exists (webhook) | `weekly_truth_metrics()` |

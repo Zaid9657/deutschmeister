@@ -6,6 +6,7 @@ import { levels } from '../data/content';
 import { getTopicsForLevel } from '../data/grammarTopics';
 import { loadUserGrammarProgress } from '../services/grammarService';
 import { loadUserReadingProgress } from '../services/readingService';
+import { hasRecording } from '../lib/listeningRecording.js';
 
 // ──────────────────────────────────────────────────────────────
 // Progress = persisted signals only. Every percentage this context
@@ -41,7 +42,7 @@ const getInitialProgress = () => ({
 const loadListeningSummary = async (userId) => {
   try {
     const [exercises, done] = await Promise.all([
-      supabase.from('listening_exercises').select('id, level'),
+      supabase.from('listening_exercises').select('id, level, status'),
       supabase
         .from('user_listening_progress')
         .select('exercise_id')
@@ -52,7 +53,7 @@ const loadListeningSummary = async (userId) => {
     ]);
     const doneIds = new Set((done.data || []).map((r) => r.exercise_id));
     const summary = {};
-    (exercises.data || []).forEach((ex) => {
+    (exercises.data || []).filter(hasRecording).forEach((ex) => {
       const level = String(ex.level || '').toLowerCase();
       if (!summary[level]) summary[level] = { total: 0, completed: 0 };
       summary[level].total += 1;

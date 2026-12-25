@@ -21,15 +21,13 @@
 //   auth  — 'any' | 'authed' | 'anon' — who sees the link.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { subscriptionManagementLabel } from '../lib/billingPortal.js';
-
 export const NAV_GROUPS = [
   {
     key: 'exams',
     labelEn: 'Exams',
     labelDe: 'Prüfungen',
     items: [
-      { key: 'pruefung', labelEn: 'Exam Prep · DE', labelDe: 'Prüfungen', href: '/pruefung/', kind: 'static', auth: 'any' },
+      { key: 'pruefung', labelEn: 'Exams · DE', labelDe: 'Prüfungen', href: '/pruefung/', kind: 'static', auth: 'any' },
     ],
   },
   {
@@ -37,7 +35,9 @@ export const NAV_GROUPS = [
     labelEn: 'Learn',
     labelDe: 'Lernen',
     items: [
-      { key: 'ai-practice', labelEn: subscriptionManagementLabel('en'), labelDe: subscriptionManagementLabel('de'), href: '/subscription', kind: 'spa', auth: 'authed' },
+      // /subscription shows what the account has (trial, course, earlier plan) and sells the courses.
+      // Courses are bought once, so the link is not named after a subscription.
+      { key: 'ai-practice', labelEn: 'Plan and purchases', labelDe: 'Plan und Käufe', href: '/subscription', kind: 'spa', auth: 'authed' },
       { key: 'how-it-works', labelEn: 'How It Works', labelDe: 'So funktioniert es', href: '/faq/', kind: 'spa', auth: 'any' },
       { key: 'courses', labelEn: 'Courses', labelDe: 'Kurse', href: '/courses/', kind: 'static', auth: 'any' },
       { key: 'grammar', labelEn: 'Grammar', labelDe: 'Grammatik', href: '/grammar/', kind: 'static', auth: 'any' },

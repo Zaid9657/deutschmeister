@@ -152,7 +152,10 @@ test('the shared offer copy names no price for the package, whatever the switch'
     for (const text of texts) {
       assert.ok(!text.includes(TELC_PRICE) && !text.includes(TELC_PRICE_DE), `${root}/offers.js prices the telc package: "${text.slice(0, 110)}"`);
     }
-    assert.ok(offers.EXAM_ROUTE.links.some((l) => l.href === '/telc-b1-komplettvorbereitung/'), 'the route still links the package\'s page');
+    // The package is a retired product: a new visitor is led to the exam page, which offers what
+    // exists, and never to the package's own page, which can only say "nicht buchbar".
+    assert.ok(offers.EXAM_ROUTE.links.some((l) => l.href === '/pruefung/telc-b1/'), 'the route links the telc B1 exam page');
+    assert.ok(!offers.EXAM_ROUTE.links.some((l) => l.href.startsWith('/telc-b1-komplettvorbereitung')), 'the route sends nobody to the closed package');
   }
   assert.match(pricing, /OFFER_FAQ/, '/pricing/ renders canonical course answers');
   assert.match(read('src/components/LevelTest/LevelTestResults.jsx'), /\{EXAM_ROUTE\.body\}/, 'the level-test result renders the same copy');
@@ -167,7 +170,7 @@ test('the AI-facing catalogue reads the same switch; the committed pair is one s
   for (const render of [renderShort, renderFull]) {
     const off = render({ telcOnSale: false });
     assert.ok(!off.includes(TELC_PRICE), `${render.name}: off sale, the package is priced`);
-    assert.match(off, /Komplettvorbereitung:\*\* starts soon, not on sale yet/);
+    assert.match(off, /Komplettvorbereitung:\*\* no longer on sale/);
     const on = render({ telcOnSale: true });
     assert.ok(on.includes(TELC_PRICE), `${render.name}: on sale, the package is listed with its price`);
     assert.doesNotMatch(on, /not on sale yet/, `${render.name}: on sale, the package is listed as not on sale`);
@@ -206,7 +209,7 @@ test('the built-HTML check holds every page, and on a deploy the catalogue, to t
     writeFileSync(join(dir, 'courses', 'index.html'), page('Courses', `<p>${deEur(COURSE_TELC_B1_PRICE_EUR)} einmalig</p>`));
     writeFileSync(join(dir, 'telc-b1-komplettvorbereitung', 'index.html'), page('telc', `<p>${deEur(COURSE_TELC_B1_PRICE_EUR)}</p>`));
     writeFileSync(join(dir, 'llms.txt'), `- telc B1: ${TELC_PRICE} one-time`);
-    writeFileSync(join(dir, 'llms-full.txt'), '- telc B1: starts soon, not on sale yet');
+    writeFileSync(join(dir, 'llms-full.txt'), '- telc B1: no longer on sale');
 
     // Off sale: every page but the package's own fails on its price, in either format.
     const off = run({});

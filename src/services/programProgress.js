@@ -17,6 +17,21 @@ export const getProgramProgress = async (userId, programKey, { unknownOnError = 
   return new Set((data || []).map((r) => r.item_id));
 };
 
+/** Which of `programKeys` the learner has started, as a Set: one saved tick is a start. null = not known, the read failed. */
+export const startedPrograms = async (userId, programKeys) => {
+  const { data, error } = await supabase
+    .from('program_progress')
+    .select('program_key')
+    .eq('user_id', userId)
+    .in('program_key', programKeys);
+
+  if (error) {
+    console.error('Error fetching started programs:', error);
+    return null;
+  }
+  return new Set((data || []).map((r) => r.program_key));
+};
+
 /** The moment the last of `itemIds` was completed (ISO), or null when no row of them carries a date. Pure. */
 export const latestCompletion = (rows, itemIds) => {
   const wanted = new Set(itemIds);
