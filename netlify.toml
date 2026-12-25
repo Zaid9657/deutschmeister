@@ -14,7 +14,7 @@
   # Build order: SPA first (creates dist/), then Astro, then merge Astro output
   # into the SPA dist/ so grammar files aren't wiped by the Vite build.
   # _astro/ contains Astro's JS/CSS chunks; grammar/ contains the HTML pages.
-  command = "npm run build && cd astro-site && npm install && npm run build && cd .. && node scripts/merge-site-builds.mjs && node scripts/prerender-spa-routes.mjs && node astro-site/build-arabic.mjs && (node scripts/ping-indexnow.mjs || true)"
+  command = "npm run build && cd astro-site && npm install && npm run build && cd .. && node scripts/merge-site-builds.mjs && node scripts/prerender-spa-routes.mjs && node astro-site/build-arabic.mjs && node scripts/check-bundle-secrets.mjs && (node scripts/ping-indexnow.mjs || true)"
   publish = "dist"
   functions = "netlify/functions"
   # Skip the build when a push touches only files the site never reads. Every
