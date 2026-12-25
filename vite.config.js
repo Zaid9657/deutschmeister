@@ -15,8 +15,17 @@ const VENDOR_CHUNKS = [
   ['vendor-ui', /\/node_modules\/framer-motion\//],
 ]
 
+// The recording lists (src/data/curricula/<level>.audio.js) carry two columns only the checks read: the
+// fingerprint of the words and the voice. The browser gets the lists without them, at a third of the size.
+const slimRecordings = {
+  name: 'slim-recordings',
+  apply: 'build',
+  transform: (code, id) => (/\/data\/curricula\/a\d\d\.audio\.js$/.test(id)
+    ? { code: code.replace(/,"(?:sha1|voice)":"[^"]*"/g, ''), map: null } : null),
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), slimRecordings],
   // The telc pilot's sale switch is ONE builds-scope variable read by both
   // front ends (docs/telc-pilot/README.md). Astro exposes PUBLIC_* by itself;
   // the SPA gets exactly this one name next to its VITE_* vars, so a single
