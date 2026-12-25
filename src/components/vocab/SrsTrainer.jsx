@@ -7,7 +7,9 @@ import { fetchDueCards, fetchDeckCounts, recordReview, enqueueWords } from '../.
 import { fetchWordsForLevel } from '../../services/vocabularyService';
 import { GRADES, queueAfterGrade } from '../../services/srsScheduler';
 import { displayGerman } from '../../utils/wordDisplay';
-import { playWord } from '../../lib/lesson/speech.js';
+import { playWord, recordingOf } from '../../lib/lesson/speech.js';
+import { usePlayback } from '../../lib/lesson/usePlayback.js';
+import { AudioFailureNotice, SoundIcon } from '../lesson/PlayButton.jsx';
 import CompletionMoment from '../CompletionMoment';
 import Button from '../ui/Button.jsx';
 import Card from '../ui/Card.jsx';
@@ -295,19 +297,7 @@ const SrsTrainer = () => {
               <p className="mt-1 font-data text-[0.8125rem] text-graphite">Plural: {word.plural}</p>
             )}
             {revealed && (
-              <div className="mt-3 flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => playWord(word.audio_url, displayGerman(word.article, word.german))}
-                  aria-label="Aussprache anhören"
-                  className="flex h-10 w-10 items-center justify-center rounded-pill bg-white text-siegel hover:bg-siegel hover:text-white"
-                >
-                  <Volume2 className="h-4 w-4" />
-                </button>
-                {!word.audio_url && (
-                  <span className="font-data text-[0.6875rem] text-graphite">Computerstimme</span>
-                )}
-              </div>
+              <WordSound url={word.audio_url} text={displayGerman(word.article, word.german)} />
             )}
           </Card>
         </div>
@@ -351,3 +341,25 @@ const SrsTrainer = () => {
 };
 
 export default SrsTrainer;
+
+/** Hear the word: its recording, else the computer voice, and the card says which one spoke. */
+export function WordSound({ url, text }) {
+  const { state, reason, device, play, stop } = usePlayback({ item: text });
+  return (
+    <div className="mt-3">
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={state === 'playing' ? stop : () => play(() => playWord(url, text))}
+          disabled={state === 'loading'}
+          aria-label={state === 'playing' ? 'Stopp' : 'Aussprache anhören'}
+          className="flex h-10 w-10 items-center justify-center rounded-pill bg-white text-siegel hover:bg-siegel hover:text-white"
+        >
+          <SoundIcon state={state} idle={Volume2} />
+        </button>
+        {(!(url || recordingOf(text)) || device) && <span className="font-data text-[0.6875rem] text-graphite">Computerstimme</span>}
+      </div>
+      <AudioFailureNotice reason={reason} />
+    </div>
+  );
+}
