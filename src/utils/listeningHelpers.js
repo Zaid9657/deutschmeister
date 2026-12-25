@@ -79,6 +79,12 @@ export function getAudioUrl(level, exerciseNumber) {
   return `https://omqyueddktqeyrrqvnyq.supabase.co/storage/v1/object/public/audio/listening/${(level || '').toUpperCase()}/exercise${exerciseNumber}.mp3`;
 }
 
+/** The sound file of one exercise: a newer one (.m4a) stands in its own row, all others follow the pattern above. */
+export function exerciseAudioUrl(exercise, level, exerciseNumber) {
+  const own = exercise?.audio_url || '';
+  return /^https:\/\/[^\s]+\.m4a$/.test(own) ? own : getAudioUrl(level, exerciseNumber);
+}
+
 export function allQuestionsAnswered(questions, answers) {
   if (!questions || questions.length === 0) return false;
   return Object.keys(answers).length >= questions.length;
