@@ -1881,7 +1881,8 @@ export const CURRICULUM_A12 = {
       ],
       "dialog": {
         "title": "Erledigungen am Nachmittag",
-        "setting": "Lena und Ana gehen zusammen zum Markt. Ana bezahlt Brot und Kuchen; Lena nimmt die Quittung mit.",
+        "setting": "Lena und Ana gehen am Nachmittag zusammen in die Stadt.",
+        "settingEn": "Lena and Ana go into town together in the afternoon.",
         "lines": [
           {
             "speaker": "Lena",
@@ -1978,8 +1979,8 @@ export const CURRICULUM_A12 = {
         ],
         "open": {
           "teil": "Sprechen Teil 2",
-          "promptDe": "Sagen Sie im Kaufhaus, was Sie brauchen, und fragen Sie nach dem Geschäft.",
-          "promptEn": "In the department store, say what you need and ask for the shop.",
+          "promptDe": "Sie sind in der Stadt. Sagen Sie, was Sie brauchen, und fragen Sie nach einem Geschäft.",
+          "promptEn": "You are in town. Say what you need and ask for a shop.",
           "hintWords": [
             "das Kaufhaus",
             "das Geschäft",
@@ -2131,8 +2132,8 @@ export const CURRICULUM_A12 = {
             "to": 8,
             "meaningLines": "94914659",
             "meaning": {
-              "promptDe": "Wohin möchte Ana zuerst? Wählen Sie die Bedeutung.",
-              "promptEn": "Where does Ana want to go first? Choose the meaning.",
+              "promptDe": "Wohin geht Ana danach? Wählen Sie die Bedeutung.",
+              "promptEn": "Where is Ana going after that? Choose the meaning.",
               "options": [
                 "To the museum.",
                 "To the restaurant.",
@@ -2178,7 +2179,7 @@ export const CURRICULUM_A12 = {
           "titleEn": "Lena’s message before shopping",
           "instructionDe": "Lesen Sie die neue Nachricht von Lena. Beantworten Sie die zwei Fragen.",
           "instructionEn": "Read the new message from Lena. Answer the two questions.",
-          "text": "Hallo Ana! Heute brauche ich zwei Kilo Brot und ein Stück Kuchen. In der Stadt gibt es einen Supermarkt und ein Kaufhaus. Am Park ist auch ein Geschäft. Die Bibliothek ist neben der Schule, das Krankenhaus am Markt. Hier ist das Geld: zwanzig Euro. An der Kasse geht es so: Verkäuferin: „Das kostet zwölf Euro.“ Lena: „Ich gebe Ihnen zwanzig Euro.“ Verkäuferin: „Sie bekommen acht Euro zurück.“ Dann: „Kann ich bitte eine Quittung für das Brot haben?“ Bis gleich! Lena",
+          "text": "Hallo Ana! Heute brauche ich zwei Kilo Brot und ein Stück Kuchen. In der Stadt gibt es einen Supermarkt und ein Kaufhaus. Am Park ist auch ein Geschäft. Die Bibliothek ist neben der Schule, das Krankenhaus am Markt. Hier ist das Geld: zwanzig Euro. Bis gleich! Lena\nAna ist an der Kasse.\nVerkäuferin: „Das kostet zwölf Euro.“\nAna: „Ich gebe Ihnen zwanzig Euro.“\nVerkäuferin: „Sie bekommen acht Euro zurück.“\nAna: „Kann ich bitte eine Quittung für das Brot haben?“",
           "questions": [
             {
               "promptDe": "Wie viel Brot braucht Lena? Wählen Sie die Antwort.",
@@ -2965,12 +2966,12 @@ export const CURRICULUM_A12 = {
               "promptEn": "What is missing from the room? Choose the meaning.",
               "options": [
                 "A duvet.",
-                "A mirror.",
+                "A lamp.",
                 "A pillow."
               ],
               "optionsDe": [
                 "Eine Bettdecke.",
-                "Ein Spiegel.",
+                "Eine Lampe.",
                 "Ein Kissen."
               ],
               "answer": "A duvet."
@@ -4729,7 +4730,7 @@ export const CURRICULUM_A12 = {
           "titleEn": "Ana’s message to Lena",
           "instructionDe": "Lesen Sie Anas Nachricht. Beantworten Sie zwei Fragen.",
           "instructionEn": "Read Ana’s message. Answer two questions.",
-          "text": "Hallo Lena! Mein Rücken tut weh. Ich bin heute in der Praxis. Der Hals kann auch wehtun. Ich habe kein Fieber. Frau Berger kann mir helfen. Ich habe einen Termin um zehn Uhr. Viele Grüße, Ana",
+          "text": "Hallo Lena! Mein Rücken tut weh. Ich bin heute in der Praxis. Ich lerne viel am Computer. Da kann der Rücken wehtun. Ich habe kein Fieber. Frau Berger kann mir helfen. Ich habe einen Termin um zehn Uhr. Viele Grüße, Ana",
           "questions": [
             {
               "promptDe": "Was tut Ana heute weh? Wählen Sie die Antwort.",
@@ -6947,7 +6948,7 @@ export const CURRICULUM_A12 = {
             "en": "Thank you! I arrive at nine o'clock. The plane leaves at ten."
           }
         ],
-        "settingEn": "Ana is out and speaks to Mr Schmidt about rules and getting to the airport."
+        "settingEn": "Mr Schmidt works at the station. Ana comes by bicycle."
       },
       "pretest": {
         "promptDe": "Sagen Sie, was man hier nicht machen darf.",
@@ -7208,7 +7209,7 @@ export const CURRICULUM_A12 = {
           "titleEn": "Ana’s message before the flight",
           "instructionDe": "Lesen Sie Anas Nachricht. Beantworten Sie zwei Fragen.",
           "instructionEn": "Read Ana’s message. Answer two questions.",
-          "text": "Hallo Lena! Mein Flugzeug fliegt morgen um elf Uhr. Ich habe einen Koffer. Der Bus kann um acht Uhr abfahren und um neun Uhr am Flughafen ankommen. Am Bahnhof darf ich ab acht Uhr einsteigen. Hier darf ich nicht mit dem Fahrrad fahren. Den Müll nehme ich nach Hause. Bis bald, Ana",
+          "text": "Hallo Lena! Mein Flugzeug fliegt morgen um elf Uhr. Ich habe einen Koffer. Ich möchte mit dem Bus um acht Uhr abfahren und um neun Uhr am Flughafen ankommen. Am Bahnhof darf ich ab halb acht einsteigen. Hier darf ich nicht mit dem Fahrrad fahren. Den Müll nehme ich nach Hause. Bis bald, Ana",
           "questions": [
             {
               "promptDe": "Wann fliegt das Flugzeug? Wählen Sie die Antwort.",
@@ -7799,7 +7800,7 @@ export const CURRICULUM_A12 = {
             "en": "Good. I will walk through the store and pay."
           }
         ],
-        "settingEn": "Ana and Lena are looking at clothes for themselves and their family."
+        "settingEn": "Ana and Lena are buying clothes in the department store."
       },
       "pretest": {
         "promptDe": "Sagen Sie, für wen Sie etwas kaufen.",
@@ -7844,8 +7845,8 @@ export const CURRICULUM_A12 = {
         ],
         "open": {
           "teil": "Sprechen Teil 2",
-          "promptDe": "Fragen und antworten Sie im Geschäft: Für wen? Welche Größe? Ohne was?",
-          "promptEn": "Ask and answer in the shop: for whom? which size? without what?",
+          "promptDe": "Fragen und antworten Sie im Geschäft: Für wen? Welche Größe? Mit oder ohne Schal?",
+          "promptEn": "Ask and answer in the shop: for whom? which size? with or without a scarf?",
           "hintWords": [
             "die Jacke",
             "die Größe",
@@ -8642,7 +8643,7 @@ export const CURRICULUM_A12 = {
             "en": "Summer. After the rain I walk to the bridge."
           }
         ],
-        "settingEn": "Ana and Tim are talking about the weather across the seasons."
+        "settingEn": "Tim asks Ana about the weather in Morocco."
       },
       "pretest": {
         "promptDe": "Sagen Sie, wie das Wetter heute ist.",
@@ -9165,8 +9166,8 @@ export const CURRICULUM_A12 = {
                 "de": "Seit wann regnet es?",
                 "en": "How long has it been raining?"
               },
-              "taskDe": "Ihre Angabe: Der Regen begann am Montag und dauert an. Antworten Sie mit „seit“.",
-              "taskEn": "Your fact: the rain began on Monday and continues. Answer using seit.",
+              "taskDe": "Ihre Angabe: Regen von Montag bis heute. Antworten Sie mit „seit“.",
+              "taskEn": "Your fact: rain from Monday until today. Answer using seit.",
               "meaning": {
                 "domain": "weather",
                 "act": "since",
@@ -9456,7 +9457,7 @@ export const CURRICULUM_A12 = {
             "en": "There was too much sugar in the cake. Tim left early."
           }
         ],
-        "settingEn": "Ana and Lena are talking about what they did at a party."
+        "settingEn": "Ana and Lena are talking about yesterday’s party."
       },
       "pretest": {
         "promptDe": "Sagen Sie, was Sie gestern gegessen haben.",
@@ -9500,8 +9501,8 @@ export const CURRICULUM_A12 = {
         ],
         "open": {
           "teil": "Sprechen Teil 2",
-          "promptDe": "Fragen und antworten Sie mit einer Wortkarte zum Thema Essen und Trinken.",
-          "promptEn": "Ask and answer with a word card about food and drink.",
+          "promptDe": "Thema: Essen und Trinken. Ihre Wortkarte: „Fest“. Fragen Sie und antworten Sie.",
+          "promptEn": "Topic: food and drink. Your word card: “Fest” (party). Ask a question and answer it.",
           "hintWords": [
             "das Fest",
             "lecker",

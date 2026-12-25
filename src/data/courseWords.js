@@ -15,10 +15,10 @@ aufmachen aufschreiben aufstehe aufstehen auftrag auge augen august aus ausdruck
 ausfluege ausflug ausfuellen ausgehen ausgetauscht aushang aussage aussagen aussagesatz aussehen
 ausserdem aussprechen aussteigen ausstieg auto autos ba baa babf baby babys badezimmer baeuche baf
 bahn bahnen bahnhoefe bahnhof bald balkon balkone bank banken bauch bb bba bbb bc bd bdbe bdc bdcb
-bdcec bdd bde bdf be beaf beantworten beantwortet beb bec beca becker bedeutung bef begann beginn
-beginnen beginnt begleiten begruessen begruessung behaelt bei beide beiden beides beim bein beine
-bekannt bekannten bekomme bekommen bekommt ben benannt benennen benutzen benutzt berg berger berlin
-beruf berufe beruflich beschreiben beschreibt beschrieben beschwerden besichtigen besitzer besitzern
+bdcec bdd bde bdf be beaf beantworten beantwortet beb bec beca becker bedeutung bef beginn beginnen
+beginnt begleiten begruessen begruessung behaelt bei beide beiden beides beim bein beine bekannt
+bekannten bekomme bekommen bekommt ben benannt benennen benutzen benutzt berg berger berlin beruf
+berufe beruflich beschreiben beschreibt beschrieben beschwerden besichtigen besitzer besitzern
 besprochen besser bestellen bestellt bestimmt bestimmte bestimmtem bestimmten bestimmter betont
 betonung betrag bett bettdecke bettdecken betten bevor bewegung bezahle bezahlen bezahlst bezahlt bf
 bfdaa bfeec bff bfff bibliothek bibliotheken bier biere bil bild bilden bilder bildet billig

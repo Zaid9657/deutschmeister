@@ -214,6 +214,7 @@ export default function PracticeItem({ item, index, total, onResult, onNext, lev
         result={state && state.result}
         expected={state && state.expected}
         hint={state && state.hint}
+        hintAr={state && state.hintAr}
         revealed={!!(state && state.revealed)}
         explanation={hintFirst && state ? feedbackReason(item, lang) : state && state.result !== RESULT.CORRECT ? (lang !== 'de' && item.explanationEn ? item.explanationEn : item.explanationDe) : null}
         otherExplanation={state && state.result !== RESULT.CORRECT ? (lang !== 'de' && item.explanationEn ? item.explanationDe : item.explanationEn) : null}

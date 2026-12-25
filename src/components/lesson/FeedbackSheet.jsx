@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Check, AlertTriangle, X, Sparkles, Eye, RotateCcw } from 'lucide-react';
 import Button from '../ui/Button.jsx';
-import { OtherLanguage, inline } from './NoticeStage.jsx';
+import { OtherLanguage, inline, isolateLatin } from './NoticeStage.jsx';
 import { t, useLessonLang } from '../../lib/lesson/strings.js';
 import { RESULT } from '../../lib/lesson/check.js';
 
@@ -66,7 +66,7 @@ const TONE = {
  * `@media (prefers-reduced-motion: reduce)` gate and the `motion-reduce:`
  * class here as a second line of defence (src/lib/motion.js's own pattern).
  */
-export default function FeedbackSheet({ result, expected, hint, explanation, otherExplanation, onExplain, onContinue, primaryLabel, revealed, hintOnly = false, showAnswer = false }) {
+export default function FeedbackSheet({ result, expected, hint, hintAr = null, explanation, otherExplanation, onExplain, onContinue, primaryLabel, revealed, hintOnly = false, showAnswer = false }) {
   const [lang] = useLessonLang();
   const continueRef = useRef(null);
   // The Check button unmounts the moment it is pressed, which dropped keyboard focus to <body>.
@@ -76,16 +76,18 @@ export default function FeedbackSheet({ result, expected, hint, explanation, oth
   useEffect(() => {
     if (result && continueRef.current) continueRef.current.focus({ preventScroll: true });
   }, [result]);
+  // A clue written in Arabic is shown as it stands; every other line comes from the page's translation.
+  const arabicHint = hintAr && typeof window !== 'undefined' && window.dmReviewLanguage === 'ar' ? hintAr : null;
   const tone = result ? (revealed ? TONE.revealed : (TONE[result] || TONE[RESULT.WRONG])) : null;
   const announcement = tone
-    ? [t(hintOnly ? 'otter.retry' : tone.key, lang), !hintOnly && (result !== RESULT.CORRECT || showAnswer) && expected ? `${t('feedback.correctIs', lang)} ${expected}` : '', hint || ''].filter(Boolean).join(' ')
+    ? [t(hintOnly ? 'otter.retry' : tone.key, lang), !hintOnly && (result !== RESULT.CORRECT || showAnswer) && expected ? `${t('feedback.correctIs', lang)} ${expected}` : '', arabicHint ? '' : hint || ''].filter(Boolean).join(' ')
     : '';
   return (
     <>
       {/* Mounted BEFORE there is anything to say: a live region inserted together with its text
           is not reliably announced (VoiceOver), and the verdict alone — not the whole sheet with
           its buttons — is what should be spoken. */}
-      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</p>
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}{tone && arabicHint && <span lang="ar"> {arabicHint}</span>}</p>
       {tone && (
         <div
           className={
@@ -105,7 +107,9 @@ export default function FeedbackSheet({ result, expected, hint, explanation, oth
                 {t('feedback.correctIs', lang)} <strong className="font-bold" lang="de">{expected}</strong>
               </p>
             )}
-            {hint && <p className="mt-2 text-[0.9375rem] font-bold">{hint}</p>}
+            {arabicHint
+              ? <p lang="ar" dir="rtl" className="mt-2 text-[0.9375rem] font-bold leading-relaxed">{isolateLatin(arabicHint)}</p>
+              : hint && <p className="mt-2 text-[0.9375rem] font-bold">{hint}</p>}
             {!hintOnly && explanation && <p className="mt-2 text-[0.875rem] leading-relaxed">{inline(explanation)}</p>}
             {!hintOnly && otherExplanation && <OtherLanguage text={otherExplanation} lang={lang} className="mt-2" />}
             <div className="mt-3 flex flex-wrap items-center gap-3">

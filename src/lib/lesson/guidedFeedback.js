@@ -1,5 +1,6 @@
 import { spelledPrompt, spellingApplies, RESULT } from './check.js';
 import { normalizeAnswer } from '../../utils/answerMatch.js';
+import { a1Clue } from './a1Clues.js';
 
 const HINTS = {
   word_order: { de: 'Prüfen Sie die Reihenfolge der Wörter.', en: 'Check the order of the words.' },
@@ -58,6 +59,13 @@ export function hintContainsAnswer(hint, item) {
   return acceptedFor(item).filter(Boolean).some((a) => text.includes(` ${fold(a)} `));
 }
 
+/** The clue written for this A1 exercise, in German, English and Arabic; null for a graded paper and whenever a line would hold the answer. */
+export function ownClue(item) {
+  if (!item || item.assessment) return null;
+  const clue = a1Clue(item);
+  return clue && ![clue.de, clue.en, clue.ar].some((line) => hintContainsAnswer(line, item)) ? clue : null;
+}
+
 /** Never copy an unreviewed pool hint/rule card: those often contain the solution. */
 export function hintFor(item) {
   const kind = spelledPrompt(item) || spellingApplies(acceptedFor(item)) ? 'spelling' : item.type || item.kind;
@@ -88,8 +96,9 @@ export function tipFor(hint, lang) {
 export function guidedFeedback(item, checked, retryUsed, lang) {
   const hintOnly = checked.result === RESULT.WRONG && !retryUsed;
   // A filler hint ("Once more.") adds nothing beside the otter's "You have one more try".
-  const hint = hintOnly ? hintFor(item) : null;
+  const hint = hintOnly ? ownClue(item) || hintFor(item) : null;
   return { ...checked, hintOnly, showAnswer: retryUsed,
+    ...(hintOnly && hint.ar && checked.reason !== 'number-form' ? { hintAr: hint.ar } : {}),
     ...(hintOnly ? { hint: checked.reason === 'number-form' ? checked.hint : NEUTRAL.includes(hint) ? '' : hint[lang === 'de' ? 'de' : 'en'] } : {}) };
 }
 

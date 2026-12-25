@@ -132,6 +132,17 @@ export function normalizeDictation(text) {
     .trim();
 }
 
+// The German names of the letters. Whoever writes „Ha-A-El-El-O" has spelled HALLO just as well (independent reader, 24 December 2026).
+const LETTER_NAMES = { be: 'B', ce: 'C', de: 'D', ef: 'F', ge: 'G', ha: 'H', jot: 'J', jott: 'J', ka: 'K', el: 'L', em: 'M', en: 'N', pe: 'P', ku: 'Q', er: 'R', es: 'S',
+  te: 'T', vau: 'V', we: 'W', ix: 'X', ypsilon: 'Y', zett: 'Z', eszett: 'ß' };
+/** Letter names become letters only when EVERY part is a letter or a letter's name, and there are at least two parts. */
+function lettersOfNames(text) {
+  const parts = text.split(' ');
+  if (parts.length < 2 || !parts.every((p) => /^\p{L}$/u.test(p) || Object.prototype.hasOwnProperty.call(LETTER_NAMES, p.toLowerCase()))) return text;
+  if (parts.every((p) => p.length === 1)) return text;
+  return parts.map((p) => LETTER_NAMES[p.toLowerCase()] || (p === 'ß' ? p : p.toUpperCase())).join(' ');
+}
+
 /**
  * Spelled-out-word normalisation (REVIEW #4 BLOCKER 1). "Buchstabieren Sie den
  * Gruß: Hallo → ___" with `answer: 'H-A-L-L-O'` used to reject `HALLO` and
@@ -141,10 +152,11 @@ export function normalizeDictation(text) {
  * compared as one word however the learner separated it.
  */
 export function normalizeSpelling(text) {
-  return String(text ?? '')
+  return lettersOfNames(String(text ?? '')
     .normalize('NFC')
     .replace(/[\u2010-\u2015\u2212\uFF0D.,/:·-]/g, ' ')
     .replace(/\s+/g, ' ')
+    .trim())
     .replace(/(?<=(^|\s)\p{L})\s+(?=\p{L}(\s|$))/gu, '')
     .trim();
 }
@@ -459,11 +471,15 @@ function numberFormMistake(input, accepted) {
   return null;
 }
 
-export function checkAnswer(userInput, expected, {
+export function checkAnswer(typed, expected, {
   strict = false, dictation = false, caseSensitive = false, spelling = false, choice = false, readingAnswer = false, wordOrder = false, spelledLine = null,
   contractions = false, numerals = false, sentence = null,
 } = {}) {
   const accepted = (Array.isArray(expected) ? expected : [expected]).filter(Boolean);
+  // „Welcher Buchstabe heißt Ypsilon?" — „das Y" and „der Buchstabe Y" name the same letter as „Y" (independent reader,
+  // 24 December 2026). Only where the key is one letter; what was heard, chosen or laid with tiles stays as it is.
+  const userInput = !dictation && !choice && !wordOrder && accepted.some((a) => /^\p{L}$/u.test(String(a).trim()))
+    ? String(typed ?? '').replace(/^\s*(?:das|(?:der\s+)?buchstabe)\s+(\p{L})[\s.!]*$/iu, '$1') : typed;
   const spellingMode = spelling || spellingApplies(accepted);
   const fold = (s) => {
     let t = westernDigits(String(s ?? '').normalize('NFC'));
@@ -694,8 +710,9 @@ const SPELLED_GAP_RE = /(?<![\p{L}-])(?:[\p{Lu}ß]-)+_{2,}(?:-[\p{Lu}ß])*(?!\p{
 const CONTRACTED_RE = /(?<!\p{L})(?:zum|zur|beim|vom|zu dem|zu der|bei dem|von dem)(?!\p{L})/iu;
 
 /** Writing or reading a number or a clock time IS the task in these; everywhere else a sentence may
- *  carry „12" for „zwölf" (see checkAnswer, which folds only answers of three words or more). */
-const NUMBER_TASK_RE = /Zahl|Ziffer|in Worten|Wie spät|Uhrzeit|offiziell|umgangssprachlich|number|digit|in words|what time|clock/i;
+ *  carry „12" for „zwölf" (see checkAnswer, which folds only answers of three words or more). „at 7 o'clock" in an
+ *  English line only says what the sentence means: the number is not the task there (December 2026). */
+const NUMBER_TASK_RE = /Zahl|Ziffer|in Worten|Wie spät|Uhrzeit|offiziell|umgangssprachlich|number|digit|in words|what time|(?<!o['’])clock/i;
 const numeralsFree = (item) => !isDictationTask(item) && !/number|zahl|count/i.test(item?.topic || '')
   && !NUMBER_TASK_RE.test(`${item?.questionDe || ''} ${item?.promptDe || ''} ${item?.questionEn || ''}`);
 

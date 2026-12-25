@@ -2,6 +2,18 @@
   "_doc": "Field-level corrections of A1.2 bank rows, applied last by scripts/build-lesson-pool.mjs (see a11.corrections.json). Each entry says why.",
   "keepBankExplanationEn": {},
   "items": {
+    "b35716bf-8d8d-544d-a457-4cabf3181cd4": {
+      "questionDe": "Heute arbeitet ___ Lehrer nicht. (der oder den?)",
+      "reason": "The bracket „(der)“ was the answer (review of 2026-12-23)."
+    },
+    "aa5ff641-2750-582d-8ca4-7f89947b69ee": {
+      "questionDe": "___ Zug kommt pünktlich. (der oder den?)",
+      "reason": "The bracket „(der Zug)“ was the answer (review of 2026-12-23)."
+    },
+    "d08121ad-a928-55ee-b34e-a5aba9af8ad2": {
+      "questionDe": "Wer kommt heute? — ___ kommen heute. (wir oder uns?)",
+      "reason": "The bracket „(wir)“ was the answer (review of 2026-12-23)."
+    },
     "d12bc530-e164-55ab-a6be-8a5e51cb4a39": {
       "explanationDe": "ihr-Imperativ: Kommt! Normalerweise ohne Pronomen; zur Betonung möglich: Kommt ihr!",
       "explanationEn": "The ihr-imperative: Kommt! Normally without a pronoun; possible for emphasis: Kommt ihr!",
@@ -10,7 +22,8 @@
     "f957e0b7-85cd-56c6-b645-14be566d80f7": {
       "explanationDe": "ihr-Imperativ: Kommt! Normalerweise ohne Pronomen; zur Betonung möglich: Kommt ihr!",
       "explanationEn": "The ihr-imperative: Kommt! Normally without a pronoun; possible for emphasis: Kommt ihr!",
-      "reason": "Review #14: ihr can be emphatic, just like du. Accepted forms are expanded generically by task mode and requested person."
+      "questionDe": "Schreiben Sie die Bitte: [ihr / pünktlich / kommen] (Imperativ)",
+      "reason": "Review #14: ihr can be emphatic, just like du. Accepted forms are expanded generically by task mode and requested person. Independent reader, 24 December 2026: a request can also be a question with „können“."
     },
     "720fd50e-311c-49b2-8474-691d328d3cc4": {
       "questionDe": "Ich ___ nach Hause gehen. (müssen)",
@@ -47,8 +60,9 @@
       "reason": "DaF review #4 (A1.2) minor (Register): a du printed bare reads as the course addressing the learner; the course speaks Sie, so the du is framed as partner speech. DaF review #10 B1: „(= Why?)\" was the English meaning cue of the sibling round 9 missed; a German answer that gives a reason decides the question word now, and Warum, Wieso and Weshalb are all accepted."
     },
     "f7aa6e9b-0c37-5874-b2b0-2e311896881a": {
-      "questionDe": "Ich bin ___ meiner Freundin. (bei + Dativ)",
-      "reason": "Round 11 (the cue check now reads every servable item, after review #10): „volle Form\" was a word the course never teaches, and it named nothing — no contraction exists before „meiner\"."
+      "questionDe": "Wo sind Sie jetzt? — Ich bin ___ meiner Freundin. (bei, mit oder von?)",
+      "questionEn": "Where are you now? — I'm at my girlfriend's. (bei, mit or von?)",
+      "reason": "Round 11 (the cue check now reads every servable item, after review #10): „volle Form\" was a word the course never teaches, and it named nothing — no contraction exists before „meiner\". Independent reader, 24 December 2026: „(bei + Dativ)“ printed the answer."
     },
     "475c7b01-7771-4219-8170-e9646e4dcff3": {
       "questionDe": "Fragen Sie eine Freundin: ___ kommst du? — Am Montag.",
@@ -66,14 +80,14 @@
     },
     "ba9eb248-a125-483e-a452-1883fe389de3": {
       "questionDe": "___ kostet das? — Drei Euro.",
-      "questionEn": "___ kostet das? — Three euros.",
+      "questionEn": "How much is that? — Three euros.",
       "options": [
         "Wie viel",
         "Wann",
         "Wer",
         "Wo"
       ],
-      "reason": "DaF review #5 (A1.2) BLOCKER 1: „Was kostet das?“ is correct German, so a printed „Was“ beside the key „Wie viel“ made two options right; the distractor becomes „Wann“. Round 11: the cue check now reads every servable item (DaF review #10 found an English cue on a sibling the served-only check had missed); „(= How much?)“ was English; „— Drei Euro.“ decides Wie viel among the printed options."
+      "reason": "DaF review #5 (A1.2) BLOCKER 1: „Was kostet das?“ is correct German, so a printed „Was“ beside the key „Wie viel“ made two options right; the distractor becomes „Wann“. Round 11: the cue check now reads every servable item (DaF review #10 found an English cue on a sibling the served-only check had missed); „(= How much?)“ was English; „— Drei Euro.“ decides Wie viel among the printed options. December 2026: the English line says the whole sentence, not a copy with a gap."
     },
     "758bcf05-88c8-5d4a-a97a-6e9e5ca1a5ef": {
       "accepted": [
@@ -104,7 +118,8 @@
         "Welche",
         "Was für"
       ],
-      "reason": "DaF review #10 B1 (round 11): every question that fits the answer is accepted — from an independent annotation (tests/fixtures/a12-b1-alternatives.json)."
+      "questionDe": "Antwort: Ich spreche Deutsch und Englisch. Frage: ___ Sprachen sprichst du? (nicht „Wie viele“)",
+      "reason": "DaF review #10 B1 (round 11): every question that fits the answer is accepted — from an independent annotation (tests/fixtures/a12-b1-alternatives.json). Independent reader, 24 December 2026: „Wie viele“ fitted the German sentence."
     },
     "2662013f-bb4f-53f8-8fdc-606b5bc1841a": {
       "accepted": [
@@ -228,6 +243,45 @@
       "explanationDe": "Präsens: bei + Dativ Plural: meine Eltern → meinen Eltern.",
       "explanationEn": "Requested present tense (Präsens): bei + Dativ Plural: meine Eltern → meinen Eltern.",
       "reason": "Round 16 M15-2: German tense selector before answering; also unambiguous when reused after the competing tense is taught."
+    },
+    "b2912ee9-51c3-551b-8c92-de9d5e10451d": {
+      "questionDe": "Sie ___ heute lange gearbeitet. (arbeiten, Perfekt, sie = eine Frau)",
+      "reason": "Independent reader, 24 December 2026: „eine Person“ can also be the polite „Sie“."
+    },
+    "c96abb70-b2ad-58b9-bff2-29c141cfb222": {
+      "questionDe": "Schreiben Sie die Bitte: [Sie / bitte / das Buch / lesen] (Imperativ)",
+      "reason": "Independent reader, 24 December 2026: a request can also be a question with „können“."
+    },
+    "e1716cd7-ccbe-544a-a65d-796cda3e0fe7": {
+      "questionDe": "Schreiben Sie die Bitte: [Sie / bitte / das Fenster / zumachen] (Imperativ)",
+      "reason": "Independent reader, 24 December 2026: a request can also be a question with „können“."
+    },
+    "e48e93b0-1786-5aab-9be4-9965af82cdcb": {
+      "questionDe": "Schreiben Sie die Bitte: [Sie / bitte / Platz / nehmen] (Imperativ)",
+      "reason": "Independent reader, 24 December 2026: a request can also be a question with „können“."
     }
+  },
+  "taskEn": {
+    "_doc": "What the sentence means, in place of an English copy with a gap („German ___ I every day.“). Set at the very end of the build: the bank line still carries the verb cue „(verb: …, ich)“ that the build reads (24 December 2026).",
+    "61b02e29-d65b-4d7b-8138-c50e5fcf9366": "I see the man.",
+    "f543962a-53a7-462a-ae98-16b3b18ea210": "He has a sister.",
+    "96fc536b-d5c6-4106-9e49-ffbd7ee63d8d": "We are buying the car.",
+    "104bd5c9-3b26-4d6b-b888-87cf2ff9bea9": "She is drinking the tea.",
+    "79296759-bb63-4841-86fc-e8f6fff572f9": "He needs a computer. (use ein)",
+    "b3a0ddfa-93c1-4fbb-a853-baed75243483": "Tomorrow I am flying to Berlin.",
+    "35e21f71-8ca3-43bc-9515-6c7d53f1e254": "Today I am tired.",
+    "5c8c0938-db23-4331-bca6-dbc796109aa7": "My family lives in Berlin.",
+    "acffc729-ecd1-4b60-892b-61d910c97821": "Today we are going to the cinema.",
+    "7fca6812-7397-4145-9fe0-3806f4af975d": "German is spoken here.",
+    "b6a51e96-a3c7-41b6-85a5-5fc1954472ce": "I learn German every day.",
+    "76e16958-035d-4ab4-9808-316a1369c24e": "I can speak German.",
+    "0a32776c-cd24-4c98-a3ac-7856bf165a1e": "He has to work today.",
+    "1c3cdcf7-993c-481b-8b21-7c219c322b05": "We want to go to the cinema today.",
+    "3c9f8059-e54e-4d78-9ce3-17790a7431de": "The boss is coming tomorrow.",
+    "b055a395-e5f2-46be-887c-aa62a81fc1ee": "That is for the man.",
+    "07cd3c6a-a411-4ce9-b531-9e9cee109f24": "We are walking through the park.",
+    "d2c19153-90c4-49e7-bdfe-1cd9a4776565": "I am coming without my sister.",
+    "feec8cf9-65b8-4018-8f0f-eb07078c8fa9": "I am not going without my friend.",
+    "fcb99966-b8d2-5eb1-a466-f6c31cfa771e": "Write the sentence: On Monday we are doing our shopping."
   }
 }
