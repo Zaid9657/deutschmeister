@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Trophy, BookOpen, RefreshCw, Headphones, Mic, PenTool, CheckCircle2, XCircle } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useSubscription } from '../../contexts/SubscriptionContext';
 import { getTopicsForLevel } from '../../data/grammarTopics';
 import Button from '../ui/Button.jsx';
 import Card from '../ui/Card.jsx';
@@ -12,10 +13,13 @@ import confettiBurst from '../../lib/confetti.js';
 import { placementSignupHref, rememberPlacement, PLACEMENT_REF } from '../../lib/placement.js';
 import { placedCourseHref, FIRST_LESSON_HREF } from '../../lib/firstRun.js';
 import { focusTopics } from './placementResult.js';
-import { FREE_LEKTION_LABEL, TRIAL_DAYS, TRIAL_SPEAKING_SESSIONS } from '../../data/marketing.js';
-import { stationFor, stationStatusLine, EXAM_ROUTE } from '../../data/offers.js';
-import { coursePriceLine, PRICE_TAX_NOTE } from '../../data/pricing.js';
+import { FREE_LEKTION_LABEL, FREE_LESSON_LABEL, TRIAL_DAYS, TRIAL_SPEAKING_SESSIONS } from '../../data/marketing.js';
+import { stationFor, EXAM_ROUTE } from '../../data/offers.js';
+import { firstPartHref, firstPartOf } from '../../data/firstParts.js';
+import { courseGuide } from '../../data/courseGuide.js';
+import { coursePriceLine, PRICE_TAX_NOTE, PRICE_TAX_NOTE_DE, PRICE_TAX_NOTE_AR } from '../../data/pricing.js';
 import { usePriceNow } from '../CoursePrice.jsx';
+import useUiText from '../../hooks/useUiText.js';
 
 // The earned moment (docs/design/playbook.md). Finishing the placement test IS
 // a win — one confetti burst, one `celebrate` action — and that is true at
@@ -40,7 +44,9 @@ const LevelTestResults = ({
   onRetake
 }) => {
   const { user } = useAuth();
+  const { hasFullCourse } = useSubscription();
   const priceNow = usePriceNow();
+  const { lang, say } = useUiText();
 
   // One burst per mount — the ref guards StrictMode's double effect and every
   // later re-render, so the celebration can never repeat itself.
@@ -72,30 +78,27 @@ const LevelTestResults = ({
     if (guestRun) rememberPlacement(finalSublevel);
   }, [guestRun, finalSublevel]);
 
-  // Deep link into the first lesson of the placed level: its guided course when
-  // the level has one (src/lib/firstRun.js placedCourseHref, the same target as
-  // the dashboard's first-run card) — Lektion 1 of the free course for the most
-  // common result, A1.1 — an SPA route. Only a level with no course yet (B1/B2)
-  // starts in grammar, served by the Astro build: a full-load <a> with the
-  // trailing slash, falling back to the hub if the topic list is ever empty.
+  // Where the result leads. A1.1 starts at its free Lektion 1. Every other level has a course that is sold
+  // on its own: an account that has it opens it, everybody else reads the course page first (the free
+  // placement test opens no course). Only a level without any course starts in grammar, served by the
+  // Astro build: a full-load <a> with the trailing slash, or the hub if the topic list is ever empty.
   const placedCourse = placedCourseHref(finalSublevel);
   const firstTopic = getTopicsForLevel(finalSublevel.toLowerCase())[0];
-  const firstLesson = placedCourse
-    ? { to: placedCourse }
-    : { href: firstTopic ? `/grammar/${finalSublevel.toLowerCase()}/${firstTopic.slug}/` : '/grammar/' };
-
-  // A1.1 starts free. Higher live levels name their own course and current
-  // price; levels still being built keep grammar as their start, without checkout.
   const station = stationFor(finalSublevel);
   const doorTag = new URLSearchParams({ ref: PLACEMENT_REF, utm_medium: 'onsite', utm_content: finalSublevel.toLowerCase() });
   const placedTicket = station?.level !== 'a1.1' && station?.status === 'ticket' && placedCourse ? {
+    code: station.code,
+    owned: hasFullCourse(station.level),
     to: placedCourse,
-    label: `Start the ${station.code} course`,
-    detail: `Your test suggests ${station.code}. The guided course for your level starts here.`,
     ticketHref: `${station.coursePage}?${doorTag}`,
-    ticketLine: `Your stop: ${station.code} · ${coursePriceLine(station.level, priceNow)} · ${stationStatusLine(station)}`,
+    priceLine: coursePriceLine(station.level, priceNow, lang),
   } : null;
   const courseComingSoon = station?.status === 'building' ? `${station.code} course coming soon.` : null;
+  const toCoursePage = Boolean(placedTicket && !placedTicket.owned);
+  const freePart = toCoursePage && firstPartOf(station.level) ? firstPartHref(station.level) : null;
+  const nextStep = toCoursePage ? { href: placedTicket.ticketHref }
+    : placedCourse ? { to: placedCourse }
+      : { href: firstTopic ? `/grammar/${finalSublevel.toLowerCase()}/${firstTopic.slug}/` : '/grammar/' };
 
   // The placement hook into the free A1.1 course (Wave 1). An A1.1 result
   // opens Lektion 1 itself (FIRST_LESSON_HREF, the primary CTA's target); any
@@ -104,10 +107,13 @@ const LevelTestResults = ({
   // level or pass promise — the result is a starting line, not a grade.
   const placedAtStart = finalSublevel === 'A1.1';
   const courseHref = placedAtStart ? FIRST_LESSON_HREF : '/course/a1.1?from=placement';
-  const courseLabel = placedAtStart ? 'Start your course at Lektion 1' : 'Open the A1.1 course';
+  const courseLabel = placedAtStart ? say('Start your course at Lektion 1', 'Den Kurs mit Lektion 1 beginnen', 'ابدأ دورتك من الدرس الأول') : say('Open the A1.1 course', 'Kurs A1.1 öffnen', 'فتح دورة A1.1');
   const courseDetail = placedAtStart
-    ? `Twelve short everyday situations, from the first „Hallo“. ${FREE_LEKTION_LABEL} is free, no account needed.`
-    : `Your test suggests you are past the start. ${FREE_LEKTION_LABEL} is free; AI Practice or any course purchase opens the rest.`;
+    ? say(`Twelve short everyday situations, from the first „Hallo“. ${FREE_LEKTION_LABEL} is free, no account needed.`, `Zwölf kurze Situationen aus dem Alltag, vom ersten „Hallo“ an. ${FREE_LEKTION_LABEL} ist kostenlos und braucht kein Konto.`, 'اثنا عشر موقفًا يوميًا قصيرًا تبدأ من أول كلمة «Hallo». الدرس الأول مجاني ولا يحتاج إلى حساب.')
+    : say(`${FREE_LESSON_LABEL} is free. The A1.1 course is sold separately.`, `${FREE_LEKTION_LABEL} ist kostenlos. Den Kurs A1.1 kaufen Sie einzeln.`, 'الدرس الأول مجاني، وتُشترى دورة A1.1 على حدة.');
+  // Name and description come from the guide the course list and the course page use, too.
+  const guide = placedTicket && courseGuide[station.level];
+  const courseCta = placedTicket && say(`See the ${placedTicket.code} course`, `Kurs ${placedTicket.code} ansehen`, `اطّلع على دورة ${placedTicket.code}`);
 
   // Section completion status
   const sections = [
@@ -185,13 +191,16 @@ const LevelTestResults = ({
               Save your results and start practicing at {finalSublevel}
             </p>
             <p className="mx-auto mt-2 max-w-prose text-[0.9375rem] leading-relaxed text-graphite">
-              Create a free account and this result is saved to it. Your first {TRIAL_DAYS} days include
-              every level and {TRIAL_SPEAKING_SESSIONS} AI speaking sessions.
+              {say(
+                <>Create a free account and this result is saved to it. Your first {TRIAL_DAYS} days also include {TRIAL_SPEAKING_SESSIONS} AI speaking sessions. Courses are bought separately.</>,
+                <>Erstellen Sie ein kostenloses Konto, dann wird dieses Ergebnis darin gespeichert. In den ersten {TRIAL_DAYS} Tagen sind auch {TRIAL_SPEAKING_SESSIONS} KI-Gespräche dabei. Kurse kaufen Sie einzeln.</>,
+                <>أنشئ حسابًا مجانيًا لتُحفظ هذه النتيجة فيه. وتشمل أول {TRIAL_DAYS} أيام أيضًا جلسات محادثة مع الذكاء الاصطناعي، وعددها {TRIAL_SPEAKING_SESSIONS}. أما الدورات فتُشترى على حدة.</>,
+              )}
             </p>
             {/* A plain href, not a router Link: public/attribution.js records
                 ?ref=level-test only on a page load (src/lib/placement.js). */}
             <Button className="mt-4" href={placementSignupHref(finalSublevel)}>
-              Sign up free — save my results
+              {say('Create a free account and save my result', 'Kostenloses Konto erstellen und Ergebnis speichern', 'أنشئ حسابًا مجانيًا واحفظ نتيجتي')}
             </Button>
           </Card>
         </Reveal>
@@ -200,23 +209,25 @@ const LevelTestResults = ({
       {/* Section Summary — reference rows, flat */}
       {/* Recommendations */}
       <Reveal delay={140} className="mt-6">
-        <h2 className="font-display text-[1.25rem] font-semibold tracking-[-0.01em] text-ink">Choose your next step</h2>
+        <h2 className="font-display text-[1.25rem] font-semibold tracking-[-0.01em] text-ink">{say('Choose your next step', 'Ihr nächster Schritt', 'اختر خطوتك التالية')}</h2>
         <div className="mt-3 flex flex-col gap-3">
           {placedTicket && (
-            <Card raised edge="siegel" className="p-4" data-placement-station={station.level}>
-              <Link to={placedTicket.to} className="flex items-center gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-siegel-wash text-siegel">
-                  <BookOpen className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[0.9375rem] font-bold text-ink">{placedTicket.label}</span>
-                  <span className="mt-0.5 block text-[0.8125rem] leading-snug text-graphite">{placedTicket.detail}</span>
-                </span>
-              </Link>
-              <a href={placedTicket.ticketHref} className="mt-3 block text-sm font-bold text-siegel transition-colors hover:text-siegel-deep sm:ml-[3.75rem]">
-                {placedTicket.ticketLine} →
-              </a>
-              <p className="mt-2 text-xs text-graphite">{PRICE_TAX_NOTE}</p>
+            <Card raised edge="siegel" className="p-5" data-placement-station={station.level}>
+              <p className="text-sm font-bold text-siegel-deep">{say(`Your course: ${placedTicket.code}`, `Ihr Kurs: ${placedTicket.code}`, `دورتك: ${placedTicket.code}`)}</p>
+              <p className="mt-1 font-display text-[1.375rem] font-semibold leading-tight text-ink">{say(guide.title, guide.titleDe)}</p>
+              <p className="mt-2 text-[0.9375rem] leading-relaxed text-graphite">{say(guide.copy, guide.copyDe)}</p>
+              {placedTicket.owned ? (
+                <Button className="mt-4" to={placedTicket.to}>{say('Open your course', 'Ihren Kurs öffnen', 'افتح دورتك')}</Button>
+              ) : (
+                <>
+                  <p className="mt-3 text-sm font-bold text-ink" data-placement-price>{placedTicket.priceLine}</p>
+                  <p className="mt-1 text-xs text-graphite">{say('Pay once and keep the course.', 'Einmal zahlen und den Kurs behalten.', 'ادفع مرة واحدة وتبقى الدورة لك.')} {say(<>{PRICE_TAX_NOTE}</>, PRICE_TAX_NOTE_DE, PRICE_TAX_NOTE_AR)}</p>
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    <Button href={placedTicket.ticketHref}>{courseCta}</Button>
+                    {freePart && <Button variant="secondary" href={freePart} data-free-part={station.level}>{say('Try the first part free', 'Ersten Teil kostenlos testen', 'جرّب الجزء الأول مجانًا')}</Button>}
+                  </div>
+                </>
+              )}
             </Card>
           )}
 
@@ -378,7 +389,7 @@ const LevelTestResults = ({
                 {listeningScore}%
               </p>
               <p className="flex-1 text-[0.9375rem] leading-relaxed text-graphite">
-                {listeningScore >= 70 && 'Strong listening comprehension at this level'}
+                {listeningScore >= 70 && 'You understood these recordings well'}
                 {listeningScore >= 50 && listeningScore < 70 && 'Good foundation, some practice recommended'}
                 {listeningScore < 50 && 'Focus on listening exercises to improve'}
               </p>
@@ -463,16 +474,15 @@ const LevelTestResults = ({
         </Reveal>
       )}
 
-      {/* Actions — the primary CTA lands the learner in their actual first
-          lesson, not a hub. 85% of signups never opened a lesson while this
-          button pointed at the grammar hub. */}
+      {/* Actions — the primary CTA lands the learner in a lesson that is open for them, or on the page
+          of the course their level needs. It never promises a lesson behind a purchase. */}
       <Reveal delay={420} className="mt-8 flex flex-col-reverse gap-3 border-t border-rule pt-6 sm:flex-row">
         <Button variant="secondary" onClick={onRetake}>
           <RefreshCw size={18} />
           Retake Test
         </Button>
-        <Button variant="celebrate" size="lg" {...firstLesson} className="flex-1">
-          Start your first lesson
+        <Button variant="celebrate" size="lg" {...nextStep} className="flex-1">
+          {toCoursePage ? courseCta : say('Start your first lesson', 'Die erste Lektion beginnen')}
         </Button>
       </Reveal>
     </div>
