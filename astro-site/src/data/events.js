@@ -43,7 +43,10 @@ export const EVENTS = {
   // One emitter: SignupPage's submit handler, after the client-side checks. The
   // homepage's account door is a tagged link (ref=home), not a second emitter.
   signup_started: { when: 'The signup form is submitted.', once: false },
-  signup_completed: { when: 'A new account is confirmed and signed in for the first time on this browser.', once: true },
+  signup_completed: { when: 'A new account is confirmed and signed in for the first time on this browser (surface = save-letter when the panel under an exam letter was the last door).', once: true },
+  letter_started: { when: 'A visitor without an account types the first words of an exam letter (topic = the task key; never the text). Once per task and page view.', once: false },
+  letter_ask_shown: { when: 'A visitor without an account asks for the assessment of a letter and sees the panel that offers the account (topic = the task key).', once: false },
+  verification_email_resent: { when: 'The learner asks for the confirmation mail again (sign-up, sign-in or verify-email screen) and it was sent.', once: false },
   email_verified: { when: 'The verify-email screen sees the address confirmed.', once: true },
   onboarding_completed: { when: 'The onboarding slides are finished or left.', once: true },
   dashboard_viewed: { when: 'A personalised dashboard recommendation is ready, once per visit.', once: true },
@@ -56,17 +59,22 @@ export const EVENTS = {
   lesson_first_sentence: { when: 'In the model-first pretest of Lektion 1, the learner writes their own introduction with the model hidden (hit = it was an introduction).', once: false },
   lesson_resumed: { when: 'The lesson player reopens a saved, unfinished run of a Lektion (same run_id as its lesson_started).', once: false },
   lesson_stage_viewed: { when: 'A stage of a Lektion run is shown for the first time in that run (step = the stage key, or scene:<chunk>:hear|meaning|say for each guided scene item).', once: false },
+  first_part_opened: { when: 'The free first part of a course from A2.1 to B2.2 (/course/first) is shown for the first time on a device, without a saved place.', once: false },
+  first_part_finished: { when: 'The last step of that free part is done and the page shows how the course goes on.', once: false },
   lesson_sync_failed: {
     when: 'A finished Lektion could not be written to the account; it is kept on the device and retried (step = attempts | progress | cards).',
     once: false,
   },
   speaking_first_turn: { when: 'A first speaking turn changes stage or stops; fixed stage/result labels only, no audio or transcript.', once: false },
   paywall_shown: { when: 'A lock, paywall or speaking-limit offer is rendered.', once: false },
+  pricing_viewed: { when: 'The price page inside the app (/subscription) is opened, once per visit to it.', once: true },
   social_clicked: {
     when: 'A link to one of our social channels (SOCIAL_LINKS in navigation.js) is clicked; `surface` says where, `channel` which.',
     once: false,
   },
-  checkout_started: { when: 'The app opens a checkout (the SPA name for checkout_opened).', once: false },
+  checkout_started: { when: 'The app opens a checkout (the SPA name for checkout_opened); plan = the product key, amount = the price on the button, both from pricing.js.', once: false },
+  checkout_reopened: { when: 'The learner presses „Open payment again“ on /subscription after closing the payment page; plan = the product key. It is not a new start.', once: false },
+  open_purchase_continued: { when: 'The learner follows the line „You were about to buy …“ back to /subscription; plan = the product key.', once: false },
   checkout_completed: {
     when: 'The browser observes a successful checkout once (overlay success, or access appearing after a pending checkout). Not revenue.',
     once: true,
@@ -85,7 +93,7 @@ export const ALLOWED_PROPS = [
   'plan', // monthly | yearly | a product key (SPA checkout)
   'amount', // gross price in EUR (a number from pricing.js, never typed by the visitor)
   'feature', // paywall feature id
-  'topic', // grammar/lesson slug
+  'topic', // grammar/lesson slug, or a writing-task key
   'run_id', // one lesson-player run (runState.js): joins start, stages and completion — random, never personal
   'signed_in', // boolean
   'practice_pct', // lesson_completed: first-try practice score, 0–100
@@ -99,7 +107,7 @@ export const ALLOWED_PROPS = [
   'hit', // lesson_first_sentence: boolean
   'offer', 'reason', 'moment', // paywall_shown, speaking limit: course | pro, why, when it showed
   // GA4 revenue parameters (checkout_completed → purchase). value = the bought
-  // product's list price from pricing.js by product key; currency = CURRENCY.
+  // product's price charged now (launch or list price) from pricing.js by product key; currency = CURRENCY.
   'value', 'currency',
   'transaction_id', // a Lemon Squeezy order id, only once the browser can know it (today it cannot)
 ];

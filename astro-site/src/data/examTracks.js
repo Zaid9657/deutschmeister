@@ -56,7 +56,8 @@ export const EXAM_TRACKS = [
     level: 'B1',
     sublevels: ['b1.1', 'b1.2'],
     guideSlug: 'telc-b1',
-    // The one exam with a purchasable course today (see src/data/pricing.js COURSES)
+    // The page of the retired telc package (pricing.js RETIRED_PRODUCT_KEYS). It opens only for
+    // earlier buyers; /pruefung/telc-b1/ reads the sale switch and offers B1.1 and B1.2 instead.
     courseHref: '/telc-b1-komplettvorbereitung/',
     // Which exam tools have content for this track. Pinned against the actual
     // content modules by tests/exams.test.mjs — a flag here can never drift
