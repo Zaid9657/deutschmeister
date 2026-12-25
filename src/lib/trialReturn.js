@@ -27,12 +27,13 @@ export async function loadSavedWork(client, userId) {
   return load(client, userId);
 }
 
-export function returnOffer(level, levelCourses = {}) {
+// `say` = useUiText's say(english, german, arabic).
+export function returnOffer(level, levelCourses = {}, say = (en) => en) {
   const course = courseForLevel(level);
   if (course && !course.comingSoon && levelCourses[course.key]?.variantId) {
-    return { label: `${course.nameDe} · einmalig kaufen`, href: '/subscription#return-offers' };
+    return { label: say(`See the ${course.code} course`, `Kurs ${course.code} ansehen`, `اطّلع على دورة ${course.code}`), href: '/subscription#return-offers' };
   }
-  return { label: 'Kurse ansehen', href: '/courses/' };
+  return { label: say('See the courses', 'Kurse ansehen', 'اطّلع على الدورات'), href: '/courses/' };
 }
 
-export const freeReturnOption = { href: FREE_COURSE_HREF, label: 'Kostenlos weiterlernen' };
+export const freeReturnOption = { href: FREE_COURSE_HREF, label: ['Keep learning for free', 'Kostenlos weiterlernen', 'واصل التعلّم مجانًا'] };

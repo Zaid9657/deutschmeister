@@ -21,13 +21,10 @@ export function examFeedbackOffer({ examKey, hasPaidAccess, hasProduct, telcVari
 
   if (track.key === 'telc_b1') {
     if (hasProduct?.(EXAM_COURSE.key)) return null;
-    // There is no client waitlist door. The existing course page carries the
-    // pilot invitation while off sale; never send a learner to a dead checkout.
-    return {
-      title: EXAM_COURSE.name,
-      href: telcVariantId ? `/subscription?buy=${EXAM_COURSE.key}` : track.courseHref,
-      cta: telcVariantId ? 'Kurs ansehen' : 'Zum Pilotkurs',
-    };
+    // The plan is retired (pricing.js): while it has no checkout, the offer is
+    // the course of the exam's level like for every other exam, never the page
+    // of a product nobody can book.
+    if (telcVariantId) return { title: EXAM_COURSE.name, href: `/subscription?buy=${EXAM_COURSE.key}`, cta: 'Kurs ansehen' };
   }
 
   const station = stationFor(level);

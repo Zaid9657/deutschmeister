@@ -10,6 +10,7 @@ import { isProductOnSale } from '../data/pricing.js';
 import { safeGet, safeSet, safeRemove } from '../utils/safeStorage.js';
 import { confirmationReturnFromSearch } from './confirmationContinuity.js';
 import { peekReturnPath } from './returnPath.js';
+import { peekTaskReturn } from './taskReturn.js';
 
 const KEY = 'dm_buy_intent';
 // Sub-level keys carry a second underscore (course_a1_2). The pattern used to
@@ -63,16 +64,18 @@ export function clearSupersededBuyIntent({ pathname, search }) {
   if ((ref === 'home' && ['hero', 'nav'].includes(content))
     || (ref === 'ar-home' && ['steps', 'nav'].includes(content))
     || (['grammar', 'leitfaden'].includes(ref) && Boolean(content))
-    || ref === 'save-progress-first' || ref === 'save-progress-recap') {
+    || ['save-progress-first', 'save-progress-recap', 'save-letter'].includes(ref)) {
     clearBuyIntent();
   }
 }
 
-/** Where to send a user once they are authenticated: the pending checkout, else the course step they left, else the dashboard. */
+/** Where to send a user once they are authenticated: the pending checkout, else the exam task or the course step they left (the newer one), else the dashboard. */
 export const postAuthPath = () => {
   const key = peekBuyIntent();
   if (key) return `/subscription?buy=${encodeURIComponent(key)}`;
   const carried = typeof window !== 'undefined' ? confirmationReturnFromSearch(window.location?.search || '') : null;
   if (carried) return carried;
+  const task = peekTaskReturn();
+  if (task) return task;
   return peekReturnPath() || '/dashboard';
 };

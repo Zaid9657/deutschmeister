@@ -1,5 +1,6 @@
 import { AUTH_CONTINUITY_ENABLED } from './authContinuityFlag.js';
 import { isSafeReturnPath } from './returnPath.js';
+import { safeTaskPath } from './taskReturn.js';
 // The first-run decision (work order #6, docs/SCORECARD.md §3): what ONE thing
 // a signed-in learner with no lesson activity is asked to do. Pure, so
 // tests/first-run.test.mjs pins it without React; the dashboard's first-run
@@ -43,6 +44,9 @@ import { getTopicsForLevel } from '../data/grammarTopics.js';
 import { examTrackByKey } from '../data/examTracks.js';
 import { writingTasksForExam } from '../data/writingTasks.js';
 import { PLACEMENT_TEST_MINUTES } from '../data/marketing.js';
+import { writingPractice, writingTaskPath } from './writingPractice.js';
+import { freeWritingNote, standInNote } from './writingCopy.js';
+import { sayIn, uiLanguage } from './uiLanguage.js';
 
 /** Lektion 1 of the free course — an SPA route, no trailing slash (CLAUDE.md case 3). */
 export const FIRST_LESSON_HREF = `/course/${FREE_COURSE_LEVEL}/l/1`;
@@ -173,36 +177,39 @@ function courseFirstRunAction({ hasLessonActivity, startingPoint, currentLevel, 
  */
 export const onboardingExitPath = (exitPath, preferences = {}) => {
   if (exitPath === 'return-task' && AUTH_CONTINUITY_ENABLED && isSafeReturnPath(preferences.returnTo)) return preferences.returnTo;
+  if (exitPath === 'return-task' && safeTaskPath(preferences.returnTo)) return preferences.returnTo;
   if (exitPath === 'exam-task') return onboardingGoalAction(preferences)?.href || '/dashboard';
   if (exitPath === 'first-lesson') return FIRST_LESSON_HREF;
   if (exitPath === 'level-test') return '/level-test';
   return '/dashboard';
 };
 
-/** A named goal destination, never an entitlement. The destination's existing
- * guard still decides access; a locked exam must not become a beginner course.
- * telc B1 starts with the same Kurztest as unit 1 of its training route.
+/** The first task of the chosen exam, and what the learner should know about it.
+ * Always a writing task, because it opens for every account: the practice test
+ * of the exam needs its course, so a new learner's first step used to end at a
+ * lock for telc B1, Goethe B1 and DTZ. The latter two have no letters of their
+ * own yet and open a telc B1 letter, which `notes` says (lib/writingPractice.js).
  */
-export function onboardingGoalAction({ examTrack, currentLevel, startingPoint, hasLevelAccess, language = 'de' } = {}) {
+export function onboardingGoalAction({ examTrack, currentLevel, startingPoint, language = 'de' } = {}) {
   const isGerman = String(language).startsWith('de');
-  const track = examTrackByKey(examTrack);
-  if (track) {
-    const task = track.key === 'telc_b1' ? null : writingTasksForExam(track.key)[0];
-    if (!task && !track.hasMock) return null;
-    const gateLevel = track.sublevels[track.sublevels.length - 1];
+  const practice = writingPractice(examTrack);
+  if (practice) {
+    const { track, tasks, standIn } = practice;
+    const lang = uiLanguage(language);
+    const say = sayIn(lang);
     return {
-      href: task ? `/schreiben/${track.slug}?task=${encodeURIComponent(task.taskKey)}` : `/modelltest/${track.slug}`,
-      label: isGerman
-        ? `${track.nameDe} – ${track.key === 'telc_b1' ? 'Einheit 1: Kurztest' : task ? 'erste Schreibaufgabe' : 'Kurztest'} öffnen`
-        : `Open ${track.nameDe} — ${task ? 'first writing task' : 'short practice test'}`,
-      locked: typeof hasLevelAccess !== 'function' || !hasLevelAccess(gateLevel),
+      href: writingTaskPath(track, tasks[0]),
+      label: standIn
+        ? say('Open a B1 letter in telc style', 'B1-Brief im telc-Stil öffnen', 'افتح رسالة B1 بأسلوب telc')
+        : say(`Open ${track.nameDe} — first writing task`, `${track.nameDe} – erste Schreibaufgabe öffnen`, `افتح أول مهمة كتابة: ${track.nameDe}`),
+      notes: [standIn && standInNote(lang), freeWritingNote(lang)].filter(Boolean),
     };
   }
   // An experienced learner without an exam choice is offered placement, never
   // silently sent to A1.1. Beginners retain the explicit Lektion 1 button.
   const placed = placedSublevel(currentLevel);
   if (startingPoint === STARTING_POINTS.SOME || (placed && placed !== FREE_COURSE_LEVEL)) {
-    return { href: PLACEMENT_HREF, label: isGerman ? `Einstufungstest öffnen (etwa ${PLACEMENT_TEST_MINUTES} Minuten)` : `Take the placement test (about ${PLACEMENT_TEST_MINUTES} minutes)`, locked: false };
+    return { href: PLACEMENT_HREF, label: isGerman ? `Einstufungstest öffnen (etwa ${PLACEMENT_TEST_MINUTES} Minuten)` : `Take the placement test (about ${PLACEMENT_TEST_MINUTES} minutes)`, notes: [] };
   }
   return null;
 }

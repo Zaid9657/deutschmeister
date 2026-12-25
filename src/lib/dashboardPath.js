@@ -6,7 +6,9 @@ import { freeLektionen } from '../config/freeTier.js';
 
 // Keep the same ordering as the course player, including checkpoints. A missing
 // completion read must never look like zero progress. The current lesson and
-// completed lessons are links, future steps are previews.
+// completed lessons are links, future steps are previews. A step of the paid
+// rest keeps `locked` and no `href`; `lockedHref` is its own page, which says
+// what opens it (LevelSubscriptionGuard decides there, as for any address).
 export function dashboardPath(level, doneIds, fullCourse) {
   const course = courseFor(level);
   if (!course || !doneIds) return null;
@@ -20,9 +22,10 @@ export function dashboardPath(level, doneIds, fullCourse) {
     const done = doneIds.has(node.id);
     const locked = !fullCourse && free > 0 && (node.kind !== 'lektion' || node.nr > free);
     const open = !locked && (index === current || done);
+    const page = curriculum ? curriculumNodeHref(level, node) : courseLesson(level, node.id);
     return {
       ...node, done, locked, current: current === index, number: node.nr || index + 1,
-      href: open ? (curriculum ? curriculumNodeHref(level, node) : courseLesson(level, node.id)) : null,
+      href: open ? page : null, lockedHref: locked ? page : null,
     };
   });
   const lessons = curriculum ? steps.filter((node) => node.kind === 'lektion') : steps;

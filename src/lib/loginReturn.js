@@ -95,3 +95,14 @@ export function authLinkError(location) {
 
 /** An expired or already-used link: what a fresh e-mail fixes. */
 export const isExpiredLink = (linkError) => Boolean(linkError) && (linkError.code === 'otp_expired' || linkError.error === 'access_denied');
+
+/**
+ * The course whose lessons sent somebody to the log-in page, as its code ("B1.2"), or null.
+ * A1.1 and A1.2 have pages a visitor can read, so only the lessons under /course/edition come here.
+ * @param {{ pathname?: unknown, search?: unknown }|null|undefined} from  location.state.from
+ */
+export function editionCourse(from) {
+  if (from?.pathname !== '/course/edition') return null;
+  const level = new URLSearchParams(String(from.search || '')).get('focus') || '';
+  return /^[ab][12]\.[12]$/i.test(level) ? level.toUpperCase() : null;
+}

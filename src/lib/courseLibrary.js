@@ -20,6 +20,13 @@ export function courseDestination(level, courseSeat = false) {
   return level.startsWith('a1.') ? '/course/' + level : '/course/edition?level=' + level;
 }
 
+// The course of a level as the props of a link: the course where this account opens it, else the page
+// that says what is in it and what it costs. `href` = a full page load (static page or the player).
+export function courseLink(level, { hasFullCourse, courseSeat = false } = {}) {
+  if (!courseSeat && level.startsWith('a1.')) return { to: courseDestination(level) };
+  return { href: courseSeat || hasFullCourse?.(level) ? courseDestination(level, courseSeat) : `/courses/${level.replace('.', '-')}/` };
+}
+
 export function focusedPlace(level, recent) {
   if (!SELLABLE_LEVELS.includes(level)) return null;
   const root = '/learn/' + level.replace('.', '') + '/';

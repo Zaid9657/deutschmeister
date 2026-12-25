@@ -8,7 +8,16 @@
 import { getAttribution } from './attribution';
 import { GA4_STANDARD_EVENTS, isFunnelEvent, sanitizeProps } from '../data/events';
 
-const key = import.meta.env.VITE_POSTHOG_KEY;
+// Without a usable key there is no PostHog, and everything else works as before.
+// Only the project key (phc_…) may stand in a web page. Any other PostHog key
+// opens the account, so it is never used, whatever the build setting holds. The
+// build copies that setting into this file as text; taking a private key out of
+// the published files is scripts/check-bundle-secrets.mjs's work.
+const usableKey = (value) => {
+  const text = typeof value === 'string' ? value.trim() : '';
+  return /^ph(?!c_)[a-z]_/.test(text) ? '' : text;
+};
+const key = usableKey(import.meta.env.VITE_POSTHOG_KEY);
 const host = import.meta.env.VITE_POSTHOG_HOST;
 
 let posthog = null; // resolved module, once consent is given
