@@ -33,6 +33,18 @@
 // Neither is a learner who can no longer open the level (canOpenLevel, the
 // course guard's own rule): the link would end on a lock.
 //
+// THE FREE REVIEW (2026-12-25, OFF until COURSE_REMINDER_REVIEW_ENABLED is
+// exactly 'true'; the owner decides). Since the Lektion gate (22 November)
+// Lektion 2 is the pay screen, so canOpenStep drops everyone who finished
+// Lektion 1 without buying: the one reminder people came back from reached
+// nobody after the free Lektion. Their cards do come back the next day, free,
+// on /course/<level>/review. With the switch on, a learner whose next step is
+// locked and who has cards due today gets a mail about those cards instead, with
+// the real number, in English and German. It is the same mail slot: same claim
+// (course_reminder_<date>), same cap, same window, same unsubscribe. It never
+// names the locked Lektion, a price or an offer, and with no card due it is not
+// sent at all.
+//
 // FREQUENCY. At most 3 reminders per rolling 7 days per learner, counted from
 // the ledger. The per-day claim is `course_reminder_<YYYY-MM-DD>` against
 // lifecycle_emails' UNIQUE(user_id, kind) — the migration explains why the day
@@ -55,6 +67,7 @@ import { tagEmailLink } from './_shared/emailLinks.mjs';
 import { unsubscribeSecret, unsubscribeUrl, unsubscribeHeaders } from './_shared/unsubscribe.mjs';
 import { courseAccessReason, fullCourseReason } from './_shared/lib/levelEntitlement.js';
 import { FREE_LEVELS, FREE_LEKTIONEN, LEKTION_GATE_FROM } from './_shared/supportCatalog.mjs';
+import { continueUrl } from './continue.mjs'; // a cycle (it reads the tables below), used at call time only
 
 const supabaseUrl = process.env.SUPABASE_URL || 'https://omqyueddktqeyrrqvnyq.supabase.co';
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -351,11 +364,79 @@ export function buildMessage({ level, nextNr = null, checkpointNr = null, finalT
   };
 }
 
+// ── the free-review mail (2026-12-25) ──
+// Only for a learner whose next step is locked (see "THE FREE REVIEW" above).
+// Unlike the reminder it states two facts, both read from the learner's own rows
+// in this run: the Lektion they finished and the cards that are due today.
+// English first, German under it: the reader has finished one Lektion.
+
+/** Seconds one card takes, for the "about N minutes" line: an estimate, not a measurement. */
+export const SECONDS_PER_CARD = 10;
+export const reviewMinutes = (cards) => Math.max(1, Math.round((cards * SECONDS_PER_CARD) / 60));
+
+const listed = (parts, and) => (parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} ${and} ${parts.at(-1)}`);
+
+/** "words, one rule and 4 sentences": what the due cards are, from their kinds. */
+export function reviewParts({ word = 0, pattern = 0, sentence = 0 }) {
+  const say = (n, one, many) => (n === 0 ? null : n === 1 ? one : many);
+  return {
+    en: listed([say(word, 'one word', 'words'), say(pattern, 'one rule', `${pattern} rules`), say(sentence, 'one sentence', `${sentence} sentences`)].filter(Boolean), 'and'),
+    de: listed([say(word, 'ein Wort', 'Wörter'), say(pattern, 'eine Regel', `${pattern} Regeln`), say(sentence, 'ein Satz', `${sentence} Sätze`)].filter(Boolean), 'und'),
+  };
+}
+
+/** The mail in each language. `first`: the cards all come from Lektion 1. */
+export const REVIEW_COPY = {
+  en: ({ cards, parts, minutes, first }) => ({
+    subject: first ? 'Your words from lesson 1 are ready' : 'Your review cards are ready',
+    text: `${first ? 'You finished lesson 1. ' : ''}Today ${cards === 1 ? 'one card comes' : `${cards} cards come`} back: ${parts}. About ${minutes === 1 ? 'one minute' : `${minutes} minutes`}, free.`,
+    cta: 'Start my review',
+  }),
+  de: ({ cards, parts, minutes, first }) => ({
+    subject: first ? 'Ihre Wörter aus Lektion 1 sind bereit' : 'Ihre Karten zum Wiederholen sind bereit',
+    text: `${first ? 'Sie haben Lektion 1 abgeschlossen. ' : ''}Heute ${cards === 1 ? 'kommt eine Karte' : `kommen ${cards} Karten`} zurück: ${parts}. Etwa ${minutes === 1 ? 'eine Minute' : `${minutes} Minuten`}, kostenlos.`,
+    cta: 'Wiederholung starten',
+  }),
+};
+
+/**
+ * The Arabic text, PREPARED AND NOT SENT: no mail knows the learner's language
+ * yet, and the text is AI-written, so a native speaker reads it first. The
+ * numbers are the ones of a finished Lektion 1 (20 words, one rule, 4
+ * sentences); another count needs Arabic plural forms.
+ */
+export const REVIEW_COPY_AR_DRAFT = {
+  subject: 'كلمات الدرس 1 جاهزة للمراجعة',
+  text: 'أنهيت الدرس 1. تعود إليك اليوم 25 بطاقة: كلمات وقاعدة واحدة و4 جمل. نحو 4 دقائق، مجانًا.',
+  cta: 'ابدأ المراجعة',
+};
+
+/** Subject, body and button of the free-review mail. `review` = { word, pattern, sentence, total, first }. */
+export function buildReviewMessage({ id, level, review, now = Date.now() }) {
+  const parts = reviewParts(review);
+  const facts = { cards: review.total, minutes: reviewMinutes(review.total), first: review.first && review.word > 0 };
+  const en = REVIEW_COPY.en({ ...facts, parts: parts.en });
+  const de = REVIEW_COPY.de({ ...facts, parts: parts.de });
+  // Signed, like the trial and activation buttons: the cards belong to an
+  // account, and a signed-out visitor of the review page sees only "sign in".
+  const href = (content) => continueUrl(id, `/course/${lower(level)}/review`, { ...REMINDER_UTM, content }, { now });
+  return {
+    subject: en.subject,
+    ctaHref: href('review'),
+    ctaLabel: `${en.cta} →`,
+    body: P(en.text)
+      + `<div lang="de" style="margin:0 0 16px;padding:0 0 0 14px;border-left:3px solid ${BRAND.rule};">`
+      + `<p style="margin:0 0 6px;font-size:16px;color:${BRAND.ink};font-weight:600;line-height:1.6;">${de.subject}</p>`
+      + `<p style="margin:0;font-size:16px;color:${BRAND.graphite};line-height:1.6;">${de.text}<br><a href="${href('review-de')}" style="color:${BRAND.siegel};font-weight:600;">${de.cta}</a></p>`
+      + '</div>',
+  };
+}
+
 /** The footer's link home, tagged like the button (docs/tracking-links.md). */
 export const FOOTER_HREF = tagEmailLink(`${BASE_URL}/`, { ...REMINDER_UTM, content: 'footer' });
 
-const SHELL = ({ heading, body, ctaHref, ctaLabel, unsubUrl }) => `<!DOCTYPE html>
-<html lang="de">
+const SHELL = ({ heading, body, ctaHref, ctaLabel, unsubUrl, lang = 'de' }) => `<!DOCTYPE html>
+<html lang="${lang}">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${heading}</title></head>
 <body style="margin:0;padding:0;background:${BRAND.paper};font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
   <table width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.paper};padding:40px 16px;">
@@ -374,8 +455,8 @@ const SHELL = ({ heading, body, ctaHref, ctaLabel, unsubUrl }) => `<!DOCTYPE htm
         <tr>
           <td style="padding:20px 32px;border-top:1px solid ${BRAND.rule};text-align:center;">
             <p style="margin:0;font-size:12px;color:${BRAND.graphite};line-height:1.6;">
-              DeutschMeister · <a href="${FOOTER_HREF}" style="color:${BRAND.graphite};">deutsch-meister.de</a>${socialFooterLine(BRAND.graphite, 'de')}<br>
-              <a href="${unsubUrl}" style="color:${BRAND.graphite};">E-Mails von DeutschMeister abbestellen</a>
+              DeutschMeister · <a href="${FOOTER_HREF}" style="color:${BRAND.graphite};">deutsch-meister.de</a>${socialFooterLine(BRAND.graphite, lang)}<br>
+              <a href="${unsubUrl}" style="color:${BRAND.graphite};">${lang === 'de' ? '' : 'Unsubscribe from DeutschMeister emails<br>'}E-Mails von DeutschMeister abbestellen</a>
             </p>
           </td>
         </tr>
@@ -387,9 +468,23 @@ const SHELL = ({ heading, body, ctaHref, ctaLabel, unsubUrl }) => `<!DOCTYPE htm
 
 /**
  * One Resend item for one recipient. The unsubscribe link asks for the German
- * page (&lang=de), and the List-Unsubscribe headers carry that same link.
+ * page (&lang=de), and the List-Unsubscribe headers carry that same link. A
+ * recipient with `review` gets the free-review mail; its unsubscribe page is
+ * the English one, like its first line.
  */
 export function reminderItem(r) {
+  if (r.review) {
+    const msg = buildReviewMessage(r);
+    const unsubUrl = unsubscribeUrl(r.id);
+    return {
+      from: FROM_ADDRESS,
+      to: [r.email],
+      reply_to: 'zaid@deutsch-meister.de',
+      subject: msg.subject,
+      html: SHELL({ heading: msg.subject, body: msg.body, ctaHref: msg.ctaHref, ctaLabel: msg.ctaLabel, unsubUrl, lang: 'en' }),
+      headers: unsubscribeHeaders(unsubUrl),
+    };
+  }
   const msg = buildMessage({ level: r.level, nextNr: r.nextNr, checkpointNr: r.checkpointNr, finalTest: r.finalTest, vorname: r.vorname });
   const unsubUrl = unsubscribeUrl(r.id, { lang: 'de' });
   return {
@@ -613,6 +708,73 @@ async function readAccess(client, ids) {
   return new Map(ids.map((id) => [id, { profile: profileBy.get(id) || null, subscription: latest(subsBy.get(id)), purchases: purchasesBy.get(id) || [] }]));
 }
 
+/**
+ * `paths` (id → resolveNextPaths' page) where a page the learner cannot open is
+ * replaced by the free review of what they finished: id → { path, locked },
+ * `locked` = the code of the course that opens the step, or null. Finishing the
+ * free Lektion used to end at the pay screen of Lektion 2 (2026-12-25). Reads
+ * accounts only for the learners it concerns; a failed read throws.
+ */
+export async function openablePaths(client, paths, now = Date.now()) {
+  const steps = [...paths].map(([id, path]) => {
+    const m = /^\/course\/([^/]+)(?:\/(l|checkpoint)\/(\d+))?$/.exec(path);
+    const step = m?.[2] ? { kind: m[2] === 'l' ? 'lektion' : 'checkpoint', nr: Number(m[3]) } : null;
+    return { id, path, level: m?.[1], step };
+  });
+  const isFree = ({ level, step }) => !step || (step.kind === 'lektion' && step.nr <= gatedFree(level));
+  const accounts = await readAccess(client, steps.filter((s) => !isFree(s)).map((s) => s.id));
+  return new Map(steps.map((s) => {
+    if (isFree(s) || canOpenStep(s.level, s.step, accounts.get(s.id), now)) return [s.id, { path: s.path, locked: null }];
+    // Lektion 1 of the next level: what they finished is the level before it.
+    const done = s.step.kind === 'lektion' && s.step.nr === 1 ? COURSE_LEVELS[COURSE_LEVELS.indexOf(s.level) - 1] || s.level : s.level;
+    return [s.id, { path: `/course/${done}/review`, locked: s.level }];
+  }));
+}
+
+/** The free-review mail's own switch (see "THE FREE REVIEW" at the top). Off unless exactly 'true'. */
+export const reviewReminderEnabled = (env = process.env) => env.COURSE_REMINDER_REVIEW_ENABLED === 'true';
+
+/**
+ * The end of the day in Germany that contains `at`. The app calls a card due
+ * until the end of the learner's local day (reviewService.js endOfLocalDay); a
+ * mail knows no time zone, so it uses the country the course is for. A learner
+ * who finished at 21:00 has cards due at 21:00 the next day, two hours after
+ * this job: counted by the clock they would never be reached.
+ */
+export function endOfGermanDay(at = Date.now()) {
+  const day = (t) => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Europe/Berlin' });
+  const today = day(at);
+  // Berlin is UTC+1 or UTC+2, so its midnight is one of these two instants.
+  const utcMidnight = Date.parse(`${today}T00:00:00Z`) + 24 * 3600000;
+  const end = [utcMidnight - 2 * 3600000, utcMidnight - 3600000].find((t) => day(t) !== today);
+  return new Date(end - 1).toISOString();
+}
+
+/** The card kinds of src/lib/review/ladder.js cardKinds. */
+export const REVIEW_KINDS = ['word', 'pattern', 'sentence'];
+
+/** user_id → { word, pattern, sentence, total } of the cards due today in one level each. Throws on a failed read. */
+async function readDueCards(client, learners, at) {
+  const levelOf = new Map(learners.map((r) => [r.user_id, lower(r.level)]));
+  const rows = await readForIds([...levelOf.keys()], (chunk) => client
+    .from('review_cards')
+    .select('user_id, card_key, kind, level')
+    .in('user_id', chunk)
+    .lte('due_at', endOfGermanDay(at))
+    .order('user_id')
+    .order('card_key'), 'review card');
+  const out = new Map();
+  for (const row of rows) {
+    if (lower(row.level) !== levelOf.get(row.user_id)) continue;
+    if (!REVIEW_KINDS.includes(row.kind)) continue;
+    const count = out.get(row.user_id) || { word: 0, pattern: 0, sentence: 0, total: 0 };
+    count[row.kind] += 1;
+    count.total += 1;
+    out.set(row.user_id, count);
+  }
+  return out;
+}
+
 // ONE definition of "who is due", read by this job and by the sentinel. The
 // job passes nothing and gets today's run. The sentinel passes `span` =
 // { first, last } (the scheduled runs since the last course_reminder_* row)
@@ -693,6 +855,30 @@ export async function selectRecipients({ client = supabase, span = null, now = D
       // The selection function returns no name today, so the greeting is the
       // bare „Guten Tag!“. If it ever does, the copy picks it up with no edit here.
       vorname: r.vorname ?? null,
+    });
+  }
+  if (!reviewReminderEnabled()) return out;
+
+  // The free review, for the learners the lock just dropped: their next step does
+  // not open, the level itself does (its review page needs nothing else), and
+  // cards are due today. A failed card read costs them their mail, nobody else.
+  const locked = reachable
+    .map((r) => ({ ...r, step: stepOf(r, passedFinal.has(r.user_id)) }))
+    .filter((r) => r.step && r.step.kind !== 'complete' && !canOpenStep(r.level, r.step, access.get(r.user_id), now))
+    .filter((r) => canOpenLevel(r.level, access.get(r.user_id), now));
+  let due = new Map();
+  try {
+    due = await readDueCards(client, locked, span ? span.last : now);
+  } catch (err) {
+    console.error('[course-reminder] free-review mails skipped this run:', err.message);
+  }
+  for (const r of locked.filter((row) => due.has(row.user_id))) {
+    out.push({
+      id: r.user_id,
+      email: emails.get(r.user_id),
+      level: r.level,
+      review: { ...due.get(r.user_id), first: r.step.kind === 'lektion' && r.step.nr === 2 },
+      lastActivityAt: r.last_activity_at,
     });
   }
   return out;

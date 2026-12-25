@@ -80,12 +80,20 @@ try {
 }
 
 // ─── copy ────────────────────────────────────────────────────────────────────
-// One email, English (product language), Zaid voice. The reader signed up and
-// stalled at the very first step — the message assumes nothing beyond that,
-// promises nothing (no counts, no prices), and says truthfully that this is
-// the only reminder (the ledger makes that a fact, not a courtesy phrase).
+// One email, English with the same message in German under it, Zaid voice. The
+// reader signed up and stalled at the very first step — the message assumes
+// nothing beyond that, promises nothing (no counts, no prices), and says
+// truthfully that this is the only reminder (the ledger makes that a fact, not a
+// courtesy phrase). It names no time since the signup: the job writes one hour
+// after it since 2026-11-15, and to accounts up to 90 days old, so "a while ago"
+// was false for the first and a day count would be wrong for the other.
 
 const SUBJECT = 'Your DeutschMeister account is one click from ready';
+
+export const NUDGE_OPEN_STEP = {
+  en: 'You created an account. One step is still open: please confirm your email address. After that you can log in.',
+  de: 'Sie haben ein Konto angelegt. Ein Schritt fehlt noch: Bitte bestätigen Sie Ihre E-Mail-Adresse. Danach können Sie sich anmelden.',
+};
 
 const P = (text) => `<p style="margin:0 0 16px;font-size:16px;color:${BRAND.graphite};line-height:1.6;">${text}</p>`;
 
@@ -104,12 +112,14 @@ export const bodyHtml = (continueUrl) => `<!DOCTYPE html>
         <tr>${emailHeader()}</tr>
         <tr>
           <td style="padding:36px 32px 28px;">
-            ${P('You created a DeutschMeister account a while ago, and the last step — confirming your email — never happened. Until it does, the login page will keep turning you away, which is a frustrating way to not learn German.')}
-            ${P(`The button below finishes it: one click confirms your address and signs you straight in. No password hunt, no digging for an old email.`)}
+            ${P(NUDGE_OPEN_STEP.en)}
+            ${P('The button below finishes it: one click confirms your address and signs you straight in.')}
+            <p lang="de" style="margin:0 0 16px;padding:0 0 0 14px;border-left:3px solid ${BRAND.rule};font-size:16px;color:${BRAND.graphite};line-height:1.6;">${NUDGE_OPEN_STEP.de} Ein Klick auf den Knopf genügt.</p>
             <table cellpadding="0" cellspacing="0" style="margin:28px 0;">
               <tr>${ctaCell(continueUrl, 'Activate my account →')}</tr>
             </table>
             ${P(`If you didn't sign up, or you've changed your mind — just ignore this. It's the only reminder we'll send, and the account stays inactive.`)}
+            <p lang="de" style="margin:0 0 16px;padding:0 0 0 14px;border-left:3px solid ${BRAND.rule};font-size:16px;color:${BRAND.graphite};line-height:1.6;">Sie haben sich nicht registriert? Dann ignorieren Sie diese E-Mail bitte. Wir schicken keine weitere Erinnerung.</p>
             <p style="margin:0;font-size:16px;color:${BRAND.ink};line-height:1.6;">— Zaid</p>
           </td>
         </tr>
@@ -204,6 +214,13 @@ export async function selectCandidates(client = supabase, { span = null, limit =
 // address not disposable, profile not opted out, no 'welcome' row. Any provider:
 // a Google sign-up is welcomed by the webhook at creation and its claim makes it
 // "already welcomed" here. Earliest confirmation first, at most `limit`.
+//
+// The day the 2026-11-15 migration is applied, that claim is missing for the
+// Google sign-ups of the last three days: the webhook welcomed them, but the
+// ledger could not record it. The oldest 'welcome' row marks that day, so a
+// sign-up that was confirmed at creation before it (or while there is no row at
+// all) already had its mail and is left out. An email sign-up of those days had
+// none and gets it.
 export async function selectWelcomeRecipients(client = supabase, { now = Date.now(), limit = WELCOME_PER_RUN } = {}) {
   const confirmedSince = now - WELCOME_WINDOW_HOURS * 60 * 60 * 1000;
   const createdSince = Date.parse(WELCOME_SINCE);
@@ -215,7 +232,13 @@ export async function selectWelcomeRecipients(client = supabase, { now = Date.no
     for (const u of data.users) {
       const at = Date.parse(u.email_confirmed_at);
       if (u.email && u.email_confirmed_at && at >= confirmedSince && at <= now && Date.parse(u.created_at) >= createdSince && !isBlockedEmail(u.email)) {
-        confirmed.push({ id: u.id, email: u.email.trim().toLowerCase(), confirmedAt: u.email_confirmed_at });
+        confirmed.push({
+          id: u.id,
+          email: u.email.trim().toLowerCase(),
+          confirmedAt: u.email_confirmed_at,
+          createdAt: Date.parse(u.created_at),
+          confirmedAtCreation: (u.app_metadata?.provider || 'email') !== 'email',
+        });
       }
     }
     if (data.users.length < 1000) break;
@@ -225,14 +248,17 @@ export async function selectWelcomeRecipients(client = supabase, { now = Date.no
 
   // A failed ledger read stops the run: read as "nobody welcomed", it would
   // welcome again everyone the webhook already welcomed.
-  const [{ data: already, error: ledgerError }, out] = await Promise.all([
+  const [{ data: already, error: ledgerError }, { data: oldest, error: oldestError }, out] = await Promise.all([
     client.from('lifecycle_emails').select('user_id').eq('kind', WELCOME_KIND).in('user_id', confirmed.map((r) => r.id)),
+    client.from('lifecycle_emails').select('sent_at').eq('kind', WELCOME_KIND).order('sent_at', { ascending: true }).range(0, 0),
     fetchOptedOutIds(client),
   ]);
-  if (ledgerError) throw new Error(`welcome ledger read failed: ${ledgerError.message}`);
+  if (ledgerError || oldestError) throw new Error(`welcome ledger read failed: ${(ledgerError || oldestError).message}`);
   const welcomed = new Set((already || []).map((r) => r.user_id));
+  const recordedSince = oldest?.length ? Date.parse(oldest[0].sent_at) : Infinity;
   return confirmed
     .filter((r) => !welcomed.has(r.id) && !out.has(r.id))
+    .filter((r) => !(r.confirmedAtCreation && r.createdAt < recordedSince))
     .sort((a, b) => a.confirmedAt.localeCompare(b.confirmedAt))
     .slice(0, limit);
 }

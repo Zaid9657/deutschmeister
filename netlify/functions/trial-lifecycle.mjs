@@ -23,7 +23,7 @@ import { tagEmailLink } from './_shared/emailLinks.mjs';
 import { socialFooterLine } from './_shared/socialLinks.mjs';
 import { unsubscribeSecret, unsubscribeUrl, unsubscribeHeaders } from './_shared/unsubscribe.mjs';
 import { continueUrl } from './continue.mjs';
-import { resolveNextPaths, FIRST_STEP_PATH } from './course-reminder.mjs';
+import { openablePaths, resolveNextPaths, FIRST_STEP_PATH } from './course-reminder.mjs';
 
 const supabaseUrl = process.env.SUPABASE_URL || 'https://omqyueddktqeyrrqvnyq.supabase.co';
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -130,9 +130,37 @@ const GERMAN_TRIAL_ENDED = {
     P('Sie können Lektion 1 wiederholen und einen Satz laut aus dem Gedächtnis sagen. Über die Schaltfläche öffnen Sie Ihren nächsten Kursschritt; für spätere Lektionen kann ein Kurskauf nötig sein.'),
 };
 
-function templateFor(kind) {
-  const tpl = TEMPLATES[kind];
-  return kind === 'trial_ended' && lateTrialEnabled() ? { ...tpl, ...GERMAN_TRIAL_ENDED } : tpl;
+// The learner finished what is free and the next lesson needs the course: the
+// button opens the free review of their own words, and the mail says plainly
+// what the next lesson costs. `locked` is that course's level.
+const REVIEW_STEP = {
+  trial_day3: {
+    ctaLabel: 'Start my free review →',
+    body: (now, locked) =>
+      P('Hi! Here\'s something to try today: choose a German sentence from the lessons you finished, look away, and say it aloud from memory. Then look back and compare.') +
+      P('The button opens your free review: the words and sentences from the lessons you finished.') +
+      P(`Your next lesson is part of the ${locked.toUpperCase()} course: ${coursePriceLine(locked, now)}. It is a one-time purchase.`),
+  },
+  trial_ended: {
+    ctaLabel: 'Start my free review →',
+    body: (now, locked) =>
+      P('Your trial has ended. Your saved progress is still in your account, and Lektion 1 of A1.1 stays free.') +
+      P('The button opens your free review: the words and sentences from the lessons you finished.') +
+      P(`Your next lesson is part of the ${locked.toUpperCase()} course: ${coursePriceLine(locked, now)}. It is a one-time purchase.`),
+  },
+};
+const GERMAN_REVIEW_STEP = {
+  ctaLabel: 'Kostenlose Wiederholung starten →',
+  body: (now, locked) =>
+    P('Ihre Testphase ist beendet. Ihr gespeicherter Lernfortschritt bleibt in Ihrem Konto. Lektion 1 von A1.1 bleibt kostenlos.') +
+    P('Die Schaltfläche öffnet Ihre kostenlose Wiederholung: die Wörter und Sätze aus den Lektionen, die Sie abgeschlossen haben.') +
+    P(`Ihre nächste Lektion gehört zum Kurs ${locked.toUpperCase()}. Sie zahlen ihn einmal. Den Preis sehen Sie auf der <a href="${tagEmailLink(`${BASE_URL}/courses/${locked.replace('.', '-')}/`, { medium: 'lifecycle', campaign: 'trial-ended', content: 'course' })}">Kursseite</a>.`),
+};
+
+function templateFor(kind, locked = null) {
+  const german = kind === 'trial_ended' && lateTrialEnabled();
+  const tpl = german ? { ...TEMPLATES[kind], ...GERMAN_TRIAL_ENDED } : TEMPLATES[kind];
+  return locked ? { ...tpl, ...(german ? GERMAN_REVIEW_STEP : REVIEW_STEP[kind]) } : tpl;
 }
 
 // Every link into the site carries the lifecycle UTM tags, so a click reaches
@@ -143,13 +171,13 @@ function templateFor(kind) {
 // link to `nextPath` (the learner's next step, FIRST_STEP_PATH without one),
 // tagged the same way; `now` fixes its expiry for tests. Exported for
 // tests/lifecycle-links.test.mjs.
-export function renderHtml(kind, userId, { nextPath = FIRST_STEP_PATH, now = Date.now() } = {}) {
-  const tpl = templateFor(kind);
+export function renderHtml(kind, userId, { nextPath = FIRST_STEP_PATH, locked = null, now = Date.now() } = {}) {
+  const tpl = templateFor(kind, locked);
   const tags = { medium: 'lifecycle', campaign: kind.replaceAll('_', '-') };
   return SHELL({
     heading: tpl.subject,
     lang: tpl.lang,
-    body: typeof tpl.body === 'function' ? tpl.body(now) : tpl.body,
+    body: typeof tpl.body === 'function' ? tpl.body(now, locked) : tpl.body,
     ctaHref: tpl.nextStep
       ? continueUrl(userId, nextPath, { ...tags, content: 'cta' }, { now })
       : tagEmailLink(tpl.ctaHref, { ...tags, content: 'cta' }),
@@ -166,7 +194,7 @@ export function mailItem(kind, recipient, { now = Date.now() } = {}) {
     to: [recipient.email],
     reply_to: 'zaid@deutsch-meister.de',
     subject: templateFor(kind).subject,
-    html: renderHtml(kind, recipient.id, { nextPath: recipient.nextPath || FIRST_STEP_PATH, now }),
+    html: renderHtml(kind, recipient.id, { nextPath: recipient.nextPath || FIRST_STEP_PATH, locked: recipient.locked || null, now }),
     headers: unsubscribeHeaders(unsubscribeUrl(recipient.id)),
   };
 }
@@ -175,14 +203,18 @@ export function mailItem(kind, recipient, { now = Date.now() } = {}) {
 export const NEXT_STEP_KINDS = Object.freeze(Object.keys(TEMPLATES).filter((kind) => TEMPLATES[kind].nextStep));
 
 /**
- * `recipients` with each one's next step as `nextPath`, for a next-step kind;
+ * `recipients` with each one's next step as `nextPath`, for a next-step kind
+ * (their free review, and the course as `locked`, when that step needs a purchase);
  * unchanged for the others. Runs BEFORE the claim: a failed read throws, the
  * kind sends nothing and claims nothing, and the next run tries again.
  */
 export async function withNextPaths(kind, recipients, client = supabase) {
   if (!NEXT_STEP_KINDS.includes(kind) || recipients.length === 0) return recipients;
-  const paths = await resolveNextPaths(client, recipients.map((r) => r.id));
-  return recipients.map((r) => ({ ...r, nextPath: paths.get(r.id) || FIRST_STEP_PATH }));
+  const paths = await openablePaths(client, await resolveNextPaths(client, recipients.map((r) => r.id)));
+  return recipients.map((r) => {
+    const { path = FIRST_STEP_PATH, locked = null } = paths.get(r.id) || {};
+    return { ...r, nextPath: path, locked };
+  });
 }
 
 // ─── selection ───────────────────────────────────────────────────────────────

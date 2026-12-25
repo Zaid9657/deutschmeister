@@ -74,6 +74,14 @@ export const handler = async (event) => {
   // use it — this endpoint only exists to rescue unconfirmed accounts.
   if (data.user.email_confirmed_at) return redirect(`${BASE_URL}/login`);
 
+  // Confirm the address FIRST, then mint the link. Supabase Auth (supabase/auth, verify.go recoverVerify)
+  // deletes the password of an account that is still unconfirmed when a magic link opens it, so the
+  // learner was let in once and later refused with the password they had chosen at sign-up. The click
+  // proves the same thing the first confirmation mail asks for: our signed token went to this mailbox
+  // only. If the confirmation fails the link still signs them in, as before.
+  const { error: confirmError } = await supabase.auth.admin.updateUserById(qs.uid, { email_confirm: true });
+  if (confirmError) console.error('[confirm-continue] confirming the address failed:', confirmError.message);
+
   // The link lands on /login, signed in: LoginPage sends a signed-in visitor on
   // to postAuthPath() (a pending checkout, the course step they left, else the
   // dashboard). Straight to /dashboard skipped a stored buy intent, and a late

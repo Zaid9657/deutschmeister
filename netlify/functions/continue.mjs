@@ -65,14 +65,15 @@ export const continueSecret = (env = process.env) => env.UNSUB_SECRET || env.CAM
 
 /**
  * A page a continue link may open: the course home of a live level, one of its
- * Lektionen, or one of its checkpoints, written exactly the way the SPA routes
- * them (no trailing slash, no query, no fragment).
+ * Lektionen, one of its checkpoints, or its card review (2026-12-25, the course
+ * reminder's free-review mail), written exactly the way the SPA routes them (no
+ * trailing slash, no query, no fragment).
  */
 export function isContinuePath(path) {
   if (typeof path !== 'string') return false;
-  const m = /^\/course\/([a-z][0-9]\.[0-9])(?:\/(l|checkpoint)\/([1-9][0-9]?))?$/.exec(path);
+  const m = /^\/course\/([a-z][0-9]\.[0-9])(?:\/review|\/(l|checkpoint)\/([1-9][0-9]?))?$/.exec(path);
   if (!m || !Object.prototype.hasOwnProperty.call(LEKTION_TITLES, m[1])) return false;
-  if (!m[2]) return true;
+  if (!m[2]) return true; // the course home, or its review
   const nr = Number(m[3]);
   return m[2] === 'l' ? nr <= LEKTION_TITLES[m[1]].length : (CHECKPOINT_AFTER[m[1]] || []).some((c) => c.nr === nr);
 }
