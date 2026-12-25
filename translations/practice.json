@@ -1008,5 +1008,19 @@
   "Nothing was recorded. Please check your microphone and try again.": "لم يُسجَّل أي شيء. افحص الميكروفون وحاول مجددًا.",
   "5 minutes": "5 دقائق",
   "10 minutes": "10 دقائق",
-  "15 minutes": "15 دقيقة"
+  "15 minutes": "15 دقيقة",
+  "AI recording": "تسجيل بصوت اصطناعي",
+  "Audio: AI recordings": "الصوت: تسجيلات بأصوات اصطناعية",
+  "Hear the conversation": "استمع إلى المحادثة",
+  "Go on listening": "تابع الاستماع",
+  "The sound broke off. Try again.": "انقطع الصوت. حاول مرة أخرى.",
+  "The recording broke off. Go on listening from there. It does not count as a new play.": "انقطع التسجيل. تابع الاستماع من الموضع نفسه. لا يُحسب ذلك استماعًا جديدًا.",
+  "The recording could not be played. Check your connection and press play again. This does not use up a play.": "تعذّر تشغيل التسجيل. تحقّق من اتصالك بالإنترنت ثم اضغط زر التشغيل مرة أخرى. لا يُحسب ذلك من مرات الاستماع.",
+  "The computer voice may stress it differently.": "قد ينبر الصوت الآلي كلمة أخرى.",
+  "The computer voice may not follow the arrow.": "قد لا يتبع الصوت الآلي اتجاه السهم.",
+  "The capitals show the stressed word: {word}": "تدل الأحرف الكبيرة على الكلمة المنبورة: {word}",
+  "The capitals show the stressed syllable: {word}": "تدل الأحرف الكبيرة على المقطع المنبور: {word}",
+  "The arrow ↗ shows that the voice rises at the end. Model: {word}": "يدل السهم ↗ على أن الصوت يرتفع في النهاية. النموذج: {word}",
+  "The arrow ↘ shows that the voice falls at the end. Model: {word}": "يدل السهم ↘ على أن الصوت ينخفض في النهاية. النموذج: {word}",
+  "You can play it {count} more times": "يمكنك تشغيله {count} مرات أخرى"
 }
