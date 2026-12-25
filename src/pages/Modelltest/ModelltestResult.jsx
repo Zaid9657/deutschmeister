@@ -77,12 +77,13 @@ const sectionHints = (level = 'b1.1') => ({
 // What comes after a course test is keyed by its level (resolved.gateLevel):
 // after A1.1 the A1.2 course; after A1.2 the full Start-Deutsch-1-format
 // mock and the 30-day plan in front of the real exam; after A2.1 the A2.2
-// level hub (there is no A2.2 plan yet). A course level without an entry
-// falls back to its level hub, never to a dead button.
+// course; after A2.2 the 30-day Goethe-A2 plan. A course level without an
+// entry falls back to its level hub, never to a dead button.
 //
 // A primary that names a `level` leads to that level's COURSE (2026-10-25): A1.2
 // has been the live 12-Lektion course since 2026-10-22, and „Weiter mit A1.2"
-// opened the legacy 28-day plan instead — not what A1.2 buyers pay for. A
+// opened the legacy 28-day plan instead — not what A1.2 buyers pay for. The
+// same goes for A2.2 since the 28-day plans were retired (2026-12-25). A
 // learner with access continues in /course/<level>; everyone else gets the
 // level's course page with its offer (a full page load: it is an Astro page).
 const COURSE_NEXT = {
@@ -97,8 +98,8 @@ const COURSE_NEXT = {
     secondary: { to: '/start-deutsch-1-kurs', label: 'Zum 30-Tage-Plan' },
   },
   'a2.1': {
-    body: 'Nächster Schritt: A2.2 — die zweite Hälfte von A2, als 28-Tage-Plan.',
-    primary: { to: '/a2-2-phase', label: 'Weiter mit A2.2' },
+    body: 'Nächster Schritt: A2.2 — die zweite Hälfte von A2.',
+    primary: { level: 'a2.2', label: 'Weiter mit A2.2' },
     secondary: { to: '/level/a2.2', label: 'Zur Stufe A2.2' },
   },
   'a2.2': {
