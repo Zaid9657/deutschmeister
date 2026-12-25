@@ -8,6 +8,7 @@ import Button from '../ui/Button.jsx';
 import Card from '../ui/Card.jsx';
 import Chip from '../ui/Chip.jsx';
 import Reveal from '../ui/Reveal.jsx';
+import { exerciseAudioUrl } from '../../utils/listeningHelpers';
 import { placementListeningQuestions } from './drawQuestions.js';
 
 // The listening step of the placement test. Calm like the written step; the
@@ -35,6 +36,7 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [playCount, setPlayCount] = useState(0);
   const [audioProgress, setAudioProgress] = useState(0);
+  const [audioFailed, setAudioFailed] = useState(false);
   const [error, setError] = useState(null);
 
   const audioRef = useRef(null);
@@ -104,22 +106,16 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
     }
   };
 
-  // Audio URL — uses level as-is (e.g., "A1.1") matching Supabase storage structure
-  const getAudioUrl = (exercise) => {
-    if (!exercise) return '';
-    return `https://omqyueddktqeyrrqvnyq.supabase.co/storage/v1/object/public/audio/listening/${exercise.level}/exercise${exercise.exercise_number}.mp3`;
-  };
-
   // Audio controls
   const togglePlay = () => {
     if (!audioRef.current) return;
 
     if (isPlaying) {
       audioRef.current.pause();
-      setIsPlaying(false);
     } else if (playCount < maxPlays) {
-      audioRef.current.play();
-      setIsPlaying(true);
+      setAudioFailed(false);
+      if (audioRef.current.error) audioRef.current.load(); // a file that broke off has to be asked for again
+      audioRef.current.play().catch((error) => { if (error?.name !== 'AbortError') setAudioFailed(true); });
     }
   };
 
@@ -163,6 +159,7 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
       audioRef.current.currentTime = 0;
     }
     setIsPlaying(false);
+    setAudioFailed(false);
     setPlayCount(0);
     setAudioProgress(0);
 
@@ -349,7 +346,10 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
       <Card tone="sunk" className="mt-6 p-4">
         <audio
           ref={audioRef}
-          src={getAudioUrl(currentExercise)}
+          src={currentExercise ? exerciseAudioUrl(currentExercise, currentExercise.level, currentExercise.exercise_number) : ''}
+          onPlaying={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)} // also when the phone or a headset pauses it
+          onError={() => { setIsPlaying(false); setAudioFailed(true); }}
           onEnded={handleAudioEnded}
           onTimeUpdate={handleTimeUpdate}
         />
@@ -399,6 +399,11 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
           </span>
         </div>
 
+        {audioFailed && (
+          <p role="alert" className="mt-3 text-center text-[0.875rem] font-bold text-accent-aprikose-ink">
+            The recording could not be played. Check your connection and press play again. This does not use up a play.
+          </p>
+        )}
         {currentExercise?.title && (
           <p className="mt-3 text-center text-[0.875rem] text-graphite">{currentExercise.title}</p>
         )}

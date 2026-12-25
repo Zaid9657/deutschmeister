@@ -664,7 +664,7 @@ function authoredSprechen(ctx) {
 
 // Hören without a bank: 3 full-line dictations from the chapter's dialogues + 2 "Welches Wort
 // hören Sie?" items built from the Wortfeld (correct word + 3 Wortfeld
-// distractors). Audio is window.speechSynthesis in v1 (CONTRACT.md).
+// distractors). The sound is the course's recording, in an emergency the device's voice (speech.js).
 function buildHoerenDictation(ctx) {
   const { checkpoint, rng, chapter, usedLineKeys } = ctx;
   const items = [];
@@ -721,8 +721,8 @@ function buildHoerenDictation(ctx) {
       mode: 'typed',
       topic: 'hoeren',
       lektionNr: line.lektionNr,
-      // Where the audio comes from: playLine(lektionId, lineKey, text) plays
-      // the recording when the manifest has one, the synthesiser when not.
+      // Where the audio comes from: playChecked(lektionId, lineKey, text) plays
+      // the recording when the manifest has one, the device's voice when not.
       lektionId: line.lektionId || null,
       lineKey: `line-${line.idx}`,
       source: 'chapter',

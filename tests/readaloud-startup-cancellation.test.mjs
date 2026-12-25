@@ -28,6 +28,7 @@ function readAloud({ delayMic = false, delayBlob = false, delayAuth = false, del
   const timers = new Map();
   const results = [];
   const kept = [];
+  const order = [];
   let stops = 0;
   let authCalls = 0;
   let timerId = 0;
@@ -40,7 +41,9 @@ function readAloud({ delayMic = false, delayBlob = false, delayAuth = false, del
     useState: (value) => [typeof value === 'function' ? value() : value, (next) => updates.push(next)],
     useRef: (current) => ({ current }), useCallback: (callback) => callback,
     useEffect: (effect) => { cleanups.push(effect()); },
-    navigator: { mediaDevices: { getUserMedia: async () => delayMic ? mic.promise : stream } },
+    stopSound: () => { order.push('voice silent'); },
+    holdMicrophone: () => { order.push('play buttons locked'); return () => { order.push('and free again'); }; },
+    navigator: { mediaDevices: { getUserMedia: async () => { order.push('microphone'); return delayMic ? mic.promise : stream; } } },
     MediaRecorder: class {
       constructor() { this.mimeType = 'audio/webm'; this.state = 'inactive'; recorders.push(this); }
       start() { this.state = 'recording'; }
@@ -64,7 +67,7 @@ function readAloud({ delayMic = false, delayBlob = false, delayAuth = false, del
     ReadAloudLine;
   `, context)({ lektionId: 'lektion', lineKey: 'line', text: 'Guten Tag', keepVoice, onResult: (result) => results.push(result) });
   return {
-    component, calls, recorders, timers, updates, results, kept,
+    component, calls, recorders, timers, updates, results, kept, order,
     stops: () => stops, authCalls: () => authCalls,
     unmount: () => cleanups.forEach((cleanup) => cleanup?.()),
     grantMic: () => mic.resolve(stream),
@@ -76,6 +79,32 @@ function readAloud({ delayMic = false, delayBlob = false, delayAuth = false, del
 }
 
 const flush = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
+
+test('read-aloud: the model voice is silent before the microphone opens, every time', async () => {
+  const h = readAloud();
+  await h.component.startRecording();
+  assert.deepEqual(h.order, ['voice silent', 'microphone', 'play buttons locked'], 'otherwise the model voice is scored as the learner');
+});
+
+test('read-aloud: the play buttons are locked from the first recorded moment until the microphone is given back', async () => {
+  const stopped = readAloud();
+  await stopped.component.startRecording();
+  stopped.component.stopRecording();
+  await flush();
+  assert.deepEqual(stopped.order.slice(2), ['play buttons locked', 'and free again'], 'the learner stops');
+
+  const left = readAloud();
+  await left.component.startRecording();
+  left.unmount();
+  assert.deepEqual(left.order.slice(2), ['play buttons locked', 'and free again'], 'the learner goes on');
+
+  const asked = readAloud({ delayMic: true }); // the browser's question stays unanswered: nothing may be locked by it
+  const running = asked.component.startRecording();
+  await flush();
+  assert.deepEqual(asked.order, ['voice silent', 'microphone']);
+  asked.unmount(); asked.grantMic(); await running;
+  assert.deepEqual(asked.order, ['voice silent', 'microphone']);
+});
 
 test('read-aloud: unmount during microphone permission stops the late stream without recording or uploading', async () => {
   const h = readAloud({ delayMic: true });

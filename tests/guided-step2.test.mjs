@@ -19,6 +19,7 @@ import { packRun } from '../src/lib/lesson/runState.js';
 import { optionOrder } from '../src/lib/lesson/optionOrder.js';
 import { practiceScore } from '../src/lib/lesson/mastery.js';
 import { loadJsxModule } from './helpers/renderJsx.mjs';
+import { hooks, playbackOn } from './helpers/sound.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const pool = JSON.parse(read('src/data/lessonPools/a11.json'));
@@ -33,30 +34,19 @@ function elements(tree, type) {
   return [...(tree.type === type ? [tree] : []), ...elements(tree.props?.children, type)];
 }
 const textOf = (tree) => typeof tree === 'string' ? tree : Array.isArray(tree) ? tree.map(textOf).join(' ') : tree && typeof tree === 'object' ? textOf(tree.props?.children) : '';
-function hooks() {
-  const slots = []; let cursor = 0; let effects = [];
-  return {
-    react: {
-      useState(initial) { const i = cursor++; if (!(i in slots)) slots[i] = typeof initial === 'function' ? initial() : initial; return [slots[i], (v) => { slots[i] = typeof v === 'function' ? v(slots[i]) : v; }]; },
-      useRef(initial) { const i = cursor++; return slots[i] ||= { current: initial }; },
-      useMemo(fn) { return fn(); },
-      useEffect(fn, deps) { const i = cursor++; if (!slots[i] || deps?.some((v, n) => v !== slots[i][n])) { slots[i] = deps; effects.push(fn); } },
-    },
-    render(Component, props) { cursor = 0; const tree = Component(props); const pending = effects; effects = []; pending.forEach((fn) => fn()); return tree; },
-  };
-}
 async function mount(name, props, extra = {}) {
   const state = hooks();
   const stubs = {
     './CommandHelp.jsx': { default: 'CommandHelp' }, './ArabicHelp.jsx': { FeedbackArabicHelp: 'FeedbackArabicHelp' },
     react: state.react, 'lucide-react': new Proxy({}, { get: (_, key) => key }),
     '../ui/Button.jsx': { default: 'Button' }, '../ui/Card.jsx': { default: 'Card' },
-    './StageShell.jsx': { default: 'StageShell' }, './PlayButton.jsx': { default: 'PlayButton' },
+    './StageShell.jsx': { default: 'StageShell' }, './PlayButton.jsx': { default: 'PlayButton' }, '../../lib/lesson/speech.js': { audioFor: () => 'https://x/recording.m4a' },
     './ReadAloudLine.jsx': { default: 'ReadAloudLine' }, './CheckedChoice.jsx': { default: 'CheckedChoice' },
     './FeedbackSheet.jsx': { default: 'FeedbackSheet' }, './ExplainAnswer.jsx': { default: 'ExplainAnswer' },
     '../../lib/lesson/check.js': checker, '../../lib/lesson/guidedFeedback.js': feedback,
     '../../lib/lesson/strings.js': strings, '../../lib/lesson/scene.js': { sayText }, '../../lib/lesson/optionOrder.js': { optionOrder },
     '../../lib/lesson/buildLesson.js': { isTypedItem }, '../../data/lessonPools/quality.js': { politeCaseItem },
+    '../../lib/lesson/usePlayback.js': await playbackOn(state, { stopSound() {}, watchMicrophone() {}, microphoneOpen: () => false }),
     ...extra,
   };
   const { default: Component } = await loadJsxModule(`src/components/lesson/${name}.jsx`, stubs);
@@ -152,7 +142,7 @@ test('scene choice records the first miss once and reveals only after the second
 test('sound requires checked listening before speaking; fluency begins without visible model and retains honest self-confirm', async () => {
   const sound = await mount('SoundStage', { stage: stage('sound'), itemIndex: 0, results: {}, onResult: () => {}, onSayResult: () => {}, onNext: () => {} });
   assert.equal(elements(sound.render(), 'ReadAloudLine').length, 0);
-  elements(sound.render(), 'PlayButton')[0].props.onPlayed();
+  elements(sound.render(), 'PlayButton')[0].props.onHeard(true, 'recording');
   elements(sound.render(), 'CheckedChoice')[0].props.onNext();
   assert.equal(elements(sound.render(), 'ReadAloudLine').length, 1);
   assert.equal(elements(sound.render(), 'StageShell')[0].props.primaryDisabled, true);
@@ -301,7 +291,7 @@ test('sound has one primary action per phase and its own checked confirmation in
   const sound = await mount('SoundStage', props);
   assert.equal(elements(sound.render(), 'StageShell')[0].props.onPrimary, undefined);
   assert.ok(textOf(sound.render()).includes(props.stage.items[0].modelEn), 'marking is available before the question');
-  elements(sound.render(), 'PlayButton')[0].props.onPlayed();
+  elements(sound.render(), 'PlayButton')[0].props.onHeard(true, 'recording');
   assert.equal(elements(sound.render(), 'StageShell')[0].props.onPrimary, undefined);
   assert.equal(elements(sound.render(), 'CheckedChoice').length, 1);
   elements(sound.render(), 'CheckedChoice')[0].props.onNext();

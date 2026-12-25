@@ -26,6 +26,7 @@ import { TaskArabicHelp, FeedbackArabicHelp } from '../../components/lesson/Arab
 import { PersonalExchange } from '../../components/lesson/SpeakingStage.jsx';
 import { checkpointExchange, checkpointSpeakingContext } from '../../lib/checkpoint/speaking.js';
 import PlayButton from '../../components/lesson/PlayButton.jsx';
+import { stopSound } from '../../lib/lesson/speech.js';
 import {
   fetchAttemptState,
   fetchCheckpointStatus,
@@ -252,7 +253,7 @@ export function PracticeItem({ item, onAnswer = null, onReadInstead = () => {}, 
 
       {isAudio && (
         <div className="mt-4">
-          <PlayButton lektionId={item.lektionId} audioKey={item.lineKey} text={item.audioText} rate={0.9} onPlayed={feedback ? undefined : () => setHeard(true)} onFallback={feedback ? undefined : () => { setShownText(true); onReadInstead(item.id); }} />
+          <PlayButton lektionId={item.lektionId} audioKey={item.lineKey} text={item.audioText} rate={0.9} onHeard={feedback ? undefined : setHeard} onFallback={feedback ? undefined : () => { setShownText(true); onReadInstead(item.id); }} />
           {shownText && (
             <>
               <Card tone="sunk" className="mt-3 p-4 text-[0.9375rem] leading-relaxed text-ink" lang="de">{item.audioText}</Card>
@@ -419,6 +420,7 @@ function CheckpointRun() {
   const [phase, setPhase] = useState('intro');
   const [round, setRound] = useState(0);
   const [index, setIndex] = useState(0);
+  useEffect(() => stopSound, [index, phase]); // the next task, or the way out, ends this one's voice
   const [answers, setAnswers] = useState({});
   const [attempts, setAttempts] = useState(null);
   // The practice set of a failed paper: null until it is drawn (after the result has painted).

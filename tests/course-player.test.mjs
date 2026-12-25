@@ -556,7 +556,7 @@ test('PhonetikStage plays through speech.js, splits syllables on the capitalised
   const src = read('src/components/lesson/PhonetikStage.jsx');
   // Checked playback since 2026-10: the result says whether German was actually heard, and a failure is shown.
   assert.match(src, /playChecked\(lektionId, `phonetik-\$\{i\}`, phonetikSpeechText\(item\)\)/, 'the play button must speak the normalised text through the recorded/fallback path, keyed phonetik-<i>');
-  assert.ok(src.includes("import { playChecked, phonetikSpeechText } from '../../lib/lesson/speech.js';"), 'phonetikSpeechText must be imported from speech.js, not re-implemented here');
+  assert.ok(src.includes("import { failureOf, playChecked, phonetikSpeechText } from '../../lib/lesson/speech.js';"), 'phonetikSpeechText must be imported from speech.js, not re-implemented here');
   assert.match(src, /<AudioFailureNotice reason=\{audioFail\} \/>/, 'a failed playback is said, never silent');
   assert.match(src, /part === part\.toUpperCase\(\)/, 'the stressed syllable must be found by its own capitalisation, not a hand-picked index');
   assert.ok(src.includes('<strong'), 'the stressed syllable must render as <strong>');

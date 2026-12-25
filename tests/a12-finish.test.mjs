@@ -209,7 +209,7 @@ test('checkpoint prompts and explanations respect Deutsch mode, including writin
   for (const cp of curriculum.checkpoints) {
     for (const item of checkpoint.buildCheckpoint({ curriculum, checkpoint: cp, pool }).filter((i) => ['dictation', 'wordChoice', 'readAloud'].includes(i.kind))) {
       assert.equal(item.explanationDe, item.audioText || item.text);
-      assert.equal(audioFor(item.lektionId, item.lineKey), null, 'A1.2 has no recorded manifest');
+      assert.ok(audioFor(item.lektionId, item.lineKey, item.audioText || item.text), `A1.2 ${cp.id}: no recording of „${item.audioText || item.text}“`);
     }
   }
 });

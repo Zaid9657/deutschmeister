@@ -29,7 +29,9 @@ export async function loadJsxModule(path, stubs, globals = {}) {
     if (!Object.prototype.hasOwnProperty.call(stubs, spec)) throw new Error(`${path}: no stub for import '${spec}'`);
     return { __esModule: true, ...stubs[spec] };
   };
-  vm.runInNewContext(code, { module, exports: module.exports, require, h, Fragment, console, Date, ...globals });
+  // The timers are looked up when they are used, so a test's mock timers reach the component.
+  const timers = { setTimeout: (...args) => setTimeout(...args), clearTimeout: (id) => clearTimeout(id) };
+  vm.runInNewContext(code, { module, exports: module.exports, require, h, Fragment, console, Date, ...timers, ...globals });
   return module.exports;
 }
 

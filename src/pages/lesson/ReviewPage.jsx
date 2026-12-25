@@ -5,7 +5,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import { curriculumFor } from '../../data/curricula/index.js';
 import { fetchDueCards, gradeCard, fetchNextDueAt, fetchReviewCounts, buildCardIndex, parseCardKey } from '../../services/reviewService.js';
 import { fetchWordsByIds } from '../../services/lessonService.js';
-import { audioFor, playChecked, playRecordingChecked, speakGermanChecked } from '../../lib/lesson/speech.js';
+import { playChecked, playRecordingChecked, speakGermanChecked, stopSound } from '../../lib/lesson/speech.js';
+import { cardClip } from '../../lib/review/cardSound.js';
 import { LADDER_DAYS } from '../../lib/review/ladder.js';
 import { gradeTypedReview } from '../../lib/checkpoint/reviewGrading.js';
 import Button from '../../components/ui/Button.jsx';
@@ -22,19 +23,12 @@ import { useScreenTitle } from '../../hooks/useScreenTitle.js';
 // the database row (see reviewService.buildCardIndex). Chrome labels come from
 // src/lib/lesson/strings.js in the chrome language (header toggle).
 
-// Audio, in the order the standard wants it (plan P1): a recording when one
-// exists, browser speech only as the fallback. A sentence card IS a dialogue
-// line — `sentence:<lektionId>:<idx>` maps to the manifest key `line-<idx>` of
-// that Lektion — and a word card carries `words.audio_url` from the Azure run.
+// Audio, in the order the standard wants it (plan P1): the course's own
+// recording (cardClip: a dialogue line, or the word as its Lektion says it),
+// then `words.audio_url` for a word the course has none for, and browser speech
+// only as the fallback.
 // The card's text is on screen either way; sound is never the only channel.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** The manifest key a recorded card would use, or null when it has none. */
-function recordedKeyFor(cardKey) {
-  const parsed = parseCardKey(cardKey);
-  if (!parsed || parsed.kind !== 'sentence' || !Number.isFinite(parsed.lineIdx)) return null;
-  return { lektionId: parsed.lektionId, key: `line-${parsed.lineIdx}` };
-}
 
 const formatDue = (iso, lang) => {
   if (!iso) return null;
@@ -106,8 +100,9 @@ function ReviewSession() {
       if (!due.length) {
         fetchNextDueAt(user.id, curriculum.level).then((at) => { if (!cancelled) setNextDueAt(at); });
       }
-      // Word cards reference a words row by id — fetch the real recordings once.
+      // A word the course has no recording for: ask its words row once.
       const ids = due
+        .filter((row) => !cardClip(curriculum.level, row.card_key, cardIndex.get(row.card_key)))
         .map((row) => parseCardKey(row.card_key))
         .filter((p) => p && p.kind === 'word' && UUID.test(p.ref))
         .map((p) => p.ref);
@@ -127,31 +122,29 @@ function ReviewSession() {
   const play = useCallback((row, face) => {
     const text = (face && (face.speak || face.front)) || '';
     // Checked playback: each path resolves to { ok, reason } once sound has started (or why not).
-    if (!row) return speakGermanChecked(text);
-    const recorded = recordedKeyFor(row.card_key);
-    if (recorded) return playChecked(recorded.lektionId, recorded.key, text);
-    const parsed = parseCardKey(row.card_key);
+    const clip = row && cardClip(curriculum?.level, row.card_key, face);
+    if (clip) return playChecked(clip.lektionId, clip.key, clip.text);
+    const parsed = row && parseCardKey(row.card_key);
     const wordUrl = parsed && parsed.kind === 'word' ? wordAudio.get(parsed.ref) : '';
     if (wordUrl) return playRecordingChecked(wordUrl, text);
     return speakGermanChecked(text);
-  }, [wordAudio]);
+  }, [curriculum, wordAudio]);
 
   const hasRecording = (() => {
     if (!card) return false;
-    const recorded = recordedKeyFor(card.card_key);
-    if (recorded) return !!audioFor(recorded.lektionId, recorded.key);
+    if (cardClip(curriculum?.level, card.card_key, content)) return true;
     const parsed = parseCardKey(card.card_key);
     return !!(parsed && parsed.kind === 'word' && wordAudio.get(parsed.ref));
   })();
   // The mode follows the card's own history (its ladder step), not its seat in today's batch.
   const mode = card ? modeForCard(card.kind, card.step ?? index) : null;
 
+  useEffect(() => stopSound, [card]); // the next card, or the way out, ends this card's voice
   useEffect(() => {
     setRevealed(false);
     setTyped('');
     setVerdict(null);
-    if (card && content && (mode === 'listening')) play(card, content);
-  }, [card, content, mode, play]);
+  }, [card]);
 
   const finish = useCallback(() => {
     if (!user || !curriculum) return;

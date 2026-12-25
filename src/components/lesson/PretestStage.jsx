@@ -1,11 +1,9 @@
 import { nameFromIntroduction } from '../../lib/lesson/scene.js';
 import { useEffect, useRef, useState } from 'react';
-import { Check, Play } from 'lucide-react';
+import { Check } from 'lucide-react';
 import Card from '../ui/Card.jsx';
 import StageShell from './StageShell.jsx';
-import { AudioSourceBadge } from './DialogStage.jsx';
-import { audioFor, playChecked, speechAvailable } from '../../lib/lesson/speech.js';
-import { AudioFailureNotice } from './PlayButton.jsx';
+import PlayButton from './PlayButton.jsx';
 import { normalizeAnswer } from '../../utils/answerMatch.js';
 import { t, useLessonLang } from '../../lib/lesson/strings.js';
 import { introductionHit } from '../../lib/lesson/pretest.js';
@@ -21,7 +19,8 @@ import { trackFirstSentence } from '../../lib/funnelTracking.js';
  * The model answer is heard as well as read, once it is revealed — the
  * recording from the manifest (key `pretest`) when there is one, browser speech
  * otherwise. It is never played before the reveal: hearing the answer first
- * would take the retrieval attempt away.
+ * would take the retrieval attempt away. In the first encounter the model is
+ * heard first, and its sound ends with that step: the second try is from memory.
  *
  * The prompt is the German `promptDe` as the title with its English twin
  * `promptEn` as the lead — in both chrome languages, because the German line
@@ -33,11 +32,9 @@ import { trackFirstSentence } from '../../lib/funnelTracking.js';
  * then once more with it hidden. Never blocking: a miss shows how to start and lets them go on.
  */
 function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRecall, onRecall }) {
-  const recorded = !!audioFor(id, 'pretest');
   const [step, setStep] = useState(resumeRecall ? 'recall' : 'supported'); // supported → recall
   const [values, setValues] = useState({ supported: '', recall: '' });
   const [checked, setChecked] = useState(null); // null | { hit } for the current step
-  const [audioFail, setAudioFail] = useState(null);
   const [lang] = useLessonLang();
   const openings = pretest.modelFirst?.openings || [];
   const value = values[step];
@@ -66,7 +63,7 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRe
       }
       return;
     }
-    if (step === 'supported') { setStep('recall'); setChecked(null); setAudioFail(null); onRecall?.(); return; }
+    if (step === 'supported') { setStep('recall'); setChecked(null); onRecall?.(); return; }
     onDone();
   };
 
@@ -88,17 +85,7 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRe
           {typeof window !== 'undefined' && window.dmReviewLanguage === 'ar' && pretest.model === 'Ich heiße Ana.' && (
             <details className="dm-translation"><summary>عرض ترجمة المثال</summary><p>اسمي آنا.</p></details>
           )}
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => { setAudioFail(null); playChecked(id, 'pretest', pretest.model).then((r) => setAudioFail(r.ok ? null : r.reason)); }}
-              disabled={!pretest.model || (!recorded && !speechAvailable())}
-              className="inline-flex items-center gap-2 rounded-clay border border-rule bg-white px-4 py-2 text-sm font-bold text-ink hover:border-siegel active:translate-y-0.5 disabled:opacity-40"
-            >
-              <Play className="h-4 w-4" aria-hidden="true" /> {t('action.listen', lang)}
-            </button>
-            <AudioSourceBadge recorded={recorded} />
-          </div>
+          <div className="mt-3"><PlayButton lektionId={id} audioKey="pretest" text={pretest.model} label={t('action.listen', lang)} /></div>
         </Card>
       )}
       <Card className="mt-4 p-5">
@@ -131,8 +118,6 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRe
           </button>
         )}
       </Card>
-      {/* Only the first step has sound; the recall step has none to fail. */}
-      {step === 'supported' && <AudioFailureNotice reason={audioFail} />}
     </StageShell>
   );
 }
@@ -146,9 +131,7 @@ export default function PretestStage({ stage, lektionId, onBack, onDone, onName,
 
 /** Every later Lektion: one attempt before anything is taught, then the model (the file header). */
 function RetrievalPretest({ pretest, id, part, onBack, onDone }) {
-  const recorded = !!audioFor(id, 'pretest');
   const [value, setValue] = useState('');
-  const [audioFail, setAudioFail] = useState(null);
   const [revealed, setRevealed] = useState(false);
   const [lang] = useLessonLang();
 
@@ -189,17 +172,7 @@ function RetrievalPretest({ pretest, id, part, onBack, onDone }) {
         <Card tone="wash" className="mt-4 p-5">
           <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel-deep">{t('pretest.model', lang)}</p>
           <p className="mt-2 text-[1.125rem] font-semibold text-ink" lang="de">{pretest.model}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => { setAudioFail(null); playChecked(id, 'pretest', pretest.model).then((r) => setAudioFail(r.ok ? null : r.reason)); }}
-              disabled={!pretest.model || (!recorded && !speechAvailable())}
-              className="inline-flex items-center gap-2 rounded-clay border border-rule bg-white px-4 py-2 text-sm font-bold text-ink hover:border-siegel active:translate-y-0.5 disabled:opacity-40"
-            >
-              <Play className="h-4 w-4" aria-hidden="true" /> {t('action.listen', lang)}
-            </button>
-            <AudioSourceBadge recorded={recorded} />
-          </div>
+          <div className="mt-3"><PlayButton lektionId={id} audioKey="pretest" text={pretest.model} label={t('action.listen', lang)} /></div>
           {hit && (
             <p className="mt-3 flex items-center gap-2 text-[0.875rem] font-bold text-siegel-deep">
               <Check className="h-4 w-4" aria-hidden="true" /> {t('pretest.goodStart', lang)}
@@ -207,7 +180,6 @@ function RetrievalPretest({ pretest, id, part, onBack, onDone }) {
           )}
         </Card>
       )}
-      <AudioFailureNotice reason={audioFail} />
     </StageShell>
   );
 }

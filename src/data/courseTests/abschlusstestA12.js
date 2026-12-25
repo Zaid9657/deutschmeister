@@ -2,6 +2,8 @@
 // The existing listening reference (A1.2 #4, questionMax 10) and scoring/access rules are unchanged.
 // Reading and writing use taught A1.1/A1.2 language; this is our own practice material, not an
 // official exam or a full assessment of four skills. Live audio/questions require owner verification.
+import finalAudio from './finalAudio.js';
+
 export const abschlusstestA12 = {
   "examKey": "a1_2_abschluss",
   "courseLevel": "a1.2",
@@ -22,6 +24,7 @@ export const abschlusstestA12 = {
           "label": "Hörtext · Freizeit",
           "level": "A1.2",
           "exerciseNumber": 4,
+          "audioUrl": finalAudio["a1.2"],
           "questionMax": 10
         }
       ]

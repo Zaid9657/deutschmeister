@@ -63,6 +63,9 @@ const COPY = {
     loadFailed: 'Dieser Hörtext konnte nicht geladen werden. Bitte prüfen Sie die Verbindung und laden Sie ihn erneut.',
     reload: 'Erneut laden',
     play: 'Abspielen',
+    playing: 'Wird abgespielt …',
+    goOn: 'Weiterhören',
+    brokeOff: 'Die Aufnahme ist abgebrochen. Hören Sie an dieser Stelle weiter. Das zählt nicht als neue Wiedergabe.',
     playsLeft: (n) => `Noch ${n}× abspielbar (wie in der Prüfung begrenzt)`,
     noPlays: 'Keine Wiedergabe mehr — beantworten Sie die Fragen.',
     notHeard: 'Ohne erfolgreiche Wiedergabe werden diese Hörfragen nicht bewertet. Es gibt dann kein Hörergebnis und kein Gesamturteil.',
@@ -84,6 +87,9 @@ const COPY = {
     loadFailed: 'The recording could not be loaded. Please check your connection and load it again.',
     reload: 'Load again',
     play: 'Play',
+    playing: 'Playing …',
+    goOn: 'Go on listening',
+    brokeOff: 'The recording broke off. Go on listening from there. It does not count as a new play.',
     playsLeft: (n) => (n === 1 ? 'You can play it once more' : `You can play it ${n} more times`),
     noPlays: 'No more plays — please answer the questions.',
     notHeard: 'These listening questions are not assessed until the recording plays successfully. Without it, there is no listening result or overall verdict.',
@@ -103,14 +109,18 @@ const COPY = {
 
 const FIELD = 'rounded-clay border border-rule bg-white text-ink placeholder:text-graphite focus:border-siegel focus:outline-none';
 
-function MockListeningPart({ part, answers, onAnswer, registerKey, copy = COPY.de, requirePlayback = false }) {
+/** One recording of a test with its questions; exported for its tests. */
+export function MockListeningPart({ part, answers, onAnswer, registerKey, copy = COPY.de, requirePlayback = false }) {
   const { exercise, questions: allQuestions, loading, error, retry } = useExerciseDetails(part.level, String(part.exerciseNumber));
   // Plays live in the saved answers (`_plays`), so a reload cannot hand out fresh ones, and a play
   // counts only once the audio has actually started (Codex rescore, 2026-10-15: a blocked or
-  // missing file used to spend both plays).
+  // missing file used to spend both plays). A play that breaks off is given back, and the learner goes on
+  // where it stopped: a part that never came through is not listening evidence.
   const plays = answers._plays?.[part.key] ?? 0;
-  const [playFailed, setPlayFailed] = useState(false);
+  const [sound, setSound] = useState('idle'); // idle | loading | playing | waiting (for the rest of the file) | failed | broken
   const audioRef = useRef(null);
+  const resumeAt = useRef(0);
+  const here = useRef(false); // the browser also pauses a player that leaves the page: that is no break
 
   // The hook returns EVERY question of the exercise (23 per A1 exercise since
   // Wave 2/3). A part may cap that with `questionMax` — rendering below and
@@ -129,6 +139,27 @@ function MockListeningPart({ part, answers, onAnswer, registerKey, copy = COPY.d
       );
     }
   }, [questions, part.key, registerKey]);
+
+  const countPlays = (n) => onAnswer('_plays', { ...(answers._plays || {}), [part.key]: n });
+  const breakOff = () => {
+    if (!here.current || (sound !== 'playing' && sound !== 'waiting')) return;
+    resumeAt.current = Math.max(0, audioRef.current.currentTime - 2); // two seconds back, to find the way in again
+    setSound('broken');
+    countPlays(plays - 1);
+    audioRef.current.pause();
+  };
+  const breakOffNow = useRef(null);
+  breakOffNow.current = breakOff;
+  useEffect(() => {
+    here.current = true;
+    return () => { here.current = false; };
+  }, []);
+  // A dead connection gives no error, only silence: after ten seconds the learner is told.
+  useEffect(() => {
+    if (sound !== 'loading' && sound !== 'waiting') return undefined;
+    const patience = setTimeout(() => (sound === 'waiting' ? breakOffNow.current() : audioRef.current?.pause()), 10000);
+    return () => clearTimeout(patience);
+  }, [sound]);
 
   if (loading) {
     return (
@@ -152,9 +183,10 @@ function MockListeningPart({ part, answers, onAnswer, registerKey, copy = COPY.d
     );
   }
 
-  const audioUrl = getAudioUrl(part.level.toLowerCase(), part.exerciseNumber);
+  const audioUrl = part.audioUrl || getAudioUrl(part.level.toLowerCase(), part.exerciseNumber);
   const playsAllowed = part.playsAllowed ?? PLAYS_ALLOWED;
   const canPlay = plays < playsAllowed;
+  const busy = sound === 'loading' || sound === 'playing' || sound === 'waiting';
 
   return (
     <div className="space-y-5">
@@ -163,29 +195,43 @@ function MockListeningPart({ part, answers, onAnswer, registerKey, copy = COPY.d
           size="sm"
           onClick={async () => {
             if (!canPlay || !audioRef.current) return;
-            audioRef.current.currentTime = 0;
+            setSound('loading');
+            if (audioRef.current.error || sound === 'broken') audioRef.current.load(); // ask for the file again
+            audioRef.current.currentTime = sound === 'broken' ? resumeAt.current : 0;
             try {
               await audioRef.current.play();
             } catch {
-              setPlayFailed(true);
+              setSound(sound === 'broken' ? 'broken' : 'failed');
               return;
             }
-            setPlayFailed(false);
-            onAnswer('_plays', { ...(answers._plays || {}), [part.key]: plays + 1 });
+            setSound('playing');
+            countPlays(plays + 1);
           }}
-          disabled={!canPlay}
+          disabled={!canPlay || busy}
+          aria-busy={sound === 'loading'}
         >
-          <Volume2 className="w-4 h-4" /> {copy.play}
+          {sound === 'loading' ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Volume2 className="w-4 h-4" />}
+          {sound === 'playing' || sound === 'waiting' ? copy.playing : sound === 'broken' ? copy.goOn : copy.play}
         </Button>
         <span className="font-data text-[0.8125rem] text-graphite">
           {canPlay
             ? copy.playsLeft(playsAllowed - plays)
             : copy.noPlays}
         </span>
-        <audio ref={audioRef} src={audioUrl} preload="none" />
-        {playFailed && (
+        <audio
+          ref={audioRef}
+          src={audioUrl}
+          preload="none"
+          onPlay={() => { if (!busy) audioRef.current.pause(); }} // a headset's play key gives no uncounted play
+          onWaiting={() => setSound((now) => (now === 'playing' ? 'waiting' : now))}
+          onPlaying={() => setSound((now) => (now === 'waiting' ? 'playing' : now))}
+          onPause={() => { if (!audioRef.current?.ended) breakOff(); }} // the phone or a headset, never this page
+          onError={breakOff}
+          onEnded={() => setSound('idle')}
+        />
+        {(sound === 'failed' || sound === 'broken') && (
           <p role="alert" className="w-full text-[0.8125rem] font-bold text-accent-aprikose-ink">
-            {copy.playFailed}
+            {sound === 'broken' ? copy.brokeOff : copy.playFailed}
           </p>
         )}
       </Card>

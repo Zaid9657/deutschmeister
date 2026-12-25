@@ -91,7 +91,7 @@ test('sound and reading questions give a second try like the scene, and a readin
 });
 
 test('„Show the text instead" goes once the text is open, and the two retry buttons of one screen say what they do', () => {
-  assert.match(read('src/components/lesson/SoundStage.jsx'), /onFallback=\{fallback \? undefined : \(\) => \{/);
+  assert.match(read('src/components/lesson/SoundStage.jsx'), /onFallback=\{fallback \? undefined : \(\) => setFallback\(true\)\}/);
   for (const lang of ['en', 'de']) assert.notEqual(t('audio.retry', lang), t('action.again', lang));
   assert.match(STRINGS.en['audio.retry'], /sound/);
   assert.match(STRINGS.de['audio.retry'], /Ton/);
@@ -108,10 +108,13 @@ test('after a listening sound the reason names the sound that is practised; it n
   }
 });
 
-test('the first pretest’s sound notice stays on its first step', () => {
+test('the first pretest’s model, its sound and its notice stay on the first step', () => {
+  // The play control belongs to the first step: it takes its sound and its message with it (usePlayback.js), so the
+  // second try really is from memory.
   const src = read('src/components/lesson/PretestStage.jsx');
-  assert.match(src, /setStep\('recall'\); setChecked\(null\); setAudioFail\(null\);/);
-  assert.match(src, /\{step === 'supported' && <AudioFailureNotice reason=\{audioFail\} \/>\}/);
+  const play = '<PlayButton lektionId={id} audioKey="pretest" text={pretest.model}';
+  const supported = src.indexOf("{step === 'supported' && (");
+  assert.ok(supported > 0 && src.indexOf(play) > supported && src.indexOf(play) < src.indexOf('\n      )}', supported));
 });
 
 test('a from-memory line that spells the surname asks for the surname', () => {

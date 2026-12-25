@@ -52,7 +52,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 // The lesson-engine agent owns PhonetikStage.jsx's runtime play button, which
-// needs this same normalisation (`speech.js`'s `playLine(lektionId,
+// needs this same normalisation (`speech.js`'s `playChecked(lektionId,
 // 'phonetik-<i>', speechText)`). Moved there so both call sites share one
 // implementation; re-exported here so this script (and its `--dry` planner)
 // and tests/course-audio.test.mjs, which imports it FROM this module, keep
@@ -60,6 +60,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { phonetikSpeechText, textKey } from '../src/lib/lesson/speech.js';
 // The guided Lektion's own builders, so the plan says exactly what the player will ask for.
 import { buildSoundItems, nounsOf } from '../src/lib/lesson/guidedSound.js';
+import { CURRICULUM_A11 } from '../src/data/curricula/a11.js';
 import { seriesText } from '../src/lib/lesson/guidedRead.js';
 import { checkTurns, modelAnswer, ownAnswer } from '../src/lib/lesson/finalCheck.js';
 
@@ -268,7 +269,8 @@ export function planGuided(curriculum, lektion, planned, base) {
   };
 
   for (const chunk of guided.chunks || []) say(lektion.dialog?.lines?.[chunk.say?.line]?.de, VOICE_DEFAULT);
-  for (const item of buildSoundItems(lektion, nounsOf(curriculum.lektionen || [lektion]))) say(item.text, VOICE_DEFAULT);
+  // The nouns buildGuided.js reads, A1.1 included: with fewer, „den Kuchen“ was planned as „den kuchen“ and never found.
+  for (const item of buildSoundItems(lektion, nounsOf([...CURRICULUM_A11.lektionen, ...(curriculum.lektionen || [lektion])]))) say(item.text, VOICE_DEFAULT);
   if (guided.read?.series) say(seriesText(guided.read.series), VOICE_DEFAULT);
 
   const check = guided.check;
@@ -345,6 +347,10 @@ export default {
 }
 
 /** Where the manifest for a level lives: a1.1 → src/data/curricula/a11.audio.js */
+/** This script only continues its own work: a list with another service's voices (Google Chirp 3 HD, 2026-12) is finished. */
+export const mayRender = (manifest) =>
+  Object.values(manifest?.lektionen || {}).every((clips) => Object.values(clips).every(({ voice }) => /Neural$/.test(voice)));
+
 export const manifestPathFor = (level) =>
   join(ROOT, 'src/data/curricula', `${String(level).replace(/\./g, '')}.audio.js`);
 
@@ -404,6 +410,12 @@ async function main() {
     console.log(`Dry run: nothing called, nothing written. ${already} clip(s) already in the manifest with an unchanged text.`);
     console.log(`Summary (dry): rendered 0 / skipped ${already} / failed 0 / ≈ ${cents} cents if all ${entries.length - aliases} are rendered.`);
     return;
+  }
+
+  if (!mayRender(previous)) {
+    console.error(`${level} already has its recordings, made with another speech service and connected by scripts/connect-course-audio.mjs.`);
+    console.error('This run would mix Azure voices into them and drop the recorded words. Nothing was called, nothing was written.');
+    process.exit(1);
   }
 
   const azureKey = process.env.AZURE_SPEECH_KEY;

@@ -4,6 +4,7 @@ import Button from '../ui/Button.jsx';
 import Card from '../ui/Card.jsx';
 import { useAuth } from '../../contexts/AuthContext';
 import PlayButton from './PlayButton.jsx';
+import { holdMicrophone, stopSound } from '../../lib/lesson/speech.js';
 import { FeedbackArabicHelp } from './ArabicHelp.jsx';
 import { alignTranscript, selfConfirmedResult } from '../../lib/lesson/readaloud.js';
 import { canRetryReadAloud, canSelfConfirmReadAloud } from '../../lib/lesson/readAloudControls.js';
@@ -47,6 +48,7 @@ export default function ReadAloudLine({ lektionId, lineKey, text, speaker, onRes
   const [micError, setMicError] = useState(null);
 
   const streamRef = useRef(null);
+  const lockRef = useRef(null); // gives the play buttons back (speech.js holdMicrophone)
   const recorderRef = useRef(null);
   const chunksRef = useRef([]);
   const timerRef = useRef(null);
@@ -69,6 +71,8 @@ export default function ReadAloudLine({ lektionId, lineKey, text, speaker, onRes
       streamRef.current.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
     }
+    lockRef.current?.();
+    lockRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -148,6 +152,7 @@ export default function ReadAloudLine({ lektionId, lineKey, text, speaker, onRes
 
   const startRecording = useCallback(async () => {
     if (!mountedRef.current || pendingStartRef.current) return;
+    stopSound();
     setMicError(null);
     let cancelled = false;
     const cancelStart = () => { cancelled = true; };
@@ -167,6 +172,9 @@ export default function ReadAloudLine({ lektionId, lineKey, text, speaker, onRes
       chunksRef.current = [];
       recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunksRef.current.push(e.data); };
       recorder.onstop = handleStopped;
+      // No voice in the learner's recording: silence what was pressed while the browser asked for the microphone, and
+      // lock every play button on the screen until the microphone is given back.
+      lockRef.current = holdMicrophone();
       recorder.start();
       setPhase('recording');
       timerRef.current = setTimeout(stopRecording, MAX_RECORD_MS);

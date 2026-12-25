@@ -132,5 +132,5 @@ test('Phase 2b: every visible final-check correction and recovery key has Arabic
 
 test('scene, name entry, self-confirmation and writing recovery instructions have Arabic lines', async () => {
   const { feedbackArabic } = await import('../src/lib/lesson/arabicHelp.js');
-  for (const key of ['scene.hear', 'scene.meaning', 'scene.say', 'scene.name', 'scene.surname', 'scene.enterName', 'speaking.model', 'speaking.record', 'speaking.stop', 'speaking.retry', 'speaking.iSaidIt', 'writing.editRetry', 'practice.numberFormHint']) assert.match(feedbackArabic(key) || '', /[\u0600-\u06ff]/, key);
+  for (const key of ['scene.hear', 'scene.playAll', 'audio.failed.no-speech', 'audio.failed.no-german-voice', 'audio.failed.did-not-start', 'audio.failed.error', 'audio.failed.broken', 'scene.meaning', 'scene.say', 'scene.name', 'scene.surname', 'scene.enterName', 'speaking.model', 'speaking.record', 'speaking.stop', 'speaking.retry', 'speaking.iSaidIt', 'writing.editRetry', 'practice.numberFormHint']) assert.match(feedbackArabic(key) || '', /[\u0600-\u06ff]/, key);
 });

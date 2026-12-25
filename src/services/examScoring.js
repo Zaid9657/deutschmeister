@@ -76,7 +76,7 @@ export function scoreListeningAnswers(mock, keysByPart = {}, answers = {}) {
   let max = 0;
   for (const p of parts) {
     for (const item of keysByPart[p.key] || []) {
-      // _plays is saved only after the part's audio.play() promise succeeds, like onPlayed in lessons.
+      // _plays is saved only after the part's audio.play() promise succeeds, and taken back when the recording breaks off, like onHeard in lessons.
       if (evidenceRequired && !(answers._plays?.[p.key] > 0)) { unassessed += 1; continue; }
       max += 1;
       if (answers[`listening:${p.key}:${item.id}`] === item.correct) score += 1;

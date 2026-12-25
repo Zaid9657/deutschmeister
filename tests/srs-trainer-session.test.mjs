@@ -315,10 +315,12 @@ test('an empty deck offers the learner\'s own level in one click, and never a le
 
 test('the revealed card can be heard: the recording, else the computer voice, labelled as such', () => {
   const back = trainerSource.slice(trainerSource.indexOf('{revealed && ('), trainerSource.indexOf('<div className="mt-5">'));
-  assert.match(back, /onClick=\{\(\) => playWord\(word\.audio_url, displayGerman\(word\.article, word\.german\)\)\}/);
-  assert.match(back, /aria-label="Aussprache anhören"/);
-  assert.match(back, /\{!word\.audio_url && \([\s\S]*Computerstimme/);
-  assert.match(trainerSource, /import \{ playWord \} from '\.\.\/\.\.\/lib\/lesson\/speech\.js';/);
+  assert.match(back, /<WordSound url=\{word\.audio_url\} text=\{displayGerman\(word\.article, word\.german\)\} \/>/);
+  const control = trainerSource.slice(trainerSource.indexOf('export function WordSound('));
+  assert.match(control, /play\(\(\) => playWord\(url, text\)\)/);
+  assert.match(control, /'Aussprache anhören'/);
+  assert.match(control, /\{\(!\(url \|\| recordingOf\(text\)\) \|\| device\) && [\s\S]*Computerstimme/, 'also when the recording did not come');
+  assert.match(trainerSource, /import \{ playWord, recordingOf \} from '\.\.\/\.\.\/lib\/lesson\/speech\.js';/);
   assert.doesNotMatch(trainerSource, /0\/1,935 words have audio/, 'the stale "no audio" comment is gone');
 });
 

@@ -50,6 +50,8 @@
 // Formular, Textfeld) stay: they are the format, as in the real test. Every
 // instruction speaks Sie, like the rest of the course.
 
+import finalAudio from './finalAudio.js';
+
 export const abschlusstestA11 = {
   examKey: 'a1_1_abschluss',
   courseLevel: 'a1.1',
@@ -98,6 +100,7 @@ export const abschlusstestA11 = {
           label: 'Hörtext · Am Bahnhof',
           level: 'A1.1',
           exerciseNumber: 3,
+          audioUrl: finalAudio['a1.1'], // the exercise's words in the voices of the lessons
           // The questions in taught words, in the order of the recording (dialogues 1–6); the
           // snapshot they were chosen from is tests/fixtures/a11-final-listening.json.
           questionNumbers: [11, 2, 3, 13, 4, 14, 15, 6],

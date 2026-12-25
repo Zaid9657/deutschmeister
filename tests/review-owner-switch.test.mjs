@@ -42,7 +42,7 @@ test('A→B: a grade A made before B\'s deck loaded never moves B\'s deck, nor f
     curriculum: { level: 'a1.1' }, batch: 0, cards: null, index: 0, nextDueAt: null, stillDue: 0,
     cardIndex: new Map([...decks.A, ...decks.B].map((row) => [row.card_key, {}])),
     deck: { current: 0 },
-    UUID: /^$/, parseCardKey, Map, Promise,
+    UUID: /^$/, parseCardKey, cardClip: () => null, Map, Promise,
     fetchDueCards: async (userId) => decks[userId],
     fetchNextDueAt: async (userId) => { fetched.push(['nextDue', userId]); return `${userId}-next`; },
     fetchReviewCounts: async (userId) => { fetched.push(['counts', userId]); return { due: 9 }; },

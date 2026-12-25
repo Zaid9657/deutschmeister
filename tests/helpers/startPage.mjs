@@ -110,7 +110,7 @@ export async function startPage(state, lang, { wait = true } = {}) {
     'src/contexts/SubscriptionContext.jsx': { useSubscription: () => me },
     'src/lib/dashboardSelection.js': { readDashboardLevel: () => state.selected || null, selectDashboardLevel() {} },
     'src/lib/lesson/runState.js': { readRun: () => (state.saved ? { stage: 2 } : null) },
-    'src/lib/lesson/speech.js': { speakGermanChecked: async () => ({ ok: false }) },
+    'src/lib/lesson/speech.js': { playWord: async () => ({ ok: false }), stopSound() {} },
     'src/lib/analytics.js': { track() {} },
     'src/lib/funnelTracking.js': { trackOpenPurchaseContinued() {} },
     'src/lib/openPurchase.js': { ...openPurchase, readOpenPurchase: () => state.open_purchase || null, forgetOpenPurchase() {} },

@@ -115,5 +115,5 @@ test('the mock runner shows a retry for a failed or empty listening part, never 
   assert.match(failure[0], /<Button[^>]*onClick=\{retry\}[^>]*>\s*\{copy\.reload\}\s*<\/Button>/);
   assert.match(runSource, /reload: 'Erneut laden'/);
   assert.match(runSource, /reload: 'Load again'/);
-  assert.ok(part.indexOf('if (error || !exercise || questions.length === 0)') < part.indexOf('<audio ref={audioRef}'), 'checked before the audio is rendered');
+  assert.ok(part.indexOf('if (error || !exercise || questions.length === 0)') < part.indexOf('<audio\n'), 'checked before the audio is rendered');
 });

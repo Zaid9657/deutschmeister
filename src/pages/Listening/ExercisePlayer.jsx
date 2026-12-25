@@ -4,7 +4,7 @@ import { ArrowLeft, Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useExerciseDetails, useSaveProgress } from '../../hooks/useListening';
 import { hasRecording } from '../../lib/listeningRecording.js';
-import { calculateScore, allQuestionsAnswered, getAudioUrl } from '../../utils/listeningHelpers';
+import { calculateScore, allQuestionsAnswered, exerciseAudioUrl } from '../../utils/listeningHelpers';
 import AudioPlayer from '../../components/listening/AudioPlayer';
 import QuestionCard from '../../components/listening/QuestionCard';
 import ResultsView from '../../components/listening/ResultsView';
@@ -116,7 +116,7 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
     );
   }
 
-  const audioUrl = getAudioUrl(level, exerciseNumber);
+  const audioUrl = exerciseAudioUrl(exercise, level, exerciseNumber);
   const allAnswered = allQuestionsAnswered(questions, answers);
 
   return (

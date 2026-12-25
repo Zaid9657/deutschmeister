@@ -8,7 +8,7 @@ import {
   SITUATIONS, bandFor, findSituations, practiceLevel, readWordKeys, storeWordKeys, wordBank,
   practiceScreenOnOpen, rememberSpeakingReturn, readSpeakingReturn, clearSpeakingReturn,
 } from '../../lib/realLifePractice.js';
-import { speakGermanChecked } from '../../lib/lesson/speech.js';
+import { playWord, stopSound } from '../../lib/lesson/speech.js';
 import useUiText from '../../hooks/useUiText.js';
 
 const icons = { job: Briefcase, doctor: Stethoscope, flat: Home, office: Building2, university: GraduationCap };
@@ -108,7 +108,7 @@ export default function RealLifePractice({ userId, level, onAction, previewLesso
   useEffect(() => () => {
     if (request.current) {
       request.current.abort();
-      window.speechSynthesis?.cancel();
+      stopSound();
     }
   }, []);
 
@@ -116,7 +116,7 @@ export default function RealLifePractice({ userId, level, onAction, previewLesso
     if (request.current) {
       request.current.abort();
       request.current = null;
-      window.speechSynthesis?.cancel();
+      stopSound();
     }
     setNotice('');
   }
@@ -124,7 +124,7 @@ export default function RealLifePractice({ userId, level, onAction, previewLesso
     stopAudio();
     const controller = new AbortController();
     request.current = controller;
-    const result = await speakGermanChecked(text, { signal: controller.signal });
+    const result = await playWord(null, text, { signal: controller.signal });
     if (!controller.signal.aborted && !result.ok) setNotice(say('Audio unavailable. Check your device for a German text-to-speech voice.', 'Die Sprachausgabe ist nicht verfügbar. Prüfen Sie, ob Ihr Gerät eine deutsche Stimme hat.'));
   }
   function toggle(word) {

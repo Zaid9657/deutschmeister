@@ -3,7 +3,7 @@ import { Check, Volume2 } from 'lucide-react';
 import StageShell from './StageShell.jsx';
 import Card from '../ui/Card.jsx';
 import Button from '../ui/Button.jsx';
-import { playChecked, phonetikSpeechText } from '../../lib/lesson/speech.js';
+import { failureOf, playChecked, phonetikSpeechText } from '../../lib/lesson/speech.js';
 import { AudioFailureNotice } from './PlayButton.jsx';
 import { t, useLessonLang } from '../../lib/lesson/strings.js';
 
@@ -50,7 +50,7 @@ export default function PhonetikStage({ stage, lektionId, onBack, onDone }) {
   const [audioFail, setAudioFail] = useState(null);
   const play = (item, i) => {
     setAudioFail(null); // a new try clears the last failure
-    playChecked(lektionId, `phonetik-${i}`, phonetikSpeechText(item)).then((r) => setAudioFail(r.ok ? null : r.reason));
+    playChecked(lektionId, `phonetik-${i}`, phonetikSpeechText(item)).then(failureOf).then(setAudioFail);
   };
   const toggleSaid = (i) => setSaid((prev) => {
     const next = new Set(prev);
