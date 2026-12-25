@@ -27,7 +27,7 @@
 // check-built-html.mjs calls; nothing here writes to disk.
 
 import { readFileSync, existsSync } from 'node:fs';
-import { readdirSync, statSync } from 'node:fs';
+import { readdirSync, realpathSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const SITE = 'https://deutsch-meister.de';
@@ -246,7 +246,10 @@ export function linkPaths(html, pagePath = '/') {
 export function resolveLink(dist, rules, path) {
   const isFile = (rel) => {
     try {
-      return statSync(join(dist, rel)).isFile();
+      const file = join(dist, rel);
+      // Netlify tells A1.1 from a1.1; the disk of a Mac does not. Compare the name on
+      // disk, so that a link in the wrong case fails here as it does in production.
+      return statSync(file).isFile() && realpathSync.native(file) === join(realpathSync.native(dist), rel);
     } catch {
       return false;
     }

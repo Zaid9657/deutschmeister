@@ -31,7 +31,7 @@ import {
   TRIAL_SPEAKING_SESSIONS,
   FREE_LEKTION_LABEL,
   FREE_LEVEL_LABEL,
-  PODCAST_EPISODE_COUNT,
+  PODCAST_LEVELS,
   TRIAL_DAYS,
 } from '../src/data/marketing.js';
 // Head fields come from the one registry both this script and the <SEO> calls
@@ -41,7 +41,7 @@ import {
 import { PLACEMENT_PREVIEW } from '../src/data/placementPreview.js';
 import { SEO_ROUTES, fullTitle } from '../src/data/seoRoutes.js';
 import { ORG_REF, ORGANIZATION_FULL } from '../src/data/organization.js';
-import { FAQ_CATEGORIES, faqPageJsonLd } from '../src/data/faqContent.js';
+import { FAQ_CATEGORIES, faqAnchor, faqPageJsonLd } from '../src/data/faqContent.js';
 import { practiceAbout } from '../src/data/practiceAbout.js';
 
 const head = (route) => {
@@ -191,18 +191,18 @@ const readingCards = Object.entries(READING_LESSON_COUNTS_BY_LEVEL).map(([lvl, c
 const LEVEL_TEST_FAQS = [
   { q: 'How long does the German level test take?', a: 'The complete test takes approximately 15-20 minutes, including written, listening, and speaking sections.' },
   { q: 'Is the German level test free?', a: "Yes, the German level test is completely free. You'll receive instant results showing your CEFR level from A1 to B2." },
-  { q: 'What does the German level test include?', a: 'The test includes three sections: written comprehension (grammar and vocabulary), listening comprehension with native speaker audio, and speaking assessment with AI feedback.' },
+  { q: 'What does the German level test include?', a: 'The test includes three sections: written comprehension (grammar and vocabulary), listening comprehension with recorded dialogues, and speaking assessment with AI feedback.' },
   { q: 'What CEFR levels does the test cover?', a: 'The test assesses levels from complete beginner (A1) to upper intermediate (B2), following the Common European Framework of Reference for Languages.' },
 ];
 
 const PODCAST_FAQS = [
-  { q: 'What level are the German podcasts?', a: `We have ${PODCAST_EPISODE_COUNT} podcast episodes covering all levels from A1 (complete beginner) to B2 (upper intermediate). Each episode is labeled with its CEFR level so you can find content that matches your skills.` },
+  { q: 'What level are the German podcasts?', a: `The published episodes run from ${PODCAST_LEVELS[0]} to ${PODCAST_LEVELS.at(-1)}. Each episode is labeled with its CEFR level so you can find content that matches your skills.` },
   { q: 'Are the German podcasts free?', a: `${FREE_LEVEL_LABEL} podcasts are free without an account. The ${TRIAL_DAYS}-day trial is for AI practice only. Higher levels need access through a course covering that level, a school seat or a qualifying existing subscription.` },
-  // NOTE: do not reinstate a transcript claim here. All 24 episodes in the
+  // NOTE: do not reinstate a transcript claim here. The episodes in the
   // database have empty transcripts. The 2026-08-16 audit (B-04) removed this
   // claim from src/pages/PodcastsPage.jsx but missed this second, hardcoded
   // copy, so the indexed FAQPage rich result kept promising transcripts.
-  { q: 'How many podcast episodes are there?', a: `We have ${PODCAST_EPISODE_COUNT} episodes total — ${PODCAST_EPISODE_COUNT / LEVEL_COUNT} episodes for each of the ${LEVEL_COUNT} CEFR levels (${LEVELS.join(', ')}).` },
+  { q: 'How many podcast episodes are there?', a: `This page lists every published episode under its level: ${PODCAST_LEVELS.join(', ')}.` },
 ];
 
 const faqPageSchema = (faqs) => ({
@@ -310,7 +310,7 @@ const ROUTES = [
       <p class="mt-2 ${SMALL}">After each session: grammar, vocabulary and clarity, with concrete corrections — like a patient tutor who never rushes you.</p>
     </div>
   </div>
-  <p class="mt-10"><a href="/signup" class="${BTN_PRIMARY}">Sign up free</a></p>
+  <p class="mt-10"><a href="/signup" class="${BTN_PRIMARY}">Create a free account</a></p>
   <p class="mt-4 ${DATA_NOTE}">A free account includes ${TRIAL_SPEAKING_SESSIONS} AI speaking sessions — no card needed. Levels: ${LEVELS.join(', ')}.</p>
 </div></div>`,
   },
@@ -464,13 +464,12 @@ ${faqSection(LEVEL_TEST_FAQS)}
         '@context': 'https://schema.org',
         '@type': 'PodcastSeries',
         name: 'DeutschMeister German Learning Podcast',
-        description: `German learning podcast: ${PODCAST_EPISODE_COUNT} episodes from A1 to B2, each a natural native-speaker conversation graded to a CEFR level. ${FREE_LEVEL_LABEL} is free; higher levels require course access or a qualifying existing subscription.`,
+        description: `German learning podcast from ${PODCAST_LEVELS[0]} to ${PODCAST_LEVELS.at(-1)}: conversations on everyday topics, each at a defined CEFR level. ${FREE_LEVEL_LABEL} is free; higher levels require course access or a qualifying existing subscription.`,
         url: 'https://deutsch-meister.de/podcasts/',
         // webFeed must be an RSS/Atom feed, not the HTML page. The feed is served
         // by netlify/functions/podcast-feed.js via the netlify.toml rewrite.
         webFeed: 'https://deutsch-meister.de/podcast-feed.xml',
         inLanguage: ['de', 'en'],
-        numberOfEpisodes: PODCAST_EPISODE_COUNT,
         genre: ['Education', 'Language Learning'],
         author: ORG_REF,
         isAccessibleForFree: false,
@@ -488,23 +487,22 @@ ${faqSection(LEVEL_TEST_FAQS)}
     content: `
 <div class="min-h-screen bg-paper pt-24 pb-16"><div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
   <div class="mb-12 text-center">
-    <div class="${CHIP} bg-accent-aprikose-wash text-accent-aprikose-ink">${PODCAST_EPISODE_COUNT} Episodes Available</div>
+    <div class="${CHIP} bg-accent-aprikose-wash text-accent-aprikose-ink">Podcasts</div>
     <h1 class="mt-4 ${H_PAGE}">German Podcasts for Learners</h1>
-    <p class="mx-auto mt-4 max-w-2xl ${LEAD}">Native speaker audio, graded by CEFR level • A1 to B2</p>
-    <p class="mx-auto mt-2 max-w-xl ${BODY}">Listen to authentic German conversations designed for language learners. Every episode is graded by CEFR level, from A1 to B2.</p>
+    <p class="mx-auto mt-4 max-w-2xl ${LEAD}">Conversations on everyday topics • ${PODCAST_LEVELS[0]} to ${PODCAST_LEVELS.at(-1)}</p>
+    <p class="mx-auto mt-2 max-w-xl ${BODY}">Listen to German conversations designed for language learners, graded by level so you always understand most of what you hear.</p>
   </div>
   <div class="${CARD_FLAT} p-6 sm:p-8">
     <h2 class="${H_SUB}">Learn German with Podcasts</h2>
-    <p class="mt-6 ${BODY}">Our German podcasts are designed specifically for language learners. Each episode features native speakers in natural conversations, graded by CEFR level so you can find one that matches where you are.</p>
+    <p class="mt-6 ${BODY}">Our German podcasts are designed specifically for language learners. Each episode is a conversation on an everyday topic, graded by CEFR level so the vocabulary stays within reach.</p>
     <h3 class="mt-8 ${H_CARD}">Why learn with podcasts?</h3>
     <ul class="mt-3 flex list-none flex-col gap-2 ${BODY}">
-      <li class="border-l-2 border-siegel pl-3">Improve listening comprehension with native speaker audio</li>
-      <li class="border-l-2 border-siegel pl-3">Learn natural speech patterns and pronunciation</li>
+      <li class="border-l-2 border-siegel pl-3">Improve listening comprehension with whole conversations</li>
+      <li class="border-l-2 border-siegel pl-3">Get used to the rhythm and sound of spoken German</li>
       <li class="border-l-2 border-siegel pl-3">Study anywhere — while commuting, exercising, or relaxing</li>
-      <li class="border-l-2 border-siegel pl-3">Vocabulary highlights teach you new words in context</li>
     </ul>
-    <h3 class="mt-8 ${H_CARD}">Podcasts for every level</h3>
-    <p class="mt-3 ${BODY}">Whether you're just starting with German (A1) or working toward fluency (B2), we have ${PODCAST_EPISODE_COUNT} episodes across all ${LEVEL_COUNT} CEFR levels. Each podcast is labeled with its level so you always know it's right for you.</p>
+    <h3 class="mt-8 ${H_CARD}">Podcasts by level</h3>
+    <p class="mt-3 ${BODY}">So far there are episodes from ${PODCAST_LEVELS[0]} to ${PODCAST_LEVELS.at(-1)}. Each one is labeled with its level so you always know it's right for you.</p>
     <div class="mt-8 flex flex-col gap-4 sm:flex-row">
       <a href="/level/a1.1?tab=podcasts" class="${BTN_PRIMARY}">Start Listening</a>
       <a href="/signup" class="${BTN_SECONDARY}">Sign Up Free</a>
@@ -532,7 +530,7 @@ ${faqSection(PODCAST_FAQS)}
 <div class="min-h-screen bg-paper px-4 pt-24 pb-12 sm:px-6 lg:px-8"><div class="mx-auto max-w-4xl">
   <div class="mb-10 text-center">
     <h1 class="${H_PAGE}">Listening Comprehension</h1>
-    <p class="mx-auto mt-4 max-w-lg ${LEAD}">Improve your listening skills with authentic dialogues and exercises.</p>
+    <p class="mx-auto mt-4 max-w-lg ${LEAD}">Improve your listening skills with everyday dialogues and exercises.</p>
   </div>
   <div class="grid gap-4 sm:grid-cols-2">${listeningCards}
   </div>
@@ -601,7 +599,7 @@ ${faqSection(PODCAST_FAQS)}
     <section id="faq-category-${catIdx}" class="scroll-mt-24">
       <h2 class="${H_SUB}">${cat.title}</h2>
       <div class="mt-5 flex flex-col gap-3">${cat.items.map((item) => `
-        <div class="${CARD_FLAT} px-5 py-4">
+        <div id="${faqAnchor(item.q)}" class="scroll-mt-24 ${CARD_FLAT} px-5 py-4">
           <h3 class="${H_CARD}">${item.q}</h3>
           <p class="mt-2 ${SMALL}">${item.a}</p>
         </div>`).join('')}
