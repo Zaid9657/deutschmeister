@@ -6,23 +6,23 @@ import { supabase, supabaseKey } from './_shared/supabase.mjs';
 const manifest = '22f3efe40a88033a4ac552962ddca0a6f2a75383107a7f18d1f530898b4555c6';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const releases = Object.freeze({
-  'a21': '16f7239c9975b50a0e0813e37e8cfefc3b1a28ea86426ac6f5cefe6f895dfb02',
-  'a22': 'b0e06f0c10cca97f177c09c842fe931f4bbb38b9e1bf910d0e6abc8c00f0340d',
-  'b11': 'aa4dc92d6427857a0c6f4cc24106c8a7d282f649cf4ba265b42301cbbcf9329b',
-  'b12': '8be6dc3b9c8664b10a4c39868311bb46a01df5d66b5b68623b914acb693ff302',
-  'b21': 'ae14822edbeaf4bc64e75890482a49d5460ab82719e866fc9bc12311b0039aac',
-  'b22': 'b87bab59bc9da6d772f061fb0701eaefd5fbae6346f34d5279205475689df073'
+  'a21': '30f8a6ebd326812320c28dc5e8f8451b746142fd572c59336ed8618d3985f3e8',
+  'a22': '263910addbcc62c212a17f8a2211f5877c7b654b539994a703e62ae587819e86',
+  'b11': 'b69d36845f75c5aa82a908d72af5b5da55dd727e328c3b714bab1e37deefe947',
+  'b12': 'f3602324b40f17084148a5fb3e52f58ad0e5f7dfed321c26e8fb7b237319e757',
+  'b21': '8d73eefae54a5566220889622c1658d0ec86744de8af3770eb058873e0a66888',
+  'b22': 'ef7ee8e566a0247a0edd4846078c2b6fcfe5cc0047e8913efbcf0505aeb77b32'
 });
 // The first part of each of these courses (about 15 minutes of chapter 1) is open to everybody, without an account
 // (owner decision 2026-12-25). It is a package of its own: these manifests name no other lesson of the course.
 // Built and searched for paid texts by release/first-lesson/build in the course workspace.
 const firstParts = Object.freeze({
-  'a21': '64e37dead89d79971f2a28422f036fb31857e0c964a0ab980829c1d007f0a65e',
-  'a22': '7639f95ce7eaf2c9a8999b958bcafe922fcb4b475397d0a4a4f9ad4fdc7fd3ce',
-  'b11': 'c7055947368fcbe2ba4afd115daa2595dfb2b58a85fe5354a855fde77287dd4d',
-  'b12': 'eaad2edf423f8b8a6e7cda3ca5c81a00dd51223fb4bb0483ad16ec9da15bebee',
-  'b21': 'f5e1e15779b4bc7b5ae09db5c5de11e92c04dfe5142badfa4bbce0bcea5bbab0',
-  'b22': '39f1ee3661619a7932bf82d3504bf403a0763f75182b45d690afa4866ce3a10d'
+  'a21': 'b941675cd30059a865d6feb69c9773d3fc4b66ccf4360577ad6d33a65c3b427c',
+  'a22': '250b16d428e05d86615f25ce6ac6fd40d62ac312dc0a1d0c7766a51a33cadeaf',
+  'b11': 'fe35c0596b774cd1cf2856c62d71cfa8aacd4b7072f6e413c9a8012206b0e93a',
+  'b12': 'c92f3bc1a4477beca6b57c5a034c0474e364d1a0f9ddad60d5ba9033f9a01f75',
+  'b21': 'fabfa0f5ec5031bbf2e73bb759eb75f21ae4f8a771a5f3ff6e240b96e4911f2a',
+  'b22': 'f6bc8733d0eb70852fe87eeb6169c0a76f6e04ec163c42f17a1f8e56adf254c2'
 });
 const origin = 'https://deutsch-meister.de';
 const bucket = 'dm-learner-edition';
