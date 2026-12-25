@@ -163,8 +163,8 @@
   "Im wenn-Satz steht war am Ende; es geht um wiederholte Situationen, nicht um ein einziges Mal.": "في الجملة الفرعية التي تبدأ بـ wenn، يأتي war في النهاية. والحديث هنا عن مواقف متكرّرة، لا عن موقف حدث مرة واحدة.",
   "es war + Wetter": "es war لوصف الطقس",
   "es war + Zeit": "es war للتعبير عن الوقت",
-  "es gab and es war always stay singular, unlike es gibt in the present.": "يظلّ التعبيران es gab وes war دائمًا بصيغة المفرد، وصيغة الحاضر المقابلة لـ es gab هي es gibt.",
-  "es war is always singular; never waren.": "يبقى التعبير es war دائمًا بصيغة المفرد، فلا تستخدم waren هنا.",
+  "es gab and es war always stay singular, unlike es gibt in the present.": "يبقى es gab دائمًا بصيغة المفرد، تمامًا مثل es gibt في المضارع.",
+  "es war is always singular; never waren.": "عند وصف الطقس بصفة يكون الفعل بصيغة المفرد، مثل ⁦Es war kalt.⁩",
   "es gab never changes, not even for plural.": "لا يتغيّر التعبير es gab حتى مع الجمع.",
   "er + haben Präteritum = hatte. Same as ich hatte!": "تصريف haben مع er في الماضي البسيط هو hatte، تمامًا كما في ich hatte!",
   "sie (they) + haben Präteritum = hatten. Same as wir hatten!": "تصريف haben مع sie بمعنى «هم» في الماضي البسيط هو hatten، تمامًا كما في wir hatten!",
@@ -226,5 +226,9 @@
   "Prüfung: Sprechen Teil 1–3 (Interessen, Pläne), Schreiben Teil 2 (E-Mail mit sich freuen auf/über).": "في الامتحان، يَرِد هذا في الأجزاء من الأول إلى الثالث من المحادثة (الاهتمامات والخطط)، وفي الجزء الثاني من الكتابة (رسالة إلكترونية تستخدم فيها sich freuen auf أو über).",
   "look forward (sich freuen + auf, reflexive)": "نتطلّع إلى (الفعل الانعكاسي sich freuen مع auf)",
   "am interested (sich interessieren + für, ich-Form)": "أهتمّ بـ (الفعل sich interessieren مع für بصيغة ich)",
-  "am talking (sprechen + mit)": "أتحدّث مع (الفعل sprechen مع mit)"
+  "am talking (sprechen + mit)": "أتحدّث مع (الفعل sprechen مع mit)",
+  "es gab never changes for plural: Es gab viele Probleme. With an adjective, es war stays the same too: Es war kalt.": "لا يتغيّر es gab مع الجمع، مثل ⁦Es gab viele Probleme.⁩ ومع الصفة يبقى es war كما هو أيضًا، مثل ⁦Es war kalt.⁩",
+  "es gab always stays singular, just like es gibt in the present.": "يبقى es gab دائمًا بصيغة المفرد، تمامًا مثل es gibt في المضارع.",
+  "With an adjective about the weather, the verb is singular: Es war kalt.": "عند وصف الطقس بصفة يكون الفعل بصيغة المفرد، مثل ⁦Es war kalt.⁩",
+  "es gab: always singular. es war with an adjective: always singular.": "es gab: دائمًا بصيغة المفرد. وes war مع صفة: دائمًا بصيغة المفرد."
 }

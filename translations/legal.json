@@ -115,5 +115,22 @@
   "Thank you for being honest.": "شكرًا لك على صراحتك.",
   "The team will review your experience. Nothing is published automatically, and your email address will never appear in a testimonial.": "سيراجع الفريق تجربتك. لا يُنشر أيّ شيء تلقائيًا، ولن يظهر عنوان بريدك الإلكتروني أبدًا ضمن رأيك المنشور.",
   "Continue learning": "متابعة التعلّم",
-  "Analytics is paused. Choose Accept or Decline in the open consent panel.": "أوقفنا التحليلات مؤقتًا. اختر «قبول» أو «رفض» في لوحة الموافقة المفتوحة."
+  "Analytics is paused. Choose Accept or Decline in the open consent panel.": "أوقفنا التحليلات مؤقتًا. اختر «قبول» أو «رفض» في لوحة الموافقة المفتوحة.",
+  "What stays on your own device": "ما الذي يبقى على جهازك",
+  "To make the website work, your browser keeps some entries in its own storage. They stay on your device until the website no longer needs them or you clear them there.": "لكي يعمل الموقع، يحفظ متصفّحك بعض البيانات في ذاكرته الخاصة. وتبقى على جهازك إلى أن لا يعود الموقع بحاجة إليها أو تمسحها أنت.",
+  "Your login.": "تسجيل دخولك.",
+  "So that you stay logged in on this device.": "لكي تبقى مسجّل الدخول على هذا الجهاز.",
+  "Your letter.": "رسالتك.",
+  "If you write a practice letter without an account, its text stays on your device. We receive it only when you ask for an assessment with an account. After the assessment the draft is removed. You can remove it at any time with “Delete text”. After 30 days we no longer show it, and it is removed at your next visit to the writing page.": "إذا كتبت رسالة تدريبية من دون حساب، يبقى نصّها على جهازك. ولا يصلنا إلا إذا طلبت تقييمها بحساب. وبعد التقييم تُحذف المسوّدة. يمكنك حذفها في أي وقت عبر زر «حذف النص». بعد 30 يومًا لا نعرضها، وتُحذف عند زيارتك التالية لصفحة الكتابة.",
+  "Lessons without an account.": "الدروس من دون حساب.",
+  "In the free lesson of the A1.1 course your browser keeps your place and your results. In the free first part of the courses from A2.1 to B2.2 it keeps only your place, not your answers. When you log in, your account takes over the A1.1 results. When you buy one of the other courses, it takes over your place there, so that you can go on.": "في درس A1.1 المجاني يحفظ متصفّحك مكانك ونتائجك. وفي الجزء الأول المجاني من الدورات A2.1 إلى B2.2 يحفظ مكانك فقط، لا إجاباتك. وعندما تسجّل الدخول ينقل حسابك نتائج درس A1.1 إليه. وعندما تشتري إحدى الدورات الأخرى ينقل حسابك مكانك فيها، لتتابع من حيث توقفت.",
+  "Your place and your choices.": "مكانك واختياراتك.",
+  "The language of the lessons and the Arabic help, the lesson or task you came from, a level test you have begun, and lessons that are still waiting to be saved to your account.": "لغة الدروس والمساعدة بالعربية، والدرس أو التمرين الذي أتيت منه، واختبار مستوى بدأته، ودروس ما زالت تنتظر حفظها في حسابك.",
+  "An open purchase.": "عملية شراء لم تكتمل.",
+  "If you close the payment window, your browser remembers for 30 days which course it was, so that you can continue.": "إذا أغلقت نافذة الدفع، يتذكّر متصفّحك لمدة 30 يومًا أي دورة كانت، لتتمكّن من المتابعة.",
+  "A random number for Sentence X-Ray.": "رقم عشوائي لأداة تحليل الجُمل.",
+  "It counts the free analyses you make without an account and is sent with each of them. It does not contain your name.": "يَعُدّ التحليلات المجانية التي تجريها من دون حساب، ويُرسَل مع كل تحليل. ولا يحتوي على اسمك.",
+  "How you found us.": "كيف وصلت إلينا.",
+  "The first and the latest source of your visit, for example the name of a website or campaign. When you create an account, this source is saved with it.": "أول مصدر لزيارتك وآخر مصدر لها، مثل اسم موقع أو حملة. وعند إنشاء حساب يُحفظ هذا المصدر معه.",
+  "Last updated: 25 December 2026 · Applies to deutsch-meister.de": "آخر تحديث في 25 ديسمبر 2026 · تسري على موقع deutsch-meister.de"
 }
