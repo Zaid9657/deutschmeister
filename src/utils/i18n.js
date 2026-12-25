@@ -1,6 +1,7 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { safeGet, safeSet } from './safeStorage';
+import { startLanguage, VISIT_LANG_KEY } from '../lib/visitLanguage.js';
 
 const resources = {
   en: {
@@ -12,8 +13,8 @@ const resources = {
         grammar: 'Grammar',
         reading: 'Reading',
         profile: 'Profile',
-        login: 'Login',
-        signup: 'Sign Up',
+        login: 'Log in',
+        signup: 'Create account',
         logout: 'Logout',
       },
       // Landing Page
@@ -21,7 +22,7 @@ const resources = {
         title: 'Master German with DeutschMeister',
         subtitle: 'Your journey to fluency starts here. Learn German through structured levels, interactive exercises, and speaking practice.',
         getStarted: 'Get Started',
-        login: 'Login',
+        login: 'Log in',
         features: {
           title: 'Why Choose DeutschMeister?',
           levels: {
@@ -47,8 +48,8 @@ const resources = {
         email: 'Email',
         password: 'Password',
         confirmPassword: 'Confirm Password',
-        login: 'Login',
-        signup: 'Sign Up',
+        login: 'Log in',
+        signup: 'Create account',
         forgotPassword: 'Forgot Password?',
         resetPassword: 'Reset Password',
         updatePassword: 'Update Password',
@@ -181,7 +182,7 @@ const resources = {
         reading: 'Lesen',
         profile: 'Profil',
         login: 'Anmelden',
-        signup: 'Registrieren',
+        signup: 'Konto erstellen',
         logout: 'Abmelden',
       },
       // Landing Page
@@ -216,7 +217,7 @@ const resources = {
         password: 'Passwort',
         confirmPassword: 'Passwort bestätigen',
         login: 'Anmelden',
-        signup: 'Registrieren',
+        signup: 'Konto erstellen',
         forgotPassword: 'Passwort vergessen?',
         resetPassword: 'Passwort zurücksetzen',
         updatePassword: 'Passwort aktualisieren',
@@ -226,7 +227,7 @@ const resources = {
         sendResetLink: 'Link senden',
         checkEmail: 'Überprüfe deine E-Mail für den Link',
         passwordUpdated: 'Passwort erfolgreich aktualisiert',
-        verifyEmail: 'Bitte bestätige deine E-Mail um fortzufahren',
+        verifyEmail: 'Bitte bestätigen Sie Ihre E-Mail, um fortzufahren',
       },
       // Dashboard
       dashboard: {
@@ -347,8 +348,23 @@ const resources = {
 // `dm_lang` is the shared key; the Astro shell reads the same value.
 export const LANG_STORAGE_KEY = 'dm_lang';
 
-const storedLang = safeGet(LANG_STORAGE_KEY);
-const initialLang = storedLang === 'de' || storedLang === 'en' ? storedLang : 'en';
+// Without a stored choice the visit's own language counts: a link that carries
+// `?lang=de`, or a German exam page or guide that led here (lib/visitLanguage.js).
+const inBrowser = typeof window !== 'undefined' && typeof document !== 'undefined';
+const arabic = inBrowser && window.dmReviewLanguage === 'ar';
+const { lang: initialLang, visit } = startLanguage({
+  stored: safeGet(LANG_STORAGE_KEY),
+  search: inBrowser ? window.location?.search : '',
+  visit: safeGet(VISIT_LANG_KEY, { session: true }),
+  referrer: inBrowser ? document.referrer : '',
+  origin: inBrowser ? window.location?.origin : '',
+  arabic,
+});
+if (visit) safeSet(VISIT_LANG_KEY, visit, { session: true });
+
+// The Arabic reading runs on the English texts (public/arabic.js); this one is
+// new and brings its own Arabic.
+if (arabic) resources.en.translation.nav.signup = resources.en.translation.auth.signup = 'إنشاء حساب';
 
 i18n.use(initReactI18next).init({
   resources,
