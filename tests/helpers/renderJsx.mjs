@@ -17,8 +17,9 @@ export const Fragment = Symbol('Fragment');
  * @param {string} path  repo-relative, e.g. 'src/components/SubscriptionGuard.jsx'
  * @param {Record<string, object>} stubs  module specifier → its exports
  *   (named exports as properties; a default import reads `default`)
+ * @param {Record<string, unknown>} [globals]  what the module finds on the page (window, setTimeout, …)
  */
-export async function loadJsxModule(path, stubs) {
+export async function loadJsxModule(path, stubs, globals = {}) {
   const source = readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
   const { code } = await transformWithEsbuild(source, path, {
     loader: 'jsx', jsx: 'transform', jsxFactory: 'h', jsxFragment: 'Fragment', format: 'cjs', target: 'es2020',
@@ -28,7 +29,7 @@ export async function loadJsxModule(path, stubs) {
     if (!Object.prototype.hasOwnProperty.call(stubs, spec)) throw new Error(`${path}: no stub for import '${spec}'`);
     return { __esModule: true, ...stubs[spec] };
   };
-  vm.runInNewContext(code, { module, exports: module.exports, require, h, Fragment, console, Date });
+  vm.runInNewContext(code, { module, exports: module.exports, require, h, Fragment, console, Date, ...globals });
   return module.exports;
 }
 
