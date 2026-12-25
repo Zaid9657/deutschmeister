@@ -68,6 +68,9 @@ const closed = (marked) => (/[.!?][↗↘]?$/u.test(marked) ? marked : `${marked
  * spelling with one syllable (or one word) in capitals. Listening distractors are the Lektion's own
  * sound strings; when the answer would be the only one written small (or with a capital), a Wortfeld
  * word written the same way joins them.
+ *
+ * `noteDe/noteEn` is what the browser's voice may get wrong; SoundStage says it only when that voice speaks (every
+ * recording was measured to do what its model shows).
  */
 export function buildSoundItems(lektion, nouns = nounsOf([lektion])) {
   const originals = lektion.phonetik.items;
@@ -95,8 +98,10 @@ export function buildSoundItems(lektion, nouns = nounsOf([lektion])) {
       item.answer = item.options[shape.words.indexOf(shape.stress)];
       item.promptDe = 'Welches Wort ist in der Vorlage betont? Beachten Sie die Großbuchstaben.';
       item.promptEn = 'Which word is stressed in the model? Look at the capitals.';
-      item.modelDe = `Die Großbuchstaben zeigen das betonte Wort: ${closed(marked)} Die Computerstimme kann anders betonen.`;
-      item.modelEn = `The capitals show the stressed word: ${closed(marked)} The computer voice may stress it differently.`;
+      item.modelDe = `Die Großbuchstaben zeigen das betonte Wort: ${closed(marked)}`;
+      item.modelEn = `The capitals show the stressed word: ${closed(marked)}`;
+      item.noteDe = 'Die Computerstimme kann anders betonen.';
+      item.noteEn = 'The computer voice may stress it differently.';
     } else if (shape.kind === 'melody') {
       item.text = `${capFirst(unmark(shape.words, nouns).join(' '))}?`;
       item.options = ['↗', '↘'];
@@ -104,8 +109,10 @@ export function buildSoundItems(lektion, nouns = nounsOf([lektion])) {
       item.promptDe = 'Wie verläuft die Stimme am Ende laut Vorlage? Wählen Sie den Pfeil.';
       item.promptEn = 'According to the model, what does the voice do at the end? Choose the arrow.';
       const rising = shape.direction === '↗';
-      item.modelDe = `Der Pfeil ${shape.direction} zeigt: Die Stimme geht am Ende ${rising ? 'nach oben' : 'nach unten'}. Vorlage: ${closed(marked)} Die Computerstimme folgt dem Pfeil nicht immer.`;
-      item.modelEn = `The arrow ${shape.direction} shows that the voice ${rising ? 'rises' : 'falls'} at the end. Model: ${closed(marked)} The computer voice may not follow the arrow.`;
+      item.modelDe = `Der Pfeil ${shape.direction} zeigt: Die Stimme geht am Ende ${rising ? 'nach oben' : 'nach unten'}. Vorlage: ${closed(marked)}`;
+      item.modelEn = `The arrow ${shape.direction} shows that the voice ${rising ? 'rises' : 'falls'} at the end. Model: ${closed(marked)}`;
+      item.noteDe = 'Die Computerstimme folgt dem Pfeil nicht immer.';
+      item.noteEn = 'The computer voice may not follow the arrow.';
     } else {
       const candidates = [...new Set(originals.flatMap((s) => classifySound(s)?.kind === 'pair' ? classifySound(s).words : [plain(s, nouns)]))];
       item.text = shape.kind === 'pair' ? shape.words[index % shape.words.length] : plain(marked, nouns);
