@@ -1,0 +1,81 @@
+---
+// The two doors after the homepage's free lesson: the first course with its price, and the exam
+// pages. Prices, launch dates and the tax note come from pricing.js; the picture and the outcome
+// are the ones /courses/ shows for the same course (src/data/courseGuide.js).
+import CoursePrice from '../CoursePrice.astro';
+import Scene from './Scene.astro';
+import TeamLine from './TeamLine.astro';
+import { COURSE_FACTS_EN } from '../../data/marketing.js';
+import { PRICE_TAX_NOTE, courseForLevel } from '../../data/pricing.js';
+import { salesCurriculum } from '../../data/salesCurriculum.js';
+import { levelToSlug } from '../../data/courseContents.js';
+import { courseGuide } from '../../../../src/data/courseGuide.js';
+
+const { arabic = false, level = 'a1.1' } = Astro.props;
+const course = courseForLevel(level);
+const guide = courseGuide[level];
+const { lessons, units } = salesCurriculum(level);
+const t = arabic ? {
+  label: 'خطوتك التالية', meta: `${lessons.length} درسًا · ${units.length} اختبارات مرحلية`,
+  title: 'عرّف بنفسك بالألمانية', copy: 'ألقِ التحية، وتهجَّ اسمك، واطلب شيئًا في المقهى.', alt: 'متعلّمة تطلب من منضدة المقهى',
+  facts: 'تتعلّم وحدك وبالسرعة التي تناسبك. بلا معلّم مباشر. الشرح بالإنجليزية أو الألمانية، مع مساعدة بالعربية.',
+  team: 'طوّر المنصّة فريق من الأطباء في ألمانيا خاضوا بأنفسهم تجربة تعلّم اللغة.', about: 'من نحن ←',
+  examTitle: 'لديّ امتحان',
+  exam: 'تعرّف على أجزاء امتحانك في Goethe أو telc أو DTZ، واقرأ الأدلة المجانية وتدرّب على مهام مشابهة.', examCta: 'اختر امتحانك',
+} : {
+  label: 'Your next step', meta: `${guide.band} · ${lessons.length} lessons · ${units.length} checkpoints`,
+  title: guide.title, copy: guide.copy, alt: guide.alt,
+  facts: COURSE_FACTS_EN, team: undefined, about: undefined,
+  examTitle: 'I have an exam',
+  exam: 'See what your Goethe, telc or DTZ exam asks for, read the free guides and practise with similar tasks. The exam pages are in German.', examCta: 'Choose your exam',
+};
+---
+<section class="c4-wrap home-doors" aria-label={t.label} data-home-doors>
+  <article class="course" aria-labelledby="home-course-h">
+    <Scene name={guide.scene} alt={t.alt} sizes="(max-width: 640px) 100vw, 420px" />
+    <div class="body">
+      <p class="meta"><strong><bdi dir="ltr">{course.code}</bdi></strong> <span>{t.meta}</span></p>
+      <h2 id="home-course-h">{t.title}</h2>
+      <p>{t.copy}</p>
+      <p class="facts">{t.facts}</p>
+      {/* The Arabic homepage names the price once, in its third step (tests/arabic-start.test.mjs). */}
+      {!arabic && <div class="price" data-course-cost>
+        <p class="amount"><CoursePrice level={level} compact /> <span>One-time payment</span></p>
+        <p class="c4-small"><span data-price-until></span>{PRICE_TAX_NOTE}</p>
+      </div>}
+      <a href={`/courses/${levelToSlug(level)}/`} class="c4-button" data-track="course_selected" data-track-level={level} data-track-surface={arabic ? 'ar-home_course' : 'home_course'}>{arabic ? <>تفاصيل دورة <bdi dir="ltr">{course.code}</bdi></> : `See the ${course.code} course`}</a>
+      <TeamLine text={t.team} more={t.about} />
+    </div>
+  </article>
+  <article class="exam" aria-labelledby="home-exam-h">
+    <h2 id="home-exam-h">{t.examTitle}</h2>
+    <p>{t.exam}</p>
+    <a href="/pruefung/" class="c4-button c4-button-outline">{t.examCta}</a>
+  </article>
+</section>
+
+<style>
+  .home-doors { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.25rem; margin-block: 1.5rem 2rem; }
+  .course, .exam { border-radius: 1.25rem; border: 1px solid theme('colors.rule'); }
+  .course { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); overflow: hidden; background: theme('colors.white'); }
+  .course :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .body, .exam { padding: clamp(1.1rem, 2.2vw, 1.75rem); }
+  .exam { background: theme('colors.siegel.wash'); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+  .home-doors h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); line-height: 1.15; }
+  .home-doors p { margin-top: .55rem; }
+  .body .meta { margin: 0 0 .5rem; font-size: .9rem; color: theme('colors.graphite'); }
+  .meta strong { color: theme('colors.siegel.DEFAULT'); margin-inline-end: .5rem; }
+  .home-doors .facts { font-size: .95rem; font-weight: 700; color: theme('colors.siegel.deep'); }
+  .home-doors .price p { margin-top: .25rem; }
+  .price .amount { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; min-height: 2.5rem; font-weight: 700; font-size: .95rem; }
+  .price :global(strong) { font-size: 2rem; line-height: 1.25; color: theme('colors.siegel.DEFAULT'); }
+  .home-doors .c4-button { margin-top: 1rem; }
+  @media (max-width: 800px) {
+    .home-doors { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .course { grid-template-columns: minmax(0, 1fr); }
+    .course :global(img) { height: clamp(150px, 42vw, 200px); object-position: center 40%; }
+    .home-doors .c4-button { width: 100%; }
+  }
+</style>

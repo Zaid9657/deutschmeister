@@ -1,0 +1,12 @@
+---
+// The way into the free first part of a course from A2.1 to B2.2 (src/data/firstParts.js, where it can be closed).
+// Nothing at all for the other levels. Somebody who owns the course does not see it (data-buyer-only).
+import Icon from './Icon.astro';
+import { firstPartOf, firstPartHref } from '../../../../src/data/firstParts.js';
+const { level, surface, solid = false } = Astro.props;
+const part = firstPartOf(level);
+---
+{part && <div data-buyer-only data-free-part={level}>
+  <a href={firstPartHref(level)} class:list={['c4-button', !solid && 'c4-button-outline']} data-track="course_selected" data-track-level={level} data-track-surface={surface}>Try the first part free <Icon name="arrow-right" size={18} /></a>
+  <p class="c4-small">No account needed. It is planned for about {part.minutes} minutes.</p>
+</div>}

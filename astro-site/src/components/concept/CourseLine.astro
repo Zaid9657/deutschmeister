@@ -1,0 +1,35 @@
+---
+// One line from a free page to the course of the same level, with its size and today's price.
+// Use: <CourseLine level="b1.1" />, on a German page <CourseLine level="b1.1" language="de" />,
+// on a guide <CourseLine guide={guide.slug} language={lang} />: the guide's address names its level.
+import CoursePrice from '../CoursePrice.astro';
+import { courseForLevel } from '../../data/pricing.js';
+import { levelToSlug } from '../../data/courseContents.js';
+import { outlines } from '../../data/courseOutlines.js';
+import { salesCurriculum } from '../../data/salesCurriculum.js';
+import { courseGuide, levelOfGuide } from '../../../../src/data/courseGuide.js';
+const { guide = '', level = levelOfGuide(guide), language = 'en' } = Astro.props;
+const course = level && courseForLevel(level);
+const code = level?.toUpperCase();
+const outline = outlines[level];
+const count = !course ? 0 : outline ? outline.lessons.length : salesCurriculum(level).lessons.length;
+const german = language === 'de';
+const size = german ? `${count} ${outline ? 'Kapitel' : 'Lektionen'}, einmal zahlen` : `${count} ${outline ? 'chapters' : 'lessons'}, one payment`;
+---
+{course && !course.comingSoon && <aside class="course-line" data-course-line={level}>
+  <div>
+    <p class="ask">{german ? `Sie lernen das ganze Niveau ${code}?` : `Learning the whole ${code} level?`}</p>
+    <p>{german ? courseGuide[level].titleDe : courseGuide[level].title}<span> · {size}</span></p>
+  </div>
+  <p class="cost"><CoursePrice level={level} language={language} /></p>
+  <a href={`/courses/${levelToSlug(level)}/`}>{german ? `Zum Kurs ${code} →` : `See the ${code} course →`}</a>
+</aside>}
+
+<style>
+  .course-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem 2rem; align-items: center; margin-block: 2.5rem; padding: 1.25rem 1.5rem; border-radius: 1.25rem; background: theme('colors.siegel.wash'); }
+  .ask { font-size: 1.1rem; font-weight: 800; }
+  .course-line p { line-height: 1.5; }
+  .cost { grid-row: 2; font-size: .9rem; color: theme('colors.graphite'); }
+  a { grid-column: 2; grid-row: 1 / 3; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .5rem 1.4rem; border: 1.5px solid theme('colors.siegel.DEFAULT'); border-radius: theme('borderRadius.pill'); background: theme('colors.white'); font-weight: 800; color: theme('colors.siegel.deep'); }
+  @media (max-width: 640px) { .course-line { grid-template-columns: 1fr; padding: 1.1rem; } a { grid-column: 1; grid-row: auto; margin-top: .5rem; } }
+</style>

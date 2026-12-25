@@ -1,0 +1,133 @@
+---
+// How a course from A2.1 upwards begins: its people, a few lines of the first conversation and one task with
+// its answer. All words come from src/data/courseInside.js, where the owner can hide a course's sample.
+import Icon from './Icon.astro';
+import FreePart from './FreePart.astro';
+import { firstPartOf } from '../../../../src/data/firstParts.js';
+import { inside, sampleFor } from '../../data/courseInside.js';
+const { level } = Astro.props;
+const { story, people } = inside[level];
+const sample = sampleFor(level);
+const initials = (name) => name.replace(/^(?:Herr|Frau) /, '')[0];
+// The person who speaks first stands on the left, everybody else on the right.
+const left = sample?.lines[0][0];
+---
+<section class:list={['c4-wrap', 'story', !sample && 'alone']} aria-labelledby="story-h" data-course-story={level}>
+  <div class="tale">
+    <p class="c4-eyebrow">Chapter 1</p>
+    <h2 id="story-h">The story of this course</h2>
+    <p class="lead">{story}</p>
+    <ul class="people">
+      {people.map(([name, role]) => <li><span class="face" aria-hidden="true" lang="de">{initials(name)}</span><span><strong lang="de">{name}</strong><small>{role}</small></span></li>)}
+    </ul>
+  </div>
+  {sample && <div class="talk" data-course-sample>
+    <p class="place"><Icon name={sample.icon} size={22} /><span>{sample.place}</span></p>
+    <div class="lines">
+      {sample.lines.map(([name, de, en]) => <blockquote class:list={[name !== left && 'reply']}>
+        <p class="speaker" lang="de">{name}</p>
+        <p lang="de">{de}</p>
+        {en && <p class="c4-small">{en}</p>}
+      </blockquote>)}
+    </div>
+    <p class="c4-small rest">Four lines from chapter 1. The whole conversation is in the course.</p>
+  </div>}
+  {sample && <article class="task" aria-labelledby="task-h">
+    <div class="ask">
+      <h3 id="task-h">Try one task</h3>
+      <p class="question" lang="de">{sample.task.de}</p>
+      <p class="hint">{sample.task.en}</p>
+    </div>
+    <div class="reply-side">
+      {/* Without JavaScript this is a list to read; the script turns every line into a button. */}
+      <ul class="options" lang="de" data-task-options>{sample.task.options.map((option) => <li data-right={option === sample.task.answer ? '' : undefined}>{option}</li>)}</ul>
+      <div role="status" data-task-result>
+        <p class="result good" data-result="right" hidden>Right.</p>
+        <p class="result" data-result="wrong" hidden>Not this one. Choose another answer.</p>
+      </div>
+      <details>
+        <summary>Show the answer</summary>
+        <p class="answer" lang="de">{sample.task.answer}</p>
+        <p class="why">{sample.task.why}</p>
+      </details>
+    </div>
+  </article>}
+  {firstPartOf(level) && <div class="go-on" data-free-first={level}>
+    <p>This is how chapter 1 begins. You can work through its first part inside the course, before you decide.</p>
+    <FreePart level={level} surface="free_part_story" solid />
+  </div>}
+</section>
+
+<script>
+  for (const task of document.querySelectorAll<HTMLElement>('[data-course-story] .task')) {
+    const lines = [...task.querySelectorAll<HTMLElement>('[data-task-options] li')];
+    const results = task.querySelectorAll<HTMLElement>('[data-result]');
+    const details = task.querySelector('details');
+    for (const line of lines) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.append(...line.childNodes);
+      button.addEventListener('click', () => {
+        const right = line.dataset.right !== undefined;
+        for (const other of lines) other.removeAttribute('data-chosen');
+        line.dataset.chosen = right ? 'right' : 'wrong';
+        for (const result of results) result.hidden = (result.dataset.result === 'right') !== right;
+        if (right && details) details.open = true;
+      });
+      line.append(button);
+      line.dataset.tap = '';
+    }
+  }
+</script>
+
+<style>
+  .story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.5rem 3rem; margin-block: 2rem 3rem; padding: 2.25rem; border-radius: 1.5rem; background: theme('colors.siegel.wash'); }
+  .story h2 { font-size: 2.1rem; }
+  .lead { margin-top: 1.1rem; font-size: 1.15rem; line-height: 1.55; }
+  .people { display: grid; gap: .9rem; margin-top: 1.6rem; }
+  .people li { display: flex; align-items: center; gap: .85rem; }
+  .face { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: theme('borderRadius.pill'); background: theme('colors.siegel.DEFAULT'); color: theme('colors.white'); font-weight: 800; }
+  .people li:nth-child(even) .face { background: theme('colors.white'); color: theme('colors.siegel.deep'); border: 1.5px solid theme('colors.siegel.DEFAULT'); }
+  .people strong { display: block; line-height: 1.25; }
+  .people small { font-size: .9rem; color: theme('colors.graphite'); }
+  .place { display: flex; align-items: center; gap: .7rem; font-weight: 700; color: theme('colors.siegel.deep'); }
+  .place :global(svg) { flex: none; }
+  .lines { display: grid; gap: .7rem; margin-block: 1rem .9rem; }
+  blockquote { width: fit-content; max-width: 88%; padding: .7rem 1rem .8rem; border-radius: 1.1rem 1.1rem 1.1rem .25rem; background: theme('colors.white'); }
+  blockquote.reply { justify-self: end; border-radius: 1.1rem 1.1rem .25rem 1.1rem; border: 1px solid theme('colors.nacht.rule'); }
+  .speaker { font-size: .8rem; font-weight: 800; color: theme('colors.siegel.deep'); }
+  blockquote .c4-small { margin-top: .25rem; }
+  .task { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.25rem 3rem; padding: 1.5rem; border-radius: 1.25rem; background: theme('colors.white'); }
+  .task h3 { font-size: 1.5rem; }
+  .question { margin-block: .8rem .35rem; font-size: 1.1rem; font-weight: 700; }
+  .hint { font-size: .95rem; color: theme('colors.graphite'); }
+  .options { display: grid; gap: .5rem; }
+  .options li { padding: .65rem 1rem; border: 1px solid theme('colors.nacht.rule'); border-radius: .85rem; line-height: 1.4; }
+  .options li[data-tap] { padding: 0; }
+  .options :global(button) { width: 100%; min-height: 44px; padding: .65rem 1rem; border-radius: inherit; text-align: start; line-height: 1.4; cursor: pointer; }
+  @media (hover: hover) and (pointer: fine) { .options :global(button:hover) { background: theme('colors.siegel.wash'); } }
+  .options li[data-chosen='right'] { border-color: theme('colors.siegel.DEFAULT'); background: theme('colors.siegel.wash'); font-weight: 700; }
+  .options li[data-chosen='wrong'] { border-color: theme('colors.graphite'); border-style: dashed; }
+  .result { margin-top: .75rem; font-weight: 700; }
+  .result.good { color: theme('colors.siegel.deep'); }
+  details { margin-top: .5rem; }
+  summary { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; color: theme('colors.siegel.deep'); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .answer { font-weight: 800; }
+  .answer::before { content: '✓ '; color: theme('colors.siegel.DEFAULT'); }
+  .why { margin-top: .35rem; font-size: .95rem; color: theme('colors.graphite'); }
+  .go-on { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1rem 3rem; align-items: center; }
+  .go-on > p { font-size: 1.15rem; font-weight: 700; line-height: 1.45; }
+  .go-on :global(.c4-small) { margin-top: .5rem; }
+  .alone { grid-template-columns: 1fr; }
+  .alone .lead { max-width: 60ch; }
+  .alone .people { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+  @media (max-width: 1000px) { .story, .task, .go-on { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) {
+    .story { width: 100%; padding: 1.75rem 1rem; border-radius: 0; margin-block: 1.25rem 2rem; gap: 1.75rem; }
+    .story h2 { font-size: 1.85rem; }
+    .lead { font-size: 1.05rem; }
+    blockquote { max-width: 92%; }
+    .task { padding: 1.1rem; }
+  }
+</style>
