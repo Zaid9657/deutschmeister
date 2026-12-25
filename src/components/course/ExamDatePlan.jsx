@@ -100,7 +100,7 @@ export default function ExamDatePlan({ curriculum, path = [], doneIds = new Set(
                 min={todayInput()}
                 value={draft || examDate || ''}
                 onChange={(e) => setDraft(e.target.value)}
-                className="rounded-clay border border-rule bg-white px-3 py-2 text-sm text-ink focus:border-siegel focus:outline-none"
+                className="rounded-clay border border-rule bg-white px-3 py-2 text-base text-ink focus:border-siegel focus:outline-none"
               />
               <Button
                 variant="primary"
