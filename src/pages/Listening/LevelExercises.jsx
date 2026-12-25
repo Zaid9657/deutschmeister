@@ -36,7 +36,7 @@ const LevelExercises = () => {
     <div className="min-h-screen bg-paper font-body text-ink pt-24 pb-12 px-4 sm:px-6 lg:px-8">
       <SEO
         title={`German Listening Exercises ${levelKey}`}
-        description={`Practice German listening comprehension at level ${levelKey} with native speaker audio exercises and comprehension questions.`}
+        description={`Practice German listening comprehension at level ${levelKey} with audio exercises and comprehension questions.`}
         path={`/listening/${(level || '').toLowerCase()}`}
       />
       <div className="max-w-3xl mx-auto">

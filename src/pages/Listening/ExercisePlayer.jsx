@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useExerciseDetails, useSaveProgress } from '../../hooks/useListening';
+import { hasRecording } from '../../lib/listeningRecording.js';
 import { calculateScore, allQuestionsAnswered, getAudioUrl } from '../../utils/listeningHelpers';
 import AudioPlayer from '../../components/listening/AudioPlayer';
 import QuestionCard from '../../components/listening/QuestionCard';
@@ -93,12 +94,19 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
     );
   }
 
-  if (error || !exercise) {
+  // An old link to an exercise whose recording was never made: say so, instead
+  // of a play button that stays silent.
+  const silent = exercise && !hasRecording(exercise);
+  if (error || !exercise || silent) {
     return (
       <div className="min-h-screen bg-paper pt-24 px-4">
         <div className="max-w-3xl mx-auto py-16">
           <Card className="p-8 text-center">
-            <p className="text-graphite mb-6">{error || (isGerman ? 'Übung nicht gefunden.' : 'Exercise not found.')}</p>
+            <p className="text-graphite mb-6">
+              {silent
+                ? (isGerman ? 'Für diese Übung gibt es noch keine Aufnahme.' : 'There is no recording for this exercise yet.')
+                : error || (isGerman ? 'Übung nicht gefunden.' : 'Exercise not found.')}
+            </p>
             <Button onClick={() => navigate(`/listening/${(level || '').toLowerCase()}`)}>
               {isGerman ? 'Zurück zu den Übungen' : 'Back to exercises'}
             </Button>
@@ -115,7 +123,7 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
     <div className="min-h-screen bg-paper font-body text-ink pt-24 pb-12 px-4 sm:px-6 lg:px-8">
       <SEO
         title={`Listening Exercise ${exerciseNumber} - German ${levelKey}`}
-        description={`German listening comprehension exercise ${exerciseNumber} for level ${levelKey}. Listen to native speaker dialogues and answer questions.`}
+        description={`German listening comprehension exercise ${exerciseNumber} for level ${levelKey}. Listen to the dialogues and answer questions.`}
         path={`/listening/${(level || '').toLowerCase()}/${exerciseNumber}`}
       />
       <div className="max-w-3xl mx-auto">

@@ -59,8 +59,8 @@ const ListeningHome = () => {
               align="center"
               title={isGerman ? 'Hörverständnis' : 'Listening Comprehension'}
               lead={isGerman
-                ? 'Verbessern Sie Ihr Hörverständnis mit authentischen Dialogen und Übungen.'
-                : 'Improve your listening skills with authentic dialogues and exercises.'}
+                ? 'Verbessern Sie Ihr Hörverständnis mit Alltagsdialogen und Übungen.'
+                : 'Improve your listening skills with everyday dialogues and exercises.'}
             />
           </div>
         </div>
