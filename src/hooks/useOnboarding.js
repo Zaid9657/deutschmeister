@@ -5,10 +5,11 @@ import { useSubscription } from '../contexts/SubscriptionContext';
 import { supabase } from '../utils/supabase';
 import { trackOnboardingCompleted } from '../lib/funnelTracking';
 import { onboardingExitPath } from '../lib/firstRun.js';
+import { clearTaskReturn } from '../lib/taskReturn.js';
 
 export function useOnboarding() {
   const { user, isEmailVerified } = useAuth();
-  const { profile, hasLevelAccess } = useSubscription();
+  const { profile } = useSubscription();
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(0);
   const [profileLoaded, setProfileLoaded] = useState(false);
@@ -52,10 +53,10 @@ export function useOnboarding() {
     // `href` is for full-load destinations outside the SPA (the grammar
     // lessons are served by the Astro build) — the completion is persisted
     // FIRST, so the page unload cannot lose it. The in-app exits are mapped
-    // by src/lib/firstRun.js: the named exam exit keeps its task and access
-    // guard; explicit beginner and placement exits keep their destinations.
+    // by src/lib/firstRun.js: the named exam exit opens a writing task every
+    // account may do; explicit beginner and placement exits keep their destinations.
     async (exitPath = 'dashboard', { href, examTrack = profile?.exam_track, startingPoint = user?.user_metadata?.starting_point, returnTo } = {}) => {
-      const dest = onboardingExitPath(exitPath, { examTrack, currentLevel: profile?.current_level, hasLevelAccess, startingPoint, returnTo });
+      const dest = onboardingExitPath(exitPath, { examTrack, currentLevel: profile?.current_level, startingPoint, returnTo });
 
       if (user) {
         const { error } = await supabase
@@ -70,13 +71,15 @@ export function useOnboarding() {
 
       setOnboardingCompletedAt(new Date().toISOString());
       trackOnboardingCompleted(exitPath);
+      // Another exit was chosen: the task the learner signed up for is not kept waiting.
+      if (exitPath !== 'return-task') clearTaskReturn();
       if (href) {
         window.location.assign(href);
         return;
       }
       navigate(dest, { replace: true });
     },
-    [user, navigate, profile, hasLevelAccess],
+    [user, navigate, profile],
   );
 
   return { needsOnboarding, profileLoaded, completeOnboarding, currentStep, setCurrentStep };

@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { withTimeout } from '../utils/withTimeout';
 import { LEVEL_ORDER } from '../config/levels';
 import { isListeningDone } from '../lib/listeningProgress.js';
+import { hasRecording } from '../lib/listeningRecording.js';
 
 
 export function useListeningLevels() {
@@ -22,7 +23,7 @@ export function useListeningLevels() {
         const { data: exercises, error: exError } = await withTimeout(
           supabase
             .from('listening_exercises')
-            .select('id, level, exercise_number')
+            .select('id, level, exercise_number, status')
             .order('level')
             .order('exercise_number')
         );
@@ -51,7 +52,7 @@ export function useListeningLevels() {
           levelData[level] = { level, totalExercises: 0, completedExercises: 0 };
         });
 
-        exercises.forEach((ex) => {
+        exercises.filter(hasRecording).forEach((ex) => {
           const key = String(ex.level ?? '').toUpperCase();
           if (levelData[key]) {
             levelData[key].totalExercises++;
@@ -109,7 +110,7 @@ export function useLevelExercises(level) {
 
         if (!cancelled) {
           setExercises(
-            (exerciseData || []).map((ex) => ({ ...ex, progress: progressMap[ex.id] || null }))
+            (exerciseData || []).filter(hasRecording).map((ex) => ({ ...ex, progress: progressMap[ex.id] || null }))
           );
         }
       } catch (err) {
