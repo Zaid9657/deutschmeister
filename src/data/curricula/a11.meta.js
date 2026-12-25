@@ -444,8 +444,8 @@ const howItWorksEn = {
 const aboutEn =
   `${CURRICULUM_A11.code} is the first half of level A1: ${CURRICULUM_A11.lektionen.length} short lessons ` +
   `(Lektionen), each built around one everyday situation — arriving, registering, shopping, making an ` +
-  `appointment, ordering in a café — with the grammar as one step inside it. Every ${chapters[0]?.lektionen.length ?? 3} ` +
-  `Lektionen an adapted checkpoint shows you what stuck. ${courseTestDescription(CURRICULUM_A11.testSlug, 'en')} No account is needed to start; you need ` +
+  `appointment, ordering in a café — with the grammar as one step inside it. After every ${chapters[0]?.lektionen.length ?? 3} ` +
+  `lessons, a short checkpoint shows you what you remember. ${courseTestDescription(CURRICULUM_A11.testSlug, 'en')} No account is needed to start; you need ` +
   `one to save your progress and for the AI feedback on your writing and speaking.`;
 
 /** The same paragraph in Deutsch-Modus. */
