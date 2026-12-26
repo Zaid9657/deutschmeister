@@ -1,3 +1,4 @@
+import PlayerGuide from '../components/course/PlayerGuide.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -25,8 +26,9 @@ function Player({ level, part }) {
   const [kept, setKept] = useState(false);
   const [over, setOver] = useState(false);
   // As in the course itself: the words around the lesson follow its DE / EN switch, the Arabic website stays Arabic.
+  const [reading, setReading] = useState(lang);
   const [lessonLang, setLessonLang] = useState(() => lessonStartLang(lang));
-  const frameLang = lang === 'ar' ? 'ar' : lessonLang;
+  const frameLang = lessonLang === 'de' ? 'de' : reading === 'ar' ? 'ar' : 'en';
   const frame = sayIn(frameLang);
   const site = useRef(lang);
   const code = level.toUpperCase();
@@ -74,7 +76,7 @@ function Player({ level, part }) {
     return () => { if (!stopped) clear(); };
   }, [level]);
   return <div className="min-h-screen bg-paper font-body text-ink">
-    <div data-course-frame="" className="mx-auto flex min-h-11 max-w-6xl flex-wrap items-center justify-between gap-x-3 px-4 text-sm">
+    <div data-course-frame="" lang={frameLang} dir={frameLang === 'ar' ? 'rtl' : 'ltr'} translate="no" className="mx-auto flex min-h-11 max-w-6xl flex-wrap items-center justify-between gap-x-3 px-4 text-sm">
       <a className="inline-flex min-h-11 items-center font-bold text-siegel" href={coursePage(level)}>{frame(`← ${code} course`, `← Kurs ${code}`, `→ دورة ${code}`)}</a>
       <span className="font-bold text-ink">{frame(`First part, free · about ${part.minutes} minutes`, `Erster Teil, kostenlos · etwa ${part.minutes} Minuten`, `الجزء الأول مجاني · حوالي ${part.minutes} دقيقة`)}</span>
       <span role="status" className="text-graphite">{kept && !over && frame('Your place is kept on this device', 'Ihre Stelle bleibt auf diesem Gerät gespeichert', 'مكانك محفوظ على هذا الجهاز')}</span>
@@ -85,6 +87,7 @@ function Player({ level, part }) {
       {status === 'failed' && <a className="block p-3 font-bold text-siegel" href={firstPartHref(level)}>{say('Try again', 'Noch einmal versuchen', 'حاول مرة أخرى')}</a>}
     </div>}
     {over && !status && <FirstPartOver level={level} part={part} lang={frameLang} say={frame} />}
+    {!status && !over && <PlayerGuide host={node} level={level} language={frameLang} onLanguage={setReading} />}
     <div ref={node} hidden={!!status || over} dir="ltr" lang={lessonLang} data-course-player="" />
   </div>;
 }
