@@ -112,7 +112,7 @@ function buildPath(track) {
     {
       eyebrow: 'Schritt 1 · Einstufung',
       title: 'Wo stehen Sie gerade?',
-      body: `Der kostenlose Einstufungstest (Schriftlich, Hören, Sprechen) zeigt Ihnen Ihr ungefähres Niveau in etwa ${PLACEMENT_TEST_MINUTES} Minuten — als Orientierung für Ihren nächsten Schritt.`,
+      body: `Der kostenlose Einstufungstest mit schriftlichen Fragen und einer Hörübung zeigt Ihnen Ihr ungefähres Niveau in etwa ${PLACEMENT_TEST_MINUTES} Minuten, ohne Konto. So wissen Sie, wo Sie anfangen.`,
       href: '/level-test/',
       linkLabel: 'Einstufungstest starten',
     },
