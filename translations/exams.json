@@ -16,7 +16,7 @@
   "Ihr Weg zur Prüfung": "طريقك إلى الامتحان",
   "Schritt 1 · Einstufung": "الخطوة 1 · تحديد المستوى",
   "Wo stehen Sie gerade?": "ما مستواك الآن؟",
-  "Der kostenlose Einstufungstest (Schriftlich, Hören, Sprechen) zeigt Ihnen Ihr ungefähres Niveau in etwa 20 Minuten — als Orientierung für Ihren nächsten Schritt.": "يحدّد اختبار المستوى المجاني، بأقسامه الكتابية والسمعية والشفهية، مستواك التقريبي في نحو 20 دقيقة، ليساعدك على اختيار خطوتك التالية.",
+  "Der kostenlose Einstufungstest mit schriftlichen Fragen und einer Hörübung zeigt Ihnen Ihr ungefähres Niveau in etwa 20 Minuten, ohne Konto. So wissen Sie, wo Sie anfangen.": "يحدّد اختبار المستوى المجاني، بأسئلته الكتابية وتمرين الاستماع، مستواك التقريبي في نحو 20 دقيقة ومن دون حساب، فتعرف من أين تبدأ.",
   "Einstufungstest starten": "ابدأ اختبار تحديد المستوى",
   "Schritt 2 · Grammatik": "الخطوة 2 · القواعد",
   "Die Strukturen auf A2–B1": "التراكيب النحوية للمستويين A2 وB1",
@@ -52,7 +52,7 @@
   "BAMF — Integrationskurse": "المكتب الاتحادي للهجرة واللاجئين (BAMF) — دورات الاندماج",
   "g.a.s.t. / telc — DTZ": "g.a.s.t. وtelc — امتحان DTZ",
   "DeutschMeister bereitet auf diese Prüfung vor, ist aber kein Prüfungsanbieter. Formate, Gebühren und Anmeldung regeln die Prüfungszentren; verbindliche Auskünfte erhalten Sie direkt beim Anbieter.": "يُعدّك DeutschMeister لهذا الامتحان، ولا ينظّم الامتحان نفسه. تتولّى مراكز الامتحانات تنظيم صيغ الامتحان والرسوم والتسجيل. للحصول على معلومات مُلزِمة، راجع الجهة المنظّمة مباشرة.",
-  "Entwickelt von einem Team von Ärzten in Deutschland, die den Lernweg aus eigener Erfahrung kennen.": "طوّر المنصّة فريق من الأطباء في ألمانيا خاضوا بأنفسهم تجربة تعلّم اللغة.",
+  "Entwickelt von einem Team von Ärzten, die den Lernweg aus eigener Erfahrung kennen.": "طوّر المنصّة فريق من الأطباء الذين خاضوا بأنفسهم تجربة تعلّم اللغة.",
   "Wer hinter DeutschMeister steht →": "تعرّف إلى من يقف وراء DeutschMeister ←",
   "Goethe A2 Vorbereitung online | DeutschMeister": "التحضير لامتحان غوته A2 عبر الإنترنت | DeutschMeister",
   "Goethe-Zertifikat A2 online vorbereiten: A2.1- und A2.2-Grammatik, Hör- und Lesetraining, SMS und E-Mail üben, KI-Sprechtraining — Einstufungstest kostenlos.": "استعدّ لامتحان شهادة غوته A2 عبر الإنترنت مع قواعد المستويين A2.1 وA2.2 وتدريبات الاستماع والقراءة وكتابة الرسائل النصية والإلكترونية والمحادثة بالذكاء الاصطناعي. اختبر مستواك مجانًا.",
@@ -166,5 +166,6 @@
   "Die telc Deutsch B2 Prüfung besteht aus einem schriftlichen Teil (maximal 225 Punkte) und einer mündlichen Paarprüfung (maximal 75 Punkte). Zum Bestehen brauchen Sie mindestens 60 % in beiden Teilen getrennt: 135 der 225 Punkte schriftlich und 45 der 75 mündlich. Lesen und Hören bringen zusammen 150 der 225 schriftlichen Punkte, die Sprachbausteine nur 30 — der kleinste Posten der Prüfung.": "يتكوّن امتحان telc Deutsch B2 من قسم كتابي (225 نقطة كحدّ أقصى) وامتحان شفهي مع متقدّم آخر (75 نقطة كحدّ أقصى). يتطلّب النجاح الحصول على 60٪ على الأقل في كل قسم على حدة، أي 135 من أصل 225 نقطة في الكتابي و45 من أصل 75 في الشفهي. للقراءة والاستماع معًا 150 نقطة من أصل 225 في القسم الكتابي، أمّا التراكيب اللغوية (Sprachbausteine) فلها 30 نقطة فقط، وهي أقلّ حصّة في الامتحان.",
   "Die Strukturen auf B2": "التراكيب النحوية للمستوى B2",
   "Zum telc Deutsch B2 Leitfaden": "دليل امتحان telc Deutsch B2",
-  "Prüfungen": "الامتحانات"
+  "Prüfungen": "الامتحانات",
+  "Schreiben ohne Konto, Bewertung mit kostenlosem Konto · Übungstest im B1.1-Kurs enthalten · Leitfaden frei lesbar · keine offizielle Prüfung": "الكتابة دون حساب، والتقييم بحساب مجاني · الاختبار التدريبي مشمول في دورة B1.1 · دليل الامتحان متاح للقراءة مجانًا · هذا التدريب ليس امتحانًا رسميًا"
 }
