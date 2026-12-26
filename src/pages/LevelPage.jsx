@@ -393,7 +393,7 @@ const LevelPage = () => {
                       <div className="mb-6">
                         <div className="flex items-center gap-2 mb-3">
                           <Filter className="w-4 h-4 text-siegel" />
-                          <span className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel">Category</span>
+                          <span className="text-[0.75rem] font-extrabold uppercase tracking-[0.025em] text-siegel">Category</span>
                         </div>
                         <div className="flex flex-wrap gap-2">
                           <Chip

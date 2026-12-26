@@ -107,7 +107,7 @@ const UpdatePasswordPage = () => {
   if (linkError) {
     return (
       <div className="relative min-h-screen overflow-hidden flex items-center justify-center bg-paper px-4 py-12">
-        <SEO title="Update Password" description="Choose a new password for your DeutschMeister account." path="/update-password" noindex />
+        <SEO title="Choose a new password" description="Choose a new password for your DeutschMeister account." path="/update-password" noindex />
         <Aurora />
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -135,7 +135,7 @@ const UpdatePasswordPage = () => {
 
   return (
     <div className="relative min-h-screen overflow-hidden flex items-center justify-center bg-paper px-4 py-12">
-      <SEO title="Update Password" description="Choose a new password for your DeutschMeister account." path="/update-password" noindex />
+      <SEO title="Choose a new password" description="Choose a new password for your DeutschMeister account." path="/update-password" noindex />
       <Aurora />
       <motion.div
         initial={{ opacity: 0, y: 20 }}

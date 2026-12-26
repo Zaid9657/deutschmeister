@@ -6,6 +6,7 @@ import Card from '../components/ui/Card.jsx';
 import Chip from '../components/ui/Chip.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 import Aurora from '../components/ui/Aurora.jsx';
+import { HIDE_INTRO_VIDEO } from '../config/ownerSwitches.js';
 
 const STORAGE_KEY = 'dm_intro_lang';
 const BASE_URL = 'https://omqyueddktqeyrrqvnyq.supabase.co/storage/v1/object/public/video-library/intro';
@@ -71,11 +72,13 @@ const IntroPage = () => {
               className="hero-line text-[1.0625rem] leading-relaxed text-graphite max-w-xl mx-auto sm:text-[1.1875rem]"
               style={{ '--d': '120ms' }}
             >
-              Watch our introduction video to learn how DeutschMeister can help you master German
+              {HIDE_INTRO_VIDEO ? 'German from A1.1 to B2.2, one level at a time' : 'Watch our introduction video to learn how DeutschMeister can help you master German'}
             </p>
           </div>
         </div>
 
+        {/* Both hidden by one owner switch (src/config/ownerSwitches.js). */}
+        {!HIDE_INTRO_VIDEO && <>
         {/* Language Selector — pressable chips */}
         <div className="flex flex-wrap justify-center gap-2 mb-6">
           {LANGUAGES.map(({ code, flag, label }) => (
@@ -115,6 +118,7 @@ const IntroPage = () => {
             </video>
           </div>
         </Reveal>
+        </>}
 
         {/* CTA Section */}
         <Reveal delay={90}>
@@ -127,8 +131,8 @@ const IntroPage = () => {
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               {/* The one primary action on this screen — the only shimmer. */}
-              <Button to="/signup" size="lg" shimmer className="group">
-                Start Learning Free
+              <Button to="/course/a1.1/l/1" size="lg" shimmer className="group">
+                Try lesson 1 free
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </Button>
               <Button href="/grammar/" size="lg" variant="secondary">

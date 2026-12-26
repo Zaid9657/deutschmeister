@@ -96,7 +96,7 @@ function VocabularyLevelCard({
             {wordCount > 0 ? (
               <Stat value={wordCount} label="words" size="sm" className="text-right" />
             ) : (
-              <span className="font-data text-[0.8125rem] text-graphite">
+              <span className="text-[0.8125rem] text-graphite">
                 {wordCount === 0 ? 'No words yet' : wordCount === null ? 'Unavailable' : 'Loading…'}
               </span>
             )}
@@ -217,7 +217,7 @@ const VocabularySectionPage = () => {
                   >
                     Vocabulary
                   </Reveal>
-                  <p role="status" className="mt-1 font-data text-[0.8125rem] text-graphite">
+                  <p role="status" className="mt-1 text-[0.8125rem] text-graphite">
                     {countsLoading ? 'Loading word counts…' : failedLevels.length > 0
                       ? 'Some word counts are unavailable.'
                       : `${totalWords} words across ${levels.length} levels`}

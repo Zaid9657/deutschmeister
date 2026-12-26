@@ -321,7 +321,8 @@ const SignupPage = () => {
               renders a plain <a>, which matters — "/" is served by the Astro build,
               so a router <Link to="/"> client-routes to a route the SPA does not
               have and lands the user on NotFoundPage. */}
-          <div className="hidden sm:block"><Logo size={64} showWordmark={false} className="mb-6" /></div>
+          {/* With a purchase or a task above the form the mark would push the button off a laptop's first screen. */}
+          <div className={purchase || task ? 'hidden' : 'hidden sm:block'}><Logo size={64} showWordmark={false} className="mb-6" /></div>
           <h1
             className={`hero-line font-display text-ink mb-2 ${purchase || task ? 'text-[1.625rem] font-semibold leading-[1.15] sm:text-[2.25rem]' : 'text-dm-hero'}`}
             style={{ '--d': '120ms' }}
@@ -344,9 +345,9 @@ const SignupPage = () => {
           {!purchase && !task && (
             <p className="hero-line text-[0.9375rem] leading-relaxed text-graphite sm:text-base mb-4" style={{ '--d': '220ms' }}>
               {say(
-                'Your lessons and results are saved and open wherever you log in. The account also includes a limited AI Practice trial. Buy each course separately to open its guided lessons. No payment details needed.',
-                'Ihre Lektionen und Ergebnisse werden gespeichert und öffnen sich überall, wo Sie sich anmelden. Zum Konto gehört auch eine begrenzte Testzeit für AI Practice. Die geführten Lektionen eines Kurses kaufen Sie einzeln. Sie brauchen keine Zahlungsdaten.',
-                'تُحفظ دروسك ونتائجك وتجدها أينما سجّلت الدخول. ويشمل الحساب أيضًا تجربة محدودة لـ AI Practice. تشتري كل دورة على حدة لفتح دروسها. ولا تحتاج إلى بيانات دفع.',
+                'The account is free. Buy each course separately, only if you want it.',
+                'Das Konto ist kostenlos. Jeden Kurs kaufen Sie einzeln, nur wenn Sie ihn möchten.',
+                'الحساب مجاني. وتشتري كل دورة على حدة، إن أردتها فقط.',
               )}
             </p>
           )}
@@ -382,7 +383,7 @@ const SignupPage = () => {
               <p ref={knownHeading} tabIndex={-1} className="font-bold">
                 {tr('This address already has an account')}
               </p>
-              <p className="mt-1 font-data text-[0.8125rem] font-semibold text-siegel-deep break-all">{knownAddress}</p>
+              <p className="mt-1 text-[0.9375rem] font-bold text-siegel-deep break-all" dir="ltr">{knownAddress}</p>
               <p className="mt-2 text-graphite">
                 {german
                   ? 'Es wurde keine neue E-Mail verschickt. Melden Sie sich mit Ihrem Passwort an oder setzen Sie ein neues, wenn Sie es vergessen haben.'
@@ -412,7 +413,7 @@ const SignupPage = () => {
                 {tr(purchase ? 'Check your inbox to continue your purchase' : 'Check your inbox')}
               </h2>
               <p className="text-graphite mb-1">{tr('We sent the confirmation link to this address:')}</p>
-              <p className="font-data text-[0.8125rem] font-semibold text-siegel-deep mb-5 break-all">{sentTo}</p>
+              <p className="text-[0.9375rem] font-bold text-siegel-deep mb-5 break-all" dir="ltr">{sentTo}</p>
               <p className="text-start text-sm leading-relaxed text-graphite mb-6">
                 {german ? 'Öffnen Sie die E-Mail mit dem Betreff' : 'Open the email with the subject'}{' '}
                 <span className="font-semibold text-ink" translate="no">&ldquo;Confirm your DeutschMeister account&rdquo;</span>{' '}
@@ -573,7 +574,7 @@ const SignupPage = () => {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute end-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-graphite transition-colors hover:text-siegel-deep"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={tr(showPassword ? 'Hide password' : 'Show password')}
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                 </button>
@@ -619,7 +620,7 @@ const SignupPage = () => {
           {/* Free tier value list */}
           <ul className="hero-line text-start inline-block space-y-1 mb-2" style={{ '--d': '320ms' }}>
             {[
-              [`Lektion 1 of ${FREE_LEVEL_LABEL} is free, with or without an account`, `Lektion 1 von ${FREE_LEVEL_LABEL} ist kostenlos, mit und ohne Konto`],
+              [`Lesson 1 of ${FREE_LEVEL_LABEL} is free, with or without an account`, `Lektion 1 von ${FREE_LEVEL_LABEL} ist kostenlos, mit und ohne Konto`],
               [`${TRIAL_SPEAKING_SESSIONS} AI speaking sessions of ${PRO_INCLUDED_SESSION_MINUTES} minutes during the trial`, `${TRIAL_SPEAKING_SESSIONS} KI-Gespräche von ${PRO_INCLUDED_SESSION_MINUTES} Minuten in der Testzeit`],
               [`${TRIAL_DAILY_LIMIT} Sentence X-Ray analyses per day during the trial`, `${TRIAL_DAILY_LIMIT} Satzanalysen (Sentence X-Ray) pro Tag in der Testzeit`],
               [`${TRIAL_WRITING_EVALUATIONS} AI writing evaluations during the trial`, `${TRIAL_WRITING_EVALUATIONS} KI-Bewertungen von Texten in der Testzeit`],
@@ -631,7 +632,7 @@ const SignupPage = () => {
             ))}
           </ul>
           {/* The free first stop is the guided course (offers.js FREE_COURSE_HREF),
-              not the grammar library: Lektion 1 is where the save-progress ask
+              not the grammar library: lesson 1 is where the save-progress ask
               brings a hesitant visitor back here. tests/free-door.test.mjs. */}
           <p className="hero-line mt-3 text-sm text-graphite" style={{ '--d': '380ms' }}>
             {german ? 'Möchten Sie sich erst umsehen?' : 'Want to look around first?'}{' '}
@@ -641,7 +642,7 @@ const SignupPage = () => {
           </p>
         </section>}
       </motion.div>
-      {!purchase && <AccountPreview />}
+      {(!purchase || purchase.levels?.length === 1) && <AccountPreview level={purchase?.levels[0]} />}
     </div>
   );
 };

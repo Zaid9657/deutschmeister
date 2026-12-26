@@ -18,7 +18,7 @@ import { SUPPORT_LINK } from '../data/navigation';
 const CATEGORY_ICONS = {
   'About DeutschMeister': BookOpen,
   'Learning and content': MessageSquare,
-  'Pricing and subscription': CreditCard,
+  'Prices and payment': CreditCard,
   'Exam preparation': GraduationCap,
   'Technical and privacy': Monitor,
 };
@@ -28,10 +28,10 @@ const CATEGORY_ICONS = {
 function AccordionItem({ q, a }) {
   return (
     <Card as="details" id={faqAnchor(q)} className="scroll-mt-24 overflow-hidden">
-      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-medium text-ink">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-bold text-ink">
         {q}<ChevronDown className="h-5 w-5 shrink-0" aria-hidden="true" />
       </summary>
-      <p className="border-t border-rule px-5 py-4 text-sm leading-relaxed text-graphite">{a}</p>
+      <p className="border-t border-rule px-5 py-4 text-[0.9375rem] leading-relaxed text-graphite">{a}</p>
     </Card>
   );
 }
@@ -68,7 +68,7 @@ const FAQPage = () => {
         <nav className="mb-8 flex flex-wrap gap-2" aria-label="Question categories">
           {FAQ_CATEGORIES.map((category, i) => <a key={category.title} href={`#faq-category-${i}`} className="rounded-pill border border-rule bg-white px-4 py-2 text-sm font-bold text-siegel-deep">{category.title} <span className="text-graphite">({category.items.length})</span></a>)}
         </nav>
-        <p className="mb-8 text-sm text-graphite">Choosing a course? <a href="/courses/" className="font-bold text-siegel-deep underline">See the levels and what is available.</a></p>
+        <p className="mb-8 text-sm text-graphite">Choosing a course? <a href="/courses/" className="font-bold text-siegel-deep underline">See all courses with their prices.</a></p>
         <div className="space-y-12">
           {FAQ_CATEGORIES.map((category, catIdx) => {
             const Icon = CATEGORY_ICONS[category.title] ?? BookOpen;
@@ -93,11 +93,10 @@ const FAQPage = () => {
         </div>
 
         <Reveal delay={120} className="mt-16 text-center">
-          <p className="text-graphite mb-4">Still have questions? Start with Lektion 1 of A1.1. It is free.</p>
-          {/* The one primary action on this screen — the only shimmer. */}
-          <Button to="/signup" size="lg" shimmer className="group">
-            Start for free
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+          <p className="text-graphite mb-4">The quickest answer is the first lesson. It is free, and you need no account.</p>
+          <Button href="/course/a1.1/l/1" size="lg" className="group">
+            Try lesson 1 free
+            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
           </Button>
           {/* Several answers say "contact support" — this is where that happens. */}
           <p className="mt-6 text-sm text-graphite">

@@ -75,7 +75,7 @@ const startProps = (item, gap) => {
 function Stat({ label, value, total }) {
   return (
     <div className="rounded-clay border border-rule bg-white px-4 py-3">
-      <p className="font-data text-[0.625rem] font-bold uppercase tracking-[0.08em] text-graphite hyphens-auto">{label}</p>
+      <p className="text-[0.75rem] font-extrabold uppercase tracking-[0.025em] text-graphite hyphens-auto">{label}</p>
       <p className="mt-1 font-display text-2xl font-semibold text-ink">
         {value}<span className="text-base text-graphite"> / {total}</span>
       </p>
@@ -190,7 +190,7 @@ const TelcB1KursPage = () => {
               <Card raised edge="siegel" className="p-4">
                 <div className="flex items-baseline justify-between mb-2">
                   <span className="text-sm font-semibold text-ink">Ihr Fortschritt</span>
-                  <span className="font-data text-[0.8125rem] text-graphite">{evidence.units.done}/{evidence.units.total} Einheiten · {pct} %</span>
+                  <span className="text-[0.8125rem] text-graphite">{evidence.units.done}/{evidence.units.total} Einheiten · {pct} %</span>
                 </div>
                 <div className="h-2 rounded-pill bg-siegel-wash overflow-hidden" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Erledigte Einheiten">
                   <div className="h-full rounded-pill bg-siegel transition-all" style={{ width: `${pct}%` }} />
@@ -207,7 +207,7 @@ const TelcB1KursPage = () => {
           <Reveal as="section" className="mb-10" aria-labelledby="heute-h">
             {current ? (
               <Card raised edge="siegel" className="p-5">
-                <p id="heute-h" className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel">Heute · {current.dayLabel}</p>
+                <p id="heute-h" className="text-[0.75rem] font-extrabold uppercase tracking-[0.025em] text-siegel">Heute · {current.dayLabel}</p>
                 <p className="mt-2 font-display text-xl font-semibold leading-snug text-ink">{current.title}</p>
                 {current.type === 'gap' && topGap && <p className="mt-1 text-sm text-ink">→ {topGap.label}</p>}
                 {current.note && <p className="mt-2 text-sm leading-relaxed text-graphite">{current.note}</p>}
@@ -216,7 +216,7 @@ const TelcB1KursPage = () => {
                   <Button {...startProps(current, topGap)}>
                     Jetzt starten <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Button>
-                  <span className="font-data text-[0.75rem] text-graphite">{current.minutes} Min. · danach unten abhaken</span>
+                  <span className="text-[0.75rem] text-graphite">{current.minutes} Min. · danach unten abhaken</span>
                 </div>
               </Card>
             ) : (
@@ -271,7 +271,7 @@ const TelcB1KursPage = () => {
               {week.days.map((day) => (
                 // A day is a reference checklist, not a control: flat card (rule 3).
                 <Card as="li" key={day.id} className="p-4">
-                  <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite mb-3">
+                  <p className="text-[0.75rem] font-extrabold uppercase tracking-[0.025em] text-graphite mb-3">
                     {day.label}{doneDays.has(day.id) ? ' · erledigt' : ''}
                   </p>
                   <ul className="space-y-3">
@@ -300,10 +300,10 @@ const TelcB1KursPage = () => {
                               {item.title}
                               {item.type === 'gap' && topGap ? ` → ${topGap.label}` : ''}
                             </ItemLink>
-                            <span className="font-data text-[0.8125rem] text-graphite shrink-0">{item.minutes} Min.</span>
+                            <span className="text-[0.8125rem] text-graphite shrink-0">{item.minutes} Min.</span>
                           </div>
                           {item.type === 'exam' && (
-                            <p className="mt-1.5 pl-[3.25rem] font-data text-[0.6875rem] leading-relaxed text-graphite">{MOCK_DISCLAIMER_DE}</p>
+                            <p className="mt-1.5 pl-[3.25rem] text-[0.75rem] leading-relaxed text-graphite">{MOCK_DISCLAIMER_DE}</p>
                           )}
                         </li>
                       );
@@ -335,7 +335,7 @@ const TelcB1KursPage = () => {
                     <ol className="mt-3 space-y-3">
                       {bonus.prompts.map((p) => (
                         <li key={p.teil} className="text-sm leading-relaxed">
-                          <span className="block font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">{p.teil}</span>
+                          <span className="block text-[0.75rem] font-extrabold uppercase tracking-[0.025em] text-graphite">{p.teil}</span>
                           <span className="text-ink">{p.prompt}</span>
                         </li>
                       ))}

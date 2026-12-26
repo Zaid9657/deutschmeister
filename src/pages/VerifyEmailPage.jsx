@@ -161,13 +161,13 @@ const VerifyEmailPage = () => {
           <p className="text-graphite mb-2">
             We sent the confirmation link to this address:
           </p>
-          <p className="font-data text-[0.8125rem] font-semibold text-siegel-deep mb-6 break-all">{user.email}</p>
+          <p className="text-[0.9375rem] font-bold text-siegel-deep mb-6 break-all" dir="ltr">{user.email}</p>
 
           <p className="text-sm text-graphite mb-6">
             Open the email with the subject &ldquo;Confirm your DeutschMeister account&rdquo; and click the confirmation link in it. Check your spam folder too. This page updates automatically.
           </p>
 
-          <div className="flex items-center justify-center gap-2 font-data text-[0.6875rem] uppercase tracking-[0.13em] text-graphite mb-6">
+          <div className="flex items-center justify-center gap-2 text-[0.875rem] font-semibold text-graphite mb-6">
             <Loader2 className="w-3.5 h-3.5 animate-spin text-siegel" aria-hidden="true" />
             Waiting for confirmation…
           </div>

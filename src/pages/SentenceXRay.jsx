@@ -102,7 +102,7 @@ const PREVIEW_WORDS = [
   { text: 'das Buch', case: 'accusative', role: 'direct_object',   translation: 'the book' },
 ];
 
-const EYEBROW = 'font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em]';
+const EYEBROW = 'text-[0.75rem] font-extrabold uppercase tracking-[0.025em]';
 const XR_CHIP = 'rounded-md border px-3 py-2 text-left';
 const XR_WORD = 'block text-[1.0625rem] font-semibold leading-none';
 const XR_ABBR = 'mt-1.5 block font-data text-[0.625rem] font-bold tracking-[0.13em]';
@@ -266,7 +266,7 @@ function PreviewExample({ onTryIt }) {
                 <span className={XR_WORD}>{word.text}</span>
                 <span className={XR_ABBR}>{chipAbbr(word)}</span>
               </span>
-              <span className="font-data text-[0.6875rem] text-graphite italic">{word.translation}</span>
+              <span className="text-[0.75rem] text-graphite italic">{word.translation}</span>
             </div>
           );
         })}
@@ -290,7 +290,7 @@ function UsageBar({ usage, isLoggedIn }) {
           style={{ width: `${pct}%` }}
         />
       </div>
-      <span className={`font-data text-[0.75rem] font-medium whitespace-nowrap ${isLow ? 'text-accent-aprikose-ink' : 'text-graphite'}`}>
+      <span className={`text-[0.75rem] font-medium whitespace-nowrap ${isLow ? 'text-accent-aprikose-ink' : 'text-graphite'}`}>
         {remaining} of {limit} left today
         {!isLoggedIn && (
           <a href={XRAY_OFFER.signupHref} className="ml-1.5 font-bold text-siegel hover:text-siegel-deep underline underline-offset-2">
@@ -544,7 +544,7 @@ const SentenceXRay = () => {
                 {usage ? (
                   <UsageBar usage={usage} isLoggedIn={!!user} />
                 ) : (
-                  <span className="font-data text-[0.75rem] text-graphite">{sentence.length}/500</span>
+                  <span className="text-[0.75rem] text-graphite">{sentence.length}/500</span>
                 )}
               </div>
               <Button

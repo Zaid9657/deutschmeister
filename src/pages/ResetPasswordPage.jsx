@@ -65,14 +65,14 @@ const ResetPasswordPage = () => {
             <p className="text-graphite mb-6">
               {t('auth.checkEmail')}
               <br />
-              <span className="font-data text-[0.8125rem] text-siegel-deep">{email}</span>
+              <span className="font-bold text-siegel-deep" dir="ltr">{email}</span>
             </p>
             <Link
               to="/login"
               className={`inline-flex items-center gap-2 px-6 py-3 ${TEXT_LINK}`}
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              Back to Login
+              Back to log in
             </Link>
           </Card>
         </motion.div>
@@ -82,7 +82,7 @@ const ResetPasswordPage = () => {
 
   return (
     <div className="relative min-h-screen overflow-hidden flex items-center justify-center bg-paper px-4 py-12">
-      <SEO title="Reset Password" description="Reset your DeutschMeister account password." path="/reset-password" noindex />
+      <SEO title="Reset your password" description="Reset your DeutschMeister account password." path="/reset-password" noindex />
       <Aurora />
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -159,7 +159,7 @@ const ResetPasswordPage = () => {
           <p className="mt-6 text-center">
             <Link to="/login" className={`inline-flex items-center gap-2 ${TEXT_LINK}`}>
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              Back to Login
+              Back to log in
             </Link>
           </p>
         </Card>

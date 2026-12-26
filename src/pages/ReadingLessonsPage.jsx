@@ -8,6 +8,7 @@ import { ArrowLeft, BookOpen, CheckCircle } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useProgress } from '../contexts/ProgressContext';
 import { levels, levelThemes as contentLevelThemes } from '../data/content';
+import { getLevelSubtitle } from '../utils/listeningHelpers.js';
 import { getReadingLessonsByLevel } from '../services/readingService';
 import ReadingLessonCard from '../components/ReadingLessonCard';
 import SEO from '../components/SEO';
@@ -97,10 +98,10 @@ const ReadingLessonsPage = () => {
                     <h1 className="font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] text-ink sm:text-[2.125rem]">
                       {displayLevel} {isGerman ? 'Lesen' : 'Reading'}
                     </h1>
-                    <p className="text-graphite">{levelInfo.name || ''}</p>
+                    <p className="text-graphite">{getLevelSubtitle(displayLevel, i18n.language)}</p>
                     {levelInfo.part && (
                       <Chip tone="quiet" className="mt-1.5">
-                        Part {levelInfo.part} of 2
+                        {isGerman ? `Teil ${levelInfo.part} von 2` : `Part ${levelInfo.part} of 2`}
                       </Chip>
                     )}
                   </div>
@@ -169,8 +170,8 @@ const ReadingLessonsPage = () => {
           <Card tone="sunk" className="mt-8 p-4">
             <p className="text-xs text-graphite text-center">
               {isGerman
-                ? 'Schließen Sie jede Lektion ab, um die nächste freizuschalten. Jede Lektion enthält Text, Vokabular und Verständnisfragen.'
-                : 'Complete each lesson to unlock the next one. Each lesson includes text, vocabulary, and comprehension questions.'}
+                ? 'Alle Lektionen dieser Stufe sind offen. Jede enthält einen Text, Vokabular und Verständnisfragen.'
+                : 'All lessons of this level are open. Each one has a text, vocabulary and comprehension questions.'}
             </p>
           </Card>
         </Reveal>}

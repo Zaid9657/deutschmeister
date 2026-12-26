@@ -462,7 +462,7 @@ const SubscriptionPage = () => {
                   <Clock className="w-5 h-5 text-accent-aprikose-ink flex-shrink-0" aria-hidden="true" />
                   <div>
                     <p className="font-bold text-accent-aprikose-ink">
-                      {isGerman ? 'Kostenlose Testphase' : 'Free Trial'}
+                      {isGerman ? 'Kostenlose Testphase' : 'Free trial'}
                     </p>
                     <p className="text-sm text-accent-aprikose-ink">
                       {daysLeft} {daysLeft === 1
@@ -615,7 +615,7 @@ const SubscriptionPage = () => {
                   >
                     {c.comingSoon && (
                       <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                        <span className="inline-flex items-center rounded-pill bg-paper-sunk px-3 py-1 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite shadow-raise">
+                        <span className="inline-flex items-center rounded-pill bg-paper-sunk px-3 py-1 text-[0.8125rem] font-bold text-graphite shadow-raise">
                           {isGerman ? 'Bald verfügbar' : 'Coming next'}
                         </span>
                       </div>
@@ -645,9 +645,10 @@ const SubscriptionPage = () => {
                         disabled={verifying || !billingVerified}
                         variant="secondary"
                         size="md"
-                        className="mt-4 w-full"
+                        className="mt-4 w-full !px-2"
                       >
-                        {isGerman ? 'Kaufen' : 'Buy'}
+                        {/* The same name as on the static pages: "Buy" alone, eight times, said nothing to a screen reader. */}
+                        {isGerman ? `${c.code}-Kurs kaufen` : `Get the ${c.code} course`}
                       </Button>
                     )}
                   </Card>
@@ -700,7 +701,7 @@ const SubscriptionPage = () => {
         {/* Features grid — reference cards, flat */}
         {!checkout && <div className="text-center">
           <Reveal as="h2" className="font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] text-ink mb-6">
-            {isGerman ? 'Was Sie bekommen' : 'What You Get'}
+            {isGerman ? 'Was Sie bekommen' : 'What you get'}
           </Reveal>
           <div className="grid sm:grid-cols-3 gap-4">
             {(recurringBilling ? [
@@ -711,13 +712,13 @@ const SubscriptionPage = () => {
               },
               {
                 icon: '📖',
-                title: isGerman ? 'Leseübungen' : 'Reading Lessons',
+                title: isGerman ? 'Leseübungen' : 'Reading lessons',
                 // Was a hardcoded "52+" against a measured 66 (2026-08-24 audit).
                 desc: isGerman ? `${READING_LESSON_COUNT} Lesetexte` : `${READING_LESSON_COUNT} reading texts`,
               },
               {
                 icon: '🗣️',
-                title: isGerman ? 'KI-Sprechen' : 'AI Speaking',
+                title: isGerman ? 'KI-Sprechen' : 'AI speaking',
                 desc: isGerman ? 'Konversation üben' : 'Practice conversation',
               },
             ] : [

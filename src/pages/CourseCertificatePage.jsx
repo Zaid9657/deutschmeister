@@ -112,11 +112,11 @@ export default function CourseCertificatePage() {
           <Button onClick={() => window.print()} variant="primary" size="md">{de ? 'Drucken / als PDF speichern' : 'Print / save as PDF'}</Button>
         </div>
         <div lang={curriculum ? 'de' : 'en'} className="rounded-clay border-4 border-siegel bg-white p-5 text-center shadow-raise-lg print:break-inside-avoid print:shadow-none sm:p-14">
-          <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-siegel">DeutschMeister</p>
+          <p className="text-[0.75rem] font-extrabold uppercase tracking-[0.025em] text-siegel">DeutschMeister</p>
           {curriculum ? (
             <>
               <h1 className="mt-4 font-display text-[1.25rem] font-semibold tracking-[-0.02em] sm:text-[2.125rem]">Teilnahmebescheinigung — DeutschMeister {code}</h1>
-              <p className="mt-2 font-data text-[0.75rem] font-bold uppercase tracking-[0.13em] text-graphite">kein Goethe-/telc-Ergebnis</p>
+              <p className="mt-2 text-[0.75rem] font-bold uppercase tracking-[0.13em] text-graphite">kein Goethe-/telc-Ergebnis</p>
             </>
           ) : (
             <h1 className="mt-4 font-display text-[1.5rem] font-semibold tracking-[-0.02em] sm:text-[2.5rem]">Certificate of Completion</h1>
@@ -148,7 +148,7 @@ export default function CourseCertificatePage() {
               <p className="mt-3 text-[0.8125rem] text-graphite">A DeutschMeister course certificate: not an official exam result and not a CEFR certificate.</p>
             </>
           )}
-          <p className="mt-10 font-data text-[0.75rem] text-graphite">{date} · deutsch-meister.de</p>
+          <p className="mt-10 text-[0.75rem] text-graphite">{date} · deutsch-meister.de</p>
         </div>
       </div>
     </div>
