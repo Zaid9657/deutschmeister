@@ -51,13 +51,14 @@ const CompletionMoment = ({ headline, detail, nextLabel, nextHref, onNext, fullL
   return (
     <Card
       raised
-      tone={celebrate ? 'himbeer' : 'wash'}
-      edge={celebrate ? 'himbeer' : 'siegel'}
+      // The green of a right answer: the raspberry one is what the lessons use for a wrong one (2026-12-26).
+      tone={celebrate ? 'limette' : 'wash'}
+      edge={celebrate ? 'limette' : 'siegel'}
       className="animate-pop-in p-5 text-center"
     >
       <div className="flex items-center justify-center gap-2 mb-1.5">
         {/* A party icon over a result that was not a win reads as mockery: the calm strip has none. */}
-        {celebrate && <PartyPopper size={18} className="animate-wiggle text-accent-himbeer-ink" aria-hidden="true" />}
+        {celebrate && <PartyPopper size={18} className="animate-wiggle text-accent-limette-ink" aria-hidden="true" />}
         <span className="font-display font-semibold text-ink">{headline}</span>
       </div>
       {detail && <p className="text-sm text-graphite mb-3">{detail}</p>}

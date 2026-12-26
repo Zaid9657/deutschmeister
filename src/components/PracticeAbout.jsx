@@ -7,7 +7,7 @@ import { practiceAbout } from '../data/practiceAbout.js';
 export default function PracticeAbout({ page, lang = 'en', className = '' }) {
   const about = practiceAbout(page, lang);
   return (
-    <section className={`mt-12 text-left ${className}`} aria-labelledby={`about-${page}`}>
+    <section className={`mt-12 text-start ${className}`} aria-labelledby={`about-${page}`}>
       <Card className="p-6 sm:p-8">
         <h2 id={`about-${page}`} className="font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] text-ink">
           {about.title}
@@ -20,7 +20,7 @@ export default function PracticeAbout({ page, lang = 'en', className = '' }) {
         </h3>
         <ul className="mt-3 flex flex-col gap-2">
           {about.points.map((text) => (
-            <li key={text} className="border-l-2 border-siegel pl-3 text-[0.9375rem] leading-relaxed text-graphite sm:text-base">{text}</li>
+            <li key={text} className="border-s-2 border-siegel ps-3 text-[0.9375rem] leading-relaxed text-graphite sm:text-base">{text}</li>
           ))}
         </ul>
       </Card>

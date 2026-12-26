@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Play, X } from 'lucide-react';
 import { blockedLevelFrom } from '../lib/checkoutAccess.js';
 import { isLevelFree } from '../config/freeTier.js';
+import { HIDE_INTRO_VIDEO } from '../config/ownerSwitches.js';
 
 const DISMISS_KEY = 'dm_intro_dismissed';
 const DISMISS_DAYS = 7;
@@ -21,6 +22,13 @@ const SUPPRESSED_ROUTES = [
   '/level-test',
   '/analyze',
   '/speaking',
+  // The practice pages (2026-12-26): the pill lay over the text and over the answer buttons.
+  '/listening',
+  '/reading',
+  '/podcasts',
+  '/vocabulary',
+  '/grammar',
+  '/level',
   '/schreiben',
   '/modelltest',
   // The course pages: on a phone the pill covered the button of the completion page and the certificate.
@@ -37,7 +45,8 @@ const SUPPRESSED_ROUTES = [
 ];
 
 /** True where the pill must not appear: the routes above, and every level page that can be locked. */
-export const introPillHidden = (pathname) => {
+export const introPillHidden = (pathname, noVideo = HIDE_INTRO_VIDEO) => {
+  if (noVideo) return true;
   const level = blockedLevelFrom(pathname);
   return SUPPRESSED_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))
     || Boolean(level && !isLevelFree(level));
