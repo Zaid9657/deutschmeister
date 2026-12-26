@@ -25,7 +25,7 @@ const DE = {
   'Your account is free. You pay for the course at checkout.': 'Ihr Konto ist kostenlos. Den Kurs bezahlen Sie auf der Bezahlseite.',
   'Free account · no credit card · no automatic charge when the trial ends': 'Kostenloses Konto · keine Kreditkarte · keine automatische Abbuchung am Ende der Testzeit',
   'Log in to buy this course': 'Melden Sie sich an, um diesen Kurs zu kaufen',
-  'Welcome Back': 'Willkommen zurück',
+  'Welcome back': 'Willkommen zurück',
   'You were signed out because you were inactive.': 'Sie wurden abgemeldet, weil Sie länger nicht aktiv waren.',
   'Password must be at least 6 characters': 'Das Passwort braucht mindestens 6 Zeichen',
   'An unexpected error occurred': 'Ein unerwarteter Fehler ist aufgetreten',

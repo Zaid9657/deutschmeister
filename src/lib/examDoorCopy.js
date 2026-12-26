@@ -3,9 +3,12 @@
 // figure comes from pricing.js or the curriculum handed in;
 // nothing here promises a result.
 import { courseForLevel, eur, deEur } from '../data/pricing.js';
-import { COURSE_CONTENTS } from '../data/courseContents.js';
+import { stationFor } from '../data/offers.js';
 import { PLAN_DAYS } from './examDoor.js';
 import { sayIn } from './uiLanguage.js';
+
+/** Checkpoints of every course A2.1 to B2.2, as its page says (offers.js planLine: "four checkpoints and a final test"). */
+const COURSE_CHECKPOINTS = 4;
 
 const code = (level) => String(level || '').toUpperCase();
 
@@ -60,27 +63,28 @@ export function packCopy(door, lang) {
   };
 }
 
-/** One line on what the level course holds. `curriculum` is given for a rebuilt course. */
+/**
+ * One line on what the level course holds, for all eight courses. The figures are the course's own size, from the
+ * place the course page reads it (offers.js STATIONS: chapters and units, or lessons, and checkpoints). It used to
+ * describe A2.1 to B2.2 as a library of grammar, reading and listening, which is not what a buyer gets.
+ * `curriculum` is the A1 course itself, where a page has it at hand; its count then wins.
+ */
 export function courseContentsLine(level, curriculum, lang) {
   const say = sayIn(lang);
   const c = code(level);
+  const plan = stationFor(level)?.plan;
+  if (!plan) return '';
   const days = courseForLevel(level)?.proDays;
   const tools = days
     ? say(` With ${days} days of AI Practice.`, ` Mit ${days} Tagen AI Practice.`, ` تشمل ${days} يومًا من أدوات الذكاء الاصطناعي.`)
     : '';
-  if (curriculum) {
-    const lessons = curriculum.lektionen.length;
-    const checks = curriculum.checkpoints.length;
-    return say(
-      `Teaches the level step by step: ${lessons} lessons, ${checks} checkpoints and the final test.`,
-      `Schritt für Schritt durch die Stufe: ${lessons} Lektionen, ${checks} Checkpoints und der Abschlusstest.`,
-      `تعلّمك المستوى خطوة بخطوة: ${lessons} درسًا و${checks} اختبارات مرحلية والاختبار النهائي.`,
-    ) + tools;
-  }
-  if (!COURSE_CONTENTS[level]) return tools.trim();
+  const checks = curriculum?.checkpoints.length ?? plan.checkpoints ?? COURSE_CHECKPOINTS;
+  const size = plan.units
+    ? say(`${plan.chapters} chapters with ${plan.units} units`, `${plan.chapters} Kapitel mit ${plan.units} Einheiten`, `${plan.chapters} فصلًا فيها ${plan.units} وحدة`)
+    : say(`${curriculum?.lektionen.length ?? plan.lessons} lessons`, `${curriculum?.lektionen.length ?? plan.lessons} Lektionen`, `${curriculum?.lektionen.length ?? plan.lessons} درسًا`);
   return say(
-    `The whole ${c} course: grammar with exercises, reading, listening and vocabulary.`,
-    `Der ganze Kurs ${c}: Grammatik mit Übungen, Lesen, Hören und Wortschatz.`,
-    `دورة ${c} كاملة: القواعد مع التمارين والقراءة والاستماع والمفردات.`,
+    `The whole ${c} course: ${size}, ${checks} checkpoints and a final test.`,
+    `Der ganze Kurs ${c}: ${size}, ${checks} Checkpoints und ein Abschlusstest.`,
+    `دورة ${c} كاملة: ${size}، و${checks} اختبارات مرحلية واختبار نهائي.`,
   ) + tools;
 }

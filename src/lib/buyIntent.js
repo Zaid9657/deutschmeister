@@ -47,6 +47,13 @@ export const clearBuyIntent = () => safeRemove(KEY);
 // once on entry, before rendering the form, not on every read: another tab
 // might choose a new course later. Bare /signup is the *purchase* hand-off
 // from CourseCheckout. Neither it nor a lesson's return path should be lost.
+// Every door that offers a free account in place of a purchase: the save asks, the quiet line beside a price, the AI
+// steps of a lesson, the level-test result. Written out, because this file runs before the app's own modules.
+const FREE_ACCOUNT_REFS = [
+  'save-progress-first', 'save-progress-recap', 'save-progress-home', 'save-progress-lock', 'save-letter',
+  'lesson-ai-explain', 'lesson-ai-writing', 'lesson-ai-speaking', 'lesson-ai-readaloud', 'level-test',
+];
+
 export function clearSupersededBuyIntent({ pathname, search }) {
   if (pathname !== '/signup' || !search) return;
   const params = new URLSearchParams(search);
@@ -64,7 +71,7 @@ export function clearSupersededBuyIntent({ pathname, search }) {
   if ((ref === 'home' && ['hero', 'nav'].includes(content))
     || (ref === 'ar-home' && ['steps', 'nav'].includes(content))
     || (['grammar', 'leitfaden'].includes(ref) && Boolean(content))
-    || ['save-progress-first', 'save-progress-recap', 'save-letter'].includes(ref)) {
+    || FREE_ACCOUNT_REFS.includes(ref)) {
     clearBuyIntent();
   }
 }
