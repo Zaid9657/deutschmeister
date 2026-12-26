@@ -1,3 +1,5 @@
+import StudentDesk from '../../components/lesson/StudentDesk.jsx';
+import { useCourseCursor, useSyncCursor } from '../../hooks/useCourseCursor.js';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
@@ -104,6 +106,7 @@ export function LessonPlayer(props) {
   if (!props.preview && loading) {
     return <PlayerLoading />;
   }
+  if (user && !props.preview) return <AccountRun key={user.id} owner={user.id} {...props} />;
   return <LessonRun key={user?.id || 'guest'} {...props} />;
 }
 
@@ -123,12 +126,19 @@ const START_WAIT_MS = 4000;
  * and the count are in (START_WAIT_MS at most for the two fetches); and from Start on the inputs are
  * frozen — a late answer is ignored (`started`) and LessonStages is built from what Start saw.
  */
-function LessonRun({ curriculum, lektion, pool, preview = false }) {
+function AccountRun({ owner, ...props }) {
+  const snapshot = useCourseCursor(owner, props.curriculum, props.lektion, props.pool);
+  if (snapshot === undefined) return <PlayerLoading />;
+  return <LessonRun {...props} accountRun={snapshot} />;
+}
+
+function LessonRun({ curriculum, lektion, pool, preview = false, accountRun }) {
   const { user } = useAuth();
   // The run this tab was in the middle of, if any (read once, on mount).
   // LessonPlayer waits for auth and remounts this run when the owner changes.
   const owner = user ? user.id : null;
-  const [resumed] = useState(() => (preview ? null : readRun(curriculum.level, lektion.id, Date.now(), owner, lektion.flow || 'legacy')));
+  const [localRun] = useState(() => (preview ? null : readRun(curriculum.level, lektion.id, Date.now(), owner, lektion.flow || 'legacy')));
+  const resumed = accountRun === undefined ? localRun : accountRun;
   // The DRAW attempt, derived from how often this learner has already finished
   // this Lektion — never a constant. It was `useState(1)` with no setter, which
   // meant the repeat that the standard makes the remediation path handed back
@@ -228,6 +238,11 @@ function LessonRun({ curriculum, lektion, pool, preview = false }) {
 
   // A visitor's free Lektion: free, no account, and how many days this browser keeps the place (runState.js).
   const freeDays = !user && lektion.nr <= freeLektionen(curriculum.level) ? RUN_MAX_AGE_MS / 86400000 : 0;
+  if (!introDone && owner && !preview) {
+    return <StudentDesk curriculum={curriculum} lektion={lektion} restricted>
+      <IntroStage curriculum={curriculum} lektion={lektion} ready={ready} freeDays={freeDays} onStart={start} />
+    </StudentDesk>;
+  }
   if (!introDone) {
     return <IntroStage curriculum={curriculum} lektion={lektion} ready={ready} freeDays={freeDays} onStart={start} />;
   }
@@ -468,16 +483,18 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
   // a "back to the lesson" bar on every later page of the visit (2026-12-26).
   const atRecap = stage?.kind === 'recap';
   useEffect(() => { clearCourseContext(); }, [atRecap]);
+  const [cursorStatus, updateCursor] = useSyncCursor(preview ? null : owner, curriculum.level, lektion.id, startWrite, saved || atRecap);
 
   useEffect(() => {
     if (preview || !stage) return;
     if (saved || stage.kind === 'recap') { clearRun(curriculum.level, lektion.id, owner); return; }
-    saveRun(curriculum.level, lektion.id, packRun({
+    const kept = saveRun(curriculum.level, lektion.id, packRun({
       flow: lektion.flow || 'legacy', stageCounts: stageItemCounts(stages), sceneReadAloud, soundReadAloud, fluencyReadAloud,
       pretestRecall: stage.kind === 'pretest' && pretestRecall,
       runId, stageKey: stage.key, stageIndex, itemIndex, attempt, attempts, misses, requeued, combo, dueCards, skills, readAloud, check: checkRun,
     }), owner);
-  }, [pretestRecall, preview, saved, stage, stageIndex, itemIndex, attempt, attempts, misses, requeued, combo, dueCards, skills, readAloud, checkRun, curriculum.level, lektion.id, lektion.flow, sceneReadAloud, soundReadAloud, fluencyReadAloud, runId, owner, stages]);
+    updateCursor(kept);
+  }, [updateCursor, pretestRecall, preview, saved, stage, stageIndex, itemIndex, attempt, attempts, misses, requeued, combo, dueCards, skills, readAloud, checkRun, curriculum.level, lektion.id, lektion.flow, sceneReadAloud, soundReadAloud, fluencyReadAloud, runId, owner, stages]);
 
   // Where learners stop: each stage once per run (a resumed run re-reports the stage it reopens on).
   // Not while a part's pause screen (or the save ask in its place) covers it: a learner who stops
@@ -735,14 +752,7 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
   const guidedScene = stage.kind === 'scene';
   const step = stageIndex + (guidedScene ? itemIndex / (stage.chunks.length * SCENE_PHASES.length) : ITEM_STAGES.has(stage.kind) ? itemIndex / Math.max(items.length, 1) : 0) + 1;
 
-  return (
-    <div className="min-h-screen bg-paper font-body text-ink">
-      <div className="mx-auto max-w-2xl px-4 pb-6 pt-6 sm:pb-10 sm:pt-10">
-        {migrationAt === `${stageIndex}:${itemIndex}` && <div role="status" className="mb-4 text-sm text-graphite">
-          <p>{t(`run.flow.${migration.status}`, lang)}</p>
-          <FeedbackArabicHelp keys={[`run.flow.${migration.status}`]} />
-        </div>}
-        {/* One header for every stage; the scenes had a dark one of their own (2026-12-26). */}
+  const header = (
         <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2">
           <Link
             to={courseHome(curriculum.level)}
@@ -760,11 +770,24 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
           {/* Last in the row: at phone width it is the chip that wraps, never the language switch. */}
           <ComboChip combo={combo} />
         </div>
+  );
+  const activity = <>
+        {migrationAt === `${stageIndex}:${itemIndex}` && <div role="status" className="mb-4 text-sm text-graphite">
+          <p>{t(`run.flow.${migration.status}`, lang)}</p>
+          <FeedbackArabicHelp keys={[`run.flow.${migration.status}`]} />
+        </div>}
         {awayAt === `${stageIndex}:${itemIndex}` && <OtterSays lektionId={lektion.id} className="mb-4">{t('otter.back', lang)}</OtterSays>}
         <div ref={bodyRef}>{body}</div>
-      </div>
-    </div>
+  </>;
+  if (owner && !preview) return (
+    <StudentDesk curriculum={curriculum} lektion={lektion} stage={stage} status={saved || atRecap ? '' : cursorStatus}
+      progress={header} restricted={!!pause || ['check','pretest','requeue'].includes(stage.kind)}>
+      {activity}
+    </StudentDesk>
   );
+  return <div className="min-h-screen bg-paper font-body text-ink">
+    <div className="mx-auto max-w-2xl px-4 pb-6 pt-6 sm:pb-10 sm:pt-10">{header}{activity}</div>
+  </div>;
 }
 
 /**

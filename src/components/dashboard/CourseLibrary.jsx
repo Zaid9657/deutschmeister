@@ -1,4 +1,4 @@
-import { ArrowRight, Languages } from 'lucide-react';
+import { ArrowRight, Bookmark, Languages, Map as MapIcon } from 'lucide-react';
 import { courseGuide } from '../../data/courseGuide.js';
 import { outlines } from '../../data/courseOutlines.js';
 import { courseDestination } from '../../lib/courseLibrary.js';
@@ -27,8 +27,13 @@ export default function CourseLibrary({ library, courseSeat, onSelect, primary, 
   const code = level.toUpperCase();
   const ar = lang === 'ar';
   const destination = courseDestination(level, courseSeat) + (ar && edition ? '&ui=ar' : '');
+  // Only the protected edition knows its own map. Standalone learners
+  // have the spaced review queue and their course plan in the app.
+  const shortcut = edition
+    ? destination + '#/learn/' + level.replace('.', '') + '/00/plan'
+    : '/course/' + level + '/review' + (ar ? '?ui=ar' : '');
   return (
-    <section className="dm-library learn" aria-labelledby="library-title">
+    <section className="dm-library learn" dir={ar ? 'rtl' : 'ltr'} aria-labelledby="library-title">
       <div className="top flex-wrap">
         <h1 className="library-heading" id="library-title">{say('My courses', 'Meine Kurse')}</h1>
         <div className="helper flex-wrap">
@@ -47,7 +52,7 @@ export default function CourseLibrary({ library, courseSeat, onSelect, primary, 
           <figure key={level}>
             <img src={'/art/scenes/' + guide.scene + '-800.webp'} alt={say(guide.alt, pictureDe[level])} />
             <details className="phrase">
-              <summary title={say('Show English translation', 'Englische Übersetzung zeigen')}><span lang="de">{guide.say}</span>
+              <summary title={say('Show English translation', 'Englische Übersetzung zeigen')}><span lang="de" dir="ltr">{guide.say}</span>
                 <span className="sr-only">{say('English translation', 'Englische Übersetzung')}</span><Languages aria-hidden="true" /></summary>
               <span className="translation" lang={lang === 'de' ? 'en' : undefined}>{guide.en}</span>
             </details>
@@ -63,13 +68,17 @@ export default function CourseLibrary({ library, courseSeat, onSelect, primary, 
                   {edition ? editionAction(level, place, say) : primary.label}<ArrowRight aria-hidden="true" />
                 </Button>
                 {!edition && secondary}
+                {(edition || primary.kind !== 'review') && <a href={shortcut} className="study-shortcut">
+                  {edition ? <><MapIcon aria-hidden="true" />{say('To the course plan', 'Zum Kursplan')}</>
+                    : <><Bookmark aria-hidden="true" />{say('Review', 'Wiederholen')}</>}
+                </a>}
               </div>
               {/* Under the button, so a number that arrives after a change of course moves no button. */}
               {edition && place?.finished && <p data-units-finished={place.finished} className="max-[620px]:!mt-3 text-[0.9375rem] font-bold text-siegel-deep">{say(`${place.finished} of ${place.total} units finished`, `${place.finished} von ${place.total} Einheiten fertig`)}</p>}
             </div>
             {edition && outline && <details className="syllabus" key={'chapters-' + level}>
               <summary>{say(`${outline.lessons.length} chapters · ${outline.units} units`, `${outline.lessons.length} Kapitel · ${outline.units} Einheiten`)}</summary>
-              <ol lang="de">{outline.lessons.map(name => <li key={name}>{name}</li>)}</ol>
+              <ol lang="de" dir="ltr">{outline.lessons.map(name => <li key={name}>{name}</li>)}</ol>
             </details>}
           </div>
         </article>

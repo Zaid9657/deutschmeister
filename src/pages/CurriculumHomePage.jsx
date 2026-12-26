@@ -18,6 +18,8 @@ import { isLevelFree, freeLektionen } from '../config/freeTier.js';
 import { hasLocalProgress, localDoneIds, mergeLocalProgress } from '../lib/course/localProgress.js';
 import { flushOutbox } from '../lib/course/syncOutbox.js';
 import { latestRun } from '../lib/lesson/runState.js';
+import { readCourseCursor } from '../services/courseCursor.js';
+import { guidedResume } from '../lib/course/resume.js';
 import { onlyFinalTestOpen, reconcileLevelTest } from '../lib/course/levelTestReconcile.js';
 import { clearReturnPath } from '../lib/returnPath.js';
 import ExamDatePlan from '../components/course/ExamDatePlan.jsx';
@@ -129,7 +131,7 @@ const KIND_ICON = { lektion: BookOpen, checkpoint: ClipboardCheck, leveltest: Tr
 const SWAY = [0, 0.6, 1, 0.6, 0, -0.6, -1, -0.6];
 
 export default function CurriculumHomePage({ curriculum }) {
-  const { user } = useAuth();
+  const { user, loading: authLoading = true } = useAuth();
   const [lang] = useLessonLang();
   useScreenTitle(null, lang); // SEO below carries the title
   const de = lang === 'de';
@@ -153,11 +155,17 @@ export default function CurriculumHomePage({ curriculum }) {
   // A visitor's progress is synchronous (localStorage), so their FIRST render is already final.
   // It used to wait for an effect: the 2,585 px welcome panel then appeared after first paint and
   // pushed the whole path down — CLS 0.365 on a cold mobile load (2026-10 measurement).
-  const [done, setDone] = useState(() => (user ? new Set() : localDoneIds(curriculum.level)));
-  const [loaded, setLoaded] = useState(() => !user);
-  const [streak, setStreak] = useState(0);
+  const owner = user?.id;
+  const scope = level + '/' + (owner || 'guest');
+  // Account changes in another tab must not carry over this learner's numbers.
+  const [progress, setDone] = useState(() => user ? null : { scope, ids: localDoneIds(curriculum.level) });
+  const loaded = progress?.scope === scope;
+  const done = useMemo(() => loaded ? progress.ids : new Set(), [loaded, progress]);
+  const [stats, setStats] = useState(null);
+  const activityStreak = stats?.scope === scope ? stats.streak : 0;
   // Cards due today. Review leads the home, ahead of the next session (Wave 1, Codex review).
-  const [reviewDue, setReviewDue] = useState(0);
+  const [reviews, setReviews] = useState(null);
+  const reviewDue = reviews?.scope === scope ? reviews.due : 0;
   const [openChapter, setOpenChapter] = useState(null);
   // The step an owner tapped ahead of the order: one question is asked under it (id), nothing is closed.
   const [ask, setAsk] = useState(null);
@@ -175,16 +183,32 @@ export default function CurriculumHomePage({ curriculum }) {
     return node.minutes ? ` · ${node.minutes} min` : '';
   };
   // A Lektion left half-way (runState.js keeps it 7 days): offered by name, so stopping is never losing.
-  const [unfinished] = useState(() => {
-    const run = latestRun(curriculum.level, curriculum.lektionen.map((l) => l.id), Date.now(), user ? user.id : null, Object.fromEntries(curriculum.lektionen.map((l) => [l.id, l.flow || 'legacy'])));
-    return run ? curriculum.lektionen.find((l) => l.id === run.lektionId) || null : null;
-  });
+  const [bookmark, setBookmark] = useState(null);
+  useEffect(() => {
+    if (!owner || authLoading) return;
+    let live = true;
+    readCourseCursor(owner, level).then(cursor => {
+      if (live) setBookmark({ scope, cursor });
+    });
+    return () => { live = false; };
+  }, [owner, authLoading, level, scope]);
+  const fullCourse = Boolean(hasFullCourse?.(level));
+  const unfinished = useMemo(() => {
+    if (owner) return loaded && guidedResume({
+      owner, level, fullCourse, doneIds: done,
+      evidence: bookmark?.scope === scope ? bookmark : null,
+    })?.lesson;
+    const lessons = curriculum.lektionen;
+    const flows = Object.fromEntries(lessons.map(l => [l.id, l.flow || 'legacy']));
+    const run = latestRun(level, lessons.map(l => l.id), Date.now(), null, flows);
+    return lessons.find(l => l.id === run?.lektionId);
+  }, [owner, loaded, level, fullCourse, done, bookmark, scope, curriculum]);
 
   useEffect(() => {
     // Signed out: the only progress that can exist is local (a free Lektion
     // finished before sign-up). Render it, so the path a visitor walked is
     // still visibly theirs.
-    if (!user) { setDone(localDoneIds(level)); setLoaded(true); return; }
+    if (!user) { setDone({ scope, ids: localDoneIds(level) }); return; }
     let cancelled = false;
     const load = () => {
       getProgramProgress(user.id, programKey)
@@ -203,14 +227,14 @@ export default function CurriculumHomePage({ curriculum }) {
           const fixed = await reconcileCheckpoints(user.id, curriculum, set);
           return fixed.length ? new Set([...set, ...fixed]) : set;
         })
-        .then((set) => { if (!cancelled) { setDone(set); setLoaded(true); } });
+        .then((set) => { if (!cancelled) setDone({ scope, ids: set }); });
       loadDashboardStats(user.id)
-        .then((s) => { if (!cancelled && s) setStreak(s.streakForgiving ?? s.streak ?? 0); })
+        .then((s) => { if (!cancelled && s) setStats({ scope, streak: s.streakForgiving ?? s.streak ?? 0 }); })
         .catch(() => {});
       // On demand: reviewService pulls the pool rules, which the home chunk otherwise never needs.
       import('../services/reviewService.js')
         .then(({ fetchReviewCounts }) => fetchReviewCounts(user.id, level))
-        .then((c) => { if (!cancelled) setReviewDue(c.due || 0); })
+        .then((c) => { if (!cancelled) setReviews({ scope, due: c.due || 0 }); })
         .catch(() => {});
     };
     // Merge first when there is something local to merge, and send any finished
@@ -229,7 +253,7 @@ export default function CurriculumHomePage({ curriculum }) {
       cancelled = true;
       window.removeEventListener('online', onOnline);
     };
-  }, [user, programKey, level, curriculum, path]);
+  }, [user, programKey, level, curriculum, path, scope]);
 
   // The recap's save-progress card remembered this page for the sign-up round
   // trip (src/lib/returnPath.js); signed in and here, that is done.
@@ -257,6 +281,8 @@ export default function CurriculumHomePage({ curriculum }) {
   // The course the test pointed at, for the sentence that says so: it must not end at a purchase that does not fit.
   const placedStation = placedAbove(profile?.current_level, level) ? stationFor(profile.current_level) : null;
   const firstScene = level === 'a1.1' && current?.kind === 'lektion' && current.nr === 1 && !resumeCurrent;
+  // A visit counts for activity, but the day-one card congratulates a finished lesson.
+  const streak = activityStreak === 1 && !doneCount ? 0 : activityStreak;
   const fresh = loaded && doneCount === 0;
   // A checkpoint's stored name is German ("Checkpoint 1: Lektion 1–3"); the English page says "Lessons".
   const titleOf = (node) => (!de && node.kind === 'checkpoint' ? node.title.replace(/^(Checkpoint \d+): Lektion /, '$1: Lessons ') : node.title);
@@ -281,10 +307,18 @@ export default function CurriculumHomePage({ curriculum }) {
       {/* pt-20: the navbar is fixed (h-16); with py-8 it covered the language toggle and the course chip. */}
       <div className="mx-auto max-w-2xl px-4 pt-20 pb-8 sm:pt-24 sm:pb-12">
         <EditionLink />
-        <div className="mb-4 flex justify-end"><LangToggle /></div>
-        <header className="relative mb-8 overflow-hidden rounded-clay">
+        {!user && <div className="mb-4 flex justify-end"><LangToggle /></div>}
+        <header className="relative mb-8 overflow-hidden rounded-clay border border-rule">
           <Aurora />
-          <div className="relative px-2 py-4">
+          {user && <div className="relative flex flex-wrap items-center justify-between gap-2 bg-siegel-deep px-4 py-3 text-white">
+            <div className="flex flex-wrap items-center gap-2 text-sm font-bold">
+              <Compass className="h-5 w-5" aria-hidden="true" />
+              {sayIn(uiLanguage(lang))('Course progress', 'Kursfortschritt', 'تقدّمي')}
+              {loaded && <bdi className="font-data">{doneCount} / {path.length}</bdi>}
+            </div>
+            <LangToggle />
+          </div>}
+          <div className="relative p-4 sm:p-6">
             <Reveal>
               <Chip tone="label" className="!text-xs">{curriculum.code} · {de ? 'Kurs' : 'Course'}</Chip>
             </Reveal>
@@ -326,7 +360,7 @@ export default function CurriculumHomePage({ curriculum }) {
                     ) : (() => { const I = KIND_ICON[current.kind]; return <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-siegel-wash text-siegel"><I className="h-5 w-5" /></span>; })()}
                     <div className="min-w-0">
                       <p className="font-data text-xs font-bold uppercase tracking-[0.13em] text-graphite">{`${resumeCurrent ? (de ? 'Hier fortsetzen' : 'Pick up where you stopped') : doneCount === 0 ? (de ? 'Hier starten' : 'Start here') : (de ? 'Als Nächstes' : 'Up next')} · ${firstOpenIndex + 1} ${de ? 'von' : 'of'} ${path.length}`}</p>
-                      <p className="truncate font-bold text-ink">{titleOf(current)}</p>
+                      <p className="break-words font-bold text-ink">{titleOf(current)}</p>
                       {firstScene && <p className="my-1 max-w-[48ch] text-sm leading-relaxed text-graphite">
                         {de ? 'Ana ist neu in Bremen. Hören Sie, wie sie sich vorstellt. Dann sagen Sie Ihren eigenen Namen.'
                           : 'It’s Ana’s first day in Bremen. Listen to her introduce herself, then say your own name.'}
@@ -395,7 +429,7 @@ export default function CurriculumHomePage({ curriculum }) {
                   items={canDoList(curriculum, done, checksShown())}
                   checkpointsPassed={curriculum.checkpoints.filter((cp) => done.has(cp.id)).length}
                   checkpointsTotal={curriculum.checkpoints.length}
-                  streak={streak}
+                  streak={activityStreak}
                 />
               </Reveal>
             )}

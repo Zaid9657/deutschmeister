@@ -122,7 +122,10 @@ test('Wiederholen with nothing due shows one card that names the next review dat
   const effect = page.slice(page.indexOf('fetchDueCards(user.id, curriculum.level, 12)'), page.indexOf('return () => { cancelled = true; };', page.indexOf('fetchDueCards(user.id, curriculum.level, 12)')));
   assert.match(effect, /if \(!due\.length\) \{\s*fetchNextDueAt\(user\.id, curriculum\.level\)\.then\(\(at\) => \{ if \(!cancelled\) setNextDueAt\(at\); \}\);/, 'the empty deck asks when the next card comes back');
   const empty = page.slice(page.indexOf('cards.length === 0 && ('), page.indexOf('{card && content && !done && ('));
-  assert.match(empty, /\{user && \(\s*<p[^>]*>\s*\{nextOn \? t\('review\.nextOn', lang, \{ date: nextOn \}\) : t\('review\.newCards', lang\)\}/, 'signed in: the date, or that new cards come with the next lesson');
+  assert.match(empty, /\{user && \(\s*<p[^>]*>\s*\{nextReview\}/, 'signed-in learners get the next review message');
+  const message = page.slice(page.indexOf('const nextReview ='), page.indexOf(';', page.indexOf('const nextReview =')));
+  assert.match(message, /nextOn\s*\? ar \? .*nextOn.* : t\('review\.nextOn', lang, \{ date: nextOn \}\)/);
+  assert.match(message, /: ar \? 'تظهر بطاقات جديدة عند إكمال درس.' : t\('review\.newCards', lang\)/);
   assert.match(empty, /t\(user \? 'review\.nothingDue' : 'review\.signIn', lang\)/, 'signed out: the sign-in card only');
 });
 
