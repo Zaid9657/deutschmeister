@@ -1,6 +1,7 @@
 import { packRun, unpackRun, stageItemCounts } from './runState.js';
 import { buildLesson } from './buildLesson.js';
 import { requeueFor, unservableIds } from './requeue.js';
+import { politeCaseItem } from '../../data/lessonPools/quality.js';
 import { groupWords } from './wortfeldPacing.js';
 
 // Sync identifiers and learning results only. Never send item bodies, typed answers,
@@ -43,7 +44,20 @@ export function expandCursor(row, { curriculum, lektion, pool, cardIndex }, now 
   const { stages } = buildLesson({ curriculum, lektion, pool, dueCards, attempt: run.attempt });
   const stage = stages[run.stageIndex];
   if (!stage || run.stageKey !== stage.key || stage.kind === 'recap') return null;
-  const items = new Map(stages.flatMap(s => s.items || s.lines || []).map(i => [i.id, i]));
+  // Dictation and writing construct their graded items inside the React
+  // screens. Recreate those identities here, from the current lesson only.
+  const items = new Map(stages.flatMap(s => s.items || []).map(i => [i.id, i]));
+  for (const line of stages.find(s => s.kind === 'dictation')?.lines || []) {
+    const id = 'dictation-' + line.index;
+    const model = { answer: line.de, accepted: [line.de] };
+    items.set(id, { id, topic: 'hoeren', kind: 'dictation', stage: 'dictation', type: 'dictation',
+      lineIndex: line.index, ...model, caseSensitive: politeCaseItem(model) });
+  }
+  const writing = stages.find(s => s.kind === 'writing');
+  if (writing) {
+    const id = 'schreiben-' + (writing.schreiben.taskKey || writing.key);
+    items.set(id, { id, stage: 'writing' });
+  }
   const misses = run.misses.map(({ id, pairs }) => {
     const item = items.get(id);
     if (!item || !pairs?.length || !item.pairs) return item;

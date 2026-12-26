@@ -57,3 +57,29 @@ test('sync omits drafts, transcripts, card text and lesson bodies', () => {
   assert.doesNotMatch(JSON.stringify(row), /PRIVATE/);
   assert.equal(row.resume_cursor.readAloud[1].attempts, 2);
 });
+
+test('warm-up, missed dictation and writing resume with the same retry and no answer text', () => {
+  const level = 'a1.1';
+  const curriculum = curriculumFor(level);
+  const lektion = curriculum.lektionen[0];
+  const pool = JSON.parse(readFileSync('src/data/lessonPools/a11.json')).items;
+  const dueCards = [{ cardKey: 'word', step: 2, front: 'Hello', back: 'Hallo' }];
+  const ctx = { curriculum, lektion, pool, cardIndex: new Map([['word', { front: 'Hello', back: 'Hallo' }]]) };
+  const { stages } = buildLesson({ ...ctx, attempt: 1, dueCards });
+  const line = stages.find(s => s.kind === 'dictation').lines[0];
+  const id = 'dictation-' + line.index;
+  const writing = 'schreiben-' + (lektion.schreiben.taskKey || 'writing');
+  const run = { flow: lektion.flow, stageKey: 'requeue', stageIndex: stages.findIndex(s => s.kind === 'requeue'),
+    stageCounts: stageItemCounts(stages), savedAt: now, dueCards,
+    attempts: [{ stage: 'dictation', itemId: id, correct: false }, { stage: 'writing', itemId: writing, correct: false }],
+    misses: [{ id, answer: line.de }, { id: writing, stage: 'writing' }], requeued: [{ id: id + '~retry' }] };
+  const row = { level, lektion_id: lektion.id, ...server(run) };
+  assert.ok(!JSON.stringify(row).includes(line.de));
+  const restored = expandCursor(row, ctx, now);
+  assert.deepEqual(restored?.dueCards, dueCards);
+  assert.equal(restored.requeued[0].answer, line.de);
+  assert.equal(restored.requeued[0].lineIndex, line.index);
+  assert.equal(restored.misses[1].stage, 'writing');
+  row.resume_cursor.requeued[0] = 'obsolete';
+  assert.equal(expandCursor(row, ctx, now), null);
+});
