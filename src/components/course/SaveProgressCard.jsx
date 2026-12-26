@@ -24,6 +24,9 @@ import { coursePath as coursePathOf, rememberPlace, saveProgressSignupHref } fro
 // signed up from here landed on /dashboard. The login link keeps `state.from`,
 // which LoginPage honours.
 //
+// On the recap this card stands under the course offer, which carries the one filled button
+// (2026-12-26): its own button is the quiet one.
+//
 // Copy comes from the lesson string table in the chrome language (English by
 // default, Deutsch-Modus on the toggle) — the card sits on the recap screen.
 
@@ -32,7 +35,7 @@ export default function SaveProgressCard({ level }) {
   const coursePath = coursePathOf(level);
 
   return (
-    <Card raised edge="siegel" className="mt-4 p-5">
+    <Card className="mt-5 p-5">
       <div className="flex items-start gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-siegel-wash text-siegel">
           <Save className="h-5 w-5" aria-hidden="true" />
@@ -43,7 +46,7 @@ export default function SaveProgressCard({ level }) {
             {t('save.body', lang)}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <Button href={saveProgressSignupHref({ door: 'recap', level })} onClick={() => rememberPlace({ level })} variant="primary" size="md">
+            <Button href={saveProgressSignupHref({ door: 'recap', level })} onClick={() => rememberPlace({ level })} variant="secondary" size="md">
               {t('save.cta', lang)}
             </Button>
             <Link
