@@ -22,3 +22,20 @@ test('rehearsal points to the actual Arabic button and keeps the German role unc
   assert.match(ar('Dr Demir’s dental practice, Lorenz speaking. Good morning!'), /عيادة/);
   assert.equal(ar('Zahnarztpraxis Dr. Demir'), 'Zahnarztpraxis Dr. Demir');
 });
+
+test('split button quotes translate and restore without replacing any siblings', async t => {
+  const { localizePlayer } = await import('../src/lib/course/playerArabic.js');
+  const before = globalThis.MutationObserver;
+  t.after(()=>{ globalThis.MutationObserver = before; });
+  globalThis.MutationObserver = class { observe() {} disconnect() {} };
+  const el = { nodeType:1, dataset:{}, closest:()=>null, matches:()=>false,
+    contains:()=>true, getAttribute:()=>null, querySelectorAll:()=>[], childNodes:[] };
+  const quoted = {...el, textContent:'«I said it»'};
+  quoted.closest=()=>quoted;
+  quoted.childNodes = ['«','I said it','»'].map(data=>({data,nodeType:3,parentElement:quoted}));
+  const root = {...el,childNodes:[quoted], querySelectorAll:s=>s.includes('bdi')?[quoted]:[]};
+  const undo = localizePlayer(root);
+  assert.deepEqual(quoted.childNodes.map(n=>n.data),['«','نطقتُ الجملة','»']);
+  undo();
+  assert.deepEqual(quoted.childNodes.map(n=>n.data),['«','I said it','»']);
+});

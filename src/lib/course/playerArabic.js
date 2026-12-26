@@ -278,8 +278,12 @@ export function localizePlayer(root) {
   function helpLabels() {
     if (!root.querySelectorAll) return;
     for (const label of root.querySelectorAll('p[lang=ar] bdi,details[lang=ar] bdi')) {
-      if (label.childNodes.length === 1 && /^(«I said it»|«Continue»)$/.test(label.textContent.trim())) {
-        apply(label.firstChild,'',label.textContent,false);
+      if (!/^(«I said it»|«Continue»)$/.test(label.textContent.trim())) continue;
+      // The engine can render guillemets and button copy as three separate siblings.
+      for (const node of label.childNodes) {
+        if (node.nodeType === 3 && /^(«?(?:I said it|Continue)»?)$/.test(node.data.trim())) {
+          apply(node,'',node.data,false);
+        }
       }
     }
   }
