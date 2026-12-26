@@ -65,12 +65,37 @@ export const lektionPath = (level, nr) => `/course/${String(level || '').toLower
 /** The course home a finished Lektion returns to. */
 export const coursePath = (level) => `/course/${String(level || '').toLowerCase()}`;
 
-/** The signup door of the ask: `door` is 'first' or 'recap'. */
-export function saveProgressSignupHref({ door, level, lektionNr = null }) {
-  const params = new URLSearchParams({ ref: SAVE_PROGRESS_DOORS[door] || SAVE_PROGRESS_DOORS.first, utm_medium: 'onsite' });
+/** The doors beside the four AI steps of a Lektion (FreeAccountNote.jsx, 2026-12-26), as they appear in acquisition_last_source. */
+export const LESSON_AI_DOORS = Object.freeze({
+  explain: 'lesson-ai-explain',
+  writing: 'lesson-ai-writing',
+  speaking: 'lesson-ai-speaking',
+  readaloud: 'lesson-ai-readaloud',
+});
+
+/** The quiet free-account line beside a purchase (KeepProgressLink.jsx, 2026-12-26): on the course home and on the lock. */
+export const KEEP_PROGRESS_DOORS = Object.freeze({ home: 'save-progress-home', lock: 'save-progress-lock' });
+
+const signupDoor = (ref, level, lektionNr) => {
+  const params = new URLSearchParams({ ref, utm_medium: 'onsite' });
   const lv = String(level || '').toLowerCase();
   if (lv) params.set('utm_content', lektionNr ? `${lv}-l${lektionNr}` : lv);
   return `/signup?${params}`;
+};
+
+/** The signup door of the ask: `door` is 'first' or 'recap'. */
+export const saveProgressSignupHref = ({ door, level, lektionNr = null }) => signupDoor(SAVE_PROGRESS_DOORS[door] || SAVE_PROGRESS_DOORS.first, level, lektionNr);
+
+/** The signup door beside an AI step: `door` is a key of LESSON_AI_DOORS. */
+export const lessonAiSignupHref = ({ door, level, lektionNr = null }) => signupDoor(LESSON_AI_DOORS[door], level, lektionNr);
+
+/** The signup door of the quiet line beside a purchase: `door` is a key of KEEP_PROGRESS_DOORS. */
+export const keepProgressSignupHref = ({ door, level }) => signupDoor(KEEP_PROGRESS_DOORS[door], level, null);
+
+/** { level, lektionId, lektionNr } of a Lektion's id ('a1.1-l01'), for rememberPlace and the doors; null for anything else. */
+export function placeOfLektion(lektionId) {
+  const m = /^([ab][12]\.[12])-l(\d+)$/.exec(String(lektionId || ''));
+  return m ? { level: m[1], lektionId: m[0], lektionNr: Number(m[2]) } : null;
 }
 
 /**
