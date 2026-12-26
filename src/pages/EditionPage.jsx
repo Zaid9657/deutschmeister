@@ -1,3 +1,4 @@
+import PlayerGuide from '../components/course/PlayerGuide.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
@@ -22,29 +23,29 @@ function NoCourse({ level, email, owned, onLogin, say }) {
   const again = '/course/edition' + (level && '?level=' + level);
   return <section data-no-course={owned ? 'closed' : 'none'} className="mx-auto max-w-lg px-5 py-12 text-center">
     <h1 className="font-display text-3xl font-semibold leading-tight text-siegel-deep">
-      {owned ? say(`We can’t open your ${code} course right now.`, `Ihr Kurs ${code} lässt sich gerade nicht öffnen.`)
-        : level ? say(`This account has no ${code} course.`, `Zu diesem Konto gehört kein Kurs ${code}.`)
-          : say('This account can’t open this page.', 'Dieses Konto kann diese Seite nicht öffnen.')}
+      {owned ? say(`We can’t open your ${code} course right now.`, `Ihr Kurs ${code} lässt sich gerade nicht öffnen.`, `يتعذّر فتح دورتك ${code} حاليًا.`)
+        : level ? say(`This account has no ${code} course.`, `Zu diesem Konto gehört kein Kurs ${code}.`, `دورة ${code} غير متاحة لهذا الحساب.`)
+          : say('This account can’t open this page.', 'Dieses Konto kann diese Seite nicht öffnen.', 'لا يملك هذا الحساب صلاحية فتح الصفحة.')}
     </h1>
     {owned && <p className="mt-3 text-graphite">{say('Please try again. If it stays closed, write to us. We will look at your account.',
-      'Bitte versuchen Sie es noch einmal. Bleibt der Kurs geschlossen, schreiben Sie uns. Wir sehen uns Ihr Konto an.')}</p>}
-    {!owned && email && <p className="mt-3 text-graphite">{say('You are logged in as', 'Sie sind angemeldet als')}{' '}
+      'Bitte versuchen Sie es noch einmal. Bleibt der Kurs geschlossen, schreiben Sie uns. Wir sehen uns Ihr Konto an.', 'حاول مجددًا. إذا استمرّت المشكلة، راسلنا لنراجع حسابك.')}</p>}
+    {!owned && email && <p className="mt-3 text-graphite">{say('You are logged in as', 'Sie sind angemeldet als', 'سجّلت الدخول باستخدام')}{' '}
       <bdi dir="ltr" translate="no" className="ph-no-capture font-bold [overflow-wrap:anywhere]">{email}</bdi></p>}
     <div className="mt-7 flex flex-col items-stretch gap-2">
-      {owned ? <Button href={again}>{say('Try again', 'Noch einmal versuchen')}</Button>
-        : level ? <Button href={'/courses/' + level.replace('.', '-') + '/'}>{say(`See the ${code} course`, `Kurs ${code} ansehen`)}</Button>
-          : <Button href="/dashboard">{say('My courses', 'Meine Kurse')}</Button>}
+      {owned ? <Button href={again}>{say('Try again', 'Noch einmal versuchen', 'حاول مرة أخرى')}</Button>
+        : level ? <Button href={'/courses/' + level.replace('.', '-') + '/'}>{say(`See the ${code} course`, `Kurs ${code} ansehen`, `استعرض دورة ${code}`)}</Button>
+          : <Button href="/dashboard">{say('My courses', 'Meine Kurse', 'دوراتي')}</Button>}
       {!owned && firstPartOf(level) && <Button variant="secondary" href={firstPartHref(level)}>{say('Try the first part free', 'Ersten Teil kostenlos testen', 'جرّب الجزء الأول مجانًا')}</Button>}
-      {!owned && <Button variant="secondary" onClick={onLogin}>{say('Bought with another email? Log in again', 'Mit anderer E-Mail gekauft? Neu anmelden')}</Button>}
-      <a className={quiet} href={SUPPORT_LINK.href}>{say('Help', 'Hilfe')}</a>
+      {!owned && <Button variant="secondary" onClick={onLogin}>{say('Bought with another email? Log in again', 'Mit anderer E-Mail gekauft? Neu anmelden', 'اشتريت ببريد آخر؟ سجّل الدخول مجددًا')}</Button>}
+      <a className={quiet} href={SUPPORT_LINK.href}>{say('Help', 'Hilfe', 'مساعدة')}</a>
     </div>
   </section>;
 }
 
 const SAVE = {
-  saving: ['Saving…', 'Wird gespeichert…'],
-  saved: ['Place saved', 'Lernstand gespeichert'],
-  retry: ['Not saved yet · Retrying', 'Noch nicht gespeichert · Neuer Versuch läuft'],
+  saving: ['Saving…', 'Wird gespeichert…', 'جارٍ الحفظ…'],
+  saved: ['Place saved', 'Lernstand gespeichert', 'حُفظ تقدّمك'],
+  retry: ['Not saved yet · Retrying', 'Noch nicht gespeichert · Neuer Versuch läuft', 'لم يُحفظ التقدّم بعد · نعيد المحاولة'],
 };
 
 function Player({ id, level, email, onLogin }) {
@@ -56,8 +57,10 @@ function Player({ id, level, email, onLogin }) {
   const [save, setSave] = useState('');
   // The words around the lesson follow the DE / EN switch inside it. The Arabic
   // website keeps them in Arabic; the lesson itself stays as it was written.
+  const [reading, setReading] = useState(lang);
   const [lessonLang, setLessonLang] = useState(() => lessonStartLang(lang));
-  const frame = sayIn(lang === 'ar' ? 'ar' : lessonLang);
+  const frameLang = lessonLang === 'de' ? 'de' : reading === 'ar' ? 'ar' : 'en';
+  const frame = sayIn(frameLang);
   const site = useRef(lang);
   useEffect(() => {
     const folder = courseFolder(level);
@@ -155,18 +158,19 @@ function Player({ id, level, email, onLogin }) {
   // The server refuses, although this account holds the course: never tell a buyer that there is none.
   const holds = refused && Boolean(level) && billingVerified !== false && hasFullCourse(level);
   return <div className="min-h-screen bg-paper text-ink">
-    <div data-course-frame="" className="mx-auto flex min-h-11 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 text-sm">
-      <a className="inline-flex min-h-11 items-center font-bold text-siegel" href="/dashboard">← Dashboard</a>
-      {level && !refused && <a className="inline-flex min-h-11 items-center font-bold text-siegel" href={'#/learn/' + level.replace('.', '') + '/00/plan'}>{level.toUpperCase()}{' '}{frame('· Course plan', '· Kursplan')}</a>}
+    <div data-course-frame="" lang={frameLang} dir={frameLang === 'ar' ? 'rtl' : 'ltr'} translate="no" className="mx-auto flex min-h-11 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 text-sm">
+      <a className="inline-flex min-h-11 items-center font-bold text-siegel" href="/dashboard">{frame('← Dashboard', '← Übersicht', '→ لوحتي')}</a>
+      {level && !refused && <a className="inline-flex min-h-11 items-center font-bold text-siegel" href={'#/learn/' + level.replace('.', '') + '/00/plan'}>{level.toUpperCase()}{' '}{frame('· Course plan', '· Kursplan', '· خطة الدورة')}</a>}
       <span role="status" className="text-graphite">{save && frame(...SAVE[save])}</span>
     </div>
     {refused ? <NoCourse level={level} email={email} owned={holds} onLogin={onLogin} say={say} />
       : status && <div className="mx-auto max-w-lg p-6 text-center" role="status">
-        {status === 'failed' ? say('We couldn’t open your courses. Check your connection and try again.', 'Ihre Kurse konnten nicht geöffnet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es noch einmal.')
-          : say('Opening your courses…', 'Ihre Kurse werden geöffnet…')}
-        {status === 'failed' && <a className="block p-3 font-bold text-siegel" href={level ? "/course/edition?level=" + level : "/course/edition"}>{say('Try again', 'Noch einmal versuchen')}</a>}</div>}
+        {status === 'failed' ? say('We couldn’t open your courses. Check your connection and try again.', 'Ihre Kurse konnten nicht geöffnet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es noch einmal.', 'تعذّر فتح دوراتك. تحقّق من اتصالك وحاول مجددًا.')
+          : say('Opening your courses…', 'Ihre Kurse werden geöffnet…', 'جارٍ فتح دوراتك…')}
+        {status === 'failed' && <a className="block p-3 font-bold text-siegel" href={level ? "/course/edition?level=" + level : "/course/edition"}>{say('Try again', 'Noch einmal versuchen', 'حاول مرة أخرى')}</a>}</div>}
     {/* The lesson is written from left to right and brings its own Arabic help. data-course-player keeps the
         Arabic word list of the website out of it (astro-site/arabic.js). */}
+    {!status && <PlayerGuide host={node} level={level} language={frameLang} onLanguage={setReading} />}
     <div ref={node} hidden={!!status} dir="ltr" lang={lessonLang} data-course-player="" />
   </div>;
 }

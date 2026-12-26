@@ -1,0 +1,17 @@
+.ana-guide{margin:4px auto 12px;width:min(calc(100% - 28px),1120px);position:relative;border:1px solid #b9dcd1;border-radius:18px;background:#edf8f4;color:#084c41;line-height:1.6}
+.ana-guide button{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;border-radius:14px;padding:6px 14px}
+.ana-guide button:focus-visible{outline:3px solid #ad5900}
+.ana-turn>button{width:calc(100% - 100px)}
+.ana-turn img{border-radius:50%;background:#ffe5ac;object-fit:cover;height:44px}
+.ana-language{position:absolute;top:6px;inset-inline-end:7px;background:white;font-size:14px}
+.ana-card{border-top:1px solid #c3e1d7;padding:16px 20px;display:grid;gap:10px;justify-items:start;text-align:start}
+.ana-card [lang=de]{font-size:1.22rem;color:#152d2a;text-align:left}
+.ana-card button{background:#006254;color:white}
+[data-reading=ar] :is(.j-sheet,.j-outside,.j-pane,.j-body,.j-controls,.j-bar,.j-footer,.j-main){direction:rtl;text-align:start;letter-spacing:normal}
+[data-reading=ar] :is(.j-sheet,.j-body) :is(h1,h2,h3,p,summary,button,.j-chip){letter-spacing:normal;line-height:1.55}
+[data-reading=ar] :is(.j-lines,.j-audio-dock,.j-wave,.j-clock,.j-dots,[lang=de],input,textarea,progress,bdi){direction:ltr;unicode-bidi:isolate}
+[data-reading=ar] :is(.j-sheet,.j-body) button:not(.j-wave-mark){min-height:44px}
+[data-reading=ar] p[lang=en]:has(+p[lang=ar]){display:none}
+[data-reading=ar] summary>span[lang=ar]{display:inline;font-weight:700}
+[data-reading=ar] summary>span[lang=ar][data-ana-duplicate]{display:none}
+[data-reading=ar] p[data-ana-hint]:has(+p[lang=ar]){display:none}

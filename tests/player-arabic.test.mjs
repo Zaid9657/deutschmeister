@@ -1,0 +1,91 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { interfaceArabic as ar } from '../src/lib/course/playerArabic.js';
+
+test('lesson labels preserve position, unit identifiers and spaces', () => {
+  assert.equal(ar(' A2.1  / Unit 01A '), ' A2.1 · الوحدة 01A ');
+  assert.equal(ar('Activity 3 / 12'), 'النشاط 3 من 12');
+  assert.equal(ar('Part 1 of 3 · '), 'الجزء 1 من 3 · ');
+  assert.equal(ar('Lesson 02'), 'الدرس 02');
+  assert.equal(ar('About 42 minutes · 3 sessions'), 'نحو 42 دقيقة · 3 جلسات');
+});
+test('German learning material and unrecognised content stay intact', () => {
+  for (const s of ['Wie heißen Sie?', 'A1.1', 'constructor', '  ', 'Hallo, ich bin …', 'Sam', '01:42', 'I study at home.']) assert.equal(ar(s),s);
+});
+test('navigation, speaking, and recap controls are Arabic', () => {
+  for (const s of ['Listen','Words','Rule','Practise','Speak','Recap','Show answer','Continue','Activity position','Turn card','Start unit','Lesson checks submitted','Check submitted','Chapter 1']) assert.match(ar(s),/\p{Script=Arabic}/u,s);
+});
+
+test('an Arabic document does not exclude its English player, and cleanup restores the latest label', async t => {
+  const { localizePlayer } = await import('../src/lib/course/playerArabic.js');
+  let notify;
+  const before = globalThis.MutationObserver;
+  t.after(() => { if (before) globalThis.MutationObserver = before; else delete globalThis.MutationObserver; });
+  globalThis.MutationObserver = class {
+    constructor(fn) { notify = fn; }
+    observe() {}
+    disconnect() {}
+  };
+  const html = {};
+  const root = { nodeType:1, dataset:{}, closest:()=>html, matches:()=>false,
+    contains:n=>n!==html, getAttribute:()=>null, childNodes:[] };
+  const text = {nodeType:3, data:'Listen', parentElement:root};
+  const de = {...root,closest:()=>de};
+  const protectedWord = {nodeType:3, data:'Start', parentElement:de};
+  de.childNodes=[protectedWord];
+  root.childNodes=[text,de];
+  const undo = localizePlayer(root);
+  assert.equal(text.data,'استمع');
+  assert.equal(protectedWord.data,'Start');
+  text.data='Speak';
+  notify([{type:'characterData',target:text}]);
+  assert.equal(text.data,'تحدّث');
+  undo();
+  assert.equal(text.data,'Speak');
+  assert.equal(root.dataset.reading,undefined);
+});
+
+test('the combined edition follows all eight level hashes and the dedicated edition retains its level', async () => {
+  const { anaScene } = await import('../src/lib/course/anaScene.js');
+  for (const code of ['a11','a12','a21','a22','b11','b12','b21','b22']) {
+    assert.equal(anaScene('', '#/learn/' + code + '/00/plan'),code);
+  }
+  assert.equal(anaScene('', '#/learn/a11/02/play?stage=7'),'office');
+  assert.equal(anaScene('b2.2', '#/learn/a11/02/play'),'b22');
+});
+
+test('labels remain after the optional Arabic help is switched off', async t => {
+  const { localizePlayer } = await import('../src/lib/course/playerArabic.js');
+  const before = globalThis.MutationObserver;
+  t.after(() => { if (before) globalThis.MutationObserver = before; else delete globalThis.MutationObserver; });
+  let notify;
+  globalThis.MutationObserver = class {
+    constructor(fn) { notify = fn; }
+    observe() {}
+    disconnect() {}
+  };
+  const help = {textContent:'الساعة', toggleAttribute:(_,v)=>{help.hidden=v;}};
+  const summary = {nodeType:1, dataset:{}, closest:()=>null, contains:()=>true, matches:s=>s==='summary',
+    getAttribute:()=>null, querySelector:()=>help, childNodes:[]};
+  const label = {nodeType:3, data:'Clock time', parentElement:summary};
+  summary.childNodes=[label];
+  const undo = localizePlayer(summary);
+  assert.equal(help.hidden,true);
+  summary.querySelector=()=>null;
+  notify([{type:'childList',target:summary,addedNodes:[]}]);
+  assert.equal(label.data,'الساعة');
+  undo();
+  assert.equal(label.data,'Clock time');
+  assert.equal(ar(' / Unit 01A'),' / الوحدة 01A');
+});
+
+test('the dialogue sequence keeps listening, meaning and speaking actions in Arabic', () => {
+  for (const label of ['Listen to this part.', 'Reply', 'Check the meaning', 'Replay this part','Hear the evidence','Now you say it','Hear the model','Record and compare','Said']) {
+    assert.doesNotMatch(ar(label),/[a-z]/i);
+  }
+});
+
+test('retry and recorder actions keep Arabic labels', () => {
+  for (const label of ['Not quite yet. You have one more try.', 'Listen slowly', 'Close recorder', 'Record reply', 'Loading the lesson …']) assert.match(ar(label),/\p{Script=Arabic}/u);
+  assert.equal(ar('7 new words'), '7 كلمات جديدة');
+});
