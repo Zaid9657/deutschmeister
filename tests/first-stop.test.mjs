@@ -66,7 +66,7 @@ test('the component imports the real checker, keeps a no-JS answer, and ends at 
   assert.match(src, /import\('\.\.\/\.\.\/\.\.\/\.\.\/src\/lib\/lesson\/check\.js'\)/, 'the course checker, loaded on the first answer');
   assert.doesNotMatch(src, /function checkAnswer|function normalizeSpelling/, 'never a copy of the checker');
   assert.match(src, /<details class="fs-answer/, 'every item keeps its answer behind <details> for no-JS visitors');
-  assert.match(src, /href=\{FREE_COURSE_HREF\}/);
+  assert.match(src, new RegExp(`href="${FREE_COURSE_HREF}/l/1"`), 'lesson 1 itself, as every other free button');
   assert.equal(FREE_COURSE_HREF, '/course/a1.1');
   assert.match(src, /autocapitalize="none"/, 'the phone keyboard must not capitalise the answer for the learner');
   const css = read('astro-site/src/styles/concept4.css');

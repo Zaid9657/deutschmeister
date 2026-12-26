@@ -80,6 +80,17 @@ export const planLine = (station) => {
   return `${lessons} lessons, ${checkpoints} checkpoints and a final test.`;
 };
 
+/** The four ticks under the price: the same sentences on all eight course pages, only the figures differ. */
+export const courseBoxLines = (level) => {
+  const { chapters, units, lessons, checkpoints } = stationFor(level).plan;
+  return [
+    chapters ? `${chapters} chapters · ${units} units · 4 checkpoints · 1 final test` : `${lessons} lessons · ${checkpoints} checkpoints · 1 final test`,
+    'Pay once for this course only, no subscription',
+    'Yours to keep: lessons, tests and review',
+    `${COURSE_PRO_DAYS} days of AI Practice within usage limits`,
+  ];
+};
+
 /**
  * What one ticket carries. Each line names the obstacle it removes — the
  * reason it belongs in the bundle — so the ticket reads as a plan, not a pile

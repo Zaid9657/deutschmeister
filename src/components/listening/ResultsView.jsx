@@ -67,7 +67,10 @@ const ResultsView = ({ exercise, questions, answers, score, dialogues, audioUrl,
         celebrate={passed}
         headline={isGerman ? 'Übung abgeschlossen!' : 'Exercise complete!'}
         detail={
-          isGerman
+          // A visitor's result is stored nowhere (useSaveProgress needs an account).
+          !user
+            ? isGerman ? 'Dieses Ergebnis wird ohne Konto nicht gespeichert. Mit einem kostenlosen Konto behalten Sie Ihre Ergebnisse.' : 'This result is not saved without an account. With a free account you keep your results.'
+            : isGerman
             ? 'Das zählt für Ihren Streak und Ihr Tagesziel.'
             : 'That counts toward your streak and daily goal.'
         }

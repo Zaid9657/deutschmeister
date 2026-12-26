@@ -37,12 +37,19 @@ import { useScreenTitle } from '../hooks/useScreenTitle.js';
 import LangToggle from '../components/lesson/LangToggle.jsx';
 import SituationScene from '../components/illustrations/SituationScene.jsx';
 import CoursePrice from '../components/CoursePrice.jsx';
+import CourseBuyAction from '../components/course/CourseBuyAction.jsx';
+import KeepProgressLink from '../components/course/KeepProgressLink.jsx';
+import LessonGoals from '../components/course/LessonGoals.jsx';
+import { sayIn, uiLanguage } from '../lib/uiLanguage.js';
 import CourseAccessRetry from '../components/CourseAccessRetry.jsx';
 import { courseForLevel } from '../data/pricing.js';
+import { stationFor } from '../data/offers.js';
 import { LEMONSQUEEZY_CONFIG } from '../config/lemonsqueezy.js';
 import { setBuyIntent } from '../lib/buyIntent.js';
 import { levelLockSignupHref } from '../lib/lockDoor.js';
 import { setReturnPath } from '../lib/returnPath.js';
+import { PLACEMENT_PROGRESS_KEY } from '../lib/placementRun.js';
+import { safeGetJSON } from '../utils/safeStorage';
 
 // Course home for a REBUILT level (docs/course-standard-2026-09-12.md): the
 // path is 12 Lektionen + 4 checkpoints + the level test, grouped in four
@@ -240,12 +247,20 @@ export default function CurriculumHomePage({ curriculum }) {
   // is then the step this person can take, and it carries the main button.
   const nextLocked = payNotice && Boolean(current) && (current.kind !== 'lektion' || current.nr > freeNr);
   const reviewFirst = reviewDue > 0 && nextLocked;
+  // That step says here what it is about and what it costs. „Continue" would only open the lock (2026-12-26).
+  const offerHere = nextLocked && !subLoading && !unverified;
   const doneCount = path.filter((n) => done.has(n.id)).length;
   // Endowed: the placement test suggests a higher level, so every node is open
   // (never done). `?from=placement` covers the signed-out visitor whose result
   // could not be written to a profile.
   const endowed = placedAbove(profile?.current_level, level) || searchParams.get('from') === 'placement';
+  // The course the test pointed at, for the sentence that says so: it must not end at a purchase that does not fit.
+  const placedStation = placedAbove(profile?.current_level, level) ? stationFor(profile.current_level) : null;
   const fresh = loaded && doneCount === 0;
+  // A checkpoint's stored name is German ("Checkpoint 1: Lektion 1–3"); the English page says "Lessons".
+  const titleOf = (node) => (!de && node.kind === 'checkpoint' ? node.title.replace(/^(Checkpoint \d+): Lektion /, '$1: Lessons ') : node.title);
+  // Whoever has just seen a result of the level test in this tab, or has one in the account, is not sent back to it.
+  const levelKnown = Boolean(profile?.current_level) || safeGetJSON(PLACEMENT_PROGRESS_KEY, null, { session: true })?.testState === 'results';
   const pct = Math.round((doneCount / path.length) * 100);
   const wordsTotal = curriculum.lektionen.reduce((s, l) => s + (l.wortfeld?.length || 0), 0);
 
@@ -302,18 +317,32 @@ export default function CurriculumHomePage({ curriculum }) {
               ) : complete ? (
                 <div className="mt-4"><Button to={`/course/${level}/complete`} variant="celebrate" size="lg">{de ? 'Kurs abgeschlossen · zum Ergebnis' : 'Course complete · see your result'} →</Button></div>
               ) : current ? (
-                <div className="mt-4 flex flex-col gap-3 rounded-clay border border-rule bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mt-4 rounded-clay border border-rule bg-white p-4" data-next-step={offerHere ? 'offer' : 'open'}>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 items-center gap-3">
                     {(() => { const I = KIND_ICON[current.kind]; return <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-siegel-wash text-siegel"><I className="h-5 w-5" /></span>; })()}
                     <div className="min-w-0">
                       <p className="font-data text-xs font-bold uppercase tracking-[0.13em] text-graphite">{`${resumeCurrent ? (de ? 'Hier fortsetzen' : 'Pick up where you stopped') : doneCount === 0 ? (de ? 'Hier starten' : 'Start here') : (de ? 'Als Nächstes' : 'Up next')} · ${firstOpenIndex + 1} ${de ? 'von' : 'of'} ${path.length}`}</p>
-                      <p className="truncate font-bold text-ink">{current.title}</p>
+                      <p className="truncate font-bold text-ink">{titleOf(current)}</p>
                       <p className="font-data text-xs text-graphite">{KIND_LABEL[current.kind]}{timeOf(current)}</p>
                     </div>
                   </div>
-                  <Button to={hrefFor(level, current)} variant={reviewFirst ? 'secondary' : 'primary'} size="lg" shimmer={!reviewFirst} disabled={!loaded && !!user} className="shrink-0">
+                  {!offerHere && <Button to={hrefFor(level, current)} variant={reviewFirst ? 'secondary' : 'primary'} size="lg" shimmer={!reviewFirst} disabled={!loaded && !!user} className="shrink-0">
                     {resumeCurrent ? (de ? 'Fortsetzen' : 'Resume') : doneCount === 0 ? (de ? 'Starten' : 'Start') : (de ? 'Weiter' : 'Continue')} →
-                  </Button>
+                  </Button>}
+                </div>
+                {offerHere && (
+                  <div className="mt-4 border-t border-rule pt-4">
+                    {/* Price and button first: below the goals the button left the first screen of a phone. */}
+                    <p className="text-[0.9375rem] text-ink">
+                      {de ? `Diese ${current.kind === 'lektion' ? 'Lektion' : 'Etappe'} gehört zum Kurs ${curriculum.code}.` : `This ${current.kind === 'lektion' ? 'lesson' : 'step'} is part of the ${curriculum.code} course.`}
+                      {' '}<span className="font-bold"><CoursePrice level={level} language={uiLanguage(lang)} /></span>
+                    </p>
+                    <CourseBuyAction level={level} language={lang} surface="lock" second={reviewFirst} />
+                    {current.kind === 'lektion' && <LessonGoals level={level} nr={current.nr} lang={uiLanguage(lang)} heading={false} className="mt-4" />}
+                    {!user && <KeepProgressLink door="home" level={level} lang={uiLanguage(lang)} className="mt-3" />}
+                  </div>
+                )}
                 </div>
               ) : null}
               {loaded && unfinished && !resumeCurrent && !done.has(unfinished.id) && (
@@ -323,7 +352,7 @@ export default function CurriculumHomePage({ curriculum }) {
                   </Link>
                 </p>
               )}
-              {welcomeMeta && fresh && !endowed && (
+              {welcomeMeta && fresh && !endowed && !levelKnown && (
                 <p className="mt-2 text-[0.875rem]">
                   <Link to="/level-test/" className="inline-flex min-h-11 items-center font-bold text-siegel-deep underline underline-offset-2 hover:text-ink">
                     {de ? `Nicht sicher, ob ${curriculum.code} Ihr Niveau ist? Zum Einstufungstest` : `Not sure ${curriculum.code} is your level? Take the placement test`}
@@ -341,6 +370,15 @@ export default function CurriculumHomePage({ curriculum }) {
                 <p className="mt-2 inline-flex items-center gap-1.5 rounded-pill bg-white/80 px-3 py-1 font-data text-xs font-bold text-siegel-deep ring-1 ring-rule" data-endowed>
                   <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   {de ? `Ihr Test deutet auf ein Niveau über ${curriculum.code} hin.${payNotice ? '' : ' Alle Schritte sind offen. Wählen Sie Ihren Einstieg.'}` : `Your test suggests a level above ${curriculum.code}${payNotice ? '.' : ' — everything here is open; start where you like.'}`}
+                </p>
+              )}
+              {endowed && payNotice && (
+                <p className="mt-1">
+                  <a href={placedStation?.coursePage || '/courses/'} data-placed-course className="inline-flex min-h-11 items-center text-sm font-bold text-siegel-deep underline underline-offset-2 hover:text-ink">
+                    {placedStation
+                      ? sayIn(uiLanguage(lang))(`See the ${placedStation.code} course`, `Kurs ${placedStation.code} ansehen`, `اطّلع على دورة ${placedStation.code}`)
+                      : sayIn(uiLanguage(lang))('See all eight courses', 'Alle acht Kurse ansehen', 'اطّلع على الدورات الثماني')}
+                  </a>
                 </p>
               )}
             </Reveal>
@@ -373,7 +411,8 @@ export default function CurriculumHomePage({ curriculum }) {
             {/* After the trial this page is the start page of a free learner: a payment left open is offered here too. */}
             {user && <OpenPurchaseLine userId={user.id} de={de} className="mt-4" />}
 
-            {payNotice && !subLoading && !unverified && (
+            {/* Said once: where the next step is behind the purchase, the card above has the price and the button. */}
+            {!offerHere && payNotice && !subLoading && !unverified && (
               <Reveal delay={220} data-lektion-gate className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-clay border border-rule bg-white p-4">
                 <p className="text-[0.9375rem] font-bold text-ink">
                   {de ? `Lektion ${freeNr} ist kostenlos. Den restlichen Kurs kaufen Sie einmalig.` : `Lesson ${freeNr} is free. The rest of this course is a one-time purchase.`}
@@ -384,7 +423,7 @@ export default function CurriculumHomePage({ curriculum }) {
                     {...(user ? { to: `/subscription?buy=${course.key}`, state: { from: { pathname: nextLesson } } }
                       : { href: levelLockSignupHref(level), onClick: () => { setBuyIntent(course.key); setReturnPath(nextLesson); } })}
                     variant="secondary" size="sm">
-                    {de ? `${course.code} kaufen` : `Buy ${course.code}`}
+                    {de ? `${course.code}-Kurs kaufen` : `Get the ${course.code} course`}
                   </Button>
                 )}
               </Reveal>
@@ -411,7 +450,7 @@ export default function CurriculumHomePage({ curriculum }) {
           const chapterMeta = !isFinal && meta ? meta.chapters[ci] : null;
           const title = isFinal
             ? (de ? 'Abschlusstest' : 'Final test')
-            : (de ? chapterMeta?.titleDe : chapterMeta?.titleEn) ?? `Lektion ${lektionen[0]?.nr}–${lektionen[lektionen.length - 1]?.nr}`;
+            : (de ? chapterMeta?.titleDe : chapterMeta?.titleEn) ?? `${de ? 'Lektion' : 'Lessons'} ${lektionen[0]?.nr}–${lektionen[lektionen.length - 1]?.nr}`;
           const canDos = lektionen.flatMap((l) => l.canDo || []);
           const teile = [...new Set(lektionen.flatMap((l) => l.examTeile || []))];
           const words = lektionen.reduce((s, l) => s + (l.wortfeld?.length || 0), 0);
@@ -476,10 +515,10 @@ export default function CurriculumHomePage({ curriculum }) {
                         <span className="mb-1 animate-bounce rounded-pill bg-white px-3 py-1 font-data text-xs font-bold uppercase tracking-[0.13em] text-siegel shadow-raise ring-1 ring-siegel motion-reduce:animate-none">Start</span>
                       )}
                       <LessonRing state={state} size={node.kind !== 'lektion' ? 112 : 96}>
-                        <Node to={hrefFor(level, node)} state={state} Icon={Icon} label={node.title} code={curriculum.code} nr={node.kind === 'lektion' ? node.nr : null}
+                        <Node to={hrefFor(level, node)} state={state} Icon={Icon} label={titleOf(node)} code={curriculum.code} nr={node.kind === 'lektion' ? node.nr : null}
                           lang={lang} big={node.kind !== 'lektion'} asked={ask === node.id} onAsk={() => setAsk(ask === node.id ? null : node.id)} />
                       </LessonRing>
-                      <p className={`mt-2 max-w-[14rem] text-center text-[0.8125rem] font-bold leading-snug ${state === 'locked' || state === 'waiting' ? 'text-graphite' : 'text-ink'}`}>{node.title}</p>
+                      <p className={`mt-2 max-w-[14rem] text-center text-[0.8125rem] font-bold leading-snug ${state === 'locked' || state === 'waiting' ? 'text-graphite' : 'text-ink'}`}>{titleOf(node)}</p>
                       <p className="max-w-[14rem] text-center font-data text-xs text-graphite">
                         {KIND_LABEL[node.kind]}{timeOf(node)}{lektion?.situation ? ` · ${situationOf(lektion)}` : ''}
                       </p>

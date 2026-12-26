@@ -97,9 +97,11 @@ export function guidedFeedback(item, checked, retryUsed, lang) {
   const hintOnly = checked.result === RESULT.WRONG && !retryUsed;
   // A filler hint ("Once more.") adds nothing beside the otter's "You have one more try".
   const hint = hintOnly ? ownClue(item) || hintFor(item) : null;
+  // The checker's own reason comes first: a wrong capital („ihnen“) was answered with the clue for a wrong word (2026-12-26).
+  const named = checked.reason === 'number-form' || (checked.reason === 'case' && Boolean(checked.hint));
   return { ...checked, hintOnly, showAnswer: retryUsed,
-    ...(hintOnly && hint.ar && checked.reason !== 'number-form' ? { hintAr: hint.ar } : {}),
-    ...(hintOnly ? { hint: checked.reason === 'number-form' ? checked.hint : NEUTRAL.includes(hint) ? '' : hint[lang === 'de' ? 'de' : 'en'] } : {}) };
+    ...(hintOnly && hint.ar && !named ? { hintAr: hint.ar } : {}),
+    ...(hintOnly ? { hint: named ? checked.hint : NEUTRAL.includes(hint) ? '' : hint[lang === 'de' ? 'de' : 'en'] } : {}) };
 }
 
 /**

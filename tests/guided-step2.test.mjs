@@ -42,7 +42,7 @@ async function mount(name, props, extra = {}) {
     '../ui/Button.jsx': { default: 'Button' }, '../ui/Card.jsx': { default: 'Card' },
     './StageShell.jsx': { default: 'StageShell' }, './PlayButton.jsx': { default: 'PlayButton' }, '../../lib/lesson/speech.js': { audioFor: () => 'https://x/recording.m4a' },
     './ReadAloudLine.jsx': { default: 'ReadAloudLine' }, './CheckedChoice.jsx': { default: 'CheckedChoice' },
-    './FeedbackSheet.jsx': { default: 'FeedbackSheet' }, './ExplainAnswer.jsx': { default: 'ExplainAnswer' },
+    './FeedbackSheet.jsx': { default: 'FeedbackSheet' }, './ExplainAnswer.jsx': { default: 'ExplainAnswer' }, './UmlautKeys.jsx': { default: 'UmlautKeys' }, './Filled.jsx': { default: 'Filled' },
     '../../lib/lesson/check.js': checker, '../../lib/lesson/guidedFeedback.js': feedback,
     '../../lib/lesson/strings.js': strings, '../../lib/lesson/scene.js': { sayText }, '../../lib/lesson/optionOrder.js': { optionOrder },
     '../../lib/lesson/buildLesson.js': { isTypedItem }, '../../data/lessonPools/quality.js': { politeCaseItem },
@@ -261,7 +261,9 @@ test('both derived choice and word-order exercises offer one repair and never re
     if (name === 'ListenSelectItem') {
       elements(h.render(), 'button').find((b) => textOf(b).includes('Guten Tag.')).props.onClick();
     } else {
-      for (let i = 0; i < 3; i++) elements(h.render(), 'button').filter((b) => b.props['aria-label'])[0].props.onClick();
+      // The second try starts with an empty row and every word back in the bank (2026-12-26).
+      assert.equal(elements(h.render(), 'button').filter((b) => b.props['aria-label']).length, 0, 'no word of the first try is left in the row');
+      assert.equal(elements(h.render(), 'button').filter((b) => !b.props['aria-label']).length, 3, 'all words are in the bank again');
       for (const token of ['Ich', 'heiße', 'Ana.']) elements(h.render(), 'button').find((b) => !b.props['aria-label'] && textOf(b).trim() === token).props.onClick();
     }
     elements(h.render(), 'Button')[0].props.onClick();
@@ -290,23 +292,30 @@ test('sound has one primary action per phase and its own checked confirmation in
   const props = { stage: stage('sound'), itemIndex: 0, results: {}, onResult: () => {}, onSayResult: () => {}, onNext: () => {} };
   const sound = await mount('SoundStage', props);
   assert.equal(elements(sound.render(), 'StageShell')[0].props.onPrimary, undefined);
-  assert.ok(textOf(sound.render()).includes(props.stage.items[0].modelEn), 'marking is available before the question');
+  // From the start: the question stands there and waits for the sound; the marking, which holds the answer, does not
+  // (2026-12-26: the stage looked stuck, and the answer was printed above its own question).
+  assert.ok(!textOf(sound.render()).includes(props.stage.items[0].modelEn), 'the marking waits for the answer');
+  assert.deepEqual(elements(sound.render(), 'CheckedChoice').map((e) => [e.props.locked, e.props.lockedNote]), [[true, 'sound.first']]);
   elements(sound.render(), 'PlayButton')[0].props.onHeard(true, 'recording');
   assert.equal(elements(sound.render(), 'StageShell')[0].props.onPrimary, undefined);
-  assert.equal(elements(sound.render(), 'CheckedChoice').length, 1);
+  assert.deepEqual(elements(sound.render(), 'CheckedChoice').map((e) => e.props.locked), [false], 'heard: the question opens');
+  assert.ok(!textOf(sound.render()).includes(props.stage.items[0].modelEn));
   elements(sound.render(), 'CheckedChoice')[0].props.onNext();
   assert.equal(elements(sound.render(), 'CheckedChoice').length, 0);
+  assert.ok(textOf(sound.render()).includes(props.stage.items[0].modelEn), 'marking is available once the question is answered');
   assert.equal(elements(sound.render(), 'StageShell')[0].props.onPrimary, props.onNext);
   assert.equal(elements(sound.render(), 'StageShell')[0].props.primaryDisabled, true);
   props.results[0] = { selfConfirmed: true };
   assert.equal(elements(sound.render(), 'StageShell')[0].props.primaryDisabled, false);
   const { t } = await import('../src/lib/lesson/strings.js');
+  const { default: Filled } = await loadJsxModule('src/components/lesson/Filled.jsx', { '../../lib/lesson/strings.js': { t } });
   for (const lang of ['de', 'en']) for (const correct of [true, false]) {
     const h = await mount('CheckedChoice', { item: props.stage.items[0], lang, onResult: () => {}, onNext: () => {} }, { '../../lib/lesson/strings.js': { t } });
     const item = props.stage.items[0];
     elements(h.render(), 'input').find((i) => correct ? i.props.value === item.answer : i.props.value !== item.answer).props.onChange();
     elements(h.render(), 'Button')[0].props.onClick();
-    const status = textOf(elements(h.render(), 'p').find((p) => p.props.role === 'status'));
+    const line = elements(elements(h.render(), 'p').find((p) => p.props.role === 'status'), 'Filled')[0];
+    const status = textOf(Filled({ ...line.props })).replace(/\s+/g, ' ').trim();
     assert.equal(status, t(correct ? 'sound.correct' : 'sound.correction', lang, { answer: item.answer }));
     assert.doesNotMatch(status, /meaning|Bedeutung/);
   }

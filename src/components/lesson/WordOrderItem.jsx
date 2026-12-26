@@ -73,6 +73,13 @@ export default function WordOrderItem({ item, index, total, onResult, onNext, ey
     if (!retried) onResult(item, { result, correct, errorTag: correct ? null : tagError(item, joined, item.answer) });
   };
 
+  // The second try starts with an empty row and every word back in the bank (2026-12-26).
+  const again = () => {
+    setRetried(true); setState(null); setBuilt([]);
+    setBank(item.tokens.map((tok, i) => ({ tok, key: i })));
+    setRefocus({ area: 'bank', index: 0 });
+  };
+
   const tileBase =
     'inline-flex min-h-11 items-center gap-1.5 rounded-clay border px-3.5 py-2 text-[0.9375rem] font-bold transition-all duration-100 ease-snap ' +
     'motion-reduce:transition-none disabled:opacity-70';
@@ -132,7 +139,7 @@ export default function WordOrderItem({ item, index, total, onResult, onNext, ey
       </Card>
 
       {!state && (
-        <div className="mt-6 flex justify-end">
+        <div className="dm-action-row mt-6 flex justify-end">
           <Button onClick={submit} size="lg" disabled={!canSubmit} className="w-full sm:w-auto">{t('action.check', lang)}</Button>
         </div>
       )}
@@ -145,7 +152,7 @@ export default function WordOrderItem({ item, index, total, onResult, onNext, ey
         primaryLabel={state?.hintOnly ? t('action.again', lang) : undefined}
         result={state && state.result}
         expected={state && state.expected}
-        onContinue={state?.hintOnly ? () => { setRetried(true); setState(null); } : onNext}
+        onContinue={state?.hintOnly ? again : onNext}
       />
     </div>
   );

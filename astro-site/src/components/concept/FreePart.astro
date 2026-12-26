@@ -1,12 +1,22 @@
 ---
-// The way into the free first part of a course from A2.1 to B2.2 (src/data/firstParts.js, where it can be closed).
-// Nothing at all for the other levels. Somebody who owns the course does not see it (data-buyer-only).
-import Icon from './Icon.astro';
+// The free try beside every price. A2.1 to B2.2: the free first part of the course itself (src/data/firstParts.js,
+// where it can be closed). A1.1: its lesson 1. A1.2 has no free part of its own, so it says that the lesson is A1.1's.
+// The button opens the lesson or the part itself, never a page above it.
+// Somebody who owns the course does not see it (data-buyer-only).
 import { firstPartOf, firstPartHref } from '../../../../src/data/firstParts.js';
 const { level, surface, solid = false } = Astro.props;
 const part = firstPartOf(level);
+const look = ['c4-button', !solid && 'c4-button-outline'];
 ---
 {part && <div data-buyer-only data-free-part={level}>
-  <a href={firstPartHref(level)} class:list={['c4-button', !solid && 'c4-button-outline']} data-track="course_selected" data-track-level={level} data-track-surface={surface}>Try the first part free <Icon name="arrow-right" size={18} /></a>
-  <p class="c4-small">No account needed. It is planned for about {part.minutes} minutes.</p>
+  <a href={firstPartHref(level)} class:list={look} data-track="course_selected" data-track-level={level} data-track-surface={surface}>Try the first part free <span aria-hidden="true">→</span></a>
+  <p class="c4-small">No account needed. About {part.minutes} minutes.</p>
+</div>}
+{level === 'a1.1' && <div data-buyer-only data-free-part={level}>
+  <a href="/course/a1.1/l/1" class:list={look} data-track="course_selected" data-track-level="a1.1" data-track-surface={surface}>Try lesson 1 free <span aria-hidden="true">→</span></a>
+  <p class="c4-small">No account needed.</p>
+</div>}
+{level === 'a1.2' && <div data-buyer-only data-free-part={level}>
+  <a href="/course/a1.1/l/1" class:list={look} data-track="course_selected" data-track-level="a1.1" data-track-surface={surface}>Try A1.1 lesson 1 free <span aria-hidden="true">→</span></a>
+  <p class="c4-small">No account needed. The lessons of A1.2 work the same way.</p>
 </div>}

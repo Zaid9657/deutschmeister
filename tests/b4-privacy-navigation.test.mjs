@@ -177,7 +177,7 @@ test('course return controls follow the measured bottom navigation and reserve t
   cleanup();
   assert.equal(style.has('--dm-bottom-nav-h'), false, 'signed-out pages leave no stale offset');
   assert.match(bottom, /<nav\s+ref=\{navRef\}/);
-  assert.match(bar, /bottom-\[var\(--dm-bottom-nav-h,0px\)\]/);
+  assert.match(bar, /bottom-\[max\(var\(--dm-bottom-nav-h,0px\),var\(--dm-consent-h,0px\)\)\]/, 'above the navigation, and above the cookie bar while that is open');
   assert.match(bar, /setHeight\(bar.getBoundingClientRect\(\).height\)/);
   assert.match(bar, /<div style=\{\{ height \}\} aria-hidden="true"/);
 });

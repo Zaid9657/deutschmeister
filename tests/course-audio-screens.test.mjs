@@ -196,7 +196,7 @@ test('the word cards: the pressed card shows its sound and its own message, and 
   const broken = new Set();
   const p = await mount('src/components/lesson/WortfeldStage.jsx', { stage: { words, lines: [] }, lektionId: 'a1.1-l01', group: 0, onGroup() {}, onBack() {}, onDone() {} }, {
     load: (src) => (broken.has(src) ? 'broken' : 'plays'), voices: [{ lang: 'en-US' }],
-    stubs: {
+    stubs: { '../../lib/uiLanguage.js': await import('../src/lib/uiLanguage.js'),
       '../ui/Card.jsx': { default: 'Card' }, '../ui/Chip.jsx': { default: 'Chip' }, './StageShell.jsx': { default: 'StageShell' },
       '../illustrations/SituationScene.jsx': { default: 'SituationScene' }, '../illustrations/GuideOtter.jsx': { default: 'GuideOtter' },
       '../../data/curricula/meta.js': { WORTFELD_ICONS: {}, WORTFELD_ICON_FALLBACK: 'x' }, '../../data/curricula/index.js': { CURRICULA: {} },
@@ -262,6 +262,11 @@ async function soundStage(recorded, lang, spoke) {
   const item = { text: 'die Adresse', type: 'word-stress', modelDe: 'die Adresse. Vorlage.', modelEn: 'die Adresse. Model.', noteDe: 'Die Computerstimme kann anders betonen.', noteEn: 'The computer voice may stress it differently.', options: [] };
   const props = { stage: { items: [item] }, lektionId: 'a1.1-l01', itemIndex: 0, results: { 0: { correct: true } }, onResult() {}, onItemChange() {}, onDone() {} };
   if (spoke) find(state.render(SoundStage, props), (n) => n.type === 'PlayButton')[0].props.onHeard(true, spoke);
+  // The marking holds the answer: with the recording it waits for the answer; the device's voice may stress a word
+  // differently, so there it stands first, as before (2026-12-26).
+  const before = text(state.render(SoundStage, props));
+  assert.equal(before.includes(lang === 'de' ? item.modelDe : item.modelEn), !recorded || spoke === 'tts', `${lang}: „${before}“`);
+  find(state.render(SoundStage, props), (n) => n.type === 'CheckedChoice')[0].props.onNext();
   return text(state.render(SoundStage, props));
 }
 

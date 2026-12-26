@@ -9,7 +9,10 @@
 // the page component — this file is data, and lucide components don't belong
 // in a module the prerender imports.
 
-import { COURSE_PRO_DAYS } from './pricing.js';
+import {
+  COURSE_PRO_DAYS, LAUNCH_ENDS_AT, PRICE_TAX_NOTE, SELLABLE_LEVELS, eur, isLaunchActive, launchPrice, regularPrice,
+} from './pricing.js';
+import { COURSE_COUNT } from './aboutPage.js';
 import {
   TRIAL_SPEAKING_SESSIONS,
   ANON_DAILY_LIMIT,
@@ -18,10 +21,10 @@ import {
   FREE_LEVEL_LABEL,
   GRAMMAR_TOPIC_COUNT,
   FOUNDER_LINE_EN,
+  COURSE_UNIT_COUNT,
 } from './marketing.js';
 import { EXAM_TRACKS } from './examTracks.js';
 import { BILLING_PORTAL_URL } from '../lib/billingPortal.js';
-import { EXISTING_SUBSCRIBER_BILLING_COPY } from '../lib/billingPortal.js';
 
 /**
  * The date of the last change to the FAQ copy below. public/sitemap-spa.xml
@@ -30,7 +33,7 @@ import { EXISTING_SUBSCRIBER_BILLING_COPY } from '../lib/billingPortal.js';
  * that lastmod is older than this date. Bumping it is part of any FAQ copy
  * change; the check needs no repository history, so a shallow CI clone runs it.
  */
-export const FAQ_COPY_UPDATED = '2026-11-08';
+export const FAQ_COPY_UPDATED = '2026-12-26';
 
 // The exams the product prepares for, from the exam-track registry — the only
 // list (2026-10-25: the answers named TestDaF, which has no track, while the
@@ -45,6 +48,17 @@ const examList = `${EXAM_NAMES.slice(0, -1).join(', ')}, and ${EXAM_NAMES.at(-1)
 // without the scheme like the /pricing/ answer. tests/cancel-path.test.mjs.
 const BILLING_PORTAL_LABEL = BILLING_PORTAL_URL.replace(/^https:\/\//, '');
 
+// What a course costs, as the range over every course on sale: from pricing.js, never typed. During the launch the
+// answer names both ranges with their dates, so the static page stays true when the launch ends before the next build.
+const berlinDate = (at) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' }).format(at);
+const range = (priceOf) => {
+  const prices = SELLABLE_LEVELS.map(priceOf);
+  return `between ${eur(Math.min(...prices))} and ${eur(Math.max(...prices))}`;
+};
+export const courseCostLine = (now = Date.now()) => (isLaunchActive(now)
+  ? `A course costs ${range(launchPrice)} until ${berlinDate(Date.parse(LAUNCH_ENDS_AT))} (launch price), and ${range(regularPrice)} from ${berlinDate(Date.parse(LAUNCH_ENDS_AT) + 1000)}, depending on the level.`
+  : `A course costs ${range(regularPrice)}, depending on the level.`);
+
 /** The address of one question on the FAQ page: /faq/#can-i-request-a-refund. */
 export const faqAnchor = (question) => question.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -54,7 +68,11 @@ export const FAQ_CATEGORIES = [
     items: [
       {
         q: 'What is DeutschMeister?',
-        a: 'DeutschMeister is an online German-learning platform with grammar explanations in English, AI speaking practice, and the Sentence X-Ray tool. It brings the core skills together from A1 to B2.',
+        a: `DeutschMeister is a website with ${COURSE_COUNT} German courses from A1.1 to B2.2, together ${COURSE_UNIT_COUNT} lessons and units. The explanations are in English or German, with help in Arabic. You can also practise speaking and writing with an AI.`,
+      },
+      {
+        q: 'How does a course work?',
+        a: 'You open the course in your browser and learn alone, at your own pace. Each chapter is one everyday situation: you learn the words and the grammar, practise them, and then speak and write yourself. Checkpoints show what you can do already, and a final test closes the course. There is no live teacher.',
       },
       {
         q: 'Who is the platform for?',
@@ -66,7 +84,7 @@ export const FAQ_CATEGORIES = [
       },
       {
         q: 'Which levels are covered?',
-        a: `A1.1 through B2.2, from complete beginner to upper intermediate. The library includes ${GRAMMAR_TOPIC_COUNT} grammar topics plus listening, reading, and speaking practice across the levels.`,
+        a: `A1.1 through B2.2, from complete beginner to upper intermediate, with one course for each of the ${COURSE_COUNT} levels. The library adds ${GRAMMAR_TOPIC_COUNT} grammar topics plus listening, reading, and speaking practice across the levels.`,
       },
     ],
   },
@@ -106,21 +124,17 @@ export const FAQ_CATEGORIES = [
     ],
   },
   {
-    title: 'Pricing and subscription',
+    title: 'Prices and payment',
     items: [
       {
         q: 'How much does DeutschMeister cost?',
-        a: `Each course is a separate one-time purchase with ${COURSE_PRO_DAYS} days of AI Practice included. New AI Practice subscriptions are off sale. ${EXISTING_SUBSCRIBER_BILLING_COPY}`,
+        a: `${courseCostLine()} ${PRICE_TAX_NOTE} You pay once for each course, with ${COURSE_PRO_DAYS} days of AI Practice included. There is no subscription. The price page (deutsch-meister.de/pricing/) shows every course.`,
       },
       {
         q: 'Is there a free version?',
         // The speaking sessions belong to the account trial (speaking needs a
         // signed-in user), never to the no-account tier (2026-10-25).
-        a: `Yes. Lektion 1 of the ${FREE_LEVEL_LABEL} course and the ${FREE_LEVEL_LABEL} grammar topics are free without an account, with ${ANON_DAILY_LIMIT} Sentence X-Ray analysis a day. A free account starts a ${TRIAL_DAYS}-day AI Practice trial with ${TRIAL_SPEAKING_SESSIONS} AI speaking sessions and ${TRIAL_DAILY_LIMIT} X-Ray analyses a day.`,
-      },
-      {
-        q: 'Can I cancel at any time?',
-        a: `Yes. You cancel in the Lemon Squeezy customer portal (${BILLING_PORTAL_LABEL}), where you sign in with the email address you subscribed with. You keep AI Practice until the end of the period you have already paid for, and the subscription does not renew.`,
+        a: `Yes. Lesson 1 of the ${FREE_LEVEL_LABEL} course and the first part of every course from A2.1 to B2.2 are free without an account. So are the grammar explanations of every level, the ${FREE_LEVEL_LABEL} grammar exercises and ${ANON_DAILY_LIMIT} Sentence X-Ray analysis a day. A free account starts a ${TRIAL_DAYS}-day AI Practice trial with ${TRIAL_SPEAKING_SESSIONS} AI speaking sessions and ${TRIAL_DAILY_LIMIT} X-Ray analyses a day.`,
       },
       {
         q: 'Can I request a refund?',
@@ -129,6 +143,12 @@ export const FAQ_CATEGORIES = [
       {
         q: 'Which payment methods are available?',
         a: 'Available payment methods are shown by Lemon Squeezy at checkout and can vary by country and device.',
+      },
+      // Subscriptions are not sold any more (courses are bought once). The question is for the learners who still
+      // have one, so it stands last and says so.
+      {
+        q: 'I have an older AI Practice subscription. How do I cancel it?',
+        a: `You cancel in the Lemon Squeezy customer portal (${BILLING_PORTAL_LABEL}), where you sign in with the email address you subscribed with. You keep AI Practice until the end of the period you have already paid for, and the subscription does not renew. New subscriptions are not on sale, and a course has nothing to cancel.`,
       },
     ],
   },
@@ -149,7 +169,8 @@ export const FAQ_CATEGORIES = [
       },
       {
         q: 'Are mock exams available?',
-        a: 'Yes. Logged-in AI Practice or trial learners can access exam-style mock tests and review their results. We still recommend completing the latest official sample papers from the relevant exam provider.',
+        // Who opens it: src/components/ExamSubscriptionGuard.jsx. The trial and AI Practice alone do not (new accounts).
+        a: 'Yes. We have a short practice test for each of these exams. It opens with the course named on the exam’s page, for example B1.2 for Goethe B1. It is ours, not an official paper, so please also work through the latest official sample papers from your exam provider.',
       },
     ],
   },

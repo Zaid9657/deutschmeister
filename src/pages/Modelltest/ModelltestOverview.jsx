@@ -91,14 +91,14 @@ const ModelltestOverview = () => {
             {mock.sections.map((s) => (
               <div key={s.key} className="flex items-center justify-between px-5 py-3.5 border-b border-rule last:border-b-0">
                 <span className="font-bold text-ink text-sm">{s.title}</span>
-                <span className="flex items-center gap-1.5 font-data text-[0.8125rem] text-graphite">
+                <span className="flex items-center gap-1.5 text-[0.8125rem] text-graphite">
                   <Clock className="w-3.5 h-3.5" /> {s.minutes} Min.
                 </span>
               </div>
             ))}
             <div className="flex items-center justify-between px-5 py-3.5 bg-paper-sunk">
               <span className="font-bold text-ink text-sm">Gesamt</span>
-              <span className="font-data text-[0.8125rem] font-bold text-ink">~{totalMinutes} Min.</span>
+              <span className="text-[0.8125rem] font-bold text-ink">~{totalMinutes} Min.</span>
             </div>
           </Card>
         </Reveal>
@@ -131,7 +131,7 @@ const ModelltestOverview = () => {
 
         {history.length > 0 && (
           <Reveal className="mt-8">
-            <p className="flex items-center gap-2 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">
+            <p className="flex items-center gap-2 text-[0.75rem] font-extrabold uppercase tracking-[0.025em] text-graphite">
               <History className="w-3.5 h-3.5" /> Ihre Versuche
             </p>
             <ul className="mt-3 space-y-2">
@@ -156,7 +156,7 @@ const ModelltestOverview = () => {
           </Reveal>
         )}
 
-        <p className="mt-8 font-data text-[0.75rem] leading-relaxed text-graphite">
+        <p className="mt-8 text-[0.75rem] leading-relaxed text-graphite">
           {MOCK_DISCLAIMER_DE}
         </p>
       </div>

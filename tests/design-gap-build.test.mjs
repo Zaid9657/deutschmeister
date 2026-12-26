@@ -38,9 +38,10 @@ test('shared presentation uses soft surfaces, token timings and no animation vis
   for (const name of ['Button', 'Card', 'Chip']) assert.doesNotMatch(read(`src/components/ui/${name}.jsx`), /transition-all|shadow-raise/);
   for (const config of ['tailwind.config.js', 'astro-site/tailwind.config.mjs']) {
     assert.doesNotMatch(read(config), /#[\da-f]{3,8}\b/i);
-    assert.match(read(config), /borderRadius: \{ pill: radius.pill \}/);
     assert.match(read(config), /fontSize: \{ ...tailwindTypeSizes \}/);
   }
+  // Both front ends name `rounded-clay`; until 2026-12-26 the class did not exist and drew square boxes. One value for both.
+  for (const config of ['tailwind.config.js', 'astro-site/tailwind.config.mjs']) assert.match(read(config), /borderRadius: \{ pill: radius\.pill, clay: '0\.75rem' \}/, config);
   for (const css of ['src/index.css', 'astro-site/src/styles/showtime.css']) {
     assert.match(read(css), /\.reveal \{\s*opacity: 1;\s*transform: none;/);
     assert.doesNotMatch(read(css), /content-visibility: auto/);
@@ -107,14 +108,15 @@ test('placement preview is a labelled real-bank example and entry controls stay 
   assert.ok(landing.indexOf('data-level-test-start') < landing.indexOf('<PlacementPreview />'));
   assert.doesNotMatch(landing, /Precise placement/);
   const results = read('src/components/LevelTest/LevelTestResults.jsx');
-  assert.ok(results.indexOf('Choose your next step') < results.indexOf('>Test Summary<'));
+  assert.ok(results.indexOf('Choose your next step') > 0 && results.indexOf('Choose your next step') < results.indexOf(">{say('Test summary'"));
   for (const page of ['SignupPage', 'LoginPage']) {
     const account = read(`src/pages/${page}.jsx`);
     assert.match(account, /initial=\{false\}/);
-    assert.match(account, /<AccountPreview \/>/);
+    // Beside a purchase the box is about that one course; without one it is about all eight.
+    assert.match(account, /\{\(!purchase \|\| purchase\.levels\?\.length === 1\) && <AccountPreview level=\{purchase\?\.levels\[0\]\} \/>\}/);
   }
   const staticPage = read('scripts/prerender-spa-routes.mjs').split("path: '/level-test'")[1].split("path: '/analyze'")[0];
-  assert.ok(staticPage.indexOf('Start the Test') < staticPage.indexOf('Sample question'));
+  assert.ok(staticPage.indexOf('Start the test') > 0 && staticPage.indexOf('Start the test') < staticPage.indexOf('Try one question'));
   assert.doesNotMatch(read('src/components/ui/Button.jsx'), /bg-accent-himbeer/);
 });
 

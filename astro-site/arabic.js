@@ -72,7 +72,7 @@
       box.removeAttribute('dir');
     }
   }
-  const skip = 'script,style,textarea,code,pre,svg,[contenteditable=true],[translate=no],[lang=de],a[hreflang],[data-language-picker]';
+  const skip = 'script,style,textarea,code,pre,svg,[contenteditable=true],[translate=no],[lang=de],bdi[dir=ltr],a[hreflang],[data-language-picker]';
   // A lesson of A2.1 to B2.2 brings its own Arabic help. Nothing in it is a word of the website.
   const lesson = '[data-course-player]';
   function visit(node) {

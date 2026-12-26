@@ -166,7 +166,7 @@ export default function CourseCompletePage() {
                 : loaded ? (de ? 'Auf Ihrem Lernpfad sind noch Schritte offen. Setzen Sie dort fort.' : 'Some steps on your path are still open. Continue where you left off.') : (de ? 'Wird geladen …' : 'Loading…')}
             </Reveal>
             {curriculum && (
-              <Reveal as="p" delay={140} className="mt-2 font-data text-[0.75rem] text-graphite">
+              <Reveal as="p" delay={140} className="mt-2 text-[0.75rem] text-graphite">
                 {lektionenDone}/{lektionenTotal} Lektionen · {checkpointsDone}/{checkpointsTotal} Checkpoints · {de ? `${wordsTotal} Wörter im Kurs` : `${wordsTotal} words in the course`}
               </Reveal>
             )}
@@ -209,7 +209,7 @@ export default function CourseCompletePage() {
                         <p className="mt-1 text-[0.875rem] leading-relaxed text-graphite">{de ? courseInside(step.level, true) || 'Lernen Sie mit dem nächsten Kurs weiter. Inhalte und Kaufbedingungen finden Sie auf der Kursseite.' : courseInside(step.level) || step.ticket.body}</p>
                       </>
                     )}
-                    {step.station && <p className="mt-2 font-data text-[0.75rem] text-graphite">{de ? `${nextCode} ist verfügbar.` : stationStatusLine(step.station)} · <CoursePrice level={step.station.level} language={de ? 'de' : 'en'} /></p>}
+                    {step.station && <p className="mt-2 text-[0.75rem] text-graphite">{de ? `${nextCode} ist verfügbar.` : stationStatusLine(step.station)} · <CoursePrice level={step.station.level} language={de ? 'de' : 'en'} /></p>}
                     <p className="mt-1 text-xs text-graphite">{de ? PRICE_TAX_NOTE_DE : PRICE_TAX_NOTE}</p>
                     <div className="mt-4 flex flex-wrap items-center gap-4">
                       {checkoutReady && (

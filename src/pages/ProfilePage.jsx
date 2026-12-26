@@ -299,7 +299,7 @@ const ProfilePage = () => {
                   <div key={level}>
                     <div className="flex items-center justify-between mb-2">
                       <Chip tone="label">{level.toUpperCase()}</Chip>
-                      <span className="font-data text-[0.8125rem] text-graphite">{progress}%</span>
+                      <span className="text-[0.8125rem] text-graphite">{progress}%</span>
                     </div>
                     <div className="h-3 bg-paper-sunk rounded-pill overflow-hidden">
                       <div
@@ -316,7 +316,7 @@ const ProfilePage = () => {
             <div className="mt-6 pt-6 border-t border-rule">
               <div className="flex items-center justify-between mb-2">
                 <span className="font-bold text-ink">{t('profile.totalProgress')}</span>
-                <span className="font-data text-lg font-bold text-ink">{overallProgress}%</span>
+                <span className="text-lg font-bold text-ink">{overallProgress}%</span>
               </div>
               <div className="h-4 bg-paper-sunk rounded-pill overflow-hidden">
                 <div
@@ -340,7 +340,7 @@ const ProfilePage = () => {
                   <GraduationCap className="w-5 h-5 text-siegel" />
                 </div>
                 <span className="font-bold text-ink">Exam goal</span>
-                {savingGoal && <span className="font-data text-xs text-graphite">Saving…</span>}
+                {savingGoal && <span className="text-xs text-graphite">Saving…</span>}
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>

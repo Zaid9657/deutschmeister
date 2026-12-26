@@ -37,7 +37,7 @@ test('signup fields expose browser and assistive-technology semantics', () => {
   // No confirm-password field since 2026-10-11 (one field fewer between a
   // visitor and an account); the show-password toggle below catches typos.
   assert.doesNotMatch(signup, /name="confirmPassword"/);
-  assert.match(signup, /aria-label=\{showPassword \? 'Hide password' : 'Show password'\}/);
+  assert.match(signup, /aria-label=\{tr\(showPassword \? 'Hide password' : 'Show password'\)\}/, 'in the language of the page');
   assert.match(signup, /No credit card required · Cancel anytime/);
 });
 
@@ -61,10 +61,18 @@ test('the SPA navigation exposes 44px controls and a scrollable mobile menu', ()
   const css = read('astro-site/src/styles/concept4.css');
   assert.match(navbar, /aria-expanded=\{isOpen\}/);
   assert.match(navbar, /aria-controls="app-mobile-menu"/);
-  assert.match(navbar, /aria-label=\{isGerman \? 'Switch to English' : 'Switch to German'\}/);
+  // One language control (2026-12-26), beside the menu button on every width; its three languages are named in
+  // their own words, and the control says what it is.
+  assert.match(navbar, /<LanguageMenu \/>\s*<div className="c4-nav-account">/);
+  assert.doesNotMatch(navbar, /dmSelectLanguage|changeLanguage|Globe/, 'no second one');
+  const language = read('src/components/LanguageMenu.jsx');
+  assert.match(language, /aria-expanded=\{open\}/);
+  assert.match(language, /<span className="sr-only">, \{name\}<\/span>/);
+  assert.match(language, /\['en', 'English'\], \['de', 'Deutsch'\], \.\.\.\(reading \? \[\['ar', 'العربية'\]\] : \[\]\)/);
+  assert.equal((language.match(/min-h-11/g) || []).length, 2, 'the control and each language are 44px high');
   assert.match(css, /\.c4-language-button, \.c4-menu-toggle \{[^}]*min-width: 44px; min-height: 44px/);
   assert.match(css, /max-height: calc\(100svh - 64px\); overflow: auto/);
-  assert.match(button, /rounded-clay min-h-11/);
+  assert.match(button, /rounded-pill min-h-11/);
 });
 
 test('the full Astro navigation has a keyboard-operable mobile disclosure', () => {

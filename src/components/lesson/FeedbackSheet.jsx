@@ -66,7 +66,7 @@ const TONE = {
  * `@media (prefers-reduced-motion: reduce)` gate and the `motion-reduce:`
  * class here as a second line of defence (src/lib/motion.js's own pattern).
  */
-export default function FeedbackSheet({ result, expected, hint, hintAr = null, explanation, otherExplanation, onExplain, onContinue, primaryLabel, revealed, hintOnly = false, showAnswer = false }) {
+export default function FeedbackSheet({ result, expected, hint, hintAr = null, explanation, otherExplanation, onExplain, explainNote = null, onContinue, primaryLabel, revealed, hintOnly = false, showAnswer = false }) {
   const [lang] = useLessonLang();
   const continueRef = useRef(null);
   // The Check button unmounts the moment it is pressed, which dropped keyboard focus to <body>.
@@ -92,7 +92,7 @@ export default function FeedbackSheet({ result, expected, hint, hintAr = null, e
         <div
           className={
             // bottom: above the cookie banner while it is open (public/consent.js sets --dm-consent-h).
-            `fixed inset-x-0 bottom-[var(--dm-consent-h,0px)] z-40 max-h-[calc(100dvh-var(--dm-consent-h,0px)-0.5rem)] overflow-y-auto animate-feedback-sheet motion-reduce:animate-none border-t p-4 ` +
+            `dm-action-sheet fixed inset-x-0 bottom-[var(--dm-consent-h,0px)] z-40 max-h-[calc(100dvh-var(--dm-consent-h,0px)-0.5rem)] overflow-y-auto animate-feedback-sheet motion-reduce:animate-none border-t p-4 ` +
             `pb-[calc(1rem+env(safe-area-inset-bottom))] sm:static sm:z-auto sm:mt-4 sm:max-h-none sm:overflow-visible sm:rounded-clay sm:border ` +
             `${tone.className}`
           }
@@ -112,6 +112,8 @@ export default function FeedbackSheet({ result, expected, hint, hintAr = null, e
               : hint && <p className="mt-2 text-[0.9375rem] font-bold">{hint}</p>}
             {!hintOnly && explanation && <p className="mt-2 text-[0.875rem] leading-relaxed">{inline(explanation)}</p>}
             {!hintOnly && otherExplanation && <OtherLanguage text={otherExplanation} lang={lang} className="mt-2" />}
+            {/* A visitor has no AI explanation: what it needs stands here instead of a button that ends in “log in”. */}
+            {!hintOnly && explainNote && <div className="mt-2 border-t border-current/20 pt-2">{explainNote}</div>}
             <div className="mt-3 flex flex-wrap items-center gap-3">
               {!hintOnly && onExplain && (
                 <button

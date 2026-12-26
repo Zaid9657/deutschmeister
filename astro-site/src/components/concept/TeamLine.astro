@@ -1,13 +1,16 @@
 ---
 // Who is behind the website, wherever somebody decides about money. The sentence is the approved one from
 // marketing.js; it names nobody and promises nothing. The Arabic homepage passes its own words.
+// `band`: a place of its own between two hairlines (homepage), in reading size.
 import { FOUNDER_LINE_EN } from '../../data/marketing.js';
-const { text = FOUNDER_LINE_EN, more = 'About us →' } = Astro.props;
+const { text = FOUNDER_LINE_EN, more = 'About us →', band = false } = Astro.props;
 ---
-<p class="team-line" data-team-line>{text} <a href="/ueber-uns/">{more}</a></p>
+<p class:list={['team-line', band && 'is-band']} data-team-line>{text} <a href="/ueber-uns/">{more}</a></p>
 
 <style>
   .team-line { margin-top: .9rem; font-size: .95rem; line-height: 1.5; color: theme('colors.graphite'); }
   /* A finger's height without pulling the lines of the sentence apart. */
   .team-line a { display: inline-block; padding-block: .65rem; margin-block: -.65rem; font-weight: 800; white-space: nowrap; color: theme('colors.siegel.deep'); }
+  .is-band { margin-block: 0; padding-block: clamp(1.4rem, 3vw, 2.1rem); border-block: 1px solid theme('colors.rule'); font-size: clamp(1.125rem, 1.7vw, 1.375rem); line-height: 1.45; text-align: center; text-wrap: balance; color: theme('colors.ink'); }
+  .is-band a { margin-inline-start: .35rem; }
 </style>

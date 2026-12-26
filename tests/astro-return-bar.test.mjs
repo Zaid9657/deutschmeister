@@ -25,12 +25,13 @@ const barScript = () => {
 };
 
 /** The bar's markup for a stored context, or null when no bar renders. */
-function renderBar(ctx) {
+function renderBar(ctx, { lang = 'en', pathname = '/grammar/' } = {}) {
   const appended = [];
   const body = { style: {}, appendChild: (el) => appended.push(el) };
   vm.runInNewContext(barScript(), {
     sessionStorage: { getItem: (key) => (key === 'dm_course_ctx' && ctx !== undefined ? JSON.stringify(ctx) : null) },
-    document: { body, createElement: () => ({ style: {}, setAttribute() {}, innerHTML: '' }) },
+    location: { pathname },
+    document: { body, documentElement: { lang }, createElement: () => ({ style: {}, setAttribute() {}, innerHTML: '' }) },
     encodeURIComponent,
     JSON,
   });
@@ -47,9 +48,21 @@ test('a rebuilt Lektion hand-off leads back to the Lektion, with no counters', (
   });
   assert.doesNotMatch(html, /undefined/);
   assert.deepEqual(hrefs(html), ['/course/a1.1', '/course/a1.1/l/1']);
-  assert.match(html, /Zurück zur Lektion/);
+  assert.match(html, /Back to the lesson &#8594;/);
   assert.doesNotMatch(html, /\?done=1/, 'the stage records its own completion');
   assert.match(html, />Hallo!</);
+});
+
+test('the bar speaks the language of the page, and stays off the price page', () => {
+  const ctx = { level: 'a1.1', code: 'A1.1', itemId: 'a1.1-l01', title: 'Hallo!', returnTo: '/course/a1.1/l/1' };
+  assert.match(renderBar(ctx, { lang: 'de' }), /Zurück zur Lektion &#8594;/);
+  assert.match(renderBar(ctx, { lang: 'ar', pathname: '/ar/grammar/' }), /&#8594; A1\.1<.*العودة إلى الدرس &#8592;/, 'the arrows point the Arabic way');
+  assert.doesNotMatch(renderBar(ctx, { lang: 'ar' }) + renderBar(ctx), /Lektion/);
+  const legacy = { level: 'a1.2', itemId: 'x' };
+  assert.match(renderBar(legacy, { lang: 'de' }), /Fertig &#8594; weiter/); assert.match(renderBar(legacy, { lang: 'ar' }), /تمّ &#8592; التالي/);
+  for (const pathname of ['/pricing/', '/pricing', '/ar/pricing/']) assert.equal(renderBar(ctx, { pathname }), null, pathname);
+  assert.notEqual(renderBar(ctx, { pathname: '/pricing-guide/' }), null);
+  assert.match(barScript(), /bottom:var\(--dm-consent-h,0px\)/, 'above the open cookie bar');
 });
 
 test('the legacy per-item course keeps its counters and its Done → next hop', () => {
@@ -82,11 +95,11 @@ test('both bars follow the same rules', () => {
   assert.match(spa, /const home = ctx\.homeHref \|\| courseHome\(ctx\.level\);/);
   assert.match(spa, /\{ctx\.position \? </);
   assert.match(spa, /\{ctx\.returnTo \? \(/);
-  assert.match(spa, /\{ctx\.returnLabel \|\| 'Zurück zur Lektion'\}/);
+  assert.match(spa, /\{ctx\.returnLabel \|\| say\('Back to the lesson', 'Zurück zur Lektion', '[؀-ۿ ]+'\)\}/, 'the way back in the language of the page');
   assert.match(spa, /\$\{courseLesson\(ctx\.level, ctx\.itemId\)\}\?done=1/);
   const astro = barScript();
   assert.match(astro, /var home = sitePath\(ctx\.homeHref\) \|\| '\/course\/' \+ ctx\.level;/);
   assert.match(astro, /\(ctx\.position \? /);
   assert.match(astro, /var action = returnTo\s*\n?\s*\?/);
-  assert.match(astro, /esc\(ctx\.returnLabel \|\| 'Zurück zur Lektion'\)/);
+  assert.match(astro, /esc\(ctx\.returnLabel \|\| say\('Back to the lesson', 'Zurück zur Lektion', '[؀-ۿ ]+'\)\)/);
 });

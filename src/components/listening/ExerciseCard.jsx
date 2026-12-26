@@ -44,10 +44,10 @@ const ExerciseCard = ({ exercise }) => {
             <p className="text-sm text-graphite truncate">{exercise.description}</p>
           )}
           <div className="flex items-center gap-3 mt-1.5">
-            {exercise.duration_seconds && (
+            {exercise.total_duration_seconds > 0 && (
               <span className="flex items-center gap-1 font-data text-[0.6875rem] text-graphite">
                 <Clock size={12} />
-                {formatDuration(exercise.duration_seconds)}
+                {formatDuration(exercise.total_duration_seconds)}{isGerman ? ' Min.' : ' min'}
               </span>
             )}
             {exercise.difficulty && (

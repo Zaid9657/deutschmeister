@@ -76,14 +76,14 @@ test('every sentence of the podcast page and of the silent-exercise notice has a
     return [...found].filter((text) => /^(?:[A-Z]|\{n\}).* .*[a-z]/.test(text) && !text.includes('…') && !/\b(?:px|py|text|bg|flex|w|h|items|animate)-/.test(text));
   };
   const all = ['src/pages/PodcastsPage.jsx', 'src/components/level/PodcastsTab.jsx', 'src/pages/Listening/ExercisePlayer.jsx', 'src/pages/Listening/ListeningHome.jsx'].flatMap((file) => sentences(file).map((text) => [file, text]));
-  for (const shown of ['Conversations on everyday topics • A1.1 to B1.1', 'Episodes available: {n}', '{n} episodes', 'View all {level} podcasts']) assert.ok(all.some(([, text]) => text === shown), `read as shown: ${shown}`);
+  for (const shown of ['Conversations on everyday topics • A1.1 to B1.1', '{n} episodes', 'View all {level} podcasts']) assert.ok(all.some(([, text]) => text === shown), `read as shown: ${shown}`);
   assert.ok(all.length > 25, `${all.length} sentences`);
   assert.deepEqual(all.filter(([, text]) => !Object.hasOwn(arabic, text)).map(([file, text]) => `${file}: ${text}`), []);
 });
 
 test('every list of listening exercises leaves out those without a recording', () => {
   const lists = walk('src').filter((f) => /\.jsx?$/.test(f)).filter((f) => /\.from\('listening_exercises'\)/.test(read(f)));
-  assert.deepEqual(lists.sort(), ['src/components/LevelTest/LevelTestListening.jsx', 'src/contexts/ProgressContext.jsx', 'src/hooks/useListening.js']);
+  assert.deepEqual(lists.sort(), ['src/components/LevelTest/LevelTestListening.jsx', 'src/components/lesson/RecapStage.jsx', 'src/contexts/ProgressContext.jsx', 'src/hooks/useListening.js']);
   for (const file of lists) {
     const src = read(file);
     const selects = [...src.matchAll(/\.from\('listening_exercises'\)\s*\.select\('([^']+)'\)([\s\S]*?)(?:;|\),\n)/g)];

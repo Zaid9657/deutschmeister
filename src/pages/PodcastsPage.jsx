@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Headphones, Clock, Play, ChevronRight, Radio, Sparkles, Lock } from 'lucide-react';
+import { Headphones, Clock, Play, ChevronRight, Radio } from 'lucide-react';
 import { supabase } from '../utils/supabase';
-import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { isLevelFree } from '../config/freeTier';
+import PracticeAccessChip from '../components/PracticeAccessChip.jsx';
+import { shownPodcasts } from '../config/ownerSwitches.js';
 import SEO from '../components/SEO';
 import { seoProps } from '../data/seoRoutes.js';
 import { FREE_LEVEL_LABEL, PODCAST_LEVELS, TRIAL_DAYS } from '../data/marketing.js';
@@ -49,7 +50,6 @@ const PodcastsPage = () => {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const [totalCount, setTotalCount] = useState(0);
-  const { user } = useAuth();
   const { hasLevelAccess } = useSubscription();
 
   const [attempt, setAttempt] = useState(0);
@@ -63,7 +63,7 @@ const PodcastsPage = () => {
         if (error || !Array.isArray(data)) throw error || new Error('Missing podcast list');
         if (cancelled) return;
         const grouped = Object.fromEntries(LEVEL_ORDER.map(level => [level, []]));
-        for (const episode of data) {
+        for (const episode of shownPodcasts(data)) {
           const key = String(episode.sub_level ?? '').toUpperCase();
           if (LEVEL_ORDER.includes(key)) grouped[key].push(episode);
         }
@@ -83,10 +83,6 @@ const PodcastsPage = () => {
     setLoading(true);
     setLoadError(null);
     setAttempt(n => n + 1);
-  };
-
-  const canAccessLevel = (level) => {
-    return isLevelFree(level) || (user && hasLevelAccess(level));
   };
 
   return (
@@ -159,7 +155,7 @@ const PodcastsPage = () => {
             <Reveal as="div">
               <Chip tone="aprikose" size="md">
                 <Radio className="w-4 h-4" />
-                {loading || loadError || !totalCount ? 'Podcasts' : `Episodes available: ${totalCount}`}
+                Podcasts
               </Chip>
             </Reveal>
             <Reveal
@@ -198,8 +194,6 @@ const PodcastsPage = () => {
             {LEVEL_ORDER.map((level, index) => {
               const podcasts = podcastsByLevel[level] || [];
               const levelInfo = LEVEL_INFO[level];
-              const accessible = canAccessLevel(level);
-              const isFree = isLevelFree(level);
 
               return (
                 <Reveal key={level} delay={Math.min(index, 8) * 80}>
@@ -210,18 +204,7 @@ const PodcastsPage = () => {
                         <div>
                           <div className="flex items-center gap-3 mb-1">
                             <span className="font-data text-2xl font-bold text-ink">{level}</span>
-                            {isFree && (
-                              <Chip tone="limette">
-                                <Sparkles className="w-3 h-3" />
-                                FREE
-                              </Chip>
-                            )}
-                            {!accessible && (
-                              <Chip tone="quiet">
-                                <Lock className="w-3 h-3" />
-                                AI Practice
-                              </Chip>
-                            )}
+                            <PracticeAccessChip level={level} levelAccess={isLevelFree(level) || hasLevelAccess(level)} examPractice={false} />
                           </div>
                           <p className="text-sm text-graphite">{levelInfo.name}</p>
                         </div>

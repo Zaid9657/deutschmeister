@@ -339,7 +339,7 @@ const SchreibenPage = () => {
                       onClick={() => { setTaskKey(t.taskKey); setResult(null); setLoadedFor(null); }}
                     >
                       <span className="block font-bold text-ink">{t.title}</span>
-                      <span className="mt-1 block font-data text-[0.75rem] text-graphite">
+                      <span className="mt-1 block text-[0.75rem] text-graphite">
                         {t.register} · {t.minWords}–{t.maxWords} Wörter
                       </span>
                     </Card>
@@ -353,7 +353,7 @@ const SchreibenPage = () => {
         {activeTask && !result && revising && lastLetter !== undefined && (
           lastLetter ? (
             <Card className="mt-5 p-4" aria-label="Ihre letzte Korrektur">
-              <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">
+              <p className="text-[0.75rem] font-extrabold uppercase tracking-[0.025em] text-graphite">
                 Ihre letzte Korrektur · {new Date(lastLetter.created_at).toLocaleDateString('de-DE')} · {lastLetter.total_score}/{lastLetter.max_score}
               </p>
               {loadedFor === activeTask.taskKey ? (
@@ -408,7 +408,7 @@ const SchreibenPage = () => {
                   <li key={p} className="text-sm text-graphite">· {p}</li>
                 ))}
               </ul>
-              <p className="mt-2 font-data text-[0.75rem] text-graphite">
+              <p className="mt-2 text-[0.75rem] text-graphite">
                 Register: {activeTask.register} · {activeTask.minWords}–{activeTask.maxWords} Wörter
               </p>
               {activeTask.pointsNote && (
@@ -449,7 +449,7 @@ const SchreibenPage = () => {
                 </div>
               )}
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                <Chip tone={inRange ? 'limette' : 'quiet'} size="md" className="font-data tabular-nums">
+                <Chip tone={inRange ? 'limette' : 'quiet'} size="md" className="tabular-nums">
                   {say(`${wordCount} words`, `${wordCount} Wörter`, `${wordCount} كلمة`)}
                 </Chip>
                 <div className="flex flex-wrap items-center justify-end gap-3">
@@ -508,7 +508,7 @@ const SchreibenPage = () => {
                   <span className="pb-1 font-display text-xl text-graphite">/ {MAX_WRITING_POINTS}</span>
                 </div>
                 <p className="mt-3 text-sm text-graphite leading-relaxed">{result.feedback}</p>
-                <p className="mt-3 font-data text-[0.75rem] text-graphite">
+                <p className="mt-3 text-[0.75rem] text-graphite">
                   Einschätzung nach Prüfungskriterien – keine offizielle Bewertung und keine Vorhersage Ihres Ergebnisses.
                 </p>
                 {result.saved === false && (
@@ -529,7 +529,7 @@ const SchreibenPage = () => {
                     <div key={key} className="px-5 py-3.5 border-b border-rule last:border-b-0">
                       <div className="flex items-center justify-between mb-1.5">
                         <span className="text-sm font-bold text-ink">{label}</span>
-                        <span className="font-data text-[0.8125rem] text-graphite">{score ?? '–'}/{CRITERION_MAX}</span>
+                        <span className="text-[0.8125rem] text-graphite">{score ?? '–'}/{CRITERION_MAX}</span>
                       </div>
                       <div className="h-2 rounded-pill bg-paper-sunk overflow-hidden">
                         <div className="h-full rounded-pill bg-siegel" style={{ width: `${pct}%` }} />
@@ -597,7 +597,7 @@ const SchreibenPage = () => {
               <CompletionMoment
                 headline="Text bewertet!"
                 detail={(
-                  <span className="font-data text-[0.8125rem]">
+                  <span className="text-[0.8125rem]">
                     {`Noch ${Math.max(0, (result.limit ?? 0) - (result.used ?? 0))} Bewertung(en) in Ihrem Kontingent.`}
                   </span>
                 )}
@@ -616,7 +616,7 @@ const SchreibenPage = () => {
 
         {history.length > 0 && !result && (
           <Reveal className="mt-10">
-            <p className="flex items-center gap-2 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">
+            <p className="flex items-center gap-2 text-[0.75rem] font-extrabold uppercase tracking-[0.025em] text-graphite">
               <Sparkles className="w-3.5 h-3.5" /> Ihre letzten Texte
             </p>
             <ul className="mt-3 space-y-2">
@@ -625,14 +625,14 @@ const SchreibenPage = () => {
                   <span className="text-graphite">
                     {new Date(h.created_at).toLocaleDateString('de-DE')} · {h.task_key}
                   </span>
-                  <span className="font-data font-bold text-ink">{h.total_score}/{h.max_score}</span>
+                  <span className="font-bold text-ink">{h.total_score}/{h.max_score}</span>
                 </Card>
               ))}
             </ul>
           </Reveal>
         )}
 
-        <p className="mt-10 font-data text-[0.75rem] leading-relaxed text-graphite">
+        <p className="mt-10 text-[0.75rem] leading-relaxed text-graphite">
           {MOCK_DISCLAIMER_DE}
         </p>
       </div>

@@ -34,7 +34,7 @@ export default function SectionHeading({
   return (
     <div className={`${align === 'center' ? 'text-center' : ''} ${className}`.trim()}>
       {eyebrow && (
-        <Part as="p" className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel">
+        <Part as="p" className="text-[0.8rem] font-extrabold uppercase tracking-[0.025em] text-siegel">
           {eyebrow}
         </Part>
       )}

@@ -9,7 +9,7 @@ const nodes = el => Array.isArray(el) ? el.flatMap(nodes) : el?.props ? [el, ...
 
 test('guided intro reserves room on short screens and labels the course return link visibly', () => {
   const source = read('src/components/lesson/IntroStage.jsx');
-  assert.match(source, /quickStart \? 'max-h-\[23svh\]'/);
+  assert.match(source, /quickStart \? 'max-h-\[23svh\] sm:max-h-\[32svh\]'/);
   assert.match(source, /min-h-11[\s\S]*quickStart \? '' : 'sr-only'[\s\S]*intro\.backToCourse/);
 });
 
@@ -33,7 +33,7 @@ test('retry edits the same sentence and never counts a correction as an unaided 
   };
   const { default: Pretest } = await loadJsxModule('src/components/lesson/PretestStage.jsx', {
     react, 'lucide-react': {}, '../ui/Card.jsx': {}, './StageShell.jsx': {},
-    './DialogStage.jsx': {}, './PlayButton.jsx': {}, '../../utils/answerMatch.js': {},
+    './DialogStage.jsx': {}, './PlayButton.jsx': {}, './UmlautKeys.jsx': {}, '../../utils/answerMatch.js': {},
     '../../lib/lesson/speech.js': { audioFor: () => null, speechAvailable: () => false },
     '../../lib/lesson/strings.js': { t: key => key, useLessonLang: () => ['en'] },
     '../../lib/lesson/scene.js': { nameFromIntroduction: () => '' },

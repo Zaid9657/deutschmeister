@@ -60,13 +60,13 @@ const jsonLd = {
 // Playful Depth vocabulary (docs/design/playbook.md). The level code is data →
 // `label` chip; never a level colour (rule 1).
 const LEVEL_CHIP =
-  'rounded-pill bg-siegel-wash px-2.5 py-1 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel-deep';
+  'rounded-pill bg-siegel-wash px-2.5 py-1 text-[0.8125rem] font-bold leading-snug text-siegel-deep';
 const CARD_INTERACTIVE =
   'rounded-xl border border-rule bg-white transition-transform duration-feedback ease-out-strong active:translate-y-px active:shadow-none';
 // Path links are small text with a full-size target (44 px high).
 const CRUMB = 'inline-flex min-h-11 min-w-6 items-center transition-colors hover:text-siegel-deep';
 const CHIP_PRESSABLE =
-  'inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill border border-rule bg-white px-4 font-data text-sm font-bold text-siegel-deep transition-transform duration-feedback ease-out-strong hover:border-siegel active:translate-y-px active:shadow-none';
+  'inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill border border-rule bg-white px-4 text-sm font-bold text-siegel-deep transition-transform duration-feedback ease-out-strong hover:border-siegel active:translate-y-px active:shadow-none';
 ---
 
 <Layout title={title} description={description} canonical={`https://deutsch-meister.de/grammar/${level}/`} jsonLd={jsonLd} lang="en">
@@ -76,7 +76,7 @@ const CHIP_PRESSABLE =
     <section class="relative" aria-labelledby="level-h">
       <div class="relative mx-auto max-w-4xl px-5 pt-10 pb-10 sm:pt-14">
         <!-- Breadcrumb -->
-        <nav class="hero-line mb-5 flex flex-wrap items-center gap-x-2 font-data text-sm text-graphite" aria-label="Breadcrumb" style="--d:0ms">
+        <nav class="hero-line mb-5 flex flex-wrap items-center gap-x-2 text-sm text-graphite" aria-label="Breadcrumb" style="--d:0ms">
           <a href="https://deutsch-meister.de/" class={CRUMB}>Home</a>
           <span>/</span>
           <a href="/grammar/" class={CRUMB}>Grammar</a>
@@ -100,7 +100,7 @@ const CHIP_PRESSABLE =
           <div class="h-2 flex-1 overflow-hidden rounded-pill bg-paper-sunk">
             <div data-level-bar-fill class="h-full rounded-pill bg-siegel transition-transform duration-control" style="width:0%"></div>
           </div>
-          <span data-level-bar-text class="whitespace-nowrap font-data text-[0.8125rem] font-semibold text-graphite">0/{topics.length}</span>
+          <span data-level-bar-text class="whitespace-nowrap text-[0.8125rem] font-semibold tabular-nums text-graphite">0/{topics.length}</span>
         </div>
       </div>
     </section>
@@ -116,7 +116,7 @@ const CHIP_PRESSABLE =
             class={`reveal group flex items-center gap-4 p-5 ${CARD_INTERACTIVE}`}
             style={`--rd:${(i % 5) * 80}ms`}
           >
-            <span data-topic-badge class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-pill bg-paper-sunk font-data text-[0.8125rem] font-bold text-ink">
+            <span data-topic-badge class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-pill bg-paper-sunk text-sm font-bold text-ink">
               <span data-topic-num>{i + 1}</span>
             </span>
             <div class="min-w-0 flex-1">
@@ -127,7 +127,7 @@ const CHIP_PRESSABLE =
                 {topic.title_en}
               </h2>
               {topic.title_de && topic.title_de !== topic.title_en && (
-                <p class="mt-0.5 text-sm text-graphite" lang="de">{topic.title_de}</p>
+                <p class="mt-0.5 text-sm text-graphite" lang="de" data-german-name>{topic.title_de}</p>
               )}
               {topic.description_en && (
                 <p class="mt-1 line-clamp-1 text-sm text-graphite" lang="en">{topic.description_en}</p>
@@ -144,7 +144,7 @@ const CHIP_PRESSABLE =
 
       <!-- Level navigation -->
       <div class="reveal mt-12 border-t border-rule pt-8">
-        <p class="mb-4 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel">Other levels</p>
+        <p class="mb-4 text-[0.8125rem] font-bold text-graphite">Other levels</p>
         <div class="flex flex-wrap gap-2.5">
           {SUB_LEVELS.filter(l => l !== level).map((l) => (
             <a href={`/grammar/${l}/`} class={CHIP_PRESSABLE}>
@@ -195,17 +195,16 @@ const CHIP_PRESSABLE =
           if (text) text.textContent = `${completed.size}/${path.length}`;
         }
 
-        // Rows — checks + current highlight (success = limette, selected = siegel)
+        // Rows — checks + current highlight (one colour, siegel; the check mark says done)
         document.querySelectorAll('[data-topic-card]').forEach((card) => {
           const id = card.getAttribute('data-topic-id');
           const badge = card.querySelector('[data-topic-badge]');
           const num = card.querySelector('[data-topic-num]');
           if (completed.has(id)) {
             if (num) num.textContent = '✓';
-            if (badge) { badge.classList.remove('bg-paper-sunk'); badge.classList.add('bg-accent-limette'); }
-            card.classList.add('ring-1', 'ring-accent-limette');
+            if (badge) { badge.classList.remove('bg-paper-sunk'); badge.classList.add('bg-siegel-wash'); }
           } else if (current && id === current.id) {
-            card.classList.add('ring-2', 'ring-siegel', 'shadow-raise-lg');
+            card.classList.add('ring-2', 'ring-siegel');
           }
         });
       } catch (e) {

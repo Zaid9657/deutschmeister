@@ -93,8 +93,9 @@ const left = sample?.lines[0][0];
   .place { display: flex; align-items: center; gap: .7rem; font-weight: 700; color: theme('colors.siegel.deep'); }
   .place :global(svg) { flex: none; }
   .lines { display: grid; gap: .7rem; margin-block: 1rem .9rem; }
-  blockquote { width: fit-content; max-width: 88%; padding: .7rem 1rem .8rem; border-radius: 1.1rem 1.1rem 1.1rem .25rem; background: theme('colors.white'); }
-  blockquote.reply { justify-self: end; border-radius: 1.1rem 1.1rem .25rem 1.1rem; border: 1px solid theme('colors.nacht.rule'); }
+  blockquote { width: fit-content; max-width: 85%; padding: .7rem 1rem .8rem; border-radius: 1.1rem 1.1rem 1.1rem .25rem; background: theme('colors.white'); }
+  /* Both speakers have the same bubble: a line around only one of them looked like a cut edge. */
+  blockquote.reply { justify-self: end; border-radius: 1.1rem 1.1rem .25rem 1.1rem; }
   .speaker { font-size: .8rem; font-weight: 800; color: theme('colors.siegel.deep'); }
   blockquote .c4-small { margin-top: .25rem; }
   .task { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.25rem 3rem; padding: 1.5rem; border-radius: 1.25rem; background: theme('colors.white'); }
@@ -127,7 +128,7 @@ const left = sample?.lines[0][0];
     .story { width: 100%; padding: 1.75rem 1rem; border-radius: 0; margin-block: 1.25rem 2rem; gap: 1.75rem; }
     .story h2 { font-size: 1.85rem; }
     .lead { font-size: 1.05rem; }
-    blockquote { max-width: 92%; }
+    blockquote { max-width: 88%; }
     .task { padding: 1.1rem; }
   }
 </style>

@@ -43,7 +43,11 @@ export default function PurchaseSummary({ purchase, confirming = false, loggingI
   );
 }
 
-/** Under the button: what happens next, who takes the payment, and the way out of buying. */
+/**
+ * Under the button: what happens next, who takes the payment, and the way out of buying. Before the account
+ * exists that is one short line; what to do when the link is opened elsewhere belongs to `confirming`, the
+ * screen where the visitor waits for the e-mail.
+ */
 export function PurchaseNotes({ purchase, confirming = false, loggingIn = false }) {
   const { lang, say } = useUiText();
   const navigate = useNavigate();
@@ -63,7 +67,11 @@ export function PurchaseNotes({ purchase, confirming = false, loggingIn = false 
       <p>
         {loggingIn && !confirming
           ? say('Your checkout opens after you log in.', 'Die Bezahlseite öffnet sich, sobald Sie angemeldet sind.')
-          : say(
+          : !confirming ? say(
+            'We send one email to confirm your address. Open it in this browser.',
+            'Wir schicken eine E-Mail, um Ihre Adresse zu bestätigen. Öffnen Sie sie in diesem Browser.',
+            'نرسل إليك رسالة واحدة لتأكيد عنوانك. افتحها في هذا المتصفح.',
+          ) : say(
             'Open the link in the email in this browser: your checkout then opens by itself. In another browser or on another device it confirms your account and signs you in there, but your purchase stays here: come back to this browser and log in to pay.',
             'Öffnen Sie den Link aus der E-Mail in diesem Browser: Dann öffnet sich die Bezahlseite von selbst. In einem anderen Browser oder auf einem anderen Gerät bestätigt er Ihr Konto und meldet Sie dort an, der Kauf bleibt aber hier: Kommen Sie in diesen Browser zurück und melden Sie sich an, um zu bezahlen.',
             'افتح الرابط الموجود في الرسالة في هذا المتصفح، وستُفتح صفحة الدفع تلقائيًا. أما في متصفح آخر أو على جهاز آخر فيؤكد الرابط حسابك ويسجّل دخولك هناك، لكن عملية الشراء تبقى هنا: عُد إلى هذا المتصفح وسجّل الدخول لإتمام الدفع.',

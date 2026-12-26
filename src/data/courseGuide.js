@@ -15,6 +15,9 @@ const guide = {
     scene: 'scene-cafe',
     alt: 'A learner ordering at a café counter',
     say: 'Wie heißen Sie?',
+    // Beside the question at the end of the course page, where the course's own picture has been seen twice.
+    sayScene: 'hero-group',
+    sayAlt: 'Three people talking at a café table',
     en: 'What’s your name?',
   },
   'a1.2': {

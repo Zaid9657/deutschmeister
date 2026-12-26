@@ -1,11 +1,28 @@
 ---
-import { LISTENING_DIALOGUE_COUNT, GRAMMAR_TOPIC_COUNT, VOCAB_WORD_COUNT, READING_LESSON_COUNT } from '../../data/marketing.js';
-import Icon from './Icon.astro';
-const counts = [
-  { value: LISTENING_DIALOGUE_COUNT, label: 'listening dialogue lines', icon: 'headphones' },
-  { value: GRAMMAR_TOPIC_COUNT, label: 'grammar topics', icon: 'layers' },
-  { value: VOCAB_WORD_COUNT, label: 'words', icon: 'book' },
-  { value: READING_LESSON_COUNT, label: 'reading lessons', icon: 'book' },
+// What one buys, in numbers and in words: the homepage's strip above the eight levels. Until 2026-12-26 it counted
+// the free library; those counts now stand in the library's own block (FreeLibrary.astro).
+// Both figures come from marketing.js, where their sources stand beside them.
+import { LEVEL_COUNT, COURSE_UNIT_COUNT, FREE_LESSON_LABEL } from '../../data/marketing.js';
+const facts = [
+  { big: String(LEVEL_COUNT), small: 'courses, A1.1 to B2.2' },
+  { big: String(COURSE_UNIT_COUNT), small: 'lessons and units' },
+  { big: 'Pay once', small: 'per course, no subscription' },
+  { big: `${FREE_LESSON_LABEL} free`, small: 'no account needed' },
 ];
 ---
-<div class="c4-counts" aria-label="Across the learning library">{counts.map((c) => <div><Icon name={c.icon} size={28} /><p><strong>{c.value.toLocaleString('en-GB')}</strong><span>{c.label}</span></p></div>)}</div>
+<ul class="c4-counts" aria-label="The courses at a glance" data-product-strip>{facts.map((fact) => <li><strong>{fact.big}</strong><span>{fact.small}</span></li>)}</ul>
+
+<style>
+  .c4-counts { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 1rem 2rem; margin-block: 0 1.75rem; padding: 0; list-style: none; }
+  li { display: grid; align-content: start; gap: .15rem; }
+  li + li { padding-inline-start: 2rem; border-inline-start: 1px solid theme('colors.rule'); }
+  strong { font-family: theme('fontFamily.display'); font-weight: 650; font-size: clamp(1.7rem, 2.7vw, 2.4rem); line-height: 1.1; letter-spacing: -.025em; color: theme('colors.siegel.DEFAULT'); }
+  span { font-size: .95rem; line-height: 1.35; color: theme('colors.graphite'); }
+  @media (max-width: 800px) {
+    .c4-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1rem; margin-bottom: 1.25rem; }
+    li + li { padding-inline-start: 0; border-inline-start: 0; }
+    li:nth-child(even) { padding-inline-start: 1rem; border-inline-start: 1px solid theme('colors.rule'); }
+    strong { font-size: 1.6rem; }
+    span { font-size: .9rem; }
+  }
+</style>

@@ -4,6 +4,7 @@ import Button from '../ui/Button.jsx';
 import Card from '../ui/Card.jsx';
 import { useAuth } from '../../contexts/AuthContext';
 import PlayButton from './PlayButton.jsx';
+import FreeAccountNote from './FreeAccountNote.jsx';
 import { holdMicrophone, stopSound } from '../../lib/lesson/speech.js';
 import { FeedbackArabicHelp } from './ArabicHelp.jsx';
 import { alignTranscript, selfConfirmedResult } from '../../lib/lesson/readaloud.js';
@@ -35,8 +36,9 @@ import {
 const MAX_ATTEMPTS = 3;
 const MAX_RECORD_MS = 8000;
 
+// accountNote: a signed-out line says what an account gives and links there; a screen with several lines says it once above them.
 // keepVoice: a Lektion's own stages keep the take on this device for the end screen (voiceKeep.js).
-export default function ReadAloudLine({ lektionId, lineKey, text, speaker, onResult, guided = false, hideModel = false, keepVoice = false }) {
+export default function ReadAloudLine({ lektionId, lineKey, text, speaker, onResult, guided = false, hideModel = false, keepVoice = false, accountNote = true }) {
   const { user } = useAuth();
   const [lang] = useLessonLang();
   const [support] = useState(() => checkSpeakingSupport());
@@ -236,7 +238,7 @@ export default function ReadAloudLine({ lektionId, lineKey, text, speaker, onRes
         {!hideModel && <PlayButton lektionId={lektionId} audioKey={lineKey} text={text} rate={0.85} label={t('speaking.model', lang)} />}
 
         {scoringPossible && phase === 'idle' && attempts === 0 && !micError && (
-          <Button size="sm" variant={guided ? 'coral' : 'primary'} shape={guided ? 'circle' : 'clay'} className={guided ? 'h-24 w-24' : ''} onClick={startRecording}>
+          <Button size="sm" variant="primary" shape={guided ? 'circle' : 'clay'} className={guided ? 'h-24 w-24' : ''} onClick={startRecording}>
             <Mic className={guided ? 'h-10 w-10' : 'h-4 w-4'} aria-hidden="true" /> <span className={guided ? 'sr-only' : ''}>{t('speaking.record', lang)}</span>
           </Button>
         )}
@@ -276,7 +278,9 @@ export default function ReadAloudLine({ lektionId, lineKey, text, speaker, onRes
       {phase === 'recording' && (
         <p className="mt-2 text-xs text-graphite">{t('speaking.recording', lang, { s: MAX_RECORD_MS / 1000 })}</p>
       )}
-      {reason && <p className="mt-2 text-xs text-graphite">{t(`speaking.fallback.${reason}`, lang)}</p>}
+      {reason === 'signed_out'
+        ? accountNote && <FreeAccountNote quiet door="readaloud" lektionId={lektionId} text={t('speaking.fallback.signed_out', lang)} className="mt-2" />
+        : reason && <p className="mt-2 text-xs text-graphite">{t(`speaking.fallback.${reason}`, lang)}</p>}
       {micError && <p className="mt-2 text-xs text-accent-himbeer-ink">{micError}</p>}
     </Card>
   );

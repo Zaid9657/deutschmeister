@@ -17,10 +17,13 @@ export default function CourseBuyAction({ level, language = 'en', surface = 'loc
   const buyable = Boolean(variantId && !course.comingSoon);
   const destination = courseBuyDestination({ course, level, variantId, user, location, surface });
   return <div className="mt-4">
-    {/* The payment line belongs to a real Buy button, never to the course-page fallback. */}
-    {buyable && <p className="mb-3 text-sm leading-relaxed text-graphite">{language === 'de' ? COURSE_PAYMENT_REASSURANCE_DE : COURSE_PAYMENT_REASSURANCE}</p>}
     <Button {...destination} variant={buyable && !second ? 'primary' : 'secondary'}>
       {t(buyable ? 'offer.buy' : 'offer.coursePage', language, { code: course.code })}
     </Button>
+    {/* What the tap opens for a visitor; a learner with an account goes straight to the payment. */}
+    {buyable && !user && <p className="mt-2 text-sm leading-relaxed text-graphite" data-buy-next>{t('offer.buyNext', language)}</p>}
+    {/* The payment line belongs to a real Buy button, never to the course-page fallback. It stands below it: above, it
+        pushed the button off the first screen of a phone. */}
+    {buyable && <p className="mt-2 text-sm leading-relaxed text-graphite">{language === 'de' ? COURSE_PAYMENT_REASSURANCE_DE : COURSE_PAYMENT_REASSURANCE}</p>}
   </div>;
 }

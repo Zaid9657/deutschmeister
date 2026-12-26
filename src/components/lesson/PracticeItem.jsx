@@ -1,4 +1,6 @@
 import { FeedbackArabicHelp } from './ArabicHelp.jsx';
+import UmlautKeys from './UmlautKeys.jsx';
+import Filled from './Filled.jsx';
 import CommandHelp from './CommandHelp.jsx';
 import { guidedFeedback, feedbackReason, tipFor } from '../../lib/lesson/guidedFeedback.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -41,6 +43,8 @@ export const caseHint = (lang) => t('practice.caseHint', lang);
  * "Step 6 · Writing", which read as the lesson going backwards. `part` (the
  * stage's part, from the player) goes in front of it: „Part 3 of 3 · Try again“.
  *
+ * `visitor` (nobody signed in): the feedback says what an AI explanation needs instead of offering a button for it.
+ *
  * `allowReveal` (after-evaluation gap #3) gates a secondary "Show answer"
  * control, shown only in the requeue stage (the player passes it there; the
  * first-pass practice stage keeps today's guess-only behaviour, on purpose —
@@ -55,7 +59,7 @@ export const caseHint = (lang) => t('practice.caseHint', lang);
  * revealed item is not re-collected into `misses` after the requeue stage,
  * so it simply ends there).
  */
-export default function PracticeItem({ item, index, total, onResult, onNext, level, lektionId, eyebrowKey = 'stage.practice.eyebrow', part = null, allowReveal = false, hintFirst = false }) {
+export default function PracticeItem({ item, index, total, onResult, onNext, level, lektionId, eyebrowKey = 'stage.practice.eyebrow', part = null, allowReveal = false, hintFirst = false, visitor = false }) {
   const [lang] = useLessonLang();
   const [value, setValue] = useState('');
   const [picked, setPicked] = useState(null);
@@ -177,7 +181,8 @@ export default function PracticeItem({ item, index, total, onResult, onNext, lev
               className="mt-2 w-full rounded-clay border border-rule bg-white px-4 py-3 text-[1.0625rem] text-ink outline-none focus:border-siegel disabled:bg-paper-sunk"
               placeholder={['sentence_building', 'error_correction'].includes(item.type) ? t('practice.wholeSentence', lang) : '…'}
             />
-            {tip && <p id={`hint-${item.id}`} className="mt-2 text-[0.8125rem] text-graphite">{t('practice.tip', lang, { hint: tip })}</p>}
+            <UmlautKeys forId={`answer-${item.id}`} value={value} onChange={setValue} disabled={!!state} />
+            {tip && <p id={`hint-${item.id}`} className="mt-2 text-[0.8125rem] text-graphite"><Filled line="practice.tip" blank="hint" lang={lang}>{tip}</Filled></p>}
           </div>
         )}
 
@@ -194,7 +199,7 @@ export default function PracticeItem({ item, index, total, onResult, onNext, lev
       </Card>
 
       {!state && (
-        <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
+        <div className="dm-action-row mt-6 flex flex-wrap items-center justify-end gap-3">
           {allowReveal && (
             <button
               type="button"
@@ -218,7 +223,8 @@ export default function PracticeItem({ item, index, total, onResult, onNext, lev
         revealed={!!(state && state.revealed)}
         explanation={hintFirst && state ? feedbackReason(item, lang) : state && state.result !== RESULT.CORRECT ? (lang !== 'de' && item.explanationEn ? item.explanationEn : item.explanationDe) : null}
         otherExplanation={state && state.result !== RESULT.CORRECT ? (lang !== 'de' && item.explanationEn ? item.explanationDe : item.explanationEn) : null}
-        onExplain={state && state.result !== RESULT.CORRECT ? () => setExplain(true) : null}
+        onExplain={state && state.result !== RESULT.CORRECT && !visitor ? () => setExplain(true) : null}
+        explainNote={state && state.result !== RESULT.CORRECT && visitor ? <ExplainAnswer visitor item={item} level={level} lektionId={lektionId} lang={lang} /> : null}
         primaryLabel={canRetryTypo ? t('action.again', lang) : undefined}
         onContinue={canRetryTypo ? retryTypo : onNext}
       />

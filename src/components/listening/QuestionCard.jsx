@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { CheckCircle, XCircle } from 'lucide-react';
 import Card from '../ui/Card.jsx';
 import Reveal from '../ui/Reveal.jsx';
+import UmlautKeys from '../lesson/UmlautKeys.jsx';
+import useUiText from '../../hooks/useUiText.js';
 import { isQuestionCorrect } from '../../utils/listeningHelpers';
 
 // Extract answer key from option string: "a) 2,50 €" → "a", "Richtig" → "Richtig"
@@ -20,6 +22,7 @@ const getAnswerKey = (option) => {
 // would read 1, 11, 2, 12, 21 …
 const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, index }) => {
   const options = question.options || [];
+  const { say } = useUiText();
   const questionKey = question.id || question.question_number;
   const isDictation = question.question_type === 'dictation';
   // The visible text of a dictation answer. Every edit also registers it
@@ -50,7 +53,9 @@ const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, 
                 value={showResult ? (selectedAnswer || '') : draft}
                 onChange={(e) => { setDraft(e.target.value); onAnswer(questionKey, e.target.value.trim()); }}
                 disabled={showResult}
-                placeholder="Antwort eingeben..."
+                id={`listening-answer-${questionKey}`}
+                lang="de"
+                placeholder={say('Type what you hear', 'Schreiben Sie, was Sie hören', 'اكتب ما تسمعه')}
                 className={`flex-1 min-w-0 px-4 py-3 rounded-clay border font-body text-ink transition-colors duration-100 ${
                   showResult
                     ? hasAnswer
@@ -69,9 +74,11 @@ const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, 
                 )
               )}
             </div>
+            {!showResult && <UmlautKeys forId={`listening-answer-${questionKey}`} value={draft} hint={false}
+              onChange={(value) => { setDraft(value); onAnswer(questionKey, value.trim()); }} />}
             {showResult && !isCorrect && (
               <p className="text-sm text-graphite">
-                Richtig: <span className="font-bold text-ink">{question.correct_answer}</span>
+                {say('Correct answer:', 'Richtig:', 'الإجابة الصحيحة:')} <span lang="de" className="font-bold text-ink">{question.correct_answer}</span>
               </p>
             )}
           </div>

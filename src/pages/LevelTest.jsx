@@ -8,7 +8,9 @@ import {
   drawQuestions,
   answerFor,
   placementSnapshot,
+  resultSnapshot,
   restorePlacement,
+  restoreResult,
   PLACEMENT_PROGRESS_KEY,
   RESUMABLE_STEPS,
 } from '../components/LevelTest/drawQuestions.js';
@@ -20,6 +22,7 @@ import LevelTestListening from '../components/LevelTest/LevelTestListening';
 import LevelTestSpeaking from '../components/LevelTest/LevelTestSpeaking';
 import LevelTestResults from '../components/LevelTest/LevelTestResults';
 import questionData from '../data/levelTestQuestions.json';
+import { LEVEL_TEST_FAQS, LEVEL_TEST_QUIZ_DESCRIPTION } from '../data/levelTestPage.js';
 
 const BANK = questionData.questions;
 // The run in progress lives in this tab only (sessionStorage, through safeStorage).
@@ -50,6 +53,10 @@ const LevelTest = () => {
   // on the landing page to its owner only, while every question still exists
   // in the bank.
   const [storedRun, setStoredRun] = useState(() => restorePlacement(BANK, safeGetJSON(PLACEMENT_PROGRESS_KEY, null, SESSION)));
+  // The finished run of this tab: leaving the result and coming back (the browser's Back from a course page is a
+  // new page load) used to show the start page with no word of twenty minutes' work.
+  const [finishedRun, setFinishedRun] = useState(() => restoreResult(BANK, safeGetJSON(PLACEMENT_PROGRESS_KEY, null, SESSION)));
+  const lastResult = finishedRun && !authLoading && finishedRun.owner === userId ? finishedRun : null;
   const resumable = storedRun && !authLoading && storedRun.owner === userId ? storedRun : null;
   const assessmentRef = useRef(null);
 
@@ -83,7 +90,9 @@ const LevelTest = () => {
   // is not dropped by a sign-in: its result reaches an account only through the
   // explicit guest path (see the results effect below).
   const accountChanged = typeof runOwner === 'string' && !authLoading && runOwner !== userId;
-  const view = accountChanged ? 'landing' : testState;
+  // 'result-again' is a result that was opened a second time: the same screen, but nothing is written again.
+  const view = accountChanged ? 'landing' : testState === 'result-again' ? 'results' : testState;
+  const shownAgain = testState === 'result-again';
   useEffect(() => {
     if (!accountChanged) return;
     safeRemove(PLACEMENT_PROGRESS_KEY, SESSION);
@@ -103,17 +112,17 @@ const LevelTest = () => {
     if (testState !== 'landing' && runOwner === undefined && !authLoading) setRunOwner(userId);
   }, [testState, runOwner, authLoading, userId]);
 
-  // Keep the run in progress on this tab after every step, under its owner; a
-  // finished run leaves nothing behind. Listening and speaking resume at their
-  // intro screens.
+  // Keep the run on this tab after every step, under its owner; a finished run
+  // stays as its result until a new one starts. Listening and speaking resume
+  // at their intro screens.
   useEffect(() => {
     if (runOwner === undefined || accountChanged) return;
     if (RESUMABLE_STEPS.includes(testState)) {
       safeSetJSON(PLACEMENT_PROGRESS_KEY, placementSnapshot({ questions, answers, currentQuestionIndex, testState, listeningScore, owner: runOwner }), SESSION);
     } else if (testState === 'results') {
-      safeRemove(PLACEMENT_PROGRESS_KEY, SESSION);
+      safeSetJSON(PLACEMENT_PROGRESS_KEY, resultSnapshot({ questions, answers, listeningScore, speakingScore, owner: runOwner }), SESSION);
     }
-  }, [questions, answers, currentQuestionIndex, testState, listeningScore, runOwner, accountChanged]);
+  }, [questions, answers, currentQuestionIndex, testState, listeningScore, speakingScore, runOwner, accountChanged]);
 
   // Scored against the shown option order (drawQuestions.js remaps the key).
   const handleAnswer = (selectedIndex) => {
@@ -140,6 +149,7 @@ const LevelTest = () => {
   const startTest = () => {
     safeRemove(PLACEMENT_PROGRESS_KEY, SESSION);
     setStoredRun(null);
+    setFinishedRun(null);
     setRunOwner(authLoading ? undefined : userId);
     setQuestions(newDraw());
     setTestState('testing');
@@ -162,6 +172,18 @@ const LevelTest = () => {
     setTestState(resumable.testState);
     setStoredRun(null);
   };
+
+  const showLastResult = () => {
+    if (!lastResult) return;
+    setRunOwner(lastResult.owner);
+    setQuestions(lastResult.questions);
+    setAnswers(lastResult.answers);
+    setCurrentQuestionIndex(lastResult.currentQuestionIndex);
+    setListeningScore(lastResult.listeningScore);
+    setSpeakingScore(lastResult.speakingScore);
+    setTestState('result-again');
+  };
+  const lastLevel = lastResult ? calculatePlacement(lastResult).sublevel : null;
 
   const resumeAt = !resumable ? null
     : resumable.testState === 'testing' ? `question ${resumable.currentQuestionIndex + 1} of ${resumable.questions.length}`
@@ -214,7 +236,7 @@ const LevelTest = () => {
             "@context": "https://schema.org",
             "@type": "Quiz",
             "name": "German CEFR Level Test",
-            "description": "Free online German proficiency test covering reading, listening, and speaking. Discover your level from A1 to B2.",
+            "description": LEVEL_TEST_QUIZ_DESCRIPTION,
             "educationalLevel": ["A1", "A2", "B1", "B2"],
             "learningResourceType": "Assessment",
             "inLanguage": ["en", "de"],
@@ -229,40 +251,11 @@ const LevelTest = () => {
           {
             "@context": "https://schema.org",
             "@type": "FAQPage",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "How long does the German level test take?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "The complete test takes approximately 15-20 minutes, including written, listening, and speaking sections."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Is the German level test free?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes, the German level test is completely free. You'll receive instant results showing your CEFR level from A1 to B2."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "What does the German level test include?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "The test includes three sections: written comprehension (grammar and vocabulary), listening comprehension with recorded dialogues, and speaking assessment with AI feedback."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "What CEFR levels does the test cover?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "The test assesses levels from complete beginner (A1) to upper intermediate (B2), following the Common European Framework of Reference for Languages."
-                }
-              }
-            ]
+            "mainEntity": LEVEL_TEST_FAQS.map(({ q, a }) => ({
+              "@type": "Question",
+              "name": q,
+              "acceptedAnswer": { "@type": "Answer", "text": a },
+            })),
           },
           {
             "@context": "https://schema.org",
@@ -286,7 +279,7 @@ const LevelTest = () => {
         className="min-h-screen bg-paper text-ink outline-none"
       >
         {view === 'landing' && (
-          <LevelTestLanding onStart={startTest} resumeAt={resumeAt} onResume={resumeTest} />
+          <LevelTestLanding onStart={startTest} resumeAt={resumeAt} onResume={resumeTest} lastLevel={lastLevel} onShowResult={showLastResult} signedIn={Boolean(user)} />
         )}
 
         {view === 'testing' && currentQuestion && (
@@ -333,6 +326,7 @@ const LevelTest = () => {
             placement={placement}
             listeningScore={listeningScore}
             speakingScore={speakingScore}
+            again={shownAgain}
             guestRun={runOwner === null}
             onRetake={startTest}
           />

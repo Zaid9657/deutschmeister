@@ -60,12 +60,11 @@ export const SEO_ROUTES = {
       'German speaking practice, speak German with AI, German conversation practice, practice German online',
   },
   '/level-test': {
-    updated: '2026-10-25',
+    updated: '2026-12-26',
     title: 'Free German Level Test (A1–B2)',
-    // The duration is the claims registry's (it said a retyped "15 minutes"),
-    // and the sections are the test's own: grammar and reading questions,
-    // then listening, then speaking.
-    description: `Free German level test: find your CEFR level in about ${PLACEMENT_TEST_MINUTES} minutes. Grammar and reading, listening and speaking, then a personalised next step.`,
+    // The duration is the claims registry's (it said a retyped "15 minutes"), and the sections are the ones
+    // everybody gets: the speaking part needs an account, so the head does not promise it (2026-12-26).
+    description: `Free German level test: find your CEFR level in about ${PLACEMENT_TEST_MINUTES} minutes. Written questions and one listening text, no account needed, then the course that fits.`,
     keywords:
       'German level test, CEFR test, German placement test, what level is my German, German proficiency test, free German test',
   },
@@ -101,7 +100,7 @@ export const SEO_ROUTES = {
       'German reading practice, German reading comprehension, learn German reading, German texts for learners, CEFR reading exercises',
   },
   '/faq': {
-    updated: '2026-10-25',
+    updated: '2026-12-26',
     title: 'Frequently Asked Questions',
     description:
       'Answers about DeutschMeister pricing, exam preparation, AI speaking practice, Sentence X-Ray, privacy, and learning German from A1 to B2.',
@@ -109,10 +108,10 @@ export const SEO_ROUTES = {
       'DeutschMeister FAQ, learn German, Goethe exam, telc exam, DTZ, AI speaking practice, Sentence X-Ray, German grammar',
   },
   '/ueber-uns': {
-    updated: '2026-10-25',
+    updated: '2026-12-26',
     title: 'About DeutschMeister',
     description:
-      'Meet the team behind DeutschMeister and learn why doctors in Germany built focused tools for German grammar, speaking, and exam preparation.',
+      'Who makes DeutschMeister, why a team of doctors built it, what the courses contain, what is free and how you pay.',
     keywords:
       'DeutschMeister, about us, learn German, AI speaking practice, German exam preparation, Goethe, telc, DTZ',
   },

@@ -154,7 +154,7 @@ function screenFor(state) {
   return guards.find((g) => new Function('stage', 'error', `return (${g.condition});`)(state.stage, state.error))?.block ?? 'testing';
 }
 
-test('a failed load shows Try Again and Skip Listening, not an endless spinner', async () => {
+test('a failed load shows "Try again" and "Skip this part", not an endless spinner', async () => {
   for (const failure of [
     { data: null, error: { message: 'network' } }, // the read fails → catch
     { data: [], error: null }, // no exercises at all
@@ -163,13 +163,13 @@ test('a failed load shows Try Again and Skip Listening, not an endless spinner',
     assert.equal(state.stage, 'loading', 'a failed load leaves the stage where it was');
     assert.ok(state.error, 'and sets the error');
     const screen = screenFor(state);
-    assert.match(screen, /Try Again/, JSON.stringify(failure));
-    assert.match(screen, /Skip Listening/);
-    assert.doesNotMatch(screen, /Loading Exercises/);
+    assert.match(screen, /<Button onClick=\{loadExercises\}>Try again<\/Button>/, JSON.stringify(failure));
+    assert.match(screen, /<Button variant="secondary" onClick=\{onSkip\}>Skip this part<\/Button>/);
+    assert.doesNotMatch(screen, /The recording is being prepared/);
   }
   // A load that has not failed still shows the spinner, and the intro still opens the step.
-  assert.match(screenFor({ stage: 'loading', error: null }), /Loading Exercises/);
-  assert.match(screenFor({ stage: 'intro', error: null }), /Start Listening Test/);
+  assert.match(screenFor({ stage: 'loading', error: null }), /The recording is being prepared/);
+  assert.match(screenFor({ stage: 'intro', error: null }), /Start listening/);
 });
 
 // ── 3. only clips with sound, and the number the tester really hears ────────

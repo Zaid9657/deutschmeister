@@ -80,10 +80,12 @@ test('pricing presents the free entry and both paid options in matching reading 
 
 test('placement start is directly under its heading, before facts and test structure', () => {
   const page = read('src/components/LevelTest/LevelTestLanding.jsx');
-  assert.match(page, /title="Discover Your German Level"\s*\/>\s*<div[^>]*data-level-test-start/);
-  assert.ok(page.indexOf('Start the Test') < page.indexOf('{FACTS.map'));
+  // The heading is data since 2026-12-26 (data/levelTestPage.js), and sentence case like every headline.
+  assert.match(page, /title=\{LEVEL_TEST_TITLE\}\s*\/>\s*<div[^>]*data-level-test-start/);
+  assert.match(read('src/data/levelTestPage.js'), /LEVEL_TEST_TITLE = 'Discover your German level';/);
+  assert.ok(page.indexOf('Start the test') < page.indexOf('{FACTS.map'));
   assert.ok(page.indexOf('Continue your test') < page.indexOf('{FACTS.map'));
-  assert.equal((page.match(/Start the Test/g) || []).length, 1);
+  assert.equal((page.match(/Start the test/g) || []).length, 1);
 });
 
 test('mobile signup leads with a short promise and form, with allowances below', () => {
@@ -93,7 +95,7 @@ test('mobile signup leads with a short promise and form, with allowances below',
   const allowances = page.indexOf('aria-label="Trial allowances"');
   assert.ok(page.indexOf('Start your {TRIAL_DAYS}-day AI Practice trial') < form);
   assert.ok(form > 0 && endForm > form && allowances > endForm);
-  assert.match(page, /<div className="hidden sm:block"><Logo/, 'the logo link also leaves the mobile tab order');
+  assert.match(page, /<div className=\{purchase \|\| task \? 'hidden' : 'hidden sm:block'\}><Logo/, 'the logo link also leaves the mobile tab order');
   assert.match(page, /<Card className="p-5 sm:p-8">/);
   assert.match(page, /type="password"|type=\{showPassword \? 'text' : 'password'\}/);
   assert.match(page, /minLength=\{6\}/, 'auth constraints unchanged');

@@ -194,7 +194,7 @@ const LevelTestSpeaking = ({ onComplete, onSkip }) => {
                 : 'This conversation cannot be scored. Skip this part to see your results.'}
           </p>
           <div className="mt-5 flex flex-col-reverse justify-center gap-3 sm:flex-row">
-            <Button variant="secondary" onClick={onSkip}>Skip Speaking</Button>
+            <Button variant="secondary" onClick={onSkip}>Skip this part</Button>
             {canRetry && (
               <Button onClick={retryEvaluation} disabled={retrying}>
                 {retrying ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <RotateCcw size={16} aria-hidden="true" />}
@@ -215,7 +215,7 @@ const LevelTestSpeaking = ({ onComplete, onSkip }) => {
           <h2 className="font-display text-[1.25rem] font-semibold text-ink">Speaking test taken recently</h2>
           <p role="alert" className="mt-2 text-[0.9375rem] leading-relaxed text-accent-aprikose-ink">{error}</p>
           <div className="mt-5 flex justify-center">
-            <Button onClick={onSkip}>Skip Speaking</Button>
+            <Button onClick={onSkip}>Skip this part</Button>
           </div>
         </Card>
       </div>
@@ -239,11 +239,11 @@ const LevelTestSpeaking = ({ onComplete, onSkip }) => {
       <div className="mx-auto max-w-2xl px-4 pt-20 pb-16">
         <Card tone="himbeer" className="p-6 text-center">
           <AlertCircle size={40} className="mx-auto mb-3 text-accent-himbeer-ink" aria-hidden="true" />
-          <h2 className="font-display text-[1.25rem] font-semibold text-ink">Connection Error</h2>
+          <h2 className="font-display text-[1.25rem] font-semibold text-ink">Connection error</h2>
           <p role="alert" className="mt-2 text-[0.9375rem] leading-relaxed text-accent-himbeer-ink">{error}</p>
           <div className="mt-5 flex flex-col-reverse justify-center gap-3 sm:flex-row">
-            <Button variant="secondary" onClick={onSkip}>Skip Speaking</Button>
-            <Button onClick={startSession}>Try Again</Button>
+            <Button variant="secondary" onClick={onSkip}>Skip this part</Button>
+            <Button onClick={startSession}>Try again</Button>
           </div>
         </Card>
       </div>
@@ -261,7 +261,7 @@ const LevelTestSpeaking = ({ onComplete, onSkip }) => {
               <Mic size={36} />
             </span>
             <h2 className="mt-4 font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] text-ink">
-              Speaking Test
+              Speaking
             </h2>
             <Chip tone="label" className="mt-3">
               <Sparkles size={14} aria-hidden="true" /> Adaptive A1–B2
@@ -269,11 +269,11 @@ const LevelTestSpeaking = ({ onComplete, onSkip }) => {
           </div>
 
           <div className="mt-6 flex flex-col items-center justify-center gap-3 border-y border-rule py-4 sm:flex-row sm:gap-8">
-            <span className="inline-flex items-center gap-2 font-data text-[0.8125rem] text-graphite">
+            <span className="inline-flex items-center gap-2 text-[0.875rem] font-bold text-graphite">
               <Phone size={18} className="text-siegel" aria-hidden="true" />
               2–3 minute conversation
             </span>
-            <span className="inline-flex items-center gap-2 font-data text-[0.8125rem] text-graphite">
+            <span className="inline-flex items-center gap-2 text-[0.875rem] font-bold text-graphite">
               <Sparkles size={18} className="text-siegel" aria-hidden="true" />
               Adapts to your level
             </span>
@@ -297,8 +297,8 @@ const LevelTestSpeaking = ({ onComplete, onSkip }) => {
           </Card>
 
           <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row">
-            <Button variant="secondary" onClick={onSkip}>Skip Speaking</Button>
-            <Button className="flex-1" onClick={startSession} disabled={!user}>Start Speaking Test</Button>
+            <Button variant="secondary" onClick={onSkip}>Skip this part</Button>
+            <Button className="flex-1" onClick={startSession} disabled={!user}>Start speaking</Button>
           </div>
         </Card>
       </Reveal>

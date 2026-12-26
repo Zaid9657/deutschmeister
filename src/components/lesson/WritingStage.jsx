@@ -28,9 +28,10 @@ import { writingSummary } from '../../lib/lesson/skillStatus.js';
 /** Below this share of the maximum the Lektion counts the writing as a miss. */
 const PASS_PCT = 0.6;
 
-export default function WritingStage({ stage, onBack, onDone, onResult, onReport }) {
+export default function WritingStage({ stage, lektionId: place = null, onBack, onDone, onResult, onReport }) {
   const schreiben = stage.schreiben || {};
   const { user } = useAuth();
+  // The key of the saved draft and of the request, unchanged; `place` is only the way back from the sign-up.
   const lektionId = stage.lektionId || null;
   // Starts false even after a reload: an assessment GradedWriting kept (keepAssessed) is reported
   // back through handleResult on mount, which opens Next without a second grading request.
@@ -69,7 +70,7 @@ export default function WritingStage({ stage, onBack, onDone, onResult, onReport
     <StageShell stage={stage}
       eyebrow={t('stage.writing.eyebrow', lang)}
       part={stage.part}
-      title={schreiben.taskDe}
+      title={<span lang="de">{schreiben.taskDe}</span>}
       lead={(lang !== 'de' && schreiben.taskEn) || null}
       onBack={onBack}
       primaryLabel={t('action.next', lang)}
@@ -94,6 +95,7 @@ export default function WritingStage({ stage, onBack, onDone, onResult, onReport
         keepAssessed
         onPending={setPending}
         lektionId={lektionId}
+        place={place}
         onResult={handleResult}
       />
     </StageShell>

@@ -4,8 +4,10 @@ import { TASK_COMMANDS_AR, t, useLessonLang } from '../../lib/lesson/strings.js'
 
 export default function CommandHelp({ stage = null }) {
   const [lang] = useLessonLang();
+  // The Arabic page already says all of this in Arabic.
+  if (typeof window !== 'undefined' && window.dmReviewLanguage === 'ar') return null;
   return (
-    <details className="mt-3 rounded-clay border border-rule bg-paper p-3 text-sm text-graphite">
+    <details className="mt-1 text-sm text-graphite open:rounded-clay open:border open:border-rule open:bg-paper open:p-3">
       <summary className="min-h-11 cursor-pointer content-center font-bold text-siegel-deep">{t('help.commandsArabic', lang)}</summary>
       {stageArabic(stage).map((line, i) => <p key={i} lang="ar" dir="rtl" className="mt-2 leading-relaxed">{isolateLatin(line)}</p>)}
       <details lang="ar" dir="rtl" className="mt-2">

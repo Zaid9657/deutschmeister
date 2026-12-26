@@ -77,7 +77,7 @@ export function answerFor(question, selectedIndex) {
 // guest — and is offered back to that owner only, never to the next account
 // signed in on the tab.
 
-export const PLACEMENT_PROGRESS_KEY = 'dm_level_test_run';
+export { PLACEMENT_PROGRESS_KEY } from '../../lib/placementRun.js';
 export const PLACEMENT_PROGRESS_VERSION = 1;
 /** Steps a run resumes in. Listening and speaking start again at their intro screens. */
 export const RESUMABLE_STEPS = ['testing', 'listening', 'speaking'];
@@ -130,6 +130,23 @@ export function restorePlacement(bank, snapshot) {
   }
   const score = Number.isFinite(listeningScore) && listeningScore >= 0 && listeningScore <= 100 ? listeningScore : null;
   return { owner, questions, answers: restored, currentQuestionIndex, testState, listeningScore: score };
+}
+
+/**
+ * The finished run, kept in the same tab-only item until a new run starts, so that the result is still there after
+ * a look at a course. The written answers are re-scored on return, exactly like an unfinished run.
+ */
+export const resultSnapshot = ({ questions, answers, listeningScore, speakingScore, owner }) => ({
+  ...placementSnapshot({ questions, answers, currentQuestionIndex: questions.length - 1, testState: 'results', listeningScore, owner }),
+  speakingScore: speakingScore ?? null,
+});
+
+/** A stored finished run → what the results screen needs, or null for anything else (an unfinished run included). */
+export function restoreResult(bank, snapshot) {
+  if (snapshot?.testState !== 'results') return null;
+  const run = restorePlacement(bank, { ...snapshot, testState: 'speaking' });
+  const spoken = snapshot.speakingScore;
+  return run && { ...run, testState: 'results', speakingScore: spoken && typeof spoken === 'object' ? spoken : null };
 }
 
 // ── The listening step (C-073/C-086/X-070) ─────────────────────────────────

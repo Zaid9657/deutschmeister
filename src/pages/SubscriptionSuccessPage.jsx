@@ -235,7 +235,7 @@ const SubscriptionSuccessPage = () => {
           </Card>
         ) : verified ? (
           <>
-            <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel-deep">Payment confirmed</p>
+            <p className="text-[0.8125rem] font-extrabold text-siegel-deep">Payment confirmed</p>
             <h1 className="mt-3 font-sign text-[clamp(2.25rem,8vw,3.5rem)] font-extrabold leading-[0.95] [font-stretch:78%]">
               {heading}
             </h1>
@@ -243,14 +243,14 @@ const SubscriptionSuccessPage = () => {
             {/* The ticket: what was bought, what it carries, until when. */}
             <div className="mt-8 grid overflow-hidden rounded-xl border border-rule bg-white text-ink sm:grid-cols-[11rem_1fr]">
               <div className="flex flex-col justify-between gap-4 bg-linie p-6 text-linie-ink sm:border-r-[3px] sm:border-dashed sm:border-linie-ink/30">
-                <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em]">
+                <p className="text-[0.8125rem] font-extrabold">
                   {courseBought || telcBought ? 'Einzelfahrschein' : 'AI Practice'}
                 </p>
                 <p className="font-sign text-[2.75rem] font-extrabold leading-none [font-stretch:75%]">
                   {courseBought ? courseBought.code : telcBought ? 'telc B1' : 'AI Practice'}
                 </p>
                 {stopIndex >= 0 && (
-                  <p className="font-data text-[0.75rem] font-bold">{`Stop ${stopIndex + 1} of ${ALL_LEVELS.length}`}</p>
+                  <p className="text-[0.8125rem] font-bold">{`Stop ${stopIndex + 1} of ${ALL_LEVELS.length}`}</p>
                 )}
               </div>
               <div className="p-6">

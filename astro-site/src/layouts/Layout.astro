@@ -7,7 +7,9 @@ import '../styles/concept4.css';
 import { onsiteHref, surfaceForPath } from '../lib/onsiteLinks.js';
 import { STATIONS, FREE_COURSE_HREF } from '../data/offers.js';
 import { courseNames } from '../../../src/data/courseNames.js';
-import { STEP1_FOOTER, STEP1_WELCOME, step1Home, isBuyingPage } from '../data/step1germany.js';
+import Step1Arrival from '../components/Step1Arrival.astro';
+import Step1Welcome from '../components/Step1Welcome.astro';
+import { STEP1_FOOTER, step1Home, isBuyingPage } from '../data/step1germany.js';
 import 'atropos/css';
 import '../styles/showtime.css';
 import '../styles/linie.css';
@@ -94,10 +96,7 @@ const themeColor = night ? nacht.DEFAULT : color.paper;
 // Token values for the two inline scripts below (they cannot import modules):
 // one place, so the course return bar never carries its own hex again.
 const rootVars = `:root{--dm-siegel:${color.siegel};--dm-siegel-edge:${color.siegelEdge};--dm-edge:${color.edge};--dm-graphite:${color.graphite};--dm-linie:${linie.DEFAULT};--dm-nacht:${nacht.DEFAULT}}`;
-// The sister site (src/data/step1germany.js): the welcome for its readers, and one footer line that
-// stays off the pages that sell something.
-const welcome = STEP1_WELCOME[lang] ?? STEP1_WELCOME.en;
-const welcomeUi = lang === 'ar' ? '?ui=ar' : ''; // the generated Arabic pages get theirs from arabic-links.mjs
+// The sister site (src/data/step1germany.js): one footer line that stays off the pages that sell something.
 const sisterLine = isBuyingPage(Astro.url.pathname) ? null : STEP1_FOOTER[lang] ?? STEP1_FOOTER.en;
 const authAttrs = (item) =>
   item.auth === 'authed'
@@ -115,6 +114,7 @@ const authAttrs = (item) =>
     <!-- Stamped before first paint: the .reveal hidden state (showtime.css)
          exists only under html.js, so no-JS visitors and crawlers see everything. -->
     <script is:inline>document.documentElement.classList.add('js');</script>
+    <Step1Arrival />
     <!-- Analytics is loaded only after cookie consent — see /consent.js -->
     <script src="/consent.js" defer></script>
     <!-- Which link brought this visitor (utm_* / ?ref= / social referrer) — see /attribution.js -->
@@ -184,18 +184,19 @@ const authAttrs = (item) =>
     <nav class="c4-site-nav" aria-label="Main" data-ground="paper" lang="en" dir="ltr">
       <div class="c4-wrap c4-nav-inner">
         <a href="/" class="c4-brand" aria-label="DeutschMeister home"><span class="c4-brand-mark" aria-hidden="true">DM</span><span>DeutschMeister</span></a>
-        {/* On a phone the bar carries the site's name; this door sits in the menu there. */}
-        <a class="c4-library-link c4-library-wide" href={libraryHref} lang={libraryLang}>{libraryLabel}</a>
         <div class="c4-desktop-nav">
           <details class="c4-nav-dropdown"><summary>Courses <span aria-hidden="true">⌄</span></summary><div class="c4-dropdown-panel"><a href="/courses/">All courses →</a>{navGroups.map((group) => <div><p>{group.labelEn}</p>{group.items.filter((i) => i.key !== 'courses').map((item) => <a href={item.href} {...authAttrs(item)}>{item.labelEn}</a>)}</div>)}</div></details>
           {promoted.map((item) => <a href={item.href} {...authAttrs(item)} aria-current={Astro.url.pathname === item.href ? 'page' : undefined}>{item.labelEn}</a>)}
+          {/* Where this row does not fit, the same door is in the menu. */}
+          <a class="c4-library-link c4-library-wide" href={libraryHref} lang={libraryLang}>{libraryLabel}</a>
         </div>
+        {/* The one language control, first in the account group as in the app's header (Navbar.jsx). */}
         <a href="/ar/" lang="ar" hreflang="ar" class="c4-language-link" aria-current={lang === 'ar' ? 'page' : undefined}>العربية</a>
         {/* Only a signed-in visitor has courses to go back to: the catalogue shows a guest the usual doors. */}
         {onCatalogue && <a class="c4-button library-home" data-auth-only style="display:none" href="/dashboard">My courses</a>}
         <div class="c4-nav-account">
           <a href="/login" data-anon-only data-login-next>Log in</a>
-          <a href={FREE_COURSE_HREF} data-anon-only class="c4-button" data-track="course_selected" data-track-level="a1.1" data-track-surface="nav">Start Learning</a>
+          <a href="/course/a1.1/l/1" data-anon-only class="c4-button" data-track="course_selected" data-track-level="a1.1" data-track-surface="nav">Try lesson 1 free</a>
           {!onCatalogue && <>
             <a href={FREE_COURSE_HREF} data-auth-only data-continue-course style="display:none" class="c4-button">Continue learning</a>
             <a href="/pricing/" data-upgrade style="display:none">Upgrade</a>
@@ -207,7 +208,7 @@ const authAttrs = (item) =>
           {promoted.map((item) => <a href={item.href} {...authAttrs(item)}>{item.labelEn}</a>)}
           <a href={libraryHref} lang={libraryLang} class="c4-library-item">{libraryLabel}</a>
           <details><summary>More ways to learn</summary>{navItems.filter((item) => !PROMOTED.includes(item.key) && item.key !== 'courses').map((item) => <a href={item.href} {...authAttrs(item)}>{item.labelEn}</a>)}</details>
-          <a href={FREE_COURSE_HREF} data-anon-only class="c4-button">Try A1.1 lesson 1 free →</a><a href={FREE_COURSE_HREF} data-auth-only data-continue-course style="display:none" class="c4-button">Continue learning →</a>
+          <a href="/course/a1.1/l/1" data-anon-only class="c4-button">Try lesson 1 free</a><a href={FREE_COURSE_HREF} data-auth-only data-continue-course style="display:none" class="c4-button">Continue learning →</a>
           <a href={navSignupHref} data-anon-only>Create a free account</a><a href="/pricing/" data-upgrade style="display:none">Upgrade</a><a href="/login" data-anon-only data-login-next>Log in</a><a href={SUPPORT_LINK.href}>{SUPPORT_LINK.labelEn}</a>
         </div></details>
       </div>
@@ -223,17 +224,7 @@ const authAttrs = (item) =>
 
     <!-- Page content -->
     <main id="main" class="pt-[calc(4rem+env(safe-area-inset-top))]">
-      <!-- Readers sent by step1germany.com carry its label in the address. The line is in every page and
-           shown only to them, before the first paint: nobody else sees it or gets a layout shift, and
-           nothing is stored. -->
-      <div data-step1-welcome style="display:none" class="border-b border-rule bg-siegel-wash">
-        <p class="c4-wrap py-3 text-sm leading-relaxed text-ink [&>a]:font-bold [&>a]:text-siegel-deep [&>a]:underline [&>a]:underline-offset-2">{welcome.hello} <a href={`/level-test/${welcomeUi}`}>{welcome.test}</a>{welcome.or} <a href={`/course/a1.1/l/1${welcomeUi}`}>{welcome.lesson}</a>.</p>
-      </div>
-      <script is:inline>
-        if (new URLSearchParams(location.search).get('utm_source') === 'step1germany') {
-          document.querySelector('[data-step1-welcome]').style.display = '';
-        }
-      </script>
+      <Step1Welcome lang={lang} />
       <slot />
     </main>
 
@@ -342,7 +333,8 @@ const authAttrs = (item) =>
          (SpeakingStage) stores `returnTo`, the stage the learner left, and no
          position. This copy knew only the first, so after a speaking hand-off
          it printed "undefined/undefined" and its "Done → next" opened a legacy
-         lesson URL that redirects to the course overview. -->
+         lesson URL that redirects to the course overview. In the language of
+         the page, and not on the price page: paying is no detour from a lesson. -->
     <script is:inline>
       (function () {
         try {
@@ -350,6 +342,10 @@ const authAttrs = (item) =>
           if (!raw) return;
           var ctx = JSON.parse(raw);
           if (!ctx || !ctx.level || !ctx.itemId) return;
+          if (/^\/(?:ar\/)?pricing(?:\/|$)/.test(location.pathname)) return;
+          var ar = document.documentElement.lang === 'ar', de = document.documentElement.lang === 'de';
+          var say = function (en, deText, arText) { return ar ? arText : de ? deText : en; };
+          var back = ar ? '&#8594;' : '&#8592;', on = ar ? '&#8592;' : '&#8594;';
           var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
           // Only a same-site path is a destination ("//host" is not).
           var sitePath = function (p) { return typeof p === 'string' && /^\/(?![\/\\])/.test(p) ? p : null; };
@@ -357,19 +353,19 @@ const authAttrs = (item) =>
           var returnTo = sitePath(ctx.returnTo);
           var KEY = 'background:var(--dm-siegel);color:white;font-weight:700;font-size:.875rem;padding:.65rem 1.1rem;border-radius:9999px;text-decoration:none;border:1px solid transparent;white-space:nowrap';
           var action = returnTo
-            ? '<a href="' + esc(returnTo) + '" style="' + KEY + '">' + esc(ctx.returnLabel || 'Zurück zur Lektion') + ' &#8594;</a>'
-            : '<a href="/course/' + esc(ctx.level) + '/' + encodeURIComponent(ctx.itemId) + '?done=1" style="' + KEY + '">&#10003; Done &#8594; next</a>';
+            ? '<a href="' + esc(returnTo) + '" style="' + KEY + '">' + esc(ctx.returnLabel || say('Back to the lesson', 'Zurück zur Lektion', 'العودة إلى الدرس')) + ' ' + on + '</a>'
+            : '<a href="/course/' + esc(ctx.level) + '/' + encodeURIComponent(ctx.itemId) + '?done=1" style="' + KEY + '">&#10003; ' + say('Done &#8594; next', 'Fertig &#8594; weiter', 'تمّ &#8592; التالي') + '</a>';
           var bar = document.createElement('div');
           bar.setAttribute('data-course-return-bar', '');
-          bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.95);border-top:1px solid var(--dm-edge);backdrop-filter:blur(6px);padding-bottom:env(safe-area-inset-bottom);';
+          bar.style.cssText = 'position:fixed;left:0;right:0;bottom:var(--dm-consent-h,0px);z-index:40;background:rgba(255,255,255,.95);border-top:1px solid var(--dm-edge);backdrop-filter:blur(6px);padding-bottom:env(safe-area-inset-bottom);';
           bar.innerHTML =
             '<div style="max-width:48rem;margin:0 auto;display:flex;align-items:center;gap:.75rem;padding:.625rem 1rem;font-family:inherit">' +
-            '<a href="' + esc(home) + '" style="font-weight:700;color:var(--dm-siegel);text-decoration:none;font-size:.875rem;white-space:nowrap">&#8592; ' + esc(ctx.code || ctx.level.toUpperCase()) + '</a>' +
+            '<a href="' + esc(home) + '" style="font-weight:700;color:var(--dm-siegel);text-decoration:none;font-size:.875rem;white-space:nowrap">' + back + ' ' + esc(ctx.code || ctx.level.toUpperCase()) + '</a>' +
             '<p style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8125rem;color:var(--dm-graphite);margin:0">' + (ctx.position ? esc(ctx.position) + '/' + esc(ctx.total) + ' &middot; ' : '') + esc(ctx.title || '') + '</p>' +
             action +
             '</div>';
           document.body.appendChild(bar);
-          document.body.style.paddingBottom = '4rem';
+          document.body.style.paddingBottom = 'calc(4rem + var(--dm-consent-h,0px))';
         } catch (e) { /* storage blocked — no bar */ }
       })();
     </script>

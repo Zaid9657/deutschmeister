@@ -66,7 +66,8 @@ test('in German mode the writing task shows its German text only, and every Lekt
     });
     for (const l of c.lektionen) {
       const shell = WritingStage({ stage: { key: 'writing', part: 3, schreiben: l.schreiben }, onBack() {}, onDone() {} });
-      assert.equal(shell.props.title, l.schreiben.taskDe);
+      // Marked as German: on the Arabic page the task stays German, with its Arabic below it (2026-12-26).
+      assert.deepEqual([shell.props.title.type, shell.props.title.props.lang, [shell.props.title.props.children].flat()], ['span', 'de', [l.schreiben.taskDe]]);
       assert.equal(shell.props.lead, lang === 'de' ? null : l.schreiben.taskEn, `L${l.nr} ${lang}`);
     }
   }
@@ -78,8 +79,11 @@ test('in German mode the writing task shows its German text only, and every Lekt
 });
 
 test('sound and reading questions give a second try like the scene, and a reading question has its own answer lines', () => {
-  assert.match(read('src/components/lesson/SoundStage.jsx'), /<CheckedChoice hintFirst item=\{item\}/);
-  assert.match(read('src/components/lesson/ReadStage.jsx'), /<CheckedChoice hintFirst key=/);
+  // By ear the question only gets other words; its options, its answer and what is saved stay the item's own.
+  const sound = read('src/components/lesson/SoundStage.jsx');
+  assert.match(sound, /const question = byEar \? \{ \.\.\.item, promptDe: [^{}]+, promptEn: [^{}]+ \} : item;/);
+  assert.match(sound, /<CheckedChoice hintFirst item=\{question\} [^>]*onResult=\{\(_, outcome\) => onResult\(item, outcome\)\}/);
+  assert.match(read('src/components/lesson/ReadStage.jsx'), /<CheckedChoice hintFirst startsHere key=/);
   for (const l of c.lektionen) {
     const stage = buildLesson({ curriculum: c, lektion: l, pool }).stages.find((s) => s.kind === 'read');
     for (const item of stage.items) assert.equal(item.feedbackKey, 'read');

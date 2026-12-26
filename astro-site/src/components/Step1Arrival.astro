@@ -1,0 +1,30 @@
+---
+// A reader of an ARABIC guide on step1germany.com opens the Arabic version of the page the link names.
+// The sister site's links say the reader's language (utm_content=s1g_articles_ar), but lead to our
+// English pages. Stands at the top of <head>, before anything is drawn.
+//   once per arrival: the address under /ar/ replaces this one in the history, and /ar/ never switches;
+//   all labels stay in the address, so attribution.js records the source on the Arabic page as before;
+//   a language chosen on our site wins (dm_ui, dm_lang: arabic-entry.js, src/utils/i18n.js). It is only
+//   read here. The Arabic page remembers its language as it does for everybody (arabic.js);
+//   search engines and everybody without that label stay where they are.
+// Only for Arabic: no other language of the sister site has a full version of our pages.
+const switches = !/^\/(?:404|ar\/)/.test(Astro.url.pathname);
+---
+{switches && <script is:inline>
+  (function () {
+    var label = new URLSearchParams(location.search);
+    if (label.get('utm_source') !== 'step1germany' || !/_ar$/.test(label.get('utm_content'))) return;
+    if (location.pathname.indexOf('/ar/') === 0) return;
+    // [^u]: a Cubot is a phone, not a search engine.
+    if (/[^u]bot|crawl|spider|slurp|google-|googleother/i.test(navigator.userAgent)) return;
+    try {
+      var chosen = localStorage.getItem('dm_ui');
+      if (chosen ? chosen !== 'ar' : localStorage.getItem('dm_lang')) return;
+    } catch (e) { /* storage blocked: no choice can have been kept */ }
+    // Nothing of this page is shown on the way; if the Arabic one does not answer, it appears after all.
+    var root = document.documentElement;
+    root.style.visibility = 'hidden';
+    setTimeout(function () { root.style.visibility = ''; }, 3000);
+    location.replace('/ar' + location.pathname + location.search + location.hash);
+  })();
+</script>}

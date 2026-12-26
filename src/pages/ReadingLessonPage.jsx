@@ -295,7 +295,10 @@ const ReadingLessonPage = () => {
                   celebrate={justCompleted}
                   headline={isGerman ? 'Lektion abgeschlossen!' : 'Lesson complete!'}
                   detail={
-                    isGerman
+                    // A visitor has no streak and no daily goal; the mark is in this browser only (ProgressContext).
+                    !user
+                      ? isGerman ? 'In diesem Browser gespeichert. Mit einem kostenlosen Konto bleiben Ihre gelesenen Texte auf jedem Gerät markiert.' : 'Saved in this browser. With a free account, the texts you finish stay marked on every device.'
+                      : isGerman
                       ? 'Das zählt für Ihren Streak und Ihr Tagesziel.'
                       : 'That counts toward your streak and daily goal.'
                   }

@@ -39,10 +39,13 @@ export const STRINGS = {
   en: {
     'offer.next': 'Continue with lesson {nr}',
     'offer.bridge': 'You have finished this lesson. The next situation to practise is “{title}”.',
+    'offer.goals': 'What you learn in lesson {nr}',
     'offer.opens': 'Your purchase opens the remaining {remaining} lessons and {checkpoints} checkpoints.',
     'offer.opensWithTest': 'Your purchase opens the remaining {remaining} lessons and {checkpoints} checkpoints, plus the final test.',
     'offer.once': 'Pay once for this course only, with {proDays} days of AI Practice included.',
-    'offer.buy': 'Buy {code}',
+    // The name and the line below are the ones every static page uses (BUY_NEXT_EN/DE/AR in src/data/marketing.js).
+    'offer.buy': 'Get the {code} course',
+    'offer.buyNext': 'Next: create a free account, then pay.',
     'offer.coursePage': 'View the course',
     'help.commandsArabic': 'Task commands · مساعدة بالعربية',
     'checkpoint.exchange.title': 'A short personal conversation',
@@ -69,7 +72,6 @@ export const STRINGS = {
     "fluency.name": "Enter your name to reuse your introduction. The name stays only in this run.",
     "fluency.surname": "Enter your surname only, to spell it again. It stays only in this run.",
 
-    'scene.part': 'Lesson {nr} · Part {part} of {total}',
     'scene.chunk': 'Scene {n} of {total}',
     'writing.editRetry': 'Edit and try again',
     'scene.hear': 'Hear and read',
@@ -210,7 +212,7 @@ export const STRINGS = {
     'practice.yourAnswer': 'Your answer',
     'practice.wholeSentence': 'Whole sentence',
     'practice.tip': 'Tip: {hint}',
-    'practice.caseHint': 'Watch the capitalisation.',
+    'practice.caseHint': 'The word is right. Check capital and small letters.',
     'practice.numberFormHint': "Check the number word: einund… (not einsund…), sechzehn/sechzig, siebzehn/siebzig, dreißig (also dreissig).",
 
     // ── derived exercises (match / word order / listen & choose) ────────────
@@ -246,7 +248,25 @@ export const STRINGS = {
 
     // ── "explain this" answer box ────────────────────────────────────────────
     'explain.loading': 'Writing your explanation …',
-    'explain.anon': 'Log in to get explanations.',
+    // What a visitor without an account is told BEFORE an AI step (2026-12-26, FreeAccountNote.jsx). Every fact is
+    // the server's: explain-answer and score-readaloud ask for a login only, evaluate-writing marks Lektion 1 for
+    // every account, _shared/speakingUsage grants the trial's sessions.
+    'free.link': 'Create a free account',
+    'keys.label': 'German letters',
+    'intro.free': 'Free, and no account needed. Stop at any time: this browser keeps your place for {days} days.',
+    'sound.first': 'Listen first, then choose.',
+    'sound.ask.syllable': 'Which syllable do you hear stressed? Choose the matching stress.',
+    'sound.ask.word': 'Which word do you hear stressed? Choose the matching line.',
+    'sound.ask.melody': 'What does the voice do at the end? Choose the arrow.',
+    'sound.ask.line': 'What do you hear? Choose the line you heard.',
+    'scene.allDone': 'All {total} scenes done. You have heard the whole conversation and said your own lines.',
+    'match.pairOf': 'pair {n} of {total}',
+    'keys.hint': 'You can also type ae, oe, ue and ss.',
+    'free.kept': 'You come back to this place afterwards.',
+    'free.explain': 'With a free account, AI explains this mistake to you in plain words.',
+    'free.writing': 'With a free account, AI marks this text: points on four criteria and corrections. You can then improve it once, and AI checks it again. Without an account you get the checklist and a model text.',
+    'free.readaloud': 'With a free account, you can record a line and see which words were understood. Without one, say it aloud and tap “I said it”.',
+    'free.speaking': 'Speaking freely with the AI coach needs a free account: {sessions} conversations of {minutes} minutes in your first {days} days.',
     'explain.limit': "You've used all of today's explanations{limit}. There are new ones tomorrow.",
     'explain.error': "The explanation isn't working right now. The rule is on this lesson's grammar card.",
 
@@ -266,7 +286,7 @@ export const STRINGS = {
     'speaking.notHeard': ' (not recognised)',
     'speaking.recording': 'Say the sentence — the recording stops by itself after {s} seconds.',
     'speaking.fallback.no_mic': "Your browser isn't sharing a microphone — confirm the line yourself.",
-    'speaking.fallback.signed_out': 'You need to be signed in for scoring — confirm the line yourself for now.',
+    'speaking.fallback.signed_out': 'With a free account, you can record this line and see which words were understood.',
     'speaking.fallback.limit': "You've used all of today's scored recordings — confirm the line yourself.",
     'speaking.fallback.server': "Scoring isn't answering right now — confirm the line yourself.",
     'speaking.coachLead': "The speaking coach listens and gives you feedback automatically. Afterwards you'll come back here.",
@@ -287,7 +307,6 @@ export const STRINGS = {
     'writing.formcheckLive.formular': 'Form check: only the form (every field filled in, and a name, a country, a time, a number and so on where the field asks for one) — not a grade yet.',
     'writing.done': 'done',
     'writing.missing': 'still missing',
-    'writing.signInForAi': 'Log in to get an AI assessment.',
     'writing.fallbackPlain': 'Form check, no AI assessment.',
     'writing.fallbackLeft': 'Form check, no AI assessment — {left} AI assessments left.',
     'writing.courseQuotaUsed': "Your writing allowance for this course is used up. Form check, no AI assessment.",
@@ -355,6 +374,7 @@ export const STRINGS = {
     'recap.goDeeper.listening': 'Listening exercise for this lesson',
     'recap.goDeeper.reading': 'Reading text for this lesson',
     'recap.goDeeper.speaking': 'Speaking mission for this lesson',
+    'recap.goDeeper.minutes': 'about {n} min',
     'recap.follow.title': 'German in your feed',
     'recap.follow.body': 'One post a day: the sentence of the day, a common mistake, an exam fact.',
 
@@ -373,12 +393,14 @@ export const STRINGS = {
     'milestone.dismiss': 'Dismiss',
 
     // ── save-progress card ───────────────────────────────────────────────────
-    'save.title': 'Save your progress — free',
-    'save.body': "Right now this lesson lives only in this browser. With a free account it stays with you — on your phone, on your laptop, and with review at the right time.",
-    'save.cta': 'Save progress',
+    'save.title': 'Or keep your progress with a free account',
+    'save.body': 'This lesson is saved only in this browser. With a free account you keep it on every device, its words come back for review at the right time, and in lesson 1 AI marks your text, listens to your lines and explains mistakes.',
+    'save.cta': 'Create a free account',
     'save.haveAccount': 'I already have an account',
     // The same ask after the first checked answer (src/lib/course/saveProgressAsk.js).
     'saveAsk.title': 'Save your progress?',
+    'saveAsk.done': 'Done so far: your first conversation in German and its words.',
+    'saveAsk.next.2': 'Part 2: the alphabet, the sounds and practice.',
     'saveAsk.body': 'Your answers are only in this browser right now. With a free account you come back to this lesson, and every lesson you finish is saved to your account.',
     'saveAsk.cta': 'Save my progress — create a free account',
     'saveAsk.skip': 'Continue without saving',
@@ -525,6 +547,8 @@ export const STRINGS = {
     // opening and passed line belong to its Lektion (`guided.check.open`/`passed` in the curriculum, 2026-11-19).
     'otter.check.missed': 'Take a moment to look at the answer. Then we’ll carry on together.',
     'otter.check.notYet': 'Revisit {part} when you’re ready. You can try the check again now or go on to {next}.',
+    // Where the next Lektion belongs to the paid course: the way on is the summary, not a lock.
+    'otter.check.notYet.end': 'Revisit {part} when you’re ready. You can try the check again now or go on to your summary.',
     // What {next} names: the real next step on the course path (finalCheck.nextAfter).
     'check.next.lektion': 'Lesson {nr}',
     'check.next.checkpoint': 'the checkpoint',
@@ -546,7 +570,6 @@ export const STRINGS = {
     'check.notHeard': 'Correct — practised without successful audio playback; not counted as listening evidence.',
     'check.practised': 'Correct — practised with the letters shown; not counted as independent evidence.',
     'check.again': 'Try the check again',
-    'check.goOn': 'Go on',
     'check.and': ' and ',
     'check.example': 'For example',
     'check.beyond': 'We could not check this wording. Please answer once more, starting with the words below.',
@@ -578,10 +601,12 @@ export const STRINGS = {
   de: {
     'offer.next': 'Weiter mit Lektion {nr}',
     'offer.bridge': 'Sie haben diese Lektion abgeschlossen. Als Nächstes üben Sie die Situation „{title}“.',
+    'offer.goals': 'Das lernen Sie in Lektion {nr}',
     'offer.opens': 'Mit dem Kauf öffnen Sie die übrigen {remaining} Lektionen und {checkpoints} Checkpoints.',
     'offer.opensWithTest': 'Mit dem Kauf öffnen Sie die übrigen {remaining} Lektionen und {checkpoints} Checkpoints sowie den Abschlusstest.',
     'offer.once': 'Einmal zahlen. Nur dieser Kurs, mit {proDays} Tagen AI Practice inklusive.',
-    'offer.buy': '{code} kaufen',
+    'offer.buy': '{code}-Kurs kaufen',
+    'offer.buyNext': 'Danach: kostenloses Konto anlegen, dann bezahlen.',
     'offer.coursePage': 'Kurs ansehen',
     'help.commandsArabic': 'Aufgaben verstehen · مساعدة بالعربية',
     'checkpoint.exchange.title': 'Ein kurzes persönliches Gespräch',
@@ -608,7 +633,6 @@ export const STRINGS = {
     "fluency.name": "Geben Sie Ihren Namen für Ihre Vorstellung ein. Der Name bleibt nur in dieser Sitzung.",
     "fluency.surname": "Geben Sie nur Ihren Nachnamen ein und buchstabieren Sie ihn noch einmal. Der Name bleibt nur in dieser Sitzung.",
 
-    'scene.part': 'Lektion {nr} · Teil {part} von {total}',
     'scene.chunk': 'Szene {n} von {total}',
     'writing.editRetry': 'Bearbeiten und erneut versuchen',
     'scene.hear': 'Hören und lesen Sie',
@@ -745,7 +769,7 @@ export const STRINGS = {
     'practice.yourAnswer': 'Ihre Antwort',
     'practice.wholeSentence': 'Ganzer Satz',
     'practice.tip': 'Tipp: {hint}',
-    'practice.caseHint': 'Achten Sie auf die Groß-/Kleinschreibung.',
+    'practice.caseHint': 'Das Wort stimmt. Achten Sie auf Groß- und Kleinschreibung.',
     'practice.numberFormHint': "Prüfen Sie das Zahlwort: einund… (ohne s), sechzehn/sechzig, siebzehn/siebzig, dreißig (auch dreissig).",
 
     // ── derived exercises (match / word order / listen & choose) ────────────
@@ -780,7 +804,22 @@ export const STRINGS = {
 
     // ── "explain this" answer box ────────────────────────────────────────────
     'explain.loading': 'Erklärung wird geschrieben …',
-    'explain.anon': 'Melden Sie sich an für Erklärungen.',
+    'free.link': 'Kostenloses Konto erstellen',
+    'keys.label': 'Deutsche Buchstaben',
+    'intro.free': 'Kostenlos und ohne Konto. Sie können jederzeit aufhören: Dieser Browser merkt sich {days} Tage lang, wo Sie waren.',
+    'sound.first': 'Hören Sie zuerst, wählen Sie dann.',
+    'sound.ask.syllable': 'Welche Silbe hören Sie betont? Wählen Sie die passende Betonung.',
+    'sound.ask.word': 'Welches Wort hören Sie betont? Wählen Sie die passende Zeile.',
+    'sound.ask.melody': 'Wie verläuft die Stimme am Ende? Wählen Sie den Pfeil.',
+    'sound.ask.line': 'Was hören Sie? Wählen Sie die gehörte Zeile.',
+    'scene.allDone': 'Alle {total} Szenen sind fertig. Sie haben das ganze Gespräch gehört und Ihre Sätze gesprochen.',
+    'match.pairOf': 'Paar {n} von {total}',
+    'keys.hint': 'Sie können auch ae, oe, ue und ss schreiben.',
+    'free.kept': 'Danach kommen Sie an diese Stelle zurück.',
+    'free.explain': 'Mit einem kostenlosen Konto erklärt Ihnen die KI diesen Fehler in einfachen Worten.',
+    'free.writing': 'Mit einem kostenlosen Konto bewertet die KI diesen Text: Punkte nach vier Kriterien und Korrekturen. Danach können Sie ihn einmal verbessern, und die KI prüft ihn noch einmal. Ohne Konto bekommen Sie die Checkliste und einen Mustertext.',
+    'free.readaloud': 'Mit einem kostenlosen Konto können Sie eine Zeile aufnehmen und sehen, welche Wörter verstanden wurden. Ohne Konto sprechen Sie die Zeile laut und tippen auf „Ich habe es gesagt“.',
+    'free.speaking': 'Für das freie Sprechen mit dem KI-Coach brauchen Sie ein kostenloses Konto: {sessions} Gespräche zu je {minutes} Minuten in Ihren ersten {days} Tagen.',
     'explain.limit': 'Sie haben heute alle Erklärungen{limit} genutzt. Morgen gibt es neue.',
     'explain.error': 'Die Erklärung klappt gerade nicht. Die Regel steht auf der Grammatikkarte dieser Lektion.',
 
@@ -800,7 +839,7 @@ export const STRINGS = {
     'speaking.notHeard': ' (nicht erkannt)',
     'speaking.recording': 'Sprechen Sie den Satz — die Aufnahme stoppt nach {s} Sekunden von selbst.',
     'speaking.fallback.no_mic': 'Ihr Browser gibt kein Mikrofon frei — bestätigen Sie die Zeile selbst.',
-    'speaking.fallback.signed_out': 'Zum Bewerten müssen Sie angemeldet sein — bestätigen Sie die Zeile so lange selbst.',
+    'speaking.fallback.signed_out': 'Mit einem kostenlosen Konto können Sie diese Zeile aufnehmen und sehen, welche Wörter verstanden wurden.',
     'speaking.fallback.limit': 'Sie haben heute alle bewerteten Aufnahmen genutzt — bestätigen Sie die Zeile selbst.',
     'speaking.fallback.server': 'Die Bewertung antwortet gerade nicht — bestätigen Sie die Zeile selbst.',
     'speaking.coachLead': 'Der Sprach-Coach hört zu und gibt Ihnen automatisch eine Rückmeldung. Danach kommen Sie hierher zurück.',
@@ -820,7 +859,6 @@ export const STRINGS = {
     'writing.formcheckLive.formular': 'Formcheck: nur die Form (jedes Feld ausgefüllt, und ein Name, ein Land, eine Uhrzeit, eine Zahl usw., wo das Feld danach fragt), noch keine Bewertung.',
     'writing.done': 'erledigt',
     'writing.missing': 'fehlt noch',
-    'writing.signInForAi': 'Melden Sie sich an, um eine KI-Bewertung zu bekommen.',
     'writing.fallbackPlain': 'Formcheck, keine KI-Bewertung.',
     'writing.fallbackLeft': 'Formcheck, keine KI-Bewertung — noch {left} KI-Bewertungen frei.',
     'writing.courseQuotaUsed': 'Ihr Schreibkontingent für diesen Kurs ist aufgebraucht. Formcheck, keine KI-Bewertung.',
@@ -888,6 +926,7 @@ export const STRINGS = {
     'recap.goDeeper.listening': 'Hörverstehen zu dieser Lektion',
     'recap.goDeeper.reading': 'Lesetext zu dieser Lektion',
     'recap.goDeeper.speaking': 'Sprechauftrag zu dieser Lektion',
+    'recap.goDeeper.minutes': 'etwa {n} Min.',
     'recap.follow.title': 'Deutsch im Feed',
     'recap.follow.body': 'Jeden Tag ein Post: der Satz des Tages, ein typischer Fehler, ein Prüfungsfakt.',
 
@@ -906,11 +945,13 @@ export const STRINGS = {
     'milestone.dismiss': 'Schließen',
 
     // ── save-progress card ───────────────────────────────────────────────────
-    'save.title': 'Fortschritt speichern — kostenlos',
-    'save.body': 'Diese Lektion liegt gerade nur in diesem Browser. Mit einem kostenlosen Konto bleibt sie erhalten — auf dem Handy, am Laptop, und mit der Wiederholung zur richtigen Zeit.',
-    'save.cta': 'Fortschritt speichern',
+    'save.title': 'Oder den Fortschritt mit einem kostenlosen Konto behalten',
+    'save.body': 'Diese Lektion ist nur in diesem Browser gespeichert. Mit einem kostenlosen Konto behalten Sie sie auf jedem Gerät, die Wörter kommen zur richtigen Zeit zur Wiederholung zurück, und in Lektion 1 bewertet die KI Ihren Text, hört Ihre Zeilen und erklärt Fehler.',
+    'save.cta': 'Kostenloses Konto erstellen',
     'save.haveAccount': 'Ich habe schon ein Konto',
     'saveAsk.title': 'Fortschritt speichern?',
+    'saveAsk.done': 'Das haben Sie schon geschafft: Ihr erstes Gespräch auf Deutsch und seine Wörter.',
+    'saveAsk.next.2': 'Teil 2: das Alphabet, die Laute und Übungen.',
     'saveAsk.body': 'Ihre Antworten sind gerade nur in diesem Browser. Mit einem kostenlosen Konto kommen Sie zu dieser Lektion zurück, und jede Lektion, die Sie abschließen, wird in Ihrem Konto gespeichert.',
     'saveAsk.cta': 'Fortschritt speichern — kostenloses Konto anlegen',
     'saveAsk.skip': 'Ohne Speichern weiterlernen',
@@ -1053,6 +1094,7 @@ export const STRINGS = {
     'otter.back': 'Willkommen zurück. Ihr Platz ist gespeichert; kommen Sie in Ruhe wieder an.',
     'otter.check.missed': 'Schauen Sie sich die Antwort in Ruhe an. Dann machen wir gemeinsam weiter.',
     'otter.check.notYet': 'Wiederholen Sie {part}, wenn Sie so weit sind. Sie können den Abschlusscheck gleich noch einmal versuchen oder mit {next} weitermachen.',
+    'otter.check.notYet.end': 'Wiederholen Sie {part}, wenn Sie so weit sind. Sie können den Abschlusscheck gleich noch einmal versuchen oder zu Ihrer Zusammenfassung weitergehen.',
     'check.next.lektion': 'Lektion {nr}',
     'check.next.checkpoint': 'dem Checkpoint',
     'check.next.test': 'dem Abschlusstest',
@@ -1071,7 +1113,6 @@ export const STRINGS = {
     'check.notHeard': 'Richtig — ohne erfolgreiche Audiowiedergabe geübt; nicht als Hörnachweis gezählt.',
     'check.practised': 'Richtig — mit eingeblendeten Buchstaben geübt; nicht als selbstständig gezeigt gezählt.',
     'check.again': 'Check noch einmal',
-    'check.goOn': 'Weitermachen',
     'check.and': ' und ',
     'check.example': 'Zum Beispiel',
     'check.beyond': 'Wir konnten diese Formulierung nicht prüfen. Antworten Sie bitte noch einmal und beginnen Sie mit den Wörtern unten.',
@@ -1104,8 +1145,44 @@ export const STRINGS = {
 // Lines that changed after the Arabic catalogue was written (public/arabic.js
 // matches the English sentence); they bring their own Arabic.
 const NEW_ARABIC = {
-  'explain.anon': 'سجّل الدخول للحصول على الشروحات.',
-  'writing.signInForAi': 'سجّل الدخول للحصول على تقييم بالذكاء الاصطناعي.',
+  'free.link': 'أنشئ حسابًا مجانيًا',
+  'keys.label': 'الحروف الألمانية',
+  'recap.goDeeper.minutes': 'المدة بالدقائق: نحو {n}',
+  'intro.free': 'مجاني ومن دون حساب. يمكنك التوقف في أي وقت: يحفظ هذا المتصفّح مكانك لمدة {days} أيام.',
+  'offer.buy': 'احصل على دورة {code}',
+  'practice.tip': 'تلميح: {hint}',
+  'scene.correction': 'المعنى هو: {answer}',
+  'sound.correction': 'نموذج النطق هو: {answer}',
+  'read.correction': 'الإجابة هي: {answer}',
+  'offer.buyNext': 'الخطوة التالية: أنشئ حسابًا مجانيًا، ثم ادفع.',
+  'sound.first': 'استمع أولًا، ثم اختر.',
+  'sound.ask.syllable': 'أي مقطع تسمعه منبورًا؟ اختر موضع النبر المطابق.',
+  'sound.ask.word': 'أي كلمة تسمعها منبورة؟ اختر السطر المطابق.',
+  'sound.ask.melody': 'إلى أين يتّجه الصوت في النهاية؟ اختر السهم.',
+  'sound.ask.line': 'ماذا تسمع؟ اختر السطر الذي سمعته.',
+  'scene.chunk': 'المشهد {n} من {total}',
+  'scene.allDone': 'أنهيت المشاهد كلها وعددها {total}. سمعت المحادثة كاملة وقلت جُملك بنفسك.',
+  'match.pairOf': 'الزوج {n} من {total}',
+  'practice.caseHint': 'الكلمة صحيحة. انتبه إلى الحروف الكبيرة والصغيرة.',
+  'keys.hint': 'يمكنك أيضًا كتابة ae وoe وue وss.',
+  'free.kept': 'بعد ذلك تعود إلى هذا المكان.',
+  'free.explain': 'مع حساب مجاني يشرح لك الذكاء الاصطناعي هذا الخطأ بكلمات بسيطة.',
+  'free.writing': 'مع حساب مجاني يقيّم الذكاء الاصطناعي هذا النص: نقاط وفق أربعة معايير وتصحيحات. بعد ذلك يمكنك تحسين نصّك مرة واحدة، فيراجعه الذكاء الاصطناعي من جديد. من دون حساب تحصل على قائمة تحقّق ونص نموذجي.',
+  'free.readaloud': 'مع حساب مجاني يمكنك تسجيل الجملة ومعرفة الكلمات المفهومة. من دون حساب قل الجملة بصوت عالٍ ثم اضغط «نطقت العبارة».',
+  'free.speaking': 'التحدّث بحرية مع مدرّب الذكاء الاصطناعي يحتاج إلى حساب مجاني. عدد المحادثات {sessions}، ومدة كل محادثة {minutes} دقائق، خلال أول {days} أيام.',
+  'speaking.fallback.signed_out': 'مع حساب مجاني يمكنك تسجيل هذه الجملة ومعرفة الكلمات المفهومة.',
+  'offer.goals': 'ماذا تتعلّم في الدرس {nr}',
+  'otter.check.notYet': 'راجع {part} عندما تكون مستعدًا. يمكنك إعادة الاختبار الآن أو المتابعة إلى {next}.',
+  'otter.check.notYet.end': 'راجع {part} عندما تكون مستعدًا. يمكنك إعادة الاختبار الآن أو المتابعة إلى ملخّصك.',
+  'check.and': ' و',
+  'check.next.lektion': 'الدرس {nr}',
+  'check.next.checkpoint': 'الاختبار المرحلي',
+  'check.next.test': 'الاختبار النهائي',
+  'save.title': 'أو احتفظ بتقدّمك بحساب مجاني',
+  'save.body': 'هذا الدرس محفوظ في هذا المتصفّح فقط. مع حساب مجاني تحتفظ به على كل جهاز، وتعود كلماته للمراجعة في الوقت المناسب، وفي الدرس 1 يقيّم الذكاء الاصطناعي نصّك ويستمع إلى جملك ويشرح الأخطاء.',
+  'save.cta': 'أنشئ حسابًا مجانيًا',
+  'saveAsk.done': 'أنجزت حتى الآن: أول محادثة لك بالألمانية وكلماتها.',
+  'saveAsk.next.2': 'الجزء 2: الأبجدية والأصوات والتمارين.',
   'review.signIn': 'سجّل الدخول لحفظ مراجعاتك.',
 };
 
@@ -1120,9 +1197,8 @@ export const speechLine = (pct, lang) => t(pct < UNCLEAR_BELOW ? 'otter.unclear'
  * failure mode a reviewer notices. `{name}` placeholders are filled from `vars`.
  */
 export function t(key, lang = DEFAULT_LESSON_LANG, vars = null) {
-  if (NEW_ARABIC[key] && uiLanguage(lang) === 'ar') return NEW_ARABIC[key];
   const table = STRINGS[normalizeLessonLang(lang)] || STRINGS.en;
-  let s = table[key];
+  let s = (uiLanguage(lang) === 'ar' && NEW_ARABIC[key]) || table[key];
   if (s === undefined) s = STRINGS.en[key];
   if (s === undefined) return key;
   if (!vars) return s;
@@ -1134,8 +1210,12 @@ export function t(key, lang = DEFAULT_LESSON_LANG, vars = null) {
  * player shows, the scene's header and the pause screens included — then the stage's own name. The
  * old „Step 0–8“ numbers came from the legacy stage list and skipped the guided stages.
  */
-export const partEyebrow = (part, name, lang = DEFAULT_LESSON_LANG) =>
-  (part ? `${t('stage.part', lang, { part, total: SESSION_COUNT })} · ${name}` : name);
+export const partEyebrow = (part, name, lang = DEFAULT_LESSON_LANG) => {
+  if (!part) return name;
+  // A name that is Arabic already stands beside the Arabic part; the page's replacer turns only whole English lines.
+  const where = uiLanguage(lang) === 'ar' && /[\u0600-\u06ff]/.test(name) ? `الجزء ${part} من ${SESSION_COUNT}` : t('stage.part', lang, { part, total: SESSION_COUNT });
+  return `${where} · ${name}`;
+};
 
 /**
  * The date formatter for the chrome language: de-DE in Deutsch-Modus, en-GB

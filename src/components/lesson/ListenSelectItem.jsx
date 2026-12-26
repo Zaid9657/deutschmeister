@@ -83,7 +83,7 @@ export default function ListenSelectItem({ item, lektionId, index, total, onResu
       </Card>
 
       {!state && (
-        <div className="mt-6 flex justify-end">
+        <div className="dm-action-row mt-6 flex justify-end">
           <Button onClick={submit} size="lg" disabled={!canSubmit} className="w-full sm:w-auto">{t('action.check', lang)}</Button>
         </div>
       )}

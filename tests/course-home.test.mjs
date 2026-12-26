@@ -62,7 +62,7 @@ test('chapter banners render the chapter titleEn, the German title as a small li
   assert.match(src, /chapterMeta\.titleDe/, 'the German chapter title is kept as a small line');
   assert.match(src, /chapterMeta\.storyEn/, 'the one-line story is rendered');
   // The old heading is only the fallback for a level without a meta module.
-  assert.match(src, /\?\? `Lektion \$\{lektionen\[0\]\?\.nr\}–/, 'the "Lektion 1–3" label survives only as the fallback');
+  assert.match(src, /\?\? `\$\{de \? 'Lektion' : 'Lessons'\} \$\{lektionen\[0\]\?\.nr\}–/, 'the "Lessons 1–3" label survives only as the fallback, in the reader\'s language');
 });
 
 test('no tour opens by itself: the welcome is the one orientation (Wave 1, 2026-10-14)', () => {
@@ -108,6 +108,9 @@ test('placedAbove compares on the level ladder in either case and never promises
   assert.match(src, /LEVEL_ORDER\.indexOf\(String\(placed \|\| ''\)\.toUpperCase\(\)\)/, 'DB level is UPPERCASE; normalise before comparing');
   assert.ok(LEVEL_ORDER[0] === 'A1.1', 'the ladder starts at A1.1');
   assert.match(src, /Your test suggests a level above/, 'the endowed label says "your test suggests"');
+  // The sentence leads on to the course the test pointed at, not only to the A1.1 purchase below it (2026-12-26).
+  assert.match(src, /const placedStation = placedAbove\(profile\?\.current_level, level\) \? stationFor\(profile\.current_level\) : null;/);
+  assert.match(src, /\{endowed && payNotice && \([\s\S]{0,120}href=\{placedStation\?\.coursePage \|\| '\/courses\/'\} data-placed-course/);
   assert.doesNotMatch(src, /you will pass|guaranteed|you are (now )?[AB][12]\.[12]/i, 'no pass or level promise');
 });
 
@@ -145,7 +148,7 @@ test('Start fires lesson_started and the recap write fires lesson_completed', ()
   // One run id (runState.js) joins start and completion, so time-to-complete is measurable. Start is
   // a no-op until the run's inputs are in (tests/lesson-late-load.test.mjs), and freezes them.
   assert.match(player, /const start = \(\) => \{\s*if \(!ready \|\| started.current\) return;\s*started\.current = true;\s*if \(!preview && user\) startWrite.current = startLesson\(user.id, curriculum.level, lektion.id\).catch\(\(\) => false\);\s*trackLessonStarted\(curriculum\.level, lektion\.id, runId\);\s*setIntroDone\(true\);\s*\};/);
-  assert.match(player, /return <IntroStage curriculum=\{curriculum\} lektion=\{lektion\} ready=\{ready\} onStart=\{start\} \/>;/);
+  assert.match(player, /return <IntroStage curriculum=\{curriculum\} lektion=\{lektion\} ready=\{ready\} freeDays=\{freeDays\} onStart=\{start\} \/>;/);
   assert.match(player, /setSaved\(true\);\s*trackLessonCompleted\(curriculum\.level, lektion\.id, runId, skillProps\(skillLines\(\{ score, attempts, skills \}\)\)\);/, 'completed is tracked exactly where the lesson is persisted, with what the run measured');
   const funnel = read('src/lib/funnelTracking.js');
   assert.match(funnel, /export const trackLessonStarted = \(level, topic, runId\) => track\('lesson_started', \{ level, topic, run_id: runId \}\)/);
@@ -173,15 +176,18 @@ test('every A1.1 Lektion has a cast, a chapter and an intro to render', () => {
 // 4. The placement hook
 // ---------------------------------------------------------------------------
 
-test('LevelTestResults links the A1.1 course: Lektion 1 for an A1.1 result, the course home for anything higher', () => {
+test('LevelTestResults links the free first lesson of A1.1 from every result, never the A1.1 course home', () => {
   const src = read(RESULTS);
   assert.match(src, /const placedAtStart = finalSublevel === 'A1\.1';/);
-  assert.match(src, /placedAtStart \? FIRST_LESSON_HREF : '\/course\/a1\.1\?from=placement'/, 'the two hrefs: Lektion 1 itself for an A1.1 result');
+  // An A1.1 result: the course card with its price, and lesson 1 as its free try.
+  assert.match(src, /<Button to=\{FIRST_LESSON_HREF\}>\{startCourse\.owned \? say\('Start lesson 1', 'Lektion 1 beginnen'\) : say\('Try lesson 1 free', 'Lektion 1 kostenlos testen'\)\}/);
+  assert.match(src, /priceLine: coursePriceLine\('a1\.1', priceNow, lang\)/, 'the price is derived');
+  // A higher result: the same lesson as the way back, and nothing that opens A1.1's home. That home said
+  // "above A1.1" and offered only A1.1 for sale (first-session finding 9, 2026-12-26).
+  assert.match(src, /\{!placedAtStart && \(\s*<Card interactive as=\{Link\} to=\{FIRST_LESSON_HREF\}/);
+  assert.doesNotMatch(src, /from=placement|'\/course\/a1\.1'/, 'no door to the A1.1 course home');
   assert.match(src, /import \{[^}]*\bFIRST_LESSON_HREF\b[^}]*\} from '\.\.\/\.\.\/lib\/firstRun\.js'/, 'the same Lektion 1 URL as the primary CTA');
-  assert.match(src, /Start your course at Lektion 1/);
-  assert.match(src, /Open the A1\.1 course'/);
   assert.doesNotMatch(src, /all Lektionen unlocked|every Lektion is open/, 'a placement opens no Lektion past the gate');
-  assert.match(src, /to=\{courseHref\}/, 'the CTA is a client-side Link (no trailing slash — case 3 SPA route)');
   assert.doesNotMatch(src, /\/course\/a1\.1\//, 'SPA course routes carry no trailing slash');
   assert.doesNotMatch(src, /you will pass|guaranteed to/i, 'no pass promise');
 });

@@ -113,7 +113,8 @@ test('an A1.1 result starts Lektion 1 of the free course (a router link), with n
   assert.equal(FIRST_LESSON_HREF, '/course/a1.1/l/1');
   assert.equal(d.placedTicket, null);
   assert.equal(d.courseComingSoon, null);
-  assert.match(read(RESULTS), /<Button variant="celebrate" size="lg" \{\.\.\.nextStep\} className="flex-1">\s*\{toCoursePage \? courseCta : say\('Start your first lesson', 'Die erste Lektion beginnen'\)\}/);
+  assert.match(read(RESULTS), /\{\.\.\.nextStep\} className="flex-1">\s*\{toCoursePage \? courseCta : say\('Start your first lesson', 'Die erste Lektion beginnen'\)\}/, 'an owner starts, nothing is called free');
+  assert.match(read(RESULTS), /startCourse && !startCourse\.owned && nextStep\.to === FIRST_LESSON_HREF\s*\? <Button variant="celebrate" size="lg" to=\{FIRST_LESSON_HREF\} className="flex-1">\{say\('Try lesson 1 free'/, 'the free lesson has one name');
 });
 
 const HIGHER = ['A1.2', 'A2.1', 'A2.2', 'B1.1', 'B1.2', 'B2.1', 'B2.2'];
@@ -160,7 +161,7 @@ test('an account that has the course opens it from the result', () => {
   }
 });
 
-test('the offer card is built from offers.js and the A1.1 card stays for every result', () => {
+test('the offer card is built from offers.js and the free first lesson stays for every result', () => {
   const src = read(RESULTS);
   assert.match(src, /import \{ stationFor, EXAM_ROUTE \} from '\.\.\/\.\.\/data\/offers\.js';/);
   assert.doesNotMatch(src, /€\s?\d|\d\s?€|EUR\b/, 'no price typed by hand');
@@ -170,7 +171,8 @@ test('the offer card is built from offers.js and the A1.1 card stays for every r
   assert.match(src, /data-placement-price>\{placedTicket\.priceLine\}/);
   assert.match(src, /const guide = placedTicket && courseGuide\[station\.level\];/, 'one name and description per course');
   assert.match(src, /const \{ hasFullCourse \} = useSubscription\(\);/, 'the shared access rule');
-  assert.match(src, /<Card interactive as=\{Link\} to=\{courseHref\}/, 'the free A1.1 card is still offered');
+  assert.match(src, /<Card interactive as=\{Link\} to=\{FIRST_LESSON_HREF\}/, 'the free first lesson is still offered above A1.1');
+  assert.match(src, /<Button to=\{FIRST_LESSON_HREF\}>/, 'and is the main button of an A1.1 result');
 });
 
 // The results screen uses the same clock as every other SPA price surface.
@@ -183,4 +185,80 @@ test('the placed-course price changes at the launch boundary with its launch lab
     assert.equal(d.placedTicket.priceLine.includes('launch price'), now === end);
   }
   assert.match(read(RESULTS), /const priceNow = usePriceNow\(\);/);
+});
+
+// ── 4. what stands first, and no prize for nothing (2026-12-26) ─────────────
+
+/** The results screen for one run, as a guest or a learner, in words and elements. */
+async function resultScreen({ answers = [], questions, user = null, lang = 'en', listeningScore = null, again = false }) {
+  const { loadJsxModule } = await import('./helpers/renderJsx.mjs');
+  const { elements, words } = await import('./helpers/screenText.mjs');
+  const { sayIn } = await import('../src/lib/uiLanguage.js');
+  const shell = (name) => Object.assign(({ children, ...props }) => ({ type: name, props: { ...props, children } }), {});
+  let bursts = 0;
+  const icons = Object.fromEntries(['Trophy', 'BookOpen', 'RefreshCw', 'Headphones', 'Mic', 'PenTool', 'CheckCircle2', 'Repeat'].map((n) => [n, n]));
+  const { default: Results } = await loadJsxModule(RESULTS, {
+    react: { useEffect: (run) => { run(); }, useRef: (current) => ({ current }) }, 'react-router-dom': { Link: 'Link' }, 'lucide-react': icons,
+    '../../contexts/AuthContext': { useAuth: () => ({ user }) }, '../../contexts/SubscriptionContext': { useSubscription: () => ({ hasFullCourse: () => false }) },
+    '../../data/grammarTopics': { getTopicsForLevel }, '../ui/Button.jsx': { default: shell('Button') }, '../ui/Card.jsx': { default: shell('Card') },
+    '../ui/Chip.jsx': { default: shell('Chip') }, '../ui/Reveal.jsx': { default: shell('Reveal') }, '../../lib/confetti.js': { default: () => { bursts += 1; } },
+    '../../lib/placement.js': { placementSignupHref: () => '/signup?ref=level-test', rememberPlacement() {}, PLACEMENT_REF }, '../../lib/firstRun.js': { placedCourseHref, FIRST_LESSON_HREF },
+    './placementResult.js': { focusTopics }, '../../data/marketing.js': await import('../src/data/marketing.js'), '../../data/offers.js': await import('../src/data/offers.js'),
+    '../../data/firstParts.js': { firstPartHref, firstPartOf }, '../../data/courseGuide.js': await import('../src/data/courseGuide.js'), '../../data/pricing.js': await import('../src/data/pricing.js'),
+    '../CoursePrice.jsx': { usePriceNow: () => Date.parse('2026-12-26T12:00:00Z') }, '../../hooks/useUiText.js': { default: () => ({ lang, say: sayIn(lang) }) },
+  }, { URLSearchParams });
+  const tree = Results({ placement: calculatePlacement({ answers, questions, listeningScore }), listeningScore, speakingScore: null, guestRun: !user, onRetake() {}, again });
+  return { all: elements(tree), text: words(tree), bursts };
+}
+const answered = (questions, upTo) => questions.filter((q) => upTo.includes(q.level)).map((q) => ({ questionId: q.id, isCorrect: true }));
+
+test('the course with its price and its free try stands before the account, at every level', async () => {
+  const questions = drawQuestions(BANK, { random: seeded(4) });
+  for (const [bands, level, free] of [[['A1'], 'A1.2', null], [['A1', 'A2'], 'A2.2', '/course/first?level=a2.2'], [['A1', 'A2', 'B1', 'B2'], 'B2.2', '/course/first?level=b2.2']]) {
+    const { all, text } = await resultScreen({ questions, answers: answered(questions, bands) });
+    const at = (test, what) => { const i = all.findIndex(test); assert.ok(i >= 0, `${level}: ${what} is missing`); return i; };
+    assert.ok(text.startsWith(`Your suggested German level ${level}`), text.slice(0, 80));
+    const card = at((e) => e.props['data-placement-station'] === level.toLowerCase(), 'the course');
+    const price = at((e) => 'data-placement-price' in e.props, 'the price');
+    const save = at((e) => 'data-placement-save' in e.props, 'the account');
+    assert.ok(card < price && price < save, `${level}: course, price, account`);
+    if (free) assert.ok(at((e) => e.props.href === free, 'the free first part') < save);
+    // The way back for somebody who guessed: the free first lesson, never the A1.1 course home.
+    assert.ok(all.some((e) => 'data-placement-course' in e.props && e.props.to === FIRST_LESSON_HREF));
+    assert.ok(!all.some((e) => /^\/course\/a1\.1(\?|$)/.test(e.props.to || e.props.href || '')), `${level}: a door to the A1.1 home`);
+  }
+});
+
+test('an A1.1 result shows the course, its price and lesson 1 as the free try', async () => {
+  const questions = drawQuestions(BANK, { random: seeded(4) });
+  for (const lang of ['en', 'de']) {
+    const { all, text } = await resultScreen({ questions, answers: answered(questions, ['A1']).slice(0, 2), lang });
+    assert.ok(text.includes(coursePriceLine('a1.1', Date.parse('2026-12-26T12:00:00Z'), lang)), text.slice(0, 400));
+    const card = all.find((e) => e.props['data-placement-station'] === 'a1.1');
+    assert.ok(card, 'the A1.1 card');
+    assert.ok(all.findIndex((e) => e.props.to === FIRST_LESSON_HREF) < all.findIndex((e) => 'data-placement-save' in e.props));
+    if (lang === 'en') assert.doesNotMatch(text, /Lektion/, 'one word for a lesson in English');
+  }
+});
+
+test('nothing right: no trophy, no confetti, no tick, and a sentence that says why', async () => {
+  const questions = drawQuestions(BANK, { random: seeded(4) });
+  const none = await resultScreen({ questions, listeningScore: 0 });
+  assert.ok(!none.all.some((e) => ['Trophy', 'CheckCircle2'].includes(e.type)), 'a prize for 0 of 40');
+  assert.equal(none.bursts, 0);
+  assert.match(none.text, /0\/40 correct/);
+  assert.match(none.text, /No answer was right this time/);
+  const some = await resultScreen({ questions, answers: answered(questions, ['A1']) });
+  assert.ok(some.all.some((e) => e.type === 'Trophy') && some.all.some((e) => e.type === 'CheckCircle2'));
+  assert.equal(some.bursts, 1);
+  assert.equal((await resultScreen({ questions, answers: answered(questions, ['A1']), again: true })).bursts, 0, 'opened again: no second party');
+  assert.doesNotMatch(some.text, /No answer was right/);
+});
+
+test('a guest is told that speaking needs an account, a learner that it was skipped', async () => {
+  const questions = drawQuestions(BANK, { random: seeded(4) });
+  assert.match((await resultScreen({ questions })).text, /Speaking Only with an account/);
+  const learner = await resultScreen({ questions, user: { id: 'learner-a' } });
+  assert.match(learner.text, /Speaking Skipped/);
+  assert.ok(!learner.all.some((e) => 'data-placement-save' in e.props), 'an account is not asked to make one');
 });

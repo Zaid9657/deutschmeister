@@ -13,18 +13,21 @@ test('desktop navigation uses accessible native disclosures in both renderers', 
     assert.match(source, /c4-nav-dropdown/); assert.match(source, /<summary>/);
     assert.match(source, /NAV_GROUPS/);
   }
-  // English text says "lesson"; the app's menu may still carry the German word.
-  assert.match(astro, /Try A1\.1 lesson 1 free/); assert.doesNotMatch(astro, /Lektion 1/);
-  assert.match(spa, /Try A1\.1 (?:Lektion|lesson) 1 free/);
+  // English text says "lesson". One label for the header's main button on static and app pages, in the row and in the
+  // phone menu, and it opens the lesson itself.
+  assert.equal((astro.match(/<a href="\/course\/a1\.1\/l\/1" data-anon-only class="c4-button"[^>]*>Try lesson 1 free<\/a>/g) || []).length, 2); assert.doesNotMatch(astro, /Lektion 1/);
+  assert.equal((spa.match(/<Link to="\/course\/a1\.1\/l\/1" className="c4-button"(?: onClick=\{\(\) => setIsOpen\(false\)\})?>\{isGerman \? 'Lektion 1 kostenlos testen' : 'Try lesson 1 free'\}/g) || []).length, 2, 'the bar and the phone menu');
+  assert.doesNotMatch(spa.replace(/'[^']*Lektion 1 (?:gratis|kostenlos testen)'/g, ''), /Lektion/, 'the German word only in the German labels');
   assert.match(spa, /aria-expanded=\{isOpen\}/); assert.match(astro, /<details class="c4-mobile-menu"/);
 });
 
 test('pricing separates the free lesson, paid course and preserved billing', () => {
   const pricing = read('astro-site/src/pages/pricing.astro');
   assert.match(pricing, /The first A1\.1 lesson is free, with no account needed/);
-  assert.match(pricing, /FREE_COURSE_HREF/);
+  // The button beside that sentence opens the lesson itself, not the course's home.
+  assert.match(pricing, /<a href="\/course\/a1\.1\/l\/1" class="c4-button c4-button-outline">Try lesson 1 free /);
   assert.match(pricing, /Each purchase opens that course only/);
-  assert.match(pricing, /Manage or cancel your subscription/);
+  assert.match(pricing, /Older AI Practice subscription\? <a href=\{BILLING_PORTAL_URL\}>Manage or cancel it here<\/a>/);
   assert.doesNotMatch(pricing, /pro-btn|PLANS/);
 });
 test('signup describes the trial without presenting A1.1 as account-gated', () => {
@@ -43,7 +46,9 @@ test('signup describes the trial without presenting A1.1 as account-gated', () =
 
 test('learner stories require explicit permission and are never auto-published', () => {
   const form = read('astro-site/src/pages/share-your-story/index.astro');
-  const about = read('src/pages/UeberUnsPage.jsx');
+  // The page's words are data since 2026-12-26; the page must render the door, and the data must name it.
+  const aboutPage = read('src/pages/UeberUnsPage.jsx');
+  const about = read('src/data/aboutPage.js');
   const navigation = read('src/data/navigation.js');
 
   assert.match(form, /name="learner-story"/);
@@ -51,6 +56,7 @@ test('learner stories require explicit permission and are never auto-published',
   assert.match(form, /name="publication-consent"[^>]*required/);
   assert.match(form, /never published automatically/i);
   assert.match(form, /name="email"[^>]*required/);
-  assert.match(about, /Share your experience/);
+  assert.match(about, /story: \{ href: '\/share-your-story\/', en: 'Share your experience'/);
+  assert.match(aboutPage, /<Button href=\{actions\.story\.href\}[^>]*>\{t\(actions\.story\)\}<\/Button>/);
   assert.match(navigation, /href: '\/share-your-story\/'/);
 });

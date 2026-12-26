@@ -49,7 +49,7 @@ const GrammarTopicCard = ({ topic, level, isCompleted, progress = 0 }) => {
       <div className="p-4">
         <div className="flex items-start gap-4">
           {/* Order number with status */}
-          <div className={`flex-shrink-0 w-10 h-10 rounded-clay flex items-center justify-center font-data ${
+          <div className={`flex-shrink-0 w-10 h-10 rounded-clay flex items-center justify-center ${
             isCompleted
               ? 'bg-accent-limette-wash text-accent-limette-ink'
               : 'bg-paper-sunk text-graphite'
@@ -75,7 +75,7 @@ const GrammarTopicCard = ({ topic, level, isCompleted, progress = 0 }) => {
 
             {/* Meta info */}
             <div className="flex items-center gap-4 mt-3">
-              <div className="flex items-center gap-1 font-data text-[0.8125rem] text-graphite">
+              <div className="flex items-center gap-1 text-[0.8125rem] text-graphite">
                 <Clock className="w-3.5 h-3.5" />
                 <span>{topic.estimatedTime} min</span>
               </div>
@@ -102,7 +102,7 @@ const GrammarTopicCard = ({ topic, level, isCompleted, progress = 0 }) => {
         {/* Progress bar for in-progress topics */}
         {progress > 0 && !isCompleted && (
           <div className="mt-3 pt-3 border-t border-rule">
-            <div className="flex items-center justify-between font-data text-[0.8125rem] text-graphite mb-1">
+            <div className="flex items-center justify-between text-[0.8125rem] text-graphite mb-1">
               <span>{isGerman ? 'Fortschritt' : 'Progress'}</span>
               <span>{Math.round(progress)}%</span>
             </div>

@@ -3,6 +3,7 @@ import { guidedFeedback, feedbackReason } from '../../lib/lesson/guidedFeedback.
 import { useEffect, useRef, useState } from 'react';
 import Button from '../ui/Button.jsx';
 import Card from '../ui/Card.jsx';
+import UmlautKeys from './UmlautKeys.jsx';
 import FeedbackSheet from './FeedbackSheet.jsx';
 import { checkAnswer, tagError, RESULT, checkOptionsFor } from '../../lib/lesson/check.js';
 import { politeCaseItem } from '../../data/lessonPools/quality.js';
@@ -103,11 +104,12 @@ export default function DictationItem({ line, lektionId, index, total, onResult,
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } }}
           className="mt-2 w-full rounded-clay border border-rule bg-white px-4 py-3 text-[1.0625rem] text-ink outline-none focus:border-siegel disabled:bg-paper-sunk"
         />
+        <UmlautKeys forId={itemId} value={value} onChange={setValue} disabled={!!state} />
 
       </Card>
 
       {!state && (
-        <div className="mt-6 flex justify-end">
+        <div className="dm-action-row mt-6 flex justify-end">
           <Button onClick={submit} size="lg" disabled={!value.trim()} className="w-full sm:w-auto">{t('action.check', lang)}</Button>
         </div>
       )}

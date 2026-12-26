@@ -79,6 +79,7 @@ async function lock(path, level, { lang = 'en', user = null } = {}) {
     '../lib/examDoor.js': { examDoor }, '../lib/examDoorCopy.js': doorCopy,
     '../data/navigation.js': { SUPPORT_LINK: { href: '/support', labelEn: 'Contact support', labelDe: 'Support kontaktieren' } },
     '../hooks/useUiText.js': { default: () => ({ lang, say: sayIn(lang) }) },
+    './course/KeepProgressLink.jsx': { default: 'KeepProgressLink' }, './course/LessonGoals.jsx': { default: 'LessonGoals' },
     './course/CourseBuyAction.jsx': { default: 'CourseBuyAction' }, './course/ExamPackAction.jsx': { default: 'ExamPackAction' },
     './CoursePrice.jsx': { default: 'CoursePrice' }, './ui/Button': { default: 'Button' }, './ui/Card.jsx': { default: 'Card' },
   });
@@ -108,6 +109,10 @@ test('an exam without a pack names the test and offers its course; a course lock
   assert.match(words(course), /^A1\.1 course/);
   assert.match(words(course), /Lesson 1 stays free to revisit/);
   assert.ok(elements(course).some((e) => e.props.to === '/course/a1.1'));
+  // The course lock names the lesson somebody chose and offers the free account to keep what is done (2026-12-26).
+  assert.deepEqual(elements(course).filter((e) => e.type === 'LessonGoals').map((e) => [e.props.level, e.props.nr]), [['a1.1', '2']]);
+  assert.deepEqual(elements(course).filter((e) => e.type === 'KeepProgressLink').map((e) => e.props.door), ['lock']);
+  assert.ok(!elements(mock).some((e) => ['LessonGoals', 'KeepProgressLink'].includes(e.type)), 'an exam lock has neither');
 });
 
 test('an address that names no exam and no course still has a way on', async () => {

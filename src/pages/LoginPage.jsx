@@ -247,7 +247,7 @@ const LoginPage = () => {
             className={`hero-line font-display text-ink mb-2 ${purchase ? 'text-[1.625rem] font-semibold leading-[1.15] sm:text-[2.25rem]' : 'text-dm-hero'}`}
             style={{ '--d': '120ms' }}
           >
-            {packWords(purchase, lang)?.login || tr(purchase ? 'Log in to buy this course' : 'Welcome Back')}
+            {packWords(purchase, lang)?.login || tr(purchase ? 'Log in to buy this course' : 'Welcome back')}
           </h1>
           {!purchase && courseName && (
             <p className="hero-line mb-2 text-[0.9375rem] leading-relaxed text-ink sm:text-base" data-login-course={courseName}>
@@ -428,7 +428,7 @@ const LoginPage = () => {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute end-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-graphite transition-colors hover:text-siegel-deep"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={tr(showPassword ? 'Hide password' : 'Show password')}
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                 </button>
@@ -466,7 +466,7 @@ const LoginPage = () => {
           {purchase && <PurchaseNotes purchase={purchase} confirming={rescueOpen} loggingIn />}
         </Card>
       </motion.div>
-      {!purchase && <AccountPreview />}
+      {(!purchase || purchase.levels?.length === 1) && <AccountPreview level={purchase?.levels[0]} />}
     </div>
   );
 };

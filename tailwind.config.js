@@ -22,8 +22,11 @@ export default {
     extend: {
       // Faces and palette come from src/data/design-tokens.js — the one place
       // a hex value or font stack is written. `accent` is kept as an alias of
-      // the data face so the legacy `font-accent` call sites keep working.
-      fontFamily: { ...tailwindFontFamily, ...tailwindSignFont, accent: tailwindFontFamily.data },
+      // the data face so the legacy `font-accent` call sites keep working. `sans` is
+      // what Tailwind's reset puts on <html>: as the body face, text without a font
+      // class (the footer, most of the level test) no longer falls back to the
+      // device's own font.
+      fontFamily: { ...tailwindFontFamily, ...tailwindSignFont, accent: tailwindFontFamily.data, sans: tailwindFontFamily.body },
       colors: {
         ...tailwindColors,
         ...tailwindLinieColors,
@@ -35,11 +38,11 @@ export default {
       // `pill` + `clay` only. The rest of `radius` deliberately stays unwired:
       // the token values for sm/md/lg collide with Tailwind's own defaults, and
       // adopting them would silently reshape every `rounded-lg` in the app.
-      // Neither `pill` nor `clay` has a default to collide with — and
-      // astro-site/src/pages/pricing.astro was already calling `rounded-pill`
-      // against a config that never defined it, so its billing toggle rendered
-      // square since it shipped.
-      borderRadius: { pill: radius.pill },
+      // `clay` takes the radius of the shared Card (`rounded-xl`), not the token's
+      // 1.25rem, which would turn the 40 px icon tiles into circles. Until
+      // 2026-12-26 it was named here and never wired: 199 `rounded-clay` call
+      // sites drew square boxes beside the round cards of the static pages.
+      borderRadius: { pill: radius.pill, clay: '0.75rem' },
       fontSize: { ...tailwindTypeSizes },
       boxShadow: { ...tailwindBoxShadow, ...tailwindLinieShadow },
       transitionTimingFunction: { ...tailwindEasing, ...tailwindLinieEasing },

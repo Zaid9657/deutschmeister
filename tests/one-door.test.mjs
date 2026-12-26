@@ -174,7 +174,9 @@ test('narrow price cards group the canonical price and dates without altering th
   assert.match(css, /\[data-price-separator\] \{ display: none; \}/);
   const page = read('astro-site/src/pages/courses/[level].astro');
   assert.match(page, /<CoursePrice level=\{level\} stacked/);
-  assert.match(page, /Try lesson 1 <Icon name="arrow-right"/);
+  // The free try is one component since 2026-12-26; its arrow is an element of its own, never part of the words.
+  assert.match(page, /<FreePart level=\{level\} surface="free_part_hero" \/>/);
+  assert.match(read('astro-site/src/components/concept/FreePart.astro'), />Try lesson 1 free <span aria-hidden="true">→<\/span><\/a>/);
   assert.doesNotMatch(page, /Try (?:Lektion|lesson) 1 \?/);
   assert.match(read('astro-site/src/components/concept/Icon.astro'), /'arrow-right':/);
 });

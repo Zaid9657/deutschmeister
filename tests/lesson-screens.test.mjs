@@ -112,6 +112,15 @@ test('every curriculum with meta renders a chapter without a story as its title 
   }
 });
 
+/** The final check has one main button, the shell's: Check while an answer is written, then the way on (2026-12-26). */
+function pressCheck(tree, lng) {
+  const [shell] = elements(tree, (el) => el.type === 'StageShell');
+  assert.equal(shell.props.primaryLabel, t('action.check', lng), 'the main button is Check');
+  assert.ok(!shell.props.primaryDisabled, 'and it is open once something is written');
+  assert.equal(elements(tree, (el) => el.type === 'Button' && text(el) === t('action.check', lng)).length, 0, 'no second Check beside it');
+  shell.props.onPrimary();
+}
+
 test('final check: a number whose sound did not come is neither right nor wrong, and the model answer stands once', async () => {
   const CheckStage = await component('CheckStage');
   lang = 'en';
@@ -134,7 +143,7 @@ test('final check: a number whose sound did not come is neither right nor wrong,
           const field = elements(show(), (el) => el.type === 'input' || el.type === 'textarea')[0];
           if (!field) break; // the turn is over
           field.props.onChange({ target: { value: step } });
-          elements(show(), (el) => el.type === 'Button' && text(el) === t('action.check', lang))[0].props.onClick();
+          pressCheck(show(), lang);
         }
         const tree = show();
         const after = turn.listen && sound().props.onHeard;
@@ -218,7 +227,10 @@ test('I1: every guided stage header shows its part of the Lektion and no legacy 
   assert.match(player, /part: stage\.part,/, 'retried and derived items carry their part');
   assert.match(player, /eyebrowKey=\{retry \? 'stage\.requeue\.eyebrow' : 'stage\.practice\.eyebrow'\}\s+part=\{stage\.part\}/);
   assert.match(player, /<DictationItem [^>]*part=\{stage\.part\}/);
-  assert.match(player, /t\('scene\.part', lang, \{ nr: lektion\.nr, part: sessionOf\(stage\), total: SESSION_COUNT \}\)/);
+  // The scenes carry the same line and the same header as every other stage (2026-12-26).
+  assert.match(read('src/components/lesson/SceneStage.jsx'), /\{partEyebrow\(stage\.part, t\('scene\.chunk', lang, \{ n: index \+ 1, total: stage\.chunks\.length \}\), lang\)\}/);
+  assert.doesNotMatch(player, /<header/, 'one header for every stage');
+  assert.match(player, /<LessonProgressBar\s+step=\{step\}\s+total=\{stages\.length\}\s+label=\{t\('player\.lesson', lang, \{ nr: lektion\.nr \}\)\}/, 'which names the lesson');
 
   const covered = new Set();
   // Phase B: render every guided curriculum, including a course with legacy neighbours.
@@ -232,8 +244,8 @@ test('I1: every guided stage header shows its part of the Lektion and no legacy 
         const part = t('stage.part', lng, { part: s.part, total: SESSION_COUNT });
         assert.doesNotMatch(part, /[{}]/);
         if (s.kind === 'scene') {
-          // The scene's own header bar (the player's) already numbers by part.
-          assert.ok(t('scene.part', lng, { nr: l.nr, part: s.part, total: SESSION_COUNT }).includes(part), `${l.id} scene ${lng}`);
+          const scene = strings.partEyebrow(s.part, t('scene.chunk', lng, { n: 1, total: s.chunks.length }), lng);
+          assert.equal(scene, `${part} · ${t('scene.chunk', lng, { n: 1, total: s.chunks.length })}`, `${l.id} scene ${lng}`);
           covered.add(s.kind); continue;
         }
         if (s.kind === 'warmup') {
@@ -385,7 +397,7 @@ test('I4: the final check reads every can-do state aloud, and a graded answer st
       for (const value of tries) {
         elements(tree, (el) => el.type === 'input' || el.type === 'textarea')[0].props.onChange({ target: { value } });
         tree = render(CheckStage, props);
-        elements(tree, (el) => el.type === 'Button' && text(el) === t('action.check', lng))[0].props.onClick();
+        pressCheck(tree, lng);
         tree = render(CheckStage, props);
       }
       return tree;
@@ -425,7 +437,7 @@ test('Phase 2b: revealing spelling is persisted as assisted practice and cannot 
       }
       elements(tree, (el) => el.type === 'input')[0].props.onChange({ target: { value: turns[index].accepted[0] } });
       tree = render(CheckStage, props);
-      elements(tree, (el) => el.type === 'Button' && text(el) === t('action.check', lng))[0].props.onClick();
+      pressCheck(tree, lng);
       tree = render(CheckStage, props);
       assert.ok(text(tree).includes(t(revealed ? 'check.practised' : 'feedback.correct', lng)));
       assert.equal(elements(tree, (el) => el.type === 'button' && text(el) === t('check.letters', lng)).length, 0, 'a later reveal cannot erase independent evidence');
@@ -478,7 +490,7 @@ test('listening final-check evidence needs playback of that turn, including afte
         }
         elements(tree, el => el.type === 'input')[0].props.onChange({ target: { value: turn.accepted[0] } });
         tree = render(CheckStage, props);
-        elements(tree, el => el.type === 'Button' && text(el) === t('action.check', lang))[0].props.onClick();
+        pressCheck(tree, lang);
         tree = render(CheckStage, props);
         assert.ok(text(tree).includes(t(played ? 'feedback.correct' : 'check.notHeard', lang)));
         elements(tree, el => el.type === 'StageShell')[0].props.onPrimary();

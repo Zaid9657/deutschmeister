@@ -167,7 +167,9 @@ test('every hint of the live pools has an English rendering (or no words to rend
 
 test('the writing checklist names its form rows in the chrome language; a Leitpunkt stays German', () => {
   const card = read('src/components/lesson/GradedWriting.jsx');
-  assert.match(card, /\{rowLabel\(c, lang\)\} — \{t\(c\.ok \? 'writing\.done' : 'writing\.missing', lang\)\}/);
+  // The name of a Leitpunkt or a form field is marked as German, so that the Arabic page does not translate it (2026-12-26).
+  assert.match(card, /<span lang=\{CHROME_ROWS\.includes\(c\.key\) \? undefined : 'de'\}>\{rowLabel\(c, lang\)\}<\/span> — \{t\(c\.ok \? 'writing\.done' : 'writing\.missing', lang\)\}/);
+  assert.match(card, /const CHROME_ROWS = \['length', 'anrede', 'gruss'\];/);
   const rows = scoreWriting({ kind: 'mitteilung', minWords: 25, maxWords: 45, leitpunkte: ['Warum Sie schreiben'] }, 'Hallo').checks;
   assert.equal(rows[0].label, '25–45 Wörter', 'writing.js keeps its German label');
   const fn = card.match(/const rowLabel = \(c, lang\) => \{[\s\S]*?\n\};/)[0];

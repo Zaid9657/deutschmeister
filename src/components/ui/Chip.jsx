@@ -2,7 +2,7 @@
  * The one chip/badge in the app.
  *
  * Three families, one shape:
- *   - `label`  — the data-face uppercase label (level codes, section eyebrows)
+ *   - `label`  — the small uppercase label in the body face (levels, section eyebrows)
  *   - `accent` — energy: streak, new, due counts (tokens rule 2: never a CTA)
  *   - `kasus`  — a grammatical case, and ONLY where that case is named
  *                (tokens rule 1). The abbr is rendered for you.
@@ -37,7 +37,7 @@ export default function Chip({
   const isKasus = tone in KASUS_ABBR;
   const classes = [
     'inline-flex items-center gap-1.5 rounded-pill font-bold select-none',
-    size === 'sm' ? 'px-2.5 py-1 font-data text-[0.6875rem] uppercase tracking-[0.13em]' : 'px-3.5 py-1.5 text-sm',
+    size === 'sm' ? 'px-2.5 py-1 text-[0.75rem] uppercase tracking-[0.025em]' : 'px-3.5 py-1.5 text-sm',
     TONES[tone] ?? TONES.label,
     raised
       ? 'border border-rule transition-transform duration-feedback ease-out-strong active:translate-y-px'

@@ -59,7 +59,7 @@ async function exercise(name, lang = 'de') {
     '../../lib/lesson/guidedFeedback.js': await import('../src/lib/lesson/guidedFeedback.js'),
     react: state.react, 'lucide-react': icons,
     '../ui/Button.jsx': { default: 'Button' }, '../ui/Card.jsx': { default: 'Card' },
-    './FeedbackSheet.jsx': { default: 'FeedbackSheet' }, './ExplainAnswer.jsx': { default: 'ExplainAnswer' },
+    './FeedbackSheet.jsx': { default: 'FeedbackSheet' }, './ExplainAnswer.jsx': { default: 'ExplainAnswer' }, './UmlautKeys.jsx': { default: 'UmlautKeys' }, './Filled.jsx': { default: 'Filled' },
     './PlayButton.jsx': { default: 'PlayButton' },
     '../../lib/lesson/strings.js': strings(lang), '../../lib/lesson/check.js': checker,
     '../../lib/lesson/buildLesson.js': { isTypedItem }, '../../data/lessonPools/quality.js': { politeCaseItem },

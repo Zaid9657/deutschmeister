@@ -28,6 +28,7 @@ import { FREE_COURSE_HREF, FREE_LEVEL } from '../src/data/offers.js';
 import { FREE_LEVELS, isLevelFree, beyondFreeLektionen } from '../src/config/freeTier.js';
 import { FREE_LEVEL_LABEL } from '../src/data/marketing.js';
 import { XRAY_OFFER } from '../src/lib/xray.js';
+import { FIRST_LESSON_HREF } from '../src/lib/firstRun.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -67,12 +68,17 @@ const DESTINATION = /\b(?:to|href)=(?:"([^"]*)"|\{`([^`]*)`\}|\{([^}]*)\})/;
 // "free", or "without an account" / "ohne Konto".
 const FREE_WORD = /\b(free|kostenlos|gratis)\b|\bwithout (an )?account\b|\bohne (ein )?(Konto|Account)\b/i;
 const FREE_LEVEL_NAMED = new RegExp(`${FREE_LEVEL_LABEL.replace('.', '\\.')}|\\{FREE_LEVEL_LABEL\\}`);
-const offersFreeLevel = (text) => FREE_WORD.test(text) && FREE_LEVEL_NAMED.test(text);
+// "Try lesson 1 free" is the same offer without the level's name: the words of the header button and of every
+// other free door since 2026-12-26. Such a door may also open lesson 1 itself. ("Lesson 1 free" alone is a label:
+// it stands on the A1.1 tile of the phone menu, which opens the course page like its seven neighbours.)
+const FIRST_LESSON_NAMED = /\b(?:Try|Start|Open) lesson 1\b|\bLektion 1 (?:kostenlos|gratis) testen\b/i;
+const offersFreeLevel = (text) => FREE_WORD.test(text) && (FREE_LEVEL_NAMED.test(text) || FIRST_LESSON_NAMED.test(text));
 
 // Named destinations a door may use, resolved from the modules they live in.
 const NAMED = {
   FREE_COURSE_HREF,
   'XRAY_OFFER.courseHref': XRAY_OFFER.courseHref,
+  FIRST_LESSON_HREF,
 };
 
 function resolve(attrs) {
@@ -117,6 +123,8 @@ test('the pattern finds the line it was written for and leaves other links alone
   assert.equal([...'<p>Your A1.1 lessons stay free.</p>'.matchAll(ELEMENT)].length, 0);
   assert.equal([...code('{/* <a href="/level/a1.1">A1.1 free</a> */}\n// <Link to="/x">A1.1 free</Link>').matchAll(ELEMENT)].length, 0);
   assert.ok(offersFreeLevel('Start the free {FREE_LEVEL_LABEL} course'), 'the old line');
+  for (const text of ["{isGerman ? 'Lektion 1 kostenlos testen' : 'Try lesson 1 free'}", 'Try lesson 1 free']) assert.ok(offersFreeLevel(text), text);
+  assert.equal(FIRST_LESSON_HREF, `${FREE_COURSE_HREF}/l/1`, 'lesson 1 of the free course and nothing else');
   assert.ok(offersFreeLevel('Start {FREE_LEVEL_LABEL}: {FREE_LEKTION_LABEL} free'));
   assert.ok(offersFreeLevel("{isGerman ? 'A1.1 gratis starten' : 'Start A1.1 free'}"));
   // The signup page's old way out is a door too, and so is its German form.
@@ -144,7 +152,7 @@ test('the named door is the free level\'s course, open without an account', () =
 test('every SPA link that offers the free level for free opens the course', () => {
   const doors = freeLevelDoors();
   const failures = doors
-    .filter((d) => d.href === null || pathOf(d.href) !== FREE_COURSE_HREF)
+    .filter((d) => d.href === null || !(pathOf(d.href) === FREE_COURSE_HREF || (FIRST_LESSON_NAMED.test(d.text) && pathOf(d.href) === FIRST_LESSON_HREF)))
     .map((d) => `${d.file}: <${d.element}> "${d.text.slice(0, 80)}" opens ${d.href ?? `an unresolved ${d.raw}`}`);
   assert.deepEqual(failures, [], `the free first stop is ${FREE_COURSE_HREF} (offers.js FREE_COURSE_HREF):\n  ${failures.join('\n  ')}`);
 });
@@ -154,6 +162,7 @@ test('the scan is not vacuous: the known free doors are found', () => {
   const count = (file) => doors.filter((d) => d.file === file).length;
   assert.equal(count('src/components/LockedContentOverlay.jsx'), 0, 'the course lock offers only its own course');
   assert.equal(count('src/components/Navbar.jsx'), 2, 'desktop + mobile free key');
+  assert.ok(count('src/pages/FAQPage.jsx') >= 1, 'the FAQ\'s closing button');
   assert.ok(count('src/pages/SentenceXRay.jsx') >= 1, 'the X-Ray offer\'s course link');
   assert.equal(count('src/pages/SignupPage.jsx'), 1, 'the signup page\'s "look around first" link');
   assert.match(read('src/pages/SignupPage.jsx'), /<Link to=\{FREE_COURSE_HREF\}/, 'named, not retyped');

@@ -27,7 +27,9 @@ export default {
       // astro-site/src/pages/pricing.astro was already calling `rounded-pill`
       // against a config that never defined it, so its billing toggle rendered
       // square since it shipped.
-      borderRadius: { pill: radius.pill },
+      // `clay` is the radius of the shared card, the same value as in the app's config; until 2026-12-26 it was
+      // named here and never wired, and the exam pages drew square boxes beside round ones.
+      borderRadius: { pill: radius.pill, clay: '0.75rem' },
       fontSize: { ...tailwindTypeSizes },
       boxShadow: { ...tailwindBoxShadow, ...tailwindLinieShadow },
       transitionTimingFunction: { ...tailwindEasing, ...tailwindLinieEasing },

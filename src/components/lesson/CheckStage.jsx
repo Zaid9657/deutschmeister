@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Circle } from 'lucide-react';
-import Button from '../ui/Button.jsx';
 import Card from '../ui/Card.jsx';
+import UmlautKeys from './UmlautKeys.jsx';
 import OtterSays from '../illustrations/OtterSays.jsx';
 import StageShell from './StageShell.jsx';
 import ArabicHelp, { TaskArabicHelp, FeedbackArabicHelp } from './ArabicHelp.jsx';
 import PlayButton from './PlayButton.jsx';
 import ReadAloudLine from './ReadAloudLine.jsx';
 import { useAuth } from '../../contexts/AuthContext';
+import { useSubscription } from '../../contexts/SubscriptionContext';
+import { shouldShowLessonEndOffer } from '../../lib/course/lessonEndOffer.js';
+import { uiLanguage } from '../../lib/uiLanguage.js';
 import { checkSpeakingSupport } from '../speaking/mediaSupport.js';
 import { RESULT } from '../../lib/lesson/check.js';
 import { checkResultArabic } from '../../lib/lesson/arabicHelp.js';
@@ -64,6 +67,9 @@ function CheckTurn({ turn, n, total, part, lektion, partner, opening, openingEn,
     else if (r.attempts >= SPOKEN_TRIES) setMode('type'); // speech recognition may be the problem, not the learner
   };
 
+  // One main button per screen: while the learner types it checks the answer, afterwards it goes on.
+  const typing = !outcome && mode === 'type';
+
   // Wherever the lesson's answer is shown, it can be heard — not only after an answer that was wrong.
   const hearModel = (turn.example || !ownAnswer(turn)) && !turn.listen && (
     <div className="mt-3"><PlayButton lektionId={lektion.id} audioKey={`check-answer-${n}`} text={modelAnswer(turn)} label={t('action.listen', lang)} /></div>
@@ -75,9 +81,9 @@ function CheckTurn({ turn, n, total, part, lektion, partner, opening, openingEn,
       part={part}
       title={de ? turn.taskDe : turn.taskEn}
       onBack={onBack}
-      primaryLabel={t('action.next', lang)}
-      primaryDisabled={!outcome}
-      onPrimary={() => onOutcome({ outcome: judged, revealed: showLetters, listened: listening && heard && outcome === 'shown' }, answer)}
+      primaryLabel={t(typing ? 'action.check' : 'action.next', lang)}
+      primaryDisabled={typing ? !value.trim() : !outcome}
+      onPrimary={typing ? submit : () => onOutcome({ outcome: judged, revealed: showLetters, listened: listening && heard && outcome === 'shown' }, answer)}
     >
       {n === 1 && <OtterSays lektionId={lektion.id} className="mb-5">{opening}</OtterSays>}
       {n === 1 && openingEn && <TaskArabicHelp taskEn={openingEn} />}
@@ -144,9 +150,9 @@ function CheckTurn({ turn, n, total, part, lektion, partner, opening, openingEn,
               className="mt-2 min-h-11 w-full rounded-clay border border-rule bg-white px-4 py-3 text-[1.0625rem] text-ink outline-none focus:border-siegel"
             />
           )}
+          <UmlautKeys forId={`check-${n}`} value={value} onChange={(next) => { setValue(next); setRetry(null); }} />
           {retry && <p role="status" className="mt-2 text-[0.875rem] text-ink">{t(retry === 'typo' ? 'feedback.typo' : 'otter.retry', lang)}{hint ? ` ${t(hint, lang)}` : ''}</p>}
           {retry && <FeedbackArabicHelp keys={[retry === 'typo' ? 'feedback.typo' : 'otter.retry', hint]} />}
-          <Button className="mt-3" disabled={!value.trim()} onClick={submit}>{t('action.check', lang)}</Button>
         </Card>
       )}
 
@@ -190,7 +196,8 @@ function CheckTurn({ turn, n, total, part, lektion, partner, opening, openingEn,
 export default function CheckStage({ stage, lektion, onBack, onDone, resume = null, onProgress = null }) {
   const [lang] = useLessonLang();
   const de = lang === 'de';
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const { hasFullCourse, loading: subscriptionLoading } = useSubscription();
   const [canSpeak] = useState(() => Boolean(user) && checkSpeakingSupport().supported);
   const [retake, setRetake] = useState(resume?.retake || 0);
   const [outcomes, setOutcomes] = useState(() => (resume?.outcomes || []).slice(0, (stage.check.turns || []).length));
@@ -215,11 +222,13 @@ export default function CheckStage({ stage, lektion, onBack, onDone, resume = nu
   }
 
   const all = shown.every(Boolean);
-  const parts = partsToRepeat(stage.check.repeat, shown, de ? 'de' : 'en');
+  const parts = partsToRepeat(stage.check.repeat, shown, uiLanguage(lang));
   const again = () => { setRetake(retake + 1); setOutcomes([]); setAnswers([]); setChosenBefore(null); };
   // What really comes after this Lektion (buildGuided's `stage.next`): Lektion 3 leads to a checkpoint, Lektion 12 has no Lektion 13.
   const next = stage.next || { kind: 'lektion', nr: lektion.nr + 1 };
   const nextName = t(`check.next.${next.kind}`, lang, { nr: next.nr });
+  // At the end of the free part the next Lektion belongs to the course: the summary comes next, not a lock.
+  const freeEnd = shouldShowLessonEndOffer({ level: lektion.id.split('-')[0], lektion, hasFullCourse: user ? hasFullCourse(lektion.id.split('-')[0]) : false, authLoading, subscriptionLoading });
   const resultArabic = checkResultArabic(stage.check, shown, partsToRepeat(stage.check.repeat, shown, 'ar'), next);
   return (
     <StageShell
@@ -227,15 +236,16 @@ export default function CheckStage({ stage, lektion, onBack, onDone, resume = nu
       part={stage.part}
       title={t('check.title', lang)}
       onBack={back}
-      primaryLabel={all ? t('action.next', lang) : t('check.again', lang)}
-      onPrimary={all ? () => onDone(shown) : again}
+      // The way on is the main button whatever the result was; the check can be repeated beside it (2026-12-26).
+      primaryLabel={t('action.next', lang)}
+      onPrimary={() => onDone(shown)}
       secondary={all ? null : (
-        <button type="button" className="min-h-11 whitespace-nowrap text-sm font-bold text-siegel-deep underline" onClick={() => onDone(shown)}>{t('check.goOn', lang)}</button>
+        <button type="button" className="min-h-11 whitespace-nowrap text-sm font-bold text-siegel-deep underline" onClick={again}>{t('check.again', lang)}</button>
       )}
     >
       <Card raised className="p-6">
         <OtterSays lektionId={lektion.id} pose={all ? 'satisfied' : 'thinking'} className="mb-4">
-          {all ? stage.check.passed?.[de ? 'de' : 'en'] : t('otter.check.notYet', lang, { part: parts.join(t('check.and', lang)), next: nextName })}
+          {all ? stage.check.passed?.[de ? 'de' : 'en'] : t(freeEnd ? 'otter.check.notYet.end' : 'otter.check.notYet', lang, { part: parts.join(t('check.and', lang)), next: nextName })}
         </OtterSays>
         <ul className="space-y-2">
           {canDo.map((line, i) => (

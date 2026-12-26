@@ -154,6 +154,49 @@
   }
 }
 
+/* The main button is never under the cookie bar. public/consent.js sets the bar's height on <html>
+   (--dm-consent-h, 0px without a bar) and the class dm-cookie-open. The row that holds a screen's main
+   button carries .dm-action-row (FeedbackSheet: .dm-action-sheet, which is already fixed above the bar on a
+   phone): while the bar is open the row stays on screen, directly above it. The free first part of
+   A2.1 to B2.2 brings its own sticky rows, which know nothing of the bar; they are lifted the same way.
+   Keyboard focus and "scroll into view" stop above the bar too. Pinned by tests/cookie-bar-main-button.test.mjs. */
+html { scroll-padding-bottom: calc(var(--dm-consent-h, 0px) + 1rem); }
+/* The row takes up to 4rem above the bar, and it comes once something is typed: a field that gets the focus stops above that place. */
+html.dm-cookie-open { scroll-padding-bottom: calc(var(--dm-consent-h, 0px) + 5.5rem); }
+html.dm-cookie-open .dm-action-row {
+  position: sticky;
+  bottom: var(--dm-consent-h, 0px);
+  z-index: 30;
+  padding-block: 0.5rem;
+  border-top: 1px solid theme('colors.rule');
+  background: theme('colors.paper');
+}
+/* Back and the main button side by side: one line instead of two between the text and the bar. */
+html.dm-cookie-open footer.dm-action-row { flex-direction: row; align-items: center; }
+html.dm-cookie-open footer.dm-action-row > :last-child { flex: 1 1 auto; }
+html.dm-cookie-open footer.dm-action-row > span:empty { display: none; }
+@media (min-width: 640px) {
+  html.dm-cookie-open .dm-action-sheet {
+    position: sticky;
+    bottom: calc(var(--dm-consent-h, 0px) + 0.5rem);
+    z-index: 30;
+  }
+}
+html.dm-cookie-open [data-course-player] :is(.j-body .j-foot, .j-foot .j-actions, .j-activity .j-actions, .j-speaking footer) {
+  bottom: var(--dm-consent-h, 0px);
+}
+/* On some of its screens the player keeps these rows in the text, so the button lay under the bar. A row that
+   holds an answer (role=status) stays where it is: it would cover what it says. */
+html.dm-cookie-open [data-course-player] :is(section:not(:has([data-own-bar])) > footer, .j-body .j-foot):not(:has([role='status']:not(:empty))) {
+  position: sticky;
+  bottom: var(--dm-consent-h, 0px);
+  z-index: 5;
+  padding-block: 0.5rem;
+  background: var(--j-paper);
+  border-end-start-radius: 1rem;
+  border-end-end-radius: 1rem;
+}
+
 /* FeedbackSheet entrance (Wave 2, 2026-09-19): the mobile bottom sheet slides
    up on mount. Covered by BOTH the blanket prefers-reduced-motion gate above
    (which zeroes animation-duration for every element) and this explicit rule,
@@ -241,20 +284,6 @@
 .marquee-track { display: flex; width: max-content; animation: dmMarquee 36s linear infinite; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
 @keyframes dmMarquee { to { transform: translateX(-50%); } }
-
-/* Shimmer sweep on the primary CTA */
-.btn-shimmer::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
-  transform: translateX(-100%);
-  animation: dmShimmer 4.5s ease-in-out infinite;
-}
-@keyframes dmShimmer {
-  0%, 60% { transform: translateX(-100%); }
-  80%, 100% { transform: translateX(100%); }
-}
 
 /* Step connector draws in */
 .path-connector path { stroke-dashoffset: 100; transition: none; }
