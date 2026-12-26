@@ -14,6 +14,23 @@ import CourseAccessRetry from './CourseAccessRetry.jsx';
 // screen could be the /subscription paywall — a race, not a paywall decision.
 const NEW_USER_WINDOW_MS = 10 * 60 * 1000;
 
+// Only the verified free fallback, only on a default sign-in. Reuse the
+// existing course route and all its guards. Keep curricula off the entry path.
+function FreeLessonEntry({ owner, home }) {
+  const [destination, setDestination] = useState(null);
+  useEffect(() => {
+    let live = true;
+    const timer = setTimeout(() => { live = false; setDestination(home); }, 2500);
+    import('../services/studyResume.js').then(({ freeResume }) => freeResume(owner, 'a1.1'))
+      .catch(() => null).then(href => {
+        clearTimeout(timer);
+        if (live) setDestination(href || home);
+      });
+    return () => { live = false; clearTimeout(timer); };
+  }, [owner, home]);
+  return destination ? <Navigate replace to={destination} /> : <div role="status" className="min-h-screen grid place-items-center">…</div>;
+}
+
 // `freeFallback` (the /dashboard route only, src/App.jsx): a signed-in learner
 // without account access goes to the course they can open (courseHomeFor: their
 // placement level if open to them, else the free A1.1 course) instead of the
@@ -76,7 +93,11 @@ const SubscriptionGuard = ({ children, freeFallback = false }) => {
     }
     if (!accountVerified) return <CourseAccessRetry />;
     if (freeFallback) {
-      return <Navigate replace to={courseHomeFor({ level: profile?.current_level, hasLevelAccess })} />;
+      const home = courseHomeFor({ level: profile?.current_level, hasLevelAccess });
+      if (location.state?.resumeLesson && !location.search && !location.hash && home === '/course/a1.1' && hasLevelAccess('a1.1')) {
+        return <FreeLessonEntry key={user.id} owner={user.id} home={home} />;
+      }
+      return <Navigate replace to={home} />;
     }
     return <Navigate to="/subscription" state={{ from: location }} replace />;
   }

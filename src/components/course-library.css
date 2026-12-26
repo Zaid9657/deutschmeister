@@ -139,8 +139,17 @@
 .dm-library .price { flex-wrap: wrap; }
 .dm-library .price [data-course-price-display] { display: inline-flex; align-items: center; gap: 8px; }
 .dm-library .price [data-price-date] { display: block; font-size: 14px; }
-.dm-library.learn .top { margin: 0 0 20px; }
-.dm-library.learn .library-heading { font-size: clamp(28px,3vw,40px); }
+.dm-library.learn { border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+.dm-library.learn .top { margin: 0; padding: 14px 22px; background: var(--text); }
+.dm-library.learn .top .helper { gap: 16px; }
+.dm-library.learn .top .helper a { min-height: 44px; display: flex; align-items: center; color: var(--white); border: 0; }
+.dm-library.learn .top .helper a:hover { text-decoration: underline; }
+.dm-library.learn .library-heading { font-size: clamp(24px,2vw,30px); color: var(--white); }
+.dm-library.learn .spread { padding: clamp(15px,2vw,26px); }
+.dm-library.learn .study-shortcut { display: inline-flex; gap: 7px; align-items: center; min-height: 44px; }
+.dm-library.learn .feature > div { min-width: 0; }
+.dm-library.learn[dir=rtl] :is(.library-heading, .course-heading) { letter-spacing: normal; line-height: 1.4; }
+.dm-library.learn[dir=rtl] .button svg { transform: scaleX(-1); }
 .dm-library.learn .selector { flex: 0 0 31%; }
 .dm-library.learn .terms { margin-top: 18px; }
 .dm-library.learn .meta { flex-wrap: wrap; }
@@ -160,9 +169,12 @@
 }
 
 @media (max-width:620px) {
-  .dm-library.learn .feature:only-child figure img { height: auto; }
+  .dm-library.learn .feature:only-child figure img { height: auto; aspect-ratio: 2.15; }
   .dm-library.learn .options { grid-template-columns: repeat(var(--columns),1fr); }
-  .dm-library.learn .top { gap: 8px; }
+  .dm-library.learn .top { gap: 4px 10px; padding: 10px 15px; }
+  .dm-library.learn .top .helper { gap: 10px; }
+  .dm-library.learn .actions { margin-top: 0; gap: 4px 14px; }
+  .dm-library.learn .actions .button { width: 100%; }
   .dm-library.learn .choice { padding: 0 4px; }
   .dm-library.learn .library-heading { font-size: 26px; }
   .dm-library.learn .top .helper a { white-space: normal; text-align: right; }

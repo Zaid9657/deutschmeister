@@ -1,4 +1,5 @@
 import { dashboardForCourse } from '../lib/course/anaScene.js';
+import EditionDesk from '../components/course/EditionDesk.jsx';
 import PlayerGuide from '../components/course/PlayerGuide.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
@@ -62,11 +63,15 @@ function Player({ id, level, email, onLogin }) {
   const [lessonLang, setLessonLang] = useState(() => lessonStartLang(lang));
   const frameLang = lessonLang === 'de' ? 'de' : reading === 'ar' ? 'ar' : 'en';
   const frame = sayIn(frameLang);
-  const back = dashboardForCourse(level, frameLang, window.location.hash || '', window.location.search);
+  const [hash, setHash] = useState(() => window.location.hash || '');
+  const [places, setPlaces] = useState({});
+  const back = dashboardForCourse(level, frameLang, hash || (places.recent ? '#' + places.recent : ''), window.location.search);
   useEffect(() => {
     const root = node.current;
     if (status || !root?.querySelectorAll) return;
     const update = () => {
+      // History replacements by the lesson engine do not emit hashchange.
+      setHash(window.location.hash || '');
       for (const link of root.querySelectorAll('a[href="/dashboard"], a[data-return-to-courses]')) {
         link.dataset.returnToCourses = '';
         if (link.getAttribute('href') !== back) link.setAttribute('href',back);
@@ -75,7 +80,13 @@ function Player({ id, level, email, onLogin }) {
     update();
     const observer = new MutationObserver(update);
     observer.observe(root,{subtree:true,childList:true});
-    return () => observer.disconnect();
+    window.addEventListener('hashchange', update);
+    window.addEventListener('popstate', update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('hashchange', update);
+      window.removeEventListener('popstate', update);
+    };
   }, [back,status]);
   const site = useRef(lang);
   useEffect(() => {
@@ -118,6 +129,9 @@ function Player({ id, level, email, onLogin }) {
     function changed(key, raw) {
       const value = bookmark(key, raw);
       if (stopped || value === undefined) return;
+      if (key === 'recent' || key.startsWith('pilot-recap-')) {
+        setPlaces(previous => ({ ...previous, [key]: value }));
+      }
       pending.set(key, value);
       setSave('saving');
       clearTimeout(timer);
@@ -140,6 +154,7 @@ function Player({ id, level, email, onLogin }) {
       if (stopped) return;
       // A buyer who took the free first part on this device goes on after it, unless the account has a place already.
       const carried = level ? carryFirstPart(level, saved) : {};
+      setPlaces(Object.fromEntries(Object.entries(saved).filter(([key]) => key === 'recent' || key.startsWith('pilot-recap-'))));
       const local = withDeviceChoices(editionStore({ ...saved, ...carried }, changed), {
         siteLang: site.current, arabicSite: site.current === 'ar',
         onChoice: (key, value) => { if (key === LESSON_LANG_KEY && !stopped) setLessonLang(value); }
@@ -174,11 +189,10 @@ function Player({ id, level, email, onLogin }) {
   // The server refuses, although this account holds the course: never tell a buyer that there is none.
   const holds = refused && Boolean(level) && billingVerified !== false && hasFullCourse(level);
   return <div className="min-h-screen bg-paper text-ink">
-    <div data-course-frame="" lang={frameLang} dir={frameLang === 'ar' ? 'rtl' : 'ltr'} translate="no" className="mx-auto flex min-h-11 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 text-sm">
+    {status ? <div data-course-frame="" lang={frameLang} dir={frameLang === 'ar' ? 'rtl' : 'ltr'} translate="no" className="mx-auto max-w-6xl px-4 text-sm">
       <a className="inline-flex min-h-11 items-center font-bold text-siegel" href={back}>{frame('← My courses', '← Meine Kurse', '→ دوراتي')}</a>
-      {level && !refused && <a className="inline-flex min-h-11 items-center font-bold text-siegel" href={'#/learn/' + level.replace('.', '') + '/00/plan'}>{level.toUpperCase()}{' '}{frame('· Course plan', '· Kursplan', '· خطة الدورة')}</a>}
-      <span role="status" className="text-graphite">{save && frame(...SAVE[save])}</span>
-    </div>
+    </div> : <EditionDesk userId={id} lang={frameLang} back={back} level={level} hash={hash} places={places}
+      saveLabel={save && frame(...SAVE[save])} />}
     {refused ? <NoCourse level={level} email={email} owned={holds} onLogin={onLogin} say={say} />
       : status && <div className="mx-auto max-w-lg p-6 text-center" role="status">
         {status === 'failed' ? say('We couldn’t open your courses. Check your connection and try again.', 'Ihre Kurse konnten nicht geöffnet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es noch einmal.', 'تعذّر فتح دوراتك. تحقّق من اتصالك وحاول مجددًا.')

@@ -56,7 +56,7 @@ const PENDING_COLUMNS = SNAPSHOT.pendingApply?.columns ?? {};
 const TABLES = {
   ...SNAPSHOT.tables,
   ...Object.fromEntries(Object.entries(PENDING).map(([t, p]) => [t, p.columns])),
-  ...Object.fromEntries(Object.entries(PENDING_COLUMNS).map(([t, p]) => [t, [...(SNAPSHOT.tables[t] || []), ...p.columns].sort()])),
+  ...Object.fromEntries(Object.entries(PENDING_COLUMNS).map(([t, p]) => [t, [...(SNAPSHOT.tables[t] || []), ...p.flatMap(entry => entry.columns)].sort()])),
 };
 
 const scanRepo = () => scanFiles(listSourceFiles(['src', 'netlify/functions'], ROOT), ROOT);
@@ -94,18 +94,23 @@ test('every pending table comes from an unapplied migration that creates exactly
 
 test('pending additive columns are absent live and match exactly an owner-applied migration', () => {
   const ledger = readFileSync(path.join(ROOT, 'migrations/README.md'), 'utf8');
-  for (const [table, { migration, columns }] of Object.entries(PENDING_COLUMNS)) {
-    assert.ok(SNAPSHOT.tables[table], `${table}: ADD COLUMN requires an existing table`);
-    assert.ok(columns.length > 0);
-    assert.deepEqual([...new Set(columns)].sort(), columns);
-    for (const column of columns) assert.ok(!SNAPSHOT.tables[table].includes(column), `${table}.${column} is live: refresh the snapshot and remove its pending entry`);
-    const sql = readFileSync(path.join(ROOT, 'migrations', migration), 'utf8').replace(/--[^\n]*/g, ' ');
-    const alters = [...sql.matchAll(/ALTER TABLE public\.(\w+)\s+([^;]+);/g)].filter((m) => m[1] === table);
-    const declared = alters.flatMap((m) => [...m[2].matchAll(/ADD COLUMN IF NOT EXISTS (\w+)\s+/g)].map((c) => c[1])).sort();
-    assert.deepEqual(declared, columns, `${migration}: pending columns must match SQL exactly`);
-    const row = ledger.split('\n').find((l) => l.startsWith(`| \`${migration}\``));
-    assert.ok(row);
-    assert.match(row, /NOT YET APPLIED/i);
+  for (const [table, migrations] of Object.entries(PENDING_COLUMNS)) {
+    assert.ok(migrations.length);
+    const names = migrations.flatMap(m => m.columns);
+    assert.equal(new Set(names).size, names.length);
+    for (const { migration, columns } of migrations) {
+      assert.ok(SNAPSHOT.tables[table], `${table}: ADD COLUMN requires an existing table`);
+      assert.ok(columns.length > 0);
+      assert.deepEqual([...new Set(columns)].sort(), columns);
+      for (const column of columns) assert.ok(!SNAPSHOT.tables[table].includes(column), `${table}.${column} is live: refresh the snapshot and remove its pending entry`);
+      const sql = readFileSync(path.join(ROOT, 'migrations', migration), 'utf8').replace(/--[^\n]*/g, ' ');
+      const alters = [...sql.matchAll(/ALTER TABLE public\.(\w+)\s+([^;]+);/g)].filter((m) => m[1] === table);
+      const declared = alters.flatMap((m) => [...m[2].matchAll(/ADD COLUMN IF NOT EXISTS (\w+)\s+/g)].map((c) => c[1])).sort();
+      assert.deepEqual(declared, columns, `${migration}: pending columns must match SQL exactly`);
+      const row = ledger.split('\n').find((l) => l.startsWith(`| \`${migration}\``));
+      assert.ok(row);
+      assert.match(row, /NOT YET APPLIED/i);
+    }
   }
 });
 
