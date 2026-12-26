@@ -213,7 +213,7 @@ export function MockListeningPart({ part, answers, onAnswer, registerKey, copy =
           {sound === 'loading' ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Volume2 className="w-4 h-4" />}
           {sound === 'playing' || sound === 'waiting' ? copy.playing : sound === 'broken' ? copy.goOn : copy.play}
         </Button>
-        <span className="font-data text-[0.8125rem] text-graphite">
+        <span className="text-[0.8125rem] text-graphite">
           {canPlay
             ? copy.playsLeft(playsAllowed - plays)
             : copy.noPlays}
@@ -479,7 +479,7 @@ const ModelltestRun = () => {
         <div className="sticky top-16 z-40 -mx-4 px-4 pt-3 bg-paper/95 backdrop-blur-md border-b border-rule">
           <div className="flex items-center justify-between gap-3 pb-3">
             <div>
-              <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">
+              <p className="text-[0.75rem] font-extrabold uppercase tracking-[0.025em] text-graphite">
                 {copy.part(sectionIndex + 1, mock.sections.length)}
               </p>
               <h1 className="font-display text-lg font-semibold text-ink">{section.title}</h1>
@@ -487,7 +487,7 @@ const ModelltestRun = () => {
             <Chip
               tone={low ? 'himbeer' : 'quiet'}
               size="md"
-              className="font-data tabular-nums"
+              className="tabular-nums"
               role="timer"
               aria-live={low ? 'polite' : 'off'}
               aria-label={copy.time(`${mm}:${ss}`)}
@@ -509,7 +509,7 @@ const ModelltestRun = () => {
         <div className="mt-6 space-y-8">
           {section.parts.map((part) => (
             <div key={part.key}>
-              <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel mb-3">
+              <p className="text-[0.75rem] font-extrabold uppercase tracking-[0.025em] text-siegel mb-3">
                 {part.label}
               </p>
 
@@ -518,7 +518,7 @@ const ModelltestRun = () => {
                   <Card as="ol" tone="sunk" className="p-4 space-y-1">
                     {part.options.map((o) => (
                       <li key={o.key} className="text-sm text-ink">
-                        <span className="font-data font-bold uppercase mr-2">{o.key}</span>{o.label}
+                        <span className="font-bold uppercase mr-2">{o.key}</span>{o.label}
                       </li>
                     ))}
                   </Card>
@@ -538,7 +538,7 @@ const ModelltestRun = () => {
                               size="md"
                               tone={answers[key] === o.key ? 'label' : 'quiet'}
                               aria-pressed={answers[key] === o.key}
-                              className="min-w-[2.5rem] justify-center font-data uppercase"
+                              className="min-w-[2.5rem] justify-center uppercase"
                               onClick={() => setAnswer(key, o.key)}
                             >
                               {o.key}
@@ -653,7 +653,7 @@ const ModelltestRun = () => {
           <ChevronRight className="w-4 h-4" />
         </Button>
 
-        <p className="mt-6 font-data text-[0.75rem] leading-relaxed text-graphite">
+        <p className="mt-6 text-[0.75rem] leading-relaxed text-graphite">
           {MOCK_DISCLAIMER_DE}
         </p>
       </div>

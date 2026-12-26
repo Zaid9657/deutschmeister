@@ -246,12 +246,12 @@ const ModelltestResult = () => {
               <Stat value={percent} size="lg" />
               <span className="pb-1 font-display text-2xl text-graphite">%</span>
             </div>}
-            <p className="mt-2 font-data text-[0.8125rem] text-graphite">
+            <p className="mt-2 text-[0.8125rem] text-graphite">
               {!unassessed && <>{attempt.score} von {attempt.max_score} Punkten · automatisch ausgewertete Teile</>}
             </p>
             <Chip tone={passed ? 'limette' : 'quiet'} className="mt-4">{copy.title}</Chip>
             <p className="mt-3 text-sm text-graphite leading-relaxed">{copy.body}</p>
-            <p className="mt-3 font-data text-[0.75rem] text-graphite">
+            <p className="mt-3 text-[0.75rem] text-graphite">
               Richtwert — keine offizielle Bewertung. Schreiben und Sprechen sind hier nicht enthalten.
             </p>
           </Card>
@@ -267,7 +267,7 @@ const ModelltestResult = () => {
                 <div key={key} className="px-5 py-4 border-b border-rule last:border-b-0">
                   <div className={s.unassessed ? 'mb-1.5 flex flex-col items-start gap-1' : 'flex items-center justify-between mb-1.5'}>
                     <span className="text-sm font-bold text-ink">{hint?.label || key}</span>
-                    <span className="font-data text-[0.8125rem] text-graphite">{s.unassessed ? `${s.unassessed} Aufgaben nicht bewertet · Hörtext nicht abgespielt` : `${s.score}/${s.max} · ${pct} %`}</span>
+                    <span className="text-[0.8125rem] text-graphite">{s.unassessed ? `${s.unassessed} Aufgaben nicht bewertet · Hörtext nicht abgespielt` : `${s.score}/${s.max} · ${pct} %`}</span>
                   </div>
                   {!s.unassessed && <div className="h-2 rounded-pill bg-paper-sunk overflow-hidden">
                     <div className="h-full rounded-pill bg-siegel" style={{ width: `${pct}%` }} />
@@ -352,7 +352,7 @@ const ModelltestResult = () => {
           </Button>
         </Reveal>
 
-        <p className="mt-8 font-data text-[0.75rem] leading-relaxed text-graphite">
+        <p className="mt-8 text-[0.75rem] leading-relaxed text-graphite">
           {MOCK_DISCLAIMER_DE}
         </p>
       </div>

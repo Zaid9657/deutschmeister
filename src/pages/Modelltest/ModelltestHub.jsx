@@ -105,7 +105,7 @@ const ModelltestHub = () => {
             same disclaimer applies here as above. */}
         {COURSE_TESTS.length > 0 && (
           <div className="mt-10">
-            <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite mb-3">
+            <p className="text-[0.75rem] font-extrabold uppercase tracking-[0.025em] text-graphite mb-3">
               Kurstests
             </p>
             <ul className="grid gap-4 sm:grid-cols-2">
@@ -150,7 +150,7 @@ const ModelltestHub = () => {
           </div>
         )}
 
-        <p className="mt-8 font-data text-[0.75rem] leading-relaxed text-graphite">
+        <p className="mt-8 text-[0.75rem] leading-relaxed text-graphite">
           {MOCK_DISCLAIMER_DE}
         </p>
       </div>
