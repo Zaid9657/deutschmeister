@@ -61,7 +61,12 @@ const jsonLd = {
       <div class="panels" aria-live="polite">
         {levels.map((r, index) => <article id={r.slug} class="feature" data-guide={r.level} aria-labelledby={'title-'+r.slug}>
           <figure>
-            <Scene name={r.guide.scene} alt={r.guide.alt} hero={index === 0} sizes="(max-width: 900px) 95vw, 800px" />
+            <picture>
+              <source media="(max-width: 480px)" type="image/webp"
+                srcset={`/art/catalogue/${r.guide.scene}-480.webp 480w, /art/catalogue/${r.guide.scene}-720.webp 720w`}
+                sizes="(max-width: 360px) calc(100vw - 26px), calc(100vw - 36px)" />
+              <Scene name={r.guide.scene} alt={r.guide.alt} hero={index === 0} sizes="(max-width: 900px) 95vw, 800px" />
+            </picture>
             <details class="phrase">
               <summary title="Show English translation"><span lang="de">{r.guide.say}</span><span class="sr-only">English translation</span>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h12M8 2v3M5 8q2 5 7 7M12 5Q10 13 3 17M13 21l4.5-11L22 21m-7-4h5"/></svg>
