@@ -151,6 +151,30 @@ const jsonLd = {
       </aside>
     </section>
     <CourseFit level={level} />
+    {isFree && <section class="c4-wrap lesson-bridge" aria-labelledby="next-lesson-h">
+      <h2 id="next-lesson-h">What comes after your first conversation?</h2>
+      <div>
+        <article>
+          <p class="c4-eyebrow">Lesson 1 · Free</p>
+          <h3>Check in at the hostel</h3>
+          <p>Listen to Ana at reception. Then say your own name and spell it out.</p>
+          <bdi lang="de" dir="ltr" translate="no">Guten Tag. Ich heiße Ana Chakiri.</bdi>
+          <a href="/course/a1.1/l/1" class="c4-text-link">Try lesson 1 free →</a>
+        </article>
+        <article>
+          <p class="c4-eyebrow">Lesson 2 · Paid course preview</p>
+          <h3>Register at the local office</h3>
+          <p>Ana needs to give her details. Which place is her home now?</p>
+          <bdi lang="de" dir="ltr" translate="no">Ich komme aus Marokko und wohne in Bremen.</bdi>
+          <details>
+            <summary>Check your answer</summary>
+            <p>She lives in Bremen. She comes from Morocco.</p>
+            <p>Now try the sentence with your own country and city.</p>
+          </details>
+        </article>
+      </div>
+      <p class="c4-small">Pay once to keep all A1.1 lessons. After the included AI Practice period, free usage limits apply.</p>
+    </section>}
     <Benefits course level={level} />
     <ExamTests level={level} />
     <section class="c4-wrap c4-outcomes" aria-labelledby="cando-h"><div><h2 id="cando-h"><span class="c4-underline">What you will <br />be able to do</span></h2><p>{isFree ? BEGINNER_COURSE_COPY.outcomes : 'Use German in more everyday situations and feel more confident and independent in daily life.'}</p></div><div class="c4-outcome-grid">{syllabus.outcomes.map((o) => <article data-c4-reveal><Scene name={o.image} alt={o.en} sizes="(max-width: 640px) 45vw, 250px" /><div><Icon name={o.icon} size={28} /><h3>{o.en}</h3></div><details><summary>From lesson {o.nr}</summary><p lang="de">{o.source}</p></details></article>)}</div></section>
@@ -179,3 +203,12 @@ const jsonLd = {
     <CourseCheckout />
   </div>}
 </Layout>
+
+<style>
+  .lesson-bridge { padding-block: 2rem; }
+  .lesson-bridge > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem),1fr)); margin-block: 1.25rem; gap: 1.5rem; }
+  .lesson-bridge article { border-top: 3px solid theme('colors.siegel.DEFAULT'); padding-top: 1rem; display: grid; align-content: start; gap: .8rem; }
+  .lesson-bridge bdi { background: theme('colors.siegel.wash'); padding: 1rem; font-weight: 700; line-height: 1.55; }
+  .lesson-bridge summary { cursor: pointer; color: theme('colors.siegel.deep'); font-weight: 800; min-height: 44px; }
+  .lesson-bridge details p + p { margin-block-start: .5rem; }
+</style>

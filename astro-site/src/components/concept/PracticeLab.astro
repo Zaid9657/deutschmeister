@@ -1,0 +1,59 @@
+---
+import Icon from './Icon.astro';
+import { ANON_DAILY_LIMIT, TRIAL_DAYS, TRIAL_SPEAKING_SESSIONS, TRIAL_WRITING_EVALUATIONS } from '../../data/marketing.js';
+const examples = [
+  { title: 'Make a polite request', icon: 'chat', line: 'Was möchten Sie?', task: 'Order a coffee and ask how much it costs.',
+    action: 'Show a suggested reply', answer: 'Einen Kaffee, bitte. Was kostet er?', reason: 'Use bitte for a polite request, then ask the price.',
+    href: '/speaking/', link: 'Open speaking practice' },
+  { title: 'Find the mistake', icon: 'reading', line: 'Ich bestellen einen Kaffee.',
+    action: 'Show the correction', answer: 'Ich bestelle einen Kaffee.', reason: 'The verb takes the ending -e after ich.',
+    href: '/schreiben', link: 'Open writing practice' },
+  { title: 'Understand the ending', icon: 'layers', line: 'Warum „einen Kaffee“?',
+    action: 'Explain the grammar', answer: 'der Kaffee → einen Kaffee', reason: 'Kaffee is masculine. As the direct object here, it takes einen instead of ein.',
+    href: '/analyze/', link: 'Analyse a sentence' },
+];
+const limits = [
+  [TRIAL_DAYS, 'AI Practice trial in days'],
+  [TRIAL_SPEAKING_SESSIONS, 'Speaking sessions during the trial'],
+  [TRIAL_WRITING_EVALUATIONS, 'Writing reviews during the trial'],
+  [ANON_DAILY_LIMIT, 'Daily guest analyses'],
+];
+---
+<section id="practice-lab" class="c4-wrap" aria-labelledby="lab-title">
+  <p class="c4-eyebrow">AI Practice</p>
+  <h2 id="lab-title">One café visit, three ways to practise</h2>
+  <p>Open an example to see how feedback works. These examples are written in advance.</p>
+  <div class="examples">
+    {examples.map(example => <article>
+      <Icon name={example.icon} size={28} />
+      <h3>{example.title}</h3>
+      <p class="phrase" lang="de" dir="ltr" translate="no">{example.line}</p>
+      {example.task && <p>{example.task}</p>}
+      <details>
+        <summary>{example.action}</summary>
+        <p class="answer" lang="de" dir="ltr" translate="no">{example.answer}</p>
+        <p>{example.reason}</p>
+        <a href={example.href} class="c4-text-link">{example.link}</a>
+      </details>
+    </article>)}
+  </div>
+  <dl>{limits.map(([amount, label]) => <div><dt>{label}</dt><dd>{amount}</dd></div>)}</dl>
+  <div class="more"><p>Speaking and writing require an account.</p><a href="/pricing/" class="c4-text-link">See course access and limits</a></div>
+</section>
+<style>
+  section{scroll-margin-top:6rem;padding-block:2rem}
+  h2{margin:.55rem 0 .7rem;text-wrap:balance}
+  h3{font-size:1.15rem;font-weight:800;margin-block:.7rem}
+  .examples,dl{display:grid;gap:1rem;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:1.4rem}
+  article{background:white;border-radius:1.2rem;padding:1.25rem;border:1px solid theme('colors.rule');color:theme('colors.siegel.DEFAULT')}
+  article p{color:theme('colors.ink')}
+  .phrase,.answer{font-size:1.15rem;font-weight:bold;overflow-wrap:anywhere}
+  .answer{background:theme('colors.siegel.wash');padding:.8rem;border-radius:.7rem;margin-bottom:.6rem}
+  summary{margin-top:.8rem;cursor:pointer;font-weight:bold;padding-block:.65rem;border-top:1px solid theme('colors.rule')}
+  dl{grid-template-columns:repeat(4,minmax(0,1fr));background:theme('colors.siegel.wash');padding:1rem 1.3rem;border-radius:1rem}
+  dl div{display:flex;gap:.7rem;align-items:center;font-size:.95rem}
+  dd{order:-1;font-size:1.7rem;font-weight:800;color:theme('colors.siegel.DEFAULT')}
+  .more{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem;margin-top:1rem}
+  details a{margin-top:.7rem}
+  @media(max-width:800px){.examples{grid-template-columns:1fr}dl{grid-template-columns:1fr 1fr}article{padding:1rem}.examples,dl{gap:.7rem}}
+</style>

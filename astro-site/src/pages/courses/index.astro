@@ -48,6 +48,10 @@ const jsonLd = {
       <div class="helper"><span class="hint">Unsure where to start?</span><a href="/level-test/">Free level test →</a></div>
     </div>
     <div class="facts"><p>{COURSE_FACTS_EN}</p><TeamLine /><OwnerNotes /></div>
+    <details class="goal-picker">
+      <summary>What do you want to do in German?</summary>
+      <div>{levels.map(r => <a href={r.href}><bdi dir="ltr">{r.code}</bdi><span>{r.guide.title}</span><Icon name="arrow-right" size={16} /></a>)}</div>
+    </details>
     <div class="spread">
       <nav class="selector" aria-label="Choose a course">
         <div class="options">
@@ -83,6 +87,7 @@ const jsonLd = {
               <a href={r.href} class:list={[!r.buyable && 'button']} data-details>{`See the ${r.code} course`}<Icon name="arrow-right" size={18}/></a>
               {r.level === 'a1.1' && <a href="/course/a1.1/l/1" data-free-lesson>Try lesson 1 free</a>}
               {r.level === 'a1.2' && <a href="/course/a1.1/l/1" data-free-lesson>Try A1.1 lesson 1 free</a>}
+              {r.level === 'a1.2' && <a href={r.href + '#lesson-preview'}>Preview a conversation</a>}
               {r.buyable && firstPartOf(r.level) && <a href={firstPartHref(r.level)} data-free-lesson data-track="course_selected" data-track-level={r.level} data-track-surface="free_part_catalogue">Try the first part free</a>}
             </div>
           </div>
@@ -118,6 +123,15 @@ const jsonLd = {
   }
 </style>
 <style>
+  .dm-library .goal-picker { margin-block: -.5rem 1.2rem; border-block: 1px solid var(--line); }
+  .dm-library .goal-picker summary { cursor: pointer; font-weight: 800; padding-block: .85rem; }
+  .goal-picker div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem),1fr)); gap: .35rem 1.5rem; padding-bottom: 1rem; }
+  .dm-library .goal-picker a { display: flex; gap: .75rem; align-items: center; min-height: 48px; }
+  .goal-picker a:is(:hover,:focus-visible) span { text-decoration: underline; }
+  .goal-picker bdi { font-weight: 800; color: var(--action); }
+  .goal-picker span { flex: 1; }
+  :global([dir="rtl"]) .goal-picker :global(svg) { transform: scaleX(-1); }
+
   .dm-library.catalogue .band + .band { border-top: 1px solid var(--line); padding-top: .3rem; margin-top: .3rem; }
   .dm-library.catalogue .choice { min-height: 54px; }
   .dm-library.catalogue .choice .node:after { height: 42px; }

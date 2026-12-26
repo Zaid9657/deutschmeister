@@ -289,6 +289,11 @@ if (publish) {
   save('dist/sitemap-0.xml',sitemap.replace('</urlset>',extra+'</urlset>'));
   console.log('Indexable Arabic pages',arabicUrls.size);
 }
+// Astro lists the Arabic home even on previews, where all Arabic pages are noindex.
+if (!publish) {
+  const preview = sitemap.replace(/<url><loc>https:\/\/deutsch-meister\.de\/ar\/[^<]*<\/loc>[^]*?<\/url>/g, '');
+  save('dist/sitemap-0.xml', preview);
+}
 // Last writer of the sitemap: date every URL whose page states a dateModified.
 const dated = stampSitemap('dist');
 console.log('Sitemap lastmod:', dated.stamped, 'of', dated.total, 'URLs carry their page\'s own dateModified');

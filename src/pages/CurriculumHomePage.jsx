@@ -256,6 +256,7 @@ export default function CurriculumHomePage({ curriculum }) {
   const endowed = placedAbove(profile?.current_level, level) || searchParams.get('from') === 'placement';
   // The course the test pointed at, for the sentence that says so: it must not end at a purchase that does not fit.
   const placedStation = placedAbove(profile?.current_level, level) ? stationFor(profile.current_level) : null;
+  const firstScene = level === 'a1.1' && current?.kind === 'lektion' && current.nr === 1 && !resumeCurrent;
   const fresh = loaded && doneCount === 0;
   // A checkpoint's stored name is German ("Checkpoint 1: Lektion 1–3"); the English page says "Lessons".
   const titleOf = (node) => (!de && node.kind === 'checkpoint' ? node.title.replace(/^(Checkpoint \d+): Lektion /, '$1: Lessons ') : node.title);
@@ -320,10 +321,16 @@ export default function CurriculumHomePage({ curriculum }) {
                 <div className="mt-4 rounded-clay border border-rule bg-white p-4" data-next-step={offerHere ? 'offer' : 'open'}>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 items-center gap-3">
-                    {(() => { const I = KIND_ICON[current.kind]; return <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-siegel-wash text-siegel"><I className="h-5 w-5" /></span>; })()}
+                    {firstScene ? (
+                      <SituationScene lektionId={current.id} className="h-20 w-20 shrink-0 rounded-xl object-cover" />
+                    ) : (() => { const I = KIND_ICON[current.kind]; return <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-siegel-wash text-siegel"><I className="h-5 w-5" /></span>; })()}
                     <div className="min-w-0">
                       <p className="font-data text-xs font-bold uppercase tracking-[0.13em] text-graphite">{`${resumeCurrent ? (de ? 'Hier fortsetzen' : 'Pick up where you stopped') : doneCount === 0 ? (de ? 'Hier starten' : 'Start here') : (de ? 'Als Nächstes' : 'Up next')} · ${firstOpenIndex + 1} ${de ? 'von' : 'of'} ${path.length}`}</p>
                       <p className="truncate font-bold text-ink">{titleOf(current)}</p>
+                      {firstScene && <p className="my-1 max-w-[48ch] text-sm leading-relaxed text-graphite">
+                        {de ? 'Ana ist neu in Bremen. Hören Sie, wie sie sich vorstellt. Dann sagen Sie Ihren eigenen Namen.'
+                          : 'It’s Ana’s first day in Bremen. Listen to her introduce herself, then say your own name.'}
+                      </p>}
                       <p className="font-data text-xs text-graphite">{KIND_LABEL[current.kind]}{timeOf(current)}</p>
                     </div>
                   </div>
@@ -405,7 +412,14 @@ export default function CurriculumHomePage({ curriculum }) {
                   <p className="leading-relaxed">{courseTestDescription(curriculum.testSlug, lang)}</p>
                 </details>
               )}
-              <ExamDatePlan curriculum={curriculum} path={path} doneIds={done} />
+              {user && level === 'a1.1' && !profile?.exam_date ? (
+                <details className="mt-3 text-sm text-graphite">
+                  <summary className="min-h-11 cursor-pointer content-center font-bold text-siegel-deep">
+                    {de ? 'Prüfung planen (optional)' : 'Plan for an exam (optional)'}
+                  </summary>
+                  <ExamDatePlan curriculum={curriculum} path={path} doneIds={done} />
+                </details>
+              ) : <ExamDatePlan curriculum={curriculum} path={path} doneIds={done} />}
             </Reveal>
 
             {/* After the trial this page is the start page of a free learner: a payment left open is offered here too. */}

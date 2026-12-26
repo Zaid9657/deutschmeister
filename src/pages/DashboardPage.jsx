@@ -51,6 +51,38 @@ function ActionLink({ action, ...props }) {
     : <Link to={action.href} {...props}>{action.cta}</Link>;
 }
 
+export function StudentProgress({ path, level, stats, goal, showReview, onReview, de }) {
+  const { say } = useUiText();
+  if (!path?.guided || !path.total) return null;
+  const previous = showReview && path.review;
+  const skill = previous?.href && (de ? lessonPreviewDe : lessonPreview)(level, previous.nr);
+  const meters = [[say('Lessons completed', 'Abgeschlossene Lektionen'), path.completed, path.total]];
+  if (!stats.incomplete && Number.isInteger(stats.activitiesToday) && stats.activitiesToday >= 0 && goal > 0) {
+    meters.push([say('Activities today', 'Aktivitäten heute'), stats.activitiesToday, goal]);
+  }
+  return (
+    <section aria-label={say('Your progress', 'Ihr Fortschritt')}
+      className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-2xl border border-rule bg-white px-5 py-4">
+      {meters.map(([label, count, total]) => (
+        <div key={label} className="min-w-0 flex-[1_1_12rem]">
+          <div className="mb-2 flex justify-between gap-2 text-sm font-bold">
+            <span>{label}</span><bdi dir="ltr" className="font-data text-siegel">{count} / {total}</bdi>
+          </div>
+          <div role="progressbar" aria-label={label} aria-valuenow={Math.min(count, total)} aria-valuemin={0} aria-valuemax={total}
+            className="h-2 overflow-hidden rounded-full bg-siegel-wash">
+            <div className="h-full rounded-full bg-siegel" style={{ width: `${100 * Math.min(count, total) / total}%` }} />
+          </div>
+        </div>
+      ))}
+      {previous?.href && <Link to={previous.href} onClick={onReview} className={quietLink}>
+        <RotateCcw aria-hidden="true" size={16} className="shrink-0" />
+        <span>{say('Review', 'Wiederholen')}</span>
+        <span>{skill?.title || previous.title || previous.nr}</span>
+      </Link>}
+    </section>
+  );
+}
+
 function StudyTools({ level, review, cur, canPractise, canOpen }) {
   const { say } = useUiText();
   const practice = [
@@ -207,13 +239,11 @@ function LearnerDashboard({ user }) {
   const welcomeBack = !!(stats.lessonActivity || path?.completed || exam?.activity || saved || stats.streakForgiving);
   const freeLesson = lesson && !hasFullCourse(level);
   const previous = path?.review;
-  const alternative = lesson && previous
-    ? { href: previous.href, cta: say(`Review lesson ${previous.nr}`, `Lektion ${previous.nr} wiederholen`) }
-    : plan.secondary;
+  const alternative = lesson && previous ? null : plan.secondary;
   const caption = kind === 'exam' ? say('Exam preparation', 'Prüfungsvorbereitung') : kind === 'placement' ? say('Placement test', 'Einstufungstest')
     : kind === 'offer' || kind === 'review' ? say('Free lesson complete', 'Kostenlose Lektion abgeschlossen') : kind === 'grammar' ? say('Grammar', 'Grammatik') : freeLesson ? say('Free lesson', 'Kostenlose Lektion')
     : lesson ? say(`Your course · Lesson ${lesson.nr}`, `Ihr Kurs · Lektion ${lesson.nr}`) : kind === 'complete' ? say('Complete', 'Abgeschlossen') : say('Your course', 'Ihr Kurs');
-  const summary = courseSeat ? null : path?.completed ? say(`${path.completed} of ${path.total} ${path.guided ? 'lessons' : 'steps'} done`, `${path.completed} von ${path.total} ${path.guided ? 'Lektionen' : 'Schritten'} abgeschlossen`)
+  const summary = courseSeat || path?.guided ? null : path?.completed ? say(`${path.completed} of ${path.total} ${path.guided ? 'lessons' : 'steps'} done`, `${path.completed} von ${path.total} ${path.guided ? 'Lektionen' : 'Schritten'} abgeschlossen`)
     : hasCourse ? say(`${label} is yours`, `${label} gehört Ihnen`) : null;
   const studyLevel = level || examTrack?.sublevels[0] || cur.level;
   const studyCur = studyLevel === cur.level ? cur : deriveCurrent(progress, studyLevel);
@@ -274,6 +304,9 @@ function LearnerDashboard({ user }) {
         </div>
         <LessonScene level={level} nr={lesson?.nr || previous?.nr} exam={kind === 'exam'} />
       </section>}
+
+      <StudentProgress path={path} level={level} stats={stats} goal={goal} de={de}
+        showReview={!!lesson} onReview={() => record('secondary')} />
 
       {/* At most one quiet line about a course: a payment left open, else the course after this one. */}
       <OpenPurchaseLine userId={user.id} de={de} className="mt-3" fallback={nextCourse && kind !== 'complete' ? <p data-next-course={nextCourse.level} className="mt-3 flex flex-wrap items-center gap-x-5 border-b border-rule text-sm">

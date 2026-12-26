@@ -33,12 +33,17 @@ import { trackFirstSentence } from '../../lib/funnelTracking.js';
  * then once more with it hidden. Never blocking: a miss shows how to start and lets them go on.
  */
 function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRecall, onRecall }) {
-  const [step, setStep] = useState(resumeRecall ? 'recall' : 'supported'); // supported → recall
+  const [phase, setPhase] = useState(resumeRecall ? 'recall' : 'supported'); // supported → recall
   const [values, setValues] = useState({ supported: '', recall: '' });
-  const [checked, setChecked] = useState(null); // null | { hit } for the current step
+  const [checked, setChecked] = useState(null); // null | { hit } for the current phase
   const [lang] = useLessonLang();
+  const [showExample, setShowExample] = useState(false);
+  // A hint changes the support on screen, never the active draft or resume point.
+  const step = showExample ? 'supported' : phase;
+  const ar = typeof window !== 'undefined' && window.dmReviewLanguage === 'ar';
+  const de = lang === 'de';
   const openings = pretest.modelFirst?.openings || [];
-  const value = values[step];
+  const value = values[phase];
   const input = useRef(null);
   const focusRetry = useRef(false);
   const recallReported = useRef(false);
@@ -53,18 +58,19 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRe
 
   const onPrimary = () => {
     if (!checked) {
+      setShowExample(false);
       const hit = introductionHit(value, openings);
       setChecked({ hit });
       const name = nameFromIntroduction(value, openings);
       if (name) onName?.(name);
       // Corrections after a hint are not another unaided first attempt.
-      if (step === 'recall' && !recallReported.current) {
+      if (phase === 'recall' && !recallReported.current) {
         recallReported.current = true;
         trackFirstSentence(id, hit);
       }
       return;
     }
-    if (step === 'supported') { setStep('recall'); setChecked(null); onRecall?.(); return; }
+    if (phase === 'supported') { setPhase('recall'); setChecked(null); onRecall?.(); return; }
     onDone();
   };
 
@@ -79,10 +85,27 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRe
       primaryDisabled={!checked && !value.trim()}
       onPrimary={onPrimary}
     >
+      {phase === 'recall' && !checked && (
+        <button
+          data-replay-example
+          type="button"
+          className="inline-flex min-h-11 items-center text-sm font-bold text-siegel underline underline-offset-4"
+          aria-expanded={showExample}
+          onClick={() => {
+            // Even if hidden again, this answer is no longer unaided.
+            recallReported.current = true;
+            setShowExample(!showExample);
+          }}
+        >
+          {showExample
+            ? (ar ? 'إخفاء المثال' : de ? 'Beispiel ausblenden' : 'Hide example')
+            : (ar ? 'عرض المثال والاستماع إليه مجددًا' : de ? 'Beispiel mit Ton anzeigen' : 'Show example with audio')}
+        </button>
+      )}
       {step === 'supported' && (
         <Card tone="wash" className="p-5">
           <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel-deep">{t('pretest.first.listen', lang)}</p>
-          <p className="mt-2 text-[1.125rem] font-semibold text-ink" lang="de">{pretest.model}</p>
+          <p className="mt-2 text-[1.125rem] font-semibold text-ink" lang="de" dir="ltr">{pretest.model}</p>
           {typeof window !== 'undefined' && window.dmReviewLanguage === 'ar' && pretest.model === 'Ich heiße Ana.' && (
             <details className="dm-translation"><summary>عرض ترجمة المثال</summary><p>اسمي آنا.</p></details>
           )}
@@ -90,17 +113,17 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRe
         </Card>
       )}
       <Card className="mt-4 p-5">
-        <label htmlFor={`pretest-${step}`} className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">
+        <label htmlFor={`pretest-${phase}`} className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">
           {t(step === 'supported' ? 'pretest.first.yourTurn' : 'pretest.first.again', lang)}
         </label>
-        <textarea
+        <textarea dir="ltr"
           ref={input}
-          key={step}
-          id={`pretest-${step}`}
+          key={phase}
+          id={`pretest-${phase}`}
           rows={2}
           lang="de"
           value={value}
-          onChange={(e) => setValues((v) => ({ ...v, [step]: e.target.value }))}
+          onChange={(e) => setValues((v) => ({ ...v, [phase]: e.target.value }))}
           disabled={Boolean(checked)}
           className="mt-2 w-full resize-none rounded-clay border border-rule bg-white px-4 py-3 text-[1.0625rem] text-ink outline-none focus:border-siegel disabled:bg-paper-sunk"
         />
@@ -109,6 +132,13 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRe
           {checked && (checked.hit
             ? <span className="flex items-center gap-2"><Check className="h-4 w-4" aria-hidden="true" /> {t('pretest.first.done', lang)}</span>
             : <span className="text-graphite">{t('pretest.first.hint', lang, { start: openings[0] || '' })}</span>)}
+          {checked?.hit && (
+            <span className="mt-2 block font-normal text-ink">
+              {phase === 'supported'
+                ? (ar ? 'قل جملتك بصوت عالٍ. جرّب كتابتها من الذاكرة في الخطوة التالية.' : de ? 'Sagen Sie Ihren Satz laut. Schreiben Sie ihn dann aus dem Gedächtnis.' : 'Say your sentence aloud. Next, try writing it from memory.')
+                : (ar ? 'تخيّل أن السيدة كايا تستقبلك الآن. كيف تعرّف بنفسك؟ قل جملتك لها.' : de ? 'Frau Kaya begrüßt Sie an der Rezeption. Stellen Sie sich jetzt laut vor.' : 'Imagine Frau Kaya welcoming you at reception. Introduce yourself to her out loud.')}
+            </span>
+          )}
         </p>
         {checked && !checked.hit && (
           <button

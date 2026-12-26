@@ -111,6 +111,72 @@ export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(c
   const quickStart = lektion.flow === 'guided';
   const chapterTitle = chapter ? (de ? chapter.titleDe : chapter.titleEn) : null;
 
+  const arrival = quickStart && lektion.id === 'a1.1-l01';
+  const ar = typeof window !== 'undefined' && window.dmReviewLanguage === 'ar';
+  const overview = (
+    <>
+      <OtterSays lektionId={lektion.id} className="mb-5">{lektion.guided?.opening?.[de ? 'de' : 'en']}</OtterSays>
+      {chapter && !de && (
+        <p className="-mt-2 mb-5 font-data text-[0.75rem] text-graphite">
+          {chapter.titleDe}{chapter.storyEn?.trim() ? ` · ${chapter.storyEn}` : ''}
+        </p>
+      )}
+
+      {canDos.length > 0 && (
+        <section aria-labelledby="dm-intro-cando" className="rounded-clay border border-rule bg-white p-4">
+          <h2 id="dm-intro-cando" className="font-data text-[0.625rem] font-bold uppercase tracking-[0.13em] text-graphite">
+            {ti('intro.byTheEnd', lang)}
+          </h2>
+          <ul className="mt-3 space-y-2">
+            {canDos.map((line) => (
+              <li key={line} className="flex items-start gap-2.5 text-[0.9375rem] leading-relaxed text-ink">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-siegel" aria-hidden="true" />
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {quickStart && (
+        <section aria-labelledby="dm-intro-map" className="mt-5">
+          <h2 id="dm-intro-map" className="font-data text-[0.625rem] font-bold uppercase tracking-[0.13em] text-graphite">
+            {ti('intro.map', lang)}
+          </h2>
+          <ol className="mt-3 space-y-2">
+            {[1, 2, 3].map((part) => (
+              <li key={part} className="flex items-center gap-3 rounded-clay border border-rule bg-white px-4 py-3 text-[0.9375rem] text-ink">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-siegel-wash font-data text-sm font-bold text-siegel-deep">{part}</span>
+                <span>{ti(`intro.part${part}${part === 3 && lektion.guided?.check ? '.check' : ''}`, lang)}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {cast.length > 0 && (
+        <section aria-labelledby="dm-intro-cast" className="mt-5">
+          <h2 id="dm-intro-cast" className="font-data text-[0.625rem] font-bold uppercase tracking-[0.13em] text-graphite">
+            {ti('intro.people', lang)}
+          </h2>
+          <ul className="mt-3 flex flex-wrap gap-3">
+            {cast.map((c) => (
+              <li key={c.name} className="flex items-center gap-2.5">
+                <span className="shrink-0 overflow-hidden rounded-full bg-siegel-wash" data-avatar-slot={c.name}>
+                  <CharacterAvatar name={c.name} size={40} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[0.875rem] font-bold leading-tight text-ink">{c.name}</span>
+                  {!de && c.roleEn ? <span className="block max-w-[14rem] text-[0.75rem] leading-snug text-graphite">{c.roleEn}</span> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+
   return (
     <div className="min-h-screen bg-paper font-body text-ink" data-intro-stage>
       <div className="mx-auto max-w-2xl px-4 pb-6 pt-2 sm:pb-10 sm:pt-6">
@@ -136,7 +202,13 @@ export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(c
           eyebrow={chapter ? ti('intro.chapter', lang, { nr: chapter.nr, title: chapterTitle }) : ti('intro.eyebrow', lang)}
           title={ti('intro.lektion', lang, { nr: lektion.nr, title: lektion.title })}
           lead={quickStart ? <>
-            {situation}
+            {arrival ? (
+              <span data-first-minutes>
+                {ar ? 'وصلت آنا إلى النُّزل. استمع كيف تعرّف بنفسها عند الاستقبال، ثم اكتب الجملة باسمك وقلها بصوت عالٍ.'
+                  : de ? 'Ana kommt im Hostel an. Hören Sie, wie sie sich an der Rezeption vorstellt. Schreiben Sie den Satz mit Ihrem Namen und sagen Sie ihn laut.'
+                  : 'Ana has just arrived at the hostel. Listen as she introduces herself at reception. Then write the sentence with your name and say it aloud.'}
+              </span>
+            ) : situation}
             {/* For a visitor at a free Lektion, said before Start (2026-12-26). `freeDays`: how long a run waits (runState.js). */}
             {freeDays > 0 && <span className="mt-3 block text-sm font-bold text-ink" data-intro-free>{t('intro.free', lang, { days: freeDays })}</span>}
             <span className="mt-3 flex items-start gap-2 text-sm text-graphite">
@@ -149,65 +221,15 @@ export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(c
           onPrimary={onStart}
           primaryDisabled={!ready}
         >
-          <OtterSays lektionId={lektion.id} className="mb-5">{lektion.guided?.opening?.[de ? 'de' : 'en']}</OtterSays>
-          {chapter && !de && (
-            <p className="-mt-2 mb-5 font-data text-[0.75rem] text-graphite">
-              {chapter.titleDe}{chapter.storyEn?.trim() ? ` · ${chapter.storyEn}` : ''}
-            </p>
-          )}
-
-          {canDos.length > 0 && (
-            <section aria-labelledby="dm-intro-cando" className="rounded-clay border border-rule bg-white p-4">
-              <h2 id="dm-intro-cando" className="font-data text-[0.625rem] font-bold uppercase tracking-[0.13em] text-graphite">
-                {ti('intro.byTheEnd', lang)}
-              </h2>
-              <ul className="mt-3 space-y-2">
-                {canDos.map((line) => (
-                  <li key={line} className="flex items-start gap-2.5 text-[0.9375rem] leading-relaxed text-ink">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-siegel" aria-hidden="true" />
-                    <span>{line}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {quickStart && (
-            <section aria-labelledby="dm-intro-map" className="mt-5">
-              <h2 id="dm-intro-map" className="font-data text-[0.625rem] font-bold uppercase tracking-[0.13em] text-graphite">
-                {ti('intro.map', lang)}
-              </h2>
-              <ol className="mt-3 space-y-2">
-                {[1, 2, 3].map((part) => (
-                  <li key={part} className="flex items-center gap-3 rounded-clay border border-rule bg-white px-4 py-3 text-[0.9375rem] text-ink">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-siegel-wash font-data text-sm font-bold text-siegel-deep">{part}</span>
-                    <span>{ti(`intro.part${part}${part === 3 && lektion.guided?.check ? '.check' : ''}`, lang)}</span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-
-          {cast.length > 0 && (
-            <section aria-labelledby="dm-intro-cast" className="mt-5">
-              <h2 id="dm-intro-cast" className="font-data text-[0.625rem] font-bold uppercase tracking-[0.13em] text-graphite">
-                {ti('intro.people', lang)}
-              </h2>
-              <ul className="mt-3 flex flex-wrap gap-3">
-                {cast.map((c) => (
-                  <li key={c.name} className="flex items-center gap-2.5">
-                    <span className="shrink-0 overflow-hidden rounded-full bg-siegel-wash" data-avatar-slot={c.name}>
-                      <CharacterAvatar name={c.name} size={40} />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-[0.875rem] font-bold leading-tight text-ink">{c.name}</span>
-                      {!de && c.roleEn ? <span className="block max-w-[14rem] text-[0.75rem] leading-snug text-graphite">{c.roleEn}</span> : null}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          {arrival ? (
+            <details data-lesson-overview className="rounded-clay border border-rule px-4">
+              <summary className="cursor-pointer py-4 font-bold text-siegel">
+                {ar ? 'خطة الدرس والشخصيات' : de ? 'Lektionsplan und Personen' : 'Lesson plan and characters'}
+              </summary>
+              <p className="mb-3 text-sm text-graphite">{situation}</p>
+              {overview}
+            </details>
+          ) : overview}
         </StageShell>
       </div>
     </div>
