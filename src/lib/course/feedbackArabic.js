@@ -385,7 +385,7 @@ const numeric = [
 
 export function feedbackPhrase(key) {
   if (typeof key !== 'string') return key;
-  if (Object.hasOwn(feedbackArabic, key)) return feedbackArabic[key];
+  if (Object.prototype.hasOwnProperty.call(feedbackArabic, key)) return feedbackArabic[key];
   if (key.length > 220 || !/\d/.test(key)) return key;
   for (const [pattern, render] of numeric) {
     const match = pattern.exec(key);

@@ -370,7 +370,7 @@ function LearnerDashboard({ user }) {
         <h2 className={heading}>{say('Your access', 'Ihr Zugang')}</h2>
         <div className="flex flex-wrap gap-x-6">
           {products.length > 1 ? <details>
-            <summary className={quietLink}>{say('View purchases', 'Käufe anzeigen', 'عرض المشتريات')}</summary>
+            <summary className={quietLink}>{say('View purchases', 'Käufe anzeigen')}</summary>
             <div className="flex flex-col items-start">
               {purchaseLinks}
             </div>

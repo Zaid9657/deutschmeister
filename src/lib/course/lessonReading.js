@@ -10,7 +10,7 @@ export function lessonReading(root) {
   // its key, the checked state or a German prompt.
   function pairOptions(restore = false) {
     for (const [text, original] of paired) {
-      if (restore || !root.contains(text) || !text.parentElement.querySelector(':scope > span[lang=ar]:not(:empty)')) {
+      if (restore || !root.contains(text) || !ar.test(text.parentElement.querySelector(':scope > span[lang=ar]')?.textContent || '')) {
         if (text.data === ' ') text.data = original;
         paired.delete(text);
       }
@@ -67,8 +67,9 @@ export function lessonReading(root) {
   const observer = new MutationObserver(records => {
     // Ignore the audio clock and progress bar.
     if (records.some(r => r.type === 'childList' && !r.target.closest?.('.j-clock,.j-wave,.j-progress'))) sync();
+    else if (records.some(r => r.target.parentElement?.closest('label span.flex-1'))) pairOptions();
   });
-  observer.observe(root,{subtree:true,childList:true});
+  observer.observe(root,{subtree:true,childList:true,characterData:true});
   sync();
   return () => {
     observer.disconnect();
