@@ -16,7 +16,6 @@
 // jumps instead of gliding.
 import pool from '../../../../src/data/lessonPools/a11.extra.json';
 import explanationsEn from '../../../../src/data/lessonPools/a11.explanationsEn.json';
-import { FREE_COURSE_HREF } from '../../data/offers.js';
 import { DEMO_ITEM_IDS, DEMO_ITEM_LABELS as labels } from '../../data/firstStop.js';
 
 const byId = Object.fromEntries(pool.items.map((it) => [it.id, it]));
@@ -42,7 +41,7 @@ const items = DEMO_ITEM_IDS.map((id) => {
 ---
 
 <article class="firststop c4-exercise" aria-labelledby="fs-h" data-track-view="demo" data-first-stop>
-  <header><p class="c4-eyebrow">Quick exercise</p><h2 id="fs-h">Say your name <br />in German</h2></header>
+  <header><img class="fs-ana" src="/art/a11/ana-160.webp" width="160" height="160" alt="Ana" decoding="async" /><p class="c4-eyebrow">Quick exercise</p><h2 id="fs-h">Say your name <br />in German</h2></header>
   <p class="sr-only" role="status" aria-live="polite" data-fs-status></p>
   <ol class="c4-exercise-items" data-fs-items>
     {items.map((it, i) => (
@@ -93,7 +92,7 @@ const items = DEMO_ITEM_IDS.map((id) => {
     <p class="mt-1.5 text-[0.9375rem] leading-relaxed">
       Lesson 1 of the A1.1 course continues from here, free: the dialogue at the reception, the words, the grammar, speaking and a short writing task.
     </p>
-    <a href={FREE_COURSE_HREF} class="c4-button" data-track="course_selected" data-track-level="a1.1" data-track-surface="demo_done">Try A1.1 lesson 1 free — no account</a>
+    <a href="/course/a1.1/l/1" class="c4-button" data-track="course_selected" data-track-level="a1.1" data-track-surface="demo_done">Try A1.1 lesson 1 free — no account</a>
   </div>
 </article>
 
