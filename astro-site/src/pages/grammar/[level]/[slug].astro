@@ -3,6 +3,9 @@ import Layout from '../../../layouts/Layout.astro';
 import ExercisePlayer, { dealOptions } from '../../../components/ExercisePlayer.jsx';
 import RuleContent from '../../../components/RuleContent.astro';
 import RichText from '../../../components/RichText.astro';
+import CoursePrice from '../../../components/CoursePrice.astro';
+import FreePart from '../../../components/concept/FreePart.astro';
+import Icon from '../../../components/concept/Icon.astro';
 import { lineLang } from '../../../lib/lineLanguage.js';
 import { getAllTopicPaths, getTopicFull, getAllTopics, SUB_LEVELS, LEVEL_META } from '../../../lib/grammar.js';
 import { RELATED_TOPICS } from '../../../lib/relatedTopics.js';
@@ -12,6 +15,7 @@ import { onsiteHref } from '../../../lib/onsiteLinks.js';
 import { FREE_LEVEL_LABEL, TRIAL_DAYS } from '../../../data/marketing.js';
 import { stationFor, stationStatusLine, planLine } from '../../../data/offers.js';
 import { curriculumFor } from '../../../data/curricula/index.js';
+import { firstPartOf } from '../../../../../src/data/firstParts.js';
 import '../../../styles/global.css';
 
 // True when a rule's JSONB content (object, array, or plain string) holds
@@ -225,20 +229,25 @@ if (seoExtra?.faqs?.length) {
 // (hairline `border-rule`, no shadow); only things you can press are raised.
 // The level code is data → `label` chip, never a level colour (rule 1).
 const H2 = 'font-display text-dm-section sm:text-dm-section-wide';
+// One typeface for everything that is read, nothing under 13 px (2026-12-26): labels, chips and
+// table heads used a typewriter face at 11 px, and the lesson looked like another product.
 const LEVEL_CHIP =
-  'rounded-pill bg-siegel-wash px-2.5 py-1 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel-deep';
+  'rounded-pill bg-siegel-wash px-2.5 py-1 text-[0.8125rem] font-bold leading-snug text-siegel-deep';
 const CARD_FLAT = 'rounded-xl border border-rule bg-white';
 const CARD_INTERACTIVE =
   'rounded-xl border border-rule bg-white transition-transform duration-feedback ease-out-strong active:translate-y-px active:shadow-none';
-const BTN_PRIMARY =
-  'btn-shimmer relative inline-flex select-none items-center justify-center gap-2 overflow-hidden rounded-pill bg-siegel px-7 py-3.5 text-base font-bold text-white transition-transform duration-feedback ease-out-strong hover:bg-siegel-lift active:translate-y-px active:shadow-none';
 const BTN_LEARNING =
   'inline-flex min-h-11 select-none items-center justify-center rounded-pill bg-siegel px-5 py-3 text-sm font-bold text-white transition-transform duration-feedback ease-out-strong hover:bg-siegel-lift active:translate-y-px active:shadow-none';
 const BTN_SECONDARY =
   'inline-flex min-h-11 select-none items-center justify-center rounded-pill border border-rule bg-white px-5 py-3 text-sm font-bold text-ink transition-transform duration-feedback ease-out-strong hover:border-siegel hover:text-siegel-deep active:translate-y-px active:shadow-none';
 // Path links are small text with a full-size target (44 px high).
 const CRUMB = 'inline-flex min-h-11 min-w-6 items-center transition-colors hover:text-siegel-deep';
-const CALLOUT_LABEL = 'font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em]';
+const LABEL = 'text-[0.8125rem] font-bold';
+// A rule or a word list folds like a paper card. The document holds it open, so a reader without
+// scripts and a search engine get everything; the small script under the examples closes the later
+// ones on a phone, where one lesson was 19,000 px long.
+const FOLD_HEAD = 'flex cursor-pointer list-none items-start justify-between gap-3 [&::-webkit-details-marker]:hidden';
+const OPEN_ON_PHONE = 2;
 
 // The signup doors carry the lesson with them (src/lib/onsiteLinks.js): a
 // visitor who arrived with no referrer used to reach profiles.acquisition_* as
@@ -250,6 +259,8 @@ const CALLOUT_LABEL = 'font-data text-[0.6875rem] font-bold uppercase tracking-[
 // detour for a B2 reader.
 const signupHref = onsiteHref('signup', 'grammar', slug);
 const offerFreeCourse = level.startsWith('a1');
+// From A2.1 the course's own first part is free, without an account (src/data/firstParts.js).
+const freePart = firstPartOf(level);
 
 // The level's course, on every level sold as a one-time ticket (offers.js
 // stations). A paid-level topic is read by people working at exactly that
@@ -279,7 +290,7 @@ const courseOffer = station?.status === 'ticket'
     <header class="relative">
       <div class="relative mx-auto max-w-3xl px-5 pt-10 pb-8 sm:pt-14">
         <!-- Breadcrumb -->
-        <nav class="mb-5 flex flex-wrap items-center gap-x-2 font-data text-sm text-graphite" aria-label="Breadcrumb">
+        <nav class="mb-5 flex flex-wrap items-center gap-x-2 text-sm text-graphite" aria-label="Breadcrumb">
           <a href="https://deutsch-meister.de/" class={CRUMB}>Home</a>
           <span>/</span>
           <a href="/grammar/" class={CRUMB}>Grammar</a>
@@ -299,7 +310,7 @@ const courseOffer = station?.status === 'ticket'
           {topicTitle}
         </h1>
         {topic?.title_de && topic.title_de !== topicTitle && (
-          <p class="mt-2 font-display text-xl text-graphite" lang="de">{topic.title_de}</p>
+          <p class="mt-2 font-display text-xl text-graphite" lang="de" data-german-name>{topic.title_de}</p>
         )}
 
         {seoExtra?.snippetIntro && (
@@ -307,11 +318,6 @@ const courseOffer = station?.status === 'ticket'
             {seoExtra.snippetIntro}
           </p>
         )}
-
-        <nav class="mt-5 flex flex-wrap gap-3" aria-label="Use this lesson">
-          <a href="#practice" class="dm-key dm-key-siegel">Practise this topic</a>
-          <a href={xrayHref} rel={xraySentence ? 'nofollow' : undefined} class="dm-key dm-key-ghost">Explore a sentence in X-Ray</a>
-        </nav>
       </div>
     </header>
 
@@ -319,10 +325,10 @@ const courseOffer = station?.status === 'ticket'
 
     <!-- Concise orientation before the long-form lesson. -->
     <section id="summary" class="reveal scroll-mt-24 rounded-xl border border-rule bg-white p-5 sm:p-6" aria-labelledby="summary-h">
-      <p class={`${CALLOUT_LABEL} text-siegel`}>Lesson at a glance</p>
+      <p class={`${LABEL} text-siegel-deep`}>Lesson at a glance</p>
       <h2 id="summary-h" class="sr-only">Summary</h2>
       <p class="mt-2 text-[1rem] leading-relaxed text-ink">{quickSummary}</p>
-      <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-data text-[0.75rem] text-graphite" aria-label="Lesson contents">
+      <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-graphite" aria-label="Lesson contents">
         {rules.length > 0 && <li>{rules.length} {rules.length === 1 ? 'rule' : 'rules'}</li>}
         {examples.length > 0 && <li>{examples.length} worked {examples.length === 1 ? 'example' : 'examples'}</li>}
         {exercises.length > 0 && <li>{exercises.length} interactive {exercises.length === 1 ? 'exercise' : 'exercises'}</li>}
@@ -334,12 +340,20 @@ const courseOffer = station?.status === 'ticket'
     </section>
 
     <nav class="reveal mb-12 mt-6 border-y border-rule py-4" aria-labelledby="contents-h">
-      <p id="contents-h" class={`${CALLOUT_LABEL} text-graphite`}>On this page</p>
-      <ul class="mt-2 flex flex-wrap gap-2">
+      <p id="contents-h" class={`${LABEL} text-graphite`}>On this page</p>
+      <ul class="-mx-3 mt-1 flex flex-wrap gap-x-1">
         {tocItems.map((item) => (
           <li><a href={item.href} class="inline-flex min-h-11 items-center rounded-pill px-3 py-2 text-sm font-bold text-siegel transition-colors hover:bg-siegel-wash hover:text-siegel-deep">{item.label}</a></li>
         ))}
       </ul>
+      {/* The rules by name where there is room. On a phone the folded rule cards are this list. */}
+      {rules.length > 1 && (
+        <ol class="mt-2 hidden gap-x-8 border-t border-rule pt-3 text-sm sm:grid sm:grid-cols-2">
+          {rules.map((rule, ri) => (
+            <li class="flex gap-2 py-1.5 leading-snug"><span class="w-5 flex-shrink-0 text-graphite">{ri + 1}</span><a href={`#rule-${ri + 1}`} class="min-w-0 font-semibold text-ink transition-colors hover:text-siegel-deep"><RichText text={rule.title_en} /></a></li>
+          ))}
+        </ol>
+      )}
     </nav>
 
     <!-- Introduction -->
@@ -354,7 +368,7 @@ const courseOffer = station?.status === 'ticket'
     {rules.length > 0 && (
       <section id="rules" class="dm-defer mb-12 scroll-mt-24">
         <h2 class={`reveal ${H2} mb-6`}>Rules & Explanations</h2>
-        <div class="space-y-6">
+        <div class="space-y-3 sm:space-y-6">
           {rules.map((rule, ri) => {
             // content may be a plain string, a parsed object, an array, or null
             const raw = rule.content;
@@ -377,16 +391,19 @@ const courseOffer = station?.status === 'ticket'
               || showColKeyInsight || showColMemoryTrick || mistakes.length > 0;
 
             return (
-              <div class={`dm-defer-card reveal overflow-hidden ${CARD_FLAT}`} style={`--rd:${(ri % 3) * 90}ms`}>
-                <div class="border-b border-rule bg-paper-sunk px-5 py-4">
-                  <h3 id={`rule-${ri + 1}`} class="font-display text-[1.125rem] font-semibold leading-snug"><RichText text={rule.title_en} /></h3>
-                  {rule.title_de && rule.title_de !== rule.title_en && (
-                    <p class="mt-0.5 text-sm text-graphite" lang="de"><RichText lang="de" text={rule.title_de} /></p>
-                  )}
-                </div>
+              <details open data-fold={ri >= OPEN_ON_PHONE ? 'phone' : undefined} class={`dm-defer-card reveal group overflow-hidden ${CARD_FLAT}`} style={`--rd:${(ri % 3) * 90}ms`}>
+                <summary class={`${FOLD_HEAD} bg-paper-sunk px-4 py-3.5 transition-colors hover:bg-siegel-wash sm:px-5 sm:py-4`}>
+                  <div class="min-w-0">
+                    <h3 id={`rule-${ri + 1}`} class="scroll-mt-28 font-display text-[1.125rem] font-semibold leading-snug"><RichText text={rule.title_en} /></h3>
+                    {rule.title_de && rule.title_de !== rule.title_en && (
+                      <p class="mt-0.5 text-sm text-graphite" lang="de" data-german-name><RichText lang="de" text={rule.title_de} /></p>
+                    )}
+                  </div>
+                  <span class="mt-0.5 flex-shrink-0 text-siegel" aria-hidden="true"><svg class="h-5 w-5 transition-transform duration-control group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></span>
+                </summary>
 
                 {showBody && (
-                <div class="bg-white px-5 py-4">
+                <div class="border-t border-rule bg-white px-4 py-4 sm:px-5">
                   {/* Introduction rule type — custom rich content fields */}
                   {isIntro && content && (
                     <div class="space-y-4">
@@ -401,7 +418,7 @@ const courseOffer = station?.status === 'ticket'
                       )}
                       {content.scenario_en && (
                         <div class="rounded-md border border-rule bg-paper-sunk p-3 text-sm text-ink">
-                          <span class={`${CALLOUT_LABEL} mb-1 block text-graphite`}>Why you need this</span>
+                          <span class={`${LABEL} mb-1 block text-graphite`}>Why you need this</span>
                           <RichText text={content.scenario_en} />
                         </div>
                       )}
@@ -412,14 +429,14 @@ const courseOffer = station?.status === 'ticket'
                             <p class="mt-0.5 text-sm italic text-graphite">{content.preview_example_en}</p>
                           )}
                           {content.preview_note_en && (
-                            <p class="mt-2 rounded-md bg-accent-aprikose-wash px-2 py-1 text-sm text-accent-aprikose-ink"><RichText text={content.preview_note_en} /></p>
+                            <p class="mt-2 rounded-md bg-siegel-wash px-2 py-1 text-sm text-ink"><RichText text={content.preview_note_en} /></p>
                           )}
                         </div>
                       )}
                       {content.why_it_matters_en && (
-                        <div class="flex items-start gap-3 rounded-md border border-rule bg-accent-aprikose-wash p-3">
-                          <span class="flex-shrink-0 text-lg" aria-hidden="true">💡</span>
-                          <p class="text-sm text-accent-aprikose-ink"><RichText text={content.why_it_matters_en} /></p>
+                        <div class="flex items-start gap-3 rounded-md border border-rule bg-siegel-wash p-3">
+                          <span class="mt-px flex-shrink-0 text-siegel-deep" aria-hidden="true"><Icon name="target" size={18} /></span>
+                          <p class="min-w-0 text-sm text-ink"><RichText text={content.why_it_matters_en} /></p>
                         </div>
                       )}
                     </div>
@@ -434,44 +451,44 @@ const courseOffer = station?.status === 'ticket'
 
                   {/* Key insight (column) */}
                   {showColKeyInsight && (
-                    <div class="mt-4 flex items-start gap-3 rounded-md border border-rule bg-accent-aprikose-wash p-3">
-                      <span class="flex-shrink-0 text-lg" aria-hidden="true">💡</span>
-                      <p class="text-sm font-medium text-accent-aprikose-ink"><RichText text={rule.key_insight_en} /></p>
+                    <div class="mt-4 flex items-start gap-3 rounded-md border border-rule bg-siegel-wash p-3">
+                      <span class="mt-px flex-shrink-0 text-siegel-deep" aria-hidden="true"><Icon name="target" size={18} /></span>
+                      <p class="min-w-0 text-sm font-semibold text-ink"><RichText text={rule.key_insight_en} /></p>
                     </div>
                   )}
 
                   {/* Memory trick (column) */}
                   {showColMemoryTrick && (
                     <div class="mt-3 flex items-start gap-3 rounded-md border border-rule bg-siegel-wash p-3">
-                      <span class="flex-shrink-0 text-lg" aria-hidden="true">🧠</span>
-                      <p class="text-sm text-siegel-deep"><RichText text={rule.memory_trick_en} /></p>
+                      <span class="mt-px flex-shrink-0 text-siegel-deep" aria-hidden="true"><Icon name="repeat" size={18} /></span>
+                      <p class="min-w-0 text-sm text-ink"><RichText text={rule.memory_trick_en} /></p>
                     </div>
                   )}
 
                   {/* Common mistakes — shape: {wrong, correct, explanation_en} or plain string */}
                   {mistakes.length > 0 && (
-                    <div class="mt-3 rounded-md border border-rule bg-accent-himbeer-wash p-3">
-                      <p class={`${CALLOUT_LABEL} mb-2 text-accent-himbeer-ink`}>Common Mistakes</p>
+                    <div class="mt-3 rounded-md border border-rule bg-paper-sunk p-3">
+                      <p class={`${LABEL} mb-2 text-graphite`}>Common Mistakes</p>
                       <ul class="space-y-3">
                         {mistakes.map((m) => (
                           <li class="text-sm text-ink">
                             {typeof m === 'string' ? (
                               <span class="flex items-start gap-2">
-                                <span class="mt-0.5 flex-shrink-0 font-bold text-accent-himbeer-ink">✗</span>
+                                <span class="w-3 flex-shrink-0 text-graphite">✗</span>
                                 <span>{m}</span>
                               </span>
                             ) : (
                               <div class="space-y-0.5">
                                 {m.wrong && (
                                   <p class="flex items-start gap-2">
-                                    <span class="flex-shrink-0 font-bold text-accent-himbeer-ink">✗</span>
-                                    <span class="text-accent-himbeer-ink line-through" lang={lineLang(m.wrong)}>{m.wrong}</span>
+                                    <span class="w-3 flex-shrink-0 text-graphite">✗</span>
+                                    <span class="text-ink line-through" lang={lineLang(m.wrong)}>{m.wrong}</span>
                                   </p>
                                 )}
                                 {m.correct && (
                                   <p class="flex items-start gap-2">
-                                    <span class="flex-shrink-0 font-bold text-accent-limette-ink">✓</span>
-                                    <span class="font-medium text-accent-limette-ink" lang={lineLang(m.correct)}>{m.correct}</span>
+                                    <span class="w-3 flex-shrink-0 font-bold text-siegel-deep">✓</span>
+                                    <span class="font-bold text-ink" lang={lineLang(m.correct)}>{m.correct}</span>
                                   </p>
                                 )}
                                 {m.explanation_en && (
@@ -486,7 +503,7 @@ const courseOffer = station?.status === 'ticket'
                   )}
                 </div>
                 )}
-              </div>
+              </details>
             );
           })}
         </div>
@@ -526,7 +543,7 @@ const courseOffer = station?.status === 'ticket'
 
             return (
               <div class={`dm-defer-card reveal overflow-hidden ${CARD_FLAT}`} style={`--rd:${(ei % 3) * 90}ms`}>
-                <div class="px-5 py-4">
+                <div class="px-4 py-4 sm:px-5">
                   <p id={`example-${ei + 1}`} class="mb-1 font-display text-xl font-semibold text-ink" lang="de">{ex.sentence_de}</p>
                   <p class="mb-2 text-sm italic text-graphite">{ex.sentence_en}</p>
 
@@ -546,21 +563,26 @@ const courseOffer = station?.status === 'ticket'
 
                   {/* Word breakdown table — flat (rule 3) */}
                   {breakdownRows && breakdownRows.length > 0 && (
-                    <div class="mt-4 overflow-x-auto">
+                    <details open data-fold={ei > 0 ? 'phone' : undefined} class="group mt-2 border-t border-rule">
+                      <summary class={`${FOLD_HEAD} min-h-11 !items-center text-sm font-bold text-ink`}>
+                        <span>Word by word</span>
+                        <span class="flex-shrink-0 text-siegel" aria-hidden="true"><svg class="h-5 w-5 transition-transform duration-control group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></span>
+                      </summary>
+                    <div class="overflow-x-auto">
                       <table class="w-full border-collapse text-left text-sm" aria-labelledby={`example-${ei + 1}`}>
                         <thead>
                           <tr class="border-b border-ink bg-paper-sunk">
-                            <th class={`px-3 py-2 ${CALLOUT_LABEL} text-graphite`}>Word</th>
-                            <th class={`px-3 py-2 ${CALLOUT_LABEL} text-graphite`}>Meaning</th>
+                            <th class={`px-3 py-2 ${LABEL} text-graphite`}>Word</th>
+                            <th class={`px-3 py-2 ${LABEL} text-graphite`}>Meaning</th>
                             {breakdownRows.some((r) => r.role) && (
-                              <th class={`px-3 py-2 ${CALLOUT_LABEL} text-graphite`}>Function</th>
+                              <th class={`px-3 py-2 ${LABEL} text-graphite`}>Function</th>
                             )}
                           </tr>
                         </thead>
                         <tbody>
                           {breakdownRows.map((w) => (
                             <tr class="border-b border-rule">
-                              <td class="px-3 py-2 font-accent font-medium text-ink" lang="de">{w.word}</td>
+                              <td class="px-3 py-2 font-bold text-ink" lang="de">{w.word}</td>
                               <td class="px-3 py-2 italic text-graphite">{w.meaning}</td>
                               {breakdownRows.some((r) => r.role) && (
                                 <td class="px-3 py-2 text-graphite">{w.role ?? '—'}</td>
@@ -570,6 +592,7 @@ const courseOffer = station?.status === 'ticket'
                         </tbody>
                       </table>
                     </div>
+                    </details>
                   )}
                 </div>
               </div>
@@ -578,13 +601,31 @@ const courseOffer = station?.status === 'ticket'
         </div>
       </section>
     )}
+    <script is:inline>
+      // Folds the later rules and word lists on a phone, before they are painted. A link to a rule,
+      // and printing the page, opens them again.
+      (function () {
+        var phone = window.matchMedia('(max-width: 639px)').matches;
+        var folds = document.querySelectorAll('details[data-fold]');
+        function openTarget() {
+          var id = decodeURIComponent(window.location.hash.slice(1));
+          var target = id && document.getElementById(id);
+          var card = target && target.closest('details');
+          if (card) card.open = true;
+        }
+        if (phone) for (var i = 0; i < folds.length; i++) folds[i].open = false;
+        openTarget();
+        window.addEventListener('hashchange', openTarget);
+        window.addEventListener('beforeprint', function () { for (var i = 0; i < folds.length; i++) folds[i].open = true; });
+      })();
+    </script>
 
     <!-- Exercises (React island — lazy loaded on scroll into view) -->
     {exercises.length > 0 && (
       <section id="practice" class="dm-defer mb-12 scroll-mt-24">
         <h2 class={`reveal ${H2} mb-2`}>Practice Exercises</h2>
-        <p class="reveal mb-5 font-data text-[0.8125rem] text-graphite" style="--rd:80ms">{exercises.length} interactive {exercises.length === 1 ? 'exercise' : 'exercises'}</p>
-        <div class={`reveal p-6 ${CARD_FLAT}`} style="--rd:160ms">
+        <p class="reveal mb-5 text-sm text-graphite" style="--rd:80ms">{exercises.length} interactive {exercises.length === 1 ? 'exercise' : 'exercises'}</p>
+        <div class={`reveal p-4 sm:p-6 ${CARD_FLAT}`} style="--rd:160ms">
           <ExercisePlayer
             exercises={exercises}
             topicId={topic.id}
@@ -601,7 +642,7 @@ const courseOffer = station?.status === 'ticket'
             <ol class="mt-3 space-y-4">
               {previewExercises.map((q, qi) => (
                 <li data-static-exercise>
-                  <p class="font-display text-[1.0625rem] font-semibold leading-snug text-ink"><span class="font-data text-[0.8125rem] text-graphite">{qi + 1}.</span> <span lang={q.german ? 'de' : undefined}>{q.prompt}</span></p>
+                  <p class="font-display text-[1.0625rem] font-semibold leading-snug text-ink"><span class="font-body text-sm text-graphite">{qi + 1}.</span> <span lang={q.german ? 'de' : undefined}>{q.prompt}</span></p>
                   {q.translation && <p class="mt-1 text-sm italic text-graphite">{q.translation}</p>}
                   {q.options.length > 0 && (
                     <ul class="mt-2 flex flex-wrap gap-2" aria-label="Options">
@@ -621,10 +662,10 @@ const courseOffer = station?.status === 'ticket'
          after the exercises are finished. -->
     <section class="dm-defer mb-12">
       <!-- Score recap (revealed once the exercises are completed; the script adds
-           the limette pass tone or the aprikose "keep going" tone — never colour alone) -->
+           the quiet tone for a pass; the words say which — never colour alone) -->
       <div id="momentum-score" class="mb-4 hidden rounded-xl border border-rule bg-paper-sunk px-5 py-4 text-center">
         <p class="text-sm font-semibold">
-          You got <span id="momentum-score-val" class="font-data font-bold"></span> on this topic's exercises.
+          You got <span id="momentum-score-val" class="font-bold"></span> on this topic's exercises.
         </p>
         <p id="momentum-score-note" class="mt-0.5 text-sm"></p>
       </div>
@@ -637,7 +678,7 @@ const courseOffer = station?.status === 'ticket'
                 href={`/grammar/${nextGlobal.sub_level}/${nextGlobal.slug}/`}
                 class={`group block p-6 ${CARD_INTERACTIVE}`}
               >
-                <p class="mb-2 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel" data-atropos-offset="3">Next up</p>
+                <p class={`mb-2 ${LABEL} text-siegel-deep`} data-atropos-offset="3">Next topic</p>
                 <div class="flex items-center gap-4">
                   <div class="min-w-0 flex-1">
                     <p class="font-display text-xl font-semibold leading-snug text-ink transition-colors group-hover:text-siegel-deep sm:text-2xl" data-atropos-offset="5">
@@ -659,8 +700,8 @@ const courseOffer = station?.status === 'ticket'
           </div>
         </div>
       ) : (
-        <div class="reveal rounded-xl border border-rule bg-accent-limette-wash p-6 text-center">
-          <p class="font-display text-xl font-semibold text-ink">🏆 That's the last topic — you've reached the end of the path.</p>
+        <div class="reveal rounded-xl border border-rule bg-siegel-wash p-6 text-center">
+          <p class="font-display text-xl font-semibold text-ink">That's the last topic — you've reached the end of the path.</p>
           <p class="mt-1 text-sm text-graphite">Revisit any topic to keep it sharp.</p>
         </div>
       )}
@@ -672,11 +713,12 @@ const courseOffer = station?.status === 'ticket'
       </div>
     </section>
 
-    <!-- The level's course — a flat card: reference to an offer, not a second shimmer -->
+    <!-- One next step that fits the level: first what is free, then the course with today's price.
+         The account offer is one line below it; it used to be the loudest button of the page. -->
     {courseOffer && (
-      <section class={`dm-defer reveal mb-12 p-6 ${CARD_FLAT}`} aria-labelledby="course-offer-h">
-        <p class={`${CALLOUT_LABEL} text-siegel`}>Level course</p>
-        <h2 id="course-offer-h" class="mt-2 font-display text-[1.375rem] font-semibold leading-tight tracking-[-0.018em] text-ink">
+      <section class="dm-defer reveal mb-12 rounded-xl border border-rule bg-siegel-wash p-5 sm:p-6" aria-labelledby="course-offer-h">
+        <p class={`${LABEL} text-siegel-deep`}>Your next step</p>
+        <h2 id="course-offer-h" class="mt-1 font-display text-[1.5rem] font-semibold leading-tight tracking-[-0.018em] text-ink">
           Part of the {courseOffer.code} course
         </h2>
         <p class="mt-2 text-[0.9375rem] leading-relaxed text-graphite">
@@ -685,30 +727,20 @@ const courseOffer = station?.status === 'ticket'
             <Fragment> This topic is practised in lesson {courseLektion.nr} (<span lang="de">{courseLektion.title}</span>).</Fragment>
           )}
         </p>
-        <p class="mt-2 font-data text-[0.8125rem] text-graphite">{courseOffer.terms}</p>
-        <a href={courseOffer.href} class={`mt-5 ${BTN_SECONDARY}`}>See the {courseOffer.code} course</a>
+        <div class="mt-4 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap [&_[data-free-part]_p]:mt-2">
+          {offerFreeCourse && (
+            <a href={onsiteHref('freeCourse', 'grammar', slug)} class="c4-button">Try {FREE_LEVEL_LABEL} lesson 1 free</a>
+          )}
+          {freePart && <FreePart level={level} surface="grammar" solid />}
+          <a href={courseOffer.href} class="c4-button c4-button-outline">See the {courseOffer.code} course</a>
+        </div>
+        <p class="mt-4 text-sm text-ink"><CoursePrice level={level} /></p>
+        <p class="mt-1 text-sm text-graphite">{courseOffer.terms}</p>
       </section>
     )}
-
-    <!-- Upgrade CTA — the page's promotional shimmer action -->
-    <section class="dm-defer reveal relative mb-12 overflow-hidden rounded-xl border border-rule bg-paper-sunk p-6 text-center sm:p-8">
-      <div class="relative">
-        <p class="font-display text-[1.375rem] font-semibold leading-tight tracking-[-0.018em] sm:text-[1.75rem]">
-          Grammar is just the beginning
-        </p>
-        <p class="mx-auto mt-2 mb-6 max-w-md text-[0.9375rem] leading-relaxed text-graphite">
-          Practise {topicTitle} in real conversations with your AI language partner.
-        </p>
-        <div class="flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <a href={onsiteHref('signup', 'grammar', slug)} class={BTN_PRIMARY}>
-            <span class="relative z-10">Create a free account — {TRIAL_DAYS} days of AI Practice included</span>
-          </a>
-          {offerFreeCourse && (
-            <a href={onsiteHref('freeCourse', 'grammar', slug)} class={BTN_SECONDARY}>Try {FREE_LEVEL_LABEL} lesson 1 free</a>
-          )}
-        </div>
-      </div>
-    </section>
+    <p class="reveal mb-12 text-sm text-graphite">
+      <a href={onsiteHref('signup', 'grammar', slug)} class="inline-flex min-h-11 items-center font-bold text-siegel transition-colors hover:text-siegel-deep">Create a free account — {TRIAL_DAYS} days of AI Practice included</a>
+    </p>
 
     <!-- Related Topics -->
     {relatedTopics.length > 0 && (
@@ -748,7 +780,7 @@ const courseOffer = station?.status === 'ticket'
             <details class={`dm-defer-card reveal group overflow-hidden ${CARD_FLAT}`} style={`--rd:${(i % 4) * 70}ms`}>
               <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-semibold text-ink transition-colors hover:bg-paper-sunk">
                 <span>{q}</span>
-                <span class="flex-shrink-0 text-siegel transition-transform group-open:rotate-180" aria-hidden="true">▾</span>
+                <span class="flex-shrink-0 text-siegel" aria-hidden="true"><svg class="h-5 w-5 transition-transform duration-control group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></span>
               </summary>
               <p class="px-5 pb-5 pt-1 text-sm leading-relaxed text-graphite">{a}</p>
             </details>
@@ -768,7 +800,7 @@ const courseOffer = station?.status === 'ticket'
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
           </svg>
           <div class="min-w-0">
-            <p class="mb-0.5 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">Previous</p>
+            <p class={`mb-0.5 ${LABEL} text-graphite`}>Previous</p>
             <p class="truncate text-sm font-bold text-ink">{prev?.title_en ?? prev?.slug}</p>
           </div>
         </a>
@@ -782,7 +814,7 @@ const courseOffer = station?.status === 'ticket'
           class={`group ml-auto flex max-w-[45%] items-center gap-2 px-4 py-3 text-right ${CARD_INTERACTIVE}`}
         >
           <div class="min-w-0">
-            <p class="mb-0.5 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">Next</p>
+            <p class={`mb-0.5 ${LABEL} text-graphite`}>Next</p>
             <p class="truncate text-sm font-bold text-ink">{next?.title_en ?? next?.slug}</p>
           </div>
           <svg class="h-4 w-4 flex-shrink-0 text-siegel transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -821,9 +853,9 @@ const courseOffer = station?.status === 'ticket'
           ? "Nice — that's a pass. Keep the momentum going below."
           : 'Review the rules above, then try again anytime. Next topic is ready when you are.';
       }
-      // Pass = limette, keep-going = aprikose (semantic tokens; the words above carry the meaning)
-      box.classList.remove('bg-paper-sunk');
-      box.classList.add(pass ? 'bg-accent-limette-wash' : 'bg-accent-aprikose-wash', pass ? 'text-accent-limette-ink' : 'text-accent-aprikose-ink');
+      // A pass gets the site's quiet green, a weaker run stays neutral; the words carry the meaning.
+      box.classList.toggle('bg-paper-sunk', !pass);
+      box.classList.toggle('bg-siegel-wash', pass);
       box.classList.remove('hidden');
     });
   </script>
