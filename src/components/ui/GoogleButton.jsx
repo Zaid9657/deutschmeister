@@ -39,7 +39,7 @@ export default function GoogleButton({ onStart }) {
       {error && <p role="alert" className="mt-2 text-sm font-semibold text-coral-accessible">{error}</p>}
       <div className="mt-5 flex items-center gap-3 text-graphite" aria-hidden="true">
         <span className="h-px flex-1 bg-rule" />
-        <span className="font-data text-[0.6875rem] tracking-[0.02em]">{say('or with your email', 'oder mit Ihrer E-Mail-Adresse')}</span>
+        <span className="text-[0.8125rem] font-semibold">{say('or with your email', 'oder mit Ihrer E-Mail-Adresse')}</span>
         <span className="h-px flex-1 bg-rule" />
       </div>
     </div>

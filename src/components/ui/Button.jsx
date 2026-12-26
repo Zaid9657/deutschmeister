@@ -1,10 +1,13 @@
 import { forwardRef } from 'react';
 import { Link } from 'react-router-dom';
 
-/** Shared action control. Flat surfaces, explicit borders, and transform-only press feedback. */
+/**
+ * Shared action control, the twin of `.c4-button` on the static pages: a pill, weight 800, 16 px, flat, with a
+ * transform-only press. A visitor who goes from the course page into the app meets the same button.
+ */
 
 const BASE =
-  'inline-flex items-center justify-center gap-2 rounded-clay min-h-11 px-5 py-2.5 text-sm font-bold ' +
+  'inline-flex items-center justify-center gap-2 rounded-pill min-h-11 font-extrabold leading-tight ' +
   'transition-transform duration-feedback ease-out-strong select-none ' +
   'disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:translate-y-0';
 
@@ -26,32 +29,27 @@ const VARIANTS = {
   ghostNacht: 'border-[1.5px] border-nacht-rule bg-transparent text-nacht-text hover:border-linie',
 };
 
-// `shape="pill"`: the chrome's keys (the Astro bar's `dm-key` is a pill).
-// Swapped IN the base string rather than appended as a class: rounded-pill and
-// rounded-clay are both single-property utilities, and which one wins is decided
-// by their order in the emitted CSS, never by their order in className. Today
-// pill happens to be emitted after clay, so an appended class worked by luck of
-// ordering; the same trap is why `size="sm"` loses its padding to BASE's px-5
-// py-2.5 (checked against dist/ on 2026-10-04).
+// Another shape is swapped IN the base string rather than appended as a class: two radius utilities on one
+// element are decided by their order in the emitted CSS, never by their order in className. For the same
+// reason the padding and the type size live in SIZES only, never in BASE.
 const SHAPES = { circle: 'rounded-full', clay: 'rounded-xl', pill: 'rounded-pill' };
 
 const SIZES = {
-  sm: 'px-3.5 py-1.5 text-[0.8125rem]',
-  md: '', // BASE already carries the default
+  sm: 'px-4 py-2 text-[0.875rem]',
+  md: 'px-5 py-2.5 text-base',
   lg: 'px-7 py-3.5 text-base',
 };
 
 const Button = forwardRef(function Button(
-  { variant = 'primary', size = 'md', shape = 'clay', shimmer = false, to, href, type = 'button', className = '', children, ...rest },
+  { variant = 'primary', size = 'md', shape = 'pill', shimmer: _shimmer, to, href, type = 'button', className = '', children, ...rest },
   ref,
 ) {
-  // `shimmer`: the periodic highlight sweep (index.css .btn-shimmer) — for
-  // the ONE primary action on a screen, never on every button.
+  // `shimmer` marks the one main action of a screen. It used to draw a gloss that swept over the button; the
+  // static pages never had it and it is gone (2026-12-26). The prop stays accepted, and must not reach the DOM.
   const classes = [
-    BASE.replace('rounded-clay', SHAPES[shape] ?? SHAPES.clay),
+    BASE.replace('rounded-pill', SHAPES[shape] ?? SHAPES.pill),
     VARIANTS[variant] ?? VARIANTS.primary,
-    SIZES[size] ?? '',
-    shimmer ? 'btn-shimmer relative overflow-hidden' : '',
+    SIZES[size] ?? SIZES.md,
     className,
   ]
     .filter(Boolean)
