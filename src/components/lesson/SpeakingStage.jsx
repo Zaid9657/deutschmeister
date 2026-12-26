@@ -1,4 +1,6 @@
 import { TaskArabicHelp } from './ArabicHelp.jsx';
+import FreeAccountNote from './FreeAccountNote.jsx';
+import { useAuth } from '../../contexts/AuthContext';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Mic, SkipForward } from 'lucide-react';
 import Button from '../ui/Button.jsx';
@@ -52,6 +54,9 @@ export default function SpeakingStage({ stage, level, code, lektion, onBack, onD
   // with the run is said under its line (ReadAloudLine starts idle — it keeps no history).
   const [recordedNow, setRecordedNow] = useState(() => new Set());
   const [lang] = useLessonLang();
+  // Signed out: both halves say what they need before anything is tapped, each once, with one way to the account.
+  const { user, loading: authLoading } = useAuth();
+  const visitor = !authLoading && !user;
   const lines = stage.readAloud || [];
   const open = stage.open;
   const allDone = lines.every((l) => results[l.index] !== undefined);
@@ -121,6 +126,7 @@ export default function SpeakingStage({ stage, level, code, lektion, onBack, onD
         ) : null
       }
     >
+      {visitor && lines.length > 0 && <FreeAccountNote door="readaloud" lektionId={lektion.id} className="mb-4" />}
       <ul className="space-y-3">
         {lines.map((l) => (
           <li key={`read-${l.index}`}>
@@ -130,6 +136,7 @@ export default function SpeakingStage({ stage, level, code, lektion, onBack, onD
               text={l.de}
               speaker={l.speaker}
               keepVoice
+              accountNote={false}
               onResult={(result) => recordResult(l.index, result)}
             />
             {results[l.index] && !recordedNow.has(l.index) && (
@@ -155,14 +162,18 @@ export default function SpeakingStage({ stage, level, code, lektion, onBack, onD
           <p className="mt-3 text-[1.0625rem] font-semibold text-ink" lang="de">{open.promptDe}</p>
           {lang !== 'de' && open.promptEn && <p className="mt-1 text-[0.9375rem] leading-relaxed text-graphite">{open.promptEn}</p>}
           <TaskArabicHelp taskEn={open.promptEn} />
-          <p className="mt-2 text-[0.875rem] text-graphite">
-            {t('speaking.coachLead', lang)}
-          </p>
-          <div className="mt-4">
-            <Button onClick={goSpeak} variant="secondary">
-              <Mic className="h-4 w-4" aria-hidden="true" /> {t('speaking.speakFree', lang)}
-            </Button>
-          </div>
+          {visitor ? <FreeAccountNote door="speaking" lektionId={lektion.id} className="mt-3 border-t border-rule pt-3" /> : (
+            <>
+              <p className="mt-2 text-[0.875rem] text-graphite">
+                {t('speaking.coachLead', lang)}
+              </p>
+              <div className="mt-4">
+                <Button onClick={goSpeak} variant="secondary">
+                  <Mic className="h-4 w-4" aria-hidden="true" /> {t('speaking.speakFree', lang)}
+                </Button>
+              </div>
+            </>
+          )}
         </Card>
       )}
     </StageShell>

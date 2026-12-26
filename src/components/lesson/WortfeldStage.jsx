@@ -8,6 +8,7 @@ import GuideOtter from '../illustrations/GuideOtter.jsx';
 import { AudioFailureNotice, SoundIcon } from './PlayButton.jsx';
 import { audioFor, paceFor, playRecordingChecked, speakGermanChecked } from '../../lib/lesson/speech.js';
 import { usePlayback } from '../../lib/lesson/usePlayback.js';
+import { uiLanguage } from '../../lib/uiLanguage.js';
 import { t, useLessonLang } from '../../lib/lesson/strings.js';
 import { WORTFELD_ICONS, WORTFELD_ICON_FALLBACK } from '../../data/curricula/meta.js';
 import { CURRICULA } from '../../data/curricula/index.js';
@@ -81,6 +82,7 @@ function WordCard({ w, lang, flipped, onToggle, onListen, sound = 'idle', line, 
   const english = w.en || (w.db && w.db.english) || '';
   const Icon = iconFor(w.word || w.de);
   const german = memory ? flipped : !flipped;
+  // On the Arabic page an open meaning names itself: the page's replacer turns the word on the card, not a joined label.
   const label = memory ? (flipped ? t('wortfeld.flipHint', lang, { word: spoken, en: english }) : english) : (flipped ? t('wortfeld.flipHint', lang, { word: spoken, en: english }) : spoken);
 
   return (
@@ -89,7 +91,7 @@ function WordCard({ w, lang, flipped, onToggle, onListen, sound = 'idle', line, 
         type="button"
         onClick={onToggle}
         aria-pressed={flipped}
-        aria-label={label}
+        aria-label={uiLanguage(lang) === 'ar' && !german ? undefined : label}
         className="flex min-h-11 w-full flex-1 flex-col items-center gap-2 rounded-clay outline-none focus-visible:ring-2 focus-visible:ring-siegel"
       >
         <span
@@ -101,7 +103,7 @@ function WordCard({ w, lang, flipped, onToggle, onListen, sound = 'idle', line, 
 
         {!german ? (
           <>
-            <Chip tone="quiet">{t('wortfeld.en', lang)}</Chip>
+            <Chip tone="quiet">{uiLanguage(lang) === 'ar' ? 'المعنى' : t('wortfeld.en', lang)}</Chip>
             <p className="text-[0.9375rem] leading-snug text-ink">{english}</p>
           </>
         ) : (

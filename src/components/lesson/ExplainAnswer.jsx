@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getAuthHeaders } from '../../utils/supabase';
 import { t } from '../../lib/lesson/strings.js';
+import FreeAccountNote from './FreeAccountNote.jsx';
 
 /**
  * The "Erklär mir das" answer under a missed practice item (plan P5).
@@ -13,13 +14,16 @@ import { t } from '../../lib/lesson/strings.js';
  * paragraph box the text would appear in — the box is the only thing that
  * appears, so nothing below it moves twice. `lang` travels to the function,
  * which answers in English or German (both grounded in the same rule card).
+ *
+ * `visitor`: nobody is signed in, so nothing is asked and the note about the free account stands here at once.
  */
 const BOX = 'mt-3 rounded-clay bg-paper-sunk p-3 text-[0.875rem] leading-relaxed text-graphite';
 
-export default function ExplainAnswer({ item, expected, userAnswer, level, lektionId, lang = 'en' }) {
+export default function ExplainAnswer({ item, expected, userAnswer, level, lektionId, lang = 'en', visitor = false }) {
   const [state, setState] = useState({ status: 'loading' });
 
   useEffect(() => {
+    if (visitor) return undefined;
     let alive = true;
     const run = async () => {
       const auth = await getAuthHeaders();
@@ -56,13 +60,15 @@ export default function ExplainAnswer({ item, expected, userAnswer, level, lekti
     };
     run();
     return () => { alive = false; };
-  }, [item.id, item.topic, item.questionDe, item.answer, expected, userAnswer, level, lektionId, lang]);
+  }, [item.id, item.topic, item.questionDe, item.answer, expected, userAnswer, level, lektionId, lang, visitor]);
+
+  if (visitor) return <FreeAccountNote door="explain" lektionId={lektionId} />;
 
   if (state.status === 'loading') {
     return <p className={BOX} role="status" aria-live="polite">{t('explain.loading', lang)}</p>;
   }
   if (state.status === 'anon') {
-    return <p className={BOX} role="status" aria-live="polite">{t('explain.anon', lang)}</p>;
+    return <div className={BOX} role="status" aria-live="polite"><FreeAccountNote door="explain" lektionId={lektionId} /></div>;
   }
   if (state.status === 'limit') {
     return (

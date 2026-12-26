@@ -6,14 +6,13 @@ import { GlossLine } from './DialogStage.jsx';
 import PlayButton from './PlayButton.jsx';
 import PlayLines from './PlayLines.jsx';
 import ReadAloudLine from './ReadAloudLine.jsx';
-import LangToggle from './LangToggle.jsx';
 import CommandHelp from './CommandHelp.jsx';
 import { FeedbackArabicHelp } from './ArabicHelp.jsx';
 import { buildLexicon, parseLektionId } from '../../lib/lesson/gloss.js';
 import CheckedChoice from './CheckedChoice.jsx';
 import { SCENE_PHASES } from '../../lib/lesson/buildGuided.js';
 import { sayText } from '../../lib/lesson/scene.js';
-import { speechLine, t, useLessonLang } from '../../lib/lesson/strings.js';
+import { partEyebrow, speechLine, t, useLessonLang } from '../../lib/lesson/strings.js';
 
 /** A checked response between every 2–3 lines. Position is owned/saved by the player. */
 export default function SceneStage({ stage, lektionId, itemIndex, onItemChange, results, onSayResult, onResult, onBack, onDone, names = {}, onNamesChange }) {
@@ -46,10 +45,10 @@ export default function SceneStage({ stage, lektionId, itemIndex, onItemChange, 
 
   return (
     <section className="text-nacht-text">
-      <SituationScene lektionId={lektionId} className="w-full rounded-3xl border border-rule object-cover" />
-      <div className="my-3 flex items-center justify-between gap-3"><p className="font-data text-xs text-nacht-muted">{t('scene.chunk', lang, { n: index + 1, total: stage.chunks.length })}</p><LangToggle /></div>
+      <SituationScene lektionId={lektionId} className={`${phase === 'meaning' ? 'max-h-[18svh]' : 'max-h-[32svh]'} w-full rounded-3xl border border-rule object-cover object-[50%_25%]`} />
+      <p className="my-3 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel-deep">{partEyebrow(stage.part, t('scene.chunk', lang, { n: index + 1, total: stage.chunks.length }), lang)}</p>
       <CommandHelp stage={stage} />
-      <FeedbackArabicHelp keys={['scene.hear', 'scene.playAll', 'audio.stop', 'scene.meaning', 'scene.say', 'scene.name', 'scene.surname', 'scene.enterName']} />
+      <FeedbackArabicHelp keys={['scene.hear', 'scene.playAll', 'scene.meaning', 'scene.say', 'scene.name', 'scene.surname', 'scene.enterName']} />
       {phase === 'hear' && <h1 className="mb-3 font-display text-2xl font-semibold text-siegel">{t('scene.hear', lang)}</h1>}
       {phase === 'hear' && <PlayLines key={index} lektionId={lektionId} lines={chunk.lines} onLine={setHeardNow} />}
       {shown.length > 0 && <ol className="space-y-3">
@@ -63,7 +62,7 @@ export default function SceneStage({ stage, lektionId, itemIndex, onItemChange, 
           </Card>
         </li>)}
       </ol>}
-      {phase === 'meaning' && <CheckedChoice translations={arabic ? chunk.lines : null} hintFirst key={chunk.meaning.id} item={chunk.meaning} lang={lang} onResult={onResult} onNext={next} />}
+      {phase === 'meaning' && <CheckedChoice translations={arabic ? chunk.lines : null} hintFirst startsHere key={chunk.meaning.id} item={chunk.meaning} lang={lang} onResult={onResult} onNext={next} />}
       {phase === 'say' && <div className="mt-5">
         <h1 className="mb-4 font-display text-3xl font-semibold text-siegel">{t('scene.say', lang)}</h1>
         {chunk.say.ownName && <label className="mb-4 block text-sm font-semibold text-nacht-text">
@@ -72,9 +71,10 @@ export default function SceneStage({ stage, lektionId, itemIndex, onItemChange, 
         </label>}
         {spoken ? <ReadAloudLine key={`${index}:${spoken}`} guided lektionId={lektionId} lineKey={`scene-${index + 1}-say`} text={spoken} keepVoice onResult={(r) => onSayResult(index, r)} /> : <Card className="p-5"><p>{t('scene.enterName', lang)}</p></Card>}
         {done && <p className="mt-3 text-sm font-bold" role="status">{results[index].usedMic && typeof results[index].pct === 'number' ? speechLine(results[index].pct, lang) : t('speaking.said', lang)}</p>}
-        <Button variant="coral" className="mt-5 w-full" disabled={!done} onClick={next}>{t('action.next', lang)}</Button>
+        {done && index > 0 && index + 1 === stage.chunks.length && <p className="mt-3 text-sm text-graphite" data-scenes-done>{t('scene.allDone', lang, { total: stage.chunks.length })}</p>}
+        <div className="dm-action-row mt-5"><Button className="w-full" disabled={!done} onClick={next}>{t('action.next', lang)}</Button></div>
       </div>}
-      {phase === 'hear' && <Button variant="coral" className="mt-5 w-full" onClick={next}>{t('scene.meaning', lang)}</Button>}
+      {phase === 'hear' && <div className="dm-action-row mt-5"><Button className="w-full" onClick={next}>{t('scene.meaning', lang)}</Button></div>}
       {back && <button type="button" className="mt-4 min-h-11 text-sm font-bold text-graphite" onClick={back}>{t('shell.back', lang)}</button>}
     </section>
   );

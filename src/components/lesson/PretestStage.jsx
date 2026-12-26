@@ -2,6 +2,7 @@ import { nameFromIntroduction } from '../../lib/lesson/scene.js';
 import { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import Card from '../ui/Card.jsx';
+import UmlautKeys from './UmlautKeys.jsx';
 import StageShell from './StageShell.jsx';
 import PlayButton from './PlayButton.jsx';
 import { normalizeAnswer } from '../../utils/answerMatch.js';
@@ -103,6 +104,7 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRe
           disabled={Boolean(checked)}
           className="mt-2 w-full resize-none rounded-clay border border-rule bg-white px-4 py-3 text-[1.0625rem] text-ink outline-none focus:border-siegel disabled:bg-paper-sunk"
         />
+        <UmlautKeys forId={`pretest-${step}`} value={value} onChange={(next) => setValues((v) => ({ ...v, [step]: next }))} disabled={Boolean(checked)} />
         <p role="status" className="mt-2 text-[0.875rem] font-bold text-siegel-deep">
           {checked && (checked.hit
             ? <span className="flex items-center gap-2"><Check className="h-4 w-4" aria-hidden="true" /> {t('pretest.first.done', lang)}</span>
@@ -163,6 +165,7 @@ function RetrievalPretest({ pretest, id, part, onBack, onDone }) {
           className="mt-2 w-full resize-none rounded-clay border border-rule bg-white px-4 py-3 text-[1.0625rem] text-ink outline-none focus:border-siegel disabled:bg-paper-sunk"
           placeholder={t('pretest.placeholder', lang)}
         />
+        <UmlautKeys forId="pretest-answer" value={value} onChange={setValue} disabled={revealed} hint={false} />
         <p className="mt-2 text-[0.8125rem] text-graphite">
           {t('pretest.note', lang)}
         </p>

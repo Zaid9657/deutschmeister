@@ -27,6 +27,9 @@ const VARIANTS = {
  * rule 2: energy is a wash, never a new interactive colour) — callers that
  * pass nothing keep today's plain paper look.
  *
+ * `primaryVariant="secondary"` is for the one screen whose main button stands in its content (the course offer on
+ * the recap): the way back is then the quiet one, so no screen has two filled buttons.
+ *
  * `part` is the stage's part of the Lektion (`stage.part`, set for every stage
  * by the player): the eyebrow then reads „Part 2 of 3 · Grammar“ — the one
  * numbering on every stage header (partEyebrow in strings.js).
@@ -42,6 +45,7 @@ export default function StageShell({
   onPrimary,
   primaryDisabled = false,
   primaryFirst = false,
+  primaryVariant = 'primary',
   secondary = null,
   variant = null,
   children,
@@ -52,7 +56,9 @@ export default function StageShell({
   const wash = VARIANTS[variant] || '';
   // Keep a single action in reading and keyboard order, even on long introductions.
   const actions = (
-    <footer className={`${primaryFirst ? 'mb-5' : 'mt-8'} flex flex-col gap-3 border-t border-rule pt-4 sm:flex-row sm:items-center sm:justify-between`}>
+    // Only a row with a usable main button stays above the cookie bar; a row with nothing but Back would lie over the
+    // stage's own Check or Submit button.
+    <footer className={`${onPrimary && !primaryDisabled ? 'dm-action-row ' : ''}${primaryFirst ? 'mb-5' : 'mt-8'} flex flex-col gap-3 border-t border-rule pt-4 sm:flex-row sm:items-center sm:justify-between`}>
       {onBack ? (
         <button
           type="button"
@@ -67,7 +73,7 @@ export default function StageShell({
       <div className="flex items-center gap-3 sm:justify-end">
         {secondary}
         {onPrimary && (
-          <Button onClick={onPrimary} size="lg" disabled={primaryDisabled} className="w-full sm:w-auto">
+          <Button onClick={onPrimary} size="lg" variant={primaryVariant} disabled={primaryDisabled} className="w-full sm:w-auto">
             {primaryLabel || t('action.next', lang)}
           </Button>
         )}
@@ -85,8 +91,8 @@ export default function StageShell({
             {arabicPrompt ? <span lang="de">{title}</span> : title}
           </h1>
         )}
-        {lead && arabicPrompt && <details className="dm-translation"><summary>عرض ترجمة السؤال</summary><p>{lead}</p></details>}
-        {lead && !arabicPrompt && <p className="mt-2 text-[0.9375rem] leading-relaxed text-graphite">{lead}</p>}
+        {/* The meaning of the first task stands open in Arabic, as it does in English (2026-12-26). */}
+        {lead && <p className="mt-2 text-[0.9375rem] leading-relaxed text-graphite">{lead}</p>}
         <CommandHelp stage={stage} />
       </header>
 

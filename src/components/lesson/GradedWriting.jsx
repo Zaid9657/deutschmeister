@@ -6,6 +6,8 @@ import { MAX_WRITING_POINTS } from '../../data/writingTasks';
 import { scoreWriting, countWords, formularText } from '../../lib/lesson/writing.js';
 import { westernDigits } from '../../lib/lesson/digits.js';
 import { WritingArabicHelp, FeedbackArabicHelp } from './ArabicHelp.jsx';
+import FreeAccountNote from './FreeAccountNote.jsx';
+import UmlautKeys from './UmlautKeys.jsx';
 import Button from '../ui/Button.jsx';
 import Card from '../ui/Card.jsx';
 import { t, useLessonLang } from '../../lib/lesson/strings.js';
@@ -70,6 +72,9 @@ const rowLabel = (c, lang) => {
   return c.key === 'anrede' || c.key === 'gruss' ? t(`writing.row.${c.key}`, lang) : c.label;
 };
 
+/** Of the rows, the three named by the site; every other name is German and is not to be translated (Arabic pages). */
+const CHROME_ROWS = ['length', 'anrede', 'gruss'];
+
 /** The Formcheck rows — live under the text, or as the fallback card after a submission without the KI. */
 function Checklist({ checks, mode, signedIn, lang }) {
   const aiLabelDe = mode === 'fallback' ? AI_ROW_LABEL.fallback : (signedIn ? AI_ROW_LABEL.live : AI_ROW_LABEL.liveSignedOut);
@@ -90,7 +95,7 @@ function Checklist({ checks, mode, signedIn, lang }) {
           return (
             <li key={c.key} className="flex items-start gap-2 text-[0.9375rem]">
               <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-graphite" aria-hidden="true" />
-              <span className="text-graphite">{c.label} — {aiLabel}</span>
+              <span className="text-graphite"><span lang="de">{c.label}</span> — {aiLabel}</span>
             </li>
           );
         }
@@ -102,7 +107,7 @@ function Checklist({ checks, mode, signedIn, lang }) {
               <X className="mt-0.5 h-4 w-4 shrink-0 text-accent-himbeer" aria-hidden="true" />
             )}
             <span className={c.ok ? 'text-ink' : 'text-graphite'}>
-              {rowLabel(c, lang)} — {t(c.ok ? 'writing.done' : 'writing.missing', lang)}
+              <span lang={CHROME_ROWS.includes(c.key) ? undefined : 'de'}>{rowLabel(c, lang)}</span> — {t(c.ok ? 'writing.done' : 'writing.missing', lang)}
             </span>
           </li>
         );
@@ -153,8 +158,8 @@ const NOT_SAVED = {
   en: 'Your assessment could not be saved — please note down the corrections.',
 };
 
-export default function GradedWriting({ task, lektionId = null, onResult, onPending, allowRevision = false, keepAssessed = false }) {
-  const { user } = useAuth();
+export default function GradedWriting({ task, lektionId = null, place = lektionId, onResult, onPending, allowRevision = false, keepAssessed = false }) {
+  const { user, loading: authLoading } = useAuth();
   const [lang] = useLessonLang();
   const isFormular = task?.kind === 'formular';
   const points = (isFormular ? task?.fields : task?.leitpunkte) || [];
@@ -267,7 +272,7 @@ export default function GradedWriting({ task, lektionId = null, onResult, onPend
   const submit = async () => {
     if (busy || !canSubmit) return;
     if (!user) {
-      finish(mechanicalResult(), t('writing.signInForAi', lang));
+      finish(mechanicalResult());
       return;
     }
     setBusy(true);
@@ -330,7 +335,7 @@ export default function GradedWriting({ task, lektionId = null, onResult, onPend
           <div className="space-y-3">
             {(task?.fields || []).map((field) => (
               <div key={field}>
-                <label htmlFor={`f-${field}`} className={FIELD_LABEL}>{field}</label>
+                <label htmlFor={`f-${field}`} className={FIELD_LABEL}><span lang="de">{field}</span></label>
                 <input
                   id={`f-${field}`}
                   type="text"
@@ -380,6 +385,7 @@ export default function GradedWriting({ task, lektionId = null, onResult, onPend
               onChange={(e) => setText(e.target.value)}
               className="mt-2 w-full resize-y rounded-clay border border-rule bg-white px-4 py-3 text-[1rem] leading-relaxed text-ink outline-none focus:border-siegel disabled:bg-paper-sunk"
             />
+            <UmlautKeys forId="writing-text" value={text} onChange={setText} disabled={done} hint={false} />
             <p className={`mt-2 font-data text-[0.75rem] ${inRange ? 'text-siegel-deep' : 'text-graphite'}`}>
               {count} {t(count === 1 ? 'writing.word' : 'writing.words', lang)} · {t('writing.target', lang, { min, max })}
             </p>
@@ -400,8 +406,9 @@ export default function GradedWriting({ task, lektionId = null, onResult, onPend
           </div>
         )}
 
+        {!done && !user && !authLoading && <FreeAccountNote door="writing" lektionId={place} className="mt-4 border-t border-rule pt-4" />}
         {!done && (
-          <div className="mt-4 flex justify-end">
+          <div className={`${canSubmit ? 'dm-action-row ' : ''}mt-4 flex justify-end`}>
             <Button onClick={submit} disabled={busy || !canSubmit}>
               {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <PenTool className="h-4 w-4" aria-hidden="true" />}
               {t(busy ? 'action.submitting' : 'action.submit', lang)}
@@ -521,8 +528,9 @@ export default function GradedWriting({ task, lektionId = null, onResult, onPend
               the KI did not run rather than that it is checking (DaF review #21, Minor 33). */}
           <Checklist checks={check.checks} mode="fallback" signedIn={!!user} lang={lang} />
           <p className="mt-4 text-[0.8125rem] leading-relaxed text-graphite">
-            {note || t('writing.fallbackPlain', lang)} {t(isFormular ? 'writing.fallbackNote.formular' : 'writing.fallbackNote', lang)}
+            {note || (user ? t('writing.fallbackPlain', lang) : '')} {t(isFormular ? 'writing.fallbackNote.formular' : 'writing.fallbackNote', lang)}
           </p>
+          {!user && <FreeAccountNote door="writing" lektionId={place} className="mt-4 border-t border-rule pt-4" />}
           <Button className="mt-4" variant="secondary" onClick={() => { safeRemove(assessedKeyOf(key)); setOutcome(null); setNote(null); }}>
             {t('writing.editRetry', lang)}
           </Button>

@@ -4,7 +4,7 @@ import StageShell from './StageShell.jsx';
 import OtterSays from '../illustrations/OtterSays.jsx';
 import CharacterAvatar from '../illustrations/CharacterAvatar.jsx';
 import SituationScene from '../illustrations/SituationScene.jsx';
-import { useLessonLang } from '../../lib/lesson/strings.js';
+import { t, useLessonLang } from '../../lib/lesson/strings.js';
 import { courseMetaFor, courseArtFor, lektionMinutesEstimate, lektionPartEstimate } from '../../data/curricula/meta.js';
 export { courseMetaFor } from '../../data/curricula/meta.js';
 import { courseHome } from '../../lib/courseFlow.js';
@@ -98,7 +98,7 @@ export function castFor(lektion, meta) {
   return seen;
 }
 
-export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(curriculum?.level), ready = true, onStart }) {
+export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(curriculum?.level), ready = true, freeDays = 0, onStart }) {
   const [lang] = useLessonLang();
   const de = lang === 'de';
   // An estimate from the Lektion's own step counts, labelled as one — never the 15-minute design target.
@@ -130,13 +130,15 @@ export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(c
         </div>
 
         {/* An illustrated scene gets room for its characters; the flat placeholder keeps its strip. */}
-        <SituationScene lektionId={lektion.id} className={`mb-4 w-full rounded-clay border border-rule object-cover ${quickStart ? 'max-h-[23svh]' : ''} ${courseArtFor(curriculum?.level)?.situations?.[lektion.id]?.src ? 'h-48 sm:h-64' : 'h-32 sm:h-40'}`} />
+        <SituationScene lektionId={lektion.id} className={`mb-4 w-full rounded-clay border border-rule object-cover object-[50%_25%] ${quickStart ? 'max-h-[23svh] sm:max-h-[32svh]' : ''} ${courseArtFor(curriculum?.level)?.situations?.[lektion.id]?.src ? 'h-48 sm:h-64' : 'h-32 sm:h-40'}`} />
 
         <StageShell stage={{ kind: 'intro' }}
           eyebrow={chapter ? ti('intro.chapter', lang, { nr: chapter.nr, title: chapterTitle }) : ti('intro.eyebrow', lang)}
           title={ti('intro.lektion', lang, { nr: lektion.nr, title: lektion.title })}
           lead={quickStart ? <>
             {situation}
+            {/* For a visitor at a free Lektion, said before Start (2026-12-26). `freeDays`: how long a run waits (runState.js). */}
+            {freeDays > 0 && <span className="mt-3 block text-sm font-bold text-ink" data-intro-free>{t('intro.free', lang, { days: freeDays })}</span>}
             <span className="mt-3 flex items-start gap-2 text-sm text-graphite">
               <Clock3 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               {ti('intro.parts', lang, lektionPartEstimate(lektion))}

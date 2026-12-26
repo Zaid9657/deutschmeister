@@ -12,6 +12,8 @@ import { recapReviewSchedule } from '../../lib/review/recapSchedule.js';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSubscription } from '../../contexts/SubscriptionContext';
 import { shouldShowLessonEndOffer } from '../../lib/course/lessonEndOffer.js';
+import { hasRecording } from '../../lib/listeningRecording.js';
+import { fittingExtra } from '../../lib/course/extraPractice.js';
 import CourseOfferCard from '../course/CourseOfferCard.jsx';
 import SaveProgressCard from '../course/SaveProgressCard.jsx';
 import { lessonDateFormat, t, useLessonLang } from '../../lib/lesson/strings.js';
@@ -86,50 +88,41 @@ export default function RecapStage({ checkShown = null, stage, accuracy, status,
     return () => { cancelled = true; };
   }, [user, lektion, level, sync]);
 
-  const listeningHref =
-    lektion?.links?.listeningExercise != null ? `/listening/${level}/${lektion.links.listeningExercise}` : null;
-
-  // readingOrder is `reading_lessons.order_index`, not the route's `:lessonId`
-  // (that is the DB row's uuid — see src/services/readingService.js), so the
-  // href needs one lookup. Fail-soft like every other service call here: no
-  // row, no error thrown, the link just stays hidden.
-  const [readingHref, setReadingHref] = useState(null);
+  // The two pieces the curriculum names for this Lektion, each by a lookup of its own row: only a piece whose level
+  // and length fit is recommended (extraPractice.js). Fail-soft like every other service call here: no row, no
+  // length or an error — nothing is recommended, and nothing breaks.
+  const [extras, setExtras] = useState({ listening: null, reading: null });
   useEffect(() => {
     let cancelled = false;
-    const order = lektion?.links?.readingOrder;
-    if (!level || order == null) {
-      setReadingHref(null);
-      return undefined;
-    }
-    supabase
-      .from('reading_lessons')
-      .select('id')
-      .eq('level', String(level).toLowerCase())
-      .eq('order_index', order)
-      .maybeSingle()
-      .then(({ data, error }) => {
-        if (cancelled) return;
-        if (error) {
-          console.error('[RecapStage] reading link lookup:', error.message);
-          setReadingHref(null);
-          return;
-        }
-        setReadingHref(data ? `/reading/${level}/${data.id}` : null);
-      });
-    return () => {
-      cancelled = true;
+    setExtras({ listening: null, reading: null });
+    const { listeningExercise, readingOrder } = lektion?.links || {};
+    const look = async (kind, query, kept = (rows) => rows) => {
+      const { data, error } = await query.limit(1);
+      if (error) { console.error(`[RecapStage] ${kind} lookup:`, error.message); return; }
+      const extra = fittingExtra({ kind, level, lektionNr: lektion.nr, row: kept(data || [])[0] || null });
+      if (!cancelled) setExtras((prev) => ({ ...prev, [kind]: extra }));
     };
+    if (level && listeningExercise != null) {
+      look('listening', supabase.from('listening_exercises').select('level, exercise_number, title, total_duration_seconds, status')
+        .ilike('level', level).eq('exercise_number', listeningExercise), (rows) => rows.filter(hasRecording)).catch(() => {});
+    }
+    if (level && readingOrder != null) {
+      look('reading', supabase.from('reading_lessons').select('id, level, title_de, estimated_reading_time, word_count')
+        .eq('level', String(level).toLowerCase()).eq('order_index', readingOrder)).catch(() => {});
+    }
+    return () => { cancelled = true; };
   }, [level, lektion]);
 
   // Same query shape SpeakingStage.jsx hands the player for the in-lesson
   // "open" speaking task: `/speaking/?level=<level>&mission=<missionOrder>` — with the slash,
   // because /speaking is a prerendered route (CLAUDE.md trailing-slash rule).
   const missionOrder = lektion?.sprechen?.open?.missionOrder;
-  const speakingHref = missionOrder != null ? `/speaking/?level=${encodeURIComponent(level)}&mission=${missionOrder}` : null;
+  // The speaking coach needs an account: a visitor is not sent to its door from here (SpeakingStage says so and offers it).
+  const speakingHref = user && missionOrder != null ? `/speaking/?level=${encodeURIComponent(level)}&mission=${missionOrder}` : null;
 
   // A guided Lektion has its own reading text in part 1, so it never says it has none.
   const noReading = Boolean(lektion) && lektion.links?.readingOrder == null && !lektion.guided?.read;
-  const hasGoDeeper = Boolean(lektion && (listeningHref || readingHref || speakingHref));
+  const hasGoDeeper = Boolean(lektion && (extras.listening || extras.reading || speakingHref));
 
 
   // Completion records practice. Only an individual final-check result shows an ability.
@@ -155,6 +148,7 @@ export default function RecapStage({ checkShown = null, stage, accuracy, status,
       title={t('stage.recap.title', lang)}
       primaryLabel={courseHomePrimary ? t('action.backToCourse', lang) : nextLabel || t('action.next', lang)}
       onPrimary={courseHomePrimary ? onCourseHome : onNext}
+      primaryVariant={courseHomePrimary ? 'secondary' : 'primary'}
     >
       <Card raised edge={status === 'gold' ? 'siegel' : 'paper'} className="p-6">
         <GuideOtter lektionId={lektion?.id} pose="satisfied" size={112} className="mx-auto mb-3 h-28 w-28" />
@@ -194,6 +188,8 @@ export default function RecapStage({ checkShown = null, stage, accuracy, status,
 
       {showOffer && <CourseOfferCard level={level} lektion={lektion} lang={lang} />}
 
+      {!user && level ? <SaveProgressCard level={level} /> : null}
+
       {/* The first and latest recording, kept only on this device (voiceKeep.js, founder 2026-11-18). */}
       {voices.first && voices.latest && (
         <Card className="mt-5 p-5">
@@ -214,8 +210,6 @@ export default function RecapStage({ checkShown = null, stage, accuracy, status,
           </p>
         </Card>
       )}
-
-      {!user && level ? <SaveProgressCard level={level} /> : null}
 
       <details className="mt-5 rounded-clay border border-rule bg-white">
         <summary className="flex min-h-11 cursor-pointer items-center px-5 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel-deep hover:text-ink">
@@ -272,20 +266,14 @@ export default function RecapStage({ checkShown = null, stage, accuracy, status,
             <div className="mt-5 border-t border-rule pt-4">
               <h3 className="font-display text-lg text-ink">{t('recap.goDeeper.title', lang)}</h3>
               <ul className="mt-3 space-y-2.5">
-                {listeningHref && (
-                  <li>
-                    <Link to={listeningHref} className="inline-flex items-center gap-1.5 text-sm font-bold text-siegel hover:text-siegel-deep">
-                      <Headphones className="h-4 w-4" aria-hidden="true" /> {t('recap.goDeeper.listening', lang)}
+                {[['listening', Headphones], ['reading', BookOpen]].map(([kind, Icon]) => extras[kind] && (
+                  <li key={kind} data-recap-extra={kind}>
+                    <Link to={extras[kind].href} className="inline-flex items-center gap-1.5 text-sm font-bold text-siegel hover:text-siegel-deep">
+                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{t(`recap.goDeeper.${kind}`, lang)}{extras[kind].title && <>: <span lang="de">{extras[kind].title}</span></>} · {t('recap.goDeeper.minutes', lang, { n: extras[kind].minutes })}</span>
                     </Link>
                   </li>
-                )}
-                {readingHref && (
-                  <li>
-                    <Link to={readingHref} className="inline-flex items-center gap-1.5 text-sm font-bold text-siegel hover:text-siegel-deep">
-                      <BookOpen className="h-4 w-4" aria-hidden="true" /> {t('recap.goDeeper.reading', lang)}
-                    </Link>
-                  </li>
-                )}
+                ))}
                 {speakingHref && (
                   <li>
                     <Link to={speakingHref} className="inline-flex items-center gap-1.5 text-sm font-bold text-siegel hover:text-siegel-deep">

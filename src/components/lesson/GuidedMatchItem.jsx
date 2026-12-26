@@ -17,13 +17,13 @@ export default function GuidedMatchItem({ item, index, total, part = null, onRes
     promptEn: `What does “${pair.de}” mean? Choose the meaning.`,
     // The English meaning is the task itself, so it stays English in Deutsch-Modus and says so to a screen reader.
     optionsLang: 'en',
-    options: optionOrder(item.pairs.map((p) => p.en), `${item.id}:${pairIndex}`), answer: pair.en, accepted: [pair.en],
+    options: optionOrder(item.pairs.map((p) => p.en), `${item.id}:${pairIndex}`), answer: pair.en, accepted: [pair.en], pair,
     explanationDe: `Das Wortpaar ist: ${pair.de} – ${pair.en}.`,
     explanationEn: `The word pair is: ${pair.de} – ${pair.en}.`,
   };
   return <div>
     <CommandHelp />
-    <h2 className="mb-4 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel-deep">{partEyebrow(part, t('stage.derived.eyebrow', lang, { n: index + 1, total }), lang)}</h2>
+    <h2 className="mb-4 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel-deep">{partEyebrow(part, t('stage.derived.eyebrow', lang, { n: index + 1, total }), lang)}{item.pairs.length > 1 ? ` · ${t('match.pairOf', lang, { n: pairIndex + 1, total: item.pairs.length })}` : ''}</h2>
     <CheckedChoice key={question.id} item={question} lang={lang} hintFirst
       onResult={(_, outcome) => { if (!outcome.correct) setConfused((prev) => [...prev, pair]); }}
       onNext={() => {
