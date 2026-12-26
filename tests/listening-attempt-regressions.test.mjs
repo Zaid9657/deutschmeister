@@ -18,24 +18,28 @@ test('a different listening level or exercise remounts the whole attempt', () =>
 
 // The player's state-and-handlers section runs in a VM with stand-in hooks. `play` decides what
 // audio.play() does: a value (resolves) or a function that throws/rejects. togglePlay and restart
-// await play(), so every call is awaited before the next one.
-function audioHarness({ disabled = false, review = false, play } = {}) {
+// await play(); keep refs and state across renders, as React does.
+function audioHarness({ disabled = false, review = false, play, load } = {}) {
   const source = read('src/components/listening/AudioPlayer.jsx');
   const body = source.slice(source.indexOf('  const audioRef'), source.indexOf('  return (\n    <Card'));
   const states = [];
+  const refs = [];
   const listeners = new Map();
   const counts = [];
   let cursor = 0;
+  let refCursor = 0;
   let plays = 0;
   const audio = {
     currentTime: 0,
     ended: false,
+    error: null,
     play() {
-      if (play) return play();
+      if (play) return play.call(this);
       plays += 1;
       this.ended = false;
       return undefined;
     },
+    load() { load?.call(this); },
     pause() {},
     addEventListener(name, fn) { listeners.set(name, fn); },
     removeEventListener(name) { listeners.delete(name); },
@@ -45,7 +49,11 @@ function audioHarness({ disabled = false, review = false, play } = {}) {
     review,
     MAX_PLAYS: 3,
     onPlayCountChange: (count) => counts.push(count),
-    useRef: () => ({ current: audio }),
+    useRef(initial) {
+      const index = refCursor++;
+      refs[index] ??= { current: initial === null ? audio : initial };
+      return refs[index];
+    },
     useTranslation: () => ({ i18n: { language: 'de' } }),
     useState(initial) {
       const index = cursor++;
@@ -63,6 +71,7 @@ function audioHarness({ disabled = false, review = false, play } = {}) {
     end() { audio.ended = true; listeners.get('ended')(); },
     render() {
       cursor = 0;
+      refCursor = 0;
       return runInNewContext(`(() => { ${body}; return { togglePlay, restart, playDisabled, restartDisabled, isPlaying, playFailed, canPlay }; })()`, context);
     },
   };
@@ -140,6 +149,62 @@ test('the playing state follows the element: an OS pause or a network error stop
   assert.equal(h.render().isPlaying, true);
   h.listeners.get('error')();
   assert.equal(h.render().isPlaying, false);
+  assert.deepEqual(h.counts, [1]);
+});
+
+test('retry reloads the media after a terminal load error and counts only the recovered start', async () => {
+  let loads = 0;
+  const h = audioHarness({
+    play() {
+      if (this.error) return Promise.reject(new DOMException('Media unavailable', 'NotSupportedError'));
+      return Promise.resolve();
+    },
+    load() {
+      loads += 1;
+      if (loads === 2) this.error = null;
+    },
+  });
+  h.audio.error = { code: 4 };
+  await h.render().togglePlay();
+  assert.equal(h.render().playFailed, true);
+  assert.deepEqual(h.counts, []);
+  await h.render().togglePlay();
+  assert.equal(loads, 2);
+  assert.equal(h.render().playFailed, false);
+  assert.deepEqual(h.counts, [1]);
+});
+
+test('recovering an interrupted listen reloads the audio at the same position without a new play', async () => {
+  const h = audioHarness({
+    play() {
+      if (this.error) return Promise.reject(new DOMException('Media unavailable', 'NotSupportedError'));
+      return Promise.resolve();
+    },
+    load() {
+      this.error = null;
+      this.currentTime = 0;
+    },
+  });
+  await h.render().togglePlay();
+  h.audio.currentTime = 24;
+  h.audio.error = { code: 2 };
+  h.listeners.get('error')();
+  await h.render().togglePlay();
+  assert.equal(h.audio.currentTime, 24);
+  assert.equal(h.render().isPlaying, true);
+  assert.deepEqual(h.counts, [1]);
+});
+
+test('another audio control cannot start a second request while playback is starting', async () => {
+  let starts = 0;
+  let finish;
+  const pending = new Promise((resolve) => { finish = resolve; });
+  const h = audioHarness({ play: () => { starts += 1; return pending; } });
+  const first = h.render().togglePlay();
+  const second = h.render().restart();
+  finish();
+  await Promise.all([first, second]);
+  assert.equal(starts, 1);
   assert.deepEqual(h.counts, [1]);
 });
 

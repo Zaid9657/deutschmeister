@@ -21,6 +21,7 @@ const BARS = [1, 2, 3, 4, 5, 6, 7];
 
 const AudioPlayer = ({ src, onPlayCountChange, disabled = false, review = false }) => {
   const audioRef = useRef(null);
+  const startingRef = useRef(false);
   const { i18n } = useTranslation();
   const isGerman = i18n.language === 'de';
   const [isPlaying, setIsPlaying] = useState(false);
@@ -71,13 +72,27 @@ const AudioPlayer = ({ src, onPlayCountChange, disabled = false, review = false 
   }, [handleTimeUpdate, handleLoadedMetadata, handleEnded, handleStopped]);
 
   // Resolves true once sound has started; a rejection spends nothing.
-  const startPlayback = async () => {
+  const startPlayback = async (rewind) => {
+    if (startingRef.current) return false;
+    const audio = audioRef.current;
+    startingRef.current = true;
     try {
-      await audioRef.current.play();
+      if (audio.error) {
+        // A terminal media error survives play(). Reset resource selection
+        // so another tap can fetch the file again after connectivity returns.
+        const position = rewind ? 0 : audio.currentTime;
+        audio.load();
+        audio.currentTime = position;
+      } else if (rewind) {
+        audio.currentTime = 0;
+      }
+      await audio.play();
     } catch {
       setIsPlaying(false);
       setPlayFailed(true);
       return false;
+    } finally {
+      startingRef.current = false;
     }
     setPlayFailed(false);
     setIsPlaying(true);
@@ -102,18 +117,14 @@ const AudioPlayer = ({ src, onPlayCountChange, disabled = false, review = false 
     }
     // Starting a new play-through, or resuming the unfinished one (free).
     const newPlay = !hasUnfinishedPlay || audioRef.current.ended;
-    if (newPlay) {
-      if (!canPlay) return;
-      audioRef.current.currentTime = 0;
-    }
-    if (!(await startPlayback())) return;
+    if (newPlay && !canPlay) return;
+    if (!(await startPlayback(newPlay))) return;
     if (newPlay) countPlay();
   };
 
   const restart = async () => {
     if (disabled || !canPlay || !audioRef.current) return;
-    audioRef.current.currentTime = 0;
-    if (!(await startPlayback())) return;
+    if (!(await startPlayback(true))) return;
     countPlay();
   };
 
