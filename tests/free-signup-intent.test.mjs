@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { clearBuyIntent, clearSupersededBuyIntent, peekBuyIntent, postAuthPath, setBuyIntent } from '../src/lib/buyIntent.js';
 import { nextPath, returnPath } from '../src/lib/loginReturn.js';
 import { setReturnPath } from '../src/lib/returnPath.js';
-import { saveProgressSignupHref } from '../src/lib/course/saveProgressAsk.js';
+import { KEEP_PROGRESS_DOORS, keepProgressSignupHref, LESSON_AI_DOORS, lessonAiSignupHref, saveProgressSignupHref } from '../src/lib/course/saveProgressAsk.js';
 import { levelLockSignupHref, lessonEndOfferSignupHref } from '../src/lib/lockDoor.js';
 import { onsiteHref, surfaceForPath } from '../astro-site/src/lib/onsiteLinks.js';
 
@@ -33,6 +33,11 @@ const home = read('astro-site/src/pages/index.astro').match(/const HOME_SIGNUP_H
 const arabic = onsiteHref('signup', 'ar-home', 'steps');
 const savedLesson = '/course/a1.1/l/1';
 
+test('the free doors of the course keep their names: the list in buyIntent.js and the sign-up counts read them', () => {
+  assert.deepEqual(LESSON_AI_DOORS, { explain: 'lesson-ai-explain', writing: 'lesson-ai-writing', speaking: 'lesson-ai-speaking', readaloud: 'lesson-ai-readaloud' });
+  assert.deepEqual(KEEP_PROGRESS_DOORS, { home: 'save-progress-home', lock: 'save-progress-lock' });
+});
+
 test('free links discard abandoned checkout before signup and preserve the course return through confirmation', (t) => {
   assert.match(read('src/main.jsx'), /clearSupersededBuyIntent\(window.location\);[\s\S]*ReactDOM\.createRoot/);
   const enter = browser(t);
@@ -40,6 +45,9 @@ test('free links discard abandoned checkout before signup and preserve the cours
     home, arabic, '/signup?entry=free', onsiteHref('signup', 'grammar', 'index'),
     onsiteHref('signup', 'leitfaden', 'dtz'), ...['/', '/ar/', '/grammar/', '/leitfaden/dtz/'].map((path) => onsiteHref('signup', surfaceForPath(path), 'nav')),
     ...['first', 'recap'].map((door) => saveProgressSignupHref({ door, level: 'a1.1', lektionNr: 1 })),
+    ...Object.keys(KEEP_PROGRESS_DOORS).map((door) => keepProgressSignupHref({ door, level: 'a1.1' })),
+    ...Object.keys(LESSON_AI_DOORS).map((door) => lessonAiSignupHref({ door, level: 'a1.1', lektionNr: 1 })),
+    '/signup?ref=level-test&utm_medium=onsite&utm_content=a1.1',
   ]) {
     enter('/pricing/');
     setBuyIntent('course_a1_2');

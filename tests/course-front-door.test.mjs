@@ -8,6 +8,7 @@
 //      FREE level, and the node says so ("Abschlusstest · frei");
 //   4. the two rival A1.1 pages (/a1-1-phase, /level/a1.1) point at the guided
 //      course, and the register stays Sie.
+import { FIRST_LESSON_HREF } from '../src/lib/firstRun.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -96,7 +97,9 @@ test('the rival A1.1 pages point at the guided course and do not call themselves
   assert.match(level, /to=\{`\/course\/\$\{level\}`\}/, '/level/:level must link to /course/:level');
   const navbar = read('src/components/Navbar.jsx');
   assert.ok(!navbar.includes('to="/level/a1.1"'), 'the free CTA in the navbar must open the course, not the library');
-  assert.equal((navbar.match(/to="\/course\/a1\.1"/g) || []).length, 2, 'desktop + mobile free CTA');
+  // Since 2026-12-26 the button says "Try lesson 1 free" and opens that lesson, in the course's own player.
+  assert.equal((navbar.match(/<Link to="\/course\/a1\.1\/l\/1" className="c4-button"/g) || []).length, 2, 'desktop + mobile free CTA');
+  assert.equal(FIRST_LESSON_HREF, '/course/a1.1/l/1', 'the same address as every other door to the free lesson');
 });
 
 test('the chrome added in Wave 0 siezt (no du-register token)', () => {

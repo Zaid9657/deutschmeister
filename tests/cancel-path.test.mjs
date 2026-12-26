@@ -76,12 +76,14 @@ test('the /pricing/ existing-subscriber door links directly to the canonical bil
   const pricing = read('astro-site/src/pages/pricing.astro');
   assert.match(pricing, /from '\.\.\/lib\/billingPortal\.js'/);
   assert.match(pricing, /href=\{BILLING_PORTAL_URL\}/);
-  assert.match(pricing, /Manage or cancel your subscription/);
+  // Since 2026-12-26 the line names the older subscriptions, so nobody reads it as a condition of a course purchase.
+  assert.match(pricing, /Older AI Practice subscription\? <a href=\{BILLING_PORTAL_URL\}>Manage or cancel it here<\/a>/);
   assert.doesNotMatch(rendered(pricing), /lemonsqueezy\.com\/billing/);
 });
 test('the /faq/ cancel answer names the portal, derived and not typed', () => {
   const FAQ = 'src/data/faqContent.js';
-  const QUESTION = 'Can I cancel at any time?';
+  // Reworded 2026-12-26: subscriptions are not sold any more, so the question names the older ones and stands last.
+  const QUESTION = 'I have an older AI Practice subscription. How do I cancel it?';
   const portalLabel = MAILED_PORTAL_URL.replace(/^https:\/\//, '');
 
   // One address: the SPA copy the answer reads equals the mailed one.

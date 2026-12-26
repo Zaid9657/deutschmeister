@@ -189,11 +189,11 @@ async function sceneHarness() {
     react: hooks.react,
     '../ui/Button.jsx': { default: 'Button' }, '../ui/Card.jsx': { default: 'Card' },
     '../illustrations/SituationScene.jsx': { default: 'SituationScene' }, './DialogStage.jsx': { GlossLine: 'GlossLine' },
-    './PlayButton.jsx': { default: 'PlayButton' }, './PlayLines.jsx': { default: 'PlayLines' }, './ReadAloudLine.jsx': { default: 'ReadAloudLine' }, './LangToggle.jsx': { default: 'LangToggle' },
+    './PlayButton.jsx': { default: 'PlayButton' }, './PlayLines.jsx': { default: 'PlayLines' }, './ReadAloudLine.jsx': { default: 'ReadAloudLine' },
     '../../lib/lesson/gloss.js': { parseLektionId: () => null },
-    './CheckedChoice.jsx': { default: (await loadJsxModule('src/components/lesson/CheckedChoice.jsx', { react: hooks.react, '../ui/Button.jsx': { default: 'Button' }, '../../lib/lesson/check.js': { checkAnswer, checkOptionsFor, RESULT }, '../../lib/lesson/guidedFeedback.js': await import('../src/lib/lesson/guidedFeedback.js'), '../../lib/lesson/strings.js': { t: (key) => key } })).default },
+    './CheckedChoice.jsx': { default: (await loadJsxModule('src/components/lesson/CheckedChoice.jsx', { react: hooks.react, './Filled.jsx': { default: 'Filled' }, '../ui/Button.jsx': { default: 'Button' }, '../../lib/lesson/check.js': { checkAnswer, checkOptionsFor, RESULT }, '../../lib/lesson/guidedFeedback.js': await import('../src/lib/lesson/guidedFeedback.js'), '../../lib/lesson/strings.js': { t: (key) => key } })).default },
     '../../lib/lesson/buildGuided.js': { SCENE_PHASES: ['hear', 'meaning', 'say'] },
-    '../../lib/lesson/scene.js': { sayText }, '../../lib/lesson/strings.js': { useLessonLang: () => ['en'], t: (key) => key, speechLine: () => 'speaking.said' },
+    '../../lib/lesson/scene.js': { sayText }, '../../lib/lesson/strings.js': { useLessonLang: () => ['en'], t: (key) => key, partEyebrow: (_part, name) => name, speechLine: () => 'speaking.said' },
   });
   const stage = build().stages.find((s) => s.kind === 'scene');
   const outcomes = []; let finished = 0;

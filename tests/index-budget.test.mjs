@@ -93,7 +93,8 @@ test('a coming-soon course page renders noindex, from the same list', () => {
 test('every X-Ray sentence link in the grammar template is rel="nofollow"', () => {
   const page = read('astro-site/src/pages/grammar/[level]/[slug].astro');
   const tags = [...page.matchAll(/<a\b[^>]*>/g)].map((m) => m[0]).filter((t) => /analyze\/\?s=|href=\{xrayHref\}/.test(t));
-  assert.equal(tags.length, 3, 'the header link, the summary link and the per-example link');
+  // The header buttons that repeated the summary card's two links are gone (one door, once).
+  assert.equal(tags.length, 2, 'the summary link and the per-example link');
   for (const tag of tags) assert.match(tag, /\srel=(?:"nofollow"|\{[^}]*'nofollow'[^}]*\})/, tag);
 });
 

@@ -296,10 +296,10 @@ test('say cues come from the immediately preceding original dialogue line across
     react: { useState: (v) => [v, () => {}], useMemo: (fn) => fn(), useEffect() {} },
     '../ui/Button.jsx': { default: 'Button' }, '../ui/Card.jsx': { default: 'Card' },
     '../illustrations/SituationScene.jsx': { default: 'SituationScene' }, './DialogStage.jsx': { GlossLine: 'GlossLine' },
-    './PlayButton.jsx': { default: 'PlayButton' }, './PlayLines.jsx': { default: 'PlayLines' }, './ReadAloudLine.jsx': { default: 'ReadAloudLine' }, './LangToggle.jsx': { default: 'LangToggle' },
+    './PlayButton.jsx': { default: 'PlayButton' }, './PlayLines.jsx': { default: 'PlayLines' }, './ReadAloudLine.jsx': { default: 'ReadAloudLine' },
     './CheckedChoice.jsx': { default: 'CheckedChoice' }, '../../lib/lesson/buildGuided.js': { SCENE_PHASES: ['hear', 'meaning', 'say'] },
     '../../lib/lesson/scene.js': { sayText }, '../../lib/lesson/gloss.js': { parseLektionId: () => null },
-    '../../lib/lesson/strings.js': { useLessonLang: () => ['en'], t: (key) => key },
+    '../../lib/lesson/strings.js': { useLessonLang: () => ['en'], t: (key) => key, partEyebrow: (_part, name) => name },
   });
   const elements = (tree, type) => Array.isArray(tree) ? tree.flatMap((t) => elements(t, type)) : tree && typeof tree === 'object' ? [...(tree.type === type ? [tree] : []), ...elements(tree.props.children, type)] : [];
   const lesson = c.lektionen[9], stage = build(lesson).stages.find((s) => s.kind === 'scene');

@@ -767,29 +767,52 @@ test('/ueber-uns/ names only exams with a track, and its crawlable copy says wha
   // not offered. The prerendered mirror had drifted from the page as well (it
   // promised feedback on pronunciation, which the evaluator never judges): a
   // mirror that says more than the page is a claim only crawlers read.
+  // Since 2026-12-26 both render the same data, src/data/aboutPage.js, and there is no roadmap any more: a page
+  // about the product does not advertise what does not exist.
   const { detectContentRequests } = await import('../netlify/functions/_shared/supportAgentLib.mjs');
+  const { ABOUT, aboutTexts } = await import('../src/data/aboutPage.js');
   const jsx = read('src/pages/UeberUnsPage.jsx');
   const prerender = read('scripts/prerender-spa-routes.mjs');
-  const html = prerender.slice(prerender.indexOf("path: '/ueber-uns'")).match(/content: `([\s\S]*?)`,\n/)[1];
-  const norm = (s) => s.replace(/\s+/g, ' ').trim();
-  const array = (name) => {
-    const body = jsx.match(new RegExp(`const ${name} = \\[([\\s\\S]*?)\\n\\];`));
-    assert.ok(body, `const ${name} not found in UeberUnsPage.jsx`);
-    return [...body[1].matchAll(/\b(?:label|title|body|text): '((?:[^'\\]|\\.)*)'/g)].map((m) => m[1]);
-  };
-  const roadmap = array('ROADMAP');
-  const mirrored = [...html.split('What comes next')[1].split('</ul>')[0].matchAll(/<li[^>]*>([^<]+)<\/li>/g)].map((m) => m[1]);
-  assert.ok(roadmap.length >= 3, 'the ROADMAP list was not read');
-  assert.deepEqual(mirrored, roadmap, 'the crawlable "What comes next" list must be the page\'s ROADMAP, item for item');
-  const htmlTexts = [...html.matchAll(/>([^<>]+)</g)].map((m) => norm(m[1])).filter(Boolean);
-  const paragraphs = [...jsx.matchAll(/<Reveal as="p"[^>]*>\s*([\s\S]*?)\s*<\/Reveal>/g)].map((m) => norm(m[1]));
-  assert.ok(paragraphs.length >= 6, 'the page\'s paragraphs were not read');
-  for (const text of [...array('BADGES'), ...array('DIFFERENTIATORS'), ...paragraphs]) {
-    assert.ok(htmlTexts.includes(norm(text)), `the prerendered /ueber-uns/ does not say what the page says: "${text.slice(0, 100)}"`);
+  const about = prerender.slice(prerender.indexOf("path: '/ueber-uns'"));
+  const template = about.match(/content: (`[\s\S]*?`),\n {2}\}/)[1];
+  // The page, rendered: every sentence of the data stands on it, in the language of the visitor.
+  const { loadJsxModule } = await import('./helpers/renderJsx.mjs');
+  const { words } = await import('./helpers/screenText.mjs');
+  const marketing = await import('../src/data/marketing.js');
+  const shell = ({ children, title }) => ({ type: 'div', props: { children: [title, children] } });
+  for (const lang of ['en', 'de']) {
+    const { default: Page } = await loadJsxModule('src/pages/UeberUnsPage.jsx', {
+      react: { useEffect() {} }, 'lucide-react': { ArrowRight: 'svg', GraduationCap: 'svg', Gift: 'svg', Mic: 'svg', Headphones: 'svg' },
+      '../components/SEO': { default: 'head' }, '../lib/funnelTracking': { trackAboutViewed() {} },
+      '../data/seoRoutes.js': await import('../src/data/seoRoutes.js'), '../data/organization.js': await import('../src/data/organization.js'),
+      '../components/ui/Button.jsx': { default: shell }, '../components/ui/Card.jsx': { default: shell },
+      '../components/ui/SectionHeading.jsx': { default: shell }, '../components/ui/Reveal.jsx': { default: shell },
+      '../data/marketing.js': marketing, '../data/aboutPage.js': { ABOUT }, '../hooks/useUiText.js': { default: () => ({ lang, say: (en, de) => (lang === 'de' ? de : en) }) },
+    });
+    const shown = words(Page());
+    for (const text of aboutTexts()) if (text !== ABOUT.factsLabel && text.en !== ABOUT.factsLabel.en) assert.ok(shown.includes(text[lang]), `the page does not say (${lang}): "${text[lang].slice(0, 80)}"`);
+    assert.ok(shown.includes(lang === 'de' ? marketing.FOUNDER_LINE_DE : marketing.FOUNDER_LINE_EN), `who makes it (${lang})`);
   }
-  for (const text of new Set([...roadmap, ...htmlTexts])) {
-    const exams = detectContentRequests(text).filter((t) => t.startsWith('exam-'));
-    assert.deepEqual(exams, [], `/ueber-uns/ names an exam the product has no track for: "${text}"`);
+  // The crawlable copy, built from its own template: every sentence of the data stands in it as well.
+  const looks = ['H_HERO', 'H_SECTION', 'LEAD', 'CARD_FLAT', 'BTN_PRIMARY', 'BTN_SECONDARY'];
+  const copy = new Function('ABOUT', 'FOUNDER_LINE_EN', 'esc', 'aboutLink', ...looks, `return ${template}`)(
+    ABOUT, marketing.FOUNDER_LINE_EN, (text) => String(text), (key) => `<a href="${ABOUT.actions[key].href}">${ABOUT.actions[key].en}</a>`, ...looks.map(() => ''),
+  );
+  for (const { en } of aboutTexts()) assert.ok(copy.includes(en), `the crawlable copy leaves out: "${en.slice(0, 80)}"`);
+  for (const { href } of Object.values(ABOUT.actions)) assert.ok(copy.includes(`href="${href}"`), `the crawlable copy has no link to ${href}`);
+  assert.ok(copy.includes(marketing.FOUNDER_LINE_EN));
+  // No sentence is typed next to the data: what is left of both sources holds no English prose.
+  const typed = [...rendered(jsx).matchAll(/>\s*([A-Z][a-z]+(?: [a-z]+){3,}[^<>{}]*)</g)].map((m) => m[1]);
+  assert.deepEqual(typed, [], 'a sentence typed into UeberUnsPage.jsx');
+  assert.deepEqual([...template.matchAll(/>\s*([A-Z][a-z]+(?: [a-z]+){3,}[^<>{}$]*)</g)].map((m) => m[1]), [], 'a sentence typed into the crawlable copy');
+  const texts = aboutTexts();
+  assert.ok(texts.length >= 25, 'the page\'s texts were not read');
+  for (const { en, de } of texts) {
+    assert.ok(en && de, `a text without its other language: ${en || de}`);
+    for (const text of [en, de]) {
+      assert.deepEqual(detectContentRequests(text).filter((t) => t.startsWith('exam-')), [], `/ueber-uns/ names an exam the product has no track for: "${text}"`);
+      assert.doesNotMatch(text, /coming soon|what comes next|soon\b|demnächst|in Kürze/i, `/ueber-uns/ promises something that does not exist: "${text}"`);
+    }
   }
 });
 

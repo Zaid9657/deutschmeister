@@ -148,10 +148,21 @@ async function courseHome({ done = steps('a1.1', 1), due = 0, signedIn = true, .
   return { page, buttons };
 }
 
+/** The next lesson is locked: the card itself says what it is about, what the course costs, and buys it. */
+function assertOffer(page, { second }) {
+  const [card] = page.nodes((n) => n.props?.['data-next-step']);
+  assert.equal(card.props['data-next-step'], 'offer');
+  assert.deepEqual(page.nodes((n) => n.type === 'LessonGoals').map((n) => [n.props.level, n.props.nr]), [['a1.1', 2]]);
+  assert.match(page.text(card), /This lesson is part of the A1\.1 course\./);
+  assert.equal(page.nodes((n) => n.type === 'CoursePrice' && n.props.level === 'a1.1').length, 1, 'the price once, from pricing.js');
+  assert.deepEqual(page.nodes((n) => n.type === 'CourseBuyAction').map((n) => [n.props.level, n.props.second]), [['a1.1', second]]);
+  assert.equal(page.nodes((n) => n.type === 'Button' && n.props.to === '/course/a1.1/l/2').length, 0);
+}
+
 test('course page, day 2: the free review is the main button, the paid lesson the second', async () => {
   const { page, buttons } = await courseHome({ due: 25 });
-  assert.deepEqual(buttons.slice(0, 2), [['Start my review →', 'primary', '/course/a1.1/review'], ['Continue →', 'secondary', '/course/a1.1/l/2']]);
-  assert.equal(buttons.filter(([, variant]) => variant === 'primary').length, 1, 'one main button');
+  assert.deepEqual(buttons, [['Start my review →', 'primary', '/course/a1.1/review']], 'one main button, and no "Continue" that opens a bare lock (2026-12-26)');
+  assertOffer(page, { second: true });
   assert.match(page.text(), /Your words from lesson 1 are ready25 cards, about 4 min/);
   const [card] = page.nodes((n) => n.props && 'data-review-due' in n.props);
   inArabic({ tree: card }, 'review card');
@@ -162,12 +173,18 @@ test('course page, day 2: the free review is the main button, the paid lesson th
 test('course page: no due card or an owned course keeps the next lesson as the main button', async () => {
   const none = await courseHome();
   assert.equal(none.page.nodes((n) => n.props && 'data-review-due' in n.props).length, 0);
-  assert.deepEqual(none.buttons[0], ['Continue →', 'primary', '/course/a1.1/l/2']);
+  assert.deepEqual(none.buttons, [], 'the buy action is the one main button');
+  assertOffer(none.page, { second: false });
   const owner = await courseHome({ due: 12, purchases: [bought('a1.1')] });
   assert.deepEqual(owner.buttons.slice(0, 2).map(([, variant]) => variant), ['secondary', 'primary']);
+  assert.equal(owner.buttons[1][2], '/course/a1.1/l/2', 'an owner continues with the lesson itself');
+  assert.equal(owner.page.nodes((n) => n.type === 'CourseBuyAction').length, 0);
   assert.match(owner.page.text(), /A short review first12 cards, about 2 min/);
   const visitor = await courseHome({ signedIn: false });
   assert.equal(visitor.page.nodes((n) => n.type === 'OpenPurchaseLine').length, 0);
+  assertOffer(visitor.page, { second: false });
+  assert.deepEqual(visitor.page.nodes((n) => n.type === 'KeepProgressLink').map((n) => n.props.door), ['home']);
+  assert.equal(none.page.nodes((n) => n.type === 'KeepProgressLink').length, 0, 'a learner with an account is not asked for one');
 });
 
 test('every sentence the start page can choose has its Arabic', () => {

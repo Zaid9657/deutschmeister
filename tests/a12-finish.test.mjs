@@ -232,6 +232,7 @@ test('the A1.2 home renders its path and completion in the selected language', a
     stubs['../lib/course/canDo.js'] = { canDoList: () => [] };
     stubs['../lib/course/checkShown.js'] = { checksShown: () => ({}) };
     stubs['../data/courseTests/index.js'] = { courseTestDescription };
+    stubs['../utils/safeStorage'] = { safeGetJSON: () => null };
     // The purchase notice reads the real catalogue; no checkout id is configured here, so no Buy button renders.
     stubs['../data/pricing.js'] = { courseForLevel };
     stubs['../config/lemonsqueezy.js'] = { LEMONSQUEEZY_CONFIG: { levelCourses: {} } };
@@ -245,7 +246,10 @@ test('the A1.2 home renders its path and completion in the selected language', a
       assert.match(text(tree), /Deutsch\s+A1.2/);
       assert.doesNotMatch(text(tree), /\b(?:German|Chapter|words|done|Course|Continue|Final test|Lektionen open)\b/);
       assert.ok(text(tree).includes(complete ? 'Kurs abgeschlossen' : 'Hier starten'));
-    } else assert.match(text(tree), /German\s+A1.2/);
+    } else {
+      assert.match(text(tree), /German\s+A1.2/);
+      assert.doesNotMatch(text(tree), /Checkpoint \d+: Lektion/, 'an English page names lessons');
+    }
     assert.equal(elements(tree, (el) => typeof el.type === 'function' && el.props.label).length, 17);
   }
 });

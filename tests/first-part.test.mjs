@@ -221,7 +221,10 @@ test('every place that offers the free part asks the one list, so closing a part
     ['scripts/build-llms.mjs', /filter\(firstPartOf\)/],
   ]) assert.match(read(file), uses, file);
   const course = read('astro-site/src/pages/courses/[level].astro');
-  assert.equal(course.match(/<FreePart /g).length, 2);
+  // At the first price and in the closing box, on both kinds of course page; and beside every price on /pricing/.
+  assert.equal(course.match(/<FreePart level=\{level\} /g).length, 4);
+  assert.equal(read('astro-site/src/components/concept/Ladder.astro').match(/<FreePart level=\{level\} /g).length, 1);
+  assert.match(read('astro-site/src/pages/pruefung/[slug].astro'), /\{firstPartOf\(course\.level\) && <a href=\{firstPartHref\(course\.level\)\}/);
   assert.match(read('src/App.jsx'), /<Route path="\/course\/first" element=\{<FirstPartPage \/>\} \/>/);
   // Somebody who owns the course is not asked to try it.
   assert.match(read('astro-site/src/components/CourseCheckout.astro'), /\[data-free-first=/);
