@@ -12,6 +12,7 @@ import { levelToSlug } from '../../data/courseContents.js';
 import { levelCoursesWithVariants } from '../../lib/courseVariants.js';
 import { courseGuide } from '../../../../src/data/courseGuide.js';
 import { firstPartOf, firstPartHref } from '../../../../src/data/firstParts.js';
+import OwnerNotes from '../../components/concept/OwnerNotes.astro';
 import TeamLine from '../../components/concept/TeamLine.astro';
 import { COURSE_FACTS_EN } from '../../data/marketing.js';
 import { inside } from '../../data/courseInside.js';
@@ -46,7 +47,7 @@ const jsonLd = {
       <h1 class="library-heading" id="courses-h">German courses</h1>
       <div class="helper"><span class="hint">Unsure where to start?</span><a href="/level-test/">Free level test →</a></div>
     </div>
-    <div class="facts"><p>{COURSE_FACTS_EN}</p><TeamLine /></div>
+    <div class="facts"><p>{COURSE_FACTS_EN}</p><TeamLine /><OwnerNotes /></div>
     <div class="spread">
       <nav class="selector" aria-label="Choose a course">
         <div class="options">
@@ -81,6 +82,7 @@ const jsonLd = {
               {r.buyable && <PurchaseDoor level={r.level} surface="catalogue" />}
               <a href={r.href} class:list={[!r.buyable && 'button']} data-details>{`See the ${r.code} course`}<Icon name="arrow-right" size={18}/></a>
               {r.level === 'a1.1' && <a href="/course/a1.1/l/1" data-free-lesson>Try lesson 1 free</a>}
+              {r.level === 'a1.2' && <a href="/course/a1.1/l/1" data-free-lesson>Try A1.1 lesson 1 free</a>}
               {r.buyable && firstPartOf(r.level) && <a href={firstPartHref(r.level)} data-free-lesson data-track="course_selected" data-track-level={r.level} data-track-surface="free_part_catalogue">Try the first part free</a>}
             </div>
           </div>
@@ -120,7 +122,8 @@ const jsonLd = {
   .dm-library.catalogue .choice { min-height: 54px; }
   .dm-library.catalogue .choice .node:after { height: 42px; }
   .dm-library.catalogue figure :global(img) { height: clamp(10rem, 18vw, 15rem); object-position: 50% 36%; }
-  .dm-library.catalogue .actions { flex-wrap: wrap; row-gap: .25rem; }
+  .dm-library.catalogue .actions { flex-wrap: wrap; align-items: flex-start; row-gap: .25rem; }
+  .dm-library.catalogue .actions :global(.c4-next) { margin-top: .45rem; }
   /* The library resets every button to plain text; the buy button (or „My courses") is the main action. */
   .dm-library.catalogue .actions :global(.c4-button) { padding: .65rem 1.5rem; border-radius: 28px; background: var(--action); color: var(--white); font-weight: 800; }
   .dm-library.catalogue .actions :global(.c4-button:hover) { background: var(--hover); }
