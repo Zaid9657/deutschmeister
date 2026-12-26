@@ -78,3 +78,9 @@ test('labels remain after the optional Arabic help is switched off', async t => 
   assert.equal(label.data,'Clock time');
   assert.equal(ar(' / Unit 01A'),' / الوحدة 01A');
 });
+
+test('the dialogue sequence keeps listening, meaning and speaking actions in Arabic', () => {
+  for (const label of ['Listen to this part.', 'Reply', 'Check the meaning', 'Replay this part','Hear the evidence','Now you say it','Hear the model','Record and compare','Said']) {
+    assert.doesNotMatch(ar(label),/[a-z]/i);
+  }
+});
