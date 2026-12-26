@@ -30,3 +30,8 @@ test('the practice examples disclose their origin, isolate German and reuse tria
     assert.ok(lab.includes('[' + key + ','));
   }
 });
+
+test('the Arabic audio control describes stopping playback', () => {
+  const account = JSON.parse(read('translations/account.json'));
+  assert.equal(account.Stop, 'إيقاف');
+});
