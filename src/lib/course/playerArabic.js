@@ -206,6 +206,7 @@ export function localizePlayer(root) {
     'Write in German. Then read your answer aloud if you like. This is ungraded.',
     'Reply aloud or ask a question. You can invent details.',
     'No recording or score.',
+    'Say the line aloud. Recording is optional.',
   ]);
   function apply(node, key, value, restore) {
     if (!value) return;
@@ -273,6 +274,15 @@ export function localizePlayer(root) {
     const label = Array.from(summary.childNodes).filter(n => n.nodeType === 3).map(n => n.data).join('');
     help.toggleAttribute('data-ana-duplicate', !restore && !!label.trim() && tidy(label) === tidy(help.textContent));
   }
+  // Some engines insert the Arabic parent before filling its isolated labels.
+  function helpLabels() {
+    if (!root.querySelectorAll) return;
+    for (const label of root.querySelectorAll('p[lang=ar] bdi,details[lang=ar] bdi')) {
+      if (label.childNodes.length === 1 && /^(«I said it»|«Continue»)$/.test(label.textContent.trim())) {
+        apply(label.firstChild,'',label.textContent,false);
+      }
+    }
+  }
   const sourceLang = root.lang;
   root.lang = 'ar';
   root.dataset.reading = 'ar';
@@ -289,8 +299,10 @@ export function localizePlayer(root) {
         apply(button, 'aria-label', button.getAttribute('aria-label'), false);
       if (parent?.matches('summary')) syncHelp(parent,false);
     }
+    if (records.some(r=>r.type === 'childList' || r.target.parentElement?.matches('bdi'))) helpLabels();
   });
   visit(root);
+  helpLabels();
   observer.observe(root, { subtree:true, childList:true, characterData:true, attributeFilter:attrs });
   const stopReading = lessonReading(root);
   return () => {

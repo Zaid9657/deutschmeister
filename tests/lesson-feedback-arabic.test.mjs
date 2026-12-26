@@ -16,3 +16,9 @@ test('German assessment words and arbitrary learner text are not progress comman
     assert.equal(ar(value), value);
   }
 });
+
+test('rehearsal points to the actual Arabic button and keeps the German role unchanged', () => {
+  assert.equal(ar('«I said it»'), '«' + ar('I said it') + '»');
+  assert.match(ar('Dr Demir’s dental practice, Lorenz speaking. Good morning!'), /عيادة/);
+  assert.equal(ar('Zahnarztpraxis Dr. Demir'), 'Zahnarztpraxis Dr. Demir');
+});

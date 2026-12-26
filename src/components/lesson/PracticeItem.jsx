@@ -174,13 +174,12 @@ export default function PracticeItem({ item, index, total, onResult, onNext, lev
               type="text"
               value={value}
               disabled={!!state}
-              dir={arrival ? 'ltr' : undefined}
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}
               onChange={(e) => setValue(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } }}
-              className="mt-2 w-full rounded-clay border border-rule bg-white px-4 py-3 text-[1.0625rem] text-ink outline-none focus:border-siegel disabled:bg-paper-sunk"
+              className={`mt-2 w-full rounded-clay border border-rule bg-white px-4 py-3 text-[1.0625rem] text-ink outline-none focus:border-siegel disabled:bg-paper-sunk ${arrival ? "[direction:ltr]" : ""}`}
               placeholder={['sentence_building', 'error_correction'].includes(item.type) ? t('practice.wholeSentence', lang) : '…'}
             />
             <UmlautKeys forId={`answer-${item.id}`} value={value} onChange={setValue} disabled={!!state} />
