@@ -164,7 +164,15 @@ test('a paper belongs to one owner: it mounts after auth settles, keyed by the o
   const wrapper = PAGE.slice(PAGE.indexOf('export default function CheckpointPage('), PAGE.indexOf('function CheckpointRun('));
   assert.match(wrapper, /const \{ user, loading \} = useAuth\(\);/);
   assert.match(wrapper, /if \(loading\) \{\s*return \(/, 'nothing of the paper renders before the owner is known');
-  assert.match(wrapper, /return <CheckpointRun key=\{user\?\.id \|\| 'guest'\} \/>;/, 'a new owner is a new mount');
+  assert.match(wrapper, /return <CheckpointRun key=\{paperKey\} level=\{level\} nr=\{nr\} \/>;/);
+  const keyExpression = wrapper.match(/const paperKey = ([^;]+);/)?.[1];
+  assert.ok(keyExpression);
+  const key = (user, level, nr) => vm.runInNewContext(keyExpression, { user, level, nr });
+  const original = key({ id: 'user-a' }, 'a1.1', '1');
+  assert.notEqual(key(null, 'a1.1', '1'), original, 'a new owner is a new mount');
+  assert.notEqual(key({ id: 'user-a' }, 'a1.1', '2'), original, 'a different paper starts from its own state');
+  assert.notEqual(key({ id: 'user-a' }, 'a1.2', '1'), original, 'a different level starts from its own state');
+  assert.equal(key({ id: 'user-a' }, 'A1.1', '1'), original, 'a case-only change still denotes the same paper');
   assert.doesNotMatch(wrapper, /readCheckpointRun\(|saveCheckpointRun\(|clearCheckpointRun\(|useState\(/, 'the wrapper holds no paper state');
   // Inside the boundary the owner is the mount's: every read and write uses it.
   const paperRun = PAGE.slice(PAGE.indexOf('function CheckpointRun('));
