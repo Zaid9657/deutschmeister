@@ -109,7 +109,7 @@ const H2 = 'font-display text-dm-section sm:text-dm-section-wide';
           <p class="text-sm text-graphite sm:col-span-2" aria-live="polite" data-search-status>Browse all topics below, or type to filter.</p>
         </form>
         <nav class="mt-5 flex flex-wrap gap-2" aria-label="CEFR levels">
-          {byLevel.map(({level, meta}) => <a href={`#topics-${level}`} class="rounded-pill border border-rule px-3 py-2 text-sm font-bold text-siegel-deep">{meta.label}</a>)}
+          {byLevel.map(({level, meta}) => <a href={`#topics-${level}`} data-grammar-level-link class="rounded-pill border border-rule px-3 py-2 text-sm font-bold text-siegel-deep">{meta.label}</a>)}
         </nav>
 
         <!-- Continue / start hero. Server-rendered in the logged-out "start" state
@@ -346,6 +346,25 @@ const H2 = 'font-display text-dm-section sm:text-dm-section-wide';
     status.textContent = `${count} matching topics`;
     empty.hidden = count > 0;
   };
+  const revealLevel = (hash) => {
+    const target = document.getElementById(hash.slice(1));
+    if (!target?.hidden || !target.dataset.levelSection) return;
+
+    level.value = target.dataset.levelSection;
+    if (!cards.some((card) => matchesGrammarTopic(card.dataset.searchText, card.dataset.searchLevel, search.value, level.value))) {
+      search.value = '';
+    }
+    filter();
+    return target;
+  };
   search.addEventListener('input', filter);
   level.addEventListener('change', filter);
+  document.querySelectorAll('[data-grammar-level-link]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      // Reveal the destination before the browser follows the fragment.
+      revealLevel(link.getAttribute('href'));
+    });
+  });
+  window.addEventListener('hashchange', () => revealLevel(window.location.hash)?.scrollIntoView());
 </script>
