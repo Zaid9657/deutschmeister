@@ -72,7 +72,7 @@ function PlanRow({ item, place, title, meta, done, disabled, doneLabel, onToggle
           <span className={`block text-[0.9375rem] font-semibold leading-snug transition-colors group-hover:text-siegel-deep ${done ? 'text-graphite line-through' : 'text-ink'}`}>{title}</span>
           <span className="mt-0.5 block text-sm leading-snug text-graphite">{meta}</span>
         </span>
-        <ChevronRight className="h-4 w-4 shrink-0 text-graphite rtl:-scale-x-100" aria-hidden="true" />
+        <ChevronRight className="h-4 w-4 shrink-0 text-graphite" aria-hidden="true" />
       </PlanLink>
     </li>
   );
@@ -253,10 +253,10 @@ export default function ExamPlanPage({ plan }) {
                 </div>
                 <div className="flex shrink-0 gap-2">
                   <button type="button" className={arrow} disabled={day.n === 1} onClick={() => setShown(day.n - 1)} aria-label={say('The day before', 'Einen Tag zurück', 'اليوم السابق')}>
-                    <ChevronLeft className="h-5 w-5 rtl:-scale-x-100" aria-hidden="true" />
+                    <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                   </button>
                   <button type="button" className={arrow} disabled={day.n === days.length} onClick={() => setShown(day.n + 1)} aria-label={say('The day after', 'Einen Tag weiter', 'اليوم التالي')}>
-                    <ChevronRight className="h-5 w-5 rtl:-scale-x-100" aria-hidden="true" />
+                    <ChevronRight className="h-5 w-5" aria-hidden="true" />
                   </button>
                 </div>
               </div>
