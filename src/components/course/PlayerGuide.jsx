@@ -1,4 +1,4 @@
-import { anaScene } from '../../lib/course/anaScene.js';
+import { anaScene, followScene } from '../../lib/course/anaScene.js';
 import { useEffect, useState } from 'react';
 import { localizePlayer } from '../../lib/course/playerArabic.js';
 import './playerGuide.css';
@@ -36,16 +36,13 @@ function Turn({ code, ar }) {
 
 export default function PlayerGuide({ host, level, language, onLanguage }) {
   const ar = language === 'ar';
-  const [hash, setHash] = useState(() => window.location.hash);
+  const [scene, setScene] = useState(() => anaScene(level, window.location.hash));
   useEffect(() => {
-    const update = () => setHash(window.location.hash);
-    window.addEventListener('hashchange', update);
-    return () => window.removeEventListener('hashchange', update);
-  }, []);
+    if (host.current) return followScene(host.current, level, setScene);
+  }, [host, level]);
   useEffect(() => {
     if (ar && host.current) return localizePlayer(host.current);
   }, [ar, host]);
-  const scene = anaScene(level, hash);
   if (!turns[scene] || language === 'de') return null;
   return <aside translate="no" className="ana-guide" lang={language} dir={ar ? 'rtl' : 'ltr'}>
     <Turn key={scene} code={scene} ar={ar} />

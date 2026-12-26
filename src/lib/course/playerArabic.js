@@ -4,6 +4,11 @@ import { playerTitles } from './playerTitles.js';
 // Only interface copy. The player, including its original scoring, recordings
 // and history, stays mounted when a learner changes the reading language.
 const words = Object.assign(Object.create(null), playerTitles, playerCopy, {
+  'Full objective': 'الهدف بالتفصيل', 'Speaking notes': 'ملاحظات المحادثة',
+  'plus dialogue practice': 'وتدريب على الحوار', 'Keep examples for chapter 12': 'احتفظ بأمثلة للفصل 12',
+  'After each chapter, keep a sentence you wrote and a note on what you said. Practice recordings disappear when you leave the activity. If you have no example, repeat a task and take notes.': 'بعد كل فصل احتفظ بجملة كتبتها وملاحظة عمّا قلته. تختفي التسجيلات عند مغادرة النشاط. إذا لم يكن لديك مثال، أعد التمرين ودوّن ملاحظاتك.',
+  'Compare three sources. Who is speaking and what is their aim? How can you identify the text type?': 'قارن بين ثلاثة مصادر. من المتحدث وما هدفه؟ كيف تميّز نوع النص؟',
+  'I understand three sources and can say what kind of text each is and what interest lies behind it.': 'أفهم ثلاثة مصادر وأستطيع تحديد نوع كل نص والغرض منه.',
   'I am a student.': 'أنا طالبة.',
   'Nice to meet you! I am Ana.': 'تشرّفت بمعرفتك! أنا آنا.',
   'What goes on the form? Read the notice. Look for “Formular” (form).': 'ماذا تكتب في الاستمارة؟ اقرأ الإعلان وابحث عن كلمة Formular.',

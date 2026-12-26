@@ -89,3 +89,29 @@ test('retry and recorder actions keep Arabic labels', () => {
   for (const label of ['Not quite yet. You have one more try.', 'Listen slowly', 'Close recorder', 'Record reply', 'Loading the lesson …']) assert.match(ar(label),/\p{Script=Arabic}/u);
   assert.equal(ar('7 new words'), '7 كلمات جديدة');
 });
+
+test('in-player route changes without hashchange reset Ana in both directions', async () => {
+  const { followScene } = await import('../src/lib/course/anaScene.js');
+  const browser = new EventTarget();
+  browser.location = {hash:'#/learn/a11/00/plan'};
+  let render;
+  browser.MutationObserver = class {
+    constructor(callback) { render=callback; }
+    observe() {}
+    disconnect() { render=null; }
+  };
+  const seen = [];
+  const leave = followScene({},'',s=>seen.push(s),browser);
+  browser.location.hash='#/learn/b22/00/plan';
+  render();
+  render();
+  browser.location.hash='#/learn/a11/00/plan';
+  render();
+  browser.location.hash='#/learn/a11/02/play';
+  browser.dispatchEvent(new Event('popstate'));
+  leave();
+  browser.location.hash='#/learn/b12/00/plan';
+  browser.dispatchEvent(new Event('hashchange'));
+  assert.equal(render,null);
+  assert.deepEqual(seen,['a11','b22','a11','office']);
+});
