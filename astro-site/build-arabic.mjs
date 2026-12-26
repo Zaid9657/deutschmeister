@@ -8,6 +8,7 @@ import { arabicJsonLd, readJsonLd, scriptJson } from './arabic-jsonld.mjs';
 import { arabicHref } from './arabic-links.mjs';
 import { itemsOf, itemProblems, arabicItemProblems } from '../scripts/structured-data-guard.mjs';
 import { fold } from './arabic-leftovers.mjs';
+import { isolateGerman } from './arabic-direction.mjs';
 
 const read = file => readFileSync(file, 'utf8');
 const save = (file, data) => {
@@ -23,7 +24,14 @@ const sitemap = read('astro-site/dist/sitemap-0.xml');
 const listed = new Set(Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1]));
 const arabicUrls = new Set();
 const catalogs = readdirSync('translations').filter(f => f.endsWith('.json')).sort();
-const load = f => JSON.parse(read('translations/' + f));
+// The memory tricks stood behind a brain emoji when they were translated. The page sets them without
+// it (RuleContent.astro), so every such sentence is found under its plain words as well.
+const plainTrick = s => s.replace(/^🧠\s*/u, '');
+const load = f => {
+  const catalog = JSON.parse(read('translations/' + f));
+  for (const [key, value] of Object.entries(catalog)) if (/^🧠/u.test(key)) catalog[plainTrick(key)] ??= plainTrick(value);
+  return catalog;
+};
 const manual = Object.assign(Object.create(null), ...catalogs.filter(f => !['choice-labels.json','graded.json','feedback.json'].includes(f) && !f.startsWith('reviewed-') && !f.startsWith('a11-') && !f.startsWith('level-')).map(load));
 const tableTerms = load('snapshot/tables.json');
 // Whole sentences for paragraphs that RichText.astro prints with bold words inside, and
@@ -190,7 +198,10 @@ export default el => (component, props, slots, options) =>
       if (/^(?:(?:og|twitter):)?(?:title|description|image:alt)$/.test(key)) set(n,'content',translate(attr(n,'content') || ''));
     }
     // A drawn arrow after a link or between two boxes points the way the page reads: left.
-    if (attr(n,'aria-hidden') === 'true' && n.childNodes?.length === 1 && n.childNodes[0].value?.trim() === '→') n.childNodes[0].value = '←';
+    // "Back" is drawn as ← and turns too. The page's script would turn it again, so it is told not to.
+    const drawn = attr(n,'aria-hidden') === 'true' && n.childNodes?.length === 1 && n.childNodes[0].value?.trim();
+    if (drawn === '→') n.childNodes[0].value = '←';
+    if (drawn === '←') { n.childNodes[0].value = '→'; set(n,'translate','no'); }
     for (const a of n.attrs || []) {
       if (['aria-label','alt','placeholder','title'].includes(a.name)) a.value = translate(a.value);
       if (a.name === 'data-price-language') a.value = 'ar';
@@ -200,7 +211,7 @@ export default el => (component, props, slots, options) =>
     if (level) {
       const ar = coursePriceLine(level,builtAt,'ar');
       // Every amount after the first is one left-to-right unit too, so its euro sign stays put.
-      const full = course[coursePriceLine(level,builtAt,'en')]?.replace(/(?<!^)€[\d.,]*\d/g, m => '\u2066'+m+'\u2069');
+      const full = course[coursePriceLine(level,builtAt,'en')]?.replace(/(?<!^|\u2066)€[\d.,]*\d/g, m => '\u2066'+m+'\u2069');
       if (full) prices[ar] = full;
       const fallback = n.childNodes.find(c => attr(c,'data-price-fallback') !== undefined);
       const tpl = n.childNodes.find(c => c.tagName === 'template');
@@ -243,6 +254,8 @@ export default el => (component, props, slots, options) =>
     }
   }
   walk(doc);
+  // German words, endings and brackets inside the Arabic sentences keep their own direction.
+  row.isolated = isolateGerman(doc).count;
   const original = read('astro-site/dist/' + file);
   const indexable = publish && listed.has(origin+path) && !/<meta name="robots"[^>]*noindex/i.test(original);
   const counterpart = origin + '/ar' + path;
@@ -298,5 +311,6 @@ for (const f of readdirSync('dist',{recursive:true}).filter(f => f.endsWith('.ht
 copyFileSync('astro-site/arabic-entry.js','dist/arabic-entry.js');
 save('.cache/arabic-review.json',JSON.stringify(stats,null,2));
 console.log('Arabic review pages:',stats.length,'| See .cache/arabic-review.json for unmatched strings');
+console.log('German phrases set apart from the Arabic direction:', stats.reduce((n,row) => n + row.isolated, 0), 'on', stats.filter(row => row.isolated).length, 'pages');
 const droppedBlocks = stats.reduce((n,row) => n + (row.jsonLdDropped || 0), 0);
 console.log('Arabic structured data:', stats.filter(row => row.jsonLd).length, 'of', stats.length, 'pages carry it;', droppedBlocks, 'block(s) left out by the guard');

@@ -16,8 +16,9 @@ html[dir=rtl] .c4-button { white-space:normal; text-align:center; }
 html[dir=rtl] .c4-wrap :is(p,h1,h2,h3) { overflow-wrap:anywhere; }
 html[dir=rtl] [lang=en]:not([hreflang]) { unicode-bidi: isolate; }
 /* Photos, their fades and the overlay cards share physical coordinates. */
-html[dir=rtl] :is(.c4-home-hero,.c4-level-hero,.c4-pricing-hero,.c4-courses-hero,.c4-level-close) { direction:ltr; }
-html[dir=rtl] :is(.c4-home-hero,.c4-level-hero,.c4-pricing-hero,.c4-courses-hero,.c4-level-close) > :not(img) { direction:rtl; }
+html[dir=rtl] :is(.c4-level-hero,.c4-pricing-hero,.c4-courses-hero,.c4-level-close) { direction:ltr; }
+html[dir=rtl] :is(.c4-level-hero,.c4-pricing-hero,.c4-courses-hero,.c4-level-close) > :not(img) { direction:rtl; }
+/* The home page has no such photo any more: its two columns mirror by themselves, words on the right. */
 html[dir=rtl] .c4-offers-illustrated .c4-offer > img { right:auto; left:-.5rem; border-radius:0 7rem 7rem 0; }
 html[dir=rtl] .c4-checks li { padding-left:0; padding-right:1.35rem; }
 html[dir=rtl] .c4-checks li::before { left:auto; right:0; }
@@ -26,8 +27,9 @@ html[dir=rtl] .c4-exercise input { direction:ltr; }
 html[dir=rtl] .c4-exercise input:placeholder-shown { direction:rtl; }
 /* Arrow characters are turned by build-arabic.mjs and arabic.js; on hover they move left as well. */
 html[dir=rtl] .group:hover .group-hover\:translate-x-0\.5:not(svg) { --tw-translate-x:-.125rem; }
-/* Drawn arrows are mirrored, and their hover movement with them: "next" points left, "back" right. */
-html[dir=rtl] svg:has(> path:is([d="M9 5l7 7-7 7"],[d="M15 19l-7-7 7-7"],[d="m12 5 7 7-7 7"],[d="m12 19-7-7 7-7"])) { scale:-1 1; }
+/* Drawn arrows are mirrored, and their hover movement with them: "next" points left, "back" right.
+   This is the only place that turns them: an arrow with a class of its own (rtl:rotate-180) would be turned back. */
+html[dir=rtl] svg:has(> path:is([d="M9 5l7 7-7 7"],[d="M15 19l-7-7 7-7"],[d="m12 5 7 7-7 7"],[d="m12 19-7-7 7-7"],[d="m9 18 6-6-6-6"],[d="m15 18-6-6 6-6"])) { scale:-1 1; }
 /* A lesson of A2.1 to B2.2 is read from left to right: its arrows keep their direction. */
 html[dir=rtl] [data-course-player][dir=ltr] svg { scale:none; }
 /* The plus and the arrow of a folding list stand at the far end of the line. */
@@ -39,8 +41,15 @@ html[dir=rtl] :is([data-price-terms],[data-price-date]) { unicode-bidi:isolate; 
 html[dir=rtl] .dm-translation { margin-block:.4rem; font-size:.95rem; }
 html[dir=rtl] .dm-translation summary { cursor:pointer; font-weight:700; text-decoration:underline; text-underline-offset:.2em; }
 html[dir=rtl] .dm-translation[open] > p { display:block; }
-@media(min-width:641px) {
-  html[dir=rtl] .c4-home-art::after { background-size:165% 100%; }
-  html[dir=rtl] .c4-home-copy { padding-right:2rem; }
-  html[dir=rtl] .c4-home-hero { min-height:510px; }
-}
+/* A German name in small print under an Arabic one reads left to right but begins where the Arabic
+   line begins. German sentences to read or complete keep the left edge of their own box. */
+html[dir=rtl] :is([data-german-name],:is(li,td,th,summary,h2,h3,h4,li > span,li > div) > :is(small,span,strong)[lang=de]) { text-align:right; }
+/* Column heads stand over their column. The browser centres them where the row only says "start". */
+html[dir=rtl] th { text-align:start; }
+/* A German cell reads from left to right and still stands under its column head. */
+html[dir=rtl] td[lang=de] { text-align:right; }
+/* An ending such as -er is never cut at its hyphen. */
+html[dir=rtl] bdi[data-word-part] { white-space:nowrap; }
+/* The free library is as wide as every other part of the page. */
+html[lang=ar][dir=rtl] section#free-library { max-width:none; }
+html[dir=rtl] #free-library a > bdi { text-align:right; }

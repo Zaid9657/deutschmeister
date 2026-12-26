@@ -3,6 +3,7 @@ import { parse } from 'parse5';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { englishNote, englishWords, leftoverEnglish } from './arabic-leftovers.mjs';
+import { directionProblems } from './arabic-direction.mjs';
 const pages = readdirSync('astro-site/dist',{recursive:true}).filter(f => f.endsWith('.html') && !f.startsWith('ar/'));
 const inspect = file => {
   const doc = parse(readFileSync(file,'utf8'));
@@ -85,13 +86,15 @@ const ENGLISH_ON_PURPOSE = new Set(['yes']); // the example for the sound J, a1.
 const at = (n,k) => n.attrs?.find(a => a.name === k)?.value;
 const silent = n => ['script','style','template','svg','code'].includes(n.tagName);
 const text = n => n.value ?? (silent(n) ? '' : (n.childNodes || []).map(text).join(''));
+// A sentence that holds a German phrase is kept together by <bdi>: its words are still the line's own.
+const ownWords = c => c.nodeName === '#text' ? c.value.trim() !== '' : c.tagName === 'bdi' && c.childNodes.some(ownWords);
 const left = new Set();
 let lines = 0;
 for (const file of pages) {
   const read = (n, german) => {
     if (silent(n) || at(n,'hreflang')) return; // the language link names the other language
     if (at(n,'lang')) german = at(n,'lang') === 'de';
-    if (WHOLE.has(n.tagName) && n.childNodes.some(c => c.nodeName === '#text' && c.value.trim())) {
+    if (WHOLE.has(n.tagName) && n.childNodes.some(ownWords)) {
       const line = text(n).replace(/\s+/g,' ').trim();
       const words = german ? englishNote(line) : /[ء-ي]/.test(line) ? leftoverEnglish(line) : englishWords(line);
       if (words.length && !ENGLISH_ON_PURPOSE.has(line)) left.add(file+' ['+words.join(', ')+'] '+line);
@@ -108,12 +111,38 @@ console.log({linesRead:lines, englishLeft:left.size});
 // ones by arabic.css, which names their shapes: a new shape has to be named there too.
 const css = readFileSync('dist/arabic.css','utf8');
 const wrongWay = new Set();
-let arrows = 0;
+let arrows = 0, drawn = 0;
+const drawnArrows = file => {
+  const found = [];
+  (function read(n) {
+    if (n.nodeName === '#text' && /^[←→]$/.test(n.value.trim()) && at(n.parentNode,'aria-hidden') === 'true') found.push(n.value.trim());
+    for (const c of n.childNodes || []) read(c);
+  })(parse(readFileSync(file,'utf8')));
+  return found;
+};
 for (const file of pages) (function read(n) {
   const d = n.tagName === 'path' ? at(n,'d') : '';
   if (/(^|[ lm])-?7[ -]7[ -]7[ -]7$/.test(d || '')) { arrows++; if (!css.includes('[d="'+d+'"]')) wrongWay.add(file+' '+d); }
-  if (n.nodeName === '#text' && n.value.trim() === '→' && at(n.parentNode,'aria-hidden') === 'true') wrongWay.add(file+' →');
   for (const c of n.childNodes || []) read(c);
 })(parse(readFileSync('dist/ar/'+file,'utf8')));
+// Every arrow character points the opposite way to its original: "next" left and "back" right.
+for (const file of pages) {
+  const before = drawnArrows('astro-site/dist/'+file), after = drawnArrows('dist/ar/'+file);
+  drawn += after.length;
+  if (before.map(a => a === '→' ? '←' : '→').join('') !== after.join('')) wrongWay.add(file+' '+before.join('')+' became '+after.join(''));
+}
 assert.deepEqual([...wrongWay],[],'Arrow pointing the wrong way on an Arabic page');
-console.log({arrows});
+console.log({arrows, drawn});
+
+// German inside Arabic keeps its own direction, on every page: every word, ending, bracket and
+// question mark of it stands in an isolate (arabic-direction.mjs), and no line has one outside.
+const scrambled = [];
+let isolates = 0;
+for (const file of pages) {
+  const found = directionProblems(parse(readFileSync('dist/ar/'+file,'utf8')));
+  isolates += found.isolates;
+  for (const [fault,line] of found.problems) scrambled.push(file+' '+fault+': '+line);
+}
+assert.deepEqual(scrambled,[],'German inside Arabic that the browser would put in the wrong order');
+assert.ok(isolates > pages.length, 'no page sets its German apart');
+console.log({isolates});
