@@ -12,6 +12,9 @@ import Reveal from '../../components/ui/Reveal.jsx';
 import Aurora from '../../components/ui/Aurora.jsx';
 import Tilt from '../../components/ui/Tilt.jsx';
 import PracticeAbout from '../../components/PracticeAbout.jsx';
+import { useSubscription } from '../../contexts/SubscriptionContext';
+import { LEVEL_ORDER } from '../../config/levels';
+import { LEVEL_COUNT, LISTENING_EXERCISE_COUNT } from '../../data/marketing.js';
 
 // /listening — the level picker. Playful Depth (docs/design/playbook.md): one
 // aurora hero, and the grid a visitor CHOOSES from gets the tilt.
@@ -19,6 +22,11 @@ const ListeningHome = () => {
   const { i18n } = useTranslation();
   const { levels, loading, error, retry, progressUnavailable } = useListeningLevels();
   const isGerman = i18n.language === 'de';
+  const { hasLevelAccess } = useSubscription();
+  // The database answers with the exercises this person may open. The other levels stand here too, as on the reading
+  // and podcast pages, with the size every level has (2026-12-26); an open level that is missing is an empty one.
+  const shown = LEVEL_ORDER.map((level) => levels.find((l) => l.level === level)
+    || (hasLevelAccess(level) ? null : { level, totalExercises: LISTENING_EXERCISE_COUNT / LEVEL_COUNT, completedExercises: 0 })).filter(Boolean);
 
   if (loading || error) {
     return (
@@ -84,7 +92,7 @@ const ListeningHome = () => {
 
         {/* Level grid */}
         <div className="grid gap-4 sm:grid-cols-2">
-          {levels.map((level, index) => (
+          {levels.length > 0 && shown.map((level, index) => (
             <Reveal key={level.level} delay={90 * index} className="h-full">
               <Tilt className="h-full">
                 <ListeningLevelCard
