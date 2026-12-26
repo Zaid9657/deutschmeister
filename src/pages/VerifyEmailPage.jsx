@@ -20,6 +20,7 @@ import Card from '../components/ui/Card.jsx';
 import Aurora from '../components/ui/Aurora.jsx';
 import { peekBuyIntent } from '../lib/buyIntent.js';
 import { purchaseStory } from '../lib/purchaseStory.js';
+import { createVerificationCheck } from '../lib/verificationPoll.js';
 import PurchaseSummary from '../components/PurchaseSummary.jsx';
 import { usePriceNow } from '../components/CoursePrice.jsx';
 
@@ -120,16 +121,21 @@ const VerifyEmailPage = () => {
 
   useEffect(() => {
     if (!user || isEmailVerified) return;
-    const interval = setInterval(async () => {
-      const { data: { user: freshUser } } = await supabase.auth.getUser();
-      if (freshUser?.email_confirmed_at) {
+    let interval;
+    const checkConfirmation = createVerificationCheck(
+      () => supabase.auth.getUser(),
+      () => {
         trackEmailVerified();
         logAuditEvent(AUDIT_EVENTS.EMAIL_VERIFIED);
         clearInterval(interval);
         navigate(postAuthPath(), { replace: true });
-      }
-    }, 5000);
-    return () => clearInterval(interval);
+      },
+    );
+    interval = setInterval(checkConfirmation, 5000);
+    return () => {
+      checkConfirmation.stop();
+      clearInterval(interval);
+    };
   }, [user, isEmailVerified, navigate]);
 
   const handleSignOut = async () => {
