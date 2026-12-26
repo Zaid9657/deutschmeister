@@ -73,6 +73,16 @@ test('the error goes to the ErrorBoundary, and the run — where completion is w
   assert.match(boundary, /window\.location\.reload\(\);/);
 });
 
+test('the route scopes pool state to the level before a lesson can read the previous pool', () => {
+  const route = PLAYER.slice(PLAYER.indexOf('export default function LessonPlayerPage'));
+  const loader = route.indexOf('function LessonPool');
+  assert.ok(loader > 0, 'the level-keyed component owns the pool state');
+  assert.match(route.slice(0, loader), /<LessonPool key=\{curriculum\.level\} curriculum=\{curriculum\} lektion=\{lektion\} \/>/);
+  assert.doesNotMatch(route.slice(0, loader), /setPool/);
+  assert.match(route.slice(loader), /const \[pool, setPool\] = useState\(null\)/);
+  assert.match(route.slice(loader), /return \(\) => \{ cancelled = true; \};/, 'a late load cannot update the unmounted level');
+});
+
 test('the checkpoint page does the same: a failed pool is an error, never "Loading the tasks …" for ever', async () => {
   const curriculum = curriculumFor('a1.1');
   const failed = await runPoolEffect(CHECKPOINT, '[level, curriculum]', {
