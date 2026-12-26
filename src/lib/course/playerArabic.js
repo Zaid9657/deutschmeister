@@ -7,6 +7,27 @@ const words = Object.assign(Object.create(null), playerTitles, playerCopy, {
   'I am a student.': 'أنا طالبة.',
   'Nice to meet you! I am Ana.': 'تشرّفت بمعرفتك! أنا آنا.',
   'What goes on the form? Read the notice. Look for “Formular” (form).': 'ماذا تكتب في الاستمارة؟ اقرأ الإعلان وابحث عن كلمة Formular.',
+  'topics to review': 'موضوعات للمراجعة', 'Mission': 'المهمّة', 'Skills to practise': 'مهارات ستتدرّب عليها',
+  'Try it first': 'جرّب أولًا', 'Your turn as': 'دورك الآن بشخصية', 'Ungraded.': 'دون تقييم.',
+  'Reply aloud or ask a question. You can invent details.': 'أجب بصوت عالٍ أو اطرح سؤالًا. يمكنك تخيّل التفاصيل.',
+  'Hear the opening': 'استمع إلى بداية الحوار', 'Compare your reply': 'قارن إجابتك',
+  'Listen to all': 'استمع إلى الحوار كاملًا', 'Transcript': 'نص الحوار', 'Lesson path': 'مسار الدرس',
+  'Questions to get started': 'أسئلة تمهيدية', 'Choose a line': 'اختر جملة', 'Speed': 'السرعة',
+  'Computer voices · practice dialogue': 'أصوات اصطناعية · حوار تدريبي',
+  'Listen for why Ana needs a different appointment.': 'استمع لتعرف لماذا تحتاج آنا إلى موعد آخر.',
+  'Listen for why Mehmet went on stage at the summer party.': 'استمع لتعرف لماذا صعد مهمت إلى المسرح في الحفل الصيفي.',
+  'Listen for the situation and what changes.': 'استمع وحدّد الموقف وما الذي تغيّر.',
+  'Who said what? Listen for things that happened once or repeatedly. Ask a follow-up question.': 'من قال ماذا؟ ميّز بين ما حدث مرة وما تكرّر، ثم اطرح سؤالًا عن التفاصيل.',
+  'You understand who says what in a round of introductions, hear whether something happened once or again and again, and ask a fitting follow-up question.': 'ستميّز المتحدّثين أثناء التعارف وما حدث مرة أو تكرّر، ثم تطرح سؤالًا مناسبًا.',
+  'I can follow a round of introductions with several voices and say who said what.': 'أستطيع متابعة تعارف بين عدة أشخاص وتحديد من قال ماذا.',
+  'I can react to a colleague introducing themselves with a fitting follow-up question.': 'أستطيع طرح سؤال مناسب بعد أن يعرّف زميلي بنفسه.',
+  'Hide the model and edit my sentence': 'أخفِ المثال وعدّل جملتي',
+  'Use “habe” with “ich”. If you start with the day and time, put “habe ich” next. Check for “am” before the day and “um” before the time.': 'استخدم habe مع ich. إذا بدأت باليوم والوقت فأتبعهما بعبارة ⁦habe ich⁩. ضع am قبل اليوم وum قبل الساعة.',
+  'Careful: “halb drei” is 2:30 or 14:30, not 3:30.': 'انتبه، ⁦halb drei⁩ تعني الثانية والنصف.',
+  'Day: “am”. Clock time: “um”.': 'استعمل am قبل اليوم وum قبل الساعة.',
+  'In a statement, the modal verb comes second. The other verb goes at the end in the infinitive. With “du”, use “kannst” or “musst”.': 'في الجملة الخبرية يأتي الفعل الناقص ثانيًا، ويأتي الفعل الآخر في النهاية بصيغة المصدر. مع du استعمل kannst أو musst.',
+  'Up to 19: -te / -ten. From 20: -ste / -sten.': 'حتى 19 استخدم ⁦-te / -ten⁩ ومن 20 استخدم ⁦-ste / -sten⁩.',
+  'Who does it suit? Mir, Ihnen.': 'من يناسبه الموعد؟ ⁦Mir, Ihnen.⁩',
   'Just write what you can.': 'اكتب ما تستطيع بالألمانية.',
   'Task': 'المهمّة', 'Warm-up': 'تهيئة', 'Recall': 'استرجاع', 'First try': 'المحاولة الأولى',
   'Course practice': 'تدريبات الدورة', 'Instruction language': 'لغة التعليمات', 'My course': 'دورتي',
@@ -74,6 +95,7 @@ const words = Object.assign(Object.create(null), playerTitles, playerCopy, {
 const tidy = s => s.replace(/[\u200e\u200f]/gu, '').trim().replace(/\s+/gu, ' ');
 const digits = /^(\d+)(?:\s*\/\s*(\d+))?$/;
 const forms = [
+  [/^\/ (Unit|Lesson) (\d+[ABCD]?)$/, (_,k,n) => '/ ' + words[k] + ' ' + n],
   [/^(\d+) topics to review$/, (_,n) => n + ' موضوعات للمراجعة'],
   [/^([AB][12]\.\d) \/ Unit (\d+[ABCD]?)$/, (_,l,n) => l + ' · الوحدة ' + n],
   [/^About (\d+) (?:minutes?|min)(?: · (?:(\d+) sessions|two sessions))?$/, (_, n, k) => 'نحو ' + n + ' دقيقة' + (k ? ' · ' + k + ' جلسات' : _.includes('two') ? ' · جلستان' : '')],
@@ -114,6 +136,13 @@ export function localizePlayer(root) {
     const boundary = el?.closest(skip);
     return boundary && boundary !== root && root.contains(boundary);
   };
+  const pairedHints = new Set([
+    'Think of a German expression. Turn over the card, then listen for it in the sentence.',
+    'This warm-up is a separate role-play. The unit task uses a new situation.',
+    'Write in German. Then read your answer aloud if you like. This is ungraded.',
+    'Reply aloud or ask a question. You can invent details.',
+    'No recording or score.',
+  ]);
   function apply(node, key, value, restore) {
     if (!value) return;
     let record = memory.get(node);
@@ -126,9 +155,10 @@ export function localizePlayer(root) {
       return;
     }
     if (previous?.ar === value) return;
-    const paired = !key && node.parentElement?.matches('summary') &&
-      node.parentElement.querySelector(':scope > span[lang="ar"]')?.textContent.trim();
-    const ar = paired && value.trim() ? ' ' : interfaceArabic(value);
+    if (!key && node.parentElement?.matches('p') && node.parentElement.childNodes.length === 1) {
+      node.parentElement.toggleAttribute('data-ana-hint',pairedHints.has(tidy(value)));
+    }
+    const ar = interfaceArabic(value);
     if (ar === value) { record?.delete(key); return; }
     if (!record) { record = new Map(); memory.set(node, record); }
     record.set(key,{ original: value, ar });
@@ -140,9 +170,24 @@ export function localizePlayer(root) {
       if (restore || (!excluded(node.parentElement) && !node.parentElement?.matches('textarea,input'))) apply(node,'',node.data,restore);
       return;
     }
-    if (node.nodeType !== 1 || (!restore && excluded(node))) return;
+    if (node.nodeType !== 1) return;
+    // German answer boxes may still carry English interface hints.
+    if (node.matches('input,textarea,select')) {
+      for (const key of ['placeholder','aria-label','title']) apply(node,key,node.getAttribute(key),restore);
+      return;
+    }
+    if (!restore && excluded(node)) return;
     for (const attr of attrs) apply(node,attr,node.getAttribute(attr),restore);
     for (const child of node.childNodes) visit(child,restore);
+    if (restore && node.matches('[data-ana-hint]')) node.removeAttribute('data-ana-hint');
+    if (node.matches('summary')) syncHelp(node, restore);
+  }
+  // Keep the actual label in the DOM even if the optional Arabic help is removed.
+  function syncHelp(summary, restore) {
+    const help = summary.querySelector(':scope > span[lang="ar"]');
+    if (!help) return;
+    const label = Array.from(summary.childNodes).filter(n => n.nodeType === 3).map(n => n.data).join('');
+    help.toggleAttribute('data-ana-duplicate', !restore && !!label.trim() && tidy(label) === tidy(help.textContent));
   }
   const sourceLang = root.lang;
   root.lang = 'ar';
@@ -151,9 +196,11 @@ export function localizePlayer(root) {
     for (const r of records) {
       if (!root.contains(r.target)) continue;
       if (r.type === 'attributes') {
-        if (!excluded(r.target)) apply(r.target,r.attributeName,r.target.getAttribute(r.attributeName),false);
+        if (!excluded(r.target) || (r.target.matches('input,textarea,select') && r.attributeName !== 'aria-valuetext')) apply(r.target,r.attributeName,r.target.getAttribute(r.attributeName),false);
       } else if (r.type === 'characterData') visit(r.target);
       else for (const child of r.addedNodes) visit(child);
+      const parent = r.target.nodeType === 3 ? r.target.parentElement : r.target;
+      if (parent?.matches('summary')) syncHelp(parent,false);
     }
   });
   visit(root);

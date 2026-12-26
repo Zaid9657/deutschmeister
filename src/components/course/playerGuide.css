@@ -13,3 +13,5 @@
 [data-reading=ar] :is(.j-sheet,.j-body) button:not(.j-wave-mark){min-height:44px}
 [data-reading=ar] p[lang=en]:has(+p[lang=ar]){display:none}
 [data-reading=ar] summary>span[lang=ar]{display:inline;font-weight:700}
+[data-reading=ar] summary>span[lang=ar][data-ana-duplicate]{display:none}
+[data-reading=ar] p[data-ana-hint]:has(+p[lang=ar]){display:none}

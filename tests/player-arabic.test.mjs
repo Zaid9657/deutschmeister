@@ -44,3 +44,37 @@ test('an Arabic document does not exclude its English player, and cleanup restor
   assert.equal(text.data,'Speak');
   assert.equal(root.dataset.reading,undefined);
 });
+
+test('the combined edition follows all eight level hashes and the dedicated edition retains its level', async () => {
+  const { anaScene } = await import('../src/lib/course/anaScene.js');
+  for (const code of ['a11','a12','a21','a22','b11','b12','b21','b22']) {
+    assert.equal(anaScene('', '#/learn/' + code + '/00/plan'),code);
+  }
+  assert.equal(anaScene('', '#/learn/a11/02/play?stage=7'),'office');
+  assert.equal(anaScene('b2.2', '#/learn/a11/02/play'),'b22');
+});
+
+test('labels remain after the optional Arabic help is switched off', async t => {
+  const { localizePlayer } = await import('../src/lib/course/playerArabic.js');
+  const before = globalThis.MutationObserver;
+  t.after(() => { if (before) globalThis.MutationObserver = before; else delete globalThis.MutationObserver; });
+  let notify;
+  globalThis.MutationObserver = class {
+    constructor(fn) { notify = fn; }
+    observe() {}
+    disconnect() {}
+  };
+  const help = {textContent:'الساعة', toggleAttribute:(_,v)=>{help.hidden=v;}};
+  const summary = {nodeType:1, dataset:{}, closest:()=>null, contains:()=>true, matches:s=>s==='summary',
+    getAttribute:()=>null, querySelector:()=>help, childNodes:[]};
+  const label = {nodeType:3, data:'Clock time', parentElement:summary};
+  summary.childNodes=[label];
+  const undo = localizePlayer(summary);
+  assert.equal(help.hidden,true);
+  summary.querySelector=()=>null;
+  notify([{type:'childList',target:summary,addedNodes:[]}]);
+  assert.equal(label.data,'الساعة');
+  undo();
+  assert.equal(label.data,'Clock time');
+  assert.equal(ar(' / Unit 01A'),' / الوحدة 01A');
+});

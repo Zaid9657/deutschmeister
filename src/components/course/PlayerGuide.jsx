@@ -1,3 +1,4 @@
+import { anaScene } from '../../lib/course/anaScene.js';
 import { useEffect, useState } from 'react';
 import { localizePlayer } from '../../lib/course/playerArabic.js';
 import './playerGuide.css';
@@ -44,9 +45,8 @@ export default function PlayerGuide({ host, level, language, onLanguage }) {
   useEffect(() => {
     if (ar && host.current) return localizePlayer(host.current);
   }, [ar, host]);
-  const code = hash.match(/^#\/learn\/(a1[12])\//)?.[1] || level.replace('.', '') || 'a11';
-  const scene = code === 'a11' && hash.includes('/a11/02/') ? 'office' : code;
-  if (!turns[code] || language === 'de') return null;
+  const scene = anaScene(level, hash);
+  if (!turns[scene] || language === 'de') return null;
   return <aside translate="no" className="ana-guide" lang={language} dir={ar ? 'rtl' : 'ltr'}>
     <Turn key={scene} code={scene} ar={ar} />
     <button type="button" className="ana-language" lang={ar ? 'en' : 'ar'} onClick={() => onLanguage(ar ? 'en' : 'ar')}>
