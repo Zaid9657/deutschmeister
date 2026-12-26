@@ -39,6 +39,24 @@ export const COURSE_PAYMENT_REASSURANCE = 'Lemon Squeezy handles your payment. T
 export const COURSE_PAYMENT_REASSURANCE_DE = 'Lemon Squeezy wickelt Ihre Zahlung ab. Sie kaufen diesen Kurs einmalig, ohne Abonnement.';
 export const COURSE_PAYMENT_REASSURANCE_AR = 'تتولّى \u2066Lemon Squeezy\u2069 معالجة الدفع؛ شراء الدورة دفعة واحدة، دون اشتراك.';
 
+// What happens after a tap on a buy button when nobody is signed in: the checkout script (CourseCheckout.astro,
+// setBuyIntent in the app) opens the sign-up page first and goes on to the payment from there. Verified 2026-12-26.
+// Somebody who is signed in goes straight to the payment and does not see the line (data-anon-only).
+export const BUY_NEXT_EN = 'Next: create a free account, then pay.';
+export const BUY_NEXT_DE = 'Danach: kostenloses Konto anlegen, dann bezahlen.';
+export const BUY_NEXT_AR = 'الخطوة التالية: أنشئ حسابًا مجانيًا، ثم ادفع.';
+
+/**
+ * TWO SENTENCES ONLY THE OWNER CAN WRITE. Both are empty, and an empty one renders nothing at all
+ * (astro-site/src/components/concept/OwnerNotes.astro: under every price on /pricing/ and on the eight course pages).
+ * To switch one on, write one true sentence in English and German here AND in the twin of this file, and put the
+ * English sentence with its Arabic into translations/night-shop.json. Never guess either of them.
+ *   REFUND_NOTE:   the real rule when a course does not suit somebody (deadline, condition, whom to write to).
+ *   PAYMENT_NOTE:  the ways to pay that are really switched on in the shop account.
+ */
+export const REFUND_NOTE = { en: '', de: '' };
+export const PAYMENT_NOTE = { en: '', de: '' };
+
 // A1.1 starts with greetings and introductions in a11.js / a11.meta.js.
 // This is beginner course copy, not the A1.2 prerequisite or its later situations.
 export const BEGINNER_COURSE_COPY = {
@@ -129,6 +147,15 @@ export const PLACEMENT_TEST_MINUTES = 20;
 
 /** CEFR sub-levels shipped, a1.1 through b2.2. Source: grammar_topics distinct level (2026-08-16 audit). */
 export const LEVEL_COUNT = 8;
+
+/**
+ * Lessons and units in the eight courses together: what somebody who bought them all would work through.
+ * Source, counted 2026-12-26: 12 lessons in A1.1 and 12 in A1.2 (src/data/curricula/a11.js and a12.js, one
+ * guided lesson each) + the units of A2.1 to B2.2 (src/data/courseOutlines.js, the same figures as
+ * src/data/firstParts.js: 22 + 28 + 30 + 37 + 39 + 39 = 195). tests/shop-pages.test.mjs adds them up again from
+ * those files, so a course that grows or shrinks turns the suite red until this number follows.
+ */
+export const COURSE_UNIT_COUNT = 219;
 
 /** Grammar topics (A1.1, A1.2, A2.1, A2.2 and B1.1 have 12; every other level has 8). Source: counted against grammar-content-cache.json on 2026-09-07 (Wave 7 PR A). */
 export const GRAMMAR_TOPIC_COUNT = 84;
@@ -255,7 +282,7 @@ export const FREE_OFFER_LINE_DE = `${FREE_LEKTION_LABEL} von ${FREE_LEVEL_LABEL}
  * Owner decision 2026-09-02: stays anonymous — no name, no Person schema.
  */
 export const FOUNDER_LINE_DE =
-  'Entwickelt von einem Team von Ärzten in Deutschland, die den Lernweg aus eigener Erfahrung kennen.';
+  'Entwickelt von einem Team von Ärzten, die den Lernweg aus eigener Erfahrung kennen.';
 
 /**
  * The same sanctioned line for the English pages (homepage proof section,
@@ -263,7 +290,7 @@ export const FOUNDER_LINE_DE =
  * rules — anonymous, no name, no Person schema; link to /ueber-uns/ for the story.
  */
 export const FOUNDER_LINE_EN =
-  'Built by a team of doctors in Germany who know this learning path from experience.';
+  'Built by a team of doctors who know this learning path from experience.';
 
 /**
  * Three facts every buyer asks for before paying (2026-12-25): you learn alone and at your own pace, there

@@ -31,7 +31,7 @@ const UNIT_PICTURES = {
     1: { name: 'cando-chat', alt: 'Two people talking over coffee' },
     2: { name: 'cando-market', alt: 'A customer buying from a market stall' },
     3: { name: 'pricing-hero', alt: 'A woman taking a break by the river' },
-    4: { name: 'tram-route', alt: 'A yellow tram in Berlin' },
+    4: { name: 'a11/l10-bahnhof', alt: 'Ana, an otter, asks at the counter of a railway station' },
   },
   'a1.2': {
     1: { name: 'offer-pass', alt: 'Three friends walking through Berlin' },

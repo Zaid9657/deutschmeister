@@ -19,8 +19,8 @@ export const ORG_ID = 'https://deutsch-meister.de/#organization';
  * The full node. Emit this on the pages that introduce the entity — the
  * homepage and /ueber-uns/ — and reference it everywhere else.
  * Founder and team facts are the ones already shipped on /ueber-uns/
- * (founder: Zaid; developed by a team of doctors in Germany, owner-confirmed
- * 2026-08-24).
+ * (the founder below; developed by a team of doctors, owner-confirmed
+ * 2026-12-26).
  */
 export const ORGANIZATION_FULL = {
   '@type': 'Organization',

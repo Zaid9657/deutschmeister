@@ -98,7 +98,8 @@ export const viz = {
 export const font = {
   display: "'Fraunces', 'Fraunces Fallback', 'Fraunces Fallback Times', 'Iowan Old Style', Georgia, serif",
   body: "'Nunito Sans', 'Nunito Sans Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif",
-  data: "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace",
+  // Labels and figures use the body face too (2026-12-26): a typewriter face beside Nunito Sans read as code.
+  data: "'Nunito Sans', 'Nunito Sans Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif",
 };
 
 // ---------------------------------------------------------------------------
@@ -329,7 +330,7 @@ export const tailwindEasing = {
 export const tailwindFontFamily = {
   display: ['Fraunces', 'Fraunces Fallback', 'Fraunces Fallback Times', 'Iowan Old Style', 'Georgia', 'serif'],
   body: ['Nunito Sans', 'Nunito Sans Fallback', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
-  data: ['ui-monospace', 'SFMono-Regular', 'SF Mono', 'Menlo', 'Consolas', 'monospace'],
+  data: ['Nunito Sans', 'Nunito Sans Fallback', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
 };
 
 // ===========================================================================
