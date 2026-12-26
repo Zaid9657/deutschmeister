@@ -23,6 +23,7 @@ import { housingText, housingFloorRepairs, shoppingNumberRepairs, roomNoun, shop
 import { LETTER } from './guidedRead.js';
 import { RESULT, checkAnswer, levenshtein, numberWordsToDigits, repairedNumberWord, westernDigits } from './check.js';
 import { READALOUD_PASS_PCT } from './readaloud.js';
+import { PART_AR } from './partNames.js';
 import { COURSE_WORDS } from '../../data/courseWords.js';
 import { CURRICULUM_A11 } from '../../data/curricula/a11.js';
 import { OWN_MASS_NOUNS, ALSO_GERMAN, CITIES, COUNTRIES, DRINKS, ENGLISH_NOUNS, ENGLISH_PLACES, ENGLISH_SMALL, FOODS, JOBS, LANGUAGES, NOUN_GENDERS } from './ownWords.js';
@@ -4460,7 +4461,7 @@ export function canDoShown(turns, outcomes, count) {
 
 /** The parts to repeat for the can-dos not shown, each named once (a can-do may name more than one part). */
 export function partsToRepeat(repeat, shown, lang) {
-  return [...new Set(shown.flatMap((ok, i) => (ok ? [] : [].concat(repeat?.[i] || []).map((p) => p?.[lang]))).filter(Boolean))];
+  return [...new Set(shown.flatMap((ok, i) => (ok ? [] : [].concat(repeat?.[i] || []).map((p) => p?.[lang] ?? (lang === 'ar' ? PART_AR[p?.en] : undefined)))).filter(Boolean))];
 }
 
 /** What comes after this Lektion on the course path (curriculumPath): a checkpoint, the next Lektion or the final test. */
