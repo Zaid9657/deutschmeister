@@ -3,12 +3,17 @@ import { Link } from 'react-router-dom';
 import { BookOpen, Headphones, Layers, Library, Mic, PenLine, Check, BarChart2, Bookmark, Map, X, Copy } from 'lucide-react';
 import { sayIn, uiLanguage } from '../../lib/uiLanguage.js';
 import { useLessonLang } from '../../lib/lesson/lessonLang.js';
+import { useMicrophoneOpen } from '../../lib/lesson/usePlayback.js';
 import { stopSound } from '../../lib/lesson/speech.js';
 import { color } from '../../data/design-tokens.js';
 import SituationScene from '../illustrations/SituationScene.jsx';
 import LangToggle from './LangToggle.jsx';
 import PlayButton from './PlayButton.jsx';
 import './studentDesk.css';
+
+// Use the existing situation illustrations for the second level.
+const scenes = ['tram-route', 'cando-flat', 'tram-route', 'a12-reception', 'scene-cafe', 'scene-doctor',
+  'cando-chat', 'cando-flat', 'tram-route', 'cando-market', 'cando-chat', 'hero-group'];
 
 function useDeskLanguage() {
   const [language] = useLessonLang();
@@ -40,7 +45,7 @@ const groups = [
   ['words', Copy, 'Words', 'Wortschatz', 'المفردات', ['wortfeld','phonetik','sound']],
   ['read', BookOpen, 'Read', 'Lesen', 'القراءة', ['read']],
   ['rule', Layers, 'Grammar', 'Grammatik', 'القواعد', ['notice','practice','derived','dictation']],
-  ['talk', Mic, 'Speak', 'Sprechen', 'التحدّث', ['fluency','speaking']],
+  ['talk', Mic, 'Speak', 'Sprechen', 'المحادثة', ['fluency','speaking']],
   ['write', PenLine, 'Write', 'Schreiben', 'الكتابة', ['writing']],
 ];
 const saveText = {
@@ -69,6 +74,7 @@ function Reference({ kind, lesson, say }) {
 
 export default function StudentDesk({ curriculum, lektion, stage, status, progress, children, restricted = false }) {
   const { lang, direction, say } = useDeskLanguage();
+  const recording = useMicrophoneOpen();
   const [sheet, setSheet] = useState(null);
   const dialog = useRef(null);
   const { level } = curriculum;
@@ -96,7 +102,7 @@ export default function StudentDesk({ curriculum, lektion, stage, status, progre
             const name = say(en, de, ar);
             return <button key={key} type="button" aria-current={n === current ? 'step' : undefined}
               aria-label={name + ' · ' + say('Open reference','Zum Nachlesen','افتح مرجع المهارة')}
-              aria-haspopup="dialog" disabled={restricted} onClick={() => {
+              aria-haspopup="dialog" disabled={restricted || recording} onClick={() => {
                 stopSound();
                 setSheet(group);
                 dialog.current.showModal();
@@ -116,7 +122,10 @@ export default function StudentDesk({ curriculum, lektion, stage, status, progre
             <div className="desk-caption" translate="no">{end ? say('Review','Rückblick','المراجعة') : say(...steps[current].slice(2,5))} · <bdi>{curriculum.code}</bdi></div>
             <p dir="ltr" lang="de" translate="no">{lektion.title}</p>
             {level === 'a1.1' ? <SituationScene lektionId={lektion.id} className="desk-image" />
-              : <div className="desk-note"><span lang="de" dir="ltr">{lektion.dialog.setting}</span></div>}
+              : <div className="desk-illustration">
+                <img width="800" height="500" alt="" src={'/art/scenes/' + scenes[lektion.nr - 1] + '-800.webp'} />
+                <div className="desk-note" lang="de" dir="ltr">{lektion.dialog.setting}</div>
+              </div>}
           </div>
           <div className="desk-work">{children}</div>
         </div>

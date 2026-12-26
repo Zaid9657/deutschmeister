@@ -1,0 +1,25 @@
+/* Shared chrome for the public library and its topic directory. Keep flyouts on paper. */
+body:has(.c4-home,.grammar-library) .c4-site-nav {
+  color:theme('colors.white');
+  background:theme('colors.siegel.deep');
+  border-color:theme('colors.siegel.deep');
+}
+body:has(.c4-home,.grammar-library) .c4-site-nav :is(.c4-dropdown-panel,.c4-mobile-panel) {
+  color:theme('colors.ink');
+}
+body:has(.c4-home,.grammar-library) .c4-site-nav .c4-brand-mark {
+  background:transparent;
+  border-block-end:3px solid theme('colors.coral');
+  border-radius:0;
+}
+body:has(.c4-home,.grammar-library) .c4-site-nav .c4-desktop-nav > :is(a,.c4-library-link) {
+  color:theme('colors.white');
+}
+body:has(.c4-home,.grammar-library) .c4-site-nav .c4-nav-account .c4-button {
+  color:theme('colors.siegel.deep');
+  background:theme('colors.accent.aprikose.wash');
+  border-radius:.75rem;
+}
+body:has(.c4-home,.grammar-library) .c4-site-nav :is(.c4-language-link,.c4-desktop-nav > a,.c4-nav-account > a,.c4-mobile-menu > summary):focus-visible {
+  outline-color:theme('colors.gold');
+}

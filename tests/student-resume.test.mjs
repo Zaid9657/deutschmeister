@@ -73,6 +73,11 @@ test('only the sign-in handoff redirects, with replace and the selected language
   });
   const props = { href: '/course/a1.1/l/4', lang: 'ar' };
   assert.equal(ResumeEntry(props), null);
+  location.search = '?resume=1';
+  assert.equal(ResumeEntry(props).props.to, '/course/a1.1/l/4?ui=ar');
+  location.search = '?resume=1&next=/subscription';
+  assert.equal(ResumeEntry(props), null);
+  location.search = '';
   location.state = { resumeLesson: true };
   assert.equal(ResumeEntry(props).props.to, '/course/a1.1/l/4?ui=ar');
   assert.equal(ResumeEntry(props).props.replace, true);

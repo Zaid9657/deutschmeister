@@ -1,4 +1,3 @@
-import { Headphones } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useListeningLevels } from '../../hooks/useListening';
 import EmptyState from '../../components/EmptyState';
@@ -7,17 +6,15 @@ import DataState from '../../components/DataState';
 import ListeningLevelCard from '../../components/listening/ListeningLevelCard';
 import SEO from '../../components/SEO';
 import { seoProps } from '../../data/seoRoutes.js';
+import LibraryIntro from '../../components/LibraryIntro.jsx';
 import SectionHeading from '../../components/ui/SectionHeading.jsx';
 import Reveal from '../../components/ui/Reveal.jsx';
-import Aurora from '../../components/ui/Aurora.jsx';
 import Tilt from '../../components/ui/Tilt.jsx';
 import PracticeAbout from '../../components/PracticeAbout.jsx';
 import { useSubscription } from '../../contexts/SubscriptionContext';
 import { LEVEL_ORDER } from '../../config/levels';
 import { LEVEL_COUNT, LISTENING_EXERCISE_COUNT } from '../../data/marketing.js';
 
-// /listening — the level picker. Playful Depth (docs/design/playbook.md): one
-// aurora hero, and the grid a visitor CHOOSES from gets the tilt.
 const ListeningHome = () => {
   const { i18n } = useTranslation();
   const { levels, loading, error, retry, progressUnavailable } = useListeningLevels();
@@ -49,29 +46,11 @@ const ListeningHome = () => {
           ]
         }}
       />
-      <div className="min-h-screen bg-paper font-body text-ink pt-24 pb-12 px-4 sm:px-6 lg:px-8">
+      <div className="min-h-screen bg-paper font-body text-ink pt-20 pb-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
-        {/* Header */}
-        <div className="relative overflow-hidden rounded-clay mb-10 -mx-2 px-2 py-6 sm:-mx-4 sm:px-4">
-          <Aurora />
-          <div className="relative text-center">
-            <div
-              className="hero-line mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-clay bg-siegel text-white shadow-raise-siegel"
-              style={{ '--d': '60ms' }}
-            >
-              <Headphones size={32} />
-            </div>
-            <SectionHeading
-              level={1}
-              size="page"
-              align="center"
-              title={isGerman ? 'Hörverständnis' : 'Listening Comprehension'}
-              lead={isGerman
+        <LibraryIntro skill="listening" lead={isGerman
                 ? 'Verbessern Sie Ihr Hörverständnis mit Alltagsdialogen und Übungen.'
-                : 'Improve your listening skills with everyday dialogues and exercises.'}
-            />
-          </div>
-        </div>
+                : 'Improve your listening skills with everyday dialogues and exercises.'} />
 
         {levels.length > 0 && progressUnavailable && (
           <div role="status" className="mb-5 flex flex-wrap items-center justify-between gap-2">
@@ -91,9 +70,11 @@ const ListeningHome = () => {
         )}
 
         {/* Level grid */}
+        {levels.length > 0 && <SectionHeading level={2} className="mb-4"
+          title={isGerman ? "Wählen Sie Ihr Niveau" : "Choose your listening level"} />}
         <div className="grid gap-4 sm:grid-cols-2">
           {levels.length > 0 && shown.map((level, index) => (
-            <Reveal key={level.level} delay={90 * index} className="h-full">
+            <Reveal key={level.level} delay={70 * (index % 3)} className="h-full">
               <Tilt className="h-full">
                 <ListeningLevelCard
                   level={level.level}

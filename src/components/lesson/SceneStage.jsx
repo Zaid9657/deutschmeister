@@ -4,6 +4,7 @@ import Card from '../ui/Card.jsx';
 import SituationScene from '../illustrations/SituationScene.jsx';
 import { GlossLine } from './DialogStage.jsx';
 import PlayButton from './PlayButton.jsx';
+import ConversationTools from './ConversationTools.jsx';
 import PlayLines from './PlayLines.jsx';
 import ReadAloudLine from './ReadAloudLine.jsx';
 import CommandHelp from './CommandHelp.jsx';
@@ -21,6 +22,9 @@ export default function SceneStage({ stage, lektionId, itemIndex, onItemChange, 
   const arrival = lektionId === 'a1.1-l01';
   const steps = arabic ? ['استمع', 'افهم', 'تحدّث'] : lang === 'de' ? ['Hören', 'Verstehen', 'Sprechen'] : ['Listen', 'Understand', 'Speak'];
   const [openGloss, setOpenGloss] = useState(null);
+  const [transcript, setTranscript] = useState(true);
+  const [translation, setTranslation] = useState(false);
+  const [lastLine, remember] = useState(null);
   const [heardNow, setHeardNow] = useState(null);
   const index = Math.min(Math.floor(itemIndex / SCENE_PHASES.length), stage.chunks.length - 1);
   const phase = SCENE_PHASES[itemIndex % SCENE_PHASES.length];
@@ -67,15 +71,17 @@ export default function SceneStage({ stage, lektionId, itemIndex, onItemChange, 
         </ol>
       ) : help}
       {phase === 'hear' && <h1 className="mb-3 font-display text-2xl font-semibold text-siegel">{t('scene.hear', lang)}</h1>}
-      {phase === 'hear' && <PlayLines key={index} lektionId={lektionId} lines={chunk.lines} onLine={setHeardNow} />}
-      {shown.length > 0 && <ol className="space-y-3">
+      {phase === 'hear' && <ConversationTools key={index} lektionId={lektionId} lines={chunk.lines} selectedLine={lastLine} onLine={n => { setHeardNow(n); if (n != null) remember(n); }}
+        text={transcript} translate={translation} toggleText={() => setTranscript(!transcript)}
+        toggleTranslation={() => { setTranscript(true); setTranslation(!transcript || !translation); }}/>}
+      {shown.length > 0 && (phase !== 'hear' || transcript) && <ol className="dm-script space-y-3">
         {shown.map((line) => <li key={line.index} className={arrival ? (line.speaker === chunk.lines[0].speaker ? 'me-5 sm:me-12' : 'ms-5 sm:ms-12') : undefined} aria-current={line.index === heardNow || undefined}>
           <Card className={`rounded-3xl border p-4 ${line.index === heardNow ? 'border-siegel bg-siegel-wash' : 'border-nacht-rule'}`}>
-            <p className={arrival ? 'mb-1 text-sm font-bold text-siegel-deep' : 'font-data text-xs text-nacht-muted'}>{line.speaker}</p>
+            <p dir="ltr" className={arrival ? 'mb-1 text-sm font-bold text-siegel-deep' : 'font-data text-xs text-nacht-muted'}>{line.speaker}</p>
             <GlossLine line={line.de} lineIndex={line.index} lexicon={lexicon} lang={lang} openGloss={openGloss} setOpenGloss={setOpenGloss} />
             {arabic && phase === 'say' && <details className="dm-translation"><summary>عرض الترجمة</summary><p>{line.en}</p></details>}
-            {!arabic && lang !== 'de' && <p className="mt-1 mb-3 text-sm text-graphite" lang="en">{line.en}</p>}
-            <PlayButton lektionId={lektionId} audioKey={`line-${line.index}`} text={line.de} />
+            {((phase === 'hear' && translation) || (phase === 'say' && !arabic && lang !== 'de')) && <p className="mt-1 mb-3 text-sm text-graphite" dir={arabic ? 'rtl' : 'ltr'}>{line.en}</p>}
+            <PlayButton lektionId={lektionId} audioKey={`line-${line.index}`} text={line.de} onSelect={() => remember(line.index)} />
           </Card>
         </li>)}
       </ol>}

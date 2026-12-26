@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, ChevronRight, CheckCircle } from 'lucide-react';
+import { ChevronRight, CheckCircle } from 'lucide-react';
 import { useProgress } from '../contexts/ProgressContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import PracticeAccessChip from '../components/PracticeAccessChip.jsx';
@@ -12,9 +12,8 @@ import { seoProps } from '../data/seoRoutes.js';
 import { READING_LESSON_COUNTS_BY_LEVEL } from '../data/marketing';
 import Card from '../components/ui/Card.jsx';
 import { getLevelSubtitle } from '../utils/listeningHelpers.js';
-import SectionHeading from '../components/ui/SectionHeading.jsx';
+import LibraryIntro from '../components/LibraryIntro.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
-import Aurora from '../components/ui/Aurora.jsx';
 import PracticeAbout from '../components/PracticeAbout.jsx';
 
 // Measured against reading_lessons (2026-08-24), not interpolated — the old
@@ -85,7 +84,7 @@ const ReadingSectionPage = () => {
         type="button"
         edge={done ? 'limette' : 'paper'}
         onClick={handleClick}
-        className="block w-full h-full p-4 text-left"
+        className="block w-full h-full p-4 text-start"
       >
         <div className="flex items-center gap-4">
           <div className="flex-1 min-w-0">
@@ -143,26 +142,9 @@ const ReadingSectionPage = () => {
       />
       <div className="min-h-screen bg-paper font-body text-ink pt-20 pb-12">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="relative overflow-hidden rounded-clay mb-8 -mx-2 px-2 py-6 sm:-mx-4 sm:px-4">
-          <Aurora />
-          <div className="relative flex items-center gap-4">
-            <div
-              className="hero-line w-14 h-14 rounded-clay bg-siegel text-white shadow-raise-siegel flex items-center justify-center flex-shrink-0"
-              style={{ '--d': '60ms' }}
-            >
-              <BookOpen className="w-7 h-7" />
-            </div>
-            <SectionHeading
-              level={1}
-              size="page"
-              title={isGerman ? 'Lesen' : 'Reading'}
-              lead={isGerman
+        <LibraryIntro skill="reading" lead={isGerman
                 ? 'Verbessern Sie Ihr Leseverständnis Schritt für Schritt'
-                : 'Improve your reading comprehension step by step'}
-            />
-          </div>
-        </div>
+                : 'Improve your reading comprehension step by step'} />
 
         {unavailable && (
           <Card tone="wash" className="mb-6 flex flex-wrap items-center justify-between gap-3 p-4">

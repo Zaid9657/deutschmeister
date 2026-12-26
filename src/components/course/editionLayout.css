@@ -1,0 +1,173 @@
+/* The external package still owns the activity. Keep native direction, sticky
+   actions, translated help, image hunt and every playback control mounted. */
+.ed-sample {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  padding:.55rem max(1.25rem, (100% - 80rem) / 2);
+  font-size:.95rem;
+  gap:.25rem 1rem;
+}
+.ed-sample span:last-child { font-size:.86rem }
+.ed-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  max-width:82rem;
+  padding:0 clamp(.8rem,1.7vw,1.6rem);
+  margin:1.1rem auto;
+  align-items:start;
+}
+.ed-layout:has(>.ed-skills) {
+  grid-template-columns:12.5rem minmax(0,1fr);
+  grid-template-rows:auto 1fr;
+  column-gap:1.15rem;
+}
+.ed-layout>.ana-guide {
+  margin:0 0 .75rem;
+  width:100%;
+  max-width:none;
+  grid-column:-2;
+  border-radius:1rem;
+}
+.ed-layout>.ana-guide .ana-turn>button>img { width:36px;height:36px }
+.ed-layout>.ana-guide .ana-language { top:2px }
+.ed-skills {
+  grid-column:1;
+  grid-row:1 / 3;
+  align-self:stretch;
+  border-radius:1.2rem;
+  color:white;
+  background:var(--ed-dark);
+  padding:1rem .7rem;
+}
+.ed-skill-content { position:sticky;top:1rem }
+.ed-unit { padding:.25rem .7rem 1.25rem;line-height:1.45 }
+.ed-unit bdi { font-weight:800 }
+.ed-unit strong { display:block;font-size:1.3rem;margin-block:.4rem }
+.ed-unit span { display:block;font-size:.96rem;text-align:start;overflow-wrap:anywhere }
+.ed-unit::after {
+  content:"";
+  display:block;
+  height:.2rem;
+  width:2.3rem;
+  border-radius:.2rem;
+  background:var(--ed-gold);
+  margin-top:1rem;
+}
+.ed-skills nav { display:grid;gap:.33rem }
+.ed-skills nav button {
+  display:flex;
+  align-items:center;
+  gap:.6rem;
+  border-radius:.85rem;
+  font-size:.97rem;
+  font-weight:750;
+  line-height:1.42;
+  text-align:start;
+  min-height:4.1rem;
+  padding:.65rem;
+}
+.ed-skills nav svg { flex:none }
+.ed-skills nav small { display:block;opacity:.85;font-size:.8rem;font-weight:500 }
+.ed-skills nav bdi {
+  margin-inline-start:auto;
+  width:1.35rem;
+  height:1.35rem;
+  display:grid;
+  place-content:center;
+  flex:none;
+  border:1px solid rgb(255 255 255 / 55%);
+  font-size:.8rem;
+  border-radius:100%;
+}
+.ed-skills nav button:focus-visible { outline:3px solid var(--ed-gold) }
+@media(hover:hover) and (pointer:fine){
+  .ed-skills nav button:hover { background:rgb(255 255 255 / 14%) }
+}
+.ed-skills nav button[aria-current] { background:color-mix(in srgb,var(--ed-gold) 17%,white);color:var(--ed-dark) }
+.ed-skills nav button[aria-current] bdi { color:white;background:var(--ed-dark) }
+.ed-layout>[data-course-player] { grid-column:-2;min-width:0 }
+.ed-layout>[data-course-player]>div:has(>.j-sheet) { padding:0;min-width:0 }
+.ed-layout [data-course-player] :is(.j-sheet,.j-outside) { width:100%;max-width:100%;margin-inline:0 }
+.ed-layout [data-course-player] .j-sheet { border-radius:1rem }
+.ed-layout [data-course-player] .j-sheet .j-bar { padding:.55rem 1.2rem;min-height:3rem }
+.ed-layout [data-course-player] .j-sheet :is(.j-progress,.j-parts) { padding:.6rem 1.2rem }
+.ed-layout [data-course-player] .j-sheet .j-pane { min-width:0;padding:clamp(.9rem,1.7vw,1.5rem);background:white }
+.ed-layout [data-course-player] .j-sheet :is(.j-tools,.j-sub,.j-controls,.j-foot) { flex-wrap:wrap;row-gap:.45rem }
+.ed-layout [data-course-player] .j-sheet .j-tools>.inline-flex { max-width:100% }
+.ed-layout [data-course-player] .j-sheet .j-listen { gap:.8rem;border-radius:1rem;padding:.75rem }
+.ed-layout [data-course-player] .j-sheet .j-wave { min-width:0 }
+.ed-layout [data-course-player] .j-sheet .j-clock { flex:none }
+.ed-layout [data-course-player] .j-sheet .j-lines { border-radius:1rem;text-align:left }
+.ed-layout [data-course-player] .j-sheet .j-lines li[data-active=true] { border-inline-start:4px solid currentColor }
+.ed-layout [data-course-player] .j-sheet .j-lines p[lang=en] { unicode-bidi:plaintext;text-align:match-parent }
+.ed-layout [data-course-player] .j-sheet .j-activity { width:100%;max-width:min(100%,54rem) }
+.ed-layout [data-course-player] .j-sheet :is(.j-body,.j-art,.j-activity) { min-width:0 }
+.ed-layout [data-course-player] .j-sheet .j-pane h1 { font-size:clamp(1.35rem,2vw,1.8rem);line-height:1.35 }
+.ed-layout [data-course-player] .j-sheet .j-foot { padding:.8rem 1.2rem }
+.ed-layout [data-course-player] .j-sheet .j-foot .j-actions { flex-wrap:wrap }
+@media(min-width:981px){
+  .ed-layout [data-course-player] .j-sheet .j-pair:has(>.j-art):has(>.j-pane) { grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) }
+}
+@media(max-width:1150px){
+  .ed-layout:has(>.ed-skills) { grid-template-columns:11.5rem minmax(0,1fr);column-gap:.75rem }
+  .ed-skills nav button { padding-inline:.4rem;gap:.45rem }
+}
+@media(max-width:980px){
+  .ed-layout,.ed-layout:has(>.ed-skills) { display:block;margin:0;padding:0 }
+  .ed-skills { padding:.35rem .5rem .65rem;border-radius:0 }
+  .ed-unit,.ed-skills nav small,.ed-skills nav bdi { display:none }
+  .ed-skill-content { position:static }
+  .ed-skills nav { grid-template-columns:repeat(6,minmax(0,1fr));gap:.15rem }
+  .ed-skills nav button {
+    font-size:clamp(.64rem,2.95vw,.84rem);
+    flex-direction:column;
+    padding:.45rem 0;
+    min-height:3.45rem;
+    text-align:center;
+    justify-content:center;
+    gap:.2rem;
+    border-radius:.66rem;
+    min-width:0;
+    overflow-wrap:anywhere;
+  }
+  .ed-layout>.ana-guide { margin:.55rem auto;width:calc(100% - 1rem) }
+  .ed-layout [data-course-player] .j-sheet .j-pair:has(>.j-art):has(>.j-pane) { grid-template-columns:minmax(0,1fr) }
+  .ed-layout [data-course-player] .j-sheet .j-art { position:static }
+  .ed-layout [data-course-player] .j-sheet .j-art img.object-cover { max-height:clamp(9rem,45vw,17rem);object-position:50% 36% }
+  .ed-layout [data-course-player] .j-sheet .j-art:has(img.object-cover) { height:auto;aspect-ratio:auto }
+  .ed-layout [data-course-player] .j-sheet { border-radius:0 }
+}
+@media(max-width:620px){
+  .ed-sample { padding:.35rem .8rem;font-size:.84rem;gap:.2rem .5rem }
+  .ed-sample span:last-child { width:100%;font-size:.75rem }
+  .ed-sample span:empty { display:none }
+  .ed-layout [data-course-player] .j-sheet :is(.j-progress,.j-parts,.j-bar,.j-foot) { padding:.5rem .8rem }
+  .ed-layout [data-course-player] .j-sheet .j-listen { gap:.55rem;padding:.6rem }
+  .ed-layout [data-course-player] .j-sheet .j-tools { gap:.35rem }
+  .ed-layout [data-course-player] .j-sheet .j-foot .j-actions { width:100%;justify-content:space-between }
+  .ed-layout [data-course-player] .j-sheet .j-tools .inline-flex button { padding-inline:.5rem }
+}
+.ed-practice {
+  margin:auto;
+  max-width:min(94vw,30rem);
+  width:100%;
+  max-height:85dvh;
+  overscroll-behavior:contain;
+  border:1px solid var(--ed-rule);
+  border-radius:1.25rem;
+  color:var(--ed-dark);
+  background:white;
+  padding:0;
+  text-align:start;
+}
+.ed-practice::backdrop { background:rgb(0 30 27 / 55%) }
+.ed-practice-top,.ed-voice { display:flex;align-items:center;gap:.6rem;background:var(--ed-dark);color:white }
+.ed-practice-top { justify-content:space-between;padding:.6rem 1rem;font-size:1.18rem }
+.ed-practice-top button { width:44px;height:44px;display:grid;place-items:center }
+.ed-task { display:grid;gap:1rem;padding:1.35rem;font-size:1.07rem;overflow-wrap:anywhere }
+.ed-task strong { border-radius:.8rem;padding:1rem;background:var(--ed-wash);font-size:1.2rem;text-align:left }
+.ed-task summary { cursor:pointer;font-weight:700;min-height:44px }
+.ed-task textarea { display:block;width:100%;border:1px solid var(--ed-rule);border-radius:.8rem;padding:.75rem;margin-top:.5rem }
+.ed-voice { min-height:46px;padding:.6rem 1rem;justify-content:center;border-radius:.8rem }

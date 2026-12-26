@@ -1,5 +1,6 @@
 ---
 import { outlines } from '../../data/courseOutlines.js';
+import CoursePath from '../../components/concept/CoursePath.astro';
 import Layout from '../../layouts/Layout.astro';
 import CoursePrice from '../../components/CoursePrice.astro';
 import CourseSchema from '../../components/CourseSchema.astro';
@@ -77,24 +78,26 @@ const jsonLd = {
   {coming ? <div class="c4-wrap c4-unavailable"><p class="c4-level-badge">{code}</p><h1>More German for real life.<br /><span>Coming next.</span></h1><p>The {code} guided course is still being built. It is not on sale yet.</p><div class="c4-unavailable-actions"><a href="/course/a1.1" class="c4-button">Try A1.1 lesson 1 free →</a><a href="/courses/a1-2/" class="c4-button c4-button-outline">Explore A1.2 →</a></div><RouteBand /><a href="/courses/" class="c4-text-link">← All courses</a></div>
   : outline ? <div class="course-page">
     <CourseSchema level={level} schema={jsonLd} />
-    <section class="c4-wrap c4-level-hero" aria-labelledby="level-h">
+    <section class="c4-wrap c4-level-hero" aria-labelledby="level-h" data-course-offer>
       <Scene name={guide.scene} alt={guide.alt} hero sizes="(max-width: 640px) 100vw, 640px" />
       <div class="c4-level-copy">
         <p class="c4-level-badge">German {code} · {guide.band}</p>
         <h1 id="level-h"><span class="c4-underline">{guide.title}</span></h1>
         <p>{guide.copy}</p>
+        <FreePart level={level} surface="free_part_hero" />
+        <a class="plan-link" href="#lessons-h"><Icon name="layers" size={18} />To the course plan</a>
         <p class="course-facts">{COURSE_FACTS_EN}</p>
       </div>
-      <aside class="c4-level-price" aria-label="Course purchase" data-course-offer data-buy-start>
+      <aside class="c4-level-price" aria-label="Course purchase" data-buy-start>
         <p class="c4-price" data-buyer-only><CoursePrice level={level} stacked /></p>
         <PurchaseDoor level={level} surface="level_hero" />
         <p class="c4-small c4-tax-note" data-buyer-only>{PRICE_TAX_NOTE}</p>
         <OwnerNotes />
-        <FreePart level={level} surface="free_part_hero" />
         <a href="/level-test/" class="c4-text-link">Check your level for free →</a>
         <ul class="c4-checks" data-buyer-only>{courseBoxLines(level).map((line) => <li>{line}</li>)}</ul>
       </aside>
     </section>
+    <CoursePath preview={outline ? '#story-h' : '#lesson-preview'} />
     <CourseFit level={level} />
     <section class="c4-wrap course-goals" aria-labelledby="goals-h">
       <h2 id="goals-h">After this course you can</h2>
@@ -137,19 +140,21 @@ const jsonLd = {
   </div>
   : <div class="course-page">
     <CourseSchema level={level} schema={jsonLd} />
-    <section class="c4-wrap c4-level-hero" aria-labelledby="level-h">
+    <section class="c4-wrap c4-level-hero" aria-labelledby="level-h" data-course-offer>
       <Scene name={guide.scene} alt={guide.alt} hero sizes="(max-width: 640px) 100vw, 640px" />
-      <div class="c4-level-copy"><p class="c4-level-badge">German {code} · {guide.band}</p><h1 id="level-h">{isFree ? <>Your first words.<br /><span class="c4-underline">Your first conversations.</span></> : <>You can introduce yourself. Now handle<br /><span class="c4-underline">real everyday situations.</span></>}</h1><p><strong>{guide.title}.</strong> <span>{guide.copy}</span></p><p class="course-facts">{COURSE_FACTS_EN}</p></div>
-      <aside class="c4-level-price" aria-label="Course purchase" data-course-offer data-buy-start>
+      <div class="c4-level-copy"><p class="c4-level-badge">German {code} · {guide.band}</p><h1 id="level-h">{isFree ? <>Your first words.<br /><span class="c4-underline">Your first conversations.</span></> : <>You can introduce yourself. Now handle<br /><span class="c4-underline">real everyday situations.</span></>}</h1><p><strong>{guide.title}.</strong> <span>{guide.copy}</span></p><FreePart level={level} surface="free_part_hero" />
+        <a class="plan-link" href="#lessons-h"><Icon name="layers" size={18} />To the course plan</a>
+        <p class="course-facts">{COURSE_FACTS_EN}</p></div>
+      <aside class="c4-level-price" aria-label="Course purchase" data-buy-start>
         <p class="c4-price" data-buyer-only><CoursePrice level={level} stacked /></p>
         <PurchaseDoor level={level} surface="level_hero" />
         <p class="c4-small c4-tax-note" data-buyer-only>{PRICE_TAX_NOTE}</p>
         <OwnerNotes />
-        <FreePart level={level} surface="free_part_hero" />
         <a href="/level-test/" class="c4-text-link">Check your level for free →</a>
         <ul class="c4-checks" data-buyer-only>{courseBoxLines(level).map((line) => <li>{line}</li>)}</ul>
       </aside>
     </section>
+    <CoursePath preview={outline ? '#story-h' : '#lesson-preview'} />
     <CourseFit level={level} />
     {isFree && <section class="c4-wrap lesson-bridge" aria-labelledby="next-lesson-h">
       <h2 id="next-lesson-h">What comes after your first conversation?</h2>

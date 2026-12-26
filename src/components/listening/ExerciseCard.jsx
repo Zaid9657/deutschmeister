@@ -23,7 +23,7 @@ const ExerciseCard = ({ exercise }) => {
       type="button"
       edge={isCompleted ? 'limette' : 'paper'}
       onClick={() => navigate(`/listening/${String(exercise.level ?? '').toLowerCase()}/${exercise.exercise_number}`)}
-      className="block w-full p-4 text-left"
+      className="block w-full p-4 text-start"
     >
       <div className="flex items-center gap-4">
         {/* Exercise number */}
@@ -37,21 +37,21 @@ const ExerciseCard = ({ exercise }) => {
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          <h4 className="font-bold text-ink">
+          <h4 className="font-bold break-words text-siegel-deep">
             {exercise.title || `${isGerman ? 'Übung' : 'Exercise'} ${exercise.exercise_number}`}
           </h4>
           {exercise.description && (
-            <p className="text-sm text-graphite truncate">{exercise.description}</p>
+            <p className="text-sm text-graphite line-clamp-2">{exercise.description}</p>
           )}
-          <div className="flex items-center gap-3 mt-1.5">
+          <div className="flex flex-wrap items-center gap-3 mt-1.5">
             {exercise.total_duration_seconds > 0 && (
-              <span className="flex items-center gap-1 font-data text-[0.6875rem] text-graphite">
+              <span className="flex items-center gap-1 font-data text-[0.8125rem] text-graphite">
                 <Clock size={12} />
                 {formatDuration(exercise.total_duration_seconds)}{isGerman ? ' Min.' : ' min'}
               </span>
             )}
             {exercise.difficulty && (
-              <span className="font-data text-[0.6875rem] text-graphite capitalize">{exercise.difficulty}</span>
+              <span className="font-data text-[0.8125rem] text-graphite capitalize">{exercise.difficulty}</span>
             )}
             {isCompleted && score != null && (
               <Chip tone={score >= 70 ? 'limette' : 'aprikose'}>{score}%</Chip>

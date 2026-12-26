@@ -44,11 +44,14 @@ export function SoundIcon({ state, idle: Idle = Play, className = 'h-4 w-4' }) {
   return <Sign className={className} aria-hidden="true" />;
 }
 
-export default function PlayButton({ lektionId, audioKey, text, rate = 0.92, label, onFallback, fallbackLabel, onHeard }) {
+export default function PlayButton({ lektionId, audioKey, text, rate = 0.92, label, onFallback, fallbackLabel, onHeard, onSelect }) {
   const [lang] = useLessonLang();
   const recorded = !!audioFor(lektionId, audioKey, text);
   const { state, reason, device, locked, play: start, stop } = usePlayback({ item: `${lektionId} ${audioKey} ${text}`, onHeard });
-  const play = (slow) => start(() => playChecked(lektionId, audioKey, text, { rate: slow ? 0.75 : rate, slow }));
+  const play = (slow) => {
+    onSelect?.();
+    return start(() => playChecked(lektionId, audioKey, text, { rate: slow ? 0.75 : rate, slow }));
+  };
 
   const loading = state === 'loading';
   const playing = state === 'playing';

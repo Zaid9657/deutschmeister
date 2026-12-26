@@ -430,7 +430,13 @@ const authAttrs = (item) =>
         ]);
         if (profile.error || subscription.error || purchases.error) return;
         const account = { profile: profile.data, subscription: subscription.data, purchases: purchases.data || [] };
-        const href = continueCourseHref(account);
+        // Only an explicit continuation returns to the last activity. The
+        // dashboard rechecks both account and course access before navigation.
+        let href = continueCourseHref(account);
+        try {
+          const last = JSON.parse(localStorage.getItem('dm_dashboard_level:' + user.id) || 'null');
+          if (typeof last === 'string' && /^[ab][12]\.[12]$/.test(last)) href = '/dashboard?resume=1';
+        } catch { /* Keep the verified course link when storage is unavailable. */ }
         links.forEach((link) => { link.href = href; });
         if (showsUpgrade(account)) document.querySelectorAll('[data-upgrade]').forEach((link) => { link.style.display = ''; });
       }

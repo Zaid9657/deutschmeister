@@ -6,6 +6,7 @@ import Icon from '../../components/concept/Icon.astro';
 import { onsiteHref } from '../../lib/onsiteLinks.js';
 import { TRIAL_DAYS } from '../../data/marketing.js';
 import '../../styles/global.css';
+import '../../styles/library.css';
 
 const allTopics = await getAllTopics();
 
@@ -76,54 +77,57 @@ const H2 = 'font-display text-dm-section sm:text-dm-section-wide';
   jsonLd={jsonLd}
   lang="en"
 >
-  <div class="overflow-x-clip bg-paper text-ink">
+  <div class="grammar-library overflow-x-clip bg-paper text-ink">
 
     <!-- ═══ HERO ═══ -->
-    <section class="relative" aria-labelledby="grammar-h">
-      <div class="relative mx-auto max-w-6xl px-5 pt-7 pb-8 sm:pt-10">
-        <div class="text-center">
-          <h1 id="grammar-h" class="hero-line font-display text-[2.375rem] font-semibold leading-[1.02] tracking-[-0.025em] sm:text-[3.5rem]" style="--d:60ms">
+    <section class="grammar-intro" aria-labelledby="grammar-h">
+      <div class="grammar-grid mx-auto max-w-6xl px-5 py-6 sm:py-9">
+        <div class="grammar-copy">
+          <a href="/#free-library" class="inline-flex min-h-11 items-center gap-2 font-bold text-siegel">
+            <Icon name="book" size={20} />Free library
+          </a>
+          <h1 id="grammar-h" class="text-3xl font-extrabold text-siegel-deep sm:text-5xl">
             German Grammar
           </h1>
-          <p class="hero-line mx-auto mt-6 max-w-2xl text-[1.0625rem] leading-relaxed text-graphite sm:text-[1.1875rem]" style="--d:200ms">
+          <p class="mt-4 max-w-2xl leading-relaxed text-graphite sm:text-lg">
             {totalTopics} topics from A1.1 to B2.2. Read explanations and examples for free at every level. Practise A1.1 without an account.
           </p>
           {firstTopic && (
-            <p class="hero-line mt-4 text-[0.9375rem] text-graphite" lang="en" style="--d:320ms">
+            <p class="mt-3 text-[0.9375rem] text-graphite" lang="en">
               New to German? Start with <a href={`/grammar/${firstTopic.level}/${firstTopic.slug}/`} class="font-bold text-siegel transition-colors hover:text-siegel-deep">{firstTopic.title}</a> — the first {firstTopic.level.toUpperCase()} topic.
             </p>
           )}
         </div>
 
-        <form class="mt-7 grid gap-4 rounded-xl border border-rule bg-white p-5 sm:grid-cols-[1fr_auto]" role="search" onsubmit="return false">
+        <form class="grid gap-3 rounded-2xl bg-siegel-deep p-4 text-white sm:grid-cols-[1fr_auto] sm:p-6" role="search" onsubmit="return false">
           <div>
             <label for="grammar-search" class="block text-sm font-bold">Find a grammar topic</label>
-            <input id="grammar-search" type="search" placeholder="Try articles, Akkusativ or word order" class="mt-2 min-h-11 w-full rounded-lg border border-rule bg-paper px-3 py-2" aria-controls="grammar-topics" />
+            <input id="grammar-search" type="search" dir="auto" placeholder="Try articles or Akkusativ" class="mt-2 min-h-11 w-full rounded-lg border border-rule bg-paper px-3 py-2 text-ink" aria-controls="grammar-topics" />
           </div>
           <div>
             <label for="grammar-level" class="block text-sm font-bold">Level</label>
-            <select id="grammar-level" class="mt-2 min-h-11 w-full rounded-lg border border-rule bg-paper px-3 py-2">
+            <select id="grammar-level" class="mt-2 min-h-11 w-full rounded-lg border border-rule bg-paper px-3 py-2 text-ink">
               <option value="">All levels</option>
               {byLevel.map(({level, meta}) => <option value={level}>{meta.label}</option>)}
             </select>
           </div>
-          <p class="text-sm text-graphite sm:col-span-2" aria-live="polite" data-search-status>Browse all topics below, or type to filter.</p>
+          <p class="text-sm sm:col-span-2" aria-live="polite" data-search-status>Browse all topics below, or type to filter.</p>
         </form>
-        <nav class="mt-5 flex flex-wrap gap-2" aria-label="CEFR levels">
-          {byLevel.map(({level, meta}) => <a href={`#topics-${level}`} class="rounded-pill border border-rule px-3 py-2 text-sm font-bold text-siegel-deep">{meta.label}</a>)}
+        <nav class="grammar-jumps grid grid-cols-4 gap-2 sm:grid-cols-8" aria-label="CEFR levels">
+          {byLevel.map(({level, meta}) => <a href={`#topics-${level}`} data-jump-level={level} class="grid min-h-11 place-items-center rounded-xl border border-rule bg-white text-sm font-bold text-siegel-deep hover:border-siegel">{meta.label}</a>)}
         </nav>
 
         <!-- Continue / start hero. Server-rendered in the logged-out "start" state
              (SEO-safe, no JS); the client upgrades it to a resume card when a
              signed-in user with progress is detected. -->
         {firstTopic && (
-          <div class="hero-line mt-5" style="--d:900ms">
+          <div class="grammar-next">
             <div class="atropos" data-atropos-card>
               <div class="atropos-scale"><div class="atropos-rotate"><div class="atropos-inner !overflow-visible">
                 <a
                   id="gm-hero"
                   href={`/grammar/${firstTopic.level}/${firstTopic.slug}/`}
-                  class={`group block p-6 sm:p-7 ${CARD_INTERACTIVE}`}
+                  class={`group block p-4 sm:p-5 ${CARD_INTERACTIVE}`}
                 >
                   <div class="flex items-center gap-5">
                     <div class="hidden h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl border border-rule bg-siegel-wash text-siegel-deep sm:flex" data-atropos-offset="6" aria-hidden="true">
@@ -158,7 +162,7 @@ const H2 = 'font-display text-dm-section sm:text-dm-section-wide';
     </section>
 
     <!-- ═══ Level sections ═══ -->
-    <div id="grammar-topics" class="mx-auto max-w-6xl space-y-14 px-5 py-10">
+    <div id="grammar-topics" class="mx-auto max-w-6xl space-y-10 px-5 py-7">
       {byLevel.map(({ level, meta, topics }) => (
         <section id={`topics-${level}`} class="scroll-mt-24" data-level-section={level}>
           <div class="reveal mb-5 flex flex-wrap items-center gap-3">
@@ -325,6 +329,20 @@ const H2 = 'font-display text-dm-section sm:text-dm-section-wide';
 </Layout>
 
 <style>
+  .grammar-intro {background:color-mix(in srgb,theme('colors.accent.aprikose.wash') 28%,theme('colors.white'));border-bottom:1px solid theme('colors.rule')}
+  .grammar-grid {display:grid;gap:1rem;align-items:center;grid-template-columns:minmax(0,1fr)}
+  .grammar-grid form > div {min-width:0}
+  .grammar-grid :is(input,select):focus-visible {outline-color:theme('colors.gold')}
+  .grammar-grid form input::placeholder {color:theme('colors.graphite')}
+  .grammar-next,.grammar-jumps {grid-column:1/-1}
+  .grammar-jumps [aria-current] {background:theme('colors.siegel.DEFAULT');color:theme('colors.white')}
+  .grammar-library [data-level-section] h2 {color:theme('colors.siegel.deep');font-family:theme('fontFamily.body');font-weight:800}
+  [data-topic-card] {scroll-margin-block:5rem}
+  [data-topic-card]:hover {background:theme('colors.siegel.wash')}
+  @media(min-width:60rem){
+    .grammar-grid {gap:1.5rem 2rem;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+  }
+
   [data-topic-card][hidden], [data-level-section][hidden] { display: none !important; }
 </style>
 <script>
@@ -334,7 +352,12 @@ const H2 = 'font-display text-dm-section sm:text-dm-section-wide';
   const cards = [...document.querySelectorAll('[data-topic-card]')];
   const status = document.querySelector('[data-search-status]');
   const empty = document.querySelector('[data-search-empty]');
+  const jumps = document.querySelectorAll('[data-jump-level]');
   const filter = () => {
+    for (const link of jumps) {
+      if (link.dataset.jumpLevel === level.value) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
     let count = 0;
     for (const card of cards) {
       card.hidden = !matchesGrammarTopic(card.dataset.searchText, card.dataset.searchLevel, search.value, level.value);
@@ -346,6 +369,17 @@ const H2 = 'font-display text-dm-section sm:text-dm-section-wide';
     status.textContent = `${count} matching topics`;
     empty.hidden = count > 0;
   };
+  // A previous filter can hide a level completely. Restore the target before
+  // the browser follows the fragment, keeping a compatible search in place.
+  for (const link of jumps) link.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = link.dataset.jumpLevel;
+    if (level.value && level.value !== target) level.value = '';
+    if (!cards.some(card => matchesGrammarTopic(card.dataset.searchText, card.dataset.searchLevel, search.value, target))) {
+      search.value = '';
+    }
+    filter();
+  });
   search.addEventListener('input', filter);
   level.addEventListener('change', filter);
 </script>

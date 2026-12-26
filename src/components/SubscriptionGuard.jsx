@@ -94,7 +94,8 @@ const SubscriptionGuard = ({ children, freeFallback = false }) => {
     if (!accountVerified) return <CourseAccessRetry />;
     if (freeFallback) {
       const home = courseHomeFor({ level: profile?.current_level, hasLevelAccess });
-      if (location.state?.resumeLesson && !location.search && !location.hash && home === '/course/a1.1' && hasLevelAccess('a1.1')) {
+      const resume = (location.state?.resumeLesson && !location.search) || location.search === '?resume=1';
+      if (resume && !location.hash && home === '/course/a1.1' && hasLevelAccess('a1.1')) {
         return <FreeLessonEntry key={user.id} owner={user.id} home={home} />;
       }
       return <Navigate replace to={home} />;

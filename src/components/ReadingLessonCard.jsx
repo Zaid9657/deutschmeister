@@ -41,7 +41,7 @@ const ReadingLessonCard = ({ lesson, level, index, isCompleted }) => {
       type="button"
       edge={isCompleted ? 'limette' : 'paper'}
       onClick={handleClick}
-      className="block w-full p-4 text-left"
+      className="block w-full p-4 text-start"
     >
       <div className="flex items-start gap-4">
         {/* Order number */}
@@ -58,7 +58,7 @@ const ReadingLessonCard = ({ lesson, level, index, isCompleted }) => {
         {/* Content */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <h3 className="font-bold truncate text-ink">
+            <h3 className="font-bold break-words text-siegel-deep">
               {isGerman ? lesson.titleDe : lesson.titleEn}
             </h3>
           </div>
@@ -69,7 +69,7 @@ const ReadingLessonCard = ({ lesson, level, index, isCompleted }) => {
           )}
 
           {/* Meta info */}
-          <div className="flex flex-wrap items-center gap-4 mt-1 font-data text-[0.6875rem] text-graphite">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 font-data text-[0.8125rem] text-graphite">
             <div className="flex items-center gap-1">
               <BookOpen className="w-3.5 h-3.5" />
               <span>{readingWords(lesson.wordCount, isGerman)}</span>

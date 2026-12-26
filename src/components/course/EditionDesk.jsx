@@ -32,6 +32,9 @@ export default function EditionDesk({ userId, lang, back, level, hash, places, s
     <div className="bg-siegel-deep font-body text-white">
       <nav aria-label={say('Course navigation', 'Kursnavigation', 'تصفّح الدورة')}
         className="mx-auto flex max-w-6xl items-center justify-between gap-1 px-3 py-2 sm:gap-4 sm:px-5">
+        <span className="hidden items-center gap-3 text-xl font-extrabold lg:flex" dir="ltr">
+          <b className="border-b-4 border-coral">DM</b> DeutschMeister
+        </span>
         <a href={back} className={link}>
           <Home size={18} aria-hidden="true" />{say('My courses', 'Meine Kurse', 'دوراتي')}
         </a>

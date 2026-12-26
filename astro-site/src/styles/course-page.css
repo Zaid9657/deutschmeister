@@ -1,9 +1,26 @@
 /* The eight course pages (/courses/<level>/). Shared rules stay in concept4.css. */
+.course-page .c4-level-hero { margin-block: 1.25rem; background: color-mix(in srgb, theme('colors.accent.aprikose.wash') 28%, theme('colors.white')); border: 1px solid theme('colors.rule'); border-radius: 1.25rem; }
+.course-page .c4-level-copy { padding: 1.5rem; }
+.course-page .c4-level-copy h1 { font: 800 clamp(2rem, 3.5vw, 3rem)/1.12 theme('fontFamily.body'); color: theme('colors.siegel.deep'); text-wrap: balance; }
+.course-page .c4-level-copy .c4-underline::after { display: none; }
+.course-page .c4-level-copy h1::after { content: ''; display: block; width: 3.5rem; margin-top: .8rem; border-block-end: .25rem solid theme('colors.coral'); border-radius: 1rem; }
+.course-page .c4-level-copy [data-free-part] { margin-top: 1.25rem; }
+.course-page .c4-level-copy [data-free-part] .c4-button { background: theme('colors.siegel.deep'); border-color: theme('colors.siegel.deep'); color: theme('colors.white'); }
+.course-page .c4-level-copy [data-free-part] .c4-button:hover { background: theme('colors.siegel.lift'); }
+.course-page .c4-level-copy [data-free-part] p { margin-top: .5rem; }
+.course-page .plan-link { display: inline-flex; align-items: center; gap: .45rem; margin-top: .25rem; font-weight: 800; min-height: 44px; color: theme('colors.siegel.deep'); }
+.course-page .plan-link:hover { text-decoration: underline; text-underline-offset: .2rem; }
+.course-page .c4-level-price { border: 1px solid theme('colors.rule'); box-shadow: none; border-radius: 1rem; }
+.course-page .c4-level-hero .c4-button { border-radius: .8rem; }
+.course-page :is(#lessons-h,#lesson-preview,#story-h) { scroll-margin-top: 6rem; }
+@media (min-width: 641px) {
+  .course-page .c4-level-price { margin-inline-end: 1rem; }
+}
 /* Desktop: the picture has its own place between the headline and the price, so no face is cut off or
    covered by the price card. */
 @media (min-width: 641px) {
-  .course-page .c4-level-hero { grid-template-columns: 34% 1fr 25%; min-height: 420px; padding-block: 1.25rem 1rem; }
-  .course-page .c4-level-hero > img { inset-block: 1.25rem 1rem; inset-inline: auto calc(25% + 1.5rem); width: calc(41% - 2.5rem); height: calc(100% - 2.25rem); border-radius: 1.5rem; }
+  .course-page .c4-level-hero { grid-template-columns: 34% 1fr 28%; min-height: 420px; padding-block: 1.25rem 1rem; }
+  .course-page .c4-level-hero > img { inset-block: 1.25rem 1rem; inset-inline: auto calc(28% + 1rem); width: calc(38% - 1rem); height: calc(100% - 2.25rem); border-radius: 1.5rem; }
   .course-page .c4-level-hero::after { display: none; }
   /* Words, picture and price follow the reading direction: in Arabic the headline stands on the right. */
   html[dir='rtl'] .course-page .c4-level-hero { direction: rtl; }
@@ -20,8 +37,6 @@
 .course-page .c4-level-price [data-course-door]:empty { display: none; }
 .course-page .c4-level-price .c4-button { font-size: 1rem; }
 .course-page .c4-level-price p a { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
-.course-page .c4-level-price [data-free-part] { margin-top: .75rem; padding-top: .9rem; border-top: 1px solid theme('colors.rule'); }
-.course-page .c4-level-price [data-free-part] .c4-small { margin-top: .4rem; }
 .course-close [data-free-part] { margin-top: 1rem; }
 .course-close [data-free-part] .c4-small { margin-top: .4rem; }
 .course-page .c4-level-price .c4-checks { margin-block: .35rem 0; padding-top: .75rem; border-top: 1px solid theme('colors.rule'); }
@@ -67,14 +82,18 @@
 }
 /* Tablet: three columns would cut the picture to a strip, so it lies across the top. */
 @media (min-width: 641px) and (max-width: 1100px) {
-  .course-page .c4-level-hero { grid-template-columns: 1fr 19rem; gap: 2rem; align-items: start; padding-top: calc(260px + 2.5rem); }
+  .course-page .c4-level-hero { grid-template-columns: 1fr 19rem; gap: .5rem; align-items: start; padding-top: calc(260px + 2.5rem); }
   .course-page .c4-level-hero > .c4-level-copy { grid-column: 1; padding-top: .5rem; }
   .course-page .c4-level-hero > .c4-level-price { grid-column: 2; }
-  .course-page .c4-level-hero > img { inset: 1.25rem 0 auto; width: 100%; height: 260px; }
+  .course-page .c4-level-hero > img { inset: 1rem 1rem auto; width: calc(100% - 2rem); height: 260px; }
 }
 @media (max-width: 640px) {
-  /* 180 pixels pushed the free try under the open cookie question (judge, 2026-12-26). */
-  .course-page .c4-level-hero > img { height: 104px; }
+  .course-page .c4-level-hero { width: calc(100% - 1.5rem); margin-block: .75rem; }
+  .course-page .c4-level-hero > img { height: 9rem; border-radius: 1.2rem 1.2rem 0 0; }
+  .course-page .c4-level-copy { width: 100%; }
+  .course-page .c4-level-copy [data-free-part] { margin-top: .85rem; }
+  .course-page .c4-level-copy [data-free-part] .c4-button { width: 100%; }
+  .course-page .c4-level-copy h1::after { display: none; }
   .course-page .c4-level-copy h1 { font-size: 1.8rem; }
   .course-page .c4-level-copy { padding: .75rem 1rem .85rem; }
   .course-page .c4-level-copy .c4-level-badge { margin-bottom: .5rem; }
@@ -83,7 +102,6 @@
   .course-page .c4-level-price { padding: .85rem 1rem 1rem; }
   .course-page .c4-level-price [data-price-terms] { margin-top: .2rem; line-height: 1.4; }
   .course-page .c4-level-price .c4-tax-note { margin-top: .15rem; }
-  .course-page .c4-level-price [data-free-part] { margin-top: .55rem; padding-top: .65rem; }
   .course-page .c4-level-price [data-course-door] { margin-top: .6rem; }
   .course-goals { margin-block: 1.25rem; }
   .course-goals ol { grid-template-columns: 1fr; gap: 0; margin-top: .75rem; }
@@ -96,7 +114,6 @@
   .course-close { grid-template-columns: 1fr; gap: 1.25rem; margin-block: 1.5rem 2rem; }
   .course-close img { height: 210px; }
 }
-/* On a short phone there is no picture, so that both buttons are above the cookie question. */
 @media (max-width: 640px) and (max-height: 760px) {
   .course-page .c4-level-hero > img { display: none; }
   .course-page .c4-level-copy { padding: .5rem 1rem .6rem; }

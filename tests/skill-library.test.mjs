@@ -61,9 +61,8 @@ test('reading summary waits for complete data, and only appears after a first co
     '../data/marketing': { READING_LESSON_COUNTS_BY_LEVEL },
     '../components/ui/Card.jsx': {},
     '../utils/listeningHelpers.js': {},
-    '../components/ui/SectionHeading.jsx': {},
+    '../components/LibraryIntro.jsx': {},
     '../components/ui/Reveal.jsx': {},
-    '../components/ui/Aurora.jsx': {},
     '../components/PracticeAbout.jsx': {},
   });
   const render = lessons => {

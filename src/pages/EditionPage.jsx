@@ -1,3 +1,4 @@
+import { editionUnit, editionSkill, editionSkills } from '../lib/course/editionSkills.js';
 import { dashboardForCourse } from '../lib/course/anaScene.js';
 import EditionDesk from '../components/course/EditionDesk.jsx';
 import PlayerGuide from '../components/course/PlayerGuide.jsx';
@@ -52,6 +53,7 @@ const SAVE = {
 
 function Player({ id, level, email, onLogin }) {
   const node = useRef(null);
+  const [skills, setSkills] = useState({});
   const { lang, say } = useUiText();
   const { hasFullCourse, billingVerified, loading } = useSubscription();
   // 'opening' | 'failed' (no connection) | 'refused' (not this account) | '' (the lesson is there)
@@ -129,6 +131,7 @@ function Player({ id, level, email, onLogin }) {
     function changed(key, raw) {
       const value = bookmark(key, raw);
       if (stopped || value === undefined) return;
+      if (key.startsWith('dm_lesson_run:')) setSkills(prev => ({ ...prev, [key]: editionSkill(value) }));
       if (key === 'recent' || key.startsWith('pilot-recap-')) {
         setPlaces(previous => ({ ...previous, [key]: value }));
       }
@@ -154,6 +157,7 @@ function Player({ id, level, email, onLogin }) {
       if (stopped) return;
       // A buyer who took the free first part on this device goes on after it, unless the account has a place already.
       const carried = level ? carryFirstPart(level, saved) : {};
+      setSkills(editionSkills(saved));
       setPlaces(Object.fromEntries(Object.entries(saved).filter(([key]) => key === 'recent' || key.startsWith('pilot-recap-'))));
       const local = withDeviceChoices(editionStore({ ...saved, ...carried }, changed), {
         siteLang: site.current, arabicSite: site.current === 'ar',
@@ -185,6 +189,7 @@ function Player({ id, level, email, onLogin }) {
       document.removeEventListener('visibilitychange', resume);
     };
   }, [id, level]);
+  const unit = editionUnit(level, hash || '#' + places.recent);
   const refused = status === 'refused' && !loading;
   // The server refuses, although this account holds the course: never tell a buyer that there is none.
   const holds = refused && Boolean(level) && billingVerified !== false && hasFullCourse(level);
@@ -200,8 +205,10 @@ function Player({ id, level, email, onLogin }) {
         {status === 'failed' && <a className="block p-3 font-bold text-siegel" href={level ? "/course/edition?level=" + level : "/course/edition"}>{say('Try again', 'Noch einmal versuchen', 'حاول مرة أخرى')}</a>}</div>}
     {/* The lesson is written from left to right and brings its own Arabic help. data-course-player keeps the
         Arabic word list of the website out of it (astro-site/arabic.js). */}
-    {!status && <PlayerGuide host={node} level={level} language={frameLang} onLanguage={setReading} />}
-    <div ref={node} hidden={!!status} dir="ltr" lang={lessonLang} data-course-player="" />
+    <div className="ed-layout" dir={frameLang === 'ar' ? 'rtl' : 'ltr'}>
+      {!status && <PlayerGuide unit={unit} skill={unit && skills[unit.run]} host={node} level={level} language={frameLang} onLanguage={setReading} />}
+      <div ref={node} hidden={!!status} dir="ltr" lang={lessonLang} data-course-player="" />
+    </div>
   </div>;
 }
 

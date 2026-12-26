@@ -238,7 +238,7 @@ function LessonRun({ curriculum, lektion, pool, preview = false, accountRun }) {
 
   // A visitor's free Lektion: free, no account, and how many days this browser keeps the place (runState.js).
   const freeDays = !user && lektion.nr <= freeLektionen(curriculum.level) ? RUN_MAX_AGE_MS / 86400000 : 0;
-  if (!introDone && owner && !preview) {
+  if (!introDone && !preview) {
     return <StudentDesk curriculum={curriculum} lektion={lektion} restricted>
       <IntroStage curriculum={curriculum} lektion={lektion} ready={ready} freeDays={freeDays} onStart={start} />
     </StudentDesk>;
@@ -779,7 +779,7 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
         {awayAt === `${stageIndex}:${itemIndex}` && <OtterSays lektionId={lektion.id} className="mb-4">{t('otter.back', lang)}</OtterSays>}
         <div ref={bodyRef}>{body}</div>
   </>;
-  if (owner && !preview) return (
+  if (!preview) return (
     <StudentDesk curriculum={curriculum} lektion={lektion} stage={stage} status={saved || atRecap ? '' : cursorStatus}
       progress={header} restricted={!!pause || ['check','pretest','requeue'].includes(stage.kind)}>
       {activity}

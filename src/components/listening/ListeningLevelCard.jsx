@@ -31,7 +31,7 @@ const ListeningLevelCard = ({ level, totalExercises, completedExercises }) => {
       type="button"
       edge={isComplete ? 'limette' : 'paper'}
       onClick={() => navigate(levelPath)}
-      className="block w-full h-full p-5 text-left"
+      className="block w-full h-full p-5 text-start"
     >
       <div className="flex items-start gap-4">
         {/* Icon */}
@@ -59,7 +59,7 @@ const ListeningLevelCard = ({ level, totalExercises, completedExercises }) => {
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <div className="flex justify-between font-data text-[0.6875rem] text-graphite">
+              <div className="flex justify-between font-data text-[0.8125rem] text-graphite">
                 <span>{completedExercises}/{totalExercises} {de ? 'Übungen' : 'exercises'}</span>
                 <span>{progress}%</span>
               </div>

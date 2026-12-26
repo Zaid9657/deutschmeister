@@ -1,3 +1,4 @@
+import { editionUnit, editionSkill, editionSkills } from '../lib/course/editionSkills.js';
 import PlayerGuide from '../components/course/PlayerGuide.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
@@ -21,6 +22,7 @@ const coursePage = (level) => '/courses/' + level.replace('.', '-') + '/';
 
 function Player({ level, part }) {
   const node = useRef(null);
+  const [skills, setSkills] = useState({});
   const { lang, say } = useUiText();
   const [status, setStatus] = useState('opening'); // 'opening' | 'failed' | '' (the lesson is there)
   const [kept, setKept] = useState(false);
@@ -47,7 +49,12 @@ function Player({ level, part }) {
     (async () => {
       const { places, done } = readFirstPart(level);
       let finished = done;
-      const changed = (key, value) => { if (!stopped && keepFirstPart(level, key, value)) setKept(true); };
+      setSkills(editionSkills(places));
+      const changed = (key, value) => {
+        if (stopped) return;
+        if (key.startsWith('dm_lesson_run:')) setSkills(prev => ({ ...prev, [key]: editionSkill(value) }));
+        if (keepFirstPart(level, key, value)) setKept(true);
+      };
       const local = withDeviceChoices(editionStore(places, changed), {
         siteLang: site.current, arabicSite: site.current === 'ar',
         onChoice: (key, value) => { if (key === LESSON_LANG_KEY && !stopped) setLessonLang(value); }
@@ -75,11 +82,12 @@ function Player({ level, part }) {
     })().catch(() => { if (!stopped) { clear(); setStatus('failed'); } });
     return () => { if (!stopped) clear(); };
   }, [level]);
+  const unit = editionUnit(level, '#/learn/' + level.replace('.', '') + '/01/a');
   return <div className="min-h-screen bg-paper font-body text-ink">
-    <div data-course-frame="" lang={frameLang} dir={frameLang === 'ar' ? 'rtl' : 'ltr'} translate="no" className="mx-auto flex min-h-11 max-w-6xl flex-wrap items-center justify-between gap-x-3 px-4 text-sm">
-      <a className="inline-flex min-h-11 items-center font-bold text-siegel" href={coursePage(level)}>{frame(`← ${code} course`, `← Kurs ${code}`, `→ دورة ${code}`)}</a>
-      <span className="font-bold text-ink">{frame(`First part, free · about ${part.minutes} minutes`, `Erster Teil, kostenlos · etwa ${part.minutes} Minuten`, `الجزء الأول مجاني · حوالي ${part.minutes} دقيقة`)}</span>
-      <span role="status" className="text-graphite">{kept && !over && frame('Your place is kept on this device', 'Ihre Stelle bleibt auf diesem Gerät gespeichert', 'مكانك محفوظ على هذا الجهاز')}</span>
+    <div data-course-frame="" lang={frameLang} dir={frameLang === 'ar' ? 'rtl' : 'ltr'} translate="no" className="ed-sample bg-siegel-deep text-white">
+      <a className="inline-flex min-h-11 items-center gap-3 font-bold" href={coursePage(level)}><b dir="ltr" className="border-b-4 border-coral text-xl">DM</b>{frame(`← ${code} course`, `← Kurs ${code}`, `→ دورة ${code}`)}</a>
+      <span className="font-bold">{frame(`First part, free · about ${part.minutes} minutes`, `Erster Teil, kostenlos · etwa ${part.minutes} Minuten`, `الجزء الأول مجاني · حوالي ${part.minutes} دقيقة`)}</span>
+      <span role="status">{kept && !over && frame('Your place is kept on this device', 'Ihre Stelle bleibt auf diesem Gerät gespeichert', 'مكانك محفوظ على هذا الجهاز')}</span>
     </div>
     {status && <div className="mx-auto max-w-lg p-6 text-center" role="status">
       {status === 'failed' ? say('We couldn’t open the lesson. Check your connection and try again.', 'Die Lektion konnte nicht geöffnet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es noch einmal.', 'تعذّر فتح الدرس. تحقّق من اتصالك وحاول مرة أخرى.')
@@ -87,8 +95,10 @@ function Player({ level, part }) {
       {status === 'failed' && <a className="block p-3 font-bold text-siegel" href={firstPartHref(level)}>{say('Try again', 'Noch einmal versuchen', 'حاول مرة أخرى')}</a>}
     </div>}
     {over && !status && <FirstPartOver level={level} part={part} lang={frameLang} say={frame} />}
-    {!status && !over && <PlayerGuide host={node} level={level} language={frameLang} onLanguage={setReading} />}
-    <div ref={node} hidden={!!status || over} dir="ltr" lang={lessonLang} data-course-player="" />
+    <div className="ed-layout" dir={frameLang === 'ar' ? 'rtl' : 'ltr'}>
+      {!status && !over && <PlayerGuide unit={unit} skill={skills[unit.run]} host={node} level={level} language={frameLang} onLanguage={setReading} />}
+      <div ref={node} hidden={!!status || over} dir="ltr" lang={lessonLang} data-course-player="" />
+    </div>
   </div>;
 }
 

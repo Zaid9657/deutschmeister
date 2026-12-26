@@ -45,19 +45,23 @@ const jsonLd = {
   <section class="dm-library catalogue" aria-labelledby="courses-h">
     <div class="top">
       <h1 class="library-heading" id="courses-h">German courses</h1>
-      <div class="helper"><span class="hint">Unsure where to start?</span><a href="/level-test/">Free level test →</a></div>
+      <div class="helper">
+        <a href="/#free-library"><Icon name="book" size={19} />Free library</a>
+        <a href="/level-test/">Free level test →</a>
+      </div>
     </div>
-    <div class="facts"><p>{COURSE_FACTS_EN}</p><TeamLine /><OwnerNotes /></div>
+    <div class="facts"><p>{COURSE_FACTS_EN}</p><OwnerNotes /></div>
     <details class="goal-picker">
       <summary>What do you want to do in German?</summary>
       <div>{levels.map(r => <a href={r.href}><bdi dir="ltr">{r.code}</bdi><span>{r.guide.title}</span><Icon name="arrow-right" size={16} /></a>)}</div>
     </details>
     <div class="spread">
       <nav class="selector" aria-label="Choose a course">
+        <strong class="selector-title">Choose a course</strong>
         <div class="options">
           {bands.map(band => <div class="band" role="group" aria-label={band}>
           {levels.filter(r => r.code.startsWith(band + '.')).map(r => <a class="choice" href={'#'+r.slug} aria-controls={r.slug} aria-label={r.code+' · '+r.guide.name}>
-            <span class="node" aria-hidden="true"></span><span class="code">{r.code}</span>
+            <span class="node" aria-hidden="true"></span><bdi class="code" dir="ltr">{r.code}</bdi>
             <span class="name">{r.guide.name}</span>{!r.course.comingSoon && <span class="cost"><CoursePrice level={r.level} amount /></span>}
           </a>)}
           </div>)}
@@ -104,6 +108,7 @@ const jsonLd = {
         </article>)}
       </div>
     </div>
+    <TeamLine />
     <p class="all-exams"><a href="/pruefung/">All exam pages · DE →</a></p>
   </section>
   <CourseCheckout />
@@ -123,6 +128,23 @@ const jsonLd = {
   }
 </style>
 <style>
+  .dm-library.catalogue .library-heading, .dm-library.catalogue .course-heading { font-family: theme('fontFamily.body'); font-weight: 800; letter-spacing: -.035em; }
+  .dm-library.catalogue .top { margin-block: 1.5rem; }
+  .dm-library.catalogue .top .helper { gap: .75rem; }
+  .dm-library.catalogue .top .helper a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding-inline: 1rem; background: var(--tint); border: 0; border-radius: .8rem; }
+  .dm-library.catalogue .top .helper a:hover { text-decoration: underline; }
+  .dm-library.catalogue .spread { gap: clamp(1rem, 2vw, 2rem); }
+  .dm-library.catalogue .selector { background: var(--text); color: var(--white); border-radius: 1rem; padding: .7rem; flex-basis: 32%; }
+  .selector-title { display: block; padding: .5rem .75rem .8rem; font-size: 1.25rem; }
+  .dm-library.catalogue .selector .choice { border: 1px solid transparent; border-radius: .75rem; color: var(--white); }
+  .dm-library.catalogue .selector .choice :is(.code,.cost) { color: inherit; }
+  .dm-library.catalogue .selector .choice:hover { background: var(--action); }
+  .dm-library.catalogue .selector .choice[aria-current=true] { background: theme('colors.accent.aprikose.wash'); color: var(--text); }
+  .dm-library.catalogue .selector .choice:focus-visible { outline-color: var(--white); }
+  .dm-library.catalogue .selector .choice .node { border-color: currentColor; }
+  .dm-library.catalogue .selector .choice[aria-current=true] .node { background: currentColor; }
+  .dm-library.catalogue .feature { border-radius: 1rem; padding: clamp(.85rem,1.4vw,1.35rem); border: 1px solid var(--line); background: color-mix(in srgb, theme('colors.accent.aprikose.wash') 28%, var(--white)); }
+  .dm-library.catalogue .actions a[data-free-lesson] { color: var(--text); border: 1px solid var(--action); border-radius: .8rem; padding-inline: 1rem; }
   .dm-library .goal-picker { margin-block: -.5rem 1.2rem; border-block: 1px solid var(--line); }
   .dm-library .goal-picker summary { cursor: pointer; font-weight: 800; padding-block: .85rem; }
   .goal-picker div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem),1fr)); gap: .35rem 1.5rem; padding-bottom: 1rem; }
@@ -132,14 +154,14 @@ const jsonLd = {
   .goal-picker span { flex: 1; }
   :global([dir="rtl"]) .goal-picker :global(svg) { transform: scaleX(-1); }
 
-  .dm-library.catalogue .band + .band { border-top: 1px solid var(--line); padding-top: .3rem; margin-top: .3rem; }
+  .dm-library.catalogue .band + .band { border-top: 1px solid color-mix(in srgb, var(--white) 25%, transparent); padding-top: .3rem; margin-top: .3rem; }
   .dm-library.catalogue .choice { min-height: 54px; }
   .dm-library.catalogue .choice .node:after { height: 42px; }
   .dm-library.catalogue figure :global(img) { height: clamp(10rem, 18vw, 15rem); object-position: 50% 36%; }
   .dm-library.catalogue .actions { flex-wrap: wrap; align-items: flex-start; row-gap: .25rem; }
   .dm-library.catalogue .actions :global(.c4-next) { margin-top: .45rem; }
   /* The library resets every button to plain text; the buy button (or „My courses") is the main action. */
-  .dm-library.catalogue .actions :global(.c4-button) { padding: .65rem 1.5rem; border-radius: 28px; background: var(--action); color: var(--white); font-weight: 800; }
+  .dm-library.catalogue .actions :global(.c4-button) { padding: .65rem 1.5rem; border-radius: .8rem; background: var(--action); color: var(--white); font-weight: 800; }
   .dm-library.catalogue .actions :global(.c4-button:hover) { background: var(--hover); }
   .dm-library.catalogue details.syllabus summary::after { margin-inline: auto 0; }
   .dm-library.catalogue .actions a:not(.button) { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; }
@@ -155,6 +177,9 @@ const jsonLd = {
   :global([dir='rtl']) .dm-library.catalogue details.syllabus li small[lang='de'] { text-align: right; }
   :global([dir='rtl']) .dm-library.catalogue details.syllabus ol { padding-inline: 1.6rem 0; }
   @media (max-width: 900px) {
+    .dm-library.catalogue .selector { padding: .5rem; }
+    .dm-library.catalogue .selector .choice { border-color: color-mix(in srgb, var(--white) 25%, transparent); }
+    .selector-title { font-size: 1rem; padding: .2rem .5rem .5rem; }
     /* Two columns: code and price in one line, the name under them. */
     .dm-library.catalogue .options { grid-template-columns: minmax(0,1fr); gap: .4rem; }
     .dm-library.catalogue .band + .band { border-top: none; margin: 0; padding: 0; }
@@ -163,5 +188,15 @@ const jsonLd = {
     .dm-library.catalogue .choice .name { display: block; grid-row: 2; grid-column: 1 / -1; font-size: .875rem; line-height: 1.25; font-weight: 700; }
     .dm-library.catalogue .choice .cost { justify-self: end; font-size: .95rem; }
     .facts { margin-block: -.35rem 1rem; font-size: .95rem; }
+  }
+  @media (max-width: 620px) {
+    .dm-library.catalogue .top { flex-wrap: wrap; margin-block: 1rem; }
+    .dm-library.catalogue .top .helper { gap: .5rem; width: 100%; }
+    .dm-library.catalogue .top .helper a { justify-content: center; flex: 1; padding-inline: .25rem; white-space: normal; }
+    .dm-library.catalogue .choice { padding-inline: .45rem; }
+    .dm-library.catalogue .choice .name { overflow-wrap: anywhere; }
+    .dm-library.catalogue .library-heading { font-size: 2rem; }
+    .dm-library.catalogue .actions a[data-free-lesson] { justify-content: center; width: 100%; }
+    .dm-library.catalogue .actions :global([data-course-door]), .dm-library.catalogue .actions :global(.c4-button) { width: 100%; }
   }
 </style>
