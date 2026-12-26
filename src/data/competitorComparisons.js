@@ -103,7 +103,7 @@ const competitorComparisons = {
       { feature: 'Einstufungstest', us: `✓ Kostenloser CEFR-Einstufungstest in etwa ${PLACEMENT_TEST_MINUTES} Minuten`, them: '✓ Einstufungstest beim Kursstart' },
       { feature: 'Kostenlose Inhalte', us: `✓ Erste Lektion kostenlos, ohne Konto + ${TRIAL_DAYS} Tage AI Practice-Testphase`, them: '○ Erste Lektion kostenlos, danach Abo nötig' },
       { feature: 'Preis (monatlich, Stand: Mai 2026)', us: OUR_PRICE, them: 'ab 6,99 €/Monat (12-Monats-Abo) – 12,99 €/Monat (3-Monats-Abo)' },
-      { feature: 'Wer dahintersteht', us: '✓ Von Ärzten in Deutschland entwickelt — sie kennen den Lernweg aus eigener Erfahrung', them: '✓ Team aus Sprachwissenschaftlern in Berlin' },
+      { feature: 'Wer dahintersteht', us: '✓ Von Ärzten entwickelt — sie kennen den Lernweg aus eigener Erfahrung', them: '✓ Team aus Sprachwissenschaftlern in Berlin' },
       { feature: 'Hörübungen mit Alltagsdialogen', us: '✓ Hörverständnis auf jedem Niveau mit Alltagsdialogen', them: '✓ Dialoge und Hörübungen in jeder Lektion' },
       { feature: 'Werbung in der kostenlosen Version', us: '✓ Keine Werbung — auch nicht in der Gratisversion', them: '✓ Keine Werbung (reines Abo-Modell)' },
     ],
@@ -121,7 +121,7 @@ const competitorComparisons = {
       {
         icon: 'GraduationCap',
         title: 'Prüfungsfokus, nicht nur Vokabeltraining',
-        body: 'DeutschMeister wurde von einem Team von Ärzten in Deutschland gebaut, die den Weg durch die deutschen Sprachprüfungen selbst gegangen sind. Die Inhalte sind auf Goethe, telc und DTZ abgestimmt — nicht auf allgemeines Sprachgefühl.',
+        body: 'DeutschMeister wurde von einem Team von Ärzten gebaut, die den Weg durch die deutschen Sprachprüfungen selbst gegangen sind. Die Inhalte sind auf Goethe, telc und DTZ abgestimmt — nicht auf allgemeines Sprachgefühl.',
       },
     ],
     faq: [
