@@ -21,6 +21,7 @@ import { PLAN_DAYS } from '../../../../src/lib/examDoor.js';
 import { FOUNDER_LINE_DE, FREE_LEKTION_LABEL, FREE_LEVEL_LABEL } from '../../data/marketing.js';
 import { stationFor } from '../../data/offers.js';
 import { telcPilotVariant } from '../../lib/courseVariants.js';
+import { firstPartOf, firstPartHref } from '../../../../src/data/firstParts.js';
 import { OFFER_PRODUCTS, PRICE_TAX_NOTE_DE, isProductOnSale } from '../../data/pricing.js';
 
 export function getStaticPaths() {
@@ -52,10 +53,11 @@ const planCourse = (() => {
 const planPack = Object.values(OFFER_PRODUCTS).find((p) => hub.courseHref && p.home === hub.courseHref && isProductOnSale(p.key)) || null;
 
 // telc B1 is the exception: its plan is a product of its own, no level course opens it, and it is
-// not sold at present (courseVariants.js holds the one sale switch). Off sale the page offers what
-// exists and does not send a visitor to a page that ends with "nicht buchbar".
+// not sold at present (courseVariants.js holds the one sale switch). Off sale the page shows the courses
+// of the level with their prices and their free first part, and does not mention the plan at all.
 const ownPlanPage = hub.courseHref?.startsWith('/telc-b1-komplettvorbereitung/') ?? false;
 const planClosed = ownPlanPage && !telcPilotVariant();
+const sellsCourses = !hub.courseHref || planClosed;
 // The length the plan pages really have (src/lib/examDoor.js, tests/exam-door.test.mjs).
 const planDays = PLAN_DAYS[hub.key] ?? 30;
 const levelCourses = hub.sublevels.map(stationFor).filter((s) => s?.status === 'ticket');
@@ -127,7 +129,7 @@ const BTN_SECONDARY = `${BTN} border border-rule bg-white px-6 py-3.5 text-ink h
       <header class="relative">
 
         <div class="relative mx-auto max-w-3xl px-5 pb-10 pt-12 sm:pt-16">
-          <p class="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel" style="--d:0ms">
+          <p class="text-[0.8125rem] font-bold text-siegel" style="--d:0ms">
             Prüfungsvorbereitung · {hub.level}
           </p>
           <h1 class="mt-3 font-display text-[2rem] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[2.75rem]" style="--d:80ms">
@@ -151,7 +153,7 @@ const BTN_SECONDARY = `${BTN} border border-rule bg-white px-6 py-3.5 text-ink h
 
         <!-- What decides this exam -->
         <section class="mt-2">
-          <p class="rounded-clay border-l-4 border-siegel bg-siegel-wash px-5 py-4 text-[0.9375rem] leading-relaxed text-ink">
+          <p class="border-s-4 border-siegel bg-siegel-wash px-5 py-4 text-[0.9375rem] leading-relaxed text-ink">
             {hub.focus}
           </p>
         </section>
@@ -164,8 +166,8 @@ const BTN_SECONDARY = `${BTN} border border-rule bg-white px-6 py-3.5 text-ink h
           <ol class="mt-10 space-y-8">
             {hub.path.map((step, i) => (
               <li class="relative rounded-clay border border-rule bg-white p-6" style={`--rd:${Math.min(i, 3) * 90}ms`}>
-                <span class={`absolute -top-4 left-6 flex h-9 w-9 items-center justify-center rounded-pill ${ACCENTS[i % ACCENTS.length]} font-data text-sm font-bold`} aria-hidden="true">{i + 1}</span>
-                <p class="mt-3 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel">{step.eyebrow}</p>
+                <span class={`absolute -top-4 start-6 flex h-9 w-9 items-center justify-center rounded-pill ${ACCENTS[i % ACCENTS.length]} text-sm font-bold`} aria-hidden="true">{i + 1}</span>
+                <p class="mt-3 text-[0.8125rem] font-bold text-siegel">{step.eyebrow}</p>
                 <h3 class="mt-1 font-display text-[1.125rem] font-semibold text-ink">{step.title}</h3>
                 <p class="mt-2 text-[0.9375rem] leading-[1.7] text-graphite [&>a]:font-bold [&>a]:text-siegel hover:[&>a]:text-siegel-deep" set:html={step.body} />
                 <a href={step.href} class="mt-2 inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-bold text-siegel transition-colors hover:text-siegel-deep">
@@ -177,38 +179,32 @@ const BTN_SECONDARY = `${BTN} border border-rule bg-white px-6 py-3.5 text-ink h
           </ol>
         </section>
 
-        {planClosed && (
-          <section class="mt-14 rounded-clay border border-rule bg-white p-7 sm:p-8" aria-labelledby="courses-h" data-plan-closed>
-            <p class="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel">Kurse für {hub.level}</p>
-            <h2 id="courses-h" class="mt-2 font-display text-[1.375rem] font-semibold text-ink sm:text-[1.625rem]">
-              Lernen Sie bis {hub.level} mit unseren Kursen
+        {/* An exam without a plan on sale: the two courses of its level, with price and free first part. The second one
+            opens our practice test (ExamSubscriptionGuard: the top level of the exam). */}
+        {sellsCourses && (
+          <section class="mt-14 rounded-clay border border-rule bg-white p-7 sm:p-8" aria-labelledby="courses-h" data-exam-courses>
+            <h2 id="courses-h" class="font-display text-[1.375rem] font-semibold text-ink sm:text-[1.625rem]">
+              Die passenden Kurse: {levelCourses.map((c) => c.code).join(' und ')}
             </h2>
             <p class="mt-3 text-[0.9375rem] leading-relaxed text-graphite">
-              Der Prüfungsplan für {hub.nameDe} ist nicht mehr buchbar.
-              Für das Niveau {hub.level} gibt es die Kurse {levelCourses.map((c) => c.code).join(' und ')}.
+              {hub.level.includes('–') ? `Beide liegen im Bereich ${hub.level}.` : `Beide behandeln das Niveau ${hub.level}.`} Sie sind keine Prüfungskurse. Den ersten Teil testen Sie kostenlos und ohne Konto.
             </p>
-            <div class="mt-5 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-              {levelCourses.map((course, i) => (
-                <a href={course.coursePage} class={i === 0 ? BTN_PRIMARY : BTN_SECONDARY}>Zum {course.code}-Kurs</a>
+            <div class="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+              {levelCourses.map((course) => (
+                <div class="flex flex-col border-t border-rule pt-5" data-exam-course={course.level}>
+                  <h3 class="font-display text-[1.25rem] font-semibold text-ink">{course.code}-Kurs</h3>
+                  <div class="mb-5 mt-2 [&_strong]:text-[1.75rem] [&_strong]:leading-tight [&_strong]:text-siegel" data-course-cost>
+                    <CoursePrice level={course.level} language="de" compact />
+                    <p class="mt-1 text-sm leading-relaxed text-graphite">Einmal bezahlen, kein Abo. <span data-price-until></span>{PRICE_TAX_NOTE_DE}</p>
+                    {mockStep && course.level === planCourse?.level && <p class="mt-2 text-sm font-bold text-ink">Mit unserem kurzen Übungstest zu dieser Prüfung.</p>}
+                  </div>
+                  <div class="mt-auto flex flex-col gap-3">
+                    <a href={course.coursePage} class={BTN_PRIMARY}>Zum {course.code}-Kurs</a>
+                    {firstPartOf(course.level) && <a href={firstPartHref(course.level)} class={BTN_SECONDARY} data-track="course_selected" data-track-level={course.level} data-track-surface="exam_free_part">Ersten Teil kostenlos testen</a>}
+                  </div>
+                </div>
               ))}
             </div>
-          </section>
-        )}
-
-        {/* An exam without a plan of its own: the course of the level that opens its practice test. */}
-        {!hub.courseHref && planCourse && (
-          <section class="mt-14 rounded-clay border border-rule bg-white p-7 sm:p-8" aria-labelledby="courses-h" data-exam-course={planCourse.level}>
-            <h2 id="courses-h" class="font-display text-[1.375rem] font-semibold text-ink sm:text-[1.625rem]">
-              Der passende Kurs: {planCourse.code}
-            </h2>
-            <p class="mt-3 text-[0.9375rem] leading-relaxed text-graphite">
-              Er behandelt das Niveau{mockStep && ' und öffnet unseren kurzen Übungstest'}. Er ist kein Prüfungskurs.
-            </p>
-            <div class="mt-4 [&_strong]:text-[1.75rem] [&_strong]:leading-tight [&_strong]:text-siegel" data-course-cost>
-              <CoursePrice level={planCourse.level} language="de" compact />
-              <p class="mt-1 text-sm leading-relaxed text-graphite">Einmal bezahlen, kein Abo. <span data-price-until></span>{PRICE_TAX_NOTE_DE}</p>
-            </div>
-            <a href={planCourse.coursePage} class={`${BTN_PRIMARY} mt-5`}>Zum {planCourse.code}-Kurs</a>
           </section>
         )}
 
@@ -217,7 +213,7 @@ const BTN_SECONDARY = `${BTN} border border-rule bg-white px-6 py-3.5 text-ink h
             <div class="atropos" data-atropos-card>
               <div class="atropos-scale"><div class="atropos-rotate"><div class="atropos-inner !overflow-visible">
                 <div class="rounded-clay border border-rule bg-white p-7 sm:p-8">
-                  <p class="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel" data-atropos-offset="4">Kompletter Fahrplan</p>
+                  <p class="text-[0.8125rem] font-bold text-siegel" data-atropos-offset="4">Kompletter Fahrplan</p>
                   <h2 class="mt-2 font-display text-[1.375rem] font-semibold text-ink sm:text-[1.625rem]" data-atropos-offset="3">
                     Lieber einen fertigen Plan statt eigener Planung?
                   </h2>
@@ -257,7 +253,9 @@ const BTN_SECONDARY = `${BTN} border border-rule bg-white px-6 py-3.5 text-ink h
             Beginnen Sie dort, wo Sie stehen
           </h2>
           <p class="mx-auto mt-3 max-w-md text-[0.9375rem] leading-relaxed text-graphite">
-            Der Einstufungstest ist kostenlos, und {FREE_LEKTION_LABEL} von {FREE_LEVEL_LABEL} auch.
+            {sellsCourses && firstPartOf(levelCourses[0]?.level)
+              ? `Der Einstufungstest ist kostenlos, und der erste Teil des ${levelCourses[0].code}-Kurses auch.`
+              : <Fragment>Der Einstufungstest ist kostenlos, und {FREE_LEKTION_LABEL} von {FREE_LEVEL_LABEL} auch.</Fragment>}
           </p>
           <div class="mt-6 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <a href="/level-test/" class={`${BTN_PRIMARY} btn-shimmer relative overflow-hidden`}>
@@ -273,12 +271,12 @@ const BTN_SECONDARY = `${BTN} border border-rule bg-white px-6 py-3.5 text-ink h
 
         <!-- Other exams -->
         <nav class="mt-14 border-t border-rule pt-8" aria-labelledby="more-exams-h">
-          <p id="more-exams-h" class="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">Andere Prüfungen</p>
+          <p id="more-exams-h" class="text-[0.8125rem] font-bold text-graphite">Andere Prüfungen</p>
           <ul class="mt-4 flex flex-wrap gap-3">
             {others.map((h) => (
               <li>
                 <a href={`/pruefung/${h.slug}/`} class="inline-flex items-center gap-2 rounded-pill border border-rule bg-white px-4 py-2 text-[0.9375rem] font-semibold text-ink transition-transform duration-feedback ease-out-strong hover:border-siegel hover:text-siegel-deep active:translate-y-1 active:shadow-none">
-                  <span class="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel">{h.level}</span>
+                  <span class="text-[0.8125rem] font-bold text-siegel">{h.level}</span>
                   {h.nameDe}
                 </a>
               </li>
@@ -288,7 +286,7 @@ const BTN_SECONDARY = `${BTN} border border-rule bg-white px-6 py-3.5 text-ink h
 
         <!-- Provenance — same rendered discipline as the guides (flat) -->
         <footer class="mt-10 border-t border-rule pt-6">
-          <p class="font-data text-[0.75rem] leading-relaxed text-graphite">
+          <p class="text-[0.8125rem] leading-relaxed text-graphite">
             Prüfungsfakten geprüft am {de(hub.factsCheckedOn)} ·
             Quellen: {hub.sources.map((s, i) => (
               <Fragment>
