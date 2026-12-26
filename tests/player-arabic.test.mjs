@@ -84,3 +84,8 @@ test('the dialogue sequence keeps listening, meaning and speaking actions in Ara
     assert.doesNotMatch(ar(label),/[a-z]/i);
   }
 });
+
+test('retry and recorder actions keep Arabic labels', () => {
+  for (const label of ['Not quite yet. You have one more try.', 'Listen slowly', 'Close recorder', 'Record reply', 'Loading the lesson …']) assert.match(ar(label),/\p{Script=Arabic}/u);
+  assert.equal(ar('7 new words'), '7 كلمات جديدة');
+});
