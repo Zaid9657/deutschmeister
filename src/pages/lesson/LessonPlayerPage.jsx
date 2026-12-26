@@ -8,11 +8,11 @@ import { prevStageIndex, requeueFor, unservableIds } from '../../lib/lesson/requ
 import { practiceScore, masteryStatus } from '../../lib/lesson/mastery.js';
 import { skillLines, skillProps } from '../../lib/lesson/skillStatus.js';
 import { countCompletedRuns, fetchWordsByIds, getLessonProgress, recordStageReach, startLesson } from '../../services/lessonService.js';
-import { courseHome } from '../../lib/courseFlow.js';
+import { clearCourseContext, courseHome } from '../../lib/courseFlow.js';
 import { hasLocalProgress, localRunCount, mergeLocalProgress, recordLocalLesson, retryLocalProgressSave } from '../../lib/course/localProgress.js';
 import { buildCardIndex, fetchDueCards, warmupCards } from '../../services/reviewService.js';
 import { enqueueRun, flushOutbox, outboxIsDurable, pendingRuns } from '../../lib/course/syncOutbox.js';
-import { clearRun, migrateRun, stageItemCounts, packRun, readRun, resumeStageIndex, saveRun } from '../../lib/lesson/runState.js';
+import { clearRun, migrateRun, RUN_MAX_AGE_MS, stageItemCounts, packRun, readRun, resumeStageIndex, saveRun } from '../../lib/lesson/runState.js';
 import LessonProgressBar from '../../components/lesson/LessonProgressBar.jsx';
 import ComboChip, { nextCombo } from '../../components/lesson/ComboChip.jsx';
 import LangToggle from '../../components/lesson/LangToggle.jsx';
@@ -44,6 +44,7 @@ import { isAskSettled, saveAskDue } from '../../lib/course/saveProgressAsk.js';
 import { clearReturnPath } from '../../lib/returnPath.js';
 import { rememberCheck } from '../../lib/course/checkShown.js';
 import SessionBreak from '../../components/lesson/SessionBreak.jsx';
+import { freeLektionen } from '../../config/freeTier.js';
 import OtterSays from '../../components/illustrations/OtterSays.jsx';
 import FullPageRedirect from '../../components/FullPageRedirect.jsx';
 import { SESSION_COUNT, sessionCompleted, sessionOf } from '../../lib/lesson/sessions.js';
@@ -225,8 +226,10 @@ function LessonRun({ curriculum, lektion, pool, preview = false }) {
     setIntroDone(true);
   };
 
+  // A visitor's free Lektion: free, no account, and how many days this browser keeps the place (runState.js).
+  const freeDays = !user && lektion.nr <= freeLektionen(curriculum.level) ? RUN_MAX_AGE_MS / 86400000 : 0;
   if (!introDone) {
-    return <IntroStage curriculum={curriculum} lektion={lektion} ready={ready} onStart={start} />;
+    return <IntroStage curriculum={curriculum} lektion={lektion} ready={ready} freeDays={freeDays} onStart={start} />;
   }
   // A resumed run (or a preview) rebuilds its stage list from the pool, so it waits for it; a fresh
   // run cannot get here without one — Start waits.
@@ -415,10 +418,13 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
     if (!root) return;
     const active = typeof document !== 'undefined' ? document.activeElement : null;
     if (active && root.contains(active) && /^(INPUT|TEXTAREA|H3)$/.test(active.tagName)) return;
-    const heading = root.querySelector('h1, h2');
+    // The reading question comes below its text: there the screen starts at the question, not at the title again.
+    const below = root.querySelector('[data-starts-here]');
+    const heading = (below || root).querySelector('h1, h2');
     if (!heading) return;
     if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
     heading.focus(); // scrolls it into view: after a long item the next one starts on screen
+    if (below) below.scrollIntoView({ block: 'nearest' }); // … with its options, above the open cookie bar
   }, [stageIndex, itemIndex, pause]);
 
   const goStage = useCallback((next) => {
@@ -458,6 +464,11 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
   // a run that has reached the recap is never saved again: "Back" from the
   // recap must not leave a snapshot whose resume would write the completion a
   // second time (one attempt batch is one finished run, lessonService.js).
+  // The way back a detour stored (SpeakingStage) ends here: the learner is back, or the run is over. It used to keep
+  // a "back to the lesson" bar on every later page of the visit (2026-12-26).
+  const atRecap = stage?.kind === 'recap';
+  useEffect(() => { clearCourseContext(); }, [atRecap]);
+
   useEffect(() => {
     if (preview || !stage) return;
     if (saved || stage.kind === 'recap') { clearRun(curriculum.level, lektion.id, owner); return; }
@@ -644,6 +655,7 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
             part={stage.part}
             hintFirst={lektion.flow === 'guided' && !retry}
             allowReveal={retry}
+            visitor={!authLoading && !user}
             onResult={resultFor(stage.kind)}
             onNext={onItemNext}
           />
@@ -725,25 +737,13 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
 
   return (
     <div className="min-h-screen bg-paper font-body text-ink">
-      {guidedScene && (
-        <header className="bg-siegel text-white">
-          <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
-            <Link to={courseHome(curriculum.level)} className="flex min-h-11 min-w-11 items-center justify-center">
-              <ArrowLeft className="h-5 w-5" aria-hidden="true" /><span className="sr-only">{t('player.backToCourse', lang)}</span>
-            </Link>
-            <p className="flex-1 font-display text-sm sm:text-lg">{t('scene.part', lang, { nr: lektion.nr, part: sessionOf(stage), total: SESSION_COUNT })}</p>
-            <div className="flex w-20 shrink-0 gap-1.5" role="progressbar" aria-label={t('player.lesson', lang, { nr: lektion.nr })} aria-valuenow={step} aria-valuemin={0} aria-valuemax={stages.length}>
-              {[1, 2, 3].map((part) => <span key={part} className={`h-1.5 flex-1 rounded-pill ${part <= sessionOf(stage) ? 'bg-white' : 'bg-white/30'}`} />)}
-            </div>
-          </div>
-        </header>
-      )}
-      <div className={`mx-auto max-w-2xl px-4 pb-6 sm:pb-10 ${guidedScene ? 'pt-4' : 'pt-6 sm:pt-10'}`}>
+      <div className="mx-auto max-w-2xl px-4 pb-6 pt-6 sm:pb-10 sm:pt-10">
         {migrationAt === `${stageIndex}:${itemIndex}` && <div role="status" className="mb-4 text-sm text-graphite">
           <p>{t(`run.flow.${migration.status}`, lang)}</p>
           <FeedbackArabicHelp keys={[`run.flow.${migration.status}`]} />
         </div>}
-        {!guidedScene && <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+        {/* One header for every stage; the scenes had a dark one of their own (2026-12-26). */}
+        <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2">
           <Link
             to={courseHome(curriculum.level)}
             className="inline-flex items-center gap-1 text-sm font-bold text-siegel hover:text-siegel-deep"
@@ -759,7 +759,7 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
           <LangToggle />
           {/* Last in the row: at phone width it is the chip that wraps, never the language switch. */}
           <ComboChip combo={combo} />
-        </div>}
+        </div>
         {awayAt === `${stageIndex}:${itemIndex}` && <OtterSays lektionId={lektion.id} className="mb-4">{t('otter.back', lang)}</OtterSays>}
         <div ref={bodyRef}>{body}</div>
       </div>
