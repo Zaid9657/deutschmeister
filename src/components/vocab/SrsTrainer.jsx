@@ -264,12 +264,12 @@ const SrsTrainer = () => {
     <Card raised className="p-6">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <p className="flex items-center gap-2 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel">
+          <p className="flex items-center gap-2 text-[0.75rem] font-extrabold uppercase tracking-[0.025em] text-siegel">
             <Brain className="w-3.5 h-3.5" /> Heute üben
           </p>
           <Stat value={counts.due} label="fällig" size="sm" className="mt-2" />
         </div>
-        <Chip tone="quiet" className="font-data tabular-nums">
+        <Chip tone="quiet" className="tabular-nums">
           Noch {queue.length} fällig
         </Chip>
       </div>
@@ -294,7 +294,7 @@ const SrsTrainer = () => {
               <p className="mt-2 text-sm text-graphite italic">{word.example_sentence}</p>
             )}
             {word.plural && word.plural !== 'null' && (
-              <p className="mt-1 font-data text-[0.8125rem] text-graphite">Plural: {word.plural}</p>
+              <p className="mt-1 text-[0.8125rem] text-graphite">Plural: {word.plural}</p>
             )}
             {revealed && (
               <WordSound url={word.audio_url} text={displayGerman(word.article, word.german)} />
@@ -357,7 +357,7 @@ export function WordSound({ url, text }) {
         >
           <SoundIcon state={state} idle={Volume2} />
         </button>
-        {(!(url || recordingOf(text)) || device) && <span className="font-data text-[0.6875rem] text-graphite">Computerstimme</span>}
+        {(!(url || recordingOf(text)) || device) && <span className="text-[0.75rem] text-graphite">Computerstimme</span>}
       </div>
       <AudioFailureNotice reason={reason} />
     </div>
