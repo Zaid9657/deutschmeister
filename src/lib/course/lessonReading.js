@@ -5,8 +5,30 @@ export function lessonReading(root) {
   const panels = new Set();
   const feedback = new Set();
   const tried = new WeakSet();
+  const paired = new Map();
+  // Only the label next to a supplied translation. Never edit an input,
+  // its key, the checked state or a German prompt.
+  function pairOptions(restore = false) {
+    for (const [text, original] of paired) {
+      if (restore || !root.contains(text) || !text.parentElement.querySelector(':scope > span[lang=ar]:not(:empty)')) {
+        if (text.data === ' ') text.data = original;
+        paired.delete(text);
+      }
+    }
+    if (restore) return;
+    for (const hint of root.querySelectorAll('label span.flex-1 > span[lang=ar]')) {
+      const label = hint.parentElement;
+      if (!ar.test(hint.textContent) || !label.closest('label').querySelector('input[type=radio]') ||
+          label.closest('[lang=de]') || label.children.length !== 1) continue;
+      const text = label.firstChild;
+      if (text?.nodeType !== 3 || !/[A-Za-z]/.test(text.data)) continue;
+      paired.set(text,text.data);
+      text.data = ' ';
+    }
+  }
   const ar = /[\u0621-\u064a]/;
   function sync() {
+    pairOptions();
     for (const control of panels) if (!root.contains(control)) panels.delete(control);
     for (const detail of feedback) if (!root.contains(detail)) feedback.delete(detail);
     // Each rule has its own disclosure. Ask only for the local Arabic explanation,
@@ -42,14 +64,15 @@ export function lessonReading(root) {
       }
     }
   }
-  sync();
   const observer = new MutationObserver(records => {
     // Ignore the audio clock and progress bar.
     if (records.some(r => r.type === 'childList' && !r.target.closest?.('.j-clock,.j-wave,.j-progress'))) sync();
   });
   observer.observe(root,{subtree:true,childList:true});
+  sync();
   return () => {
     observer.disconnect();
+    pairOptions(true);
     for (const detail of feedback) if (root.contains(detail)) detail.open = false;
     for (const control of panels) {
       if (root.contains(control) && control.parentElement.querySelector('p[lang=ar]')) control.click();

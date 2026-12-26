@@ -133,3 +133,33 @@ test('Arabic cards, grammar examples, saved goals and feedback leave German answ
   assert.match(ar('Correct! The answer is: bin'),/bin/);
   assert.equal(ar('Ich bin Studentin.'),'Ich bin Studentin.');
 });
+
+test('explanations use their own Arabic text and leave an untranslated rule readable', async t => {
+  const { lessonReading } = await import('../src/lib/course/lessonReading.js');
+  const before = globalThis.MutationObserver;
+  t.after(() => { if (before) globalThis.MutationObserver = before; else delete globalThis.MutationObserver; });
+  let notify;
+  globalThis.MutationObserver = class {
+    constructor(fn) { notify = fn; }
+    observe() {}
+    disconnect() {}
+  };
+  let open = false;
+  const button = {getAttribute:()=>null, click:()=>{open=!open;}};
+  const drawer = {
+    matches:()=>true, toggleAttribute(){},
+    querySelector:s=>s.includes('button') ? button : open ? {textContent:'قاعدة الفعل'} : null,
+  };
+  button.parentElement = drawer;
+  const rule = {parentElement:{children:[drawer]},toggleAttribute:(_,v)=>{rule.replaced=v;}};
+  const fallback = {parentElement:{children:[]},toggleAttribute:(_,v)=>{fallback.replaced=v;}};
+  const root = {contains:()=>true,querySelectorAll:s=>s.startsWith('p[lang=')?[rule,fallback]:[]};
+  const restore=lessonReading(root);
+  assert.equal(rule.replaced,true);
+  assert.equal(fallback.replaced,false);
+  button.click();
+  notify([{type:'childList',target:{}}]);
+  assert.equal(rule.replaced,false,'a manual close restores the source');
+  restore();
+  assert.equal(open,false);
+});

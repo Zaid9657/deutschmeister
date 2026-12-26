@@ -30,3 +30,9 @@
   background:var(--color-paper,Canvas);border-inline-start:3px solid currentColor;
   border-radius:10px;overflow-wrap:anywhere;max-width:100%;
 }
+/* Only replace a paired instruction with its supplied Arabic version. */
+[data-reading=ar] .j-pane>p.font-bold:not([lang]):has(+p[lang=ar]:not(:empty)):not(:has(*)),
+[data-reading=ar] .j-pane details:has(.j-goals) p:not([lang]):has(+p[lang=ar]:not(:empty)):not(:has(*)),
+[data-reading=ar] summary>span.font-semibold:not([lang]):has(+span[lang=ar]:not(:empty)) {display:none}
+[data-reading=ar] .j-pane>p.font-bold+p[lang=ar] {font-weight:700}
+[data-reading=ar] summary>span[lang=ar].block:not([data-ana-duplicate]) {display:block}

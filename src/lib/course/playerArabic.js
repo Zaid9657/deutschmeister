@@ -6,6 +6,15 @@ import { playerTitles } from './playerTitles.js';
 // Only interface copy. The player, including its original scoring, recordings
 // and history, stays mounted when a learner changes the reading language.
 const words = Object.assign(Object.create(null), playerTitles, playerCopy, {
+  'Read the notice and listen to the meeting. Use the passive to report what changes and when it takes effect. What is undecided?': 'اقرأ الإعلان واستمع إلى الاجتماع. استخدم المبني للمجهول لشرح التغييرات وموعد سريانها. ما الذي لم يُحسم بعد؟',
+  'Read a notice and listen to a meeting. Use the passive to report what changes and when it takes effect. Explain who holds each view and which questions remain open.': 'اقرأ إعلانًا واستمع إلى اجتماع. اشرح التغييرات وموعد سريانها بالمبني للمجهول، وبيّن رأي كلّ شخص والأسئلة المفتوحة.',
+  'I can take from a message what is newly regulated from when and what is still open, and pass it on in the passive (wird … eingeteilt, werden … ausgeglichen).': 'أستطيع تحديد التعليمات الجديدة وموعد تطبيقها وما بقي دون حسم، ثم نقلها بالمبني للمجهول مثل ⁦wird … eingeteilt⁩ و⁦werden … ausgeglichen⁩.',
+  'After a meeting of four people I can say who is for and who is against what, who gives way, what is decided – and say with “muss noch … werden” what remains open.': 'بعد اجتماع لأربعة أشخاص أستطيع تحديد المؤيّد والمعارض ومن تنازل وما تقرّر، وأستخدم ⁦muss noch … werden⁩ لشرح ما بقي دون حسم.',
+  'How should the team organise working from home? Who wants what and why? Compare the meeting with the commentary.': 'كيف ينظّم الفريق العمل من المنزل؟ ماذا يريد كل طرف ولماذا؟ قارن بين الاجتماع والتعليق.',
+  'Understand the meeting and the comment: who wants what, and why?': 'افهم الاجتماع والتعليق وحدّد ما يريده كل طرف وسببه.',
+  'I can follow a meeting and say who takes which position, with which reason, and what both sides agree on.': 'أستطيع متابعة اجتماع وتحديد موقف كل طرف وسببه ونقاط الاتفاق بين الطرفين.',
+  'I can find the position, the main argument and the concession in a short opinion text and recognise which sentence reports other people’s view.': 'أستطيع تحديد الموقف والحجّة الأساسية والتنازل في نص رأي قصير، وتمييز الجملة التي تنقل رأي الآخرين.',
+  'I can say of a source what kind of text it is and what interest lies behind it.': 'أستطيع تحديد نوع النص في كل مصدر والمصلحة التي تقف وراءه.',
   'Explain in Arabic · اشرح بالعربية': 'الشرح بالعربية',
   'Explain in Arabic': 'الشرح بالعربية', 'Auf Deutsch lesen': 'اقرأ بالألمانية',
   'Listen to a full dialogue, practise it in two parts and take a turn yourself. Then work with new source material.': 'استمع إلى حوار كامل وتدرّب عليه في جزأين، ثم شارك بدورك وانتقل إلى مصادر جديدة.',
@@ -207,7 +216,9 @@ export function localizePlayer(root) {
     if (!key && /^(Explain in Arabic)( · اشرح بالعربية)?$/.test(tidy(value)) && node.parentElement?.matches('button')) {
       node.parentElement.setAttribute('data-rule-language','');
     }
-    const ar = interfaceArabic(value);
+    const part = !key && node.parentElement?.matches('span') && node.parentElement.parentElement?.matches('p.mt-2');
+    const ar = part && value === 'After ' && node.parentElement.nextElementSibling?.textContent === 'ich'
+      ? 'مع ' : part && value === ' the form of sein is ' ? ' نستخدم صيغة الفعل sein وهي ' : interfaceArabic(value);
     if (ar === value) { record?.delete(key); return; }
     if (!record) { record = new Map(); memory.set(node, record); }
     record.set(key,{ original: value, ar });
@@ -228,7 +239,7 @@ export function localizePlayer(root) {
     if (!restore && excluded(node)) {
       // Only fixed interface labels inside German examples and Arabic hints.
       if (node.matches('p[lang=de],details[lang=ar],p[lang=ar],span[lang=ar]')) {
-        for (const label of node.querySelectorAll('span.sr-only,bdi,span[lang=en]')) {
+        for (const label of node.querySelectorAll('span.sr-only,bdi,span[lang=en],span[dir=ltr]')) {
           if (label.childNodes.length === 1 && /^(Example:|«I said it»|«Continue»)$/.test(label.textContent.trim())) {
             apply(label.firstChild,'',label.textContent,false);
           }
@@ -263,8 +274,8 @@ export function localizePlayer(root) {
     }
   });
   visit(root);
-  const stopReading = lessonReading(root);
   observer.observe(root, { subtree:true, childList:true, characterData:true, attributeFilter:attrs });
+  const stopReading = lessonReading(root);
   return () => {
     observer.disconnect();
     stopReading();

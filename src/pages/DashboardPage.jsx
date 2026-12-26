@@ -123,7 +123,7 @@ function LearnerDashboard({ user }) {
   const { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, isInFreeTrial,
     getTrialDaysRemaining, hasActiveSubscription, billingVerified, courseSeat } = useSubscription();
   // Keep a deep link pending while the account's entitlements load.
-  const [requested, setRequested] = useState(() => new URLSearchParams(window.location?.search).get('level')?.toLowerCase());
+  const [requested, setRequested] = useState(() => typeof window === 'undefined' ? null : new URLSearchParams(window.location?.search).get('level')?.toLowerCase());
   const [preferred, setPreferred] = useState(() => readDashboardLevel(user.id));
   const selected = requested && /^[ab][12]\.[12]$/.test(requested) && hasFullCourse(requested)
     ? requested : preferred;
@@ -244,6 +244,7 @@ function LearnerDashboard({ user }) {
   const nameText = name && !name.includes('@') && name.length <= 28 ? `, ${name}` : '';
   const owned = ownedPurchases(purchases);
   const products = [...new Set(owned.map((p) => courseForProduct(p.product_key)).filter(Boolean))];
+  const purchaseLinks = products.map((product) => <Link key={product.key} className={quietLink} to={product.home || courseDestination(product.levels[0], courseSeat)}>{say(product.name, product.nameDe)} →</Link>);
   const hasCourse = products.some((p) => p.levels.includes(level));
   const welcomeBack = !!(stats.lessonActivity || path?.completed || exam?.activity || saved || stats.streakForgiving);
   const freeLesson = lesson && !hasFullCourse(level);
@@ -368,7 +369,12 @@ function LearnerDashboard({ user }) {
       {(owned.length > 0 || trial) && <section className="mb-6 border-t border-rule pt-5">
         <h2 className={heading}>{say('Your access', 'Ihr Zugang')}</h2>
         <div className="flex flex-wrap gap-x-6">
-          {products.map((product) => <Link key={product.key} className={quietLink} to={product.home || courseDestination(product.levels[0], courseSeat)}>{say(product.name, product.nameDe)} →</Link>)}
+          {products.length > 1 ? <details>
+            <summary className={quietLink}>{say('View purchases', 'Käufe anzeigen', 'عرض المشتريات')}</summary>
+            <div className="flex flex-col items-start">
+              {purchaseLinks}
+            </div>
+          </details> : purchaseLinks}
           {owned.some((p) => p.product_key === 'telc_b1_komplett') && <Link to="/telc-b1-kurs" className={quietLink}>{say('telc B1 exam plan →', 'Prüfungsplan telc B1 →')}</Link>}
           {ownsExamProgramme(owned, 'start-deutsch-1') && !products.some((p) => p.home === '/start-deutsch-1-kurs') &&
             <Link to="/start-deutsch-1-kurs" className={quietLink}>{say('A1 exam plan →', 'Prüfungsplan A1 →')}</Link>}
