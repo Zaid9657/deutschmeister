@@ -10,6 +10,7 @@ import { trackSignupCompleted } from '../lib/funnelTracking';
 import { claimSignupCompletion } from '../lib/signupCompletion';
 import { logAuditEvent, AUDIT_EVENTS } from '../lib/auditLogger';
 import { withTimeout } from '../utils/withTimeout';
+import { signOutWithLocalFallback } from '../lib/signOutFallback.js';
 
 const AuthContext = createContext({});
 
@@ -205,16 +206,15 @@ export const AuthProvider = ({ children }) => {
     // session before the sign-out below takes the lock (see auditLogger.js).
     if (user?.id) logAuditEvent(AUDIT_EVENTS.LOGOUT, {}, { userId: user.id });
     resetAnalytics();
-    const { error } = await supabase.auth.signOut();
-    if (!error) return { error: null };
+    const result = await signOutWithLocalFallback((options) => supabase.auth.signOut(options));
+    if (!result.remoteError) return { error: null };
     // auth-js keeps the stored session when the server sign-out fails on the
     // network or with a 5xx (it removes it only on 401/403/404), and the
     // caller then navigated home as if signed out: on a shared computer the
     // next person was signed in. Retry for this browser alone, and when that
     // cannot reach the server either, remove the stored session here.
-    console.warn('Sign-out did not reach the server:', error.message);
-    const local = await supabase.auth.signOut({ scope: 'local' });
-    if (local.error) {
+    console.warn('Sign-out did not reach the server:', result.remoteError.message || 'Connection failed');
+    if (result.clearStoredSession) {
       clearStoredSession();
       setUser(null);
     }

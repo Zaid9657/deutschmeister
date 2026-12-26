@@ -148,6 +148,26 @@ test('when no sign-out reaches the server, the stored session is removed here', 
   assert.equal(h.render().user, null, 'the app shows the learner signed out');
 });
 
+test('rejected sign-out connections still remove the stored browser session', async () => {
+  const storage = new Map([
+    ['sb-omqyueddktqeyrrqvnyq-auth-token', '{"access_token":"x"}'],
+    ['sb-omqyueddktqeyrrqvnyq-auth-token-code-verifier', 'v'],
+    ['deutschmeister_progress', '{}'],
+  ]);
+  const h = authHarness({
+    storage,
+    signOutResults: [new Error('synthetic remote rejection'), new Error('synthetic local rejection')],
+  });
+  h.render();
+  h.emit('INITIAL_SESSION', session('learner-a'));
+
+  await h.render().signOut();
+
+  assert.deepEqual(h.calls.filter(([kind]) => kind === 'signOut'), [['signOut', null], ['signOut', { scope: 'local' }]]);
+  assert.deepEqual([...storage.keys()], ['deutschmeister_progress']);
+  assert.equal(h.render().user, null);
+});
+
 test('a successful sign-out makes one call and touches no storage itself', async () => {
   const storage = new Map([['sb-x-auth-token', 'kept by auth-js until it removes it']]);
   const h = authHarness({ storage });
