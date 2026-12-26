@@ -5,6 +5,7 @@ import { difficultyLabel } from '../../lib/podcastDifficulty.js';
 import { useTranslation } from 'react-i18next';
 import { Play, Headphones, Clock, X, Radio, Youtube } from 'lucide-react';
 import { YOUTUBE_CHANNEL_URL } from '../../data/navigation';
+import { shownPodcasts } from '../../config/ownerSwitches.js';
 import Card from '../ui/Card.jsx';
 import Chip from '../ui/Chip.jsx';
 import Reveal from '../ui/Reveal.jsx';
@@ -27,7 +28,7 @@ const PodcastsTab = ({ subLevel }) => {
         .eq('sub_level', subLevel)
         .eq('is_published', true)
         .order('podcast_order');
-      if (!error) setPodcasts(data || []);
+      if (!error) setPodcasts(shownPodcasts(data));
       setLoading(false);
     };
     fetchPodcasts();
@@ -95,8 +96,8 @@ const PodcastsTab = ({ subLevel }) => {
       {/* Video Player Modal — player chrome sits on siegel, the one
           interactive colour (design-tokens.js rule 2). */}
       {selectedPodcast && (
-        <div className="fixed inset-0 bg-ink/80 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-clay border border-rule shadow-overlay overflow-hidden max-w-4xl w-full max-h-[90vh] flex flex-col">
+        <div className="fixed inset-x-0 top-0 bottom-[var(--dm-consent-h,0px)] bg-ink/80 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-clay border border-rule shadow-overlay overflow-hidden max-w-4xl w-full max-h-full flex flex-col">
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b border-rule">
               <div>
