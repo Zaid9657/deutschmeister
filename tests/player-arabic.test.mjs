@@ -163,3 +163,12 @@ test('explanations use their own Arabic text and leave an untranslated rule read
   restore();
   assert.equal(open,false);
 });
+
+test('town hall introduction and revealed vocabulary are read in Arabic', async () => {
+  const { revealedLabel } = await import('../src/lib/course/playerArabic.js');
+  assert.equal(ar('Find the town hall.'), 'ابحث عن مبنى البلدية.');
+  assert.match(ar('After the party, Ana is looking for the town hall. Frau Fischer helps her.'), /فيشر/);
+  assert.equal(revealedLabel('der Vorname: first name','der Vorname','first name','الاسم الأول'),'der Vorname: الاسم الأول');
+  assert.equal(revealedLabel('der Vorname','der Vorname','first name','الاسم الأول'),'der Vorname');
+  assert.equal(revealedLabel('der Beruf: job','der Beruf','job',undefined),'der Beruf: job');
+});

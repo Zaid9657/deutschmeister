@@ -6,6 +6,9 @@ import { playerTitles } from './playerTitles.js';
 // Only interface copy. The player, including its original scoring, recordings
 // and history, stays mounted when a learner changes the reading language.
 const words = Object.assign(Object.create(null), playerTitles, playerCopy, {
+  'Find the town hall.': 'ابحث عن مبنى البلدية.',
+  'After the party, Ana is looking for the town hall. Frau Fischer helps her.': 'بعد الحفلة، تبحث آنا عن مبنى البلدية. تساعدها السيدة فيشر.',
+  'You tell a stranger since when you have been in Bremen, give two reasons for learning German and say what is hard for you.': 'تخبر شخصًا تقابله لأول مرة منذ متى تعيش في بريمن، وتذكر سببين لتعلّم الألمانية وما يصعب عليك فيها.',
   'Read the notice and listen to the meeting. Use the passive to report what changes and when it takes effect. What is undecided?': 'اقرأ الإعلان واستمع إلى الاجتماع. استخدم المبني للمجهول لشرح التغييرات وموعد سريانها. ما الذي لم يُحسم بعد؟',
   'Read a notice and listen to a meeting. Use the passive to report what changes and when it takes effect. Explain who holds each view and which questions remain open.': 'اقرأ إعلانًا واستمع إلى اجتماع. اشرح التغييرات وموعد سريانها بالمبني للمجهول، وبيّن رأي كلّ شخص والأسئلة المفتوحة.',
   'I can take from a message what is newly regulated from when and what is still open, and pass it on in the passive (wird … eingeteilt, werden … ausgeglichen).': 'أستطيع تحديد التعليمات الجديدة وموعد تطبيقها وما بقي دون حسم، ثم نقلها بالمبني للمجهول مثل ⁦wird … eingeteilt⁩ و⁦werden … ausgeglichen⁩.',
@@ -184,6 +187,12 @@ export function interfaceArabic(source) {
 const skip = 'script,style,svg,code,pre,kbd,select,option,[contenteditable],[translate="no"],[lang="de"],[lang="ar"],.j-gloss-word,.hunt-preview,[data-user-answer],[data-answer],[role=option],[role=radio]';
 const attrs = ['aria-label','title','placeholder','alt','aria-valuetext'];
 // React still owns every node. Never replace a subtree or touch a control value.
+export function revealedLabel(label, word, meaning, arabic) {
+  if (!word || !meaning || !/[ء-ي]/.test(arabic || '') ||
+      label !== word + ': ' + meaning) return label;
+  return word + ': ' + arabic;
+}
+
 export function localizePlayer(root) {
   const memory = new WeakMap();
   // The document itself may be Arabic. Only boundaries inside this player count.
@@ -217,7 +226,12 @@ export function localizePlayer(root) {
       node.parentElement.setAttribute('data-rule-language','');
     }
     const part = !key && node.parentElement?.matches('span') && node.parentElement.parentElement?.matches('p.mt-2');
-    const ar = part && value === 'After ' && node.parentElement.nextElementSibling?.textContent === 'ich'
+    const card = key === 'aria-label' && node.matches('button[aria-pressed=true]') &&
+      node.querySelector(':scope > span[lang=ar]')?.textContent.trim();
+    const ar = card ? revealedLabel(value,
+      node.querySelector(':scope > span[lang=de] strong')?.textContent.trim(),
+      node.querySelector(':scope > p')?.textContent.trim(), card)
+      : part && value === 'After ' && node.parentElement.nextElementSibling?.textContent === 'ich'
       ? 'مع ' : part && value === ' the form of sein is ' ? ' نستخدم صيغة الفعل sein وهي ' : interfaceArabic(value);
     if (ar === value) { record?.delete(key); return; }
     if (!record) { record = new Map(); memory.set(node, record); }
@@ -270,6 +284,9 @@ export function localizePlayer(root) {
       } else if (r.type === 'characterData') visit(r.target);
       else for (const child of r.addedNodes) visit(child);
       const parent = r.target.nodeType === 3 ? r.target.parentElement : r.target;
+      const button = parent?.closest?.('button[aria-pressed=true][aria-label]');
+      if (button?.tagName === 'BUTTON' && r.type !== 'attributes' && !excluded(button))
+        apply(button, 'aria-label', button.getAttribute('aria-label'), false);
       if (parent?.matches('summary')) syncHelp(parent,false);
     }
   });

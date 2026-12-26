@@ -36,3 +36,6 @@
 [data-reading=ar] summary>span.font-semibold:not([lang]):has(+span[lang=ar]:not(:empty)) {display:none}
 [data-reading=ar] .j-pane>p.font-bold+p[lang=ar] {font-weight:700}
 [data-reading=ar] summary>span[lang=ar].block:not([data-ana-duplicate]) {display:block}
+/* Prefer the lesson's supplied Arabic goal to a second paraphrase. */
+[data-reading=ar] .j-pane>p[data-plan-goal]:not([lang]):has(+p[lang=ar]:not(:empty)),
+[data-reading=ar] details[data-full-objective]>p:not([lang]):has(+p[lang=ar]:not(:empty)) {display:none}
