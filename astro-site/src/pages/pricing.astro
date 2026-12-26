@@ -3,14 +3,14 @@ import Layout from '../layouts/Layout.astro';
 import Ladder from '../components/concept/Ladder.astro';
 import PromiseBand from '../components/concept/PromiseBand.astro';
 import CourseCheckout from '../components/CourseCheckout.astro';
-import { OFFER_FAQ, FREE_COURSE_HREF } from '../data/offers.js';
+import { OFFER_FAQ } from '../data/offers.js';
 import { COURSE_PRO_DAYS } from '../data/pricing.js';
 import TeamLine from '../components/concept/TeamLine.astro';
 import { COURSE_FACTS_EN } from '../data/marketing.js';
 import { BILLING_PORTAL_URL } from '../lib/billingPortal.js';
 import '../styles/global.css';
 const title = 'German Course Prices | DeutschMeister';
-const description = `Buy each German course separately, with ${COURSE_PRO_DAYS} days of AI Practice included. Lektion 1 of A1.1, the placement test and public library are free.`;
+const description = `Buy each German course separately, with ${COURSE_PRO_DAYS} days of AI Practice included. Lesson 1 of A1.1, the placement test and the public library are free.`;
 const jsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: OFFER_FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 ---
 <Layout title={title} description={description} canonical="https://deutsch-meister.de/pricing/" jsonLd={jsonLd}>
@@ -18,10 +18,10 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntit
     <div><h1 id="pricing-h">Pay once for <span class="c4-underline">your next course.</span></h1><p>Each purchase opens that course only. It includes lessons, checkpoints, final test, review and certificate. AI Practice is included for {COURSE_PRO_DAYS} days.</p><p class="course-facts">{COURSE_FACTS_EN}</p><TeamLine /></div>
   </section>
   <div class="c4-wrap">
-    <section class="c4-free-banner" aria-label="Start free"><p>The first A1.1 lesson is free, with no account needed. So is the first part of every course from A2.1 to B2.2. The <a href="/level-test/" class="underline">placement test</a> and <a href="/#free-library" class="underline">public library</a> stay free.</p><a href={FREE_COURSE_HREF} class="c4-button c4-button-outline">Try lesson 1 free →</a></section>
+    <section class="c4-free-banner" aria-label="Start free"><p>The first A1.1 lesson is free, with no account needed. So is the first part of every course from A2.1 to B2.2. The <a href="/level-test/" class="underline">placement test</a> and <a href="/#free-library" class="underline">public library</a> stay free.</p><a href="/course/a1.1/l/1" class="c4-button c4-button-outline">Try lesson 1 free <span aria-hidden="true">→</span></a></section>
     <section aria-label="Course prices"><Ladder illustrated /></section>
     <section class="c4-faq" aria-labelledby="pricing-faq"><h2 id="pricing-faq">Questions about your course</h2><div>{OFFER_FAQ.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
-    <p>Already subscribed? Your current access and renewals continue. <a href={BILLING_PORTAL_URL} class="c4-text-link">Manage or cancel your subscription →</a></p>
+    <p class="older">Older AI Practice subscription? <a href={BILLING_PORTAL_URL}>Manage or cancel it here</a> <span>Your current access and renewals continue.</span></p>
   </div>
   <PromiseBand />
   <CourseCheckout />
@@ -31,6 +31,17 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntit
   .pricing-intro h1 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.18; }
   .pricing-intro p { max-width: 72ch; margin-top: 1rem; }
   .pricing-intro .course-facts { font-weight: 700; color: theme('colors.siegel.deep'); }
+  .older { margin-block: 1.5rem .5rem; font-size: .9rem; color: theme('colors.graphite'); }
+  .older a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: theme('colors.siegel.DEFAULT'); text-decoration: underline; text-underline-offset: .2em; }
+  /* The last band meets the footer (concept4.css gives the footer its margin). */
+  :global(#main > .c4-promise) { margin-bottom: -1rem; }
+  @media (max-width: 640px) { :global(#main > .c4-promise) { margin-bottom: -.5rem; } }
   .c4-free-banner { padding: 1rem 1.25rem; margin-block: 1.25rem; }
   .c4-free-banner p { font-size: 1rem; line-height: 1.5; font-weight: 600; }
+  /* One line each on a wide screen: broken in two they pushed the buy buttons under the cookie question. */
+  @media (min-width: 1100px) {
+    .pricing-intro { padding-top: 1.25rem; }
+    .pricing-intro p { max-width: none; margin-top: .6rem; }
+    .c4-free-banner { margin-block: .9rem; padding-block: .6rem; }
+  }
 </style>
