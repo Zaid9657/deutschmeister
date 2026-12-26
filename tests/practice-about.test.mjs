@@ -11,7 +11,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { PRACTICE_ABOUT, LISTENING_MAX_PLAYS, practiceAbout } from '../src/data/practiceAbout.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -78,4 +78,13 @@ test('the number of plays the text promises is the number the player allows', ()
   const player = read('src/components/listening/AudioPlayer.jsx');
   const max = Number(player.match(/const MAX_PLAYS = (\d+);/)?.[1]);
   assert.equal(LISTENING_MAX_PLAYS, max);
+});
+
+test('an Arabic reader gets every sentence of these sections in Arabic', () => {
+  const dir = new URL('../translations/', import.meta.url);
+  const arabic = Object.assign({}, ...readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8'))));
+  const sentences = (node) => (typeof node === 'string' ? [node] : Object.values(node).flatMap(sentences));
+  for (const [page, { en }] of Object.entries(PRACTICE_ABOUT)) {
+    assert.deepEqual(sentences(en).filter((s) => !/[ء-ي]/.test(arabic[s] || '')), [], `${page}: no Arabic (a changed figure changes the sentence)`);
+  }
 });

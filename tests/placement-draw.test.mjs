@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import {
+import { resultSnapshot, restoreResult,
   drawQuestions, withOptionOrder, answerFor, shuffle,
   placementSnapshot, restorePlacement,
   PLACEMENT_BANDS, QUESTIONS_PER_BAND, PLACEMENT_PROGRESS_KEY, PLACEMENT_PROGRESS_VERSION, RESUMABLE_STEPS,
@@ -124,14 +124,14 @@ test('"Retake Test" starts a new run with a new draw and no old snapshot', () =>
   let seed = 0;
   const run = new Function(
     'safeRemove', 'PLACEMENT_PROGRESS_KEY', 'SESSION', 'newDraw', 'setStoredRun', 'setRunOwner', 'authLoading', 'userId',
-    'setQuestions', 'setTestState', 'setCurrentQuestionIndex', 'setAnswers', 'setListeningScore', 'setListeningAnswers', 'setSpeakingScore',
+    'setQuestions', 'setTestState', 'setCurrentQuestionIndex', 'setAnswers', 'setListeningScore', 'setListeningAnswers', 'setSpeakingScore', 'setFinishedRun',
     body,
   );
   const args = [
     (key, opts) => calls.push(['remove', key, opts]), PLACEMENT_PROGRESS_KEY, { session: true },
     () => { const d = drawQuestions(BANK, { random: seeded(++seed) }); draws.push(d); return d; },
     set('storedRun'), set('owner'), false, 'learner-a',
-    set('questions'), set('state'), set('index'), set('answers'), set('listening'), set('listeningAnswers'), set('speaking'),
+    set('questions'), set('state'), set('index'), set('answers'), set('listening'), set('listeningAnswers'), set('speaking'), set('finishedRun'),
   ];
   run(...args);
   run(...args);
@@ -198,11 +198,11 @@ test('a snapshot that cannot be rebuilt exactly is not offered', () => {
   assert.equal(back.answers[0].isCorrect, back.answers[0].selectedIndex === first.correctIndex);
 });
 
-test('LevelTest keeps the snapshot in this tab on every step and clears it on results and on a new run', () => {
+test('LevelTest keeps the snapshot in this tab on every step, keeps the result until a new run starts', () => {
   const page = read('src/pages/LevelTest.jsx');
   assert.match(page, /const SESSION = \{ session: true \};/, 'sessionStorage: this tab only');
   assert.match(page, /useState\(\(\) => restorePlacement\(BANK, safeGetJSON\(PLACEMENT_PROGRESS_KEY, null, SESSION\)\)\)/);
-  const effect = page.match(/ {2}useEffect\(\(\) => \{\n( {4}if \(runOwner === undefined \|\| accountChanged\) return;\n[\s\S]*?)\n {2}\}, \[questions, answers, currentQuestionIndex, testState, listeningScore, runOwner, accountChanged\]\);/);
+  const effect = page.match(/ {2}useEffect\(\(\) => \{\n( {4}if \(runOwner === undefined \|\| accountChanged\) return;\n[\s\S]*?)\n {2}\}, \[questions, answers, currentQuestionIndex, testState, listeningScore, speakingScore, runOwner, accountChanged\]\);/);
   assert.ok(effect, 'the snapshot effect');
   const store = new Map();
   const run = (testState, opts = {}) => {
@@ -212,12 +212,12 @@ test('LevelTest keeps the snapshot in this tab on every step and clears it on re
   };
   const runEffect = (testState, state, runOwner, accountChanged) => new Function(
     'RESUMABLE_STEPS', 'safeSetJSON', 'safeRemove', 'placementSnapshot', 'PLACEMENT_PROGRESS_KEY', 'SESSION',
-    'questions', 'answers', 'currentQuestionIndex', 'testState', 'listeningScore', 'runOwner', 'accountChanged',
+    'questions', 'answers', 'currentQuestionIndex', 'testState', 'listeningScore', 'runOwner', 'accountChanged', 'speakingScore', 'resultSnapshot',
     effect[1],
   )(
     RESUMABLE_STEPS, (k, v, o) => { assert.deepEqual(o, { session: true }); store.set(k, JSON.parse(JSON.stringify(v))); return true; },
     (k, o) => { assert.deepEqual(o, { session: true }); store.delete(k); return true; }, placementSnapshot, PLACEMENT_PROGRESS_KEY, { session: true },
-    state.questions, state.answers, state.currentQuestionIndex, testState, state.listeningScore, runOwner, accountChanged,
+    state.questions, state.answers, state.currentQuestionIndex, testState, state.listeningScore, runOwner, accountChanged, state.speakingScore ?? null, resultSnapshot,
   );
   run('landing');
   assert.equal(store.size, 0, 'the landing page writes nothing (an old run stays offerable)');
@@ -230,10 +230,26 @@ test('LevelTest keeps the snapshot in this tab on every step and clears it on re
   assert.equal(store.get(PLACEMENT_PROGRESS_KEY).testState, 'speaking');
   run('listening', { runOwner: 'learner-a', accountChanged: true });
   assert.equal(store.get(PLACEMENT_PROGRESS_KEY).testState, 'speaking', 'nothing is written once the account changed');
-  run('results');
-  assert.equal(store.has(PLACEMENT_PROGRESS_KEY), false, 'results clear it');
+  // Until 2026-12-26 the result cleared it: one tap on a course and Back, and twenty minutes' work was gone.
+  const finished = { ...midRun(), listeningScore: 40, speakingScore: { score: 30, scores: { grammar: 6 }, feedback: 'Gut.' } };
+  run('results', { state: finished });
+  const kept = store.get(PLACEMENT_PROGRESS_KEY);
+  assert.equal(restorePlacement(BANK, kept), null, 'a finished run is never offered as an unfinished one');
+  const back = restoreResult(BANK, kept);
+  assert.equal(back.owner, 'learner-a');
+  assert.deepEqual(calculatePlacement(back), calculatePlacement(finished), 'the same level, scores and topics');
+  // Opened again it writes nothing: not the snapshot, not the profile (the results effect asks for 'results').
+  store.clear();
+  run('result-again', { state: finished });
+  assert.equal(store.size, 0);
+  assert.match(page, /if \(testState !== 'results' \|\| !userId\) return;/);
+  assert.match(page, /setTestState\('result-again'\);/);
+  assert.match(page, /const lastResult = finishedRun && !authLoading && finishedRun\.owner === userId \? finishedRun : null;/, 'its owner only');
+  // Everything else is refused, and an unfinished run is no result.
+  for (const broken of [null, 'x', { ...kept, v: 0 }, { ...kept, owner: undefined }, { ...kept, testState: 'testing' }, { ...kept, questionIds: kept.questionIds.slice(1) }]) assert.equal(restoreResult(BANK, broken), null);
+  assert.equal(restoreResult(BANK, { ...kept, speakingScore: 'x' }).speakingScore, null);
 
-  assert.match(page, /<LevelTestLanding onStart=\{startTest\} resumeAt=\{resumeAt\} onResume=\{resumeTest\} \/>/);
+  assert.match(page, /<LevelTestLanding onStart=\{startTest\} resumeAt=\{resumeAt\} onResume=\{resumeTest\} lastLevel=\{lastLevel\} onShowResult=\{showLastResult\} signedIn=\{Boolean\(user\)\} \/>/);
   const landing = read('src/components/LevelTest/LevelTestLanding.jsx');
   assert.match(landing, /Continue your test/);
   const resumeBranch = landing.split('{resumeAt ? (')[1]?.split(') : (')[0];

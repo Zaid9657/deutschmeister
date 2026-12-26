@@ -201,7 +201,7 @@ test('the level test retries inside its speaking step and only then hands the re
   await retryEvaluation();
   assert.deepEqual(state.completed, [evaluation], 'the placement result reaches LevelTest once it exists');
   assert.match(LEVEL_TEST, /onEvaluationFailed=\{handleEvaluationFailed\}/);
-  assert.match(LEVEL_TEST, /<Button variant="secondary" onClick=\{onSkip\}>Skip Speaking<\/Button>/, 'skipping stays possible');
+  assert.match(LEVEL_TEST, /<Button variant="secondary" onClick=\{onSkip\}>Skip this part<\/Button>/, 'skipping stays possible');
 });
 
 test('a reply that arrives after the learner left is never played', async () => {

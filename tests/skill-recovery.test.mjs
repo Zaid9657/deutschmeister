@@ -58,7 +58,9 @@ test('listening picker offers only populated levels even when the progress looku
 test('failed podcast loads never advertise a zero and provide a bounded retry', () => {
   const page = read('pages/PodcastsPage.jsx');
   assert.match(page, /await withTimeout\([\s\S]*?from\('podcasts'\)/);
-  assert.match(page, /loading \|\| loadError \|\| !totalCount \? 'Podcasts'/);
+  // The line above the title no longer counts at all (it began the page with „Episodes available: 14", 2026-12-26).
+  assert.match(page, /<Radio [^>]*\/>\s*Podcasts\s*</);
+  assert.doesNotMatch(page, /Episodes available/);
   assert.match(page, /loadError \|\| !totalCount \? \([\s\S]*?onClick=\{retry\}/);
   assert.match(page, /setAttempt\(n => n \+ 1\)/);
 });

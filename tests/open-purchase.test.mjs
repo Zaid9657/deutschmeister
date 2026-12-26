@@ -100,14 +100,16 @@ test('the line is gone, and forgotten, once the course is there; an unread accou
 test('"Watch Intro" never lies on a screen where somebody pays, signs in or meets a lock', async () => {
   const { introPillHidden } = await loadJsxModule('src/components/FloatingIntroButton.jsx', {
     react: oneRenderHooks().react, 'react-router-dom': {}, 'framer-motion': {}, 'lucide-react': {},
-    '../lib/checkoutAccess.js': access, '../config/freeTier.js': freeTier,
+    '../lib/checkoutAccess.js': access, '../config/freeTier.js': freeTier, '../config/ownerSwitches.js': await import('../src/config/ownerSwitches.js'),
   });
   for (const path of ['/subscription', '/subscription/success', '/signup', '/login', '/reset-password', '/update-password', '/verify-email',
     '/level/a1.2', '/level/A2.1', '/reading/b1.1', '/reading/b1.1/some-text', '/listening/b2.2', '/course/a1.1', '/course/a1.2/l/3',
     '/start-deutsch-1-kurs', '/goethe-a2-kurs', '/a1-2-phase', '/a2-1-phase', '/a2-2-phase', '/telc-b1-kurs', '/modelltest/goethe-b1', '/dashboard']) {
     assert.equal(introPillHidden(path), true, path);
   }
-  for (const path of ['/', '/reading/', '/listening/', '/podcasts/', '/profile']) assert.equal(introPillHidden(path), false, path);
+  // Nor on the practice pages, where it lay over the text and the answer buttons (2026-12-26).
+  for (const path of ['/reading/', '/reading/a1.1', '/listening/', '/listening/a1.1/3', '/podcasts/', '/level/a1.1', '/vocabulary', '/grammar/x']) assert.equal(introPillHidden(path), true, path);
+  for (const path of ['/', '/profile']) assert.equal(introPillHidden(path), false, path);
 });
 
 // The free level (a1.1) has no lock.

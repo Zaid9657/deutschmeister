@@ -72,7 +72,7 @@ test('revise=1 loads the learner\'s own latest letter and never overwrites typed
 test('the return bar takes a telc rehearsal home to the plan, and hides on the plan itself', () => {
   const bar = read('src/components/CourseReturnBar.jsx');
   assert.match(bar, /const home = ctx\.homeHref \|\| courseHome\(ctx\.level\);/);
-  assert.match(bar, /\{ctx\.returnLabel \|\| 'Zurück zur Lektion'\}/);
+  assert.match(bar, /\{ctx\.returnLabel \|\| say\('Back to the lesson', 'Zurück zur Lektion', '[؀-ۿ ]+'\)\}/, 'the way back in the language of the page');
   assert.match(bar, /\(ctx\.homeHref && pathname === ctx\.homeHref\)/, 'no return bar on the page it returns to');
   const flow = read('src/lib/courseFlow.js');
   assert.match(flow, /export const TELC_COURSE_HOME = '\/telc-b1-kurs';/);

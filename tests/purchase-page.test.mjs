@@ -2,7 +2,7 @@
 // that every sentence is true. Order: what is bought and its price, the three steps, the form, the notes.
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { loadJsxModule } from './helpers/renderJsx.mjs';
 import { elements, words } from './helpers/screenText.mjs';
 import { freshBrowser, signupPage } from './helpers/signupPage.mjs';
@@ -89,10 +89,21 @@ test('the product is named in the language of the page, and the pack is never "t
 
 test('the notes say what the code does when the link is opened elsewhere', async () => {
   const { PurchaseNotes } = await summary('en');
-  const notes = words(PurchaseNotes({}));
+  // Under the form one short line, so that the page does not warn about a problem nobody has yet; the whole
+  // explanation stands where the visitor waits for the e-mail.
+  const form = words(PurchaseNotes({}));
+  assert.match(form, /^We send one email to confirm your address\. Open it in this browser\./);
+  assert.doesNotMatch(form, /another device|another browser/);
+  assert.match(form, /Continue without buying$/);
+  for (const lang of ['de', 'ar']) {
+    const { PurchaseNotes: Notes } = await summary(lang);
+    const first = words(elements(Notes({})).find((e) => e.type === 'p'));
+    assert.ok(first.length < 110, `${lang}: ${first}`);
+    assert.ok(words(Notes({ confirming: true })).length > first.length * 2, `${lang}: the waiting screen explains`);
+  }
+  const notes = words(PurchaseNotes({ confirming: true }));
   assert.match(notes, /Open the link in the email in this browser: your checkout then opens by itself/);
   assert.match(notes, /on another device it confirms your account and signs you in there, but your purchase stays here/);
-  assert.match(notes, /Continue without buying$/);
   // Why it is true: the choice is in this browser's storage and the e-mail link opens /login.
   assert.match(read('src/lib/buyIntent.js'), /safeSet\(KEY, productKey\)/);
   assert.match(read('src/contexts/AuthContext.jsx'), /emailRedirectTo: `\$\{window\.location\.origin\}\/login`/);
@@ -143,12 +154,53 @@ test('sign-up without a purchase gives the true reasons, and waiting is not a de
   assert.ok(buyer.some((e) => e.type === 'PurchaseNotes' && e.props.confirming));
 });
 
-test('the course example link leads to a part of the A1.2 page that exists', () => {
-  const [, page, anchor] = /href="(\/courses\/a1-2\/)#([a-z-]+)"/.exec(read('src/components/ui/AccountPreview.jsx'));
-  assert.equal(page, '/courses/a1-2/');
-  const sources = ['astro-site/src/components/course/LessonPreview.astro', 'astro-site/src/pages/courses/[level].astro', 'astro-site/src/components/LessonPreview.astro', 'astro-site/src/pages/courses/a1-2.astro']
-    .map((file) => { try { return read(file); } catch { return ''; } }).join('');
-  assert.ok(sources.includes(`id="${anchor}"`), `#${anchor} is not on the course page`);
+test('the box beside the form speaks of the wanted course, or of all eight, never of A1 alone', async () => {
+  const { courseGuide } = await import('../src/data/courseGuide.js');
+  const about = await import('../src/data/aboutPage.js');
+  const { stationFor } = await import('../src/data/offers.js');
+  for (const lang of ['en', 'de']) {
+    const { default: AccountPreview } = await loadJsxModule('src/components/ui/AccountPreview.jsx', {
+      '../../data/offers.js': { stationFor }, '../../data/courseGuide.js': { courseGuide }, '../../data/aboutPage.js': about,
+      '../../data/pricing.js': pricing, '../../hooks/useUiText.js': { default: () => ({ lang, say: sayIn(lang) }) },
+    });
+    const all = words(AccountPreview({}));
+    assert.match(all, new RegExp(`^${pricing.ALL_LEVELS.length} (courses|Kurse).*B2\\.2`), all);
+    assert.match(all, /A2\.1/, 'the free first parts are named');
+    assert.doesNotMatch(all, /A1\.2/, 'one course is not picked out');
+    assert.equal(elements(AccountPreview({})).find((e) => e.type === 'a').props.href, '/courses/');
+    for (const level of pricing.ALL_LEVELS) {
+      const box = AccountPreview({ level });
+      const text = words(box);
+      assert.ok(text.startsWith(level.toUpperCase()), text);
+      assert.ok(text.includes(lang === 'de' ? courseGuide[level].copyDe : courseGuide[level].copy), level);
+      for (const other of pricing.ALL_LEVELS.filter((l) => l !== level)) assert.ok(!text.includes(other.toUpperCase()), `${level} names ${other}`);
+      assert.ok(!elements(box).some((e) => e.type === 'a'), 'no door away from the purchase');
+    }
+  }
+});
+
+test('the box beside the form is Arabic for an Arabic reader', async () => {
+  const { courseGuide } = await import('../src/data/courseGuide.js');
+  const { stationFor } = await import('../src/data/offers.js');
+  const known = Object.assign({}, ...readdirSync(new URL('../translations/', import.meta.url)).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(read(`translations/${f}`))));
+  const { default: AccountPreview } = await loadJsxModule('src/components/ui/AccountPreview.jsx', {
+    '../../data/offers.js': { stationFor }, '../../data/courseGuide.js': { courseGuide }, '../../data/aboutPage.js': await import('../src/data/aboutPage.js'),
+    '../../data/pricing.js': pricing, '../../hooks/useUiText.js': { default: () => ({ lang: 'ar', say: sayIn('ar') }) },
+  });
+  for (const level of [null, ...pricing.ALL_LEVELS]) {
+    const lines = elements(AccountPreview({ level })).flatMap((e) => [e.props.children].flat()).filter((text) => typeof text === 'string' && /[a-z]{3}/i.test(text));
+    for (const text of lines) assert.ok(/[\u0600-\u06ff]/.test(text) || known[text], `no Arabic (${level || 'all'}): ${text}`);
+  }
+});
+
+test('a purchase link of someone who is signed out opens the log-in page: its senders write to people with an account', async () => {
+  const { default: ProtectedRoute } = await loadJsxModule('src/components/ProtectedRoute.jsx', {
+    'react-router-dom': { Navigate: 'Navigate', useLocation: () => ({ pathname: '/subscription', search: '?buy=course_b1_1' }) }, 'react-i18next': { useTranslation: () => ({ t: (x) => x }) },
+    '../contexts/AuthContext': { useAuth: () => ({ user: null, loading: false }) },
+  });
+  const door = ProtectedRoute({ children: 'page' }).props;
+  assert.equal(door.to, '/login');
+  assert.equal(door.state.from.search, '?buy=course_b1_1', 'the course is kept');
 });
 
 test('German wording: every key is a sentence one of the two pages really shows', () => {

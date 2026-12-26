@@ -50,8 +50,16 @@ test('telc B1 says the same thing on the exam page, in the guides and on the pla
   const plan = said('astro-site/src/pages/telc-b1-komplettvorbereitung.astro');
   for (const page of [hub, guide]) {
     assert.match(page, /telcPilotVariant\(\)/, 'the sale switch decides, not a typed state');
-    assert.match(page, /nicht mehr buchbar/);
   }
+  // The guide and the plan's own page say that the plan is closed. The exam page does not name it any more
+  // (2026-12-26): a retired plan is no argument for a course. It sells the two courses that exist.
+  assert.match(guide, /nicht mehr buchbar/);
+  const closed = hub.slice(hub.indexOf('data-exam-courses>'), hub.indexOf('</section>', hub.indexOf('data-exam-courses>')));
+  assert.match(closed, /Die passenden Kurse: \{levelCourses\.map/);
+  assert.match(closed, /<CoursePrice level=\{course\.level\} language="de"/);
+  assert.match(closed, /Ersten Teil kostenlos testen/);
+  assert.doesNotMatch(hub, /nicht mehr buchbar/);
+  assert.doesNotMatch(closed, /Tage-Plan|Komplettvorbereitung|Fahrplan/);
   assert.match(hub, /planClosed = ownPlanPage && !telcPilotVariant\(\)/);
   assert.match(hub, /!planClosed/, 'the plan card is gone while the plan is closed');
   // What exists instead: the two level courses, from the station data.
@@ -66,11 +74,12 @@ test('telc B1 says the same thing on the exam page, in the guides and on the pla
 
 test('an exam without a plan of its own names the course that opens its practice test', () => {
   const hub = said('astro-site/src/pages/pruefung/[slug].astro');
-  const section = hub.slice(hub.indexOf('{!hub.courseHref && planCourse && ('), hub.indexOf('{hub.courseHref && !planClosed && ('));
-  assert.match(section, /Der passende Kurs: \{planCourse\.code\}/);
-  assert.match(section, /<CoursePrice level=\{planCourse\.level\} language="de" compact \/>/);
-  assert.match(section, /Er ist kein Prüfungskurs\./);
-  assert.match(section, /href=\{planCourse\.coursePage\}/);
+  assert.match(hub, /sellsCourses = !hub\.courseHref \|\| planClosed/);
+  const section = hub.slice(hub.indexOf('data-exam-courses>'), hub.indexOf('</section>', hub.indexOf('data-exam-courses>')));
+  assert.match(section, /<CoursePrice level=\{course\.level\} language="de" compact \/>/);
+  assert.match(section, /Sie sind keine Prüfungskurse\./);
+  assert.match(section, /href=\{course\.coursePage\}/);
+  assert.match(section, /mockStep && course\.level === planCourse\?\.level && <p[^>]*>Mit unserem kurzen Übungstest zu dieser Prüfung\.<\/p>/, 'the test is named at the course that opens it');
   assert.match(hub, /planCourse = [\s\S]{0,120}hub\.sublevels\?\.\[hub\.sublevels\.length - 1\]/, 'the top level, the one the test is gated on');
   const withoutPlan = EXAM_TRACKS.filter((t) => !t.courseHref);
   assert.deepEqual(withoutPlan.map((t) => [t.slug, resolveModelltestGate(t.slug).gateLevel]), [['goethe-b1', 'b1.2'], ['dtz', 'b1.1'], ['telc-b2', 'b2.2']]);

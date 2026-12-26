@@ -143,7 +143,9 @@ test('pricing separates course ownership and included tools while preserving exi
   const pricing = read('astro-site/src/pages/pricing.astro');
   assert.match(pricing, /Each purchase opens that course only/);
   assert.match(pricing, /COURSE_PRO_DAYS/);
-  assert.match(pricing, /current access and renewals continue/);
+  // The line for them names the older subscription and leads to its own page (2026-12-26); their access is decided in
+  // SubscriptionContext and is untouched by the wording.
+  assert.match(pricing, /Older AI Practice subscription\? <a href=\{BILLING_PORTAL_URL\}>Manage or cancel it here<\/a>/);
   assert.match(pricing, /BILLING_PORTAL_URL/);
   assert.match(read('src/pages/PodcastsPage.jsx'), /isLevelFree\(level\) \|\|/);
 });

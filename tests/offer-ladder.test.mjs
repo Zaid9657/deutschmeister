@@ -114,7 +114,7 @@ test('new offer checkout ids fail closed; public routes enter the manifest and s
     assert.ok(read('src/pages/SubscriptionPage.jsx').includes('LEMONSQUEEZY_CONFIG.offerProducts[key]'));
   }
   const doorSource = read('astro-site/src/components/concept/ProductDoor.astro');
-  assert.match(doorSource, /product.variantId \? <button/); assert.match(doorSource, /Not on sale yet/);
+  assert.match(doorSource, /\{product\.variantId \? <><button type="button"/); assert.match(doorSource, /Not on sale yet/);
   // The sitemap filter lives in its own module since 2026-11-15; the config uses it.
   assert.match(read('astro-site/src/lib/sitemapFilter.js'), /page.includes\('\/courses\/'\)/);
   for (const p of saleProducts) assert.ok(sitemapFilter(`https://deutsch-meister.de/courses/${p.slug}/`), `/courses/${p.slug}/ is listed in the sitemap`);
