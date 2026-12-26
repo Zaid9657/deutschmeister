@@ -1,4 +1,5 @@
 ---
+import PracticeLab from '../components/concept/PracticeLab.astro';
 import FreeLibrary from '../components/concept/FreeLibrary.astro';
 import Layout from '../layouts/Layout.astro';
 import { ORGANIZATION_FULL } from '../data/organization.js';
@@ -39,10 +40,16 @@ const jsonLd = [
       <div class="c4-home-copy">
         <div class="c4-eyebrow">A1.1　 / 　Lesson 01</div>
         <h1 id="hero-h">You want to learn German.<br /><span class="c4-underline">Where do you start?</span></h1>
-        <p>Introduce yourself in German. Listen to Ana, write your first sentence and check your answer. No account needed.</p>
+        <p>Meet Ana at a hostel in Bremen. Listen to her introduction, try your own and get a hint if you need one. No account needed.</p>
+        <div class="journey-actions">
         <a href="/course/a1.1/l/1" class="c4-button" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="hero">Try lesson 1 free <span aria-hidden="true">→</span></a>
         <a href="/course/a1.1" class="c4-button" data-auth-only data-continue-course style="display:none">Continue learning →</a>
         <a class="c4-text-link dm-level" href="/level-test/">Find my level →</a>
+        </div>
+        <nav class="shortcuts" aria-label="Explore learning options">
+          <a href="#free-library">Browse free practice</a>
+          <a href="#practice-lab">See AI Practice examples</a>
+        </nav>
       </div>
       <FirstStop />
     </section>
@@ -60,6 +67,7 @@ const jsonLd = [
       <RouteBand />
     </section>
     <FreeLibrary />
+    <PracticeLab />
     <div class="c4-wrap home-team"><TeamLine band /></div>
     <section class="c4-wrap home-offers" aria-labelledby="goals-h">
       <div class="head"><h2 id="goals-h">All eight levels</h2><p>Choose a level to see its lessons and its one-time price.</p></div>
@@ -124,6 +132,14 @@ const jsonLd = [
 .home-close .c4-wrap > div {padding-bottom:clamp(1.75rem,4vw,3rem)}
 .home-close .c4-promise-line {max-width:42rem;margin-block:1.1rem 1.35rem;color:theme('colors.graphite')}
 .home-close .c4-promise-line strong {color:theme('colors.ink')}
+.journey-actions,.shortcuts{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1.3rem}
+.shortcuts{border-top:1px solid theme('colors.rule');margin-top:1.4rem;padding-top:1rem}
+.shortcuts a{font-weight:700;font-size:.96rem;color:theme('colors.siegel.DEFAULT');text-decoration:underline;text-underline-offset:.26em}
+:global(html[dir=rtl]) .c4-home .c4-home-hero{direction:rtl}
+:global(html[dir=rtl]) .c4-home .c4-home-copy{padding-right:0}
+:global(html[dir=rtl]) .c4-home .c4-home-copy h1{line-height:1.44}
+.c4-home .c4-home-copy h1{text-wrap:balance}
+.c4-home .c4-home-copy .dm-level{margin-inline-start:0}
 @media(max-width:800px){
  .c4-home .c4-home-hero{grid-template-columns:1fr;grid-template-rows:auto auto auto;width:calc(100% - 2rem);padding-block:1.4rem .25rem}
  .c4-home .c4-home-copy{grid-column:1;grid-row:1;padding-bottom:1.2rem}
@@ -132,6 +148,11 @@ const jsonLd = [
  .c4-home .c4-home-copy > p {margin:1rem 0;font-size:1rem}
  .c4-home :global(.fs-ana) {top:-2.4rem;width:4.25rem;height:4.25rem}
  .c4-home .dm-level{margin-inline-start:.65rem;font-size:.88rem}
+ .c4-home .dm-level{font-size:.88rem}
+ .c4-home .c4-home-copy h1{font-size:clamp(1.85rem,8vw,2.45rem)}
+ .journey-actions,.shortcuts{gap:.5rem .9rem}
+ .shortcuts{padding-top:.65rem;margin-top:.9rem}
+ .shortcuts a{font-size:.89rem}
  .c4-home .c4-home-copy .c4-button{padding-inline:1rem}
  .home-scenes {padding-block:.75rem 1.5rem}
  .home-scenes ul {grid-template-columns:minmax(0,1fr);gap:1.1rem;margin-top:1rem}

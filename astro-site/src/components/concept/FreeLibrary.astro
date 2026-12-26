@@ -1,15 +1,16 @@
 ---
+import { firstParts, firstPartHref } from '../../../../src/data/firstParts.js';
 import Icon from './Icon.astro';
 import { FREE_LEVEL_LABEL, GRAMMAR_TOPIC_COUNT, LISTENING_DIALOGUE_COUNT, READING_LESSON_COUNT, VOCAB_WORD_COUNT } from '../../data/marketing.js';
 
 const { arabic = false } = Astro.props;
 const level = FREE_LEVEL_LABEL.toLowerCase();
 const resources = [
-  ['/grammar/', 'Grammar', 'القواعد', arabic ? 'شرح وأمثلة' : 'Rules & examples'],
-  [`/listening/${level}`, 'Listening', 'الاستماع', FREE_LEVEL_LABEL],
-  [`/reading/${level}`, 'Reading', 'القراءة', FREE_LEVEL_LABEL],
-  [`/level/${level}?tab=vocabulary`, 'Vocabulary', 'المفردات', FREE_LEVEL_LABEL],
-  [`/level/${level}?tab=podcasts`, 'Podcasts', 'البودكاست', FREE_LEVEL_LABEL],
+  ['/grammar/', 'Grammar', 'القواعد', arabic ? 'شرح وأمثلة لكل المستويات' : 'All levels · rules and examples'],
+  [`/listening/${level}`, 'Listening', 'الاستماع', arabic ? 'استمع وأجب' : 'Listen and answer'],
+  [`/reading/${level}`, 'Reading', 'القراءة', arabic ? 'اقرأ نصًا قصيرًا' : 'Read a short text'],
+  [`/level/${level}?tab=vocabulary`, 'Vocabulary', 'المفردات', arabic ? 'راجع الكلمات' : 'Review words'],
+  [`/level/${level}?tab=podcasts`, 'Podcasts', 'البودكاست', arabic ? 'استمع إلى حلقة' : 'Hear an episode'],
   ['/video-library', 'Videos', 'الفيديو', arabic ? 'دروس مصوّرة' : 'Video lessons'],
 ];
 // How big the whole library is, and which part of it is open without an account: the same sentence, never apart.
@@ -25,9 +26,9 @@ const open = arabic
   <div class:list={['c4-wrap', arabic && 'is-narrow']}>
   <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2">
     <h2 id="free-library-heading">{arabic ? 'المكتبة المجانية' : 'Free library'}</h2>
-    <p class="text-graphite">{arabic ? 'تدرّب دون حساب. المواد بالألمانية والإنجليزية.' : 'Practise without an account.'}</p>
+    <p class="text-graphite">{arabic ? 'تدرّب دون حساب. المواد بالألمانية والإنجليزية.' : 'Explore grammar at every level. Practise A1.1 skills without an account.'}</p>
   </div>
-  <ul class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+  <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
     {resources.map(([href, en, ar, detail], index) => (
       <li>
         <a href={href} class="block h-full rounded-xl border border-rule bg-white px-3 py-3 text-siegel hover:bg-siegel-wash focus-visible:bg-siegel-wash focus-visible:border-siegel">
@@ -36,12 +37,23 @@ const open = arabic
             <span class={arabic ? 'rotate-180' : undefined}><Icon size={16} name="arrow-right" /></span>
           </div>
           <span class="block font-bold">{arabic ? ar : en}</span>
-          <bdi class="block text-sm text-graphite" dir={arabic ? "rtl" : "ltr"}>{detail}</bdi>
+          <bdi class="block text-sm text-graphite" dir="auto">{detail}</bdi>
         </a>
       </li>
     ))}
   </ul>
   <p class="counts" data-library-counts>{counts} <span>{open}</span></p>
+  <div class="samples">
+    <div>
+      <h3>{arabic ? 'جرّب جزءًا مجانيًا من دورة أعلى' : 'Try a free first part at a higher level'}</h3>
+      <p>{arabic ? 'اختر مستواك وابدأ دون حساب.' : 'Choose your level and begin without an account.'}</p>
+    </div>
+    <div class="levels">
+      {Object.entries(firstParts).filter(([, part]) => part.open).map(([code]) =>
+        <a href={firstPartHref(code) + (arabic ? '&ui=ar' : '')} dir="ltr">{code.toUpperCase()}</a>
+      )}
+    </div>
+  </div>
   </div>
 </section>
 
@@ -53,4 +65,10 @@ const open = arabic
   /* The hand-written Arabic page has a narrower text column. */
   .is-narrow { max-width: 48rem; }
   :global([lang='ar']) #free-library h2 { line-height: 1.5; }
+  .samples,.levels{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
+  .samples{margin-top:1rem;justify-content:space-between;background:theme('colors.siegel.wash');padding:1.2rem;border-radius:1rem}
+  .samples h3{font-size:1.16rem;font-weight:800;color:theme('colors.siegel.DEFAULT')}
+  .levels a{display:grid;place-items:center;min-height:44px;padding-inline:1rem;border-radius:2rem;font-weight:800;color:theme('colors.siegel.DEFAULT');background:white;border:1px solid theme('colors.rule')}
+  .levels a:hover,.levels a:focus-visible{background:theme('colors.siegel.DEFAULT');color:white}
+  @media(max-width:600px){.levels{display:grid;grid-template-columns:repeat(3,1fr);width:100%}}
 </style>

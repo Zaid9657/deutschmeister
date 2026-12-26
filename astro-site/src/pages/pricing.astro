@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Ladder from '../components/concept/Ladder.astro';
 import PromiseBand from '../components/concept/PromiseBand.astro';
 import CourseCheckout from '../components/CourseCheckout.astro';
-import { OFFER_FAQ } from '../data/offers.js';
+import { OFFER_FAQ, FREE_COURSE_HREF } from '../data/offers.js';
 import { COURSE_PRO_DAYS } from '../data/pricing.js';
 import TeamLine from '../components/concept/TeamLine.astro';
 import { COURSE_FACTS_EN } from '../data/marketing.js';
@@ -18,7 +18,10 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntit
     <div><h1 id="pricing-h">Pay once for <span class="c4-underline">your next course.</span></h1><p>Each purchase opens that course only. It includes lessons, checkpoints, final test, review and certificate. AI Practice is included for {COURSE_PRO_DAYS} days.</p><p class="course-facts">{COURSE_FACTS_EN}</p><TeamLine /></div>
   </section>
   <div class="c4-wrap">
-    <section class="c4-free-banner" aria-label="Start free"><p>The first A1.1 lesson is free, with no account needed. So is the first part of every course from A2.1 to B2.2. The <a href="/level-test/" class="underline">placement test</a> and <a href="/#free-library" class="underline">public library</a> stay free.</p><a href="/course/a1.1/l/1" class="c4-button c4-button-outline">Try lesson 1 free <span aria-hidden="true">→</span></a></section>
+    <section class="c4-free-banner" aria-label="Start free"><p>The first A1.1 lesson is free, with no account needed. So is the first part of every course from A2.1 to B2.2. The <a href="/level-test/" class="underline">placement test</a> and <a href="/#free-library" class="underline">public library</a> stay free.</p><div class="trial-actions">
+      <a href={FREE_COURSE_HREF} class="c4-button">Open the course →</a>
+      <a href="/course/a1.1/l/1" class="c4-button c4-button-outline">Try lesson 1 free →</a>
+    </div></section>
     <section aria-label="Course prices"><Ladder illustrated /></section>
     <section class="c4-faq" aria-labelledby="pricing-faq"><h2 id="pricing-faq">Questions about your course</h2><div>{OFFER_FAQ.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
     <p class="older">Older AI Practice subscription? <a href={BILLING_PORTAL_URL}>Manage or cancel it here</a> <span>Your current access and renewals continue.</span></p>
@@ -43,5 +46,10 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntit
     .pricing-intro { padding-top: 1.25rem; }
     .pricing-intro p { max-width: none; margin-top: .6rem; }
     .c4-free-banner { margin-block: .9rem; padding-block: .6rem; }
+  }
+  .trial-actions { display: grid; justify-items: center; gap: .6rem; flex-shrink: 0; }
+  @media (max-width: 800px) {
+    .c4-free-banner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .trial-actions, .trial-actions .c4-button { width: 100%; }
   }
 </style>
