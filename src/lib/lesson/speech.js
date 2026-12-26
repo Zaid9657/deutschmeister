@@ -254,7 +254,7 @@ let player = null;
  * Play a recording and resolve on `playing`. One that does not load is spoken by the browser's voice instead, unless
  * the caller wants the recording or nothing (`deviceVoice: false`).
  */
-export function playRecordingChecked(url, text, { rate = 1, speechRate = rate < 1 ? 0.75 : 0.92, deviceVoice = true } = {}) {
+export function playRecordingChecked(url, text, { rate = 1, speechRate = rate < 1 ? 0.75 : 0.92, deviceVoice = true, onTime } = {}) {
   if (microphoneOpen()) return Promise.resolve(CANCELLED);
   const mine = takeTurn();
   return new Promise((resolve) => {
@@ -264,7 +264,7 @@ export function playRecordingChecked(url, text, { rate = 1, speechRate = rate < 
     const settle = (result) => { if (!settled) { settled = true; resolve(result); } };
     let stuck;
     let gone = false;
-    const end = (how) => { gone = true; clearTimeout(stuck); over(how); };
+    const end = (how) => { if (mine === turn && player) player.ontimeupdate = null; gone = true; clearTimeout(stuck); over(how); };
     const fallback = () => {
       if (settled) return;
       if (mine !== turn) { settle(CANCELLED); return; }
@@ -287,6 +287,9 @@ export function playRecordingChecked(url, text, { rate = 1, speechRate = rate < 
         clearTimeout(stuck);
         stuck = setTimeout(() => { if (settled && mine === turn) { end('broken'); audio.pause(); } }, START_TIMEOUT_MS + 2000);
       };
+      audio.ontimeupdate = onTime ? () => {
+        if (!gone && mine === turn) onTime(audio.currentTime, audio.duration);
+      } : null;
       audio.src = url;
       // Loading a file resets the speed to the default one, so both are set.
       audio.defaultPlaybackRate = rate;
@@ -305,10 +308,10 @@ export function playRecordingChecked(url, text, { rate = 1, speechRate = rate < 
  * Play a lesson clip — the recording when the manifest has one, else the synthesiser — and
  * resolve once sound has started (or why not). `slow` plays at a beginner pace.
  */
-export function playChecked(lektionId, key, text, { rate = 0.92, slow = false, deviceVoice = true } = {}) {
+export function playChecked(lektionId, key, text, { rate = 0.92, slow = false, deviceVoice = true, onTime } = {}) {
   const speechRate = slow ? 0.75 : rate;
   const url = audioFor(lektionId, key, text);
-  if (url) return playRecordingChecked(url, text, { rate: paceFor(lektionId, key, text, slow), speechRate, deviceVoice });
+  if (url) return playRecordingChecked(url, text, { rate: paceFor(lektionId, key, text, slow), speechRate, deviceVoice, onTime });
   return speakGermanChecked(text, { rate: speechRate });
 }
 
@@ -316,10 +319,10 @@ export function playChecked(lektionId, key, text, { rate = 0.92, slow = false, d
  * The lines of a conversation as one sound: it starts with the first line and ends with the last. `onLine(index)` names
  * the line that is heard, and null when it is over. Recordings only: one device voice for two people is no conversation.
  */
-export async function playLinesChecked(lektionId, lines, onLine) {
+export async function playLinesChecked(lektionId, lines, onLine, { slow = false, onTime } = {}) {
   const say = (line) => {
     onLine?.(line.index);
-    return playChecked(lektionId, `line-${line.index}`, line.de, { deviceVoice: false });
+    return playChecked(lektionId, `line-${line.index}`, line.de, { deviceVoice: false, slow, onTime });
   };
   const first = await say(lines[0]);
   const rest = async () => {

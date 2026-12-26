@@ -28,11 +28,11 @@ const open = arabic
     <h2 id="free-library-heading">{arabic ? 'المكتبة المجانية' : 'Free library'}</h2>
     <p class="text-graphite">{arabic ? 'تدرّب دون حساب. المواد بالألمانية والإنجليزية.' : 'Explore grammar at every level. Practise A1.1 skills without an account.'}</p>
   </div>
-  <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+  <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
     {resources.map(([href, en, ar, detail], index) => (
       <li>
         <a href={href} class="block h-full rounded-xl border border-rule bg-white px-3 py-3 text-siegel hover:bg-siegel-wash focus-visible:bg-siegel-wash focus-visible:border-siegel">
-          <div class="mb-2 flex items-center justify-between">
+          <div class="library-icon mb-2 flex items-center justify-between">
             <Icon size={22} name={['book','headphones','reading','layers','podcast','video'][index]} />
             <span class={arabic ? 'rotate-180' : undefined}><Icon size={16} name="arrow-right" /></span>
           </div>
@@ -59,6 +59,13 @@ const open = arabic
 
 <style>
   .library { padding-block: clamp(2rem, 4.5vw, 3.25rem); background: theme('colors.paper-sunk'); }
+  .library > .c4-wrap { width:min(calc(100% - 2rem),75rem); }
+  .library h2,.library h3 { font-family:theme('fontFamily.body');font-weight:850;color:theme('colors.siegel.deep'); }
+  .library li a { display:flex;flex-direction:column;gap:.2rem;padding:1rem;border-radius:1rem; }
+  .library li a:is(:hover,:focus-visible) {border-color:theme('colors.siegel.DEFAULT');}
+  .library-icon > :global(svg) {height:2.55rem;width:2.55rem;padding:.6rem;border-radius:.75rem;background:theme('colors.siegel.wash')}
+  .library li a:is(:hover,:focus-visible) .library-icon > :global(svg) {background:theme('colors.siegel.DEFAULT');color:theme('colors.white')}
+  .library li a > span {font-size:1.1rem;font-weight:800;color:theme('colors.siegel.deep')}
   .library:focus-visible { outline-offset: -3px; }
   .counts { margin-top: 1.1rem; max-width: 62rem; font-size: .95rem; line-height: 1.55; color: theme('colors.graphite'); }
   .counts span { display: block; }
@@ -66,9 +73,9 @@ const open = arabic
   .is-narrow { max-width: 48rem; }
   :global([lang='ar']) #free-library h2 { line-height: 1.5; }
   .samples,.levels{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
-  .samples{margin-top:1rem;justify-content:space-between;background:theme('colors.siegel.wash');padding:1.2rem;border-radius:1rem}
-  .samples h3{font-size:1.16rem;font-weight:800;color:theme('colors.siegel.DEFAULT')}
-  .levels a{display:grid;place-items:center;min-height:44px;padding-inline:1rem;border-radius:2rem;font-weight:800;color:theme('colors.siegel.DEFAULT');background:white;border:1px solid theme('colors.rule')}
-  .levels a:hover,.levels a:focus-visible{background:theme('colors.siegel.DEFAULT');color:white}
-  @media(max-width:600px){.levels{display:grid;grid-template-columns:repeat(3,1fr);width:100%}}
+  .samples{margin-top:1rem;justify-content:space-between;background:theme('colors.siegel.deep');color:theme('colors.white');padding:1.2rem 1.5rem;border-radius:1rem}
+  .samples h3{font-size:1.2rem;font-weight:800;color:theme('colors.white');line-height:1.5}
+  .levels a{display:grid;place-items:center;min-height:44px;padding-inline:1rem;border-radius:.75rem;font-weight:800;color:theme('colors.siegel.deep');background:theme('colors.accent.aprikose.wash');border:1px solid transparent}
+  .levels a:hover,.levels a:focus-visible{background:theme('colors.siegel.DEFAULT');color:theme('colors.white');border-color:theme('colors.white')}
+  @media(max-width:600px){.library li a{padding:.8rem}.samples{padding:1rem}.levels{display:grid;grid-template-columns:repeat(3,1fr);width:100%}}
 </style>

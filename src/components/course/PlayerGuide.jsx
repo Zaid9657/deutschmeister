@@ -2,6 +2,9 @@ import { anaScene, followScene } from '../../lib/course/anaScene.js';
 import { useEffect, useState, useRef } from 'react';
 import { localizePlayer } from '../../lib/course/playerArabic.js';
 import './playerGuide.css';
+import EditionSkills from './EditionSkills.jsx';
+import { color } from '../../data/design-tokens.js';
+import './editionLayout.css';
 
 import { scenes as turns, pieces, fits } from '../../lib/course/anaPractice.js';
 
@@ -74,7 +77,7 @@ function Turn({ code, ar }) {
     </dialog>
   </div>;
 }
-export default function PlayerGuide({ host, level, language, onLanguage }) {
+export default function PlayerGuide({ host, level, language, onLanguage, unit, skill }) {
   const ar = language === 'ar';
   const [scene, setScene] = useState(() => anaScene(level, window.location.hash));
   useEffect(() => {
@@ -83,11 +86,14 @@ export default function PlayerGuide({ host, level, language, onLanguage }) {
   useEffect(() => {
     if (ar && host.current) return localizePlayer(host.current);
   }, [ar, host]);
-  if (!turns[scene] || language === 'de') return null;
-  return <aside translate="no" className="ana-guide" lang={language} dir={ar ? 'rtl' : 'ltr'}>
+  if (!turns[scene]) return null;
+  return <>
+    {unit && <EditionSkills key={unit.run} host={host} language={language} unit={unit} current={skill} scene={scene} colors={color}/>}
+    {language !== 'de' && <aside translate="no" className="ana-guide" lang={language} dir={ar ? 'rtl' : 'ltr'}>
     <Turn key={scene} code={scene} ar={ar} />
     <button type="button" className="ana-language" lang={ar ? 'en' : 'ar'} onClick={() => onLanguage(ar ? 'en' : 'ar')}>
       {ar ? 'English' : 'العربية'}
     </button>
-  </aside>;
+  </aside>}
+  </>;
 }

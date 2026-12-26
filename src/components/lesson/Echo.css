@@ -1,0 +1,6 @@
+.dm-echo{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .65rem;margin:.4rem 0 .65rem}
+.dm-echo button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.75rem;padding:.4rem .9rem;border-radius:.8rem;background:theme('colors.siegel.wash');font-size:.88rem;color:theme('colors.siegel.deep');font-weight:750}
+.dm-echo button[aria-pressed=true]{color:white;background:theme('colors.siegel.deep')}
+.dm-echo svg{width:1.1rem;height:1.1rem}
+.dm-echo small{color:theme('colors.graphite');font-size:.76rem}
+.dm-echo button:disabled{opacity:.55}

@@ -36,11 +36,7 @@ const FIELD =
   'w-full rounded-clay border border-rule bg-white py-3 ps-12 pe-4 text-base text-ink placeholder:text-graphite focus:border-siegel transition-colors';
 const TEXT_LINK = 'font-bold text-siegel transition-colors hover:text-siegel-deep';
 
-const LoginPage = () => {
-  const { t } = useTranslation();
-  const { lang, say } = useUiText();
-  const german = lang === 'de';
-  const tr = (english) => accountWord(lang, english);
+function useDoorNavigation() {
   const routerNavigate = useNavigate();
   // A page a static door handed over (?next=, src/lib/loginReturn.js) is an
   // Astro page with no SPA route, so it is left with a full page load — a
@@ -49,6 +45,14 @@ const LoginPage = () => {
     if (needsFullLoad(to)) window.location.replace(to);
     else routerNavigate(to, options);
   }, [routerNavigate]);
+  return navigate;
+}
+
+const LoginPage = () => {
+  const { t } = useTranslation();
+  const { lang, say } = useUiText();
+  const german = lang === 'de';
+  const tr = (english) => accountWord(lang, english);
   const location = useLocation();
   const checkoutElsewhere = location.state?.checkoutElsewhere === true;
   const priceNow = usePriceNow();
@@ -98,6 +102,13 @@ const LoginPage = () => {
   // The door's page comes back whole, query and hash included (src/lib/loginReturn.js);
   // a static page's door, which cannot hand over state, names its page in ?next=.
   const from = purchase ? postAuthPath() : returnPath(location.state?.from) || nextPath(searchParams.get('next')) || postAuthPath();
+
+  // Carry a one-use intention, never a URL or entitlement. Only an ordinary
+  // sign-in without an explicit return should skip the dashboard.
+  const openDoor = useDoorNavigation();
+  const resume = !purchase && !location.state?.from && !searchParams.has('next') && !checkoutElsewhere;
+  const navigate = useCallback((to, options) => openDoor(to, resume && to === '/dashboard'
+    ? { ...options, state: { resumeLesson: true } } : options), [openDoor, resume]);
 
   // A confirmation link that expired (or was already used) lands here with
   // GoTrue's error in the hash. The page used to show "Welcome Back" and a

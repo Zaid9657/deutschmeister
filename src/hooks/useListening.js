@@ -10,11 +10,11 @@ import { hasRecording } from '../lib/listeningRecording.js';
 export function useListeningLevels() {
   const [levels, setLevels] = useState([]);
   const [progressUnavailable, setProgressUnavailable] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const { user } = useAuth();
-  const retry = useCallback(() => { setLoading(true); setError(null); setAttempt((a) => a + 1); }, []);
+  const owner = user?.id ?? null;
+  const retry = useCallback(() => setAttempt(a => a + 1), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -32,12 +32,12 @@ export function useListeningLevels() {
         if (!Array.isArray(exercises)) throw new Error('Missing listening index');
         const progressMap = {};
         let progressFailed = false;
-        if (user && exercises.length) {
+        if (owner && exercises.length) {
           try {
             const { data: progress, error: progressError } = await withTimeout(
               supabase.from('user_listening_progress')
                 .select('exercise_id, completed_at, score')
-                .eq('user_id', user.id)
+                .eq('user_id', owner)
             );
             if (progressError || !Array.isArray(progress)) throw progressError || new Error('Missing listening progress');
             progress.forEach((p) => { progressMap[p.exercise_id] = p; });
@@ -61,69 +61,76 @@ export function useListeningLevels() {
         });
 
         if (!cancelled) {
+          setResult({ owner, attempt });
           setProgressUnavailable(progressFailed);
           setLevels(Object.values(levelData).filter(level => level.totalExercises > 0));
         }
       } catch (err) {
-        if (!cancelled) setError(err.message || 'Failed to load');
-      } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setResult({ owner, attempt, error: err?.message || 'Failed to load' });
       }
     }
     fetchLevels();
     return () => { cancelled = true; };
-  }, [user, attempt]);
+  }, [owner, attempt]);
 
-  return { levels, loading, error, retry, progressUnavailable };
+  const loading = result?.owner !== owner || result?.attempt !== attempt;
+  if (loading || result.error) return { levels: [], loading, error: loading ? null : result.error, retry };
+  return { levels, loading, retry, progressUnavailable };
 }
 
 export function useLevelExercises(level) {
-  const [exercises, setExercises] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const { user } = useAuth();
-  const retry = useCallback(() => { setLoading(true); setError(null); setAttempt((a) => a + 1); }, []);
+  const owner = user?.id ?? null;
+  const retry = useCallback(() => setAttempt(a => a + 1), []);
+  // Do not render the last learner's progress while loading a new session or level.
+  const current = result?.level === level && result?.owner === owner && result?.attempt === attempt ? result : null;
 
   useEffect(() => {
     let cancelled = false;
+    const scope = { owner, level, attempt };
     async function fetchExercises() {
       try {
-        const { data: exerciseData, error: exError } = await withTimeout(
-          supabase
-            .from('listening_exercises')
-            .select('*')
-            .ilike('level', level)
-            .order('exercise_number')
+        const { data, error } = await withTimeout(
+          supabase.from('listening_exercises').select('*').ilike('level', level).order('exercise_number')
         );
-        if (exError) throw exError;
-
-        let progressMap = {};
-        if (user && exerciseData?.length) {
-          const { data: progress } = await supabase
-            .from('user_listening_progress')
-            .select('*')
-            .eq('user_id', user.id)
-            .in('exercise_id', exerciseData.map((e) => e.id));
-          progress?.forEach((p) => { progressMap[p.exercise_id] = p; });
+        if (cancelled) return;
+        if (error || !Array.isArray(data)) throw error || new Error('Missing listening exercises');
+        const recordings = data.filter(hasRecording);
+        const progress = new Map();
+        let progressUnavailable = false;
+        if (owner && recordings.length) {
+          try {
+            const { data: rows, error: progressError } = await withTimeout(
+              supabase.from('user_listening_progress')
+                .select('exercise_id, completed_at, score')
+                .eq('user_id', owner)
+                .in('exercise_id', recordings.map(ex => ex.id))
+            );
+            if (progressError || !Array.isArray(rows)) throw progressError || new Error('Missing progress');
+            for (const row of rows) progress.set(row.exercise_id, row);
+          } catch {
+            progress.clear();
+            progressUnavailable = true;
+          }
         }
-
-        if (!cancelled) {
-          setExercises(
-            (exerciseData || []).filter(hasRecording).map((ex) => ({ ...ex, progress: progressMap[ex.id] || null }))
-          );
-        }
+        if (!cancelled) setResult({
+          ...scope, progressUnavailable,
+          exercises: recordings.map(ex => ({ ...ex, progress: progress.get(ex.id) ?? null })),
+        });
       } catch (err) {
-        if (!cancelled) setError(err.message || 'Failed to load');
-      } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setResult({ ...scope, error: err?.message || 'Failed to load' });
       }
     }
     if (level) fetchExercises();
     return () => { cancelled = true; };
-  }, [level, user, attempt]);
+  }, [level, owner, attempt]);
 
-  return { exercises, loading, error, retry };
+  return {
+    exercises: current?.exercises ?? [], loading: !current, error: current?.error,
+    progressUnavailable: current?.progressUnavailable, retry,
+  };
 }
 
 /** The questions of one listening exercise, outside React — for scoring a part that is not on screen. */

@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/concept/Icon.astro';
 import PracticeLab from '../components/concept/PracticeLab.astro';
 import FreeLibrary from '../components/concept/FreeLibrary.astro';
 import Layout from '../layouts/Layout.astro';
@@ -15,6 +16,7 @@ import FirstStop from '../components/linie/FirstStop.astro';
 import CourseCheckout from '../components/CourseCheckout.astro';
 import AnaLine from '../components/story/AnaLine.astro';
 import '../styles/global.css';
+import '../styles/library.css';
 const HOME_SIGNUP_HREF = '/signup?ref=home&utm_medium=onsite&utm_content=hero';
 const title = 'Learn German for Real Life | DeutschMeister';
 const description = 'You want to learn German. Where do you start? Try the first A1.1 Lektion free, then build your German with practical lessons for everyday life in Germany.';
@@ -35,26 +37,28 @@ const jsonLd = [
     if (/[?&#]error(_code)?=/.test(location.search + location.hash)) location.replace('/login' + location.search + location.hash);
   </script>
   <div class="c4-home">
-    <section class="c4-home-hero c4-wrap" aria-labelledby="hero-h">
-      <div class="c4-home-art" ><Scene name="hero-group" alt="Three adult learners practising German together at a café table in Berlin" hero sizes="(max-width: 640px) 100vw, 600px" /></div>
-      <div class="c4-home-copy">
-        <div class="c4-eyebrow">A1.1　 / 　Lesson 01</div>
-        <h1 id="hero-h">You want to learn German.<br /><span class="c4-underline">Where do you start?</span></h1>
-        <p>Meet Ana at a hostel in Bremen. Listen to her introduction, try your own and get a hint if you need one. No account needed.</p>
-        <div class="journey-actions">
-        <a href="/course/a1.1/l/1" class="c4-button" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="hero">Try lesson 1 free <span aria-hidden="true">→</span></a>
-        <a href="/course/a1.1" class="c4-button" data-auth-only data-continue-course style="display:none">Continue learning →</a>
-        <a class="c4-text-link dm-level" href="/level-test/">Find my level →</a>
+    <div class="home-intro">
+      <section class="c4-home-hero c4-wrap" aria-labelledby="hero-h">
+        <div class="c4-home-art"><Scene name="hero-group" alt="Three adult learners practising German together at a café table in Berlin" hero sizes="(max-width: 640px) 100vw, 600px" /></div>
+        <div class="c4-home-copy">
+          <div class="c4-eyebrow">Free practice · No account needed</div>
+          <h1 id="hero-h">Learn German through<br /><span>everyday situations.</span></h1>
+          <p>Book an appointment, order coffee or introduce yourself at work. Choose a skill or follow Ana through a guided lesson.</p>
+          <div class="journey-actions">
+            <a href="/listening/a1.1" class="c4-button" data-anon-only><Icon name="headphones" size={20} />Try listening</a>
+            <a href="#free-library" class="c4-button c4-button-outline"><Icon name="book" size={20} />Browse free practice</a>
+          </div>
+          <nav class="shortcuts" aria-label="Explore learning options">
+            <a href="/course/a1.1/l/1" class="c4-text-link" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="hero">Try lesson 1 free <span aria-hidden="true">→</span></a>
+            <a href="/course/a1.1" class="c4-button" data-auth-only data-continue-course style="display:none">Continue learning →</a>
+            <a class="c4-text-link dm-level" href="/level-test/">Find my level →</a>
+            <a href="#practice-lab">See AI Practice examples</a>
+          </nav>
         </div>
-        <nav class="shortcuts" aria-label="Explore learning options">
-          <a href="#free-library">Browse free practice</a>
-          <a href="#practice-lab">See AI Practice examples</a>
-        </nav>
-      </div>
-      <FirstStop />
-    </section>
-    <AnaLine offer={false} />
-    <HomeDoors />
+        <FirstStop />
+      </section>
+    </div>
+    <FreeLibrary />
     <section class="c4-wrap home-scenes" id="how-it-works" aria-labelledby="scenes-h" data-track-view="offer">
       <h2 id="scenes-h">What will I learn in everyday German?</h2>
       <ul>{scenes.map((scene) => <li><article data-c4-reveal>
@@ -62,11 +66,12 @@ const jsonLd = [
         <div><h3>{scene.title}</h3><p>{scene.body}</p><a href={scene.href} class="c4-text-link">Explore the lesson <span aria-hidden="true">→</span></a></div>
       </article></li>)}</ul>
     </section>
+    <AnaLine offer={false} />
+    <HomeDoors />
     <section class="c4-wrap c4-home-path" aria-labelledby="path-h">
       <div><h2 id="path-h">A clear path from<br /><span>A1.1 to B2.2</span></h2><p>Build your German step by step — from your first words (A1.1) to confident communication in everyday life, work, and study (B2.2).</p></div>
       <RouteBand />
     </section>
-    <FreeLibrary />
     <PracticeLab />
     <div class="c4-wrap home-team"><TeamLine band /></div>
     <section class="c4-wrap home-offers" aria-labelledby="goals-h">
@@ -91,9 +96,20 @@ const jsonLd = [
 </Layout>
 
 <style>
+.home-intro { background:color-mix(in srgb,theme('colors.accent.aprikose.wash') 28%,theme('colors.white')); }
+.c4-home .c4-home-copy h1 {font-family:theme('fontFamily.body');font-weight:900;color:theme('colors.siegel.deep')}
+.c4-home .c4-home-copy h1::after {content:'';display:block;width:3.8rem;height:.27rem;border-radius:1rem;background:theme('colors.coral');margin-top:.85rem}
+.c4-home-copy .c4-eyebrow {display:inline-flex;align-items:center;background:theme('colors.siegel.wash');color:theme('colors.siegel.deep');border-radius:2rem;padding:.4rem .9rem;line-height:1.6;margin-bottom:.9rem}
+.c4-home .journey-actions .c4-button {min-height:3.25rem;border-radius:.85rem;gap:.6rem;padding-inline:1.2rem}
+.c4-home .shortcuts a {min-height:44px;display:inline-flex;align-items:center;gap:.4rem;}
+.c4-home .shortcuts a[data-auth-only] {text-decoration:none;color:theme('colors.white')}
+.home-intro .c4-home-art {border:1px solid theme('colors.rule');border-bottom:0}
+.c4-home :global(.c4-exercise) {border:1px solid theme('colors.rule');border-top:0}
+.c4-home :global(.c4-exercise h2) {font:800 1.4rem/1.3 theme('fontFamily.body');color:theme('colors.siegel.deep')}
+
 .c4-home .c4-home-hero { display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:0 5%;align-items:center;min-height:0;padding-block:2.5rem;width:min(100% - 5rem,75rem); }
 .c4-home .c4-home-copy {grid-row:1/3; align-self:center;padding:0;}
-.c4-home .c4-home-copy h1 {font-size:clamp(2.25rem,4vw,3.6rem);line-height:1.09;max-width:100%}
+.c4-home .c4-home-copy h1 {font-size:clamp(2.25rem,3.7vw,3.48rem);line-height:1.09;max-width:100%}
 .c4-home .c4-home-copy > p {margin:1.35rem 0 1.6rem;line-height:1.6;font-size:1.1rem}
 .c4-home .c4-home-art {position:relative;inset:auto;grid-column:2;grid-row:1;width:100%;height:clamp(150px,16vw,225px);align-self:end;border-radius:1.25rem 1.25rem 0 0;overflow:hidden}
 .c4-home .c4-home-art::after {display:none}
@@ -133,8 +149,8 @@ const jsonLd = [
 .home-close .c4-promise-line {max-width:42rem;margin-block:1.1rem 1.35rem;color:theme('colors.graphite')}
 .home-close .c4-promise-line strong {color:theme('colors.ink')}
 .journey-actions,.shortcuts{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1.3rem}
-.shortcuts{border-top:1px solid theme('colors.rule');margin-top:1.4rem;padding-top:1rem}
-.shortcuts a{font-weight:700;font-size:.96rem;color:theme('colors.siegel.DEFAULT');text-decoration:underline;text-underline-offset:.26em}
+.shortcuts{margin-top:.65rem}
+.shortcuts a{font-weight:800;font-size:.96rem;color:theme('colors.siegel.DEFAULT');text-decoration:underline;text-underline-offset:.26em}
 :global(html[dir=rtl]) .c4-home .c4-home-hero{direction:rtl}
 :global(html[dir=rtl]) .c4-home .c4-home-copy{padding-right:0}
 :global(html[dir=rtl]) .c4-home .c4-home-copy h1{line-height:1.44}
@@ -151,7 +167,11 @@ const jsonLd = [
  .c4-home .dm-level{font-size:.88rem}
  .c4-home .c4-home-copy h1{font-size:clamp(1.85rem,8vw,2.45rem)}
  .journey-actions,.shortcuts{gap:.5rem .9rem}
- .shortcuts{padding-top:.65rem;margin-top:.9rem}
+ .shortcuts{padding-top:0;margin-top:.45rem;column-gap:1.1rem;row-gap:0}
+ .c4-home .journey-actions {display:grid;grid-template-columns:auto auto;gap:.5rem;justify-content:start}
+ .c4-home .journey-actions .c4-button {padding-inline:.65rem;font-size:.9rem;line-height:1.35;gap:.35rem}
+ .c4-home .journey-actions :global(svg) {flex:none;width:1rem}
+ .c4-home .c4-home-copy .c4-eyebrow {margin-bottom:.65rem;font-size:.78rem}
  .shortcuts a{font-size:.89rem}
  .c4-home .c4-home-copy .c4-button{padding-inline:1rem}
  .home-scenes {padding-block:.75rem 1.5rem}

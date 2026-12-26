@@ -345,7 +345,7 @@ test('the course home sends what is waiting when the connection comes back, and 
   const { default: vm } = await import('node:vm');
   const src = read('src/pages/CurriculumHomePage.jsx');
   const start = src.lastIndexOf('useEffect(() => {', src.indexOf('// Signed out: the only progress that can exist is local'));
-  const end = src.indexOf('}, [user, programKey, level, curriculum, path]);', start);
+  const end = src.indexOf('}, [user, programKey, level, curriculum, path, scope]);', start);
   assert.ok(start > 0 && end > start, 'the signed-in effect of the course home');
   // The effect's two on-demand imports load stubs here (a vm script has no module loader).
   const body = src.slice(start + 'useEffect('.length, end + 1).replace(/\bimport\(/g, '__import(');
@@ -368,10 +368,10 @@ test('the course home sends what is waiting when the connection comes back, and 
     loadDashboardStats: async () => null,
     __import: async () => ({ fetchReviewCounts: async () => ({ due: 0 }), reconcileCheckpoints: async () => [] }),
     localDoneIds: () => new Set(),
+    scope: 'a1.1/u1',
     setDone: (set) => loaded.push(set),
-    setLoaded: () => {},
-    setStreak: () => {},
-    setReviewDue: () => {},
+    setStats: () => {},
+    setReviews: () => {},
     Promise,
     Set,
   });
@@ -380,6 +380,8 @@ test('the course home sends what is waiting when the connection comes back, and 
   await settle();
   assert.deepEqual(flushed, ['u1'], 'mount: one flush');
   assert.equal(loaded.length, 1, 'then the path is read');
+  assert.equal(loaded[0].scope, 'a1.1/u1');
+  assert.ok(loaded[0].ids.has('a1.1-l01'));
   assert.equal(typeof listeners.get('online'), 'function', 'the home listens for the connection');
   listeners.get('online')();
   await settle();

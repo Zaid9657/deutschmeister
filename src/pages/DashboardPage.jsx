@@ -19,7 +19,8 @@ import { dashboardPlan, dashboardCourseLevel } from '../lib/dashboardPlan.js';
 import { writingBankKey } from '../lib/writingStandIn.js';
 import { dashboardPath } from '../lib/dashboardPath.js';
 import { readDashboardLevel, selectDashboardLevel } from '../lib/dashboardSelection.js';
-import { readRun } from '../lib/lesson/runState.js';
+import { editionResume, guidedResume } from '../lib/course/resume.js';
+import ResumeEntry from '../components/dashboard/ResumeEntry.jsx';
 import { withTimeout } from '../utils/withTimeout.js';
 import { track } from '../lib/analytics';
 import { deriveCurrent, isTopicCompleted, topicPercent, reviewTopic } from '../services/currentPosition';
@@ -121,7 +122,7 @@ function LearnerDashboard({ user }) {
   const de = lang === 'de';
   const { progress, loading: progressLoading } = useProgress();
   const { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, isInFreeTrial,
-    getTrialDaysRemaining, hasActiveSubscription, billingVerified, courseSeat } = useSubscription();
+    getTrialDaysRemaining, hasActiveSubscription, billingVerified, accountVerified, courseSeat } = useSubscription();
   // Keep a deep link pending while the account's entitlements load.
   const [requested, setRequested] = useState(() => typeof window === 'undefined' ? null : new URLSearchParams(window.location?.search).get('level')?.toLowerCase());
   const [preferred, setPreferred] = useState(() => readDashboardLevel(user.id));
@@ -154,6 +155,11 @@ function LearnerDashboard({ user }) {
   const courseLevel = edition ? null : dashboardCourseLevel(args);
   // Only a learner whose next lesson can be locked is offered the free review first.
   const mayReview = !!courseLevel && !hasFullCourse(courseLevel);
+  const canResume = accountVerified === true && billingVerified === true;
+  // A fresh device has no saved selection. Compare only individually owned
+  // A1 courses on login, never another edition or a locked lesson.
+  const compareA1 = canResume && !requested && !preferred && courseLevel?.startsWith('a1.')
+    && ['a1.1', 'a1.2'].every(l => hasFullCourse(l) && hasLevelAccess(l));
 
   useEffect(() => {
     let live = true;
@@ -186,12 +192,15 @@ function LearnerDashboard({ user }) {
     const due = mayReview
       ? withTimeout(import('../services/reviewService.js').then((m) => m.fetchReviewCounts(user.id, courseLevel)))
         .then((counts) => counts.due || 0).catch(() => 0) : 0;
+    const position = canResume
+      ? withTimeout(import('../services/studyResume.js').then(m => m.readStudyResume(user.id, courseLevel, compareA1)), 2200).catch(() => null)
+      : null;
     Promise.all([
       withTimeout(getProgramProgress(user.id, programKeyForCourse(courseLevel), { unknownOnError: true })).catch(() => null),
-      due,
-    ]).then(([done, reviewDue]) => { if (live) setCourse({ level: courseLevel, done, reviewDue }); });
+      due, position,
+    ]).then(([done, reviewDue, evidence]) => { if (live) setCourse({ level: courseLevel, done, reviewDue, evidence }); });
     return () => { live = false; };
-  }, [user.id, courseLevel, mayReview, retry]);
+  }, [user.id, courseLevel, mayReview, retry, canResume, compareA1]);
 
   // Place and finished units of A2.1 to B2.2: read from the server, never written here. An access to
   // all courses has one record for every level, a single course has its own. The page waits a moment
@@ -205,12 +214,24 @@ function LearnerDashboard({ user }) {
       .then((saved) => { if (live) setPlaces({ of: placesOf, saved }); });
     return () => { live = false; clearTimeout(goOn); };
   }, [user.id, placesOf, retry]);
-  const editionPlace = edition && places?.of === placesOf ? editionProgress(selectedLevel, places.saved, placesOf === 'all') : null;
+  const stored = edition && places?.of === placesOf ? places.saved : null;
+  const editionTarget = canResume && editionResume(stored, library, courseSeat);
+  const editionPlace = editionProgress(selectedLevel, stored, placesOf === 'all')
+    || (editionTarget && editionTarget.level === selectedLevel ? { place: editionTarget.place, started: true } : null);
 
   const loading = progressLoading || !stats || (edition && !places) || (examKey && exam?.key !== examKey) || (courseLevel && course?.level !== courseLevel);
   const doneIds = courseLevel && course?.level === courseLevel ? course.done : null;
-  const plan = loading ? null : edition ? { kind: 'edition', level: selectedLevel } : dashboardPlan({ ...args, doneIds, lessonActivity: stats.lessonActivity, examActivity: exam?.activity,
+  const saved = canResume && !loading && courseLevel && hasLevelAccess(courseLevel)
+    ? guidedResume({ owner: user.id, level: courseLevel, doneIds, fullCourse: hasFullCourse(courseLevel), evidence: course.evidence })
+    : null;
+  const other = compareA1 && course?.evidence?.other;
+  const loginLesson = other?.savedAt > (saved?.savedAt || 0) ? other : saved;
+  const recommended = loading ? null : edition ? { kind: 'edition', level: selectedLevel } : dashboardPlan({ ...args, doneIds, lessonActivity: stats.lessonActivity, examActivity: exam?.activity,
     writingTask: exam?.writingTask, reviewDue: course?.reviewDue, say });
+  // An active lesson can be ahead of the first unticked lesson. The course
+  // path and earned completion counts remain server-derived.
+  const plan = saved ? { kind: 'course', level: courseLevel, href: saved.href, title: saved.lesson.title,
+    detail: say('Continue your lesson.', 'Lernen Sie weiter.', 'تابع درسك.') } : recommended;
   const uncertain = billingVerified === false;
   const kind = plan?.kind;
   const level = plan?.level;
@@ -235,9 +256,8 @@ function LearnerDashboard({ user }) {
 
   const path = edition || kind === 'unknown' ? null : dashboardPath(level, doneIds, level && hasFullCourse(level));
   const active = path?.active;
-  const lesson = kind === 'course' && active?.kind === 'lektion' ? active : null;
+  const lesson = saved?.lesson || (kind === 'course' && active?.kind === 'lektion' ? active : null);
   const preview = lesson && (de ? lessonPreviewDe : lessonPreview)(level, lesson.nr);
-  const saved = lesson && readRun(level, lesson.id, Date.now(), user.id, 'guided');
   const practiceLesson = path?.review || lesson;
   const label = level?.toUpperCase();
   const name = String(user.user_metadata?.full_name || user.user_metadata?.name || '').trim().split(/\s+/)[0];
@@ -267,13 +287,14 @@ function LearnerDashboard({ user }) {
   const days = getTrialDaysRemaining();
   const grammarDone = studyCur.topics.filter((t) => isTopicCompleted(progress, studyCur.level, t.id)).length;
   const topicProgress = studyCur.nextTopic ? topicPercent(progress, studyCur.level, studyCur.nextTopic.id) : 0;
-  const resume = saved && say(`Resume lesson ${lesson.nr}`, `Lektion ${lesson.nr} fortsetzen`);
-  const placeSaved = saved ? say('Your place is saved. ', 'Ihr Stand ist gespeichert. ') : null;
+  const resume = saved && say(`Resume lesson ${lesson.nr}`, `Lektion ${lesson.nr} fortsetzen`, `تابع الدرس ${lesson.nr}`);
+  const placeSaved = saved?.exact ? say('Your place is saved. ', 'Ihr Stand ist gespeichert. ', 'مكانك محفوظ. ') : null;
   const historyFailed = stats.incomplete || stats.speakingSessions === null || stats.xrayChecks === null;
   const showProgress = historyFailed || stats.streakForgiving || stats.activitiesToday || stats.speakingSessions || stats.xrayChecks || grammarDone || topicProgress;
 
   return (
     <div className="mx-auto min-h-screen max-w-6xl px-4 pb-24 pt-20 font-body text-siegel-deep sm:px-8 sm:pt-24">
+      <ResumeEntry href={editionTarget?.href || loginLesson?.href} lang={lang} />
       <SEO title={say('Dashboard - Your German Learning Progress', 'Dashboard – Ihr Lernfortschritt')} path="/dashboard"
         description={say('Return to your German course, review a lesson or practise for your exam.', 'Lernen Sie in Ihrem Deutschkurs weiter, wiederholen Sie eine Lektion oder üben Sie für Ihre Prüfung.')} />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">

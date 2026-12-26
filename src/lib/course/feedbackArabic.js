@@ -2,6 +2,7 @@
 // plus player glosses. Never infer translations from a free response or a word prefix.
 export const feedbackArabic = Object.freeze({
   "Dr Demir’s dental practice, Lorenz speaking. Good morning!": "عيادة الدكتور دمير لطب الأسنان، معك لورنتس. صباح الخير!",
+  "Good morning, this is Ana Chakiri. I would like to move my appointment.": "صباح الخير، معكم آنا شاكيري. أودّ تغيير موعدي.",
   "Good morning, this is Ana Chakiri. I’d like to reschedule my appointment.": "صباح الخير، معكم آنا شاكيري. أودّ تغيير موعدي.",
   "Next: create a free account, then pay.": "أنشئ حسابًا مجانيًا ثم انتقل إلى الدفع.",
   "View the course": "اعرض الدورة",

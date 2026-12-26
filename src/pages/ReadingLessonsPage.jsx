@@ -1,10 +1,11 @@
+import Card from '../components/ui/Card.jsx';
 import { useState, useEffect } from 'react';
 import DataState from '../components/DataState';
 import EmptyState from '../components/EmptyState';
 import { withTimeout } from '../utils/withTimeout';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, BookOpen, CheckCircle } from 'lucide-react';
+import { CheckCircle } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useProgress } from '../contexts/ProgressContext';
 import { levels, levelThemes as contentLevelThemes } from '../data/content';
@@ -12,17 +13,13 @@ import { getLevelSubtitle } from '../utils/listeningHelpers.js';
 import { getReadingLessonsByLevel } from '../services/readingService';
 import ReadingLessonCard from '../components/ReadingLessonCard';
 import SEO from '../components/SEO';
-import Button from '../components/ui/Button.jsx';
-import Card from '../components/ui/Card.jsx';
-import Chip from '../components/ui/Chip.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
-import Aurora from '../components/ui/Aurora.jsx';
+import LibraryIntro from '../components/LibraryIntro.jsx';
 
 const ReadingLessonsPage = () => {
   const { level } = useParams();
   const navigate = useNavigate();
   const { i18n } = useTranslation();
-  const { t } = useTranslation();
   const { setCurrentLevel } = useTheme();
   const { isItemLearned } = useProgress();
 
@@ -72,63 +69,26 @@ const ReadingLessonsPage = () => {
     lessons.length > 0 ? Math.round((completedCount / lessons.length) * 100) : 0;
 
   const displayLevel = level.toUpperCase();
+  const next = completedCount > 0 && lessons.find(l => !isItemLearned(level, 'readingLessons', l.id));
 
   return (
     <div className="min-h-screen bg-paper font-body text-ink pt-20 pb-12">
       <SEO title="German Reading Practice" description="Level-appropriate German reading lessons with comprehension exercises from A1 to B2." path="/reading" />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="mb-8">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/reading')} className="mb-4 -ml-3">
-            <ArrowLeft className="w-5 h-5" />
-            {t('common.back')}
-          </Button>
-
-          {/* The aurora bleeds around the card, not under it — an opaque clay
-              surface on top of it would simply hide the drift. */}
-          <div className="relative overflow-hidden rounded-clay -mx-2 px-2 py-4 sm:-mx-4 sm:px-4">
-            <Aurora variant="close" />
-            <Card raised edge="siegel" className="relative p-6">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 rounded-clay bg-siegel text-white shadow-raise-siegel flex items-center justify-center flex-shrink-0">
-                    <BookOpen className="w-8 h-8" />
-                  </div>
-                  <div>
-                    <h1 className="font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] text-ink sm:text-[2.125rem]">
-                      {displayLevel} {isGerman ? 'Lesen' : 'Reading'}
-                    </h1>
-                    <p className="text-graphite">{getLevelSubtitle(displayLevel, i18n.language)}</p>
-                    {levelInfo.part && (
-                      <Chip tone="quiet" className="mt-1.5">
-                        {isGerman ? `Teil ${levelInfo.part} von 2` : `Part ${levelInfo.part} of 2`}
-                      </Chip>
-                    )}
-                  </div>
-                </div>
-
-                {/* Progress */}
-                {hasLessons && <div className="sm:text-right">
-                  <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel">
-                    {isGerman ? 'Fortschritt' : 'Progress'}
-                  </p>
-                  <p className="font-display text-[1.75rem] font-semibold leading-none tracking-[-0.02em] text-ink mt-1">
-                    {completedCount}/{lessons.length}
-                  </p>
-                  <p className="font-data text-[0.6875rem] text-graphite mt-1">
-                    {isGerman ? 'Lektionen abgeschlossen' : 'lessons completed'}
-                  </p>
-                  <div className="mt-2 h-1.5 w-full sm:w-40 sm:ml-auto overflow-hidden rounded-pill bg-paper-sunk">
-                    <div
-                      className="h-full rounded-pill bg-siegel transition-all duration-500 ease-snap"
-                      style={{ width: `${progressPercent}%` }}
-                    />
-                  </div>
-                </div>}
-              </div>
-            </Card>
-          </div>
-        </div>
+        <LibraryIntro skill="reading" level={displayLevel} lead={getLevelSubtitle(displayLevel, i18n.language)}
+          next={next && '/reading/' + level + '/' + next.id}>
+          {levelInfo.part && <p className="mt-1 text-sm">
+            {isGerman ? `Teil ${levelInfo.part} von 2` : `Part ${levelInfo.part} of 2`}
+          </p>}
+          {hasLessons && <div className="mt-3">
+            <p className="font-bold">
+              <bdi dir="ltr">{completedCount}/{lessons.length}</bdi> {isGerman ? 'Lektionen abgeschlossen' : 'lessons completed'}
+            </p>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-pill bg-white/25">
+              <div className="h-full rounded-pill bg-white" style={{ width: `${progressPercent}%` }} />
+            </div>
+          </div>}
+        </LibraryIntro>
 
         {/* Lessons List */}
         <div className="space-y-3">
@@ -146,7 +106,7 @@ const ReadingLessonsPage = () => {
 
           <DataState loading={loading} error={error} onRetry={() => setAttempt((a) => a + 1)}>
             {hasLessons ? lessons.map((lesson, index) => (
-              <Reveal key={lesson.id} delay={80 * index}>
+              <Reveal key={lesson.id} delay={70 * (index % 3)}>
                 <ReadingLessonCard
                   lesson={lesson}
                   level={level}
