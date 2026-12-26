@@ -57,3 +57,6 @@
 .ana-tiles{display:flex;flex-wrap:wrap;gap:8px}
 .ana-tiles button:disabled{opacity:.38}
 .ana-activity .ana-primary{background:#006254;color:white}
+/* Verbs and adjectives have no noun/plural heading on the reverse. */
+[data-reading=ar] button[data-ana-term][aria-pressed=true]:has(>span[lang=ar]:not(:empty))::before{content:attr(data-ana-term);font-size:1.1rem;font-weight:700;direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}
+[data-reading=ar] button[data-ana-term][aria-pressed=true]:has(>span[lang=ar]:not(:empty))>:is(span:not([lang]),p){display:none}

@@ -39,3 +39,14 @@ test('split button quotes translate and restore without replacing any siblings',
   undo();
   assert.deepEqual(quoted.childNodes.map(n=>n.data),['«','I said it','»']);
 });
+
+test('non-noun cards recover only the supplied German term from an exact revealed pair', async () => {
+  const { cardTerm, revealedLabel } = await import('../src/lib/course/playerArabic.js');
+  for (const [term, gloss, meaning] of [['verschieben','to move, to postpone (an appointment)','يغيّر موعدًا أو يؤجّله'],['dringend','urgent','عاجل']]) {
+    const label = term + ': ' + gloss;
+    assert.equal(revealedLabel(label,cardTerm(label,gloss),gloss,meaning),term + ': ' + meaning);
+    assert.equal(cardTerm(term,gloss),'');
+    assert.equal(cardTerm(label,'other'),'');
+  }
+  assert.equal(ar('Example'),'مثال');
+});
