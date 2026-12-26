@@ -31,7 +31,7 @@ export function startArabicHelp(arabicSite) {
 }
 
 /** The language a lesson opens in: chosen in a lesson before, else German on the German website, else English. */
-export const lessonStartLang = (siteLang) => read(LESSON_LANG_KEY) ?? (siteLang === 'de' ? 'de' : 'en');
+export const lessonStartLang = (siteLang) => siteLang === 'ar' ? 'en' : read(LESSON_LANG_KEY) ?? (siteLang === 'de' ? 'de' : 'en');
 
 /**
  * The same store, with the two choices kept on this device.
@@ -44,7 +44,12 @@ export function withDeviceChoices(store, { siteLang = 'en', arabicSite = false, 
   const visit = { [LESSON_LANG_KEY]: lessonStartLang(siteLang), [ARABIC_HELP_KEY]: read(ARABIC_HELP_KEY) ?? (arabicSite ? '1' : null) };
   const { getItem, setItem, removeItem } = store;
   return Object.assign(store, {
-    getItem: (key) => (isChoice(key) ? read(key) ?? visit[key] : getItem(key)),
+    getItem: (key) => {
+      // The Arabic reader uses the English source. An older device choice must
+      // not bypass it. An explicit change within this visit still wins.
+      if (key === LESSON_LANG_KEY && siteLang === 'ar') return visit[key];
+      return isChoice(key) ? read(key) ?? visit[key] : getItem(key);
+    },
     setItem(key, value) {
       if (!isChoice(key)) { setItem(key, value); return; }
       const choice = String(value);

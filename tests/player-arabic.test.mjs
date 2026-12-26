@@ -115,3 +115,51 @@ test('in-player route changes without hashchange reset Ana in both directions', 
   assert.equal(render,null);
   assert.deepEqual(seen,['a11','b22','a11','office']);
 });
+
+test('return to one selected course with the teaching language and ignore stale focus', async () => {
+  const { dashboardForCourse: back } = await import('../src/lib/course/anaScene.js');
+  for (const code of ['a11','a12','a21','a22','b11','b12','b21','b22']) {
+    const level = code.slice(0,2)+'.'+code[2];
+    assert.equal(back('','ar','#/learn/'+code+'/02/play','?focus=b2.1'),'/dashboard?level='+level+'&ui=ar');
+    assert.equal(back(level,'en','',''),'/dashboard?level='+level+'&ui=en');
+  }
+  assert.equal(back('','ar','','?focus=invalid'),'/dashboard?ui=ar');
+});
+
+test('Arabic cards, grammar examples, saved goals and feedback leave German answers alone', () => {
+  for (const phrase of ['Examples from the dialogue','More examples','Example:', 'I can understand and write down a telephone number.', 'Correct! The answer is: bin', '«I said it»']) {
+    assert.match(ar(phrase),/\p{Script=Arabic}/u,phrase);
+  }
+  assert.match(ar('Correct! The answer is: bin'),/bin/);
+  assert.equal(ar('Ich bin Studentin.'),'Ich bin Studentin.');
+});
+
+test('explanations use their own Arabic text and leave an untranslated rule readable', async t => {
+  const { lessonReading } = await import('../src/lib/course/lessonReading.js');
+  const before = globalThis.MutationObserver;
+  t.after(() => { if (before) globalThis.MutationObserver = before; else delete globalThis.MutationObserver; });
+  let notify;
+  globalThis.MutationObserver = class {
+    constructor(fn) { notify = fn; }
+    observe() {}
+    disconnect() {}
+  };
+  let open = false;
+  const button = {getAttribute:()=>null, click:()=>{open=!open;}};
+  const drawer = {
+    matches:()=>true, toggleAttribute(){},
+    querySelector:s=>s.includes('button') ? button : open ? {textContent:'قاعدة الفعل'} : null,
+  };
+  button.parentElement = drawer;
+  const rule = {parentElement:{children:[drawer]},toggleAttribute:(_,v)=>{rule.replaced=v;}};
+  const fallback = {parentElement:{children:[]},toggleAttribute:(_,v)=>{fallback.replaced=v;}};
+  const root = {contains:()=>true,querySelectorAll:s=>s.startsWith('p[lang=')?[rule,fallback]:[]};
+  const restore=lessonReading(root);
+  assert.equal(rule.replaced,true);
+  assert.equal(fallback.replaced,false);
+  button.click();
+  notify([{type:'childList',target:{}}]);
+  assert.equal(rule.replaced,false,'a manual close restores the source');
+  restore();
+  assert.equal(open,false);
+});

@@ -122,7 +122,11 @@ function LearnerDashboard({ user }) {
   const { progress, loading: progressLoading } = useProgress();
   const { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, isInFreeTrial,
     getTrialDaysRemaining, hasActiveSubscription, billingVerified, courseSeat } = useSubscription();
-  const [selected, setSelected] = useState(() => readDashboardLevel(user.id));
+  // Keep a deep link pending while the account's entitlements load.
+  const [requested, setRequested] = useState(() => typeof window === 'undefined' ? null : new URLSearchParams(window.location?.search).get('level')?.toLowerCase());
+  const [preferred, setPreferred] = useState(() => readDashboardLevel(user.id));
+  const selected = requested && /^[ab][12]\.[12]$/.test(requested) && hasFullCourse(requested)
+    ? requested : preferred;
   const [retry, setRetry] = useState(0);
   const [stats, setStats] = useState(null);
   const [historyRetry, setHistoryRetry] = useState(0);
@@ -138,6 +142,11 @@ function LearnerDashboard({ user }) {
   const library = courseLibrary({ selected, purchases, profile, hasFullCourse, courseSeat });
   const selectedLevel = library.level;
   const edition = library.edition;
+  useEffect(() => {
+    if (billingVerified && requested && selectedLevel === requested && preferred !== requested) {
+      selectDashboardLevel(user.id, requested);
+    }
+  }, [billingVerified, requested, selectedLevel, preferred, user.id]);
   const args = { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, selectedLevel, cur, progress,
     walkLevel: cur.level, startingPoint: user.user_metadata?.[STARTING_POINT_KEY] };
   // The protected player keeps its own progress. Never mix in a legacy
@@ -235,6 +244,7 @@ function LearnerDashboard({ user }) {
   const nameText = name && !name.includes('@') && name.length <= 28 ? `, ${name}` : '';
   const owned = ownedPurchases(purchases);
   const products = [...new Set(owned.map((p) => courseForProduct(p.product_key)).filter(Boolean))];
+  const purchaseLinks = products.map((product) => <Link key={product.key} className={quietLink} to={product.home || courseDestination(product.levels[0], courseSeat)}>{say(product.name, product.nameDe)} →</Link>);
   const hasCourse = products.some((p) => p.levels.includes(level));
   const welcomeBack = !!(stats.lessonActivity || path?.completed || exam?.activity || saved || stats.streakForgiving);
   const freeLesson = lesson && !hasFullCourse(level);
@@ -275,8 +285,16 @@ function LearnerDashboard({ user }) {
       </div>
       {library.level ? <CourseLibrary library={library} courseSeat={courseSeat} place={editionPlace}
         onSelect={value => {
+          if (!library.levels.includes(value)) return;
+          if (window.location?.href && window.history?.replaceState) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('level', value);
+            if (lang === 'ar') url.searchParams.set('ui', 'ar');
+            window.history.replaceState(window.history.state, '', url);
+          }
           selectDashboardLevel(user.id, value);
-          setSelected(value);
+          setRequested(null);
+          setPreferred(value);
           track('dashboard_action', { surface: 'dashboard', choice: 'switch', level: value, step: kind });
         }}
         title={preview?.title || plan.title}
@@ -351,7 +369,12 @@ function LearnerDashboard({ user }) {
       {(owned.length > 0 || trial) && <section className="mb-6 border-t border-rule pt-5">
         <h2 className={heading}>{say('Your access', 'Ihr Zugang')}</h2>
         <div className="flex flex-wrap gap-x-6">
-          {products.map((product) => <Link key={product.key} className={quietLink} to={product.home || courseDestination(product.levels[0], courseSeat)}>{say(product.name, product.nameDe)} →</Link>)}
+          {products.length > 1 ? <details>
+            <summary className={quietLink}>{say('View purchases', 'Käufe anzeigen')}</summary>
+            <div className="flex flex-col items-start">
+              {purchaseLinks}
+            </div>
+          </details> : purchaseLinks}
           {owned.some((p) => p.product_key === 'telc_b1_komplett') && <Link to="/telc-b1-kurs" className={quietLink}>{say('telc B1 exam plan →', 'Prüfungsplan telc B1 →')}</Link>}
           {ownsExamProgramme(owned, 'start-deutsch-1') && !products.some((p) => p.home === '/start-deutsch-1-kurs') &&
             <Link to="/start-deutsch-1-kurs" className={quietLink}>{say('A1 exam plan →', 'Prüfungsplan A1 →')}</Link>}

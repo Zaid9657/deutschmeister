@@ -25,26 +25,24 @@ export default function CourseLibrary({ library, courseSeat, onSelect, primary, 
   const guide = courseGuide[level];
   const outline = outlines[level];
   const code = level.toUpperCase();
-  const nameOf = l => say(courseGuide[l].name, courseGuide[l].nameDe);
-  const destination = courseDestination(level, courseSeat);
+  const ar = lang === 'ar';
+  const destination = courseDestination(level, courseSeat) + (ar && edition ? '&ui=ar' : '');
   return (
     <section className="dm-library learn" aria-labelledby="library-title">
-      <div className="top">
+      <div className="top flex-wrap">
         <h1 className="library-heading" id="library-title">{say('My courses', 'Meine Kurse')}</h1>
-        <div className="helper"><a href="/courses/">{say('All courses →', 'Alle Kurse →')}</a></div>
+        <div className="helper flex-wrap">
+          {levels.length > 1 && <label className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-rule bg-paper px-3 text-sm font-bold text-siegel-deep">
+            {say('Change course', 'Kurs wechseln')}
+            <select value={level} dir="ltr" aria-controls="my-course" className="min-h-11 cursor-pointer bg-transparent text-base font-bold"
+              onChange={event => onSelect(event.target.value)}>
+              {levels.map(l => <option key={l} value={l}>{l.toUpperCase()}</option>)}
+            </select>
+          </label>}
+          <a href={ar ? '/ar/courses/' : '/courses/'}>{say('All courses →', 'Alle Kurse →')}</a>
+        </div>
       </div>
       <div className="spread">
-        {levels.length > 1 && <nav className="selector" aria-label={say('Choose a course', 'Kurs auswählen')}>
-          <div className="options" style={{ '--columns': Math.min(4, levels.length) }}>
-            {levels.map(l =>
-              <button type="button" className="choice" key={l} aria-label={l.toUpperCase() + ' · ' + nameOf(l)}
-                aria-pressed={l === level} aria-controls="my-course" onClick={() => onSelect(l)}>
-                <span className="node" aria-hidden="true" />
-                <span className="code">{l.toUpperCase()}</span>
-                <span className="name">{nameOf(l)}</span><ArrowRight aria-hidden="true" />
-              </button>)}
-          </div>
-        </nav>}
         <article className="feature" id="my-course" aria-live="polite" aria-labelledby="next-step">
           <figure key={level}>
             <img src={'/art/scenes/' + guide.scene + '-800.webp'} alt={say(guide.alt, pictureDe[level])} />
@@ -64,7 +62,7 @@ export default function CourseLibrary({ library, courseSeat, onSelect, primary, 
                   onClick={onOpen} data-dashboard-action={edition ? 'edition' : primary.kind}>
                   {edition ? editionAction(level, place, say) : primary.label}<ArrowRight aria-hidden="true" />
                 </Button>
-                {edition ? (courseSeat && <a href="/course/edition">{say('Resume last activity', 'Letzte Aktivität fortsetzen')}</a>) : secondary}
+                {!edition && secondary}
               </div>
               {/* Under the button, so a number that arrives after a change of course moves no button. */}
               {edition && place?.finished && <p data-units-finished={place.finished} className="max-[620px]:!mt-3 text-[0.9375rem] font-bold text-siegel-deep">{say(`${place.finished} of ${place.total} units finished`, `${place.finished} von ${place.total} Einheiten fertig`)}</p>}

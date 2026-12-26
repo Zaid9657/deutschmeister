@@ -15,3 +15,24 @@
 [data-reading=ar] summary>span[lang=ar]{display:inline;font-weight:700}
 [data-reading=ar] summary>span[lang=ar][data-ana-duplicate]{display:none}
 [data-reading=ar] p[data-ana-hint]:has(+p[lang=ar]){display:none}
+
+/* A level already has a brand label and a course plan. Switching courses lives on the dashboard. */
+[data-course-player] .j-bar nav.j-tabs { display:none !important }
+[data-reading=ar] p[data-rule-source],
+[data-reading=ar] [data-feedback-source]:has(+details[data-local-feedback][open]),
+[data-reading=ar] button:has(>span[lang=de])>span[lang=de]+span:not([lang]):has(+p+span[lang=ar]:not(:empty)),
+[data-reading=ar] button>span[lang=de]+span+p:has(+span[lang=ar]:not(:empty)) {display:none}
+[data-reading=ar] button>span[lang=de]~span[lang=ar] {font-size:1.1rem;font-weight:700;line-height:1.8}
+[data-reading=ar] [data-rule-primary] {display:flex;flex-direction:column-reverse;align-items:start}
+[data-reading=ar] [data-rule-primary] p[lang=ar],
+[data-reading=ar] details[data-local-feedback] p[lang=ar] {
+  font-size:1.0625rem;line-height:1.95;padding:12px 16px;
+  background:var(--color-paper,Canvas);border-inline-start:3px solid currentColor;
+  border-radius:10px;overflow-wrap:anywhere;max-width:100%;
+}
+/* Only replace a paired instruction with its supplied Arabic version. */
+[data-reading=ar] .j-pane>p.font-bold:not([lang]):has(+p[lang=ar]:not(:empty)):not(:has(*)),
+[data-reading=ar] .j-pane details:has(.j-goals) p:not([lang]):has(+p[lang=ar]:not(:empty)):not(:has(*)),
+[data-reading=ar] summary>span.font-semibold:not([lang]):has(+span[lang=ar]:not(:empty)) {display:none}
+[data-reading=ar] .j-pane>p.font-bold+p[lang=ar] {font-weight:700}
+[data-reading=ar] summary>span[lang=ar].block:not([data-ana-duplicate]) {display:block}
