@@ -230,8 +230,8 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
           <AlertCircle size={36} className="mx-auto mb-3 text-accent-himbeer-ink" aria-hidden="true" />
           <p className="text-[0.9375rem] font-bold text-accent-himbeer-ink">{error}</p>
           <div className="mt-5 flex flex-col-reverse justify-center gap-3 sm:flex-row">
-            <Button variant="secondary" onClick={onSkip}>Skip Listening</Button>
-            <Button onClick={loadExercises}>Try Again</Button>
+            <Button variant="secondary" onClick={onSkip}>Skip this part</Button>
+            <Button onClick={loadExercises}>Try again</Button>
           </div>
         </Card>
       </div>
@@ -249,21 +249,21 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
                 <Headphones size={36} />
               </span>
               <h2 className="mt-4 font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] text-ink">
-                Listening Test
+                Listening
               </h2>
               <p className="mt-2 text-[0.9375rem] leading-relaxed text-graphite">
-                {clips === 1 ? 'Test your listening comprehension' : 'Test your comprehension across all levels'}
+                {clips === 1 ? 'One recording for beginners, then questions about it.' : 'One recording for each level, then questions about it.'}
               </p>
             </div>
 
             <div className="mt-6 flex flex-col items-center justify-center gap-3 border-y border-rule py-4 sm:flex-row sm:gap-8">
-              <span className="inline-flex items-center gap-2 font-data text-[0.8125rem] text-graphite">
+              <span className="inline-flex items-center gap-2 text-[0.875rem] font-bold text-graphite">
                 <Volume2 size={18} className="text-siegel" aria-hidden="true" />
-                {clips === 1 ? '1 exercise' : `${clips} exercises`}
+                {clips === 1 ? '1 recording' : `${clips} recordings`}
               </span>
-              <span className="inline-flex items-center gap-2 font-data text-[0.8125rem] text-graphite">
+              <span className="inline-flex items-center gap-2 text-[0.875rem] font-bold text-graphite">
                 <Play size={18} className="text-siegel" aria-hidden="true" />
-                3 plays per audio
+                Play each one up to 3 times
               </span>
             </div>
 
@@ -272,19 +272,18 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
               <ul className="mt-3 list-disc space-y-2 pl-5 text-[0.9375rem] leading-relaxed text-graphite marker:text-siegel">
                 <li>
                   {clips === 1
-                    ? "You'll hear 1 audio clip at level A1.1. With an account you hear 4, from A1 to B2."
-                    : `You'll hear ${clips} audio clips, one from each level (A1 → B2)`}
+                    ? 'You hear 1 recording at level A1.1. With an account you hear 4, from A1 to B2.'
+                    : `You hear ${clips} recordings, one for each level from A1 to B2.`}
                 </li>
-                <li>Listen carefully — you can replay each audio up to 3 times</li>
-                <li>Answer the comprehension questions for each clip</li>
-                <li>Your listening level will be determined by your accuracy</li>
+                <li>Read the questions while you listen. You can play a recording up to 3 times.</li>
+                <li>{user ? 'After this part you can take a short speaking test.' : 'After this part you see your result.'}</li>
               </ul>
             </div>
 
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               {testLevels.map((level, i) => (
                 <span key={level} className="inline-flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-pill bg-paper-sunk font-data text-[0.6875rem] font-bold text-graphite">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-pill bg-paper-sunk text-[0.75rem] font-bold text-graphite">
                     {i + 1}
                   </span>
                   <Chip tone="label">{level}</Chip>
@@ -294,10 +293,10 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
 
             <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row">
               <Button variant="secondary" onClick={onSkip}>
-                Skip Listening
+                Skip this part
               </Button>
               <Button className="flex-1" onClick={loadExercises}>
-                Start Listening Test
+                Start listening
               </Button>
             </div>
           </Card>
@@ -312,8 +311,8 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
       <div className="mx-auto max-w-2xl px-4 pt-20 pb-16">
         <Card raised className="p-10 text-center">
           <Loader2 size={44} className="mx-auto mb-4 animate-spin text-siegel" aria-hidden="true" />
-          <h2 className="font-display text-[1.25rem] font-semibold text-ink">Loading Exercises...</h2>
-          <p className="mt-2 text-[0.9375rem] text-graphite">Preparing listening test from all levels</p>
+          <h2 className="font-display text-[1.25rem] font-semibold text-ink">One moment …</h2>
+          <p className="mt-2 text-[0.9375rem] text-graphite">The recording is being prepared.</p>
         </Card>
       </div>
     );
@@ -325,11 +324,11 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="font-display text-[1.125rem] font-semibold text-ink">Listening Test</span>
+          <span className="font-display text-[1.125rem] font-semibold text-ink">Listening</span>
           <Chip tone="label">{currentLevel}</Chip>
         </div>
         <Chip tone="quiet" className="tabular-nums">
-          Exercise {currentExerciseIndex + 1} of {exercises.length}
+          Recording {currentExerciseIndex + 1} of {exercises.length}
         </Chip>
       </div>
 
@@ -343,7 +342,8 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
       </div>
 
       {/* Audio Player — flat panel, raised controls */}
-      <Card tone="sunk" className="mt-6 p-4">
+      {/* It stays in view under the bar while the questions scroll: the visitor answers with the recording running. */}
+      <Card tone="sunk" className="sticky top-16 z-10 mt-6 p-3 sm:p-4" data-listening-player>
         <audio
           ref={audioRef}
           src={currentExercise ? exerciseAudioUrl(currentExercise, currentExercise.level, currentExercise.exercise_number) : ''}
@@ -394,7 +394,7 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
             </div>
           </div>
 
-          <span className="flex-shrink-0 whitespace-nowrap font-data text-[0.75rem] text-graphite">
+          <span className="flex-shrink-0 whitespace-nowrap text-[0.8125rem] font-bold tabular-nums text-graphite">
             {playCount}/{maxPlays} plays
           </span>
         </div>
@@ -405,7 +405,7 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
           </p>
         )}
         {currentExercise?.title && (
-          <p className="mt-3 text-center text-[0.875rem] text-graphite">{currentExercise.title}</p>
+          <p className="mt-2 text-center text-[0.875rem] text-graphite" lang="de" dir="ltr">{currentExercise.title}</p>
         )}
       </Card>
 
@@ -414,8 +414,8 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
         <h3 className="font-display text-[1.0625rem] font-semibold text-ink">Questions</h3>
         <div className="mt-3 flex flex-col gap-4">
           {currentQuestions.map((question, qIndex) => (
-            <Card key={question.id} className="p-4">
-              <p className="text-[0.9375rem] font-bold leading-snug text-ink">
+            <Card key={question.id} className="p-4" dir="ltr">
+              <p className="text-left text-[0.9375rem] font-bold leading-snug text-ink" lang="de">
                 {qIndex + 1}. {question.question_text}
               </p>
               <div className="mt-3 flex flex-col gap-2">
@@ -437,7 +437,7 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
                       className={optionClass(isSelected)}
                       onClick={() => handleAnswerSelect(question.id, option)}
                     >
-                      <span className="text-[0.9375rem] leading-snug text-ink">{option}</span>
+                      <span className="text-[0.9375rem] leading-snug text-ink" lang="de">{option}</span>
                     </button>
                   );
                 })}
@@ -456,8 +456,8 @@ const LevelTestListening = ({ onComplete, onSkip }) => {
           onClick={nextExercise}
           disabled={!allQuestionsAnswered()}
         >
-          {currentExerciseIndex < exercises.length - 1 ? 'Next Exercise' : 'Continue to Speaking'}
-          <ChevronRight size={18} />
+          {currentExerciseIndex < exercises.length - 1 ? 'Next recording' : user ? 'Continue to speaking' : 'See my result'}
+          <ChevronRight size={18} aria-hidden="true" />
         </Button>
       </div>
     </div>

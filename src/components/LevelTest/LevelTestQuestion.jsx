@@ -19,7 +19,7 @@ const optionClass = (selected) =>
   (selected ? 'border-siegel bg-siegel-wash' : 'border-rule bg-white hover:border-siegel');
 
 const letterClass = (selected) =>
-  'flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md font-data text-[0.8125rem] font-bold ' +
+  'flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-[0.875rem] font-bold ' +
   (selected ? 'bg-siegel text-white' : 'bg-paper-sunk text-graphite');
 
 const LevelTestQuestion = ({
@@ -52,7 +52,7 @@ const LevelTestQuestion = ({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="font-display text-[1.125rem] font-semibold text-ink">Level Test</span>
+          <span className="font-display text-[1.125rem] font-semibold text-ink">Level test</span>
           <Chip tone="label">{currentLevel}</Chip>
         </div>
         <Chip tone="quiet" className="tabular-nums">
@@ -72,24 +72,25 @@ const LevelTestQuestion = ({
       {/* Question Content */}
       <Card raised className="mt-6 p-5 sm:p-6">
         {/* Topic Label */}
-        <span className="block font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel">
+        <span className="block text-[0.875rem] font-extrabold text-siegel-deep">
           {question.topicDisplayName}
         </span>
 
         {/* Reading Passage (if present) — reference text, flat */}
         {question.passage && (
-          <Card tone="sunk" className="mt-4 border-l-4 border-l-siegel p-4">
-            <p className="text-[0.9375rem] leading-relaxed text-ink">{question.passage}</p>
+          <Card tone="sunk" className="mt-4 border-l-4 border-l-siegel p-4" dir="ltr">
+            <p className="text-left text-[0.9375rem] leading-relaxed text-ink" lang="de">{question.passage}</p>
           </Card>
         )}
 
         {/* Question Text */}
-        <h2 className="mt-4 font-display text-[1.25rem] font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-[1.375rem]">
+        {/* German reads left to right on the Arabic page, too: set right to left, the full stop stood in front. */}
+        <h2 className="mt-4 text-left font-display text-[1.25rem] font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-[1.375rem]" lang="de" dir="ltr">
           {question.question}
         </h2>
 
         {/* Options */}
-        <div className="mt-5 flex flex-col gap-2.5">
+        <div className="mt-5 flex flex-col gap-2.5" dir="ltr">
           {question.options.map((option, index) => (
             <button
               key={index}
@@ -101,7 +102,7 @@ const LevelTestQuestion = ({
               <span className={letterClass(selectedIndex === index)}>
                 {String.fromCharCode(65 + index)}
               </span>
-              <span className="text-[0.9375rem] leading-snug text-ink">{option}</span>
+              <span className="text-[0.9375rem] leading-snug text-ink" lang="de">{option}</span>
             </button>
           ))}
         </div>
