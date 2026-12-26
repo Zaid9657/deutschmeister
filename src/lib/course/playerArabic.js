@@ -187,6 +187,13 @@ export function interfaceArabic(source) {
 const skip = 'script,style,svg,code,pre,kbd,select,option,[contenteditable],[translate="no"],[lang="de"],[lang="ar"],.j-gloss-word,.hunt-preview,[data-user-answer],[data-answer],[role=option],[role=radio]';
 const attrs = ['aria-label','title','placeholder','alt','aria-valuetext'];
 // React still owns every node. Never replace a subtree or touch a control value.
+export function cardTerm(label, meaning) {
+  const suffix = ': ' + meaning;
+  if (!meaning || !label?.endsWith(suffix)) return '';
+  const term = label.slice(0, -suffix.length);
+  return term.length <= 100 && !term.includes(':') ? term : '';
+}
+
 export function revealedLabel(label, word, meaning, arabic) {
   if (!word || !meaning || !/[ء-ي]/.test(arabic || '') ||
       label !== word + ': ' + meaning) return label;
@@ -206,6 +213,7 @@ export function localizePlayer(root) {
     'Write in German. Then read your answer aloud if you like. This is ungraded.',
     'Reply aloud or ask a question. You can invent details.',
     'No recording or score.',
+    'Say the line aloud. Recording is optional.',
   ]);
   function apply(node, key, value, restore) {
     if (!value) return;
@@ -219,6 +227,7 @@ export function localizePlayer(root) {
       return;
     }
     if (previous?.ar === value) return;
+    if (key === 'aria-label' && node.hasAttribute?.('data-ana-term')) node.removeAttribute('data-ana-term');
     if (!key && node.parentElement?.matches('p') && node.parentElement.childNodes.length === 1) {
       node.parentElement.toggleAttribute('data-ana-hint',pairedHints.has(tidy(value)));
     }
@@ -228,11 +237,13 @@ export function localizePlayer(root) {
     const part = !key && node.parentElement?.matches('span') && node.parentElement.parentElement?.matches('p.mt-2');
     const card = key === 'aria-label' && node.matches('button[aria-pressed=true]') &&
       node.querySelector(':scope > span[lang=ar]')?.textContent.trim();
-    const ar = card ? revealedLabel(value,
-      node.querySelector(':scope > span[lang=de] strong')?.textContent.trim(),
-      node.querySelector(':scope > p')?.textContent.trim(), card)
+    const meaning = card && node.querySelector(':scope > p')?.textContent.trim();
+    const noun = card && node.querySelector(':scope > span[lang=de] strong')?.textContent.trim();
+    const word = card && (noun || cardTerm(value, meaning));
+    const ar = card ? revealedLabel(value, word, meaning, card)
       : part && value === 'After ' && node.parentElement.nextElementSibling?.textContent === 'ich'
       ? 'مع ' : part && value === ' the form of sein is ' ? ' نستخدم صيغة الفعل sein وهي ' : interfaceArabic(value);
+    if (card && !noun && word && ar !== value) node.setAttribute('data-ana-term',word);
     if (ar === value) { record?.delete(key); return; }
     if (!record) { record = new Map(); memory.set(node, record); }
     record.set(key,{ original: value, ar });
@@ -263,6 +274,7 @@ export function localizePlayer(root) {
     }
     for (const attr of attrs) apply(node,attr,node.getAttribute(attr),restore);
     for (const child of node.childNodes) visit(child,restore);
+    if (restore && node.matches('[data-ana-term]')) node.removeAttribute('data-ana-term');
     if (restore && node.matches('[data-ana-hint]')) node.removeAttribute('data-ana-hint');
     if (node.matches('summary')) syncHelp(node, restore);
   }
@@ -272,6 +284,23 @@ export function localizePlayer(root) {
     if (!help) return;
     const label = Array.from(summary.childNodes).filter(n => n.nodeType === 3).map(n => n.data).join('');
     help.toggleAttribute('data-ana-duplicate', !restore && !!label.trim() && tidy(label) === tidy(help.textContent));
+  }
+  // Some engines insert the Arabic parent before filling its isolated labels.
+  function helpLabels() {
+    if (!root.querySelectorAll) return;
+    for (const example of root.querySelectorAll('p[lang=de] > span.sr-only')) {
+      if (example.textContent.trim() === 'Example:' && example.firstChild?.data === 'Example')
+        apply(example.firstChild, '', 'Example', false);
+    }
+    for (const label of root.querySelectorAll('p[lang=ar] bdi,details[lang=ar] bdi')) {
+      if (!/^(«I said it»|«Continue»)$/.test(label.textContent.trim())) continue;
+      // The engine can render guillemets and button copy as three separate siblings.
+      for (const node of label.childNodes) {
+        if (node.nodeType === 3 && /^(«?(?:I said it|Continue)»?)$/.test(node.data.trim())) {
+          apply(node,'',node.data,false);
+        }
+      }
+    }
   }
   const sourceLang = root.lang;
   root.lang = 'ar';
@@ -289,8 +318,10 @@ export function localizePlayer(root) {
         apply(button, 'aria-label', button.getAttribute('aria-label'), false);
       if (parent?.matches('summary')) syncHelp(parent,false);
     }
+    if (records.some(r=>r.type === 'childList' || r.target.parentElement?.matches('bdi'))) helpLabels();
   });
   visit(root);
+  helpLabels();
   observer.observe(root, { subtree:true, childList:true, characterData:true, attributeFilter:attrs });
   const stopReading = lessonReading(root);
   return () => {

@@ -1,39 +1,79 @@
 import { anaScene, followScene } from '../../lib/course/anaScene.js';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { localizePlayer } from '../../lib/course/playerArabic.js';
 import './playerGuide.css';
 
-const turns = {
-  a11: ['Wie heißen Sie?', 'عرّف بنفسك لآنا.', 'Introduce yourself to Ana.', 'Ich heiße Sam. Und Sie?'],
-  office: ['Wo wohnen Sie?', 'أخبر آنا في أي مدينة تسكن.', 'Tell Ana which city you live in.', 'Ich wohne in Berlin.'],
-  a12: ['Wie komme ich zum Rathaus?', 'دلّ آنا على الطريق.', 'Give Ana directions.', 'Gehen Sie geradeaus und dann nach rechts.'],
-  a21: ['Passt es Ihnen am Freitag?', 'اقترح على آنا ساعة تناسبك.', 'Suggest a time that works for you.', 'Ja, am Freitag um zehn passt es mir.'],
-  a22: ['Bis wann muss ich antworten?', 'حدّد لآنا موعدًا للرد.', 'Give Ana a deadline.', 'Bitte geben Sie mir bis Montag Bescheid.'],
-  b11: ['Wer übernimmt diese Aufgabe?', 'اعرض المساعدة وحدّد متى تبدأ.', 'Offer to help and say when you can start.', 'Ich kann das übernehmen, sobald ich zurück bin.'],
-  b12: ['Das sehe ich etwas anders.', 'اطلب من آنا توضيح رأيها.', 'Ask Ana to explain her view.', 'Was genau würden Sie anders machen?'],
-  b21: ['Was spricht dagegen?', 'اذكر تحفّظًا مع ذكر السبب.', 'Raise a concern and give a reason.', 'Ich habe Bedenken, weil uns die Zeit für Tests fehlt.'],
-  b22: ['Können wir uns darauf einigen?', 'وافق بشرط واضح.', 'Agree on one condition.', 'Einverstanden, sofern wir die Kosten teilen.'],
-};
+import { scenes as turns, pieces, fits } from '../../lib/course/anaPractice.js';
+
+
 function Turn({ code, ar }) {
-  const [open, setOpen] = useState(false);
+  const modal = useRef(null);
+  const title = useRef(null);
+  const [step, setStep] = useState(0);
+  const [miss, setMiss] = useState(false);
+  const [picked, setPicked] = useState([]);
   const [show, setShow] = useState(false);
-  const [prompt, arabic, english, reply] = turns[code];
+  const [reverse, setReverse] = useState(() => Math.random() < 0.5);
+  const [place, prompt, line, other, taskAr, taskEn, hintAr, hintEn, sayAr, sayEn, model] = turns[code];
+  const words = line.split(' ');
+  const tr = (arabic, english) => ar ? arabic : english;
+  const next = n => {
+    setMiss(false);
+    setStep(n);
+    title.current?.focus();
+  };
+  const close = () => modal.current?.close();
+  const reset = () => {
+    setStep(0);
+    setMiss(false);
+    setShow(false);
+    setPicked([]);
+    setReverse(!reverse);
+  };
+  const ready = picked.length === words.length;
+  const label = tr('دورك مع آنا','Your turn with Ana');
   return <div className="ana-turn">
-    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+    <button type="button" aria-haspopup="dialog" onClick={() => modal.current.showModal()}>
       <img src="/art/a11/ana-160.webp" width="44" height="44" alt="" />
-      {ar ? 'دورك مع آنا' : 'Your turn with Ana'} <span aria-hidden="true">{open ? '−' : '+'}</span>
+      {label} <span aria-hidden="true">{ar ? '←' : '→'}</span>
     </button>
-    {open && <div className="ana-card">
-      <strong lang="de" dir="ltr">{prompt}</strong>
-      <p>{ar ? arabic : english} {ar ? 'جرّب بصوتك، دون تسجيل أو تقييم.' : 'Try aloud, without recording or scoring.'}</p>
-      <button type="button" aria-expanded={show} onClick={() => setShow(!show)}>{show
-        ? (ar ? 'أخفِ المثال وجرّب مجددًا' : 'Hide and try again')
-        : (ar ? 'قارن جوابك بمثال' : 'Compare with an example')}</button>
-      {show && <p role="status" lang="de" dir="ltr">{reply}</p>}
-    </div>}
+    <dialog className="ana-lab" ref={modal} aria-label={label} onClose={reset}>
+      <header><img src="/art/a11/ana-160.webp" width="44" height="44" alt="" />
+        <div><strong lang="de" dir="ltr">{place}</strong><div>{tr('تدريب اختياري','Optional practice')} · <bdi>{step+1} / 3</bdi></div></div>
+        <button type="button" onClick={close} aria-label={tr('العودة للدرس','Back to lesson')}>×</button>
+      </header>
+      <div className="ana-track" aria-hidden="true">{[0,1,2].map(i=><span key={i} data-lit={i<=step}/>)}</div>
+      <div className="ana-activity">
+        <h2 lang="de" dir="ltr" ref={title} tabIndex={-1}>{prompt}</h2>
+        <p aria-live="polite">{[tr(taskAr,taskEn),tr('ركّب ردّك من الكلمات.','Build your reply.'),tr(sayAr,sayEn)][step]}</p>
+        {step === 0 && <>
+          {(reverse ? [other,line] : [line,other]).map(answer =>
+            <button type="button" key={answer} lang="de" dir="ltr" className="ana-option"
+              onClick={() => answer===line ? next(1) : setMiss(true)}>{answer}</button>)}
+          {miss && <p role="status" className="ana-tip">{tr(hintAr,hintEn)}</p>}
+        </>}
+        {step === 1 && <>
+          <div className="ana-reply" lang="de" dir="ltr" role="status">{picked.map(i=>words[i]).join(' ') || '…'}</div>
+          <div className="ana-tiles" dir="ltr" lang="de">{pieces(line).map(i=>
+            <button type="button" key={i} disabled={picked.includes(i)} onClick={()=>{
+              if (!fits(line,picked,i)) { setMiss(true); return; }
+              setMiss(false);
+              setPicked([...picked,i]);
+            }}>{words[i]}</button>)}</div>
+          {miss && <p className="ana-tip" role="status">{tr('الكلمة التالية تبدأ بحرف','The next word starts with')} <bdi>{words[picked.length][0]}</bdi></p>}
+          {ready && <button type="button" className="ana-primary" onClick={()=>next(2)}>{tr('أحسنت! جرّبها بصوتك','Well done! Try it aloud')}</button>}
+        </>}
+        {step === 2 && <>
+          <small>{tr('جرّب بصوتك، دون تسجيل أو تقييم.','Try aloud, without recording or scoring.')}</small>
+          {show && <p role="status" className="ana-reply" lang="de" dir="ltr">{model}</p>}
+          <button type="button" className={show?'':'ana-primary'} aria-expanded={show} onClick={()=>setShow(!show)}>
+            {show ? tr('أخفِ المثال وجرّب مجددًا','Hide and try again') : tr('قارن جوابك بمثال','Compare with an example')}</button>
+          <button type="button" className={show?'ana-primary':''} onClick={close}>{tr('تابع الدرس','Continue lesson')}</button>
+        </>}
+      </div>
+    </dialog>
   </div>;
 }
-
 export default function PlayerGuide({ host, level, language, onLanguage }) {
   const ar = language === 'ar';
   const [scene, setScene] = useState(() => anaScene(level, window.location.hash));

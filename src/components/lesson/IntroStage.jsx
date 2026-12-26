@@ -198,15 +198,15 @@ export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(c
         {/* An illustrated scene gets room for its characters; the flat placeholder keeps its strip. */}
         <SituationScene lektionId={lektion.id} className={`mb-4 w-full rounded-clay border border-rule object-cover object-[50%_25%] ${quickStart ? 'max-h-[23svh] sm:max-h-[32svh]' : ''} ${courseArtFor(curriculum?.level)?.situations?.[lektion.id]?.src ? 'h-48 sm:h-64' : 'h-32 sm:h-40'}`} />
 
-        <StageShell stage={{ kind: 'intro' }}
+        <StageShell stage={{ kind: 'intro' }} deferHelp={arrival}
           eyebrow={chapter ? ti('intro.chapter', lang, { nr: chapter.nr, title: chapterTitle }) : ti('intro.eyebrow', lang)}
           title={ti('intro.lektion', lang, { nr: lektion.nr, title: lektion.title })}
           lead={quickStart ? <>
             {arrival ? (
               <span data-first-minutes>
-                {ar ? 'وصلت آنا إلى النُّزل. استمع كيف تعرّف بنفسها عند الاستقبال، ثم اكتب الجملة باسمك وقلها بصوت عالٍ.'
+                {ar ? 'وصلت آنا إلى النُّزل. استمع إليها عند الاستقبال، ثم عرّف بنفسك مثلها.'
                   : de ? 'Ana kommt im Hostel an. Hören Sie, wie sie sich an der Rezeption vorstellt. Schreiben Sie den Satz mit Ihrem Namen und sagen Sie ihn laut.'
-                  : 'Ana has just arrived at the hostel. Listen as she introduces herself at reception. Then write the sentence with your name and say it aloud.'}
+                  : 'Ana has just arrived at the hostel. Listen at reception, then introduce yourself just like her.'}
               </span>
             ) : situation}
             {/* For a visitor at a free Lektion, said before Start (2026-12-26). `freeDays`: how long a run waits (runState.js). */}
