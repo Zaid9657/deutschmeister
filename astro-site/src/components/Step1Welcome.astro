@@ -1,0 +1,45 @@
+---
+// The welcome line for readers sent by step1germany.com, whose links carry its label in the address.
+// Every page has it and only they see it: it is chosen before the page below it is drawn, so nobody
+// else sees it or gets a layout shift, and nothing is stored. What it says and where it leads:
+// data/step1germany.js. The link to the other language is for readers who come from an Arabic guide:
+// "English" on the Arabic page (build-arabic.mjs turns the link round) and back again. It carries no
+// label, so the page it opens does not switch the language again (Step1Arrival.astro).
+import { step1Lines } from '../data/step1germany.js';
+import { arabicHref } from '../../arabic-links.mjs';
+
+const { lang = 'en' } = Astro.props;
+const lines = step1Lines(Astro.url.pathname, lang);
+// Only for the hand-written /ar/ page, which stands in the build before any other Arabic page exists.
+// The generated pages, /ar/ at last among them, get their addresses in build-arabic.mjs.
+const to = (href) => (lang === 'ar' ? arabicHref(href, new Set()) : href);
+const other = lang === 'ar' ? { href: '/', lang: 'en', name: 'English' } : { href: '/ar/', lang: 'ar', name: 'العربية' };
+---
+<div data-step1-welcome style="display:none" class="border-b border-rule bg-siegel-wash">
+  <div class="c4-wrap flex items-start gap-4 py-2 text-sm text-ink [&_a]:leading-relaxed [&_a]:text-siegel-deep [&_a]:underline [&_a]:underline-offset-2">
+    {lines.map(({ parts, guides, lang: reader }) => (
+      <p class="min-w-0 flex-1 leading-relaxed [&>a]:font-bold" style="display:none" data-step1-guides={guides?.join(' ')} lang={reader}>{parts.map(({ text, href }) => href ? <Fragment>{' '}<a href={to(href)}>{text}</a></Fragment> : text)}{parts.at(-1).href && '.'}</p>
+    ))}
+    <a data-step1-language style="display:none" href={other.href} hreflang={other.lang} lang={other.lang}>{other.name}</a>
+  </div>
+</div>
+<script is:inline>
+  (function () {
+    var label = new URLSearchParams(location.search);
+    if (label.get('utm_source') !== 'step1germany') return;
+    var box = document.querySelector('[data-step1-welcome]');
+    // utm_content ends in the reader's language, utm_campaign is that language and the guide.
+    var reader = (/_([a-z]{2})$/.exec(label.get('utm_content')) || [])[1];
+    var guide = (/^[a-z]{2}-([a-z0-9-]+)$/.exec(label.get('utm_campaign')) || [])[1];
+    var line = (guide && box.querySelector('[data-step1-guides~="' + guide + '"]'))
+      || (reader && reader !== 'de' && box.querySelector('p[lang]'))
+      || box.querySelector('p');
+    line.style.display = '';
+    if (reader === 'ar') {
+      var other = box.querySelector('[data-step1-language]');
+      if (other.hreflang === 'ar') other.href = '/ar' + location.pathname;
+      other.style.display = '';
+    }
+    box.style.display = '';
+  })();
+</script>

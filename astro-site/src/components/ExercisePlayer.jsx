@@ -126,10 +126,10 @@ function MultipleChoice({ exercise, onAnswer, answered, run = 0 }) {
           >
             <span className="flex items-center gap-3">
               {answered && isCorrect && (
-                <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-pill bg-accent-limette font-data text-xs font-bold text-ink" aria-hidden="true">{ICONS.correct}</span>
+                <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-pill bg-accent-limette text-xs font-bold text-ink" aria-hidden="true">{ICONS.correct}</span>
               )}
               {answered && isSelected && !isCorrect && (
-                <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-pill bg-accent-himbeer font-data text-xs font-bold text-ink" aria-hidden="true">{ICONS.wrong}</span>
+                <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-pill bg-accent-himbeer text-xs font-bold text-ink" aria-hidden="true">{ICONS.wrong}</span>
               )}
               <span translate="no">{typeof window !== 'undefined' && window.dmArabic?.choices?.[opt] || opt}</span>
               {answered && isCorrect && <span className="sr-only">(correct answer)</span>}
@@ -215,7 +215,7 @@ function FillBlank({ exercise, onAnswer, answered }) {
         />
         {submitted && (
           <span
-            className={`absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-pill font-data text-xs font-bold text-ink ${isCorrect ? 'bg-accent-limette' : 'bg-accent-himbeer'}`}
+            className={`absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-pill text-xs font-bold text-ink ${isCorrect ? 'bg-accent-limette' : 'bg-accent-himbeer'}`}
             aria-hidden="true"
           >
             {isCorrect ? ICONS.correct : ICONS.wrong}
@@ -261,7 +261,7 @@ function LockedExercises({ level, signedIn, count, signupHref }) {
   const secondary = `${BTN} border border-rule bg-white px-6 py-3 text-sm text-ink shadow-raise hover:border-siegel hover:text-siegel-deep active:translate-y-1 active:shadow-none`;
   return (
     <div className="text-center">
-      <span className="inline-block rounded-pill bg-paper-sunk px-3 py-1 font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">
+      <span className="inline-block rounded-pill bg-paper-sunk px-3 py-1 text-[0.8125rem] font-bold text-graphite">
         {code} · {count} {count === 1 ? 'exercise' : 'exercises'}
       </span>
       <p className="mt-4 font-display text-[1.375rem] font-semibold leading-tight tracking-[-0.018em] text-ink">
@@ -415,7 +415,7 @@ function ExerciseRun({ exercises, topicId, nextHref, nextTitle, signupHref }) {
     const perfect = score === exercises.length;
     return (
       <div className="animate-pop-in rounded-clay border border-rule bg-paper-sunk px-6 py-8 text-center">
-        <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel">
+        <p className="text-[0.8125rem] font-bold text-siegel-deep">
           {score} of {exercises.length} correct
         </p>
         <div className={`mt-2 font-display text-[3.5rem] font-semibold leading-none tracking-[-0.02em] ${perfect ? 'text-accent-limette-ink' : 'text-ink'}`}>
@@ -476,7 +476,7 @@ function ExerciseRun({ exercises, topicId, nextHref, nextTitle, signupHref }) {
     <div>
       {/* Progress — one siegel bar; the count is the accessible text */}
       <div className="mb-5">
-        <p className="mb-2 font-data text-[0.8125rem] text-graphite">Question {current + 1} of {exercises.length}</p>
+        <p className="mb-2 text-sm text-graphite">Question {current + 1} of {exercises.length}</p>
         <div className="h-2 w-full overflow-hidden rounded-pill bg-paper-sunk" role="progressbar" aria-valuemin={0} aria-valuemax={exercises.length} aria-valuenow={results.length} aria-label="Exercise progress">
           <div
             className="h-full rounded-pill bg-siegel transition-all duration-300 ease-snap"
@@ -525,7 +525,7 @@ function ExerciseRun({ exercises, topicId, nextHref, nextTitle, signupHref }) {
         )}
         {showExplanation && exercise.explanation_en && (
           <div className="animate-pop-in mt-4 rounded-clay border border-rule bg-paper-sunk p-4 text-sm leading-relaxed text-ink">
-            <strong className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel">Explanation:</strong> {exercise.explanation_en}
+            <strong className="text-[0.8125rem] font-bold text-siegel-deep">Explanation:</strong> {exercise.explanation_en}
           </div>
         )}
       </div>
