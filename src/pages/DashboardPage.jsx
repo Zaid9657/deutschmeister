@@ -122,7 +122,11 @@ function LearnerDashboard({ user }) {
   const { progress, loading: progressLoading } = useProgress();
   const { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, isInFreeTrial,
     getTrialDaysRemaining, hasActiveSubscription, billingVerified, courseSeat } = useSubscription();
-  const [selected, setSelected] = useState(() => readDashboardLevel(user.id));
+  // Keep a deep link pending while the account's entitlements load.
+  const [requested, setRequested] = useState(() => new URLSearchParams(window.location?.search).get('level')?.toLowerCase());
+  const [preferred, setPreferred] = useState(() => readDashboardLevel(user.id));
+  const selected = requested && /^[ab][12]\.[12]$/.test(requested) && hasFullCourse(requested)
+    ? requested : preferred;
   const [retry, setRetry] = useState(0);
   const [stats, setStats] = useState(null);
   const [historyRetry, setHistoryRetry] = useState(0);
@@ -138,6 +142,11 @@ function LearnerDashboard({ user }) {
   const library = courseLibrary({ selected, purchases, profile, hasFullCourse, courseSeat });
   const selectedLevel = library.level;
   const edition = library.edition;
+  useEffect(() => {
+    if (billingVerified && requested && selectedLevel === requested && preferred !== requested) {
+      selectDashboardLevel(user.id, requested);
+    }
+  }, [billingVerified, requested, selectedLevel, preferred, user.id]);
   const args = { profile, purchases, hasLevelAccess, hasFullCourse, hasAccess, selectedLevel, cur, progress,
     walkLevel: cur.level, startingPoint: user.user_metadata?.[STARTING_POINT_KEY] };
   // The protected player keeps its own progress. Never mix in a legacy
@@ -275,8 +284,16 @@ function LearnerDashboard({ user }) {
       </div>
       {library.level ? <CourseLibrary library={library} courseSeat={courseSeat} place={editionPlace}
         onSelect={value => {
+          if (!library.levels.includes(value)) return;
+          if (window.location?.href && window.history?.replaceState) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('level', value);
+            if (lang === 'ar') url.searchParams.set('ui', 'ar');
+            window.history.replaceState(window.history.state, '', url);
+          }
           selectDashboardLevel(user.id, value);
-          setSelected(value);
+          setRequested(null);
+          setPreferred(value);
           track('dashboard_action', { surface: 'dashboard', choice: 'switch', level: value, step: kind });
         }}
         title={preview?.title || plan.title}

@@ -27,3 +27,14 @@ export function followScene(root, level, show, browser = window) {
     browser.removeEventListener('popstate',sync);
   };
 }
+
+// The active route wins over a stale focus when arriving via a saved lesson.
+export function dashboardForCourse(level, language, hash, search) {
+  const fromLesson = hash.match(/^#\/learn\/([ab][12])([12])\//);
+  const focus = new URLSearchParams(search).get('focus');
+  const active = level || (fromLesson ? fromLesson[1] + '.' + fromLesson[2] : focus);
+  const params = new URLSearchParams();
+  if (/^[ab][12]\.[12]$/.test(active)) params.set('level', active);
+  if (language === 'ar' || language === 'en') params.set('ui',language);
+  return '/dashboard' + (params.toString() ? '?' + params : '');
+}

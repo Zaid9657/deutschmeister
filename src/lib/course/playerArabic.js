@@ -1,9 +1,21 @@
+import { feedbackPhrase } from './feedbackArabic.js';
+import { lessonReading } from './lessonReading.js';
 import { playerCopy } from './playerCopy.js';
 import { playerTitles } from './playerTitles.js';
 
 // Only interface copy. The player, including its original scoring, recordings
 // and history, stays mounted when a learner changes the reading language.
 const words = Object.assign(Object.create(null), playerTitles, playerCopy, {
+  'Explain in Arabic · اشرح بالعربية': 'الشرح بالعربية',
+  'Explain in Arabic': 'الشرح بالعربية', 'Auf Deutsch lesen': 'اقرأ بالألمانية',
+  'Listen to a full dialogue, practise it in two parts and take a turn yourself. Then work with new source material.': 'استمع إلى حوار كامل وتدرّب عليه في جزأين، ثم شارك بدورك وانتقل إلى مصادر جديدة.',
+  'The form asks for first name, surname, address and phone number. A notice says briefly what you do.': 'المطلوب في الاستمارة الاسم الأول واسم العائلة والعنوان ورقم الهاتف. يوضّح الإعلان المطلوب باختصار.',
+  'After ich the form of sein is bin: Ich bin Studentin. The job stands without an article.': 'مع ich نستخدم bin. نقول ⁦Ich bin Studentin.⁩ ونذكر المهنة دون أداة.',
+  'the form of': 'صيغة الفعل', 'The job stands without an article.': 'نذكر المهنة دون أداة.',
+  'You are talking about yourself. “Ist” goes with “er” or “sie”. Which form of “sein” goes with “ich”?': 'تتحدّث عن نفسك. نستخدم ist مع er أو sie. ما صيغة sein التي تناسب ich؟',
+  'The answer is:': 'الإجابة الصحيحة هي',
+  'I can understand and write down a telephone number.': 'أستطيع فهم رقم الهاتف وتدوينه.',
+  'Ana at the municipal office': 'آنا في مكتب خدمات المواطنين',
   'Full objective': 'الهدف بالتفصيل', 'Speaking notes': 'ملاحظات المحادثة',
   'plus dialogue practice': 'وتدريب على الحوار', 'Keep examples for chapter 12': 'احتفظ بأمثلة للفصل 12',
   'After each chapter, keep a sentence you wrote and a note on what you said. Practice recordings disappear when you leave the activity. If you have no example, repeat a task and take notes.': 'بعد كل فصل احتفظ بجملة كتبتها وملاحظة عمّا قلته. تختفي التسجيلات عند مغادرة النشاط. إذا لم يكن لديك مثال، أعد التمرين ودوّن ملاحظاتك.',
@@ -135,13 +147,16 @@ const forms = [
   [/^([AB][12]\.\d) \/ Lesson (\d+)$/, (_, level,n) => level + ' · الدرس ' + n],
   [/^Play: (.+)$/, (_,speaker) => 'شغّل صوت ' + speaker],
   [/^Play line (\d+)(.*)$/, (_, n,speaker) => 'شغّل الجملة ' + n + speaker],
-  [/^Listen to (.+)$/, (_, word) => 'استمع إلى ' + word],
+  [/^(Correct! )?The answer is: (.+)$/, (_,ok,answer) => (ok ? 'إجابة صحيحة! ' : '') + 'الإجابة الصحيحة هي ⁦' + answer + '⁩'],
+  [/^Listen to ([^.!?]{1,65})$/, (_, word) => 'استمع إلى ' + word],
   [/^(\d+\s*\/\s*\d+) confirmed$/, (_, n) => 'تم تأكيد ' + n],
   [/^Play at (\d+(?:\.\d+)?)×$/, (_, n) => 'تشغيل بسرعة ' + n + '×'],
 ];
 
 function phrase(key) {
   if (words[key]) return words[key];
+  const label = feedbackPhrase(key);
+  if (label !== key) return label;
   if (/^[AB][12]\.\d$/.test(key) || digits.test(key)) return key;
   for (const [rule, render] of forms) {
     const m = rule.exec(key);
@@ -189,6 +204,9 @@ export function localizePlayer(root) {
     if (!key && node.parentElement?.matches('p') && node.parentElement.childNodes.length === 1) {
       node.parentElement.toggleAttribute('data-ana-hint',pairedHints.has(tidy(value)));
     }
+    if (!key && /^(Explain in Arabic)( · اشرح بالعربية)?$/.test(tidy(value)) && node.parentElement?.matches('button')) {
+      node.parentElement.setAttribute('data-rule-language','');
+    }
     const ar = interfaceArabic(value);
     if (ar === value) { record?.delete(key); return; }
     if (!record) { record = new Map(); memory.set(node, record); }
@@ -207,7 +225,17 @@ export function localizePlayer(root) {
       for (const key of ['placeholder','aria-label','title']) apply(node,key,node.getAttribute(key),restore);
       return;
     }
-    if (!restore && excluded(node)) return;
+    if (!restore && excluded(node)) {
+      // Only fixed interface labels inside German examples and Arabic hints.
+      if (node.matches('p[lang=de],details[lang=ar],p[lang=ar],span[lang=ar]')) {
+        for (const label of node.querySelectorAll('span.sr-only,bdi,span[lang=en]')) {
+          if (label.childNodes.length === 1 && /^(Example:|«I said it»|«Continue»)$/.test(label.textContent.trim())) {
+            apply(label.firstChild,'',label.textContent,false);
+          }
+        }
+      }
+      return;
+    }
     for (const attr of attrs) apply(node,attr,node.getAttribute(attr),restore);
     for (const child of node.childNodes) visit(child,restore);
     if (restore && node.matches('[data-ana-hint]')) node.removeAttribute('data-ana-hint');
@@ -235,9 +263,11 @@ export function localizePlayer(root) {
     }
   });
   visit(root);
+  const stopReading = lessonReading(root);
   observer.observe(root, { subtree:true, childList:true, characterData:true, attributeFilter:attrs });
   return () => {
     observer.disconnect();
+    stopReading();
     visit(root,true);
     root.lang = sourceLang;
     delete root.dataset.reading;

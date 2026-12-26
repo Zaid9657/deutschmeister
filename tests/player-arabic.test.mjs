@@ -115,3 +115,21 @@ test('in-player route changes without hashchange reset Ana in both directions', 
   assert.equal(render,null);
   assert.deepEqual(seen,['a11','b22','a11','office']);
 });
+
+test('return to one selected course with the teaching language and ignore stale focus', async () => {
+  const { dashboardForCourse: back } = await import('../src/lib/course/anaScene.js');
+  for (const code of ['a11','a12','a21','a22','b11','b12','b21','b22']) {
+    const level = code.slice(0,2)+'.'+code[2];
+    assert.equal(back('','ar','#/learn/'+code+'/02/play','?focus=b2.1'),'/dashboard?level='+level+'&ui=ar');
+    assert.equal(back(level,'en','',''),'/dashboard?level='+level+'&ui=en');
+  }
+  assert.equal(back('','ar','','?focus=invalid'),'/dashboard?ui=ar');
+});
+
+test('Arabic cards, grammar examples, saved goals and feedback leave German answers alone', () => {
+  for (const phrase of ['Examples from the dialogue','More examples','Example:', 'I can understand and write down a telephone number.', 'Correct! The answer is: bin', '«I said it»']) {
+    assert.match(ar(phrase),/\p{Script=Arabic}/u,phrase);
+  }
+  assert.match(ar('Correct! The answer is: bin'),/bin/);
+  assert.equal(ar('Ich bin Studentin.'),'Ich bin Studentin.');
+});

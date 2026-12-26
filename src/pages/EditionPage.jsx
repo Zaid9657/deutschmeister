@@ -1,3 +1,4 @@
+import { dashboardForCourse } from '../lib/course/anaScene.js';
 import PlayerGuide from '../components/course/PlayerGuide.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
@@ -61,6 +62,21 @@ function Player({ id, level, email, onLogin }) {
   const [lessonLang, setLessonLang] = useState(() => lessonStartLang(lang));
   const frameLang = lessonLang === 'de' ? 'de' : reading === 'ar' ? 'ar' : 'en';
   const frame = sayIn(frameLang);
+  const back = dashboardForCourse(level, frameLang, window.location.hash || '', window.location.search);
+  useEffect(() => {
+    const root = node.current;
+    if (status || !root?.querySelectorAll) return;
+    const update = () => {
+      for (const link of root.querySelectorAll('a[href="/dashboard"], a[data-return-to-courses]')) {
+        link.dataset.returnToCourses = '';
+        if (link.getAttribute('href') !== back) link.setAttribute('href',back);
+      }
+    };
+    update();
+    const observer = new MutationObserver(update);
+    observer.observe(root,{subtree:true,childList:true});
+    return () => observer.disconnect();
+  }, [back,status]);
   const site = useRef(lang);
   useEffect(() => {
     const folder = courseFolder(level);
@@ -159,7 +175,7 @@ function Player({ id, level, email, onLogin }) {
   const holds = refused && Boolean(level) && billingVerified !== false && hasFullCourse(level);
   return <div className="min-h-screen bg-paper text-ink">
     <div data-course-frame="" lang={frameLang} dir={frameLang === 'ar' ? 'rtl' : 'ltr'} translate="no" className="mx-auto flex min-h-11 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 text-sm">
-      <a className="inline-flex min-h-11 items-center font-bold text-siegel" href="/dashboard">{frame('← Dashboard', '← Übersicht', '→ لوحتي')}</a>
+      <a className="inline-flex min-h-11 items-center font-bold text-siegel" href={back}>{frame('← My courses', '← Meine Kurse', '→ دوراتي')}</a>
       {level && !refused && <a className="inline-flex min-h-11 items-center font-bold text-siegel" href={'#/learn/' + level.replace('.', '') + '/00/plan'}>{level.toUpperCase()}{' '}{frame('· Course plan', '· Kursplan', '· خطة الدورة')}</a>}
       <span role="status" className="text-graphite">{save && frame(...SAVE[save])}</span>
     </div>
