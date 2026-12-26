@@ -24,12 +24,10 @@ import { join } from 'node:path';
 // to live in this file was invented — see rule 2 in src/data/marketing.js.
 import {
   FOUNDER_LINE_EN,
-  GRAMMAR_TOPIC_COUNT,
   READING_LESSON_COUNT,
   READING_LESSON_COUNTS_BY_LEVEL,
   LEVEL_COUNT,
   TRIAL_SPEAKING_SESSIONS,
-  FREE_LEKTION_LABEL,
   FREE_LEVEL_LABEL,
   PODCAST_LEVELS,
   TRIAL_DAYS,
@@ -43,6 +41,12 @@ import { SEO_ROUTES, fullTitle } from '../src/data/seoRoutes.js';
 import { ORG_REF, ORGANIZATION_FULL } from '../src/data/organization.js';
 import { FAQ_CATEGORIES, faqAnchor, faqPageJsonLd } from '../src/data/faqContent.js';
 import { practiceAbout } from '../src/data/practiceAbout.js';
+import { ABOUT } from '../src/data/aboutPage.js';
+import {
+  levelTestFacts, levelTestSteps, LEVEL_TEST_EYEBROW, LEVEL_TEST_FAQS, LEVEL_TEST_LEAD,
+  LEVEL_TEST_QUIZ_DESCRIPTION, LEVEL_TEST_RESULT, LEVEL_TEST_TIP, LEVEL_TEST_TITLE,
+} from '../src/data/levelTestPage.js';
+import { FREE_COURSE_HREF } from '../src/data/offers.js';
 
 const head = (route) => {
   const e = SEO_ROUTES[route];
@@ -131,11 +135,11 @@ const H_SECTION = 'font-display text-[1.5625rem] font-semibold leading-tight tra
 // The section role at its mobile step — for sub-sections inside a page.
 const H_SUB = 'font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] text-ink';
 const H_CARD = 'font-display text-[1.0625rem] font-semibold leading-snug tracking-[-0.005em] text-ink sm:text-[1.125rem]';
-const EYEBROW = 'font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em]';
+const EYEBROW = 'text-[0.75rem] font-extrabold uppercase tracking-[0.025em]';
 const LEAD = 'text-[1.0625rem] leading-relaxed text-graphite sm:text-[1.1875rem]';
 const BODY = 'text-[0.9375rem] leading-relaxed text-graphite sm:text-base';
 const SMALL = 'text-[0.875rem] leading-relaxed text-graphite';
-const DATA_NOTE = 'font-data text-[0.8125rem] text-graphite';
+const DATA_NOTE = 'text-[0.875rem] text-graphite';
 
 // Cards: pressable things rest raised, reference material stays flat (rule 3).
 const CARD_FLAT = 'rounded-clay border border-rule bg-white';
@@ -145,9 +149,9 @@ const CARD_RAISED = 'rounded-clay border border-rule bg-white shadow-raise';
 // Buttons: one interactive colour (rule 2). The press/hover halves of the
 // playbook string are dropped — this markup is gone the moment React mounts,
 // and a hover state on a placeholder is a promise it cannot keep.
-const BTN = 'inline-flex items-center justify-center gap-2 rounded-clay px-7 py-3.5 text-base font-bold';
-const BTN_PRIMARY = `${BTN} bg-siegel text-white shadow-raise-siegel`;
-const BTN_SECONDARY = `${BTN} border border-rule bg-white text-ink shadow-raise`;
+const BTN = 'inline-flex items-center justify-center gap-2 rounded-pill min-h-11 px-7 py-3.5 text-base font-extrabold leading-tight';
+const BTN_PRIMARY = `${BTN} bg-siegel text-white`;
+const BTN_SECONDARY = `${BTN} border border-rule bg-white text-ink`;
 
 const CHIP = `inline-flex items-center rounded-pill px-2.5 py-1 ${EYEBROW} font-bold`;
 const CHIP_LABEL = `${CHIP} bg-siegel-wash text-siegel-deep`;
@@ -188,13 +192,6 @@ const readingCards = Object.entries(READING_LESSON_COUNTS_BY_LEVEL).map(([lvl, c
 // FAQ content is defined once and used for BOTH the FAQPage JSON-LD and the
 // visible <section> injected into #root — Google requires that structured-data
 // questions/answers are visible on the page, so the two must never diverge.
-const LEVEL_TEST_FAQS = [
-  { q: 'How long does the German level test take?', a: 'The complete test takes approximately 15-20 minutes, including written, listening, and speaking sections.' },
-  { q: 'Is the German level test free?', a: "Yes, the German level test is completely free. You'll receive instant results showing your CEFR level from A1 to B2." },
-  { q: 'What does the German level test include?', a: 'The test includes three sections: written comprehension (grammar and vocabulary), listening comprehension with recorded dialogues, and speaking assessment with AI feedback.' },
-  { q: 'What CEFR levels does the test cover?', a: 'The test assesses levels from complete beginner (A1) to upper intermediate (B2), following the Common European Framework of Reference for Languages.' },
-];
-
 const PODCAST_FAQS = [
   { q: 'What level are the German podcasts?', a: `The published episodes run from ${PODCAST_LEVELS[0]} to ${PODCAST_LEVELS.at(-1)}. Each episode is labeled with its CEFR level so you can find content that matches your skills.` },
   { q: 'Are the German podcasts free?', a: `${FREE_LEVEL_LABEL} podcasts are free without an account. The ${TRIAL_DAYS}-day trial is for AI practice only. Higher levels need access through a course covering that level, a school seat or a qualifying existing subscription.` },
@@ -265,6 +262,9 @@ const aboutSection = (page) => {
   </section>`;
 };
 
+/** A link of the About page as a button; the second look unless told otherwise. */
+const aboutLink = (key, look = BTN_SECONDARY) => `<a href="${ABOUT.actions[key].href}" class="${look}">${esc(ABOUT.actions[key].en)}</a>`;
+
 const xrayExamples = [
   'Die Mutter gibt dem Kind einen Apfel.',
   'Wegen des Wetters bleiben wir heute zu Hause.',
@@ -324,7 +324,7 @@ const ROUTES = [
         '@context': 'https://schema.org',
         '@type': 'Quiz',
         name: 'German CEFR Level Test',
-        description: 'Free online German proficiency test covering reading, listening, and speaking. Discover your level from A1 to B2.',
+        description: LEVEL_TEST_QUIZ_DESCRIPTION,
         educationalLevel: ['A1', 'A2', 'B1', 'B2'],
         learningResourceType: 'Assessment',
         inLanguage: ['en', 'de'],
@@ -344,48 +344,40 @@ const ROUTES = [
     // The static twin of src/components/LevelTest/LevelTestLanding.jsx — same
     // rhythm and the same depth reading (the three steps are what you are about
     // to DO, so they rest on accent edges; "what you'll receive" is reference
-    // material and stays flat; the pro tip is a caution and says so in words as
-    // well as colour), minus everything that needs JS to become visible.
+    // material and stays flat), minus everything that needs JS. Its words are the page's: src/data/levelTestPage.js.
     content: `
 <div class="min-h-screen bg-paper"><div class="mx-auto max-w-2xl px-4 pt-24 pb-16">
   <div class="text-center">
-    <div class="${CHIP_LABEL}">Free Assessment</div>
-    <h1 class="mt-3 ${H_PAGE}">Discover Your German Level</h1>
-    <p class="mx-auto mt-4 max-w-prose ${LEAD}">Get a suggested starting point for practice, with a breakdown of the skills you tried.</p>
+    <div class="${CHIP_LABEL}">${LEVEL_TEST_EYEBROW}</div>
+    <h1 class="mt-3 ${H_PAGE}">${LEVEL_TEST_TITLE}</h1>
   </div>
-  <div class="mt-8 text-center">
-    <p class="${BTN_PRIMARY}">Start the Test</p>
-    <p class="mt-4 font-data text-[0.75rem] text-graphite">No account required • Results are instant • 100% free</p>
+  <div class="mt-5 text-center">
+    <p class="${BTN_PRIMARY}">Start the test</p>
+    <p class="mx-auto mt-4 max-w-md ${BODY}">${LEVEL_TEST_LEAD}</p>
   </div>
   <aside class="mt-7 rounded-xl border border-rule bg-white p-5" aria-label="Placement question demonstration" data-placement-preview>
-    <p class="font-data text-xs font-bold uppercase tracking-widest text-siegel-deep">Sample question · from the real test bank</p>
-    <p class="mt-3 font-display text-2xl" lang="de">${PLACEMENT_PREVIEW.question}</p>
-    <ul class="mt-4 flex flex-wrap gap-2" aria-label="Example options">${PLACEMENT_PREVIEW.options.map((option) => `<li class="rounded-lg border border-rule bg-paper px-3 py-2" lang="de">${option}</li>`).join('')}</ul>
-    <details class="mt-4 border-t border-rule pt-3"><summary class="cursor-pointer py-2 font-bold text-siegel-deep">Show the answer and explanation</summary><p class="mt-2 ${SMALL}"><strong lang="de">${PLACEMENT_PREVIEW.answer}</strong> — ${PLACEMENT_PREVIEW.explanation}</p></details>
-    <p class="mt-3 ${SMALL}">Demonstration only. Your test draws its own questions. The suggested level is a starting point for practice, not a certificate.</p>
+    <h2 class="text-[0.9375rem] font-extrabold text-siegel-deep">Try one question</h2>
+    <p class="mt-2 font-display text-2xl" lang="de">${PLACEMENT_PREVIEW.question}</p>
+    <ul class="mt-4 flex flex-wrap gap-2" aria-label="Example options">${PLACEMENT_PREVIEW.options.map((option) => `<li class="flex min-h-11 items-center rounded-lg border border-rule bg-paper px-3.5 py-2 font-bold" lang="de">${option}</li>`).join('')}</ul>
+    <details class="mt-4 border-t border-rule pt-3"><summary class="cursor-pointer text-[0.9375rem] font-bold text-siegel-deep">Show the answer</summary><p class="mt-2 ${BODY}"><strong lang="de">${PLACEMENT_PREVIEW.answer}</strong>. ${PLACEMENT_PREVIEW.explanation}</p></details>
+    <p class="mt-3 ${SMALL}">This one does not count. Your test draws its own questions. The suggested level is a starting point for practice, not a certificate.</p>
   </aside>
-  <div class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
-    <div class="${CARD_SUNK} px-4 py-3 text-center"><div><span class="block font-display text-[1.125rem] font-semibold leading-tight text-ink">15-20</span> <span class="block ${EYEBROW} text-graphite">Minutes</span></div></div>
-    <div class="${CARD_SUNK} px-4 py-3 text-center"><div><span class="block font-display text-[1.125rem] font-semibold leading-tight text-ink">3</span> <span class="block ${EYEBROW} text-graphite">Sections</span></div></div>
-    <div class="${CARD_SUNK} px-4 py-3 text-center"><div><span class="block font-display text-[1.125rem] font-semibold leading-tight text-ink">A1-B2</span> <span class="block ${EYEBROW} text-graphite">Levels</span></div></div>
+  <div class="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
+${levelTestFacts().map(({ value, label }) => `    <div class="${CARD_SUNK} px-4 py-3 text-center"><span class="block font-display text-[1.125rem] font-semibold leading-tight text-ink">${value}</span> <span class="block text-[0.8125rem] font-bold text-graphite">${label}</span></div>`).join('\n')}
   </div>
-  <div class="mt-12">
+  <div class="mt-10">
     <h2 class="text-center ${H_SECTION}">How it works</h2>
     <div class="mt-5 flex flex-col gap-3">
-      <div class="rounded-clay border border-rule bg-white p-4  flex flex-wrap items-center gap-3 sm:flex-nowrap sm:gap-4"><div class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-pill bg-accent-limette-wash font-data text-[0.8125rem] font-bold text-accent-limette-ink">1</div><div class="min-w-0 flex-1"><h3 class="${H_CARD}">Written Test</h3><p class="mt-1 ${SMALL}">40 multiple choice questions on grammar, vocabulary &amp; reading</p></div><div class="ml-auto flex-shrink-0 ${CHIP_QUIET}">~12 min</div></div>
-      <div class="rounded-clay border border-rule bg-white p-4  flex flex-wrap items-center gap-3 sm:flex-nowrap sm:gap-4"><div class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-pill bg-accent-aprikose-wash font-data text-[0.8125rem] font-bold text-accent-aprikose-ink">2</div><div class="min-w-0 flex-1"><h3 class="${H_CARD}">Listening</h3><p class="mt-1 ${SMALL}">Audio exercises with comprehension questions at your level</p></div><div class="ml-auto flex-shrink-0 ${CHIP_QUIET}">~5 min</div></div>
-      <div class="rounded-clay border border-rule bg-white p-4  flex flex-wrap items-center gap-3 sm:flex-nowrap sm:gap-4"><div class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-pill bg-accent-himbeer-wash font-data text-[0.8125rem] font-bold text-accent-himbeer-ink">3</div><div class="min-w-0 flex-1"><h3 class="${H_CARD}">Speaking</h3><p class="mt-1 ${SMALL}">Short AI conversation to assess your speaking skills</p></div><div class="ml-auto flex-shrink-0 ${CHIP_QUIET}">~3 min</div></div>
+${levelTestSteps().map(({ title, body, time }, i) => `      <div class="rounded-clay border border-rule bg-white p-4 flex items-start gap-3 sm:items-center sm:gap-4"><div class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-pill bg-siegel-wash text-[0.875rem] font-bold text-siegel">${i + 1}</div><div class="flex min-w-0 flex-1 flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4"><div class="min-w-0 flex-1"><h3 class="${H_CARD}">${title}</h3><p class="mt-1 ${BODY}">${body}</p></div><div class="flex-shrink-0 ${CHIP_QUIET}">${time}</div></div></div>`).join('\n')}
     </div>
   </div>
-  <div class="mt-12">
-    <h2 class="text-center ${H_SECTION}">What you'll receive</h2>
+  <div class="mt-10">
+    <h2 class="text-center ${H_SECTION}">What you see at the end</h2>
     <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-      <div class="${CARD_FLAT} p-4 text-left sm:text-center"><div><strong class="block text-[0.9375rem] font-bold leading-tight text-ink">Your CEFR Level</strong> <span class="mt-1 block text-[0.8125rem] leading-snug text-graphite">A suggested starting point from A1.1 to B2.2</span></div></div>
-      <div class="${CARD_FLAT} p-4 text-left sm:text-center"><div><strong class="block text-[0.9375rem] font-bold leading-tight text-ink">Skill Breakdown</strong> <span class="mt-1 block text-[0.8125rem] leading-snug text-graphite">See strengths &amp; weaknesses</span></div></div>
-      <div class="${CARD_FLAT} p-4 text-left sm:text-center"><div><strong class="block text-[0.9375rem] font-bold leading-tight text-ink">Personalized Path</strong> <span class="mt-1 block text-[0.8125rem] leading-snug text-graphite">Topics to focus on first</span></div></div>
+${LEVEL_TEST_RESULT.map(({ title, body }) => `      <div class="${CARD_FLAT} p-4 text-start sm:text-center"><strong class="block text-[0.9375rem] font-bold leading-tight text-ink">${title}</strong> <span class="mt-1 block text-[0.875rem] leading-snug text-graphite">${body}</span></div>`).join('\n')}
     </div>
   </div>
-  <div class="mt-8 rounded-clay border border-rule border-l-4 border-l-accent-aprikose bg-accent-aprikose-wash p-4"><div class="text-[0.9375rem] leading-relaxed text-accent-aprikose-ink"><strong>Tip:</strong> Answer honestly and skip questions you're unsure about. This helps us place you accurately — guessing can lead to content that's too difficult.</div></div>
+  <div class="mt-8 ${CARD_SUNK} p-4"><p class="${BODY}">${LEVEL_TEST_TIP}</p></div>
 
 ${faqSection(LEVEL_TEST_FAQS)}
 </div></div>`,
@@ -594,7 +586,7 @@ ${faqSection(PODCAST_FAQS)}
     <p class="mx-auto mt-4 max-w-xl ${LEAD}">Clear answers about learning, speaking practice, exams, pricing, and privacy.</p>
   </div>
   <nav class="mb-8 flex flex-wrap gap-2" aria-label="Question categories">${FAQ_CATEGORIES.map((cat, i) => `<a href="#faq-category-${i}" class="rounded-pill border border-rule px-4 py-2 text-sm font-bold text-siegel-deep">${cat.title} (${cat.items.length})</a>`).join('')}</nav>
-  <p class="mb-8 ${SMALL}">Choosing a course? <a href="/courses/" class="font-bold text-siegel-deep underline">See the levels and what is available.</a></p>
+  <p class="mb-8 ${SMALL}">Choosing a course? <a href="/courses/" class="font-bold text-siegel-deep underline">See all courses with their prices.</a></p>
   <div class="flex flex-col gap-12">${FAQ_CATEGORIES.map((cat, catIdx) => `
     <section id="faq-category-${catIdx}" class="scroll-mt-24">
       <h2 class="${H_SUB}">${cat.title}</h2>
@@ -607,14 +599,13 @@ ${faqSection(PODCAST_FAQS)}
     </section>`).join('')}
   </div>
   <div class="mt-16 text-center">
-    <p class="mb-6 ${BODY}">Still have questions? Start with Lektion 1 of A1.1. It is free.</p>
-    <a href="/signup" class="${BTN_PRIMARY}">Start for free</a>
+    <p class="mb-6 ${BODY}">The quickest answer is the first lesson. It is free, and you need no account.</p>
+    <a href="${FREE_COURSE_HREF}/l/1" class="${BTN_PRIMARY}">Try lesson 1 free</a>
   </div>
 </div></div>`,
   },
   {
-    // Mirrored from src/pages/UeberUnsPage.jsx — keep in sync. The site's one
-    // E-E-A-T page (founder, team, mission) was invisible to crawlers.
+    // The site's one page about the team; without this copy it is invisible to crawlers.
     path: '/ueber-uns',
     dir: 'ueber-uns',
     module: 'src/pages/UeberUnsPage.jsx',
@@ -634,69 +625,45 @@ ${faqSection(PODCAST_FAQS)}
         ],
       },
     ],
+    // The words are src/data/aboutPage.js, the same module the page renders; only the team's sentence is
+    // written by both sides from marketing.js.
     content: `
 <div class="min-h-screen bg-paper">
-  <section class="pt-24 pb-10"><div class="mx-auto max-w-3xl px-4 text-center sm:px-6">
-    <h1 class="${H_HERO}">Learning German should not feel like a nightmare.</h1>
-    <p class="mx-auto mt-6 mb-10 max-w-2xl ${LEAD}">${FOUNDER_LINE_EN}</p>
-    <p class="my-6 flex flex-wrap justify-center gap-3"><a href="/course/a1.1" class="${BTN_PRIMARY}">Try A1.1 Lektion 1 free</a><a href="/courses/a1-2/" class="${BTN_PRIMARY}">Inspect the A1.2 course</a></p>
-    <ul class="flex list-none flex-wrap justify-center gap-3">
-      <li class="inline-flex items-center rounded-pill border border-rule bg-white px-4 py-2 text-[0.875rem] font-bold text-ink shadow-raise">Built from experience</li>
-      <li class="inline-flex items-center rounded-pill border border-rule bg-white px-4 py-2 text-[0.875rem] font-bold text-ink shadow-raise">Built for serious learners</li>
-      <li class="inline-flex items-center rounded-pill border border-rule bg-white px-4 py-2 text-[0.875rem] font-bold text-ink shadow-raise">Optional analytics only with consent</li>
+  <section class="px-4 pb-10 pt-24 text-center sm:px-6"><div class="mx-auto max-w-3xl">
+    <h1 class="${H_HERO}">${esc(ABOUT.title.en)}</h1>
+    <p class="mx-auto mt-5 max-w-2xl ${LEAD}">${FOUNDER_LINE_EN}</p>
+    <p class="mt-7 flex flex-wrap justify-center gap-3">${aboutLink('free', BTN_PRIMARY)}${aboutLink('courses')}</p>
+  </div></section>
+  <div class="mx-auto max-w-4xl px-4 pb-12 sm:px-6"><dl class="grid gap-px overflow-hidden rounded-xl border border-rule bg-rule sm:grid-cols-3" aria-label="${esc(ABOUT.factsLabel.en)}">${ABOUT.facts.map((fact) => `
+    <div class="flex items-baseline gap-3 bg-white px-5 py-4 sm:block sm:p-5"><dt class="font-display text-[2rem] font-semibold leading-none text-siegel-deep">${esc(fact.figure)}</dt><dd class="text-[0.9375rem] text-graphite sm:mt-2">${esc(fact.en)}</dd></div>`).join('')}
+  </dl></div>
+  <section class="border-y border-nacht-rule bg-nacht py-12 text-nacht-text"><div class="mx-auto max-w-4xl px-4 sm:px-6"><div class="max-w-2xl">
+    <h2 class="${H_SECTION}">${esc(ABOUT.why.title.en)}</h2>
+    <div class="mt-5 space-y-4 text-[1rem] leading-relaxed text-nacht-muted sm:text-[1.0625rem]">${ABOUT.why.body.map((text) => `
+      <p>${esc(text.en)}</p>`).join('')}
+    </div>
+  </div></div></section>
+  <section class="py-12"><div class="mx-auto max-w-4xl px-4 sm:px-6">
+    <h2 class="${H_SECTION}">${esc(ABOUT.what.title.en)}</h2>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2">${ABOUT.what.items.map((item) => `
+      <div class="${CARD_FLAT} p-5 sm:p-6"><h3 class="font-display text-[1.25rem] font-semibold leading-snug text-ink">${esc(item.title.en)}</h3><p class="mt-2 text-[1rem] leading-relaxed text-graphite">${esc(item.body.en)}</p></div>`).join('')}
+    </div>
+  </div></section>
+  <section class="border-y border-rule bg-white py-12"><div class="mx-auto grid max-w-4xl gap-10 px-4 sm:grid-cols-2 sm:px-6">
+    <div><h2 class="${H_SECTION}">${esc(ABOUT.pay.title.en)}</h2><p class="mt-4 text-[1rem] leading-relaxed text-graphite">${esc(ABOUT.pay.body.en)}</p><p class="mt-5">${aboutLink('prices')}</p></div>
+    <div><h2 class="${H_SECTION}">${esc(ABOUT.contact.title.en)}</h2><p class="mt-4 text-[1rem] leading-relaxed text-graphite">${esc(ABOUT.contact.body.en)}</p><p class="mt-5 flex flex-wrap gap-3">${aboutLink('help')}${aboutLink('story')}</p></div>
+  </div></section>
+  <section class="py-12"><div class="mx-auto max-w-4xl px-4 sm:px-6"><div class="max-w-2xl">
+    <h2 class="${H_SECTION}">${esc(ABOUT.honesty.title.en)}</h2>
+    <ul class="mt-5 space-y-3">${ABOUT.honesty.items.map((text) => `
+      <li class="border-s-2 border-siegel ps-4 text-[1rem] leading-relaxed text-graphite">${esc(text.en)}</li>`).join('')}
     </ul>
-  </div></section>
-  <dl class="mx-auto grid max-w-4xl gap-3 px-5 py-8 sm:grid-cols-3" aria-label="Inspect the product">
-    <div class="${CARD_FLAT} p-5"><dt class="font-data text-2xl">${GRAMMAR_TOPIC_COUNT}</dt><dd>Public grammar topics to inspect</dd></div>
-    <div class="${CARD_FLAT} p-5"><dt class="font-data text-2xl">${LEVEL_COUNT}</dt><dd>Practice levels, with guided courses built in order</dd></div>
-    <div class="${CARD_FLAT} p-5"><dt class="font-data text-2xl">${FREE_LEVEL_LABEL}</dt><dd>${FREE_LEKTION_LABEL} free · no account needed</dd></div>
-  </dl>
-  <section class="border-y border-rule bg-white py-20"><div class="mx-auto max-w-2xl px-4 sm:px-6">
-    <h2 class="${H_SECTION}">Who is behind DeutschMeister</h2>
-    <div class="mt-6 flex flex-col gap-4 ${BODY}">
-      <p>The learning path begins with A1.1, and its first Lektion is free. A1.2 is the next guided course; later courses follow level by level.</p>
-      <p>Inspect a real task before creating an account. Course demonstrations show their source and distinguish automatic form checks from AI feedback.</p>
-      <p class="font-bold text-ink">DeutschMeister brings that learning path to everyday conversations, work and exams.</p>
-    </div>
-  </div></section>
-  <section class="bg-paper-sunk py-20"><div class="mx-auto max-w-2xl px-4 sm:px-6">
-    <h2 class="${H_SECTION}">How we handle factual claims</h2>
-    <div class="mt-6 flex flex-col gap-4 ${BODY}">
-      <p>Exam facts carry a visible review date and their sources on the page itself. If an exam provider changes something, you can see when we last checked it.</p>
-      <p>Every published content count is measured against the product data rather than estimated. If we have not measured it, we do not publish a number.</p>
-      <p>We do not invent reviews. Testimonials will appear only after real learners provide them and give permission for publication.</p>
-    </div>
-  </div></section>
-  <section class="py-20"><div class="mx-auto max-w-4xl px-4 sm:px-6">
-    <h2 class="text-center ${H_SECTION}">What makes DeutschMeister different</h2>
-    <div class="mt-12 grid gap-6 sm:grid-cols-3">
-      <div class="${CARD_FLAT} p-6"><h3 class="${H_CARD}">Real speaking, not just clicking</h3><p class="mt-2 ${SMALL}">Practice complete responses and receive AI feedback on grammar, vocabulary and clarity—not only multiple-choice drills.</p></div>
-      <div class="${CARD_FLAT} p-6"><h3 class="${H_CARD}">Grammar that makes sense</h3><p class="mt-2 ${SMALL}">Sentence X-Ray breaks down real sentences so you can understand why the language works, not only what the answer is.</p></div>
-      <div class="${CARD_FLAT} p-6"><h3 class="${H_CARD}">Built from experience</h3><p class="mt-2 ${SMALL}">${FOUNDER_LINE_EN}</p></div>
-    </div>
-  </div></section>
-  <section class="bg-ink py-20"><div class="mx-auto max-w-2xl px-4 text-center sm:px-6">
-    <h2 class="font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] text-white sm:text-[2.125rem]">Our mission</h2>
-    <p class="mt-6 text-[1.0625rem] leading-relaxed text-rule sm:text-[1.1875rem]">To give people who genuinely need German—migrants, doctors, nurses, students, and professionals—focused tools for being understood in real life, at work, and in exams.</p>
-  </div></section>
-  <section class="py-20"><div class="mx-auto max-w-2xl px-4 sm:px-6">
-    <h2 class="text-center ${H_SECTION}">What comes next</h2>
-    <ul class="mt-8 flex list-none flex-col gap-4">
-      <li class="${CARD_FLAT} p-4 text-[0.9375rem] font-bold text-ink">More guided courses in level order</li>
-      <li class="${CARD_FLAT} p-4 text-[0.9375rem] font-bold text-ink">Exam preparation after each complete level</li>
-      <li class="${CARD_FLAT} p-4 text-[0.9375rem] font-bold text-ink">Clear availability information as each course is ready</li>
-    </ul>
-  </div></section>
-  <section class="border-y border-rule bg-white py-20"><div class="mx-auto max-w-2xl px-4 text-center sm:px-6">
-    <h2 class="${H_SECTION}">Real stories start with permission</h2>
-    <p class="mx-auto mt-4 max-w-xl ${BODY}">Used DeutschMeister? Tell us what helped and what should improve. Submissions are reviewed, verified where possible, and never published automatically.</p>
-    <p class="mt-7"><a href="/share-your-story/" class="${BTN} border border-rule bg-white text-ink shadow-raise">Share your experience</a></p>
-  </div></section>
-  <section class="bg-ink py-24"><div class="mx-auto max-w-3xl px-4 text-center sm:px-6">
-    <h2 class="font-display text-[2.125rem] font-semibold leading-[1.05] tracking-[-0.022em] text-white sm:text-[3rem]">Ready to begin?</h2>
-    <p class="mt-8 flex flex-wrap justify-center gap-4"><a href="/signup" class="${BTN} bg-white text-ink shadow-raise">Start for free</a>
-    <a href="/pricing/" class="${BTN} border border-white/40 text-white">View pricing</a></p>
-  </div></section>
+    <h2 class="${H_SECTION} mt-12">${esc(ABOUT.sister.title.en)}</h2><p class="mt-3 text-[1rem] leading-relaxed text-graphite">${esc(ABOUT.sister.body.en)}</p><p class="mt-5">${aboutLink('sister')}</p>
+  </div></div></section>
+  <section class="border-t border-rule bg-white px-4 py-14 text-center sm:px-6">
+    <h2 class="${H_SECTION}">${esc(ABOUT.start.title.en)}</h2>
+    <p class="mt-6">${aboutLink('free', BTN_PRIMARY)}</p>
+  </section>
 </div>`,
   },
 ];
