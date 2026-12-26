@@ -45,6 +45,7 @@ export default function StageShell({
   onPrimary,
   primaryDisabled = false,
   primaryFirst = false,
+  deferHelp = false,
   primaryVariant = 'primary',
   secondary = null,
   variant = null,
@@ -93,11 +94,11 @@ export default function StageShell({
         )}
         {/* The meaning of the first task stands open in Arabic, as it does in English (2026-12-26). */}
         {lead && <p className="mt-2 text-[0.9375rem] leading-relaxed text-graphite">{lead}</p>}
-        <CommandHelp stage={stage} />
+        {!deferHelp && <CommandHelp stage={stage} />}
       </header>
 
       {primaryFirst && actions}
-      <div className="flex-1">{children}</div>
+      <div className="flex-1">{children}{deferHelp && <CommandHelp stage={stage} />}</div>
 
       {!primaryFirst && actions}
     </section>

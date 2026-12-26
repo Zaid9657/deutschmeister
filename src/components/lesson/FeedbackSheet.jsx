@@ -66,7 +66,7 @@ const TONE = {
  * `@media (prefers-reduced-motion: reduce)` gate and the `motion-reduce:`
  * class here as a second line of defence (src/lib/motion.js's own pattern).
  */
-export default function FeedbackSheet({ result, expected, hint, hintAr = null, explanation, otherExplanation, onExplain, explainNote = null, onContinue, primaryLabel, revealed, hintOnly = false, showAnswer = false }) {
+export default function FeedbackSheet({ result, expected, hint, hintAr = null, explanation, otherExplanation, onExplain, explainNote = null, onContinue, primaryLabel, revealed, hintOnly = false, showAnswer = false, arrival = false }) {
   const [lang] = useLessonLang();
   const continueRef = useRef(null);
   // The Check button unmounts the moment it is pressed, which dropped keyboard focus to <body>.
@@ -79,8 +79,13 @@ export default function FeedbackSheet({ result, expected, hint, hintAr = null, e
   // A clue written in Arabic is shown as it stands; every other line comes from the page's translation.
   const arabicHint = hintAr && typeof window !== 'undefined' && window.dmReviewLanguage === 'ar' ? hintAr : null;
   const tone = result ? (revealed ? TONE.revealed : (TONE[result] || TONE[RESULT.WRONG])) : null;
+  const verdictLabel = tone && (arrival && hintOnly && (hint || arabicHint) && lang !== 'de'
+    ? typeof window !== 'undefined' && window.dmReviewLanguage === 'ar'
+      ? 'جرّب مرة أخرى مع هذا التلميح.'
+      : 'Try once more with this clue.'
+    : t(hintOnly ? 'otter.retry' : tone.key, lang));
   const announcement = tone
-    ? [t(hintOnly ? 'otter.retry' : tone.key, lang), !hintOnly && (result !== RESULT.CORRECT || showAnswer) && expected ? `${t('feedback.correctIs', lang)} ${expected}` : '', arabicHint ? '' : hint || ''].filter(Boolean).join(' ')
+    ? [verdictLabel, !hintOnly && (result !== RESULT.CORRECT || showAnswer) && expected ? `${t('feedback.correctIs', lang)} ${expected}` : '', arabicHint ? '' : hint || ''].filter(Boolean).join(' ')
     : '';
   return (
     <>
@@ -100,7 +105,7 @@ export default function FeedbackSheet({ result, expected, hint, hintAr = null, e
           <div className="mx-auto max-w-2xl">
             <p className="flex items-center gap-2 font-bold">
               <tone.Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-              {t(hintOnly ? 'otter.retry' : tone.key, lang)}
+              {verdictLabel}
             </p>
             {!hintOnly && (result !== RESULT.CORRECT || showAnswer) && expected && (
               <p className="mt-2 text-[0.9375rem]">

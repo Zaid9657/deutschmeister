@@ -6,7 +6,7 @@ import { guidedFeedback, feedbackReason } from '../../lib/lesson/guidedFeedback.
 import { t } from '../../lib/lesson/strings.js';
 
 /** Scene, sound and reading share the same choice grader and optional repair turn. */
-export default function CheckedChoice({ item, lang, onResult, onNext, hintFirst = false, translations = null, locked: waits = false, lockedNote = null, startsHere = false }) {
+export default function CheckedChoice({ item, lang, onResult, onNext, hintFirst = false, translations = null, replay = null, locked: waits = false, lockedNote = null, startsHere = false }) {
   const arabic = typeof window !== 'undefined' && window.dmReviewLanguage === 'ar';
   const [answer, setAnswer] = useState(null);
   const [verdict, setVerdict] = useState(null);
@@ -32,7 +32,7 @@ export default function CheckedChoice({ item, lang, onResult, onNext, hintFirst 
       {locked && lockedNote && <p className="mt-2 text-sm font-bold text-ink">{lockedNote}</p>}
       <fieldset aria-labelledby={`${item.id}-prompt`} className={`mt-4 space-y-3 ${locked ? 'opacity-60' : ''}`} disabled={!!verdict || locked}>
         {item.options.map((option) => (
-          <label key={option} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-rule bg-white p-4 text-sm">
+          <label key={option} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border p-4 text-sm ${replay && answer === option ? 'border-siegel bg-siegel-wash font-bold text-ink' : 'border-rule bg-white'}`}>
             <input type="radio" name={item.id} value={option} checked={answer === option} onChange={() => setAnswer(option)} className="h-4 w-4 accent-siegel" />
             <span lang={shown === item.options ? item.optionsLang : 'de'}>{label(option)}</span>
           </label>
@@ -47,6 +47,7 @@ export default function CheckedChoice({ item, lang, onResult, onNext, hintFirst 
         {verdict && !verdict.hintOnly && <p className="mt-1 text-sm text-graphite">{arabic && item.pair
           ? <><span lang="de">{item.pair.de}</span> – <span>{item.pair.en}</span></>
           : <>{label(item.answer)} · {feedbackReason(item, lang)}</>}</p>}
+        {replay && verdict?.hintOnly && <div className="mt-3">{replay}</div>}
         <Button className={`w-full ${verdict ? 'mt-3' : ''}`} disabled={!answer || locked} onClick={verdict?.hintOnly ? retry : verdict ? onNext : check}>{t(verdict?.hintOnly ? 'action.again' : verdict ? 'action.next' : 'action.check', lang)}</Button>
       </div>
     </div>

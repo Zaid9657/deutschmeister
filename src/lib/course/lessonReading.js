@@ -27,7 +27,23 @@ export function lessonReading(root) {
     }
   }
   const ar = /[\u0621-\u064a]/;
+  // Fold secondary instructions only when the activity already has an Arabic cue.
+  // Respect a manual re-open. Do not collapse rule, error or answer panels.
+  const seenHelp = new WeakSet();
   function sync() {
+    for (const help of root.querySelectorAll('details[data-ar-help]')) {
+      if (seenHelp.has(help) || help.hasAttribute('data-local-feedback')) continue;
+      const label = help.querySelector(':scope > summary')?.textContent?.trim();
+      if (label !== 'تعليمات النشاط بالعربية') continue;
+      const group = help.parentElement?.parentElement;
+      const hasCue = Array.from(group?.querySelectorAll('p,h1,h2') || []).some(el =>
+        !el.closest('details') && !el.hidden && ar.test(el.textContent) &&
+        el.textContent.trim().length > 14 && !el.matches('[data-ana-hint]'));
+      if (hasCue && help.open) {
+        help.open = false;
+        seenHelp.add(help);
+      }
+    }
     pairOptions();
     for (const control of panels) if (!root.contains(control)) panels.delete(control);
     for (const detail of feedback) if (!root.contains(detail)) feedback.delete(detail);

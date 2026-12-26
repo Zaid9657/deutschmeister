@@ -82,6 +82,7 @@ export default function PracticeItem({ item, index, total, onResult, onNext, lev
   const checkOpts = useMemo(() => checkOptionsFor(item), [item]);
   const tip = !hintFirst && !state ? tipFor(item.hint, lang) : null;
   const answer = typed ? value : picked;
+  const arrival = lektionId === 'a1.1-l01';
   const canSubmit = String(answer || '').trim().length > 0;
 
   const submit = () => {
@@ -125,7 +126,7 @@ export default function PracticeItem({ item, index, total, onResult, onNext, lev
 
   return (
     <div className={state ? 'pb-36 sm:pb-0' : ''}>
-      <CommandHelp stage={{ kind: 'practice', items: [item] }} />
+      {!arrival && <CommandHelp stage={{ kind: 'practice', items: [item] }} />}
       <FeedbackArabicHelp keys={state?.reason === 'number-form' ? ['practice.numberFormHint'] : []} />
       <h2 className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel-deep">
         {partEyebrow(part, t(eyebrowKey, lang, { n: index + 1, total }), lang)}
@@ -173,6 +174,7 @@ export default function PracticeItem({ item, index, total, onResult, onNext, lev
               type="text"
               value={value}
               disabled={!!state}
+              dir={arrival ? 'ltr' : undefined}
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}
@@ -213,7 +215,9 @@ export default function PracticeItem({ item, index, total, onResult, onNext, lev
         </div>
       )}
 
+      {arrival && !state && <CommandHelp stage={{ kind: 'practice', items: [item] }} />}
       <FeedbackSheet
+        arrival={arrival}
         hintOnly={state?.hintOnly}
         showAnswer={state?.showAnswer}
         result={state && state.result}

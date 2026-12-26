@@ -4,9 +4,6 @@
 .ana-turn>button{width:calc(100% - 100px)}
 .ana-turn img{border-radius:50%;background:#ffe5ac;object-fit:cover;height:44px}
 .ana-language{position:absolute;top:6px;inset-inline-end:7px;background:white;font-size:14px}
-.ana-card{border-top:1px solid #c3e1d7;padding:16px 20px;display:grid;gap:10px;justify-items:start;text-align:start}
-.ana-card [lang=de]{font-size:1.22rem;color:#152d2a;text-align:left}
-.ana-card button{background:#006254;color:white}
 [data-reading=ar] :is(.j-sheet,.j-outside,.j-pane,.j-body,.j-controls,.j-bar,.j-footer,.j-main){direction:rtl;text-align:start;letter-spacing:normal}
 [data-reading=ar] :is(.j-sheet,.j-body) :is(h1,h2,h3,p,summary,button,.j-chip){letter-spacing:normal;line-height:1.55}
 [data-reading=ar] :is(.j-lines,.j-audio-dock,.j-wave,.j-clock,.j-dots,[lang=de],input,textarea,progress,bdi){direction:ltr;unicode-bidi:isolate}
@@ -39,3 +36,24 @@
 /* Prefer the lesson's supplied Arabic goal to a second paraphrase. */
 [data-reading=ar] .j-pane>p[data-plan-goal]:not([lang]):has(+p[lang=ar]:not(:empty)),
 [data-reading=ar] details[data-full-objective]>p:not([lang]):has(+p[lang=ar]:not(:empty)) {display:none}
+
+.ana-guide .ana-lab{margin:auto;padding:0;max-height:88dvh;width:min(480px,94vw);border:none;border-radius:24px;color:#123a34;background:#fffcf5;text-align:start;box-shadow:0 24px 80px #052d3050;overscroll-behavior:contain}
+.ana-lab::backdrop{background:#092924a6}
+.ana-lab header{display:flex;align-items:center;gap:12px;background:#084c41;color:#fff;padding:16px 20px;font-size:14px}
+.ana-lab header strong{font-size:1.1rem}
+.ana-lab header button{margin-inline-start:auto;font-size:24px;line-height:1}
+.ana-guide .ana-lab header button:focus-visible{outline-color:#ffda8d}
+.ana-track{display:flex;gap:3px;background:#084c41}
+.ana-track span{flex:1;height:5px;background:#bdd6ce}
+.ana-track span[data-lit=true]{background:#f8bd55}
+.ana-activity{display:grid;gap:14px;padding:clamp(16px,5vw,28px);font-size:1.05rem;overflow-wrap:anywhere}
+.ana-activity h2,.ana-reply{font-size:1.3rem;line-height:1.45;font-weight:700;text-align:left}
+.ana-activity button{justify-content:center;white-space:normal;font-size:1rem}
+.ana-activity .ana-option,.ana-tiles button{border:1px solid #9cbdb5;background:white;text-align:left}
+.ana-activity .ana-option{justify-content:start;padding:13px 16px}
+.ana-activity .ana-option:hover,.ana-tiles button:enabled:hover,.ana-reply{background:#dcf4e9}
+.ana-reply,.ana-tip{padding:12px 16px;border-radius:14px}
+.ana-tip{color:#663d0c;background:#fff0cf}
+.ana-tiles{display:flex;flex-wrap:wrap;gap:8px}
+.ana-tiles button:disabled{opacity:.38}
+.ana-activity .ana-primary{background:#006254;color:white}
