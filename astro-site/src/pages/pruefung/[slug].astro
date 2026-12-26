@@ -18,6 +18,7 @@ import '../../styles/global.css';
 import { ORGANIZATION } from '../../lib/siteMeta.js';
 import { EXAM_HUBS, examHubUrl } from '../../data/exams/index.js';
 import { PLAN_DAYS } from '../../../../src/lib/examDoor.js';
+import { WRITING_STAND_IN } from '../../../../src/lib/writingStandIn.js';
 import { FOUNDER_LINE_DE, FREE_LEKTION_LABEL, FREE_LEVEL_LABEL } from '../../data/marketing.js';
 import { stationFor } from '../../data/offers.js';
 import { telcPilotVariant } from '../../lib/courseVariants.js';
@@ -85,7 +86,11 @@ const stepAccess = (step) => {
 // Step badges rotate through the accents (energy, never meaning — rule 2);
 // the last step lands on siegel like the homepage's "rehearse" step.
 const ACCENTS = ['bg-siegel-wash text-siegel-deep'];
-const firstPractice = hub.path.find((step) => step.href.startsWith('/schreiben/')) || hub.path.find((step) => step.href.startsWith('/modelltest/')) || hub.path.find((step) => step.href.startsWith('/listening/'));
+// The first button keeps its promise: where we have no letters for this exam (WRITING_STAND_IN: DTZ, Goethe B1) the
+// writing page opens with „noch keine eigenen Schreibaufgaben", so the free guide to the exam comes first there. The
+// letters stay in the path below, where the text says whose they are.
+const ownGuide = WRITING_STAND_IN[hub.key] && hub.path.find((step) => step.href.startsWith('/leitfaden/'));
+const firstPractice = ownGuide || hub.path.find((step) => step.href.startsWith('/schreiben/')) || hub.path.find((step) => step.href.startsWith('/modelltest/')) || hub.path.find((step) => step.href.startsWith('/listening/'));
 
 const jsonLd = [
   {
