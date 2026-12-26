@@ -1,10 +1,13 @@
 ---
+// The one buy button of the eight courses: the same name on every page, the price stands beside it on the page, and
+// one line says what comes next. Somebody who is signed in goes straight to the payment and does not see that line.
 import { levelCoursesWithVariants } from '../../lib/courseVariants.js';
-const { level = 'a1.2', surface = 'course' } = Astro.props;
+import { BUY_NEXT_EN } from '../../data/marketing.js';
+const { level = 'a1.2', surface = 'course', next = true } = Astro.props;
 const course = levelCoursesWithVariants().find((c) => c.levels.includes(level));
 ---
 <div data-course-door={level} data-course-code={level.toUpperCase()} data-course-open-class="c4-button">
   {course?.comingSoon ? <span class="c4-coming">Coming next</span>
-    : course?.variantId ? <button type="button" class="c4-button" data-course-variant={course.variantId} data-course-key={course.key} data-course-price={course.price} data-track-surface={surface}>Get the {course.code} course <span aria-hidden="true">→</span></button>
+    : course?.variantId ? <><button type="button" class="c4-button" data-course-variant={course.variantId} data-course-key={course.key} data-course-price={course.price} data-track-surface={surface}>Get the {course.code} course <span aria-hidden="true">→</span></button>{next && <p class="c4-next" data-anon-only data-buy-next>{BUY_NEXT_EN}</p>}</>
     : null}
 </div>

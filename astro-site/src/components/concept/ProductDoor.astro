@@ -1,10 +1,11 @@
 ---
 import { offerProductsWithVariants } from '../../lib/courseVariants.js';
+import { BUY_NEXT_EN } from '../../data/marketing.js';
 const { productKey, surface = 'offer' } = Astro.props;
 const product = offerProductsWithVariants().find((p) => p.key === productKey);
 if (!product) throw new Error(`Unknown offer: ${productKey}`);
 ---
 <div data-course-door={product.key} data-course-product={product.key} data-course-open-class="c4-button">
-  {product.variantId ? <button type="button" class="c4-button" data-course-variant={product.variantId} data-course-key={product.key} data-course-price={product.price} data-track-surface={surface}>Get {product.name} <span aria-hidden="true">→</span></button>
+  {product.variantId ? <><button type="button" class="c4-button" data-course-variant={product.variantId} data-course-key={product.key} data-course-price={product.price} data-track-surface={surface}>Get {product.name} <span aria-hidden="true">→</span></button><p class="c4-next" data-anon-only data-buy-next>{BUY_NEXT_EN}</p></>
     : <span class="c4-coming">Not on sale yet</span>}
 </div>

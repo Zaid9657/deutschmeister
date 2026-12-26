@@ -3,6 +3,8 @@ import { SELLABLE_LEVELS, courseForLevel, OFFER_PRODUCTS, eur, PRICE_TAX_NOTE } 
 import { courseGuide } from '../../../../src/data/courseGuide.js';
 import PurchaseDoor from './PurchaseDoor.astro';
 import ProductDoor from './ProductDoor.astro';
+import FreePart from './FreePart.astro';
+import OwnerNotes from './OwnerNotes.astro';
 import CoursePrice from '../CoursePrice.astro';
 import Scene from './Scene.astro';
 const { illustrated = false } = Astro.props;
@@ -16,10 +18,11 @@ const bands = [...new Set(SELLABLE_LEVELS.map(bandOf))];
     <button type="button" data-band="">All</button>
   </div>
   <p class="text-graphite text-sm mb-4">Each course is sold separately. {PRICE_TAX_NOTE}</p>
+  <OwnerNotes />
   <div class="pairs">
     {SELLABLE_LEVELS.map((level) => {
       const course = courseForLevel(level);
-      return <article class="option border border-rule" data-course-band={bandOf(level)}>
+      return <article class="option border border-rule" data-course-offer data-course-band={bandOf(level)}>
         <h2>{course.code} course</h2>
         <p class="text-graphite">{courseGuide[level].title}</p>
         <div class="cost"><CoursePrice level={level} stacked /></div>
@@ -29,6 +32,7 @@ const bands = [...new Set(SELLABLE_LEVELS.map(bandOf))];
         </details>
         <div class="actions">
           <PurchaseDoor level={level} surface="ladder_level" />
+          <FreePart level={level} surface="ladder_free" />
           <a href={`/courses/${level.replace('.', '-')}/`} class="c4-text-link">Explore {course.code} →</a>
         </div>
       </article>;
@@ -61,7 +65,14 @@ const bands = [...new Set(SELLABLE_LEVELS.map(bandOf))];
       for (const course of courses) course.hidden = Boolean(band && course.dataset.courseBand !== band);
     };
     for (const button of buttons) button.addEventListener('click', () => select(button));
-    select(buttons[0]);
+    // Somebody who comes from a page about one level finds that level's courses open: the address of the page
+    // before this one (same site only) names it, as in /courses/b1-1/ or /pruefung/telc-b1/. Nothing is stored.
+    let from = '';
+    try {
+      const before = new URL(document.referrer);
+      if (before.origin === location.origin) from = before.pathname.match(/[/-]([abc][12])(?=[-./]|$)/i)?.[1].toUpperCase() ?? '';
+    } catch { /* no page before this one */ }
+    select([...buttons].find((button) => from && button.dataset.band === from) ?? buttons[0]);
     controls.hidden = false;
   }
 </script>
@@ -80,7 +91,12 @@ const bands = [...new Set(SELLABLE_LEVELS.map(bandOf))];
   summary { cursor: pointer; font-weight: 700; padding-block: .7rem; min-height: 44px; }
   .c4-checks { margin: 0 0 1rem; }
   .actions, .exam-buy { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem 1rem; }
-  .actions { margin-top: auto; }
+  /* Price, buy, the next step, the free try, more about it: one under the other, on the same lines in both cards. */
+  .actions { margin-top: auto; flex-direction: column; align-items: stretch; gap: .75rem; padding-top: .5rem; }
+  .actions :global(.c4-button) { width: 100%; }
+  .actions :global(.c4-next), .actions :global([data-free-part] .c4-small) { text-align: center; }
+  .actions :global([data-free-part] .c4-small) { margin-top: .4rem; }
+  .actions .c4-text-link { align-self: center; }
   .actions :global([data-course-door]:empty) { display: none; }
   .exam { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
   .exam :global(img) { width: 148px; border-radius: .8rem; }

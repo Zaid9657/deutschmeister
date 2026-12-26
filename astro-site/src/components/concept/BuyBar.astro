@@ -1,0 +1,62 @@
+---
+// The way to the buy button on a long phone page: course, price and button in one slim bar. It comes when the price
+// box at the top has left the screen and goes when the closing box, which has the same button, comes into view, so it
+// never covers the end of the page. It stands above the cookie question (--dm-consent-h, public/consent.js) and stays
+// away beside the bar of a running lesson and for somebody who owns the course.
+// It stands in the middle of the page's code: while it is on the screen, the Tab key reaches it from both sides.
+// Without a checkout id there is no button to reach and therefore no bar.
+import CoursePrice from '../CoursePrice.astro';
+import PurchaseDoor from './PurchaseDoor.astro';
+import { levelCoursesWithVariants } from '../../lib/courseVariants.js';
+const { level } = Astro.props;
+const course = levelCoursesWithVariants().find((c) => c.levels.includes(level));
+---
+{course?.variantId && <aside class="buy-bar" aria-label={`Buy the ${course.code} course`} data-buy-bar data-fahrschein-bar data-course-offer>
+  <p data-buyer-only><b>{course.code}</b><CoursePrice level={level} amount /></p>
+  <PurchaseDoor level={level} surface="level_bar" next={false} />
+</aside>}
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-buy-bar]');
+  const start = document.querySelector<HTMLElement>('[data-buy-start]');
+  const close = document.querySelector<HTMLElement>('[data-buy-close]');
+  if (bar && start && close && 'IntersectionObserver' in window) {
+    const seen = new Map<Element, IntersectionObserverEntry>();
+    const update = () => {
+      const [top, end] = [seen.get(start), seen.get(close)];
+      if (!top || !end) return;
+      const between = top.boundingClientRect.bottom < top.rootBounds!.top + 1 && !end.isIntersecting && end.boundingClientRect.top > 0;
+      const buyable = Boolean(bar.querySelector('[data-course-variant]')) && !document.querySelector('[data-course-return-bar]');
+      bar.toggleAttribute('data-open', between && buyable);
+      document.documentElement.classList.toggle('buy-bar-open', between && buyable);
+    };
+    // The site's header covers the first 64 pixels.
+    const watch = new IntersectionObserver((entries) => { for (const entry of entries) seen.set(entry.target, entry); update(); }, { rootMargin: '-64px 0px 0px' });
+    watch.observe(start);
+    watch.observe(close);
+  }
+</script>
+
+<style>
+  .buy-bar { display: none; }
+  @media (max-width: 800px) {
+    .buy-bar {
+      position: fixed; z-index: 30; inset-inline: 0; bottom: var(--dm-consent-h, 0px);
+      display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+      padding: .55rem 1rem calc(.55rem + env(safe-area-inset-bottom));
+      background: theme('colors.white'); border-top: 1px solid theme('colors.rule');
+      transform: translateY(110%); visibility: hidden;
+      transition: transform theme('transitionDuration.control') theme('transitionTimingFunction.out-strong'), visibility 0s theme('transitionDuration.control');
+    }
+    .buy-bar[data-open] { transform: none; visibility: visible; transition-delay: 0s; }
+    /* What is reached with the Tab key is never under the bar. */
+    :global(html.buy-bar-open) { scroll-padding-bottom: calc(5rem + var(--dm-consent-h, 0px)); }
+  }
+  /* On a short phone header, buy bar and cookie question together took a third of the screen: one after the other. */
+  @media (max-width: 800px) and (max-height: 760px) { :global(html.dm-cookie-open) .buy-bar { display: none; } }
+  p { display: flex; align-items: baseline; gap: .45rem; font-size: 1.15rem; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+  b { color: theme('colors.siegel.DEFAULT'); }
+  .buy-bar :global(.c4-button) { min-height: 46px; padding-inline: 1.1rem; gap: .5rem; font-size: 1rem; white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .buy-bar { transition: none; } }
+  @media print { .buy-bar { display: none; } }
+</style>

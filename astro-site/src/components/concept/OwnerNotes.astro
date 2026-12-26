@@ -1,0 +1,7 @@
+---
+// How one can pay, and what happens if a course does not suit: two sentences only the owner can write.
+// They are empty in marketing.js (REFUND_NOTE, PAYMENT_NOTE), and an empty sentence renders nothing at all.
+import { PAYMENT_NOTE, REFUND_NOTE } from '../../data/marketing.js';
+const lines = [PAYMENT_NOTE.en, REFUND_NOTE.en].filter(Boolean);
+---
+{lines.map((line) => <p class="c4-small" data-buyer-only data-owner-note>{line}</p>)}

@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { FREE_LEVEL_LABEL } from '../../data/marketing.js';
+import { FREE_LEVEL_LABEL, GRAMMAR_TOPIC_COUNT, LISTENING_DIALOGUE_COUNT, READING_LESSON_COUNT, VOCAB_WORD_COUNT } from '../../data/marketing.js';
 
 const { arabic = false } = Astro.props;
 const level = FREE_LEVEL_LABEL.toLowerCase();
@@ -12,8 +12,17 @@ const resources = [
   [`/level/${level}?tab=podcasts`, 'Podcasts', 'البودكاست', FREE_LEVEL_LABEL],
   ['/video-library', 'Videos', 'الفيديو', arabic ? 'دروس مصوّرة' : 'Video lessons'],
 ];
+// How big the whole library is, and which part of it is open without an account: the same sentence, never apart.
+const n = (count) => count.toLocaleString('en-GB');
+const counts = arabic
+  ? `المكتبة كلها، من A1.1 إلى B2.2: ${n(GRAMMAR_TOPIC_COUNT)} موضوعًا في القواعد · ${n(LISTENING_DIALOGUE_COUNT)} جملة من حوارات الاستماع · ${n(VOCAB_WORD_COUNT)} كلمة · ${n(READING_LESSON_COUNT)} درس قراءة.`
+  : `The whole library, A1.1 to B2.2: ${n(GRAMMAR_TOPIC_COUNT)} grammar topics · ${n(LISTENING_DIALOGUE_COUNT)} listening dialogue lines · ${n(VOCAB_WORD_COUNT)} words · ${n(READING_LESSON_COUNT)} reading lessons.`;
+const open = arabic
+  ? 'شرح القواعد مفتوح في كل المستويات دون حساب، والبقية مفتوحة في المستوى A1.1.'
+  : 'Without an account, the grammar explanations are open at every level and the rest at A1.1.';
 ---
-<section class="c4-wrap py-6 scroll-mt-24" id="free-library" tabindex="-1" aria-labelledby="free-library-heading">
+<section class="library scroll-mt-16" id="free-library" tabindex="-1" aria-labelledby="free-library-heading">
+  <div class:list={['c4-wrap', arabic && 'is-narrow']}>
   <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2">
     <h2 id="free-library-heading">{arabic ? 'المكتبة المجانية' : 'Free library'}</h2>
     <p class="text-graphite">{arabic ? 'تدرّب دون حساب. المواد بالألمانية والإنجليزية.' : 'Practise without an account.'}</p>
@@ -21,7 +30,7 @@ const resources = [
   <ul class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
     {resources.map(([href, en, ar, detail], index) => (
       <li>
-        <a href={href} class="block h-full rounded-xl border border-rule px-3 py-3 text-siegel hover:bg-siegel-wash focus-visible:bg-siegel-wash focus-visible:border-siegel">
+        <a href={href} class="block h-full rounded-xl border border-rule bg-white px-3 py-3 text-siegel hover:bg-siegel-wash focus-visible:bg-siegel-wash focus-visible:border-siegel">
           <div class="mb-2 flex items-center justify-between">
             <Icon size={22} name={['book','headphones','reading','layers','podcast','video'][index]} />
             <span class={arabic ? 'rotate-180' : undefined}><Icon size={16} name="arrow-right" /></span>
@@ -32,9 +41,16 @@ const resources = [
       </li>
     ))}
   </ul>
+  <p class="counts" data-library-counts>{counts} <span>{open}</span></p>
+  </div>
 </section>
 
 <style>
-  :global([lang='ar']) #free-library { max-width: 48rem; }
+  .library { padding-block: clamp(2rem, 4.5vw, 3.25rem); background: theme('colors.paper-sunk'); }
+  .library:focus-visible { outline-offset: -3px; }
+  .counts { margin-top: 1.1rem; max-width: 62rem; font-size: .95rem; line-height: 1.55; color: theme('colors.graphite'); }
+  .counts span { display: block; }
+  /* The hand-written Arabic page has a narrower text column. */
+  .is-narrow { max-width: 48rem; }
   :global([lang='ar']) #free-library h2 { line-height: 1.5; }
 </style>
