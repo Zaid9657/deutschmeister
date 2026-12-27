@@ -12,12 +12,12 @@ const STORAGE_KEY = 'dm_intro_lang';
 const BASE_URL = 'https://omqyueddktqeyrrqvnyq.supabase.co/storage/v1/object/public/video-library/intro';
 
 const LANGUAGES = [
-  { code: 'en', flag: '🇬🇧', label: 'English', file: 'Master_German.mp4' },
-  { code: 'ar', flag: '🇸🇦', label: 'العربية', file: 'DeutschMeister.mp4' },
-  { code: 'es', flag: '🇪🇸', label: 'Español', file: 'deutschmeister_intro_spanish.mp4' },
-  { code: 'ru', flag: '🇷🇺', label: 'Русский', file: 'deutschmeister_intro_russian.mp4' },
-  { code: 'hi', flag: '🇮🇳', label: 'हिन्दी', file: 'deutschmeister_intro_hindi.mp4' },
-  { code: 'zh', flag: '🇨🇳', label: '中文', file: 'deutschmeister_intro_chinese.mp4' },
+  { code: 'en', flag: '🇬🇧', label: 'English', file: 'Master_German-v2.mp4' },
+  { code: 'ar', flag: '🇸🇦', label: 'العربية', file: 'DeutschMeister-v2.mp4' },
+  { code: 'es', flag: '🇪🇸', label: 'Español', file: 'deutschmeister_intro_spanish-v2.mp4' },
+  { code: 'ru', flag: '🇷🇺', label: 'Русский', file: 'deutschmeister_intro_russian-v2.mp4' },
+  { code: 'hi', flag: '🇮🇳', label: 'हिन्दी', file: 'deutschmeister_intro_hindi-v2.mp4' },
+  { code: 'zh', flag: '🇨🇳', label: '中文', file: 'deutschmeister_intro_chinese-v2.mp4' },
 ];
 
 const IntroPage = () => {
