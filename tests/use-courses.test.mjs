@@ -459,3 +459,20 @@ test('native Arabic help label follows the interface, keeping the button and its
     assert.equal(callback, null);
   }
 });
+
+test('edition help chip localizes both spans and the title, without replacing the native toggle', async t => {
+  const { labelHelpSwitch } = await import('../src/lib/course/helpSwitch.js');
+  globalThis.MutationObserver = class { observe() {} disconnect() {} };
+  t.after(() => { delete globalThis.MutationObserver; });
+  const nodes = ['مساعدة', 'مساعدة بالعربية'].map(data => ({ nodeType:3, data }));
+  const spans = nodes.map(n => ({childNodes:[n]}));
+  const button = {dataset:{arHelpChip:'true'}, title:nodes[1].data, lang:'ar', childNodes:spans, querySelectorAll:() => spans};
+  const clear = labelHelpSwitch({querySelectorAll:() => [button]}, 'en');
+  assert.deepEqual(nodes.map(n => n.data), ['Arabic help','Arabic help']);
+  assert.equal(button.title, 'Arabic help');
+  assert.equal(button.lang, 'en');
+  clear();
+  assert.deepEqual(nodes.map(n => n.data), ['مساعدة','مساعدة بالعربية']);
+  assert.equal(button.title, 'مساعدة بالعربية');
+  assert.equal(button.lang, 'ar');
+});
