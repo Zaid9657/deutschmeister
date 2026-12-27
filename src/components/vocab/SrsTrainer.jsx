@@ -1,3 +1,4 @@
+import useUiText from '../../hooks/useUiText.js';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { Brain, Loader2, Plus, RotateCcw, Volume2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -18,8 +19,8 @@ import Stat from '../ui/Stat.jsx';
 
 // The vocabulary trainer (renovation Phase 6) — the persisted practice mode
 // the 1,935-word list never had. Flashcards over the user's own deck
-// (vocab_srs_cards): German side first, reveal, grade, and the SM-2-lite
-// scheduler decides when the word comes back. The revealed side can be heard:
+// (vocab_srs_cards): German side first, reveal, grade, and a fixed interval
+// or the adaptive SM-2-lite scheduler sets the next review. The revealed side can be heard:
 // the word's recording where it has one (most A1.1 words do), else the
 // browser's German voice, labelled "Computerstimme" as in the course.
 //
@@ -33,10 +34,10 @@ import Stat from '../ui/Stat.jsx';
 // accents are energy, never a CTA) — again → himbeer, hard → aprikose,
 // good → limette, easy → the siegel-wash label.
 const GRADE_BUTTONS = [
-  { grade: GRADES.AGAIN, label: 'Nochmal', hint: 'gleich wieder', tone: 'himbeer' },
-  { grade: GRADES.HARD, label: 'Schwer', hint: 'kurzer Abstand', tone: 'aprikose' },
-  { grade: GRADES.GOOD, label: 'Gut', hint: 'normaler Abstand', tone: 'limette' },
-  { grade: GRADES.EASY, label: 'Leicht', hint: 'langer Abstand', tone: 'label' },
+  { grade: GRADES.AGAIN, label: ['Again', 'Nochmal', 'مجدّدًا'], time: ['10 min', '10 Min.', '١٠ دقائق'], hint: ['This round', 'gleich wieder', 'في هذه الجولة'], tone: 'himbeer' },
+  { grade: GRADES.HARD, label: ['Hard', 'Schwer', 'صعب'], time: ['1 day', '1 Tag', 'يوم'], hint: ['Soon', 'kurzer Abstand', 'قريبًا'], tone: 'aprikose' },
+  { grade: GRADES.GOOD, label: ['Good', 'Gut', 'جيّد'], time: ['3 days', '3 Tage', '٣ أيام'], hint: ['Standard', 'normaler Abstand', 'فترة عادية'], tone: 'limette' },
+  { grade: GRADES.EASY, label: ['Easy', 'Leicht', 'سهل'], time: ['1 week', '1 Woche', 'أسبوع'], hint: ['Later', 'langer Abstand', 'لاحقًا'], tone: 'label' },
 ];
 
 // The two faces of the flashcard share one grid cell so the card is as tall
@@ -59,6 +60,8 @@ function starterLevel(currentLevel, hasLevelAccess) {
 }
 
 const SrsTrainer = () => {
+  const { say } = useUiText();
+  const [fixed, setFixed] = useState(true);
   const { user } = useAuth();
   const userId = user?.id;
   const { profile, hasLevelAccess } = useSubscription();
@@ -120,7 +123,7 @@ const SrsTrainer = () => {
     const load = loadRef.current;
     let next = null;
     try {
-      next = await recordReview(userId, card, g);
+      next = await recordReview(userId, card, g, fixed ? 'fixed' : 'adaptive');
     } catch {
       next = null;
     }
@@ -134,8 +137,8 @@ const SrsTrainer = () => {
     }
     setRevealed(false);
     setSavedWords((ids) => new Set(ids).add(card.word_id));
-    // "Nochmal" goes to the back carrying the saved lapse (queueAfterGrade), never the stale card.
-    const rest = queueAfterGrade(queueRef.current, card, g, next);
+    // Fixed reviews wait until due. Adaptive practice repeats a lapse in this round.
+    const rest = fixed ? queueRef.current.slice(1) : queueAfterGrade(queueRef.current, card, g, next);
     setSessionQueue(rest);
     if (rest.length === 0) {
       // The batch ran out — count the deck again before anything says "nothing due".
@@ -163,12 +166,12 @@ const SrsTrainer = () => {
 
   const word = card?.words;
   const savedCount = savedWords.size;
-  const savedHeadline = `${savedCount} ${savedCount === 1 ? 'Wort' : 'Wörter'} wiederholt!`;
+  const savedHeadline = say(`Words reviewed · ${savedCount}`, `${savedCount} ${savedCount === 1 ? 'Wort' : 'Wörter'} wiederholt!`, `كلمات راجعتها · ${savedCount}`);
 
   if (loading) {
     return (
       <Card className="p-6 flex items-center gap-2 text-sm text-graphite">
-        <Loader2 className="w-4 h-4 animate-spin" /> Dein Wörter-Deck wird geladen…
+        <Loader2 className="w-4 h-4 animate-spin" /> {say('Loading your cards…', 'Dein Wörter-Deck wird geladen…', 'جارٍ تحميل بطاقاتك…')}
       </Card>
     );
   }
@@ -177,7 +180,7 @@ const SrsTrainer = () => {
     if (batchEnd === 'checking') {
       return (
         <Card className="p-6 flex items-center gap-2 text-sm text-graphite">
-          <Loader2 className="w-4 h-4 animate-spin" /> {savedHeadline} Der Stand wird geprüft…
+          <Loader2 className="w-4 h-4 animate-spin" /> {savedHeadline} {say('Checking your progress…', 'Der Stand wird geprüft…', 'جارٍ التحقق من تقدمك…')}
         </Card>
       );
     }
@@ -186,9 +189,9 @@ const SrsTrainer = () => {
     if (!counts.ok) {
       return (
         <Card className="p-6 flex items-center justify-between gap-3">
-          <p className="text-sm text-graphite">Der Stand des Decks konnte nicht geladen werden.</p>
+          <p className="text-sm text-graphite">{say('Unable to load your progress.', 'Der Stand des Decks konnte nicht geladen werden.', 'تعذّر تحميل تقدّمك.')}</p>
           <Button variant="ghost" size="sm" onClick={reload}>
-            <RotateCcw className="w-4 h-4" /> Laden
+            <RotateCcw className="w-4 h-4" /> {say('Reload', 'Laden', 'إعادة التحميل')}
           </Button>
         </Card>
       );
@@ -202,20 +205,21 @@ const SrsTrainer = () => {
             <div className="w-10 h-10 rounded-clay bg-siegel-wash text-siegel flex items-center justify-center">
               <Brain className="w-5 h-5" />
             </div>
-            <p className="font-display font-semibold text-ink">Dein Wörter-Trainer</p>
+            <p className="font-display font-semibold text-ink">{say('Vocabulary trainer', 'Dein Wörter-Trainer', 'مراجعة المفردات')}</p>
           </div>
           <p className="text-sm text-graphite leading-relaxed">
-            Füg unten Wörter aus einem Niveau hinzu — der Trainer fragt sie dann in wachsenden
-            Abständen ab, kurz bevor du sie vergessen würdest.
+            {say('Choose a level or topic below. Reveal each meaning, then choose when to review it.',
+              'Wähle unten ein Niveau oder Thema. Decke die Bedeutung auf und wähle den nächsten Termin.',
+              'اختر مستوى أو موضوعًا أدناه. اكشف المعنى ثم اختر موعد المراجعة التالية.')}
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Button size="sm" onClick={addStarterWords} disabled={adding}>
               <Plus className="w-4 h-4" />
-              {adding ? 'Wird hinzugefügt…' : `Wörter aus ${addLevel.toUpperCase()} hinzufügen`}
+              {adding ? say('Adding…', 'Wird hinzugefügt…', 'جارٍ الإضافة…') : say(`Add ${addLevel.toUpperCase()} words`, `Wörter aus ${addLevel.toUpperCase()} hinzufügen`, `أضف كلمات ${addLevel.toUpperCase()}`)}
             </Button>
             {addFailed && (
               <p role="alert" className="text-[0.8125rem] font-bold text-accent-aprikose-ink">
-                Nicht hinzugefügt — bitte nochmal versuchen.
+                {say('Could not add words. Try again.', 'Nicht hinzugefügt — bitte nochmal versuchen.', 'تعذّرت إضافة الكلمات. حاول مجدّدًا.')}
               </p>
             )}
           </div>
@@ -229,8 +233,8 @@ const SrsTrainer = () => {
         return (
           <CompletionMoment
             headline={savedHeadline}
-            detail={`Noch ${counts.due} fällig · Deck: ${counts.total} Wörter.`}
-            nextLabel="Weiter üben"
+            detail={say(`${counts.due} due · ${counts.total} words in deck`, `Noch ${counts.due} fällig · Deck: ${counts.total} Wörter.`, `للمراجعة ${counts.due} من أصل ${counts.total}`)}
+            nextLabel={say('Continue', 'Weiter üben', 'متابعة المراجعة')}
             onNext={reload}
             celebrate={savedCount > 0}
           />
@@ -239,10 +243,10 @@ const SrsTrainer = () => {
       return (
         <Card className="p-6 flex items-center justify-between gap-3">
           <p className="text-sm text-graphite">
-            {counts.due} Wörter fällig · Deck: {counts.total}
+            {say(`${counts.due} due · ${counts.total} words in deck`, `${counts.due} Wörter fällig · Deck: ${counts.total}`, `للمراجعة ${counts.due} من أصل ${counts.total}`)}
           </p>
           <Button variant="ghost" size="sm" onClick={reload}>
-            <RotateCcw className="w-4 h-4" /> Laden
+            <RotateCcw className="w-4 h-4" /> {say('Reload', 'Laden', 'إعادة التحميل')}
           </Button>
         </Card>
       );
@@ -250,13 +254,19 @@ const SrsTrainer = () => {
 
     // A freshly read zero: now "nothing due" is true.
     return (
-      <CompletionMoment
-        headline={savedCount > 0 ? savedHeadline : 'Alles wiederholt!'}
-        detail={`Dein Deck: ${counts.total} Wörter. Nichts mehr fällig — komm morgen wieder, dann warten die nächsten.`}
-        nextLabel="Zum Dashboard"
-        nextHref="/dashboard"
-        celebrate={savedCount > 0}
-      />
+      <div className="text-center">
+        <CompletionMoment
+          headline={savedCount > 0 ? savedHeadline : say('All caught up!', 'Alles wiederholt!', 'أكملت المراجعة!')}
+          detail={say(`${counts.total} words in deck. Nothing due right now.`, `Dein Deck: ${counts.total} Wörter. Nichts mehr fällig.`, `لديك ${counts.total} كلمة. لا توجد بطاقات مستحقة الآن.`)}
+          nextLabel={say('Dashboard', 'Zum Dashboard', 'لوحة الطالب')}
+          nextHref="/dashboard"
+          celebrate={batchEnd === 'done' && savedCount > 0}
+        />
+        <Button variant="ghost" size="sm" className="mt-3" onClick={reload}>
+          <RotateCcw className="w-4 h-4" />
+          {say('Check for due cards', 'Fällige Karten abrufen', 'تحقّق من البطاقات المستحقّة')}
+        </Button>
+      </div>
     );
   }
 
@@ -265,12 +275,12 @@ const SrsTrainer = () => {
       <div className="flex items-center justify-between mb-4">
         <div>
           <p className="flex items-center gap-2 text-[0.75rem] font-extrabold uppercase tracking-[0.025em] text-siegel">
-            <Brain className="w-3.5 h-3.5" /> Heute üben
+            <Brain className="w-3.5 h-3.5" /> {say('Review today', 'Heute üben', 'مراجعة اليوم')}
           </p>
-          <Stat value={counts.due} label="fällig" size="sm" className="mt-2" />
+          <Stat value={counts.due} label={say('due at start', 'zu Beginn fällig', 'عند بدء المراجعة')} size="sm" className="mt-2" />
         </div>
         <Chip tone="quiet" className="tabular-nums">
-          Noch {queue.length} fällig
+          {say(`${queue.length} left`, `Noch ${queue.length} fällig`, `المتبقي ${queue.length}`)}
         </Chip>
       </div>
 
@@ -281,20 +291,20 @@ const SrsTrainer = () => {
           aria-live="polite"
         >
           <Card tone="sunk" className={FACE} aria-hidden={revealed}>
-            <p className="font-display text-3xl font-semibold text-ink">
+            <p lang="de" dir="ltr" className="break-words font-display text-3xl font-semibold text-ink">
               {displayGerman(word.article, word.german)}
             </p>
           </Card>
           <Card tone="wash" className={`${FACE} [transform:rotateY(180deg)]`} aria-hidden={!revealed}>
-            <p className="font-display text-2xl font-semibold text-ink">
+            <p lang="de" dir="ltr" className="break-words font-display text-2xl font-semibold text-ink">
               {displayGerman(word.article, word.german)}
             </p>
-            <p className="mt-3 text-lg text-graphite">{word.english}</p>
+            <p lang="en" dir="ltr" className="mt-3 text-lg text-graphite">{word.english}</p>
             {word.example_sentence && (
-              <p className="mt-2 text-sm text-graphite italic">{word.example_sentence}</p>
+              <p lang="de" dir="ltr" className="mt-2 text-sm text-graphite italic">{word.example_sentence}</p>
             )}
             {word.plural && word.plural !== 'null' && (
-              <p className="mt-1 text-[0.8125rem] text-graphite">Plural: {word.plural}</p>
+              <p className="mt-1 text-[0.8125rem] text-graphite">{say('Plural', 'Plural', 'الجمع')} · <bdi>{word.plural}</bdi></p>
             )}
             {revealed && (
               <WordSound url={word.audio_url} text={displayGerman(word.article, word.german)} />
@@ -306,10 +316,14 @@ const SrsTrainer = () => {
       <div className="mt-5">
         {!revealed ? (
           <Button size="lg" className="w-full" onClick={() => setRevealed(true)}>
-            Aufdecken
+            {say('Show meaning', 'Aufdecken', 'إظهار المعنى')}
           </Button>
         ) : (
           <>
+            <label className="mb-3 flex items-center justify-center gap-2 text-sm font-bold text-siegel">
+              <input type="checkbox" checked={!fixed} disabled={saving} onChange={event => setFixed(!event.target.checked)} />
+              {say('Use adaptive intervals', 'Adaptive Abstände nutzen', 'تعديل المواعيد حسب أدائي')}
+            </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {GRADE_BUTTONS.map((b) => (
                 <Chip
@@ -322,15 +336,15 @@ const SrsTrainer = () => {
                   disabled={saving}
                 >
                   <span className="flex flex-col items-center leading-tight">
-                    {b.label}
-                    <span className="font-normal text-[0.6875rem] opacity-70">{b.hint}</span>
+                    {say(...b.label)}
+                    <span className="font-normal text-[0.6875rem] opacity-70">{say(...(fixed ? b.time : b.hint))}</span>
                   </span>
                 </Chip>
               ))}
             </div>
             {saveFailed && (
               <p role="alert" className="mt-3 text-center text-[0.8125rem] font-bold text-accent-aprikose-ink">
-                Nicht gespeichert — bitte nochmal versuchen.
+                {say('Save failed. Try again.', 'Nicht gespeichert — bitte nochmal versuchen.', 'تعذّر الحفظ. حاول مجدّدًا.')}
               </p>
             )}
           </>
@@ -344,6 +358,7 @@ export default SrsTrainer;
 
 /** Hear the word: its recording, else the computer voice, and the card says which one spoke. */
 export function WordSound({ url, text }) {
+  const { say } = useUiText();
   const { state, reason, device, play, stop } = usePlayback({ item: text });
   return (
     <div className="mt-3">
@@ -352,12 +367,12 @@ export function WordSound({ url, text }) {
           type="button"
           onClick={state === 'playing' ? stop : () => play(() => playWord(url, text))}
           disabled={state === 'loading'}
-          aria-label={state === 'playing' ? 'Stopp' : 'Aussprache anhören'}
+          aria-label={state === 'playing' ? say('Stop', 'Stopp', 'إيقاف') : say('Listen', 'Aussprache anhören', 'استمع للنطق')}
           className="flex h-10 w-10 items-center justify-center rounded-pill bg-white text-siegel hover:bg-siegel hover:text-white"
         >
           <SoundIcon state={state} idle={Volume2} />
         </button>
-        {(!(url || recordingOf(text)) || device) && <span className="text-[0.75rem] text-graphite">Computerstimme</span>}
+        {(!(url || recordingOf(text)) || device) && <span className="text-[0.75rem] text-graphite">{say('Device voice', 'Computerstimme', 'صوت الجهاز')}</span>}
       </div>
       <AudioFailureNotice reason={reason} />
     </div>

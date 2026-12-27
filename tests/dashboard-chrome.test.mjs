@@ -48,10 +48,10 @@ test('desktop and mobile offer intro and practice without a second continue butt
   assert.match(bottom, /'dm-dashboard-level'/);
   // The top menu retains in-page practice. The bottom tab must reach the
   // same public library from every page, including the dashboard.
-  assert.match(bottom, /key: 'library', [^}]*href: '\/#free-library', [^}]*fullLoad: true/);
+  assert.match(bottom, /key: 'library', [^}]*href: '\/library\/', [^}]*fullLoad: true/);
   assert.doesNotMatch(bottom, /dashboard && tab\.key === '(?:practice|library)'/);
   const page = readFileSync(new URL('../src/pages/DashboardPage.jsx', import.meta.url), 'utf8');
-  assert.match(page, /<a href="\/#free-library"/);
+  assert.match(page, /<a href=\{lang === 'ar' \? '\/ar\/library\/' : '\/library\/'\}/);
 });
 
 test('new dashboard journeys reset scroll while Back and explicit anchors keep their destinations', () => {

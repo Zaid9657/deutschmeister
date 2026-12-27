@@ -12,7 +12,7 @@ const ar = JSON.parse(read('translations/learning-entry.json'));
 test('the guest can enter lesson one directly, or inspect both kinds of practice', () => {
   assert.match(home, /href="\/course\/a1\.1\/l\/1"[^>]*data-anon-only/);
   for (const [id, component] of [['free-library', library], ['practice-lab', lab]]) {
-    assert.ok(home.includes('href="#' + id + '"'));
+    assert.ok(home.includes(id === 'free-library' ? 'href="/library/"' : 'href="#' + id + '"'));
     assert.ok(component.includes('id="' + id + '"'));
   }
   assert.equal(Object.values(firstParts).filter(p => p.open).length, 6);

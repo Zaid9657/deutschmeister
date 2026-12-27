@@ -13,8 +13,8 @@ test('the public homepages share a reachable library without changing the lesson
   assert.match(library, /id="free-library"/);
   assert.match(library, /aria-labelledby="free-library-heading"/);
   assert.match(library, /<h2 id="free-library-heading"/);
-  assert.match(library, /FREE_LEVEL_LABEL\.toLowerCase\(\)/);
-  for (const target of ['/grammar/', '/reading/${level}', '/listening/${level}', '/level/${level}?tab=vocabulary', '/level/${level}?tab=podcasts', '/video-library']) {
+  assert.doesNotMatch(library, /\/(?:level|reading|listening)\/a1\.1/);
+  for (const target of ['/grammar/', '/reading/', '/listening/', '/vocabulary', '/podcasts/', '/video-library']) {
     assert.ok(library.includes(target), 'Missing library destination ' + target);
   }
   assert.doesNotMatch(library, /data-auth-only|\/signup|\/subscription/);

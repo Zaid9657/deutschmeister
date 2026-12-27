@@ -185,10 +185,9 @@ test('the main button is a pill in the body face, and the typewriter face is kep
 test('the header has the free library in the row of menu items, and a buy button names its course', () => {
   const navbar = read('src/components/Navbar.jsx');
   const row = navbar.slice(navbar.indexOf('<div className="c4-desktop-nav">'), navbar.indexOf('<LanguageMenu />'));
-  assert.match(row, /promoted\.map\([\s\S]*<a className=\{`c4-library-link c4-library-wide [^`]*`\} href="\/#free-library">/, 'after the promoted doors, as on the static pages');
+  assert.match(row, /promoted\.map\([\s\S]*<a className="c4-library-link c4-library-wide whitespace-nowrap" href="\/library\/">/, 'after the promoted doors, as on the static pages');
   assert.equal((navbar.match(/c4-library-wide/g) || []).length, 1, 'and nowhere else in the bar');
-  // concept4.css gives the link its own display, so only the important form hides it.
-  assert.match(row, /isGerman \? 'max-\[1200px\]:!hidden'/, 'the longer German words need its place');
+  assert.doesNotMatch(row, /c4-library-wide[^>]*hidden/, 'library remains reachable at intermediate desktop widths');
   assert.match(navbar, /className="c4-library-item"/, 'where the row does not fit, the same door is in the menu');
   const page = read('src/pages/SubscriptionPage.jsx');
   assert.match(page, /\{isGerman \? `\$\{c\.code\}-Kurs kaufen` : `Get the \$\{c\.code\} course`\}/);

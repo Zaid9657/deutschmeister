@@ -9,8 +9,8 @@ const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8'
 
 test('free listening and the public library precede the course offer on the generated home', () => {
   const home = read('astro-site/src/pages/index.astro');
-  assert.match(home, /href="\/listening\/a1\.1"[^>]*data-anon-only/);
-  assert.match(home, /href="#free-library"[\s\S]*<FreeLibrary \/>[\s\S]*<HomeDoors \/>/);
+  assert.match(home, /href="\/listening\/"[^>]*data-anon-only/);
+  assert.match(home, /href="\/library\/"[\s\S]*<FreeLibrary \/>[\s\S]*<HomeDoors \/>/);
   const ar = JSON.parse(read('translations/learning-entry.json'));
   for (const key of ['Learn German through', 'everyday situations.', 'Try listening', 'Browse free practice']) {
     assert.match(ar[key], /\p{Script=Arabic}/u);

@@ -1,6 +1,8 @@
+import { readAloudBusy, watchReadAloud } from '../../lib/lesson/readAloudControls.js';
+import { canChoose, finishActivity, initialTrail, leaveActivity } from '../../lib/lesson/activityOrder.js';
 import StudentDesk from '../../components/lesson/StudentDesk.jsx';
 import { useCourseCursor, useSyncCursor } from '../../hooks/useCourseCursor.js';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -228,6 +230,7 @@ function LessonRun({ curriculum, lektion, pool, preview = false, accountRun }) {
 
   // Everything the stage list is built from is in.
   const ready = Boolean(pool) && dueCards !== null && attemptSettled;
+  const [initialKey, setInitialKey] = useState('');
   const start = () => {
     if (!ready || started.current) return;
     started.current = true;
@@ -239,7 +242,13 @@ function LessonRun({ curriculum, lektion, pool, preview = false, accountRun }) {
   // A visitor's free Lektion: free, no account, and how many days this browser keeps the place (runState.js).
   const freeDays = !user && lektion.nr <= freeLektionen(curriculum.level) ? RUN_MAX_AGE_MS / 86400000 : 0;
   if (!introDone && !preview) {
-    return <StudentDesk curriculum={curriculum} lektion={lektion} restricted>
+    const available = ready ? buildLesson({ curriculum, lektion, pool, dueCards, attempt }).stages : [];
+    return <StudentDesk curriculum={curriculum} lektion={lektion} restricted={!ready}
+      navigation={{ stages: available, completed: [], open: target => {
+        if (!canChoose(target)) return;
+        setInitialKey(target.key);
+        start();
+      } }}>
       <IntroStage curriculum={curriculum} lektion={lektion} ready={ready} freeDays={freeDays} onStart={start} />
     </StudentDesk>;
   }
@@ -251,6 +260,7 @@ function LessonRun({ curriculum, lektion, pool, preview = false, accountRun }) {
   if (!pool) return <PlayerLoading />;
   return (
     <LessonStages
+      initialKey={initialKey}
       curriculum={curriculum}
       lektion={lektion}
       pool={pool}
@@ -269,7 +279,7 @@ function LessonRun({ curriculum, lektion, pool, preview = false, accountRun }) {
  * the draw attempt and the warm-up cards, as LessonRun settled them — so nothing that arrives later
  * can rebuild the stages under the learner.
  */
-function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, runId, attempt, dueCards, startWrite }) {
+function LessonStages({ initialKey, curriculum, lektion, pool, preview, resumed: storedRun, runId, attempt, dueCards, startWrite }) {
   const migration = useMemo(() => {
     if (!storedRun?.flowChanged) return { run: storedRun, status: null };
     const inputs = { curriculum, pool, attempt: storedRun.attempt, dueCards: storedRun.dueCards };
@@ -287,9 +297,16 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
   const [soundReadAloud, setSoundReadAloud] = useState(() => resumed?.soundReadAloud || {});
   const [fluencyReadAloud, setFluencyReadAloud] = useState(() => resumed?.fluencyReadAloud || {});
   const owner = user ? user.id : null;
+  const lesson = useMemo(
+    () => buildLesson({ curriculum, lektion, pool, dueCards, attempt }),
+    [curriculum, lektion, pool, attempt, dueCards],
+  );
+  // Every stage carries its part (sessions.js), in both flows: the stage headers number by part only.
+  const stages = useMemo(() => lesson.stages.map((s) => ({ ...s, part: sessionOf(s) })), [lesson]);
+  const [trail, setTrail] = useState(() => initialTrail(stages, resumed, stageItemCounts(stages)));
   const [stageIndex, setStageIndex] = useState(() => (resumed
-    ? resumeStageIndex(buildLesson({ curriculum, lektion, pool, dueCards: resumed.dueCards, attempt: resumed.attempt }).stages, resumed)
-    : 0));
+    ? resumeStageIndex(stages, resumed)
+    : Math.max(0, stages.findIndex(entry => entry.key === initialKey && canChoose(entry)))));
   const [migrationAt] = useState(() => migration.status ? `${stageIndex}:${resumed?.itemIndex || 0}` : null);
   const [pretestRecall, setPretestRecall] = useState(() => resumed?.pretestRecall === true);
   const [itemIndex, setItemIndex] = useState(() => (resumed ? resumed.itemIndex : 0));
@@ -334,13 +351,9 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
   const [warmupRevealed, setWarmupRevealed] = useState(false);
   const [warmupTyped, setWarmupTyped] = useState('');
   const [warmupVerdict, setWarmupVerdict] = useState(null);
+  const [writingPending, setWritingPending] = useState(false);
+  const scoring = useSyncExternalStore(watchReadAloud, readAloudBusy, readAloudBusy);
 
-  const lesson = useMemo(
-    () => buildLesson({ curriculum, lektion, pool, dueCards, attempt }),
-    [curriculum, lektion, pool, attempt, dueCards],
-  );
-  // Every stage carries its part (sessions.js), in both flows: the stage headers number by part only.
-  const stages = useMemo(() => lesson.stages.map((s) => ({ ...s, part: sessionOf(s) })), [lesson]);
   const stage = stages[stageIndex] || null;
   const warmupCard = stage && stage.kind === 'warmup' ? (stage.cards || [])[itemIndex] || null : null;
   const warmupMode = warmupCard ? modeForCard(warmupCard.kind, warmupCard.step ?? itemIndex) : null;
@@ -442,15 +455,26 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
     if (below) below.scrollIntoView({ block: 'nearest' }); // … with its options, above the open cookie bar
   }, [stageIndex, itemIndex, pause]);
 
-  const goStage = useCallback((next) => {
+  const goStage = (next) => {
     setPretestRecall(false);
     setStageIndex(next);
-    setItemIndex(0);
+    setItemIndex(trail.positions[stages[next]?.key] || 0);
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+  };
 
-  const advance = useCallback(() => {
-    const target = stageIndex + 1;
+  // Visiting another activity records only the place we left. Completion is
+  // recorded exclusively by the existing stage callback below.
+  const chooseActivity = target => {
+    const index = stages.indexOf(target);
+    if (index < 0 || index === stageIndex || !canChoose(stage) || !canChoose(target) || pause || writingPending || readAloudBusy()) return;
+    setTrail(leaveActivity(trail, stage, itemIndex));
+    goStage(index);
+  };
+
+  const advance = () => {
+    if (readAloudBusy()) return;
+    const { trail: finished, target } = finishActivity(stages, stageIndex, trail, readAloud);
+    setTrail(finished);
     const nextStage = stages[target];
     let landing = target;
     // The requeue stage is skipped when nothing was missed.
@@ -468,11 +492,15 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
     const done = stages[landing] ? sessionCompleted(stage, stages[landing]) : null;
     if (done) setPause({ done });
     goStage(landing);
-  }, [stageIndex, stages, stage, attempts, misses, pool, goStage, curriculum.level, lektion.nr]);
+  };
 
   // Back skips what advance() skips: an empty requeue stage is a blank screen.
   const backTo = prevStageIndex(stages, stageIndex, requeued.length);
-  const back = backTo >= 0 ? () => goStage(backTo) : null;
+  const back = backTo >= 0 && !scoring ? () => {
+    if (readAloudBusy()) return;
+    setTrail(leaveActivity(trail, stage, itemIndex));
+    goStage(backTo);
+  } : null;
 
   // Save the run on every stage or item change, so any full page load resumes
   // it (src/lib/lesson/runState.js). The recap ends the run and clears it, and
@@ -489,12 +517,12 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
     if (preview || !stage) return;
     if (saved || stage.kind === 'recap') { clearRun(curriculum.level, lektion.id, owner); return; }
     const kept = saveRun(curriculum.level, lektion.id, packRun({
-      flow: lektion.flow || 'legacy', stageCounts: stageItemCounts(stages), sceneReadAloud, soundReadAloud, fluencyReadAloud,
+      trail, flow: lektion.flow || 'legacy', stageCounts: stageItemCounts(stages), sceneReadAloud, soundReadAloud, fluencyReadAloud,
       pretestRecall: stage.kind === 'pretest' && pretestRecall,
       runId, stageKey: stage.key, stageIndex, itemIndex, attempt, attempts, misses, requeued, combo, dueCards, skills, readAloud, check: checkRun,
     }), owner);
     updateCursor(kept);
-  }, [updateCursor, pretestRecall, preview, saved, stage, stageIndex, itemIndex, attempt, attempts, misses, requeued, combo, dueCards, skills, readAloud, checkRun, curriculum.level, lektion.id, lektion.flow, sceneReadAloud, soundReadAloud, fluencyReadAloud, runId, owner, stages]);
+  }, [updateCursor, trail, pretestRecall, preview, saved, stage, stageIndex, itemIndex, attempt, attempts, misses, requeued, combo, dueCards, skills, readAloud, checkRun, curriculum.level, lektion.id, lektion.flow, sceneReadAloud, soundReadAloud, fluencyReadAloud, runId, owner, stages]);
 
   // Where learners stop: each stage once per run (a resumed run re-reports the stage it reopens on).
   // Not while a part's pause screen (or the save ask in its place) covers it: a learner who stops
@@ -561,11 +589,12 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
 
   const items = stage.kind === 'requeue' ? requeued : stage.kind === 'warmup' ? stage.cards || [] : stage.items || stage.lines || [];
   const onItemNext = () => {
+    if (readAloudBusy()) return;
     if (ITEM_STAGES.has(stage.kind) && itemIndex + 1 < items.length) setItemIndex(itemIndex + 1);
     else advance();
   };
   const gradeWarmupCard = (correct) => {
-    if (user && warmupCard) gradeCard(user.id, warmupCard.cardKey, correct).catch(() => {});
+    if (user && warmupCard && !trail.completed.includes('warmup')) gradeCard(user.id, warmupCard.cardKey, correct).catch(() => {});
     onItemNext();
   };
 
@@ -603,7 +632,7 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
             names={names} onNamesChange={setNames}
             stage={stage} lektionId={lektion.id} itemIndex={itemIndex}
             results={sceneReadAloud} onSayResult={(index, result) => setSceneReadAloud((prev) => ({ ...prev, [index]: result }))}
-            onResult={resultFor('scene')} onItemChange={setItemIndex} onBack={back} onDone={advance}
+            onResult={resultFor('scene')} onItemChange={next => { if (!readAloudBusy()) setItemIndex(next); }} onBack={back} onDone={advance}
           />
         </Suspense>
       );
@@ -703,7 +732,7 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
       );
       break;
     case 'writing':
-      body = <WritingStage stage={stage} lektionId={lektion.id} onResult={resultFor('writing')} onReport={reportSkill('writing')} onBack={back} onDone={advance} />;
+      body = <WritingStage stage={stage} lektionId={lektion.id} onResult={resultFor('writing')} onReport={reportSkill('writing')} onPending={setWritingPending} onBack={writingPending ? null : back} onDone={advance} />;
       break;
     case 'check':
       body = <Suspense fallback={<PlayerLoading />}><CheckStage stage={stage} lektion={lektion} onBack={back} resume={checkRun} onProgress={setCheckRun}
@@ -743,14 +772,15 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
   // take up to 8 s (AuthContext), and LevelSubscriptionGuard renders a free
   // level while it loads, so `!user` alone would flash the ask at a member.
   if (pause) {
-    body = <SessionBreak done={pause.done} total={SESSION_COUNT} level={curriculum.level} lektionId={lektion.id} onContinue={() => setPause(null)} />;
+    body = <SessionBreak done={pause.done} next={sessionOf(stage)} total={SESSION_COUNT} level={curriculum.level} lektionId={lektion.id} onContinue={() => setPause(null)} />;
   }
   if (saveAskDue({ signedOut: !authLoading && !user, preview, settled: askSettled, partDone: pause?.done, stageKind: stage.kind })) {
-    body = <SaveProgressAsk level={curriculum.level} lektion={lektion} done={pause.done} total={SESSION_COUNT} onContinue={() => { setAskSettled(true); setPause(null); }} />;
+    body = <SaveProgressAsk level={curriculum.level} lektion={lektion} done={pause.done} next={sessionOf(stage)} total={SESSION_COUNT} onContinue={() => { setAskSettled(true); setPause(null); }} />;
   }
 
   const guidedScene = stage.kind === 'scene';
-  const step = stageIndex + (guidedScene ? itemIndex / (stage.chunks.length * SCENE_PHASES.length) : ITEM_STAGES.has(stage.kind) ? itemIndex / Math.max(items.length, 1) : 0) + 1;
+  const stepIndex = canChoose(stage) ? trail.completed.length - Number(trail.completed.includes(stage.key)) : stageIndex;
+  const step = stepIndex + (guidedScene ? itemIndex / (stage.chunks.length * SCENE_PHASES.length) : ITEM_STAGES.has(stage.kind) ? itemIndex / Math.max(items.length, 1) : 0) + 1;
 
   const header = (
         <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -764,7 +794,7 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
             step={step}
             total={stages.length}
             label={t('player.lesson', lang, { nr: lektion.nr })}
-            stepLabel={t('player.stepOf', lang, { n: stageIndex + 1, total: stages.length })}
+            stepLabel={t('player.stepOf', lang, { n: stepIndex + 1, total: stages.length })}
           />
           <LangToggle />
           {/* Last in the row: at phone width it is the chip that wraps, never the language switch. */}
@@ -781,7 +811,8 @@ function LessonStages({ curriculum, lektion, pool, preview, resumed: storedRun, 
   </>;
   if (!preview) return (
     <StudentDesk curriculum={curriculum} lektion={lektion} stage={stage} status={saved || atRecap ? '' : cursorStatus}
-      progress={header} restricted={!!pause || ['check','pretest','requeue'].includes(stage.kind)}>
+      progress={header} restricted={!!pause || scoring || writingPending || !canChoose(stage)}
+      navigation={{ stages, completed: trail.completed, speechSkipped: trail.speechSkipped, open: chooseActivity }}>
       {activity}
     </StudentDesk>
   );

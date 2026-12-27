@@ -113,7 +113,7 @@ const LIBRARY_FOOTER_GROUPS = [
 const footerItems = LIBRARY_FOOTER_GROUPS.flatMap((g) => g.items);
 const navItem = (key) => NAV_GROUPS.flatMap((g) => g.items).find((i) => i.key === key);
 export const FOOTER_GROUPS = [
-  { key: 'learn', titleEn: 'Learn', titleDe: 'Lernen', items: [navItem('courses'), navItem('ai-practice'), navItem('how-it-works'), navItem('pricing'), ...LIBRARY_FOOTER_GROUPS.find((g) => g.key === 'learn').items] },
+  { key: 'learn', titleEn: 'Learn', titleDe: 'Lernen', items: [navItem('courses'), navItem('how-it-works'), navItem('pricing'), ...LIBRARY_FOOTER_GROUPS.find((g) => g.key === 'learn').items] },
   { key: 'about', titleEn: 'About', titleDe: 'Über uns', items: footerItems.filter((i) => ['/ueber-uns/', '/faq/', '/share-your-story/'].includes(i.href)) },
   { key: 'resources', titleEn: 'Resources', titleDe: 'Ressourcen', items: footerItems.filter((i) => !['/ueber-uns/', '/faq/', '/share-your-story/'].includes(i.href) && !LIBRARY_FOOTER_GROUPS.find((g) => g.key === 'learn').items.includes(i)) },
 ];

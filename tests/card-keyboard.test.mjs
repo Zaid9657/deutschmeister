@@ -98,7 +98,10 @@ test('the four lists that were mouse-only now open from the keyboard', () => {
   const vocab = tagsOf('src/pages/VocabularySectionPage.jsx').find((t) => t.attrs.get('as') === '{Link}');
   assert.ok(vocab, 'the vocabulary level card is a Link');
   assert.match(readFileSync(path.join(ROOT, 'src/pages/VocabularySectionPage.jsx'), 'utf8'),
-    /to=\{canAccess \? `\/level\/\$\{level\}\?tab=vocabulary` : '\/subscription'\}/);
+    /to=\{canAccess \? `\/level\/\$\{level\}\?tab=vocabulary` : guide\}/);
+  assert.match(readFileSync(path.join(ROOT, 'src/pages/VocabularySectionPage.jsx'), 'utf8'), /reloadDocument=\{!canAccess\}/, 'locked levels open the static guide');
+  assert.match(readFileSync(path.join(ROOT, 'src/pages/VocabularySectionPage.jsx'), 'utf8'),
+    /\/courses\/\$\{levelToSlug\(level\)\}\//);
   const grammar = tagsOf('src/components/GrammarTopicCard.jsx')[0];
   assert.equal(grammar.attrs.get('as'), 'a', 'a grammar topic is a full-page link to the Astro lesson');
   assert.match(readFileSync(path.join(ROOT, 'src/components/GrammarTopicCard.jsx'), 'utf8'), /href=\{`\/grammar\/\$\{level\}\/\$\{topic\.slug\}\/`\}/);

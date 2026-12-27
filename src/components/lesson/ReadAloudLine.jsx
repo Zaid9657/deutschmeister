@@ -8,7 +8,7 @@ import FreeAccountNote from './FreeAccountNote.jsx';
 import { holdMicrophone, stopSound } from '../../lib/lesson/speech.js';
 import { FeedbackArabicHelp } from './ArabicHelp.jsx';
 import { alignTranscript, selfConfirmedResult } from '../../lib/lesson/readaloud.js';
-import { canRetryReadAloud, canSelfConfirmReadAloud } from '../../lib/lesson/readAloudControls.js';
+import { canRetryReadAloud, canSelfConfirmReadAloud, holdReadAloud } from '../../lib/lesson/readAloudControls.js';
 import { keepTake } from '../../lib/lesson/voiceKeep.js';
 import { getAuthHeaders } from '../../utils/supabase';
 import { speechLine, t, useLessonLang } from '../../lib/lesson/strings.js';
@@ -51,6 +51,7 @@ export default function ReadAloudLine({ lektionId, lineKey, text, speaker, onRes
 
   const streamRef = useRef(null);
   const lockRef = useRef(null); // gives the play buttons back (speech.js holdMicrophone)
+  const scoringRef = useRef(null);
   const recorderRef = useRef(null);
   const chunksRef = useRef([]);
   const timerRef = useRef(null);
@@ -82,6 +83,7 @@ export default function ReadAloudLine({ lektionId, lineKey, text, speaker, onRes
     return () => {
       mountedRef.current = false;
       pendingStartRef.current?.();
+      scoringRef.current?.();
       releaseMic();
     };
   }, [releaseMic]);
@@ -98,6 +100,7 @@ export default function ReadAloudLine({ lektionId, lineKey, text, speaker, onRes
       if (!mountedRef.current) return;
       const res = await fetch('/.netlify/functions/score-readaloud', {
         method: 'POST',
+        signal: globalThis.AbortSignal?.timeout?.(30000),
         headers: { 'Content-Type': 'application/json', ...authHeaders },
         body: JSON.stringify({ audioBase64, mimeType, expected: text.normalize('NFC'), lektionId, lineKey }),
       });
@@ -137,12 +140,24 @@ export default function ReadAloudLine({ lektionId, lineKey, text, speaker, onRes
     const mimeType = recorderRef.current?.mimeType || pickAudioMimeType() || 'audio/webm';
     const blob = new Blob(chunksRef.current, { type: mimeType });
     chunksRef.current = [];
+    if (!blob.size) { releaseMic(); setPhase('idle'); return; }
+    const release = holdReadAloud();
+    scoringRef.current = release;
     releaseMic();
-    if (!blob.size) { setPhase('idle'); return; }
     setPhase('scoring');
-    const audioBase64 = await blobToBase64(blob);
-    if (keepVoice && user && mountedRef.current) keepTake(lektionId, user.id, { text, src: `data:${mimeType};base64,${audioBase64}` });
-    score(audioBase64, mimeType);
+    try {
+      const audioBase64 = await blobToBase64(blob);
+      if (!mountedRef.current) return;
+      if (keepVoice && user && mountedRef.current) keepTake(lektionId, user.id, { text, src: `data:${mimeType};base64,${audioBase64}` });
+      await score(audioBase64, mimeType);
+    } catch {
+      if (!mountedRef.current) return;
+      setFallbackReason('server');
+      setPhase('idle');
+    } finally {
+      release();
+      if (scoringRef.current === release) scoringRef.current = null;
+    }
   }, [releaseMic, score, keepVoice, user, lektionId, text]);
 
   const stopRecording = useCallback(() => {

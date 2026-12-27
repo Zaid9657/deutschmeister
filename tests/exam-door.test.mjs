@@ -7,6 +7,7 @@ import { loadJsxModule } from './helpers/renderJsx.mjs';
 import { elements, words } from './helpers/screenText.mjs';
 import { examDoor, packForExam, PLAN_DAYS } from '../src/lib/examDoor.js';
 import * as doorCopy from '../src/lib/examDoorCopy.js';
+import * as previewData from '../src/lib/skillPreview.js';
 import { sayIn } from '../src/lib/uiLanguage.js';
 import { EXAM_TRACKS } from '../src/data/examTracks.js';
 import { PROGRAM as START_DEUTSCH } from '../src/data/programs/startDeutsch1.js';
@@ -67,6 +68,10 @@ test('every sentence of the box exists in three languages, with derived figures'
   assert.doesNotMatch(read('src/lib/examDoorCopy.js'), /€|\d\d EUR|guarantee|garantier|you will pass|Sie bestehen/i, 'no typed price and no promised result');
 });
 
+const previewModule = await loadJsxModule('src/components/SkillPreview.jsx', {
+  'react-router-dom': { Link: 'Link' }, 'lucide-react': { Lock: 'Lock' }, './ui/Button': { default: 'Button' }, './ui/Card.jsx': { default: 'Card' },
+});
+
 async function lock(path, level, { lang = 'en', user = null } = {}) {
   const { default: Lock } = await loadJsxModule('src/components/LockedContentOverlay.jsx', {
     react: { useEffect: () => {} },
@@ -81,6 +86,7 @@ async function lock(path, level, { lang = 'en', user = null } = {}) {
     '../hooks/useUiText.js': { default: () => ({ lang, say: sayIn(lang) }) },
     './course/KeepProgressLink.jsx': { default: 'KeepProgressLink' }, './course/LessonGoals.jsx': { default: 'LessonGoals' },
     './course/CourseBuyAction.jsx': { default: 'CourseBuyAction' }, './course/ExamPackAction.jsx': { default: 'ExamPackAction' },
+    './SkillPreview.jsx': previewModule, '../lib/skillPreview.js': previewData,
     './CoursePrice.jsx': { default: 'CoursePrice' }, './ui/Button': { default: 'Button' }, './ui/Card.jsx': { default: 'Card' },
   });
   return Lock({ level });
@@ -134,4 +140,40 @@ test('somebody signed in without access meets the same box, not the subscription
   const guard = read('src/components/ExamSubscriptionGuard.jsx');
   assert.match(guard, /LockedContentOverlay/);
   assert.doesNotMatch(guard, /to="\/subscription"|Navigate to=\{?["']\/subscription/);
+});
+
+test('locked skill pages show public topics, a course and a way back, with no exercise links', async () => {
+  for (const skill of ['reading', 'listening']) {
+    const arabic = JSON.parse(read(`translations/${skill}.json`));
+    for (const level of ['a1.2', 'a2.1', 'a2.2', 'b1.1', 'b1.2', 'b2.1', 'b2.2']) {
+      const path = `/${skill}/${level}`;
+      const preview = previewData.skillPreview(path, level);
+      assert.deepEqual(previewData.skillPreview(`${path}/1`, level), preview);
+      assert.ok(preview.titles.length > 0);
+      for (const lang of ['en', 'ar']) {
+        const tree = await lock(path, level, { lang });
+        const all = elements(tree);
+        assert.equal(all.filter(e => e.type === 'h1').length, 1);
+        assert.ok(words(tree).includes(skill === 'reading' ? (lang === 'ar' ? 'القراءة' : 'Reading') : (lang === 'ar' ? 'الاستماع' : 'Listening')));
+        assert.equal(all.filter(e => e.type === 'Lock').length, preview.titles.length);
+        assert.ok(!all.some(e => ['audio', 'video', 'source'].includes(e.type)));
+        for (const row of all.filter(e => e.type === 'li')) {
+          assert.ok(!elements(row).some(e => e.props.href || e.props.to || e.props.onClick), 'titles cannot open a paid lesson');
+        }
+        assert.deepEqual(all.filter(e => e.props.href && e.props.href.startsWith('/courses/')).map(e => e.props.href), [`/courses/${level.replace('.', '-')}/`]);
+        assert.deepEqual(all.filter(e => e.type === 'Link').map(e => e.props.to), [`/${skill}`]);
+        assert.equal(all.filter(e => e.type === 'CourseBuyAction').length, 1);
+        assert.ok(all.some(e => e.props.to === '/login' && e.props.state.from.pathname === path));
+        for (const title of preview.titles) {
+          assert.ok(words(tree).includes(title), title);
+          assert.match(arabic[title], /[\u0600-\u06ff]/, title);
+        }
+      }
+    }
+  }
+  const signedIn = elements(await lock('/reading/b2.1/2', 'b2.1', { user: { id: 'fixture' } }));
+  assert.ok(signedIn.some(e => e.props['data-skill-preview'] === 'reading'));
+  assert.ok(!signedIn.some(e => e.props.to === '/login'));
+  assert.equal(previewData.skillPreview('/reading/b2.1', 'b1.2'), null);
+  assert.equal(previewData.skillPreview('/course/b2.1', 'b2.1'), null);
 });

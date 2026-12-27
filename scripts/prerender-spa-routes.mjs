@@ -586,7 +586,7 @@ ${faqSection(PODCAST_FAQS)}
     <p class="mx-auto mt-4 max-w-xl ${LEAD}">Clear answers about learning, speaking practice, exams, pricing, and privacy.</p>
   </div>
   <nav class="mb-8 flex flex-wrap gap-2" aria-label="Question categories">${FAQ_CATEGORIES.map((cat, i) => `<a href="#faq-category-${i}" class="rounded-pill border border-rule px-4 py-2 text-sm font-bold text-siegel-deep">${cat.title} (${cat.items.length})</a>`).join('')}</nav>
-  <p class="mb-8 ${SMALL}">Choosing a course? <a href="/courses/" class="font-bold text-siegel-deep underline">See all courses with their prices.</a></p>
+  <p class="mb-8 ${SMALL}">Choosing a course? <a href="/pricing/" class="font-bold text-siegel-deep underline">See all courses with their prices.</a></p>
   <div class="flex flex-col gap-12">${FAQ_CATEGORIES.map((cat, catIdx) => `
     <section id="faq-category-${catIdx}" class="scroll-mt-24">
       <h2 class="${H_SUB}">${cat.title}</h2>

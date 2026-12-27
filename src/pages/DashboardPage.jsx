@@ -4,7 +4,7 @@ import MorePractice from '../components/dashboard/MorePractice.jsx';
 import { courseLibrary, courseDestination } from '../lib/courseLibrary.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, FileText, Headphones, Mic, RotateCcw, ScanSearch } from 'lucide-react';
+import { ArrowRight, BookOpen, FileText, Headphones, Map as MapIcon, Mic, RotateCcw, ScanSearch } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useProgress } from '../contexts/ProgressContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
@@ -12,6 +12,7 @@ import { courseForProduct, ownedPurchases, ownsExamProgramme, hasExamPracticeAcc
 import { examTrackByKey } from '../data/examTracks.js';
 import { lessonPreview } from '../data/dashboardPractice.js';
 import { lessonPreviewDe } from '../data/dashboardPracticeDe.js';
+import { levelToSlug } from '../data/courseContents.js';
 import { GRAMMAR_TOPIC_COUNT } from '../data/marketing.js';
 import { programKeyForCourse } from '../lib/courseNext.js';
 import { STARTING_POINT_KEY } from '../lib/firstRun.js';
@@ -269,7 +270,8 @@ function LearnerDashboard({ user }) {
   const welcomeBack = !!(stats.lessonActivity || path?.completed || exam?.activity || saved || stats.streakForgiving);
   const freeLesson = lesson && !hasFullCourse(level);
   const previous = path?.review;
-  const alternative = lesson && previous ? null : plan.secondary;
+  const map = path?.guided ? '/course/' + level : null;
+  const alternative = (lesson && previous) || (map && plan.secondary?.href === map) ? null : plan.secondary;
   const caption = kind === 'exam' ? say('Exam preparation', 'Prüfungsvorbereitung') : kind === 'placement' ? say('Placement test', 'Einstufungstest')
     : kind === 'offer' || kind === 'review' ? say('Free lesson complete', 'Kostenlose Lektion abgeschlossen') : kind === 'grammar' ? say('Grammar', 'Grammatik') : freeLesson ? say('Free lesson', 'Kostenlose Lektion')
     : lesson ? say(`Your course · Lesson ${lesson.nr}`, `Ihr Kurs · Lektion ${lesson.nr}`) : kind === 'complete' ? say('Complete', 'Abgeschlossen') : say('Your course', 'Ihr Kurs');
@@ -301,7 +303,7 @@ function LearnerDashboard({ user }) {
         <p className="break-words text-base font-extrabold sm:text-lg">{welcomeBack ? say('Welcome back', 'Willkommen zurück') : 'Guten Tag'}{nameText}</p>
         <div className="flex flex-wrap items-center gap-x-4">
           {summary && <p className="text-sm font-semibold text-graphite">{summary}</p>}
-          <a href="/#free-library" className={quietLink}><BookOpen size={16} aria-hidden="true" />{say('Free library', 'Gratis-Mediathek')}</a>
+          <a href={lang === 'ar' ? '/ar/library/' : '/library/'} className={quietLink}><BookOpen size={16} aria-hidden="true" />{say('Free library', 'Gratis-Mediathek')}</a>
         </div>
       </div>
       {library.level ? <CourseLibrary library={library} courseSeat={courseSeat} place={editionPlace}
@@ -340,6 +342,15 @@ function LearnerDashboard({ user }) {
             {alternative && <ActionLink action={alternative} onClick={() => record('secondary')} className={quietLink} />}
             {kind === 'unknown' && <button className={quietLink} onClick={reload}>{say('Retry progress', 'Fortschritt neu laden')}</button>}
           </div>
+          {map && <div className="mt-2 flex flex-wrap items-center gap-x-5">
+            <Link to={map + (lang === 'ar' ? '?ui=ar' : '')} data-course-map={level} className={quietLink}>
+              <MapIcon size={17} aria-hidden="true" />{say('Course map', 'Kursplan')}
+            </Link>
+            {kind !== 'offer' && kind !== 'review' && <a className={quietLink} data-course-guide={level}
+              href={(lang === 'ar' ? '/ar' : '') + '/courses/' + levelToSlug(level) + '/'}>
+              <BookOpen size={17} aria-hidden="true" />{say('Course details', 'Kursdetails')}
+            </a>}
+          </div>}
         </div>
         <LessonScene level={level} nr={lesson?.nr || previous?.nr} exam={kind === 'exam'} />
       </section>}

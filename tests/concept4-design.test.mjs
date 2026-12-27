@@ -90,7 +90,9 @@ test('both chrome implementations use the new shared stylesheet, native footer d
   assert.match(read('astro-site/src/layouts/Layout.astro'), /styles\/concept4.css/);
   assert.match(read('src/index.css'), /styles\/concept4.css/);
   for (const path of ['src/components/Navbar.jsx', 'src/components/Footer.jsx', 'astro-site/src/layouts/Layout.astro']) assert.match(read(path), /c4-site-(nav|footer)/);
-  assert.match(read('src/components/Logo.jsx'), />DM<\/span>/);
-  assert.match(read('src/components/Logo.jsx'), /aria-label=\{!showWordmark \? 'DeutschMeister' : undefined\}/, 'mark-only logos retain an accessible name');
+  for (const path of ['src/components/Logo.jsx', 'astro-site/src/layouts/Layout.astro']) {
+    assert.match(read(path), /<img class(?:Name)?="c4-brand-mark" src="\/logo\.webp"/);
+  }
+  assert.match(read('src/components/Logo.jsx'), /alt=\{showWordmark \? '' : 'DeutschMeister'\}/, 'mark-only logos retain an accessible name');
   assert.match(read('src/components/BottomNav.jsx'), /border-rule bg-white\/95/);
 });

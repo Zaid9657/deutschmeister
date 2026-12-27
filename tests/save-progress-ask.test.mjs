@@ -238,7 +238,7 @@ test('a run finished in one tab cannot be resumed by a later tab (review of 6278
 test('the player shows the ask through saveAskDue for a signed-out learner, in place of the first part pause', () => {
   const src = code(read('src/pages/lesson/LessonPlayerPage.jsx'));
   assert.match(src, /saveAskDue\(\{ signedOut: !authLoading && !user, preview, settled: askSettled, partDone: pause\?\.done, stageKind: stage\.kind \}\)/);
-  assert.match(src, /body = <SaveProgressAsk level=\{curriculum\.level\} lektion=\{lektion\} done=\{pause\.done\} total=\{SESSION_COUNT\} onContinue=\{\(\) => \{ setAskSettled\(true\); setPause\(null\); \}\} \/>/,
+  assert.match(src, /body = <SaveProgressAsk level=\{curriculum\.level\} lektion=\{lektion\} done=\{pause\.done\} next=\{sessionOf\(stage\)\} total=\{SESSION_COUNT\} onContinue=\{\(\) => \{ setAskSettled\(true\); setPause\(null\); \}\} \/>/,
     'for a guest the ask IS the pause screen: one screen, and its continue starts the next part');
   assert.doesNotMatch(src, /firstAnswerAt/, 'the first-answer trigger is gone (owner decision 2026-10-09)');
   // Merged with the 2026-10 remediation: recordResult keeps ONE attempt per (item, stage), so a double

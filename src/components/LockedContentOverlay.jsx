@@ -19,6 +19,8 @@ import LessonGoals from './course/LessonGoals.jsx';
 import CoursePrice from './CoursePrice.jsx';
 import Button from './ui/Button';
 import Card from './ui/Card.jsx';
+import SkillPreview from './SkillPreview.jsx';
+import { skillPreview } from '../lib/skillPreview.js';
 
 const LINK = 'inline-flex min-h-11 items-center text-siegel-deep underline underline-offset-2';
 
@@ -36,6 +38,8 @@ export default function LockedContentOverlay({ level }) {
   const paidLessons = curriculum?.lektionen.filter((l) => l.nr > free).length;
   // An exam plan, a practice test or a course's final test: name what was chosen.
   const door = course ? examDoor(location.pathname) : null;
+  const preview = course && !door && skillPreview(location.pathname, level);
+  const OfferHeading = preview ? 'h2' : 'h1';
   const pack = door?.pack ? packCopy(door, lang) : null;
   useEffect(() => { trackPaywallShown(level || 'unknown', { surface: 'lock' }); }, [level]);
 
@@ -43,6 +47,13 @@ export default function LockedContentOverlay({ level }) {
     : course ? say(`${course.code} course`, `Kurs ${course.code}`, `دورة ${course.code}`)
       : say('This page is not open', 'Diese Seite ist nicht geöffnet', 'هذه الصفحة غير مفتوحة');
   const taxNote = say(PRICE_TAX_NOTE, PRICE_TAX_NOTE_DE, PRICE_TAX_NOTE_AR);
+
+  const login = !user && <Button to="/login" state={{ from: location }}
+    variant={pack || courseStep || preview ? 'ghost' : 'secondary'} size={preview ? 'sm' : 'md'} className={preview ? '' : 'mt-3'}>
+    {door
+      ? say('Already bought it? Log in', 'Schon gekauft? Anmelden', 'اشتريت من قبل؟ سجّل الدخول')
+      : say('Log in', 'Anmelden', 'تسجيل الدخول')}
+  </Button>;
 
   // Price and button first, the small print after them: on a phone the button has to be on the first screen.
   const courseOffer = course && <>
@@ -55,9 +66,10 @@ export default function LockedContentOverlay({ level }) {
       : <p className="mt-4 text-sm leading-relaxed text-graphite">{say(`Pay once for this course only, with ${course.proDays} days of AI Practice included.`, `Einmal zahlen. Nur dieser Kurs, mit ${course.proDays} Tagen AI Practice inklusive.`)}</p>}
   </>;
 
-  return <div className="min-h-screen flex items-center justify-center bg-paper px-4 pb-12 pt-24 font-body text-ink">
+  return <div className={`min-h-screen flex bg-paper px-4 pb-12 pt-24 font-body text-ink ${preview ? 'flex-col items-center justify-start gap-6 lg:flex-row lg:items-start lg:justify-center' : 'items-center justify-center'}`}>
+    {preview && <SkillPreview preview={preview} say={say} login={login} />}
     <Card className={`w-full p-6 sm:p-8 ${lessonNr ? 'text-start' : 'text-center'} ${door ? 'max-w-lg' : 'max-w-md'}`}>
-      <h1 className="font-display text-2xl font-semibold leading-tight text-ink">{heading}</h1>
+      <OfferHeading className="font-display text-2xl font-semibold leading-tight text-ink">{heading}</OfferHeading>
       {door && <p className="mt-3 leading-relaxed text-graphite">{doorLead(door, level, lang)}</p>}
       {pack && <>
         <section className="mt-6 rounded-xl border-2 border-siegel bg-siegel-wash p-5 text-start" data-lock-offer={door.pack.key}>
@@ -82,16 +94,14 @@ export default function LockedContentOverlay({ level }) {
           `Lektion ${free} bleibt für Sie kostenlos zugänglich; mit dem Kauf öffnen Sie die übrigen ${paidLessons} Lektionen und ${curriculum.checkpoints.length} Checkpoints${curriculum.testSlug ? ' sowie den Abschlusstest' : ''}.`,
         )}</p>}
         {firstPartOf(level) && <Button href={firstPartHref(level)} variant="secondary" className="mt-3" data-free-part={level}>{say('Try the first part free', 'Ersten Teil kostenlos testen', 'جرّب الجزء الأول مجانًا')}</Button>}
-        {!courseStep && <p className="mt-3 text-sm"><a href={`/courses/${level.replace('.', '-')}/`} className={LINK}>{say(`See what is in the ${course.code} course`, `Kurs ${course.code} ansehen`, `اطّلع على محتوى دورة ${course.code}`)}</a></p>}
+        {!courseStep && !preview && <p className="mt-3 text-sm"><a href={`/courses/${level.replace('.', '-')}/`} className={LINK}>{say(`See what is in the ${course.code} course`, `Kurs ${course.code} ansehen`, `اطّلع على محتوى دورة ${course.code}`)}</a></p>}
         {courseStep && !user && <KeepProgressLink door="lock" level={level} lang={lang} className="mt-5" />}
         {courseStep && <div className={`mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm ${lessonNr ? '' : 'justify-center'}`}>
           <Link to={courseHome(level)} className={LINK}>{say('Back to the course', 'Zurück zum Kurs')}</Link>
           <Link to={SUPPORT_LINK.href} className={LINK}>{say(SUPPORT_LINK.labelEn, SUPPORT_LINK.labelDe)}</Link>
         </div>}
       </>}
-      {!user && <Button to="/login" state={{ from: location }} variant={pack || courseStep ? 'ghost' : 'secondary'} className="mt-3">{door
-        ? say('Already bought it? Log in', 'Schon gekauft? Anmelden', 'اشتريت من قبل؟ سجّل الدخول')
-        : say('Log in', 'Anmelden')}</Button>}
+      {!preview && login}
       {!course && <p className="mt-4 text-sm"><a href="/pruefung/" className={LINK}>{say('See all exams', 'Alle Prüfungen ansehen', 'عرض جميع الامتحانات')}</a></p>}
       {door?.examPage && <div className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1 border-t border-rule pt-3 text-sm">
         <a href={door.examPage} className={LINK}>{say('Back to the exam page', 'Zurück zur Prüfungsseite', 'العودة إلى صفحة الامتحان')}</a>

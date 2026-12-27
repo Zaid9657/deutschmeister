@@ -34,7 +34,7 @@ export default function Logo({
 }) {
   const mark = (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <span className="c4-brand-mark" aria-hidden={showWordmark ? true : undefined} role={!showWordmark ? 'img' : undefined} aria-label={!showWordmark ? 'DeutschMeister' : undefined} style={{ width: size, height: size }}>DM</span>
+      <img className="c4-brand-mark" src="/logo.webp" alt={showWordmark ? '' : 'DeutschMeister'} width={size} height={size} style={{ width: size, height: size }} />
       {showWordmark && (
         <span
           className={`${face === 'chrome' ? 'font-body font-extrabold' : 'dm-display font-semibold'} ${wordmarkTone === 'inverse' ? 'text-white' : 'text-ink'} ${wordmarkClassName}`}

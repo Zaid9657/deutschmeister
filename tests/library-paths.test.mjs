@@ -17,7 +17,7 @@ test('every skill has a localised heading and an Astro library return path, only
       const section = Intro({ skill, level: skill === 'video' ? null : 'A1.1', lead: 'test' });
       const nodes = [];
       JSON.stringify(section, (k, v) => { if (v?.type) nodes.push(v); return v; });
-      assert.equal(nodes.find(n => n.type === 'a').props.href, lang === 'ar' ? '/ar/#free-library' : '/#free-library');
+      assert.equal(nodes.find(n => n.type === 'a').props.href, lang === 'ar' ? '/ar/library/' : '/library/');
       assert.equal(nodes.find(n => n.type === 'router-link')?.props.to, pickers[skill]);
       assert.equal(nodes.filter(n => n.type === 'h1').length, 1);
       if (lang === 'ar') assert.match(JSON.stringify(nodes.find(n => n.type === 'h1')), /[ء-ي]/u);

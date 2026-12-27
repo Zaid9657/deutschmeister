@@ -1,0 +1,18 @@
+---
+import { SOCIAL_LINKS } from '../../data/navigation.js';
+---
+<ul class="networks">{SOCIAL_LINKS.map((item) => <li><a class={item.key} href={item.href} target="_blank" rel="noopener noreferrer" aria-label={item.labelEn}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          {item.key === 'youtube' && <><rect x="2" y="5" width="20" height="14" rx="4" /><path d="m10 9 5 3-5 3z" /></>}
+          {item.key === 'instagram' && <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17 7h.01" /></>}
+          {item.key === 'facebook' && <path d="M14 22v-9h3l1-4h-4V7a1 1 0 0 1 1-1h3V2h-3a5 5 0 0 0-5 5v2H7v4h3v9" />}
+          {item.key === 'telegram' && <><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></>}
+        </svg></a></li>)}</ul>
+<style>
+  .networks {display:flex;gap:.65rem;margin-top:.9rem;}
+  .networks a {display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:white;}
+  .networks a:is(:hover,:focus-visible){outline:2px solid theme('colors.siegel.DEFAULT');outline-offset:2px;}
+  .youtube {background:rgb(235 0 0)}
+  .instagram {background:linear-gradient(40deg,rgb(246 145 40),rgb(218 28 105) 45%,rgb(100 59 198))}
+  .facebook {background:rgb(24 119 242)}
+  .telegram {background:rgb(0 136 204)}
+</style>

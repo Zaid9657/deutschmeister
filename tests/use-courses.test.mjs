@@ -419,3 +419,60 @@ test('/level/<level> is a library: no percentage, no plan, one way to the course
 test('the DE / EN switch in a lesson can be tapped', () => {
   assert.match(read('src/components/lesson/LangToggle.jsx'), /min-h-11 min-w-11/);
 });
+
+test('English and German editions explicitly disable Arabic hints until the learner opts in', (t) => {
+  t.after(cleanUp);
+  const phone = device();
+  const mount = siteLang => withDeviceChoices(editionStore({}, () => assert.fail('device only')), { siteLang, arabicSite: siteLang === 'ar' });
+  for (const lang of ['en','ar','en','de','ar','de']) {
+    const expected = lang === 'ar' ? '1' : '0';
+    assert.equal(mount(lang).getItem(ARABIC_HELP_KEY), expected);
+    assert.equal(phone.get(ARABIC_HELP_KEY), expected, 'the flip cards read device storage directly');
+  }
+  mount('en').setItem(ARABIC_HELP_KEY,'1');
+  assert.equal(mount('en').getItem(ARABIC_HELP_KEY),'1');
+  device({}, { refuses:true });
+  assert.equal(mount('en').getItem(ARABIC_HELP_KEY),'0');
+});
+
+test('native Arabic help label follows the interface, keeping the button and its pressed state', async t => {
+  const { labelHelpSwitch } = await import('../src/lib/course/helpSwitch.js');
+  let callback;
+  globalThis.MutationObserver = class {
+    constructor(fn) { callback = fn; }
+    observe() {}
+    disconnect() { callback = null; }
+  };
+  t.after(() => { delete globalThis.MutationObserver; });
+  const node = { nodeType:3, data:'مساعدة بالعربية' };
+  const button = { childNodes:[node], get textContent() { return node.data; }, pressed:false };
+  const root = { contains:n => n === node, querySelectorAll:selector => selector === 'button[aria-pressed]' ? [button] : [] };
+  for (const [lang, title] of [['en','Arabic help'],['de','Arabische Hilfe']]) {
+    const clear = labelHelpSwitch(root, lang);
+    assert.equal(node.data, title);
+    node.data = 'مساعدة بالعربية';
+    callback();
+    assert.equal(node.data, title);
+    assert.equal(button.pressed, false);
+    clear();
+    assert.equal(node.data, 'مساعدة بالعربية');
+    assert.equal(callback, null);
+  }
+});
+
+test('edition help chip localizes both spans and the title, without replacing the native toggle', async t => {
+  const { labelHelpSwitch } = await import('../src/lib/course/helpSwitch.js');
+  globalThis.MutationObserver = class { observe() {} disconnect() {} };
+  t.after(() => { delete globalThis.MutationObserver; });
+  const nodes = ['مساعدة', 'مساعدة بالعربية'].map(data => ({ nodeType:3, data }));
+  const spans = nodes.map(n => ({childNodes:[n]}));
+  const button = {dataset:{arHelpChip:'true'}, title:nodes[1].data, lang:'ar', childNodes:spans, querySelectorAll:() => spans};
+  const clear = labelHelpSwitch({querySelectorAll:() => [button]}, 'en');
+  assert.deepEqual(nodes.map(n => n.data), ['Arabic help','Arabic help']);
+  assert.equal(button.title, 'Arabic help');
+  assert.equal(button.lang, 'en');
+  clear();
+  assert.deepEqual(nodes.map(n => n.data), ['مساعدة','مساعدة بالعربية']);
+  assert.equal(button.title, 'مساعدة بالعربية');
+  assert.equal(button.lang, 'ar');
+});

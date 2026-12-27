@@ -7,7 +7,10 @@
 //   2 = Gut       (recalled — normal step)
 //   3 = Leicht    (instant — longer step, ease grows)
 //
-// Intervals are whole days; a brand-new card graded "Gut" comes back
+// Fixed mode uses exact elapsed time: ten minutes, one day, three days or
+// a week. Adaptive mode below keeps its calendar-based behaviour.
+//
+// Adaptive intervals are whole days; a brand-new card graded "Gut" comes back
 // tomorrow, then ~3 days, then interval × ease. Ease is clamped to
 // [1.3, 3.0] like classic SM-2. "Leicht" always lands at least one day after
 // what "Gut" would give (it used to give 2 days against Gut's 3 on a 1-day
@@ -15,8 +18,7 @@
 //
 // A due date of one day or more is a calendar day: the card is due from
 // DAY_START_HOUR (local time) on that day, not at the clock time of the
-// review. A word graded "Gut" at 21:00 is due the next morning, so the
-// trainer's "komm morgen wieder" holds for an evening session too.
+// review. A fresh word graded "Gut" at 21:00 is due the next morning.
 //
 // The session helpers at the end decide WHICH due cards one trainer session
 // shows (srsService.js fetches, SrsTrainer.jsx plays them).
@@ -35,9 +37,10 @@ const clampEase = (e) => Math.min(MAX_EASE, Math.max(MIN_EASE, e));
  * @param {{ease:number, interval_days:number, reps:number, lapses:number}} card
  * @param {0|1|2|3} grade
  * @param {Date} [now]
+ * @param {'adaptive'|'fixed'} [schedule]
  * @returns next card fields {ease, interval_days, due_at, reps, lapses}
  */
-export function review(card, grade, now = new Date()) {
+export function review(card, grade, now = new Date(), schedule = 'adaptive') {
   const ease = Number(card.ease) || 2.5;
   const interval = Number(card.interval_days) || 0;
   const reps = Number(card.reps) || 0;
@@ -77,7 +80,12 @@ export function review(card, grade, now = new Date()) {
   }
 
   const due = new Date(now);
-  if (next.interval_days === 0) {
+  if (schedule === 'fixed') {
+    // Keep the lapse and ease history so adaptive practice can resume.
+    next.interval_days = [0, 1, 3, 7][grade];
+    const minutes = grade === GRADES.AGAIN ? 10 : next.interval_days * 24 * 60;
+    due.setTime(due.getTime() + minutes * 60_000);
+  } else if (next.interval_days === 0) {
     due.setMinutes(due.getMinutes() + 10); // "again" resurfaces within the session
   } else {
     due.setDate(due.getDate() + next.interval_days);

@@ -1,16 +1,16 @@
 ---
 import { firstParts, firstPartHref } from '../../../../src/data/firstParts.js';
 import Icon from './Icon.astro';
-import { FREE_LEVEL_LABEL, GRAMMAR_TOPIC_COUNT, LISTENING_DIALOGUE_COUNT, READING_LESSON_COUNT, VOCAB_WORD_COUNT } from '../../data/marketing.js';
+import { GRAMMAR_TOPIC_COUNT, LISTENING_DIALOGUE_COUNT, READING_LESSON_COUNT, VOCAB_WORD_COUNT } from '../../data/marketing.js';
 
 const { arabic = false } = Astro.props;
-const level = FREE_LEVEL_LABEL.toLowerCase();
+
 const resources = [
   ['/grammar/', 'Grammar', 'القواعد', arabic ? 'شرح وأمثلة لكل المستويات' : 'All levels · rules and examples'],
-  [`/listening/${level}`, 'Listening', 'الاستماع', arabic ? 'استمع وأجب' : 'Listen and answer'],
-  [`/reading/${level}`, 'Reading', 'القراءة', arabic ? 'اقرأ نصًا قصيرًا' : 'Read a short text'],
-  [`/level/${level}?tab=vocabulary`, 'Vocabulary', 'المفردات', arabic ? 'راجع الكلمات' : 'Review words'],
-  [`/level/${level}?tab=podcasts`, 'Podcasts', 'البودكاست', arabic ? 'استمع إلى حلقة' : 'Hear an episode'],
+  ['/listening/', 'Listening', 'الاستماع', arabic ? 'استمع وأجب' : 'Listen and answer'],
+  ['/reading/', 'Reading', 'القراءة', arabic ? 'اقرأ نصًا قصيرًا' : 'Read a short text'],
+  ['/vocabulary', 'Vocabulary', 'المفردات', arabic ? 'راجع الكلمات' : 'Review words'],
+  ['/podcasts/', 'Podcasts', 'البودكاست', arabic ? 'استمع إلى حلقة' : 'Hear an episode'],
   ['/video-library', 'Videos', 'الفيديو', arabic ? 'دروس مصوّرة' : 'Video lessons'],
 ];
 // How big the whole library is, and which part of it is open without an account: the same sentence, never apart.

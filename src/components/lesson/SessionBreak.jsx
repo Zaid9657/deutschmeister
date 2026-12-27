@@ -9,14 +9,14 @@ import { t, useLessonLang } from '../../lib/lesson/strings.js';
  * next, and a real choice — continue now, or stop here with the place saved. The run is already saved
  * at the next part's first stage, so stopping costs nothing.
  */
-export default function SessionBreak({ done, total, level, lektionId, onContinue }) {
+export default function SessionBreak({ done, next, total, level, lektionId, onContinue }) {
   const [lang] = useLessonLang();
   return (
     <StageShell
       eyebrow={t('session.eyebrow', lang, { done, total })}
       title={t('session.title', lang)}
-      lead={t(`session.next.${done + 1}`, lang)}
-      primaryLabel={t('session.continue', lang, { next: done + 1 })}
+      lead={t(`session.next.${next}`, lang)}
+      primaryLabel={t('session.continue', lang, { next })}
       onPrimary={onContinue}
       secondary={(
         <Link to={`/course/${level}`} className="inline-flex min-h-11 items-center text-sm font-bold text-siegel-deep underline underline-offset-2 hover:text-ink">

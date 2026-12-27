@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { levelToSlug } from '../data/courseContents.js';
 import useUiText from '../hooks/useUiText.js';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -45,6 +46,7 @@ function VocabularyLevelCard({
   level, iconMap, contentLevelThemes, wordCounts,
   getCompletedCount, isLevelFree, user, hasLevelAccess,
 }) {
+  const { lang, say } = useUiText();
   const Icon = iconMap[level] || Sun;
   const levelInfo = contentLevelThemes[level] || {};
 
@@ -68,13 +70,15 @@ function VocabularyLevelCard({
     );
   }
 
-  // A real link (Tab reaches it, Enter opens it — a clickable div did
-  // neither): the level's word list, or the subscription page for a locked one.
+  // A locked level leads to the static guide. Only accessible word lists
+  // use client-side routing. Do not present a filtered guest count as zero.
+  const guide = `${lang === 'ar' ? '/ar' : ''}/courses/${levelToSlug(level)}/`;
   return (
     <Card
       as={Link}
-      to={canAccess ? `/level/${level}?tab=vocabulary` : '/subscription'}
-      interactive={canAccess}
+      to={canAccess ? `/level/${level}?tab=vocabulary` : guide}
+      reloadDocument={!canAccess}
+      interactive
       className="relative block overflow-hidden group"
     >
       <div className="p-5">
@@ -94,25 +98,30 @@ function VocabularyLevelCard({
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            {wordCount > 0 ? (
+            {!canAccess ? (
+              <Lock className="w-5 h-5 text-graphite" aria-hidden="true" />
+            ) : wordCount > 0 ? (
               <Stat value={wordCount} label="words" size="sm" className="text-right" />
             ) : (
               <span className="text-[0.8125rem] text-graphite">
                 {wordCount === 0 ? 'No words yet' : wordCount === null ? 'Unavailable' : 'Loading…'}
               </span>
             )}
-            {!canAccess ? (
-              <Lock className="w-5 h-5 text-graphite" />
-            ) : progressPercent === 100 && completedCount > 0 ? (
+            {canAccess && (progressPercent === 100 && completedCount > 0 ? (
               <CheckCircle className="w-5 h-5 text-accent-limette" />
             ) : (
               <ChevronRight className="w-5 h-5 text-siegel transition-transform group-hover:translate-x-0.5" />
-            )}
+            ))}
           </div>
         </div>
+        {!canAccess && (
+          <p className="border-t border-rule pt-3 text-sm font-bold text-siegel">
+            {say('Included in the course · View details', 'Im Kurs enthalten · Details ansehen', 'ضمن الدورة · عرض التفاصيل')}
+          </p>
+        )}
 
         {/* Progress bar (if started) */}
-        {progressPercent > 0 && progressPercent < 100 && (
+        {canAccess && progressPercent > 0 && progressPercent < 100 && (
           <div className="mt-3 pt-3 border-t border-rule">
             <div className="h-1.5 bg-paper-sunk rounded-pill overflow-hidden">
               <motion.div
@@ -126,17 +135,6 @@ function VocabularyLevelCard({
         )}
       </div>
 
-      {/* Lock overlay */}
-      {!canAccess && (
-        <div className="absolute inset-0 bg-paper/80 backdrop-blur-[2px] flex items-center justify-center">
-          <div className="text-center px-4">
-            <Lock className="w-8 h-8 text-graphite mx-auto mb-2" />
-            <p className="text-[0.8125rem] font-bold text-ink">
-              {user ? 'See courses' : 'Log in'}
-            </p>
-          </div>
-        </div>
-      )}
     </Card>
   );
 }
@@ -220,7 +218,7 @@ const VocabularySectionPage = () => {
           {/* The trainer — the persisted practice mode over the user's own deck */}
           {user && (
             <div className="mb-8">
-              <SrsTrainer />
+              <SrsTrainer key={user.id} />
             </div>
           )}
 

@@ -1,4 +1,5 @@
 ---
+import SocialRow from '../components/concept/SocialRow.astro';
 import Icon from '../components/concept/Icon.astro';
 import PracticeLab from '../components/concept/PracticeLab.astro';
 import FreeLibrary from '../components/concept/FreeLibrary.astro';
@@ -45,8 +46,8 @@ const jsonLd = [
           <h1 id="hero-h">Learn German through<br /><span>everyday situations.</span></h1>
           <p>Book an appointment, order coffee or introduce yourself at work. Choose a skill or follow Ana through a guided lesson.</p>
           <div class="journey-actions">
-            <a href="/listening/a1.1" class="c4-button" data-anon-only><Icon name="headphones" size={20} />Try listening</a>
-            <a href="#free-library" class="c4-button c4-button-outline"><Icon name="book" size={20} />Browse free practice</a>
+            <a href="/listening/" class="c4-button" data-anon-only><Icon name="headphones" size={20} />Try listening</a>
+            <a href="/library/" class="c4-button c4-button-outline"><Icon name="book" size={20} />Browse free practice</a>
           </div>
           <nav class="shortcuts" aria-label="Explore learning options">
             <a href="/course/a1.1/l/1" class="c4-text-link" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="hero">Try lesson 1 free <span aria-hidden="true">→</span></a>
@@ -54,6 +55,7 @@ const jsonLd = [
             <a class="c4-text-link dm-level" href="/level-test/">Find my level →</a>
             <a href="#practice-lab">See AI Practice examples</a>
           </nav>
+          <SocialRow />
         </div>
         <FirstStop />
       </section>
@@ -155,7 +157,7 @@ const jsonLd = [
 :global(html[dir=rtl]) .c4-home .c4-home-copy{padding-right:0}
 :global(html[dir=rtl]) .c4-home .c4-home-copy h1{line-height:1.44}
 .c4-home .c4-home-copy h1{text-wrap:balance}
-.c4-home .c4-home-copy .dm-level{margin-inline-start:0}
+.c4-home .c4-home-copy .dm-level{margin-inline-start:0;padding:.45rem .95rem;background:theme('colors.siegel.wash');border-radius:2rem;font-weight:900;text-decoration:none;border:1px solid currentColor}
 @media(max-width:800px){
  .c4-home .c4-home-hero{grid-template-columns:1fr;grid-template-rows:auto auto auto;width:calc(100% - 2rem);padding-block:1.4rem .25rem}
  .c4-home .c4-home-copy{grid-column:1;grid-row:1;padding-bottom:1.2rem}

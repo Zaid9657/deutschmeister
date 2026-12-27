@@ -65,8 +65,8 @@ export async function fetchDeckCounts(userId) {
  * the write failed: the trainer advances only on a saved grade, and re-queues a "Nochmal" card FROM
  * this state (the stale card would let its next grade erase the lapse).
  */
-export async function recordReview(userId, card, grade) {
-  const next = review(card, grade);
+export async function recordReview(userId, card, grade, schedule = 'adaptive') {
+  const next = review(card, grade, new Date(), schedule);
   const { error } = await supabase
     .from('vocab_srs_cards')
     .update({

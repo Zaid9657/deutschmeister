@@ -96,9 +96,11 @@ test('a course page names exactly the practice tests its course opens, as ours',
   assert.ok(page.lastIndexOf('<ExamTests', page.indexOf('<Benefits')) > page.indexOf('coming ?'), 'never on a course that is not for sale');
 });
 
-test('the buy button on the course list looks like a button', () => {
-  assert.match(read('src/components/course-library.css'), /\.dm-library button \{[^}]*background: none/, 'the reset this rule answers');
-  assert.match(read('astro-site/src/pages/courses/index.astro'), /\.dm-library\.catalogue \.actions :global\(\.c4-button\) \{[^}]*background: var\(--action\); color: var\(--white\)/);
+test('the chooser opens the existing course guide and leaves checkout there', () => {
+  const list = read('astro-site/src/pages/courses/index.astro');
+  assert.doesNotMatch(list, /PurchaseDoor|CourseCheckout|data-course-door/);
+  assert.match(list, /href=\{r.href\} data-details/);
+  assert.match(read('astro-site/src/pages/courses/[level].astro'), /<PurchaseDoor level=\{level\} surface="level_hero"/);
 });
 
 test('no price is crossed out and no price line opens with a dot', () => {
@@ -106,7 +108,7 @@ test('no price is crossed out and no price line opens with a dot', () => {
   const display = read('astro-site/src/lib/coursePriceDisplay.js');
   assert.doesNotMatch(display, /createElement\('(?:s|del)'\)/);
   assert.match(css, /\[data-price-separator\] \{ display: none; \}/);
-  assert.match(read('astro-site/src/pages/courses/index.astro'), /See the \{r\.code\} course|`See the \$\{[^}]+\} course`/, 'each course has a clear action');
+  assert.match(read('astro-site/src/pages/courses/index.astro'), /<bdi dir="ltr">\{r.code\}<\/bdi>\s*<strong>\{r.guide.title\}<\/strong>/, 'each course has a clear action');
 });
 
 test('buttons on the static pages share one shape', () => {

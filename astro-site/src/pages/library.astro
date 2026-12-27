@@ -1,0 +1,71 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Scene from '../components/concept/Scene.astro';
+import Icon from '../components/concept/Icon.astro';
+import '../styles/global.css';
+
+const title = 'Free German practice | DeutschMeister';
+const description = 'Choose a skill, explore German grammar or take the free level test.';
+const skills = [
+  ['/grammar/', 'layers', 'Grammar', 'All explanations free', 'Find a rule, see it in a sentence and try the A1.1 exercises.'],
+  ['/listening/', 'headphones', 'Listening', 'Free practice at A1.1', 'Listen to a conversation. Practise one question at a time or take a test.'],
+  ['/reading/', 'book', 'Reading', 'Free practice at A1.1', 'Read a short story, check key words and test your understanding.'],
+  ['/vocabulary', 'repeat', 'Vocabulary', 'Free practice at A1.1', 'Choose a topic and recall each word before revealing the meaning.'],
+  ['/podcasts/', 'podcast', 'Podcasts', 'Browse episodes', 'Explore spoken German by level.'],
+  ['/video-library', 'video', 'Videos', 'Browse videos', 'Choose a video lesson to watch.'],
+];
+---
+<Layout title={title} description={description} canonical="https://deutsch-meister.de/library/">
+  <section class="c4-wrap shelf" aria-labelledby="library-h">
+    <header>
+      <div>
+        <h1 id="library-h">Free library</h1>
+        <p>Start without an account. Choose a skill or find your level first.</p>
+        <a class="c4-button" href="/level-test/"><Icon name="target" size={22} />Free level test →</a>
+      </div>
+      <Scene name="scene-cafe" alt="" hero sizes="(max-width:640px) 34vw, 380px" />
+    </header>
+    <h2>Choose a skill</h2>
+    <ul>
+      {skills.map(([href, icon, name, access, detail]) =>
+        <li><a href={href}>
+          <div><Icon name={icon} size={26} /><span>{access}</span></div>
+          <h3>{name} <span aria-hidden="true">→</span></h3>
+          <p>{detail}</p>
+        </a></li>)}
+    </ul>
+    <h2>More ways to practise</h2>
+    <ul>
+      <li><a href="/analyze/"><Icon name="sparkles" size={26} /><h3>Sentence X-Ray</h3><p>Enter a German sentence to see what each word does and why its form changes.</p></a></li>
+      <li><a href="/speaking/"><div><Icon name="chat" size={26} /><span>Account required</span></div><h3>Speaking</h3><p>Practise a conversation aloud.</p></a></li>
+      <li><a href="/schreiben"><div><Icon name="reading" size={26} /><span>Write without an account</span></div><h3>Writing</h3><p>Sign in for feedback on your writing.</p></a></li>
+    </ul>
+    <footer><a class="c4-button" href="/pricing/">Compare prices →</a><a class="c4-text-link" href="/faq/">Frequently asked questions</a></footer>
+  </section>
+</Layout>
+<style>
+  .shelf {padding-block:1.5rem 4rem;color:theme('colors.siegel.deep')}
+  header {background:theme('colors.siegel.wash');border-radius:1.25rem;display:grid;grid-template-columns:1.5fr 1fr;align-items:center;overflow:hidden}
+  header div {padding:clamp(1.2rem,3vw,2.2rem)}
+  header :global(img) {height:100%;width:100%;max-height:17rem;object-fit:cover}
+  h1 {font-size:clamp(2rem,4vw,3.25rem);font-weight:900;line-height:1.2}
+  p {line-height:1.55;color:theme('colors.graphite')}
+  header p {margin:.65rem 0 1rem}
+  h2 {font-weight:850;font-size:1.5rem;margin:1.5rem 0 .85rem}
+  ul {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+  li a {display:block;padding:1.3rem;background:theme('colors.white');border:1px solid theme('colors.rule');border-radius:1rem;height:100%}
+  li a:is(:hover,:focus-visible) {border-color:currentColor;box-shadow:0 3px 0 currentColor}
+  li div, h3, footer {display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+  li div span {border-radius:2rem;background:theme('colors.siegel.wash');padding:.3rem .65rem;font-size:.85rem;font-weight:750}
+  h3 {font-weight:850;font-size:1.35rem;margin:.75rem 0 .25rem}
+  footer {margin-top:1.5rem;gap:1rem}
+  @media(max-width:850px){ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:640px){
+    header{grid-template-columns:1fr}
+    header :global(img){display:none}
+    .shelf{padding-top:1rem}
+    li a{padding:.95rem}
+    ul{grid-template-columns:1fr;gap:.75rem}
+    h3{margin-top:.4rem}
+  }
+</style>

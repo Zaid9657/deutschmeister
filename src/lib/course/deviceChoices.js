@@ -12,7 +12,7 @@ import { safeGet, safeRemove, safeSet } from '../../utils/safeStorage.js';
 import { LESSON_LANG_KEY, LESSON_LANGS, writeLessonLang } from '../lesson/lessonLang.js';
 
 export const ARABIC_HELP_KEY = 'dm_ar_help';
-/** Set while the Arabic website, and not the learner, has switched the help on. */
+/** Set while the site controls the default. An explicit device choice clears this flag. */
 export const HELP_BY_SITE_KEY = 'dm_ar_help_by_site';
 
 const CHOICES = { [LESSON_LANG_KEY]: LESSON_LANGS, [ARABIC_HELP_KEY]: ['1', '0'] };
@@ -21,10 +21,10 @@ const read = (key) => { const value = safeGet(key); return CHOICES[key].includes
 
 /** On the Arabic website the help starts switched on. It ends with the Arabic website, unless the learner chose it. */
 export function startArabicHelp(arabicSite) {
-  const bySite = safeGet(HELP_BY_SITE_KEY) === '1';
-  if (arabicSite && read(ARABIC_HELP_KEY) === null) {
+  const bySite = safeGet(HELP_BY_SITE_KEY);
+  if (arabicSite && (bySite === '0' || read(ARABIC_HELP_KEY) === null)) {
     if (safeSet(ARABIC_HELP_KEY, '1')) safeSet(HELP_BY_SITE_KEY, '1');
-  } else if (!arabicSite && bySite) {
+  } else if (!arabicSite && bySite === '1') {
     safeRemove(ARABIC_HELP_KEY);
     safeRemove(HELP_BY_SITE_KEY);
   }
@@ -41,7 +41,12 @@ export const lessonStartLang = (siteLang) => siteLang === 'ar' ? 'en' : read(LES
  */
 export function withDeviceChoices(store, { siteLang = 'en', arabicSite = false, onChoice } = {}) {
   startArabicHelp(arabicSite);
-  const visit = { [LESSON_LANG_KEY]: lessonStartLang(siteLang), [ARABIC_HELP_KEY]: read(ARABIC_HELP_KEY) ?? (arabicSite ? '1' : null) };
+  // The package interprets a missing preference as enabled. Its card hints
+  // also consult device storage directly, so supply the same default there.
+  if (!arabicSite && read(ARABIC_HELP_KEY) === null && safeSet(ARABIC_HELP_KEY, '0')) {
+    safeSet(HELP_BY_SITE_KEY, '0');
+  }
+  const visit = { [LESSON_LANG_KEY]: lessonStartLang(siteLang), [ARABIC_HELP_KEY]: read(ARABIC_HELP_KEY) ?? (arabicSite ? '1' : '0') };
   const { getItem, setItem, removeItem } = store;
   return Object.assign(store, {
     getItem: (key) => {

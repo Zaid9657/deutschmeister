@@ -5,12 +5,35 @@ import Reveal from '../ui/Reveal.jsx';
 import UmlautKeys from '../lesson/UmlautKeys.jsx';
 import useUiText from '../../hooks/useUiText.js';
 import { isQuestionCorrect } from '../../utils/listeningHelpers';
+import DialogueTranscript, { quotedLine } from './DialogueTranscript.jsx';
 
-// Extract answer key from option string: "a) 2,50 €" → "a", "Richtig" → "Richtig"
-const getAnswerKey = (option) => {
-  const match = option.match(/^([a-d])\)/);
-  return match ? match[1] : option;
-};
+function Feedback({ question, selectedAnswer, dialogues }) {
+  const { say } = useUiText();
+  const correct = isQuestionCorrect(question, selectedAnswer);
+  // Keep the original wording. A transcript can support several questions
+  // and the data has no timestamps or reliable answer-to-line alignment.
+  const number = question.dialogue_number;
+  const excerpt = number == null ? [] : (dialogues || []).filter(d => d.dialogue_number === number);
+  const line = !correct && quotedLine(excerpt, question.explanation);
+  return (
+    <div className="mt-3 space-y-3 sm:ms-10">
+      <div role="status" className="rounded-clay bg-paper-sunk p-3 text-sm">
+        <p className="font-bold text-ink">
+          {correct
+            ? say('Correct', 'Richtig', 'إجابة صحيحة')
+            : say('Not quite', 'Leider falsch', 'إجابة غير صحيحة')}
+        </p>
+        {question.explanation && <p dir="auto" className="mt-1 text-graphite">{question.explanation}</p>}
+        {line && (
+          <blockquote lang="de" dir="ltr" className="mt-2 border-s-2 border-siegel ps-3 text-left font-bold text-siegel-deep">
+            {line}
+          </blockquote>
+        )}
+      </div>
+      {excerpt.length > 0 && <DialogueTranscript dialogues={excerpt} excerpt={number} />}
+    </div>
+  );
+}
 
 // One comprehension question. Depth carries the state (design-tokens.js rule 3):
 // while the exercise is live every option is a raised, pressable surface that
@@ -20,7 +43,7 @@ const getAnswerKey = (option) => {
 // The badge is the card's position on the page (`index`), not question_number:
 // ExercisePlayer lists one dialogue's questions together, so the stored numbers
 // would read 1, 11, 2, 12, 21 …
-const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, index, hidden = false }) => {
+const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, index, hidden = false, dialogues }) => {
   const options = question.options || [];
   const { say } = useUiText();
   const questionKey = question.id || question.question_number;
@@ -82,16 +105,12 @@ const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, 
               onChange={(value) => { setDraft(value); onAnswer(questionKey, value.trim()); }} />}
             {showResult && !isCorrect && (
               <p className="text-sm text-graphite">
-                {say('Correct answer:', 'Richtig:', 'الإجابة الصحيحة:')} <span lang="de" className="font-bold text-ink">{question.correct_answer}</span>
+                {say('Correct answer:', 'Richtig:', 'الإجابة الصحيحة:')} <bdi lang="de" dir="ltr" className="font-bold text-ink">{question.correct_answer}</bdi>
               </p>
             )}
           </div>
 
-          {showResult && question.explanation && (
-            <Card tone="sunk" className="mt-3 sm:ms-10 p-3 animate-pop-in">
-              <p className="text-sm text-graphite">{question.explanation}</p>
-            </Card>
-          )}
+          {showResult && <Feedback question={question} selectedAnswer={selectedAnswer} dialogues={dialogues} />}
         </Card>
       </Reveal>
     );
@@ -112,8 +131,7 @@ const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, 
         <div className="space-y-2 sm:ms-10">
           {options.map((option, i) => {
             const isSelected = selectedAnswer === option;
-            const optionKey = getAnswerKey(option);
-            const isCorrectOption = question.correct_answer === optionKey;
+            const isCorrectOption = isQuestionCorrect(question, option);
 
             // Live: raised and pressable. Answered: flat, verdict-tinted.
             let state = 'border-rule bg-white text-ink shadow-raise hover:border-siegel active:translate-y-1 active:shadow-none';
@@ -150,11 +168,7 @@ const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, 
         </div>
 
         {/* Explanation (shown after submit) */}
-        {showResult && question.explanation && (
-          <Card tone="sunk" className="mt-3 sm:ms-10 p-3 animate-pop-in">
-            <p className="text-sm text-graphite">{question.explanation}</p>
-          </Card>
-        )}
+        {showResult && <Feedback question={question} selectedAnswer={selectedAnswer} dialogues={dialogues} />}
       </Card>
     </Reveal>
   );

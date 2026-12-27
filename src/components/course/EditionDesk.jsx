@@ -1,3 +1,4 @@
+import Logo from '../Logo.jsx';
 import { useEffect } from 'react';
 import { BookOpen, CheckCircle2, Home, Library, Map, RotateCcw } from 'lucide-react';
 import { outlines } from '../../data/courseOutlines.js';
@@ -9,7 +10,7 @@ import { sayIn } from '../../lib/uiLanguage.js';
 // Only the course engine may choose stages or report completion. Its plan and
 // unit links are stable across sessions. Do not derive progress from the URL.
 const route = /^#\/learn\/([ab][12])([12])\/(00|0[1-9]|1[0-2])\/([a-z0-9-]+)(?:\?.*)?$/;
-const link = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 text-center text-sm font-bold hover:bg-white/10 focus-visible:outline-white max-sm:flex-col max-sm:gap-1 max-sm:text-xs';
+const link = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 text-center text-sm font-bold hover:bg-siegel-wash focus-visible:outline-siegel max-sm:flex-col max-sm:gap-1 max-sm:text-xs';
 
 export default function EditionDesk({ userId, lang, back, level, hash, places, saveLabel }) {
   const say = sayIn(lang);
@@ -29,11 +30,11 @@ export default function EditionDesk({ userId, lang, back, level, hash, places, s
   }, [active, lesson, userId]);
 
   return <div data-course-frame="" lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} translate="no">
-    <div className="bg-siegel-deep font-body text-white">
+    <div className="border-b border-rule bg-white font-body text-siegel-deep">
       <nav aria-label={say('Course navigation', 'Kursnavigation', 'تصفّح الدورة')}
-        className="mx-auto flex max-w-6xl items-center justify-between gap-1 px-3 py-2 sm:gap-4 sm:px-5">
-        <span className="hidden items-center gap-3 text-xl font-extrabold lg:flex" dir="ltr">
-          <b className="border-b-4 border-coral">DM</b> DeutschMeister
+        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-1 px-3 py-2 sm:gap-4 sm:px-5">
+        <span className="inline-flex shrink-0" dir="ltr">
+          <Logo to={null} face="chrome" wordmarkClassName="hidden lg:inline" />
         </span>
         <a href={back} className={link}>
           <Home size={18} aria-hidden="true" />{say('My courses', 'Meine Kurse', 'دوراتي')}
@@ -43,10 +44,10 @@ export default function EditionDesk({ userId, lang, back, level, hash, places, s
             <BookOpen size={18} aria-hidden="true" />{say('Resume', 'Fortsetzen', 'تابع درسك')}
           </a>}
         {active && <a href={'#/learn/' + slug + '/00/plan'} aria-current={plan ? 'page' : undefined}
-          className={link + (plan ? ' bg-white/10' : '')}>
+          className={link + (plan ? ' bg-siegel-wash' : '')}>
           <Map size={18} aria-hidden="true" />{say('Course plan', 'Kursplan', 'الخريطة')}
         </a>}
-        <a className={link} href={lang === 'ar' ? '/ar/#free-library' : '/#free-library'}>
+        <a className={link} href={lang === 'ar' ? '/ar/library/' : '/library/'}>
           <Library size={18} aria-hidden="true" />{say('Free library', 'Gratis-Mediathek', 'المكتبة المجانية')}
         </a>
         {active && <bdi className="hidden rounded-lg bg-siegel-wash px-3 py-1 font-bold text-siegel-deep sm:block">{active.toUpperCase()}</bdi>}

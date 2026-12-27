@@ -108,6 +108,7 @@ const ResultsView = ({ exercise, questions, answers, score, dialogues, audioUrl,
             key={q.id || q.question_number}
             question={q}
             selectedAnswer={answers[q.id || q.question_number]}
+            dialogues={dialogues}
             showResult
             index={i}
           />

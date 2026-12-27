@@ -63,6 +63,7 @@ function trainerHarness({ services, user = { id: 'u1' }, profile = null, hasLeve
   let refCursor = 0;
   const context = {
     currentUser: user,
+    useUiText: () => ({ say: (en) => en }),
     useAuth: () => ({ user: context.currentUser }),
     useSubscription: () => ({ profile, hasLevelAccess }),
     useState(initial) {
@@ -88,8 +89,8 @@ function trainerHarness({ services, user = { id: 'u1' }, profile = null, hasLeve
       ${helperSource}
       return function render() {
         ${hooksAndHandlers}
-        return { ${expose(['grade', 'reload', 'addStarterWords', 'addLevel', 'card', 'setRevealed', 'starterLevel'])},
-          state: { ${expose(['queue', 'counts', 'revealed', 'savedWords', 'loading', 'batchEnd', 'saving', 'saveFailed', 'adding', 'addFailed'])} } };
+        return { ${expose(['grade', 'setFixed', 'reload', 'addStarterWords', 'addLevel', 'card', 'setRevealed', 'starterLevel'])},
+          state: { ${expose(['queue', 'fixed', 'counts', 'revealed', 'savedWords', 'loading', 'batchEnd', 'saving', 'saveFailed', 'adding', 'addFailed'])} } };
       };
     })()`,
     context,
@@ -115,9 +116,9 @@ function scriptedServices({ cards = [], counts = [{ total: 3, due: 3, ok: true }
     services: {
       fetchDueCards: async () => { log.dueCards += 1; return cards.map((c) => ({ ...c })); },
       fetchDeckCounts: async () => { log.counts += 1; return countQueue.length > 1 ? countQueue.shift() : countQueue[0]; },
-      recordReview: (userId, c, g) => {
+      recordReview: (userId, c, g, schedule) => {
         log.reviews.push([c.word_id, g]);
-        return record ? record(c, g) : Promise.resolve(review(c, g));
+        return record ? record(c, g, schedule) : Promise.resolve(review(c, g, new Date(), schedule));
       },
       fetchWordsForLevel: async (level) => {
         log.words.push(level);
@@ -179,6 +180,7 @@ test('"Nochmal" re-queues the saved lapse, and the headline counts distinct word
   const { services, log } = scriptedServices({ cards: [card('A', { interval_days: 20 }), card('B')], counts: [{ total: 2, due: 2, ok: true }, { total: 2, due: 0, ok: true }] });
   const h = trainerHarness({ services });
   await h.render().reload();
+  h.render().setFixed(false);
   await h.render().grade(GRADES.AGAIN);
   let view = h.render();
   assert.deepEqual(view.state.queue.map((c) => c.word_id), ['B', 'A']);
@@ -189,7 +191,7 @@ test('"Nochmal" re-queues the saved lapse, and the headline counts distinct word
   view = h.render();
   assert.deepEqual(log.reviews, [['A', GRADES.AGAIN], ['B', GRADES.GOOD], ['A', GRADES.GOOD]]);
   assert.equal(view.state.savedWords.size, 2, 'two words, not three grades');
-  assert.match(trainerSource, /const savedHeadline = `\$\{savedCount\} \$\{savedCount === 1 \? 'Wort' : 'Wörter'\} wiederholt!`;/);
+  assert.match(trainerSource, /const savedHeadline = say\(.*?, `\$\{savedCount\} \$\{savedCount === 1 \? 'Wort' : 'Wörter'\} wiederholt!`, `كلمات راجعتها/);
 });
 
 // ── 2. the end of a batch is not the end of the deck ────────────────────
@@ -209,8 +211,8 @@ test('when the batch runs out the deck is counted again: more due → "Weiter ü
   assert.equal(view.state.counts.due, 319);
   // That state renders the next-batch door, wired to reload, not the "nothing due" line.
   const moreDue = trainerSource.slice(trainerSource.indexOf('if (counts.due > 0) {'), trainerSource.indexOf('// A freshly read zero'));
-  assert.match(moreDue, /batchEnd === 'done'[\s\S]*detail=\{`Noch \$\{counts\.due\} fällig /);
-  assert.match(moreDue, /nextLabel="Weiter üben"\s*onNext=\{reload\}/);
+  assert.match(moreDue, /batchEnd === 'done'[\s\S]*detail=\{say\(.*?, `Noch \$\{counts\.due\} fällig /);
+  assert.match(moreDue, /nextLabel=\{say\('Continue', 'Weiter üben', 'متابعة المراجعة'\)\}\s*onNext=\{reload\}/);
   assert.doesNotMatch(moreDue, /Nichts mehr fällig/);
   await view.reload();
   assert.equal(log.dueCards, 2, '"Weiter üben" fetches the next batch');
@@ -235,7 +237,7 @@ test('"Nichts mehr fällig" only for a freshly read zero — never for a failed 
   assert.ok(nothingDue > noCard.indexOf('if (!counts.ok) {'), 'a failed read is handled before any "nothing due"');
   assert.ok(nothingDue > noCard.indexOf('if (counts.due > 0) {'), 'and so is a deck with more due');
   assert.ok(nothingDue > noCard.indexOf("batchEnd === 'checking'"), 'and the re-count still running');
-  assert.equal((trainerSource.match(/Nichts mehr fällig — komm morgen wieder/g) || []).length, 1, 'one place says it');
+  assert.equal((trainerSource.match(/Nichts mehr fällig\./g) || []).length, 1, 'one place says it');
 });
 
 // ── 3. a tab return is not a new session ────────────────────────────────
@@ -367,7 +369,7 @@ test('"Im Trainer ✓" only after the words were saved; a failed add says so', a
   const saved = levelAddHarness({ enqueue: async (userId, ids) => ids.length });
   await saved.render().handleAddToTrainer();
   assert.equal(saved.state, 'added');
-  assert.match(levelSource, /trainerAddState === 'error'\s*\?\s*'Nicht hinzugefügt — nochmal versuchen'/);
+  assert.match(levelSource, /trainerAddState === 'error'\s*\?\s*say\('Not added · Retry', 'Nicht hinzugefügt — nochmal versuchen', 'لم تتم الإضافة · أعد المحاولة'\)/);
 });
 
 test('the success label belongs to the words it added: another category or level starts fresh', async () => {
@@ -385,8 +387,34 @@ test('the success label belongs to the words it added: another category or level
 });
 
 test('a successful add leads straight to the first review', () => {
-  assert.match(levelSource, /\{trainerAddState === 'added' && \(\s*<Link to="\/vocabulary"[^>]*>\s*Jetzt üben →\s*<\/Link>/);
+  assert.match(levelSource, /\{trainerAddState === 'added' && \(\s*<Link to="\/vocabulary"[^>]*>\s*\{say\('Practise now →', 'Jetzt üben →', 'تدرّب الآن ←'\)\}\s*<\/Link>/);
   const vocabItems = A11_PROGRAM.weeks.flatMap((w) => w.days.flatMap((d) => d.items)).filter((i) => i.href === '/level/a1.1');
   assert.ok(vocabItems.length >= 18);
   for (const item of vocabItems) assert.match(item.title, /— hinzufügen und gleich üben$/);
+});
+
+test('fixed reviews wait for 10 minutes or 1, 3 or 7 days, retaining adaptive history', async () => {
+  const now = new Date('2026-03-28T16:00:00Z');
+  const original = card('A', { interval_days: 9, reps: 6, lapses: 2 });
+  for (const [g, minutes] of [[GRADES.AGAIN, 10], [GRADES.HARD, 1440], [GRADES.GOOD, 4320], [GRADES.EASY, 10080]]) {
+    const next = review(original, g, now, 'fixed');
+    const adaptive = review(original, g, now);
+    assert.equal(Date.parse(next.due_at) - +now, minutes * 60000);
+    assert.equal(next.interval_days, Math.floor(minutes / 1440));
+    for (const field of ['ease', 'reps', 'lapses']) assert.equal(next[field], adaptive[field]);
+  }
+  const modes = [];
+  const { services } = scriptedServices({
+    cards: [original, card('B')],
+    record: (c, g, schedule) => { modes.push(schedule); return review(c, g, now, schedule); },
+  });
+  const h = trainerHarness({ services });
+  await h.render().reload();
+  assert.equal(h.render().state.fixed, true);
+  await h.render().grade(GRADES.AGAIN);
+  assert.deepEqual(modes, ['fixed']);
+  assert.deepEqual(h.render().state.queue.map(c => c.word_id), ['B']);
+  h.render().setFixed(false);
+  await h.render().grade(GRADES.GOOD);
+  assert.deepEqual(modes, ['fixed', 'adaptive']);
 });

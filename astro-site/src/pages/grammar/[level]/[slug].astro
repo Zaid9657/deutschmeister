@@ -284,11 +284,11 @@ const courseOffer = station?.status === 'ticket'
 ---
 
 <Layout title={pageTitle} description={pageDesc} canonical={canonicalUrlSlash} jsonLd={jsonLdSchemas} ogType="article">
-  <div class="overflow-x-clip bg-paper text-ink">
+  <div class="topic-layout mx-auto grid max-w-6xl items-start bg-paper px-4 text-ink sm:px-6">
 
     <!-- ═══ Lesson header ═══ -->
-    <header class="relative">
-      <div class="relative mx-auto max-w-3xl px-5 pt-10 pb-8 sm:pt-14">
+    <header class="topic-header min-w-0">
+      <div class="pt-5 pb-6 sm:pt-7">
         <!-- Breadcrumb -->
         <nav class="mb-5 flex flex-wrap items-center gap-x-2 text-sm text-graphite" aria-label="Breadcrumb">
           <a href="https://deutsch-meister.de/" class={CRUMB}>Home</a>
@@ -321,10 +321,39 @@ const courseOffer = station?.status === 'ticket'
       </div>
     </header>
 
-    <div class="mx-auto max-w-3xl px-5 pb-10">
+    <nav class="topic-toc min-w-0 rounded-xl border border-rule bg-white" aria-labelledby="contents-h">
+      <p id="contents-h" class={`${LABEL} hidden px-3 pb-2 pt-1 text-siegel-deep lg:block`}>On this page</p>
+      <ul class="topic-links grid gap-1">
+        {tocItems.map((item, i) => (
+          <li>
+            <a href={item.href} data-topic-jump aria-current={i === 0 ? 'location' : undefined}
+              class="flex min-h-11 items-center justify-center gap-3 rounded-lg px-1 py-1 text-sm font-bold text-siegel-deep hover:bg-siegel-wash lg:justify-start lg:px-3">
+              <span class="hidden text-sm font-medium tabular-nums lg:block" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span>{item.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {courseOffer && (
+        <a class="topic-course hidden min-h-11 items-center justify-between gap-2 rounded-lg border border-rule bg-siegel-wash px-3 py-2 text-sm font-bold text-siegel-deep hover:border-siegel lg:flex" href="#course-offer">
+          <span>See the {courseOffer.code} course</span><span aria-hidden="true">↓</span>
+        </a>
+      )}
+      {rules.length > 1 && (
+        <ol class="mt-3 hidden border-t border-rule pt-2 text-sm lg:grid">
+          {rules.map((rule, ri) => (
+            <li class="flex gap-2 px-2 py-2 leading-snug">
+              <span class="w-5 flex-shrink-0 text-graphite">{ri + 1}</span>
+              <a href={`#rule-${ri + 1}`} class="min-w-0 font-semibold text-ink transition-colors hover:text-siegel-deep"><RichText text={rule.title_en} /></a>
+            </li>
+          ))}
+        </ol>
+      )}
+    </nav>
+    <div class="topic-body min-w-0 pb-10">
 
     <!-- Concise orientation before the long-form lesson. -->
-    <section id="summary" class="reveal scroll-mt-24 rounded-xl border border-rule bg-white p-5 sm:p-6" aria-labelledby="summary-h">
+    <section id="summary" class="reveal mb-10 scroll-mt-24 rounded-xl border border-rule bg-white p-5 sm:p-6" aria-labelledby="summary-h">
       <p class={`${LABEL} text-siegel-deep`}>Lesson at a glance</p>
       <h2 id="summary-h" class="sr-only">Summary</h2>
       <p class="mt-2 text-[1rem] leading-relaxed text-ink">{quickSummary}</p>
@@ -337,24 +366,12 @@ const courseOffer = station?.status === 'ticket'
         {exercises.length > 0 && <a href="#practice" class={BTN_LEARNING}>Jump to practice</a>}
         <a href={xrayHref} rel={xraySentence ? 'nofollow' : undefined} class={BTN_SECONDARY}>Open {xraySentence ? 'an example' : 'a sentence'} in Sentence X-Ray</a>
       </div>
-    </section>
-
-    <nav class="reveal mb-12 mt-6 border-y border-rule py-4" aria-labelledby="contents-h">
-      <p id="contents-h" class={`${LABEL} text-graphite`}>On this page</p>
-      <ul class="-mx-3 mt-1 flex flex-wrap gap-x-1">
-        {tocItems.map((item) => (
-          <li><a href={item.href} class="inline-flex min-h-11 items-center rounded-pill px-3 py-2 text-sm font-bold text-siegel transition-colors hover:bg-siegel-wash hover:text-siegel-deep">{item.label}</a></li>
-        ))}
-      </ul>
-      {/* The rules by name where there is room. On a phone the folded rule cards are this list. */}
-      {rules.length > 1 && (
-        <ol class="mt-2 hidden gap-x-8 border-t border-rule pt-3 text-sm sm:grid sm:grid-cols-2">
-          {rules.map((rule, ri) => (
-            <li class="flex gap-2 py-1.5 leading-snug"><span class="w-5 flex-shrink-0 text-graphite">{ri + 1}</span><a href={`#rule-${ri + 1}`} class="min-w-0 font-semibold text-ink transition-colors hover:text-siegel-deep"><RichText text={rule.title_en} /></a></li>
-          ))}
-        </ol>
+      {courseOffer && (
+        <a href="#course-offer" class="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-siegel underline underline-offset-4 lg:hidden">
+          <span>See the {courseOffer.code} course</span><span aria-hidden="true">↓</span>
+        </a>
       )}
-    </nav>
+    </section>
 
     <!-- Introduction -->
     {topic?.introduction_en && (
@@ -716,7 +733,7 @@ const courseOffer = station?.status === 'ticket'
     <!-- One next step that fits the level: first what is free, then the course with today's price.
          The account offer is one line below it; it used to be the loudest button of the page. -->
     {courseOffer && (
-      <section class="dm-defer reveal mb-12 rounded-xl border border-rule bg-siegel-wash p-5 sm:p-6" aria-labelledby="course-offer-h">
+      <section id="course-offer" class="dm-defer reveal mb-12 scroll-mt-24 rounded-xl border border-rule bg-siegel-wash p-5 sm:p-6" aria-labelledby="course-offer-h">
         <p class={`${LABEL} text-siegel-deep`}>Your next step</p>
         <h2 id="course-offer-h" class="mt-1 font-display text-[1.5rem] font-semibold leading-tight tracking-[-0.018em] text-ink">
           Part of the {courseOffer.code} course
@@ -732,7 +749,7 @@ const courseOffer = station?.status === 'ticket'
             <a href={onsiteHref('freeCourse', 'grammar', slug)} class="c4-button">Try {FREE_LEVEL_LABEL} lesson 1 free</a>
           )}
           {freePart && <FreePart level={level} surface="grammar" solid />}
-          <a href={courseOffer.href} class="c4-button c4-button-outline">See the {courseOffer.code} course</a>
+          <a href={courseOffer.href} class="c4-button">See the {courseOffer.code} course</a>
         </div>
         <p class="mt-4 text-sm text-ink"><CoursePrice level={level} /></p>
         <p class="mt-1 text-sm text-graphite">{courseOffer.terms}</p>
@@ -836,6 +853,37 @@ const courseOffer = station?.status === 'ticket'
     </div>
   </div>
 
+  <script>
+    // Track the last heading scrolled under the sticky navigation. In particular,
+    // a long rule or exercise stays selected after its heading leaves the screen.
+    const nav = document.querySelector('.topic-toc');
+    const items = [...nav.querySelectorAll('[data-topic-jump]')].map(link => ({
+      link, target: document.getElementById(link.hash.slice(1))
+    })).filter(item => item.target);
+    let scheduled = false;
+    const updateSection = () => {
+      scheduled = false;
+      const edge = window.matchMedia('(min-width: 1024px)').matches ? 110 : nav.getBoundingClientRect().bottom + 40;
+      let current = items[0];
+      for (const item of items) {
+        if (item.target.getBoundingClientRect().top <= edge) current = item;
+      }
+      for (const item of items) {
+        if (item === current) item.link.setAttribute('aria-current', 'location');
+        else item.link.removeAttribute('aria-current');
+      }
+    };
+    const schedule = () => {
+      if (!scheduled) requestAnimationFrame(updateSection);
+      scheduled = true;
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('pageshow', schedule);
+    document.addEventListener('toggle', schedule, true);
+    schedule();
+  </script>
+
   <!-- Fill the momentum score recap once the exercises are finished. The
        ExercisePlayer island dispatches `grammar:done` with the tally (and,
        for signed-in users, records progress to user_grammar_progress). -->
@@ -860,3 +908,55 @@ const courseOffer = station?.status === 'ticket'
     });
   </script>
 </Layout>
+
+
+<style>
+  .topic-layout {grid-template-columns:minmax(0,1fr)}
+  .topic-toc {
+    position:sticky;
+    top:calc(4rem + env(safe-area-inset-top));
+    z-index:10;
+    padding:.35rem;
+    margin-bottom:1rem;
+    overflow-wrap:anywhere;
+  }
+  .topic-links {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .topic-links [aria-current] {color:theme('colors.white');background:theme('colors.siegel.DEFAULT')}
+  .topic-links [aria-current]:focus-visible {outline-color:theme('colors.gold')}
+  .topic-course {margin-block-start:.8rem}
+  .topic-body :is(section[id],h3[id]) {scroll-margin-top:calc(12rem + env(safe-area-inset-top))}
+  @media (max-width:23rem) { .topic-links a {font-size:.8125rem} }
+  @media (min-width:40rem) {
+    .topic-links {display:flex;flex-wrap:wrap}
+    .topic-links li {flex:1 0 auto}
+  }
+  @media (min-width:64rem) {
+    .topic-layout {
+      grid-template-columns:minmax(14rem,17rem) minmax(0,1fr);
+      grid-template-areas:'toc heading' 'toc content';
+      column-gap:clamp(2rem,4vw,4rem);
+    }
+    /* Keep the rail on the physical left in both reading directions. */
+    :global(html[dir=rtl]) .topic-layout {
+      grid-template-columns:minmax(0,1fr) minmax(14rem,17rem);
+      grid-template-areas:'heading toc' 'content toc';
+    }
+    .topic-header {grid-area:heading}
+    .topic-body {grid-area:content}
+    .topic-toc {
+      grid-area:toc;
+      top:calc(5.5rem + env(safe-area-inset-top));
+      max-height:calc(100vh - 7rem - env(safe-area-inset-top));
+      overflow-y:auto;
+      padding:1rem;
+      margin-block:2rem;
+    }
+    .topic-links {display:grid;grid-template-columns:minmax(0,1fr)}
+    .topic-body :is(section[id],h3[id]) {scroll-margin-top:calc(6rem + env(safe-area-inset-top))}
+  }
+  @media (max-height:28rem), print {
+    .topic-toc {position:static}
+    .topic-body :is(section[id],h3[id]) {scroll-margin-top:calc(5rem + env(safe-area-inset-top))}
+  }
+  @media print { .topic-layout {display:block} .topic-toc {display:none} }
+</style>

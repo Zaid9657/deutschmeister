@@ -64,7 +64,10 @@ test('both footers, the account menu and both course-home footers render SUPPORT
   assert.match(read('astro-site/src/layouts/Layout.astro'), /href=\{SUPPORT_LINK\.href\}/, 'Astro footer');
   const navbar = read('src/components/Navbar.jsx');
   assert.equal((navbar.match(/to=\{SUPPORT_LINK\.href\}/g) || []).length, 1, 'one shared account menu');
-  assert.equal((navbar.match(/\{account\}/g) || []).length, 2, 'shared account menu in desktop and mobile chrome');
+  assert.match(navbar, /c4-nav-account">\{account\}/, 'desktop account menu');
+  const [desktop, mobile] = navbar.split('id="app-mobile-menu"');
+  assert.match(desktop, /c4-account-panel[\s\S]*\{supportLink\}/);
+  assert.equal((mobile.match(/\{supportLink\}/g) || []).length, 2, 'support in dashboard and regular mobile menus');
   for (const f of ['src/pages/CurriculumHomePage.jsx', 'src/pages/CourseHomePage.jsx']) {
     assert.match(read(f), /to=\{SUPPORT_LINK\.href\}/, `${f}: the course home has no site footer, so its own footer must carry support`);
   }

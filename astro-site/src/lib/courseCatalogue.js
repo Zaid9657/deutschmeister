@@ -1,29 +1,10 @@
 import { courseDestination } from '../../../src/lib/courseLibrary.js';
 
-// The unenhanced catalogue is a linked index followed by eight full outlines.
-// Enhance in place so copied URLs, keyboard activation and Back retain the level.
-const root = document.querySelector('.dm-library.catalogue');
+// Both the tram and the goal links always lead directly to the public guide.
+// A verified learner gets an additional route into their course in place of the trial.
+const root = document.querySelector('.directory .goal-picker');
 if (root) {
-  const links = [...root.querySelectorAll('.choice')];
-  const panels = [...root.querySelectorAll('[data-guide]')];
-  const show = hash => {
-    const active = links.find(a => a.hash === hash) || links[0];
-    for (const a of links) a.setAttribute('aria-current', String(a === active));
-    for (const panel of panels) panel.hidden = '#' + panel.id !== active.hash;
-  };
-  root.setAttribute('data-enhanced', '');
-  show(location.hash);
-  for (const link of links) {
-    link.addEventListener('click', event => {
-      if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey || event.button) return;
-      event.preventDefault();
-      if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-      show(link.hash);
-    });
-  }
-  window.addEventListener('popstate', () => show(location.hash));
-  window.addEventListener('hashchange', () => show(location.hash));
-
+  const panels = root.querySelectorAll('[data-guide]');
   // Account state is used for navigation only. No lesson or purchase is granted here.
   const personalize = async () => {
     if (!Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i))
@@ -35,17 +16,15 @@ if (root) {
       const level = panel.dataset.guide;
       const access = levelOpen(snapshot, level);
       if (!access.owned && access.reason !== 'pro') continue;
-      const details = panel.querySelector('[data-details]');
       const open = document.createElement('a');
-      open.href = courseDestination(level, snapshot.courseSeat);
-      open.className = 'button';
-      open.textContent = 'Open ' + level.toUpperCase() + ' →';
-      details.classList.remove('button');
-      details.textContent = 'Course details';
-      panel.querySelector('[data-course-door]')?.remove();
+      const ar = document.documentElement.lang === 'ar';
+      const url = new URL(courseDestination(level, snapshot.courseSeat), location.origin);
+      if (ar) url.searchParams.set('ui', 'ar');
+      open.href = url.href;
+      open.dataset.openCourse = '';
+      open.textContent = (ar ? 'افتح دورة ' : 'Open ') + level.toUpperCase() + (ar ? ' ←' : ' →');
       panel.querySelector('[data-free-lesson]')?.remove();
-      panel.querySelector('[data-course-cost]')?.remove();
-      details.after(open);
+      panel.append(open);
     }
   };
   personalize().catch(() => { /* Keep the ordinary public links if signed out or offline. */ });

@@ -111,7 +111,7 @@ test('a grammar level and every guide name the course of their own level', () =>
   }
 });
 
-test('the list shows the amount charged now, nothing else, in every language', () => {
+test('the price renderer uses the current amount in every language; the chooser links to pricing', () => {
   const amount = (line) => { const node = { dataset: { priceLayout: 'amount' } }; renderCoursePrice(node, line); return node.textContent; };
   const end = Date.parse(LAUNCH_ENDS_AT);
   for (const level of ALL_LEVELS) for (const now of [end, end + 1000]) {
@@ -119,8 +119,11 @@ test('the list shows the amount charged now, nothing else, in every language', (
     for (const language of ['en', 'de', 'ar']) assert.equal(amount(coursePriceLine(level, now, language)).replace(/[€\s]/g, ''), euros, `${level} ${language}`);
     assert.equal(amount(coursePriceFallback(level)).replace('€', ''), String(currentPrice(level, end + 1000)));
   }
-  assert.match(LIST, /<CoursePrice level=\{r\.level\} amount \/>/);
-  assert.match(LIST, /:not\(\[data-enhanced\]\) \.choice \.cost \{ display: none; \}/, 'without the script no amount is claimed');
+  assert.doesNotMatch(LIST, /<CoursePrice|data-course-cost|currentPrice\(|€/, 'no duplicate price claim in the chooser');
+  assert.match(LIST, /href="\/pricing\/">Compare prices/);
+  for (const path of ['scripts/prerender-spa-routes.mjs', 'src/pages/FAQPage.jsx']) {
+    assert.match(read(path), /href="\/pricing\/"[^>]*>See all courses with their prices/);
+  }
 });
 
 test('every course page has its own share picture of 1200 x 630', () => {

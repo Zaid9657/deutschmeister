@@ -1,3 +1,5 @@
+import { activitiesFor, canChoose, skillActivities } from '../../lib/lesson/activityOrder.js';
+import Logo from '../Logo.jsx';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Headphones, Layers, Library, Mic, PenLine, Check, BarChart2, Bookmark, Map, X, Copy } from 'lucide-react';
@@ -24,29 +26,28 @@ function useDeskLanguage() {
 export function DeskNav({ level, active, lessonHref, language = <LangToggle /> }) {
   const { say, direction, lang } = useDeskLanguage();
   const home = '/dashboard?level=' + level + '&ui=' + lang;
-  return <div className="bg-siegel-deep text-white" dir={direction} lang={lang} translate="no">
+  return <div className="bg-white text-siegel-deep border-b border-rule" dir={direction} lang={lang} translate="no">
     <div className="desk-bar">
-      <Link to={home} className="desk-brand" dir="ltr"><b className="border-b-4 border-coral">DM</b> DeutschMeister</Link>
+      <Link to={home} className="desk-brand" dir="ltr"><Logo face="chrome" size={38} to={null} /></Link>
       <nav className="max-sm:text-siegel-deep" style={{ "--desk-dark": color.siegelDeep, "--desk-wash": color.siegelWash }} aria-label={say('Student navigation','Lernbereich','مساحة الطالب')}>
         <Link aria-current={active === 'lesson' ? 'page' : undefined} to={lessonHref || home}><BookOpen/>{say('Lesson','Lektion','درسي')}</Link>
         <Link aria-current={active === 'review' ? 'page' : undefined} to={'/course/' + level + '/review'}><Bookmark/>{say('Review','Wiederholen','مراجعتي')}</Link>
         <Link to={'/course/' + level}><BarChart2/>{say('Progress','Fortschritt','تقدّمي')}</Link>
-        <a href={lang === 'ar' ? '/ar/#free-library' : '/#free-library'}><Library/>{say('Free library','Bibliothek','المكتبة المجانية')}</a>
+        <a href={lang === 'ar' ? '/ar/library/' : '/library/'}><Library/>{say('Free library','Bibliothek','المكتبة المجانية')}</a>
       </nav>
       <div className="text-ink">{language}</div>
     </div>
   </div>;
 }
 
-// Match the actual stage order. A guided lesson has reading and fluency,
-// a legacy lesson may not. These are landmarks, never unlocks or scores.
+// A skill may contain several activities. A tick requires every one of them.
 const groups = [
-  ['hear', Headphones, 'Listen', 'Hören', 'الاستماع', ['warmup','pretest','scene','dialog']],
-  ['words', Copy, 'Words', 'Wortschatz', 'المفردات', ['wortfeld','phonetik','sound']],
-  ['read', BookOpen, 'Read', 'Lesen', 'القراءة', ['read']],
-  ['rule', Layers, 'Grammar', 'Grammatik', 'القواعد', ['notice','practice','derived','dictation']],
-  ['talk', Mic, 'Speak', 'Sprechen', 'المحادثة', ['fluency','speaking']],
-  ['write', PenLine, 'Write', 'Schreiben', 'الكتابة', ['writing']],
+  ['hear', Headphones, 'Listen', 'Hören', 'الاستماع'],
+  ['words', Copy, 'Words', 'Wortschatz', 'المفردات'],
+  ['read', BookOpen, 'Read', 'Lesen', 'القراءة'],
+  ['rule', Layers, 'Grammar', 'Grammatik', 'القواعد'],
+  ['talk', Mic, 'Speak', 'Sprechen', 'المحادثة'],
+  ['write', PenLine, 'Write', 'Schreiben', 'الكتابة'],
 ];
 const saveText = {
   saved: ['Saved to account','Im Konto gespeichert','حُفظ في الحساب'],
@@ -68,18 +69,68 @@ function Reference({ kind, lesson, say }) {
     <p dir="ltr" className="mb-3 rounded-xl bg-siegel-wash p-3" lang="de" key={i}>{lesson.dialog.lines[index]?.de}</p>);
   if (kind === 'write') return <><p lang="de" dir="ltr">{lesson.schreiben.taskDe}</p>
     <label className="mt-4 block">{say('Practice only · not saved','Übung · nicht gespeichert','مسوّدة للتدريب فقط، لا تُحفظ')}
-      <textarea dir="ltr" rows={4} autoComplete="off" className="mt-2 w-full rounded-xl border border-rule p-3"/></label></>;
+      <textarea dir="ltr" rows={4} autoComplete="off" className="ph-no-capture mt-2 w-full rounded-xl border border-rule p-3"/></label></>;
   return <p className="whitespace-pre-line leading-loose" lang="de" dir="ltr">{kind === 'read' ? lesson.guided.read.text : lesson.notice.bodyDe}</p>;
 }
 
-export default function StudentDesk({ curriculum, lektion, stage, status, progress, children, restricted = false }) {
+const activityNames = {
+  warmup: ['Review cards', 'Karten wiederholen', 'بطاقات المراجعة'],
+  pretest: ['First try', 'Erster Versuch', 'المحاولة الأولى'],
+  scene: ['Listen to the dialogue', 'Dialog hören', 'استمع إلى الحوار'],
+  dialog: ['Dialogue', 'Dialog', 'الحوار'],
+  wortfeld: ['Word cards', 'Wortkarten', 'بطاقات الكلمات'],
+  phonetik: ['Pronunciation', 'Aussprache', 'النطق'],
+  sound: ['Sound practice', 'Laute üben', 'تدريب الأصوات'],
+  read: ['Text and questions', 'Text und Fragen', 'النص والأسئلة'],
+  notice: ['Grammar in context', 'Grammatik im Kontext', 'القاعدة في سياقها'],
+  practice: ['Exercises', 'Übungen', 'التمارين'],
+  derived: ['More practice', 'Weitere Übungen', 'تمارين إضافية'],
+  dictation: ['Dictation', 'Diktat', 'الإملاء'],
+  fluency: ['Speak from memory', 'Frei nachsprechen', 'تحدّث من الذاكرة'],
+  speaking: ['Speaking task', 'Sprechaufgabe', 'تمرين المحادثة'],
+  writing: ['Writing task', 'Schreibaufgabe', 'تمرين الكتابة'],
+};
+
+function ActivityList({ say, navigation, stage, recording, reference }) {
+  const activities = navigation.stages.filter(canChoose);
+  if (!activities.length) return null;
+  return <details className="desk-activities" key={stage?.key || 'start'} translate="no">
+    <summary>
+      {say('Choose an activity', 'Aufgabe auswählen', 'اختر نشاطًا')}
+      <bdi className="ms-3 text-sm font-normal">{navigation.completed.length} / {activities.length}</bdi>
+    </summary>
+    <p>{say('Work in any order. Finish each activity once. Send your answer before switching to keep it.',
+      'Die Reihenfolge ist frei. Schließen Sie jede Aufgabe einmal ab. Senden Sie Ihre Antwort vor dem Wechsel.',
+      'اختر الترتيب المناسب لك. أكمل كل نشاط مرة واحدة. أرسل إجابتك قبل الانتقال حتى لا تضيع.')}</p>
+    <div className="grid gap-2 py-3 sm:grid-cols-2 lg:grid-cols-3">
+      {activities.map((target, index) => <button type="button" key={target.key}
+        disabled={recording || target === stage} aria-current={target === stage ? 'step' : undefined}
+        onClick={() => navigation.open(target)}>
+        <bdi>{index+1}</bdi>{say(...activityNames[target.key])}
+        {target.key === 'speaking' && navigation.speechSkipped && <small>{say('Skipped','Übersprungen','تم التخطي')}</small>}
+        {navigation.completed.includes(target.key) && <Check className="ms-auto shrink-0" size={17}
+          aria-label={say('Completed','Abgeschlossen','مكتمل')} />}
+      </button>)}
+    </div>
+    {reference}
+  </details>;
+}
+
+export default function StudentDesk({ navigation, curriculum, lektion, stage, status, progress, children, restricted = false }) {
   const { lang, direction, say } = useDeskLanguage();
   const recording = useMicrophoneOpen();
   const [sheet, setSheet] = useState(null);
   const dialog = useRef(null);
   const { level } = curriculum;
   const steps = groups.filter(([key]) => key !== 'read' || lektion.guided?.read);
-  const index = steps.findIndex(g => g[5].includes(stage?.kind));
+  const index = steps.findIndex(([key]) => skillActivities[key].includes(stage?.kind));
+  const available = key => activitiesFor(navigation.stages, key);
+  const finished = key => available(key).length > 0 && available(key).every(target => navigation.completed.includes(target.key));
+  const showReference = group => {
+    stopSound();
+    setSheet(group);
+    dialog.current.showModal();
+  };
   const end = !!stage && index < 0;
   const current = end ? steps.length : Math.max(index, 0);
   const title = say('Lesson','Lektion','الدرس') + ' ' + lektion.nr;
@@ -94,21 +145,23 @@ export default function StudentDesk({ curriculum, lektion, stage, status, progre
         <div className="desk-side-title">
           <Link className="flex items-center justify-between gap-2" to={link}><bdi>{curriculum.code}</bdi><Map size={17}/>{say('Map','Kursplan','الخريطة')}</Link>
           <strong>{title}</strong>
-          <div className="flex gap-1" aria-hidden="true">{steps.map(([key], n) => <i key={key} data-at={n < current ? 'past' : n === current ? 'now' : ''} />)}</div>
+          <div className="flex gap-1" aria-hidden="true">{steps.map(([key], n) => <i key={key} data-at={finished(key) ? 'past' : n === current ? 'now' : ''} />)}</div>
         </div>
         <div className="desk-skills">
           {steps.map((group, n) => {
             const [key, Icon, en, de, ar] = group;
             const name = say(en, de, ar);
+            const choices = available(key);
+            const target = choices.find(entry => !navigation.completed.includes(entry.key) &&
+              !['warmup','pretest'].includes(entry.key)) || choices.find(entry => !navigation.completed.includes(entry.key)) || choices[0];
             return <button key={key} type="button" aria-current={n === current ? 'step' : undefined}
-              aria-label={name + ' · ' + say('Open reference','Zum Nachlesen','افتح مرجع المهارة')}
-              aria-haspopup="dialog" disabled={restricted || recording} onClick={() => {
-                stopSound();
-                setSheet(group);
-                dialog.current.showModal();
+              aria-label={name} disabled={restricted || recording || !target}
+              onClick={() => {
+                if (target === stage && !['warmup','pretest'].includes(target.key)) showReference(group);
+                else navigation.open(target);
               }}>
               <Icon aria-hidden="true"/><span>{name}{lang !== 'de' && <small dir="ltr">{de}</small>}</span>
-              {n < current ? <Check className="desk-tick" aria-label={say('Passed this section','Durchlaufen','تجاوزت هذا القسم')}/> : <bdi>{n + 1}</bdi>}
+              {finished(key) ? <Check className="desk-tick" aria-label={say('Completed this section','Abschnitt abgeschlossen','أكملت هذا القسم')}/> : <bdi>{n + 1}</bdi>}
             </button>;
           })}
         </div>
@@ -117,6 +170,13 @@ export default function StudentDesk({ curriculum, lektion, stage, status, progre
         <div className="desk-position">
           {progress || <Link to={link} className="font-bold text-siegel"><bdi>{curriculum.code}</bdi> · {title} / {curriculum.lektionen.length}</Link>}
         </div>
+        {!restricted && <ActivityList navigation={navigation} say={say} stage={stage} recording={recording}
+          reference={stage && !['pretest','warmup'].includes(stage.kind) && <div className="flex flex-wrap gap-2 pb-3">
+            {steps.map(group => <button key={group[0]} type="button" aria-haspopup="dialog"
+              disabled={recording} onClick={() => showReference(group)}>
+              {say('Reference','Nachlesen','مرجع')} · {say(...group.slice(2,5))}
+            </button>)}
+          </div>} />}
         <div className="desk-columns">
           <div className="desk-scene" data-stage={stage?.kind}>
             <div className="desk-caption" translate="no">{end ? say('Review','Rückblick','المراجعة') : say(...steps[current].slice(2,5))} · <bdi>{curriculum.code}</bdi></div>
