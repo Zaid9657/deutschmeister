@@ -117,7 +117,7 @@ test('placedAbove compares on the level ladder in either case and never promises
 test('the footer tells a signed-out visitor where their progress lives', () => {
   const src = read(HOME);
   assert.match(src, /Your progress saves on this device until you sign in\./);
-  assert.match(src, /user \? ' On any device\.' : ' Your progress saves on this device until you sign in\.'/, 'the sentence is conditional on `user`');
+  assert.match(src, /user \? ' Unfinished exercises may only be saved in this browser\.' : ' Your progress saves on this device until you sign in\.'/, 'the sentence is conditional on `user`');
 });
 
 // ---------------------------------------------------------------------------

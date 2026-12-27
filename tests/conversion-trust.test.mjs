@@ -35,7 +35,8 @@ test('signup describes the trial without presenting A1.1 as account-gated', () =
 
   // The headline gives the true reasons for an account; the free lesson needs none, so the
   // headline must not offer it (it has its own door under the form).
-  assert.match(signup, /Keep your progress on every device\. Try AI Practice for \{TRIAL_DAYS\} days/);
+  assert.match(signup, /Save your lesson progress\. Try AI Practice for \{TRIAL_DAYS\} days/);
+  assert.doesNotMatch(signup, /every device|jedem Gerät|كل أجهزتك/i);
   assert.doesNotMatch(signup, /Try A1\.1 Lektion 1 free\. Try AI Practice/);
   assert.doesNotMatch(signup, /All \$\{LEVEL_COUNT\} levels/);
   assert.match(signup, /Buy each course separately/);

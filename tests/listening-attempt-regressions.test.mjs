@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { answeredIn, questionGroups } from '../src/components/listening/questionGroups.js';
 import { allQuestionsAnswered, calculateScore } from '../src/utils/listeningHelpers.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -63,7 +64,7 @@ function audioHarness({ disabled = false, review = false, play } = {}) {
     end() { audio.ended = true; listeners.get('ended')(); },
     render() {
       cursor = 0;
-      return runInNewContext(`(() => { ${body}; return { togglePlay, restart, playDisabled, restartDisabled, isPlaying, playFailed, canPlay }; })()`, context);
+      return runInNewContext(`(() => { ${body}; return { togglePlay, toggleSpeed, seek, seekDisabled, restart, playDisabled, restartDisabled, isPlaying, playFailed, canPlay }; })()`, context);
     },
   };
 }
@@ -242,4 +243,58 @@ test('questions are listed dialogue by dialogue, numbered by position, in the at
   // The badge is the position on the page, never the stored number (which would read 1, 11, 2 …).
   assert.equal((questionCard.match(/\{index \+ 1\}/g) || []).length, 2);
   assert.doesNotMatch(questionCard, /question\.question_number \|\| \(index \+ 1\)/);
+});
+
+test('speed changes and seeking never start a new play, even on the third pass', async () => {
+  const h = audioHarness();
+  h.render();
+  h.audio.duration = 377;
+  h.listeners.get('loadedmetadata')();
+  assert.equal(h.render().seekDisabled, true);
+  h.render().toggleSpeed();
+  assert.equal(h.audio.playbackRate, 0.75);
+  assert.equal(h.plays, 0);
+  for (let count = 1; count <= 3; count++) {
+    await h.render().togglePlay();
+    assert.equal(h.audio.playbackRate, 0.75);
+    const view = h.render();
+    assert.equal(view.seekDisabled, false);
+    view.seek(43);
+    assert.equal(h.audio.currentTime, 43);
+    view.seek(-3);
+    assert.equal(h.audio.currentTime, 0);
+    view.seek(450);
+    assert.equal(h.audio.currentTime, 377);
+    assert.equal(h.plays, count);
+    h.end();
+  }
+  h.render().toggleSpeed();
+  assert.equal(h.audio.playbackRate, 1);
+  assert.equal(h.render().seekDisabled, true);
+  h.render().seek(32);
+  await h.render().togglePlay();
+  assert.equal(h.audio.currentTime, 377);
+  assert.deepEqual(h.counts, [1, 2, 3]);
+});
+
+test('questions preserve actual dialogue numbers and scoring keys even with missing metadata', () => {
+  const rows = [
+    { id: 'first', dialogue_number: 1 },
+    { id: 'dictation', dialogue_number: 1 },
+    { question_number: 3, dialogue_number: 4 },
+    { id: 'other' },
+  ];
+  const groups = questionGroups(rows);
+  assert.deepEqual(groups, [
+    { dialogue: 1, first: 0, keys: ['first', 'dictation'] },
+    { dialogue: 4, first: 2, keys: [3] },
+    { dialogue: null, first: 3, keys: ['other'] },
+  ]);
+  const { handleAnswer, state } = answerHarness();
+  handleAnswer('dictation', 'zwölf');
+  handleAnswer(3, 'a');
+  assert.deepEqual(groups.map(g => answeredIn(g, state.answers)), [1, 1, 0]);
+  handleAnswer('dictation', '');
+  assert.deepEqual(groups.map(g => answeredIn(g, state.answers)), [0, 1, 0]);
+  assert.deepEqual(questionGroups([]), []);
 });

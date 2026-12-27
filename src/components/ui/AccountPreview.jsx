@@ -20,7 +20,7 @@ export default function AccountPreview({ level = null }) {
   ] : [
     [say('Try before you pay', 'Erst testen, dann bezahlen', 'جرّب قبل أن تدفع'), say(free.en, free.de)],
     [say('Buy only the course you need', 'Nur den Kurs kaufen, den Sie brauchen', 'اشترِ الدورة التي تحتاج إليها فقط'), say(`One payment per course, with ${COURSE_PRO_DAYS} days of AI Practice.`, `Eine Zahlung pro Kurs, mit ${COURSE_PRO_DAYS} Tagen AI Practice.`, `دفعة واحدة لكل دورة، ومعها ${COURSE_PRO_DAYS} يومًا من التدريب بالذكاء الاصطناعي.`)],
-    [say('Go on where you stopped', 'Dort weitermachen, wo Sie aufgehört haben', 'تابع من حيث توقّفت'), say('Your account keeps your place in your courses, on every device.', 'Ihr Konto merkt sich Ihre Stelle in Ihren Kursen, auf jedem Gerät.', 'يحفظ حسابك موضعك في دوراتك على كل أجهزتك.')],
+    [say('Go on where you stopped', 'Dort weitermachen, wo Sie aufgehört haben', 'تابع من حيث توقّفت'), say('Your account tracks your lessons. An unfinished exercise may only be saved in this browser.', 'Ihr Konto speichert Ihren Lernfortschritt. Ein laufender Übungsschritt kann nur in diesem Browser gespeichert sein.', 'يحفظ حسابك تقدّم الدروس. قد يبقى موضع التمرين غير المكتمل في هذا المتصفّح فقط.')],
   ];
   if (course && !stationFor(level)) return null;
   return (

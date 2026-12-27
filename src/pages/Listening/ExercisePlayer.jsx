@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Send } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import useUiText from '../../hooks/useUiText.js';
+import { answeredIn, questionGroups } from '../../components/listening/questionGroups.js';
 import { useExerciseDetails, useSaveProgress } from '../../hooks/useListening';
 import { hasRecording } from '../../lib/listeningRecording.js';
 import { calculateScore, allQuestionsAnswered, exerciseAudioUrl } from '../../utils/listeningHelpers';
@@ -13,7 +14,6 @@ import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
 import Chip from '../../components/ui/Chip.jsx';
 import SectionHeading from '../../components/ui/SectionHeading.jsx';
-import Reveal from '../../components/ui/Reveal.jsx';
 
 const ExercisePlayer = () => {
   const { level, exerciseNumber } = useParams();
@@ -22,8 +22,8 @@ const ExercisePlayer = () => {
 
 const ExerciseAttempt = ({ level, exerciseNumber }) => {
   const navigate = useNavigate();
-  const { i18n } = useTranslation();
-  const isGerman = i18n.language === 'de';
+  const { say, lang } = useUiText();
+  const isGerman = lang === 'de';
   // The route level is lowercase (/listening/a1.1/…); the DB and the storage
   // folders use the uppercase form — normalize before every display.
   const levelKey = (level || '').toUpperCase();
@@ -46,6 +46,32 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
     () => [...questions].sort((a, b) => (a.dialogue_number ?? 1e9) - (b.dialogue_number ?? 1e9) || a.question_number - b.question_number),
     [questions]
   );
+
+  const groups = useMemo(() => questionGroups(orderedQuestions), [orderedQuestions]);
+  const [part, setPart] = useState(0);
+  const groupHeading = useRef(null);
+  const current = groups.length > 1 ? groups[part] : null;
+  const missing = groups.findIndex(group => answeredIn(group, answers) < group.keys.length);
+  const switchGroup = index => {
+    setPart(index);
+    groupHeading.current?.focus({ preventScroll: true });
+    groupHeading.current?.scrollIntoView({ block: 'start' });
+  };
+  const groupName = group => group.dialogue == null
+    ? say('Other questions', 'Weitere Fragen', 'أسئلة أخرى')
+    : say('Dialogue', 'Dialog', 'الحوار') + ' ' + group.dialogue;
+
+  const groupCopy = {
+    choose: say('Choose questions', 'Fragen wählen', 'اختر مجموعة الأسئلة'),
+    all: say('All questions','Alle Fragen','كل الأسئلة'),
+    unfinished: say('First incomplete group', 'Erste offene Gruppe', 'أول مجموعة غير مكتملة'),
+    explanation: say('Switching questions keeps your answers and the audio position.',
+      'Beim Wechsel bleiben Ihre Antworten und die Position der Aufnahme erhalten.',
+      'تبديل الأسئلة يحافظ على إجاباتك وموضع التسجيل.'),
+    allHelp: say('Listen to the dialogue and answer the questions below.',
+      'Hören Sie sich den Dialog an und beantworten Sie die Fragen unten.',
+      'استمع إلى الحوار وأجب عن الأسئلة أدناه.'),
+  };
 
   // A dictation field registers on every edit (QuestionCard); a cleared field
   // is no answer at all, because "all answered" counts the keys.
@@ -82,6 +108,7 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
   const handleRetry = () => {
     setAnswers({});
     setPlaysUsed(0);
+    setPart(0);
     setSubmitted(false);
     setScore(null);
   };
@@ -170,26 +197,41 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
             </div>
 
             {/* Audio player */}
-            <Reveal delay={80}>
+            <div className="top-16 z-20 bg-paper py-1 [@media(min-height:640px)]:sticky [body:has([data-urgency])_&]:!static">
               <AudioPlayer
                 src={audioUrl}
                 onPlayCountChange={setPlaysUsed}
               />
-              <p className="font-data text-[0.6875rem] text-graphite mt-2 text-center">
-                {isGerman
-                  ? 'Hören Sie sich den Dialog an und beantworten Sie die Fragen unten.'
-                  : 'Listen to the dialogue and answer the questions below.'}
-              </p>
-            </Reveal>
-
-            {/* Questions */}
+            </div>
             <div className="space-y-4">
-              <h3 className="font-display text-[1.0625rem] font-semibold text-ink">
-                {isGerman ? 'Fragen' : 'Questions'} ({Object.keys(answers).length}/{questions.length})
-              </h3>
+              <div ref={groupHeading} tabIndex={-1} className="scroll-mt-64">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="font-display text-lg font-semibold text-ink">
+                    {say('Questions', 'Fragen', 'الأسئلة')} <bdi dir="ltr">{Object.keys(answers).length}/{questions.length}</bdi>
+                  </h2>
+                  {groups.length > 1 && (
+                    <select className="min-h-11 max-w-full rounded-xl border border-rule bg-white px-3 font-bold text-siegel-deep"
+                      aria-label={groupCopy.choose}
+                      value={part} onChange={e => setPart(Number(e.target.value))}>
+                      {groups.map((group, i) => (
+                        <option key={i} value={i}>
+                          {groupName(group)} · {answeredIn(group, answers)}/{group.keys.length}
+                        </option>
+                      ))}
+                      <option value={-1}>{groupCopy.all}</option>
+                    </select>
+                  )}
+                </div>
+                <p className="mt-1 text-sm text-graphite">
+                  {current
+                    ? groupCopy.explanation
+                    : groupCopy.allHelp}
+                </p>
+              </div>
               {orderedQuestions.map((q, i) => (
                 <QuestionCard
                   key={q.id || q.question_number}
+                  hidden={Boolean(current && (i < current.first || i >= current.first + current.keys.length))}
                   question={q}
                   selectedAnswer={answers[q.id || q.question_number]}
                   onAnswer={handleAnswer}
@@ -197,6 +239,23 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
                 />
               ))}
             </div>
+
+            {current && (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Button variant="secondary" disabled={part === 0} onClick={() => switchGroup(part - 1)}>
+                  {say('Previous', 'Zurück', 'السابق')}
+                </Button>
+                {part + 1 < groups.length ? (
+                  <Button onClick={() => switchGroup(part + 1)}>
+                    {groupName(groups[part + 1])}
+                  </Button>
+                ) : missing >= 0 && missing !== part && (
+                  <Button onClick={() => switchGroup(missing)}>
+                    {groupCopy.unfinished}
+                  </Button>
+                )}
+              </div>
+            )}
 
             {/* Submit button — the one primary action on this screen */}
             <Button

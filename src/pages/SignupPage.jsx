@@ -308,7 +308,7 @@ const SignupPage = () => {
 
   return (
     <div className="relative mx-auto flex min-h-screen max-w-6xl items-start justify-center gap-12 bg-paper px-4 pb-12 pt-20 font-body sm:px-6 sm:pt-24 lg:pt-28">
-      <SEO title="Create account" description="Create a free DeutschMeister account: your progress is saved on every device, with a short AI Practice trial." path="/signup" />
+      <SEO title="Create account" description="Create a free DeutschMeister account to save lesson progress and try AI Practice." path="/signup" />
       <motion.div
         initial={false}
         animate={{ opacity: 1, y: 0 }}
@@ -331,9 +331,9 @@ const SignupPage = () => {
               ? pack?.[sentTo ? 'confirm' : 'signup'] || tr(sentTo ? 'Confirm your email to buy this course' : 'Create your account to buy this course')
               : task ? task.title
                 : say(
-                  <>Keep your progress on every device. Try AI Practice for {TRIAL_DAYS} days.</>,
-                  <>Ihr Fortschritt auf jedem Gerät. Dazu {TRIAL_DAYS} Tage AI Practice zum Testen.</>,
-                  <>احفظ تقدّمك على كل أجهزتك. وجرّب AI Practice لمدة {TRIAL_DAYS} أيام.</>,
+                  <>Save your lesson progress. Try AI Practice for {TRIAL_DAYS} days.</>,
+                  <>Speichern Sie Ihren Lernfortschritt. Dazu {TRIAL_DAYS} Tage AI Practice zum Testen.</>,
+                  <>احفظ تقدّمك في الدروس. وجرّب AI Practice لمدة {TRIAL_DAYS} أيام.</>,
                 )}
           </h1>
           {task && !sentTo && (

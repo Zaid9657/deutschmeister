@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, BookOpen, BookMarked, MessageSquare, Headphones, Radio, Sun, TreePine, Waves, Moon, Loader2, Filter, FileText, ArrowRight } from 'lucide-react';
+import { BookOpen, BookMarked, MessageSquare, Headphones, Radio, Loader2, Filter, FileText, ArrowRight } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useProgress } from '../contexts/ProgressContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -28,20 +28,7 @@ import Button from '../components/ui/Button.jsx';
 import Card from '../components/ui/Card.jsx';
 import Chip from '../components/ui/Chip.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
-import Aurora from '../components/ui/Aurora.jsx';
-
-// The level icon is a shape cue only. It carries no colour: a level is not a
-// case, and tokens rule 1 reserves colour for grammatical case (design-tokens.js).
-const iconMap = {
-  'a1.1': Sun,
-  'a1.2': Sun,
-  'a2.1': TreePine,
-  'a2.2': TreePine,
-  'b1.1': Waves,
-  'b1.2': Waves,
-  'b2.1': Moon,
-  'b2.2': Moon,
-};
+import LibraryIntro from '../components/LibraryIntro.jsx';
 
 // This page is the LIBRARY of a level: words, sentences, grammar, texts and
 // listening, in any order. The course is somewhere else and keeps its own
@@ -85,13 +72,10 @@ const LevelPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const TAB_IDS = ['vocabulary', 'sentences', 'grammar', 'reading', 'listening', 'podcasts'];
   const requestedTab = searchParams.get('tab');
-  const [activeTab, setActiveTab] = useState(
-    TAB_IDS.includes(requestedTab) ? requestedTab : 'vocabulary'
-  );
+  const activeTab = TAB_IDS.includes(requestedTab) ? requestedTab : 'vocabulary';
 
   // Keep the URL in sync so the tab survives a refresh or a shared link.
   const selectTab = (tabId) => {
-    setActiveTab(tabId);
     const next = new URLSearchParams(searchParams);
     if (tabId === 'vocabulary') next.delete('tab');
     else next.set('tab', tabId);
@@ -99,13 +83,6 @@ const LevelPage = () => {
     setSearchParams(next, { replace: true });
   };
 
-  // Respond to in-app navigation that only changes the query string.
-  useEffect(() => {
-    if (requestedTab && TAB_IDS.includes(requestedTab) && requestedTab !== activeTab) {
-      setActiveTab(requestedTab);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [requestedTab]);
   const [levelVocabulary, setLevelVocabulary] = useState([]);
   const [levelSentences, setLevelSentences] = useState([]);
   const [grammarTopics, setGrammarTopics] = useState([]);
@@ -121,8 +98,6 @@ const LevelPage = () => {
 
   // Listening exercises for this level
   const { exercises: listeningExercises, loading: listeningLoading } = useLevelExercises(level.toUpperCase());
-
-  const Icon = iconMap[level] || Sun;
 
   useEffect(() => {
     if (!levels.includes(level)) {
@@ -235,11 +210,12 @@ const LevelPage = () => {
   const seo = tabSeoMap[activeTab] || tabSeoMap.grammar;
   const seoEducationalLevel = displayLevel.startsWith('A1') ? 'Beginner' : displayLevel.startsWith('A2') ? 'Elementary' : displayLevel.startsWith('B1') ? 'Intermediate' : 'Upper Intermediate';
 
-  // Derive unique categories from loaded vocabulary
   const categories = useMemo(() => {
-    const cats = [...new Set(levelVocabulary.map((w) => w.category).filter(Boolean))];
-    cats.sort();
-    return cats;
+    const counts = new Map();
+    for (const { category } of levelVocabulary) {
+      if (category) counts.set(category, (counts.get(category) || 0) + 1);
+    }
+    return [...counts].sort(([a], [b]) => a.localeCompare(b));
   }, [levelVocabulary]);
 
   // Filter vocabulary by selected category
@@ -270,69 +246,36 @@ const LevelPage = () => {
           "isAccessibleForFree": true
         }}
       />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header — aurora hero. The level is a CHIP, never a colour: colour
-            means grammatical case (design-tokens.js rule 1). */}
-        <div className="relative overflow-hidden rounded-clay mb-8 -mx-2 px-2 py-4 sm:-mx-4 sm:px-4">
-          <Aurora />
-          <div className="relative">
-            <button
-              onClick={() => navigate('/dashboard')}
-              className="mb-3 flex min-h-11 items-center gap-2 text-graphite transition-colors hover:text-siegel-deep"
-            >
-              <ArrowLeft className="w-5 h-5" />
-              {t('common.back')}
-            </button>
-
-            <div className="flex items-start gap-4">
-              <div className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-clay bg-siegel-wash text-siegel sm:flex">
-                <Icon className="w-8 h-8" />
-              </div>
-              <div className="min-w-0">
-                <Reveal as="h1" className="font-display text-[2rem] font-semibold leading-[1.08] tracking-[-0.022em] sm:text-[2.75rem]">
-                  {say(`${displayLevel} library: extra practice`, `Bibliothek ${displayLevel}: zusätzlich üben`)}
-                </Reveal>
-                <Reveal as="p" delay={60} className="mt-2 max-w-[60ch] text-[0.9375rem] leading-relaxed text-graphite sm:text-base">
-                  {say('Practise in any order. This does not change your place in the course.', 'Üben Sie in beliebiger Reihenfolge. Ihr Platz im Kurs ändert sich dadurch nicht.')}
-                </Reveal>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* The guided course is the front door of a level (decision 2026-09-08): one path, one next
-            lesson. An owner of A2.1 to B2.2 goes to the course they bought. */}
-        {(courseFor(level) || ownsEdition) && (
-          <Reveal className="mb-8">
-            <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-              <p className="font-bold text-ink">{say(`Your next lesson is in the ${displayLevel} course.`, `Ihre nächste Lektion finden Sie im Kurs ${displayLevel}.`)}</p>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <LibraryIntro skill={activeTab} level={displayLevel}
+          context={say(`${displayLevel} library: extra practice`, `Bibliothek ${displayLevel}: zusätzlich üben`)}
+          lead={say('Practise in any order. This does not change your place in the course.', 'Üben Sie in beliebiger Reihenfolge. Ihr Platz im Kurs ändert sich dadurch nicht.', 'تدرّب بأي ترتيب. لن يتغيّر مكانك في الدورة.')}>
+          {(courseFor(level) || ownsEdition) && (
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
               {ownsEdition
-                ? <Button href={courseDestination(level, courseSeat)} className="shrink-0">{say('Open the course', 'Kurs öffnen')} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>
-                : <Button to={`/course/${level}`} className="shrink-0">{say('Open the course', 'Kurs öffnen')} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>}
-            </Card>
-          </Reveal>
-        )}
+                ? <Button href={courseDestination(level, courseSeat)} variant="secondary" size="sm">{say('Open the course', 'Kurs öffnen')} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>
+                : <Button to={`/course/${level}`} variant="secondary" size="sm">{say('Open the course', 'Kurs öffnen')} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>}
+            </div>
+          )}
+        </LibraryIntro>
 
-        {/* Tabs — pressable chips; the selected one takes the ink tone
-            (siegel stays the one interactive colour, tokens rule 2). */}
-        <div className="mb-8">
-          <div className="flex overflow-x-auto gap-2 pb-2 scrollbar-hide">
-            {tabs.map((tab) => (
-              <Chip
-                key={tab.id}
-                size="md"
-                raised
-                tone={activeTab === tab.id ? 'ink' : 'quiet'}
-                onClick={() => selectTab(tab.id)}
-                aria-pressed={activeTab === tab.id}
-                className="min-h-11 whitespace-nowrap"
-              >
-                <tab.icon className="w-4 h-4" />
-                {tab.label}
-              </Chip>
-            ))}
-          </div>
-        </div>
+        <nav aria-label={say('Practice by skill', 'Üben nach Fertigkeit', 'تدريب حسب المهارة')}
+          className="mb-6 grid grid-cols-2 gap-2 min-[430px]:grid-cols-3 md:flex md:flex-wrap [&>button]:justify-center [&>button]:px-2 md:[&>button]:px-4">
+          {tabs.map((tab) => (
+            <Chip
+              key={tab.id}
+              size="md"
+              raised
+              tone={activeTab === tab.id ? 'ink' : 'quiet'}
+              onClick={() => selectTab(tab.id)}
+              aria-pressed={activeTab === tab.id}
+              className="min-h-11 whitespace-nowrap"
+            >
+              <tab.icon className="w-4 h-4" aria-hidden="true" />
+              {tab.label}
+            </Chip>
+          ))}
+        </nav>
 
         {/* Content */}
         <AnimatePresence mode="wait">
@@ -388,35 +331,19 @@ const LevelPage = () => {
                       </Card>
                     )}
 
-                    {/* Category filter */}
+                    {/* Keep the first word in reach even with dozens of categories. */}
                     {categories.length > 1 && (
-                      <div className="mb-6">
-                        <div className="flex items-center gap-2 mb-3">
-                          <Filter className="w-4 h-4 text-siegel" />
-                          <span className="text-[0.75rem] font-extrabold uppercase tracking-[0.025em] text-siegel">Category</span>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          <Chip
-                            raised
-                            tone={selectedCategory === 'all' ? 'ink' : 'quiet'}
-                            onClick={() => setSelectedCategory('all')}
-                            aria-pressed={selectedCategory === 'all'}
-                          >
-                            All ({levelVocabulary.length})
-                          </Chip>
-                          {categories.map((cat) => (
-                            <Chip
-                              key={cat}
-                              raised
-                              tone={selectedCategory === cat ? 'ink' : 'quiet'}
-                              onClick={() => setSelectedCategory(cat)}
-                              aria-pressed={selectedCategory === cat}
-                            >
-                              {cat} ({levelVocabulary.filter((w) => w.category === cat).length})
-                            </Chip>
+                      <label className="mb-5 flex flex-wrap items-center gap-3 font-bold text-siegel">
+                        <Filter className="w-4 h-4" aria-hidden="true" />
+                        {say('Category', 'Kategorie', 'الفئة')}
+                        <select value={selectedCategory} onChange={event => setSelectedCategory(event.target.value)}
+                          className="min-h-11 min-w-0 max-w-full flex-1 rounded-xl border border-rule bg-white px-3 text-base text-ink sm:max-w-sm">
+                          <option value="all">{say('All', 'Alle', 'الكل')} ({levelVocabulary.length})</option>
+                          {categories.map(([category, count]) => (
+                            <option key={category} value={category}>{category} ({count})</option>
                           ))}
-                        </div>
-                      </div>
+                        </select>
+                      </label>
                     )}
 
                     {/* Word cards */}
@@ -565,7 +492,7 @@ const LevelPage = () => {
 
             {/* Podcasts Tab */}
             {activeTab === 'podcasts' && (
-              <PodcastsTab subLevel={level.toUpperCase()} />
+              <PodcastsTab key={level} subLevel={level.toUpperCase()} />
             )}
 
           </motion.div>

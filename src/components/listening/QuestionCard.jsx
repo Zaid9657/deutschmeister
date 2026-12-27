@@ -20,7 +20,7 @@ const getAnswerKey = (option) => {
 // The badge is the card's position on the page (`index`), not question_number:
 // ExercisePlayer lists one dialogue's questions together, so the stored numbers
 // would read 1, 11, 2, 12, 21 …
-const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, index }) => {
+const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, index, hidden = false }) => {
   const options = question.options || [];
   const { say } = useUiText();
   const questionKey = question.id || question.question_number;
@@ -32,21 +32,24 @@ const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, 
   // that was never "geprüft" kept "Antworten abgeben" disabled with no hint.
   const [draft, setDraft] = useState(selectedAnswer || '');
 
+  // Keep unsent dictation text while moving between groups.
+  if (hidden) return null;
+
   if (isDictation) {
     const hasAnswer = selectedAnswer != null && selectedAnswer !== '';
     const isCorrect = showResult && hasAnswer && isQuestionCorrect(question, selectedAnswer);
 
     return (
-      <Reveal delay={index * 70}>
+      <Reveal delay={Math.min(index, 2) * 70}>
         <Card className="p-5">
           <div className="flex items-start gap-3 mb-4">
             <span className="flex-shrink-0 w-7 h-7 rounded-pill bg-siegel-wash text-siegel-deep flex items-center justify-center font-data text-[0.75rem] font-bold">
               {index + 1}
             </span>
-            <p className="text-ink font-bold leading-relaxed">{question.question_text}</p>
+            <p lang="de" dir="ltr" className="min-w-0 flex-1 text-left text-ink font-bold leading-relaxed">{question.question_text}</p>
           </div>
 
-          <div className="ml-10 space-y-2">
+          <div className="sm:ms-10 space-y-2">
             <div className="flex gap-2">
               <input
                 type="text"
@@ -54,7 +57,8 @@ const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, 
                 onChange={(e) => { setDraft(e.target.value); onAnswer(questionKey, e.target.value.trim()); }}
                 disabled={showResult}
                 id={`listening-answer-${questionKey}`}
-                lang="de"
+                lang="de" dir="ltr"
+                aria-label={question.question_text}
                 placeholder={say('Type what you hear', 'Schreiben Sie, was Sie hören', 'اكتب ما تسمعه')}
                 className={`flex-1 min-w-0 px-4 py-3 rounded-clay border font-body text-ink transition-colors duration-100 ${
                   showResult
@@ -84,7 +88,7 @@ const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, 
           </div>
 
           {showResult && question.explanation && (
-            <Card tone="sunk" className="mt-3 ml-10 p-3 animate-pop-in">
+            <Card tone="sunk" className="mt-3 sm:ms-10 p-3 animate-pop-in">
               <p className="text-sm text-graphite">{question.explanation}</p>
             </Card>
           )}
@@ -94,18 +98,18 @@ const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, 
   }
 
   return (
-    <Reveal delay={index * 70}>
+    <Reveal delay={Math.min(index, 2) * 70}>
       <Card className="p-5">
         {/* Question header */}
         <div className="flex items-start gap-3 mb-4">
           <span className="flex-shrink-0 w-7 h-7 rounded-pill bg-siegel-wash text-siegel-deep flex items-center justify-center font-data text-[0.75rem] font-bold">
             {index + 1}
           </span>
-          <p className="text-ink font-bold leading-relaxed">{question.question_text}</p>
+          <p lang="de" dir="ltr" className="min-w-0 flex-1 text-left text-ink font-bold leading-relaxed">{question.question_text}</p>
         </div>
 
         {/* Options */}
-        <div className="space-y-2 ml-10">
+        <div className="space-y-2 sm:ms-10">
           {options.map((option, i) => {
             const isSelected = selectedAnswer === option;
             const optionKey = getAnswerKey(option);
@@ -132,11 +136,12 @@ const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, 
                 type="button"
                 onClick={() => !showResult && onAnswer(questionKey, option)}
                 disabled={showResult}
+                aria-pressed={isSelected}
                 className={`w-full text-left flex items-center gap-3 px-4 py-3 rounded-clay border select-none transition-all duration-100 ease-snap ${state} ${
                   showResult ? 'cursor-default' : 'cursor-pointer'
                 }`}
               >
-                <span className="flex-1">{option}</span>
+                <span className="flex-1" dir="auto">{option}</span>
                 {showResult && isCorrectOption && <CheckCircle size={18} className="flex-shrink-0" />}
                 {showResult && isSelected && !isCorrectOption && <XCircle size={18} className="flex-shrink-0" />}
               </button>
@@ -146,7 +151,7 @@ const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, 
 
         {/* Explanation (shown after submit) */}
         {showResult && question.explanation && (
-          <Card tone="sunk" className="mt-3 ml-10 p-3 animate-pop-in">
+          <Card tone="sunk" className="mt-3 sm:ms-10 p-3 animate-pop-in">
             <p className="text-sm text-graphite">{question.explanation}</p>
           </Card>
         )}

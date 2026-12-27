@@ -14,7 +14,7 @@ export default function KeepProgressLink({ door, level, lang, className = '' }) 
         className="inline-flex min-h-11 items-center font-bold text-siegel-deep underline underline-offset-2 hover:text-ink">
         {say('Or keep your progress with a free account', 'Oder den Fortschritt mit einem kostenlosen Konto behalten', 'أو احتفظ بتقدّمك بحساب مجاني')}
       </a>
-      <span className="block">{say('Lesson 1 stays with you on every device, and its words come back for review.', 'Lektion 1 bleibt auf jedem Gerät bei Ihnen, und ihre Wörter kommen zur Wiederholung zurück.', 'يبقى الدرس 1 معك على كل جهاز، وتعود كلماته للمراجعة.')}</span>
+      <span className="block">{say('Save your progress in lesson 1 and review its words.', 'Speichern Sie Ihren Fortschritt in Lektion 1 und wiederholen Sie die Wörter.', 'احفظ تقدّمك في الدرس الأول وراجع كلماته.')}</span>
     </p>
   );
 }

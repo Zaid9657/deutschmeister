@@ -2,8 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import DataState from '../components/DataState';
 import { withTimeout } from '../utils/withTimeout';
 import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { PlayCircle, Play, Video, Youtube } from 'lucide-react';
+import useUiText from '../hooks/useUiText.js';
+import { Play, Video, Youtube } from 'lucide-react';
 import { supabase } from '../utils/supabase';
 import { generateThumbnail, getCachedThumbnail } from '../utils/videoThumbnail';
 import { YOUTUBE_CHANNEL_URL } from '../data/navigation';
@@ -12,7 +12,7 @@ import Button from '../components/ui/Button.jsx';
 import Card from '../components/ui/Card.jsx';
 import Chip from '../components/ui/Chip.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
-import Aurora from '../components/ui/Aurora.jsx';
+import LibraryIntro from '../components/LibraryIntro.jsx';
 import Tilt from '../components/ui/Tilt.jsx';
 
 const STORAGE_BASE = 'https://omqyueddktqeyrrqvnyq.supabase.co/storage/v1/object/public/video-library/';
@@ -81,8 +81,8 @@ const VideoThumbnail = ({ videoId, audioUrl }) => {
 };
 
 const VideoLibraryPage = () => {
-  const { i18n } = useTranslation();
-  const isGerman = i18n.language === 'de';
+  const { lang, say } = useUiText();
+  const isGerman = lang === 'de';
 
   const [videos, setVideos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -127,14 +127,6 @@ const VideoLibraryPage = () => {
     ? videos
     : videos.filter(v => v.level?.toUpperCase().startsWith(levelFilter));
 
-  if (loading || error) {
-    return (
-      <div className="min-h-screen pt-24">
-        <DataState loading={loading} error={error} onRetry={fetchVideos} />
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-paper font-body text-ink pt-20 pb-12">
       <SEO
@@ -143,49 +135,12 @@ const VideoLibraryPage = () => {
         path="/video-library"
       />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="relative overflow-hidden rounded-clay mb-8 -mx-2 px-2 py-4 sm:-mx-4 sm:px-4">
-          <Aurora />
-          <div className="relative">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-14 h-14 rounded-clay bg-siegel flex items-center justify-center shrink-0">
-                <PlayCircle className="w-7 h-7 text-white" />
-              </div>
-              <div>
-                <Reveal
-                  as="h1"
-                  className="font-display text-[2.125rem] font-semibold leading-[1.05] tracking-[-0.022em] sm:text-[3rem]"
-                >
-                  {isGerman ? 'Videothek' : 'Video Library'}
-                </Reveal>
-                <Reveal as="p" delay={60} className="mt-2 text-[0.9375rem] text-graphite">
-                  {isGerman
-                    ? 'Deutsch lernen mit Videozusammenfassungen und Folien'
-                    : 'Learn German with video summaries and slides'}
-                </Reveal>
-              </div>
-            </div>
-            <Reveal as="p" delay={120} className="max-w-2xl text-[0.9375rem] leading-relaxed text-graphite sm:text-base">
-              {isGerman
-                ? 'Jedes Video fasst ein Grammatik- oder Vokabelthema zusammen. Sehen Sie sich das Video an, laden Sie die Folien herunter und lernen Sie in Ihrem eigenen Tempo.'
-                : 'Each video summarizes a grammar or vocabulary topic. Watch the video, download the slides, and learn at your own pace.'}
-            </Reveal>
-            {/* The video surface is where someone looking for more video will
-                look for the channel — URL from the navigation registry. */}
-            <Reveal as="p" delay={180} className="mt-4 text-[0.9375rem] text-graphite">
-              <a
-                href={YOUTUBE_CHANNEL_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 font-bold text-siegel transition-colors hover:text-siegel-deep"
-              >
-                <Youtube className="w-4 h-4" aria-hidden="true" />
-                {isGerman ? 'Mehr Videos auf unserem YouTube-Kanal →' : 'More videos on our YouTube channel →'}
-              </a>
-            </Reveal>
-          </div>
-        </div>
-
+        <LibraryIntro skill="video" lead={say(
+          'Pick a level to watch short lessons on grammar and vocabulary.',
+          'Wählen Sie eine Stufe für kurze Videos zu Grammatik und Wortschatz.',
+          'اختر مستوى لمشاهدة دروس قصيرة في القواعد والمفردات.',
+        )} />
+        <DataState loading={loading} error={error} onRetry={fetchVideos}>
         {/* Filter Pills — pressable chips */}
         <div className="mb-8">
           <div className="flex flex-wrap gap-2">
@@ -199,9 +154,10 @@ const VideoLibraryPage = () => {
                   raised
                   tone={isActive ? 'ink' : 'quiet'}
                   onClick={() => setLevelFilter(level)}
+                  className="min-h-11"
                   aria-pressed={isActive}
                 >
-                  {level === 'all' ? (isGerman ? 'Alle' : 'All') : level}
+                  {level === 'all' ? say('All', 'Alle', 'الكل') : level}
                   <span className={isActive ? 'opacity-80' : 'opacity-60'}>
                     ({count})
                   </span>
@@ -284,6 +240,12 @@ const VideoLibraryPage = () => {
             })}
           </div>
         )}
+        </DataState>
+        <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer"
+          className="mt-6 inline-flex min-h-11 items-center gap-2 font-bold text-siegel hover:underline">
+          <Youtube className="h-5 w-5" aria-hidden="true" />
+          {say('More videos on our YouTube channel', 'Mehr Videos auf unserem YouTube-Kanal', 'فيديوهات أخرى على قناتنا في يوتيوب')}
+        </a>
       </div>
     </div>
   );

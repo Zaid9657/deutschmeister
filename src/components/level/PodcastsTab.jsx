@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { supabase } from '../../utils/supabase';
 import { difficultyLabel } from '../../lib/podcastDifficulty.js';
-import { useTranslation } from 'react-i18next';
-import { Play, Headphones, Clock, X, Radio, Youtube } from 'lucide-react';
+import useUiText from '../../hooks/useUiText.js';
+import { withTimeout } from '../../utils/withTimeout.js';
+import DataState from '../DataState.jsx';
+import { Play, Clock, X, Radio, Youtube } from 'lucide-react';
 import { YOUTUBE_CHANNEL_URL } from '../../data/navigation';
 import { shownPodcasts } from '../../config/ownerSwitches.js';
 import Card from '../ui/Card.jsx';
@@ -11,28 +13,37 @@ import Chip from '../ui/Chip.jsx';
 import Reveal from '../ui/Reveal.jsx';
 
 const PodcastsTab = ({ subLevel }) => {
-  const { i18n } = useTranslation();
+  const { lang, say } = useUiText();
+  const closeLabel = say('Close podcast player', 'Podcast schließen', 'أغلق مشغّل البودكاست');
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [podcasts, setPodcasts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedPodcast, setSelectedPodcast] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const linkedEpisode = searchParams.get('episode');
-  const isGerman = i18n.language === 'de';
+  const isGerman = lang === 'de';
 
   useEffect(() => {
+    let cancelled = false;
     const fetchPodcasts = async () => {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('podcasts')
-        .select('*')
-        .eq('sub_level', subLevel)
-        .eq('is_published', true)
-        .order('podcast_order');
-      if (!error) setPodcasts(shownPodcasts(data));
-      setLoading(false);
+      setError(false);
+      try {
+        const result = await withTimeout(supabase.from('podcasts')
+          .select('*').eq('sub_level', subLevel).eq('is_published', true).order('podcast_order'));
+        if (cancelled) return;
+        if (result.error || !Array.isArray(result.data)) setError(true);
+        else setPodcasts(shownPodcasts(result.data));
+      } catch {
+        if (!cancelled) setError(true);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     };
     fetchPodcasts();
-  }, [subLevel]);
+    return () => { cancelled = true; };
+  }, [subLevel, attempt]);
 
   // A row on /podcasts/ links to its own episode: open that player.
   useEffect(() => {
@@ -63,12 +74,8 @@ const PodcastsTab = ({ subLevel }) => {
   const difficultyTone = (difficulty) =>
     difficulty === 'easy' ? 'limette' : difficulty === 'challenging' ? 'himbeer' : 'aprikose';
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <div className="animate-spin rounded-pill h-8 w-8 border-b-2 border-siegel"></div>
-      </div>
-    );
+  if (loading || error) {
+    return <DataState loading={loading} error={error} onRetry={() => setAttempt(n => n + 1)} />;
   }
 
   if (podcasts.length === 0) {
@@ -109,7 +116,7 @@ const PodcastsTab = ({ subLevel }) => {
               <button
                 onClick={closePodcast}
                 className="p-2 text-graphite hover:bg-siegel-wash hover:text-siegel-deep rounded-pill transition-colors"
-                aria-label="Close podcast player"
+                aria-label={closeLabel}
               >
                 <X className="w-6 h-6" />
               </button>
@@ -120,6 +127,7 @@ const PodcastsTab = ({ subLevel }) => {
               <video
                 src={selectedPodcast.audio_url}
                 controls
+                playsInline
                 autoPlay
                 className="w-full max-h-[60vh]"
                 controlsList="nodownload"
@@ -140,24 +148,6 @@ const PodcastsTab = ({ subLevel }) => {
         </div>
       )}
 
-      {/* YouTube Channel Link */}
-      <Card className="flex flex-wrap items-center gap-3 p-4">
-        <Youtube className="w-6 h-6 text-graphite flex-shrink-0" />
-        <p className="text-sm text-graphite flex-1">
-          {isGerman
-            ? 'Unsere Videos sind auch auf YouTube verfügbar!'
-            : 'Our videos are also available on YouTube!'}
-        </p>
-        <a
-          href={YOUTUBE_CHANNEL_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-sm font-bold text-siegel transition-colors hover:text-siegel-deep whitespace-nowrap"
-        >
-          {isGerman ? 'Kanal ansehen →' : 'Visit channel →'}
-        </a>
-      </Card>
-
       {/* Podcast Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {podcasts.map((podcast, index) => (
@@ -169,16 +159,17 @@ const PodcastsTab = ({ subLevel }) => {
               as="button"
               type="button"
               onClick={() => selectPodcast(podcast)}
-              className="block w-full h-full p-4 text-left group"
+              className="block w-full h-full p-4 text-start group"
             >
-              {/* Thumbnail / Icon */}
-              <div className="w-full h-32 rounded-clay bg-siegel flex items-center justify-center mb-4 relative overflow-hidden">
-                <Headphones className="w-12 h-12 text-white/80" />
-                <div className="absolute inset-0 flex items-center justify-center transition-colors group-hover:bg-ink/20">
-                  <div className="w-14 h-14 rounded-pill bg-white/90 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Play className="w-7 h-7 text-siegel ml-1" />
-                  </div>
-                </div>
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <span className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-siegel px-4 font-bold text-white group-hover:bg-siegel-deep">
+                  <Play className="h-4 w-4" aria-hidden="true" />{say('Play', 'Abspielen', 'تشغيل')}
+                </span>
+                {podcast.duration_seconds > 0 && (
+                  <span className="flex items-center gap-1 font-data text-sm text-graphite">
+                    <Clock className="h-4 w-4" aria-hidden="true" /><bdi>{formatTime(podcast.duration_seconds)}</bdi>
+                  </span>
+                )}
               </div>
 
               {/* Title */}
@@ -195,11 +186,6 @@ const PodcastsTab = ({ subLevel }) => {
 
               {/* Meta info */}
               <div className="flex items-center gap-3 font-data text-[0.8125rem] text-graphite">
-                {podcast.duration_seconds && (
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-3 h-3" />{formatTime(podcast.duration_seconds)}
-                  </span>
-                )}
                 {podcast.difficulty && (
                   <Chip tone={difficultyTone(podcast.difficulty)}>
                     {difficultyLabel(podcast.difficulty, isGerman)}
@@ -210,6 +196,24 @@ const PodcastsTab = ({ subLevel }) => {
           </Reveal>
         ))}
       </div>
+
+      {/* YouTube Channel Link */}
+      <Card className="flex flex-wrap items-center gap-3 p-4">
+        <Youtube className="w-6 h-6 text-graphite flex-shrink-0" />
+        <p className="text-sm text-graphite flex-1">
+          {isGerman
+            ? 'Unsere Videos sind auch auf YouTube verfügbar!'
+            : 'Our videos are also available on YouTube!'}
+        </p>
+        <a
+          href={YOUTUBE_CHANNEL_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center text-sm font-bold text-siegel transition-colors hover:text-siegel-deep whitespace-nowrap"
+        >
+          {isGerman ? 'Kanal ansehen →' : 'Visit channel →'}
+        </a>
+      </Card>
     </div>
   );
 };

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Play, Pause, RotateCcw } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import useUiText from '../../hooks/useUiText.js';
 import { formatDuration } from '../../utils/listeningHelpers';
 import Card from '../ui/Card.jsx';
 
@@ -20,15 +20,17 @@ const MAX_PLAYS = 3;
 const BARS = [1, 2, 3, 4, 5, 6, 7];
 
 const AudioPlayer = ({ src, onPlayCountChange, disabled = false, review = false }) => {
+  const { say, lang } = useUiText();
+  const isGerman = lang === 'de';
   const audioRef = useRef(null);
-  const { i18n } = useTranslation();
-  const isGerman = i18n.language === 'de';
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [playCount, setPlayCount] = useState(0);
   const [hasUnfinishedPlay, setHasUnfinishedPlay] = useState(false);
   const [playFailed, setPlayFailed] = useState(false);
+
+  const [slow, setSlow] = useState(false);
 
   const canPlay = review || playCount < MAX_PLAYS;
 
@@ -40,7 +42,8 @@ const AudioPlayer = ({ src, onPlayCountChange, disabled = false, review = false 
 
   const handleLoadedMetadata = useCallback(() => {
     if (audioRef.current) {
-      setDuration(Math.floor(audioRef.current.duration));
+      const seconds = audioRef.current.duration;
+      setDuration(Number.isFinite(seconds) ? Math.floor(seconds) : 0);
     }
   }, []);
 
@@ -73,6 +76,7 @@ const AudioPlayer = ({ src, onPlayCountChange, disabled = false, review = false 
   // Resolves true once sound has started; a rejection spends nothing.
   const startPlayback = async () => {
     try {
+      audioRef.current.playbackRate = slow ? 0.75 : 1;
       await audioRef.current.play();
     } catch {
       setIsPlaying(false);
@@ -117,34 +121,42 @@ const AudioPlayer = ({ src, onPlayCountChange, disabled = false, review = false 
     countPlay();
   };
 
-  const handleSeek = (e) => {
-    if (!audioRef.current || disabled) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const pct = x / rect.width;
-    audioRef.current.currentTime = pct * duration;
+  const toggleSpeed = () => {
+    if (disabled || !audioRef.current) return;
+    audioRef.current.playbackRate = slow ? 1 : 0.75;
+    setSlow(!slow);
   };
 
-  const progressPct = duration > 0 ? (currentTime / duration) * 100 : 0;
+  // Seek only within a started listen. Neither the time slider nor playback
+  // speed may initiate another play or reset the three-start counter.
+  const seekDisabled = disabled || !hasUnfinishedPlay || !duration;
+  const seek = seconds => {
+    if (!audioRef.current || seekDisabled || !Number.isFinite(seconds)) return;
+    const position = Math.max(0, Math.min(duration, seconds));
+    audioRef.current.currentTime = position;
+    setCurrentTime(Math.floor(position));
+  };
+
   const playDisabled = disabled || (!isPlaying && !hasUnfinishedPlay && !canPlay);
   const restartDisabled = disabled || !canPlay;
 
   return (
-    <Card className="p-4">
+    <Card className="p-3 sm:p-4">
       <audio ref={audioRef} src={src} preload="metadata" />
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3">
         {/* Play/Pause button */}
         <button
           type="button"
           onClick={togglePlay}
           disabled={playDisabled}
-          className={`w-14 h-14 rounded-pill flex items-center justify-center flex-shrink-0 select-none transition-all duration-100 ease-snap ${
+          className={`w-11 h-11 sm:w-14 sm:h-14 rounded-pill flex items-center justify-center flex-shrink-0 select-none transition-all duration-100 ease-snap ${
             playDisabled
               ? 'bg-paper-sunk text-graphite cursor-not-allowed'
               : 'bg-siegel text-white shadow-raise-siegel hover:bg-siegel-lift active:translate-y-1 active:shadow-none'
           }`}
-          aria-label={isPlaying ? 'Pause audio' : 'Play audio'}
+          aria-label={isPlaying ? say('Pause audio','Wiedergabe pausieren','إيقاف التسجيل مؤقتًا')
+            : say('Play audio','Aufnahme abspielen','تشغيل التسجيل')}
         >
           {isPlaying ? <Pause size={22} /> : <Play size={22} className="ml-0.5" />}
         </button>
@@ -164,25 +176,21 @@ const AudioPlayer = ({ src, onPlayCountChange, disabled = false, review = false 
 
         {/* Progress area */}
         <div className="flex-1 min-w-0">
-          {/* Progress bar */}
-          <div
-            className="w-full h-2 bg-paper-sunk rounded-pill cursor-pointer mb-1.5 overflow-hidden"
-            onClick={handleSeek}
-          >
-            <div
-              className="h-2 bg-siegel rounded-pill transition-all"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
+          <input type="range" dir="ltr" min={0} max={duration || 1} step={1}
+            className="block w-full h-7 accent-siegel cursor-pointer disabled:cursor-default"
+            aria-label={say('Audio position', 'Position der Aufnahme', 'موضع التسجيل')}
+            aria-valuetext={currentTime ? formatDuration(currentTime) : '0:00'}
+            value={currentTime} disabled={seekDisabled}
+            onChange={e => seek(Number(e.target.value))} />
 
           {/* Time & play count */}
-          <div className="flex justify-between font-data text-[0.6875rem] text-graphite">
-            <span>
-              {formatDuration(currentTime)} / {formatDuration(duration)}
-            </span>
+          <div className="flex flex-wrap gap-x-2 justify-between font-data text-[0.6875rem] text-graphite">
+            <bdi dir="ltr">
+              {currentTime ? formatDuration(currentTime) : '0:00'} / {formatDuration(duration)}
+            </bdi>
             {!review && (
               <span className={!canPlay ? 'font-bold text-accent-himbeer-ink' : ''}>
-                {playCount}/{MAX_PLAYS} plays
+                <bdi dir="ltr">{playCount}/{MAX_PLAYS}</bdi> {say('plays', 'Durchläufe', 'مرات تشغيل')}
               </span>
             )}
           </div>
@@ -193,15 +201,29 @@ const AudioPlayer = ({ src, onPlayCountChange, disabled = false, review = false 
           type="button"
           onClick={restart}
           disabled={restartDisabled}
-          className={`w-10 h-10 rounded-clay border flex items-center justify-center flex-shrink-0 select-none transition-all duration-100 ease-snap ${
+          className={`w-11 h-11 rounded-clay border flex items-center justify-center flex-shrink-0 select-none transition-all duration-100 ease-snap ${
             restartDisabled
               ? 'border-rule bg-paper-sunk text-graphite cursor-not-allowed'
               : 'border-rule bg-white text-graphite shadow-raise hover:border-siegel hover:text-siegel-deep active:translate-y-1 active:shadow-none'
           }`}
-          title="Restart audio"
-          aria-label="Restart audio"
+          title={say('Restart audio','Von vorne abspielen','إعادة تشغيل التسجيل من البداية')}
+          aria-label={say('Restart audio','Von vorne abspielen','إعادة تشغيل التسجيل من البداية')}
         >
           <RotateCcw size={16} />
+        </button>
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-sm font-bold text-siegel-deep">
+        <button type="button" disabled={seekDisabled}
+          onClick={() => seek(audioRef.current.currentTime - 10)}
+          className="inline-flex items-center gap-2 rounded-xl min-h-11 px-3 hover:bg-siegel-wash disabled:text-graphite disabled:opacity-60">
+          <RotateCcw size={16} aria-hidden="true" />
+          {say('Back 10 s', '10 s zurück', 'ارجع ١٠ ثوانٍ')}
+        </button>
+        <button type="button" disabled={disabled} aria-pressed={slow}
+          onClick={toggleSpeed}
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-siegel-wash px-3 aria-pressed:bg-siegel aria-pressed:text-white">
+          {say('Slow', 'Langsam', 'بطيء')} <bdi dir="ltr">0.75×</bdi>
         </button>
       </div>
 

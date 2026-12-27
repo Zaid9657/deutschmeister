@@ -394,7 +394,7 @@ export const STRINGS = {
 
     // ── save-progress card ───────────────────────────────────────────────────
     'save.title': 'Or keep your progress with a free account',
-    'save.body': 'This lesson is saved only in this browser. With a free account you keep it on every device, its words come back for review at the right time, and in lesson 1 AI marks your text, listens to your lines and explains mistakes.',
+    'save.body': 'This lesson is saved only in this browser. With a free account you save your lesson progress, its words come back for review at the right time, and in lesson 1 AI marks your text, listens to your lines and explains mistakes.',
     'save.cta': 'Create a free account',
     'save.haveAccount': 'I already have an account',
     // The same ask after the first checked answer (src/lib/course/saveProgressAsk.js).
@@ -946,7 +946,7 @@ export const STRINGS = {
 
     // ── save-progress card ───────────────────────────────────────────────────
     'save.title': 'Oder den Fortschritt mit einem kostenlosen Konto behalten',
-    'save.body': 'Diese Lektion ist nur in diesem Browser gespeichert. Mit einem kostenlosen Konto behalten Sie sie auf jedem Gerät, die Wörter kommen zur richtigen Zeit zur Wiederholung zurück, und in Lektion 1 bewertet die KI Ihren Text, hört Ihre Zeilen und erklärt Fehler.',
+    'save.body': 'Diese Lektion ist nur in diesem Browser gespeichert. Mit einem kostenlosen Konto speichern Sie Ihren Lernfortschritt, die Wörter kommen zur richtigen Zeit zur Wiederholung zurück, und in Lektion 1 bewertet die KI Ihren Text, hört Ihre Zeilen und erklärt Fehler.',
     'save.cta': 'Kostenloses Konto erstellen',
     'save.haveAccount': 'Ich habe schon ein Konto',
     'saveAsk.title': 'Fortschritt speichern?',
@@ -1179,7 +1179,7 @@ const NEW_ARABIC = {
   'check.next.checkpoint': 'الاختبار المرحلي',
   'check.next.test': 'الاختبار النهائي',
   'save.title': 'أو احتفظ بتقدّمك بحساب مجاني',
-  'save.body': 'هذا الدرس محفوظ في هذا المتصفّح فقط. مع حساب مجاني تحتفظ به على كل جهاز، وتعود كلماته للمراجعة في الوقت المناسب، وفي الدرس 1 يقيّم الذكاء الاصطناعي نصّك ويستمع إلى جملك ويشرح الأخطاء.',
+  'save.body': 'هذا الدرس محفوظ في هذا المتصفّح فقط. مع حساب مجاني تحفظ تقدّمك في الدرس، وتعود كلماته للمراجعة في الوقت المناسب، وفي الدرس 1 يقيّم الذكاء الاصطناعي نصّك ويستمع إلى جملك ويشرح الأخطاء.',
   'save.cta': 'أنشئ حسابًا مجانيًا',
   'saveAsk.done': 'أنجزت حتى الآن: أول محادثة لك بالألمانية وكلماتها.',
   'saveAsk.next.2': 'الجزء 2: الأبجدية والأصوات والتمارين.',
