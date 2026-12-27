@@ -30,6 +30,7 @@
 // stage is found by its key, so a stage list that did shift still lands on
 // the right screen. Fail-soft like the rest of the engine: storage that throws
 // or a malformed snapshot means a fresh run, never a broken screen.
+import { cleanTrail } from './activityOrder.js';
 import { groupWords } from './wortfeldPacing.js';
 import { safeGetJSON, safeRemove, safeSetJSON } from '../../utils/safeStorage.js';
 
@@ -88,8 +89,9 @@ function asCheck(v) {
 }
 
 /** The serialisable snapshot of a run. `now` is a seam for tests. */
-export function packRun({ pretestRecall = false, flow = 'legacy', stageCounts = null, sceneReadAloud = {}, soundReadAloud = {}, fluencyReadAloud = {}, runId = '', stageKey, stageIndex = 0, itemIndex = 0, attempt = 1, attempts = [], misses = [], requeued = [], combo = 0, dueCards = [], skills = {}, readAloud = {}, check = null } = {}, now = Date.now()) {
+export function packRun({ trail, pretestRecall = false, flow = 'legacy', stageCounts = null, sceneReadAloud = {}, soundReadAloud = {}, fluencyReadAloud = {}, runId = '', stageKey, stageIndex = 0, itemIndex = 0, attempt = 1, attempts = [], misses = [], requeued = [], combo = 0, dueCards = [], skills = {}, readAloud = {}, check = null } = {}, now = Date.now()) {
   return {
+    ...(trail === undefined ? {} : { trail: cleanTrail(trail) }),
     flow: flow === 'guided' ? 'guided' : 'legacy',
     ...(stageCounts && typeof stageCounts === 'object' && !Array.isArray(stageCounts) ? { stageCounts: Object.fromEntries(Object.entries(stageCounts).filter(([k, n]) => /^[a-z]+$/.test(k) && (n === null || (Number.isInteger(n) && n >= 0)))) } : {}),
     sceneReadAloud: asReadAloud(sceneReadAloud),

@@ -83,13 +83,13 @@ const navSignupHref = surface ? onsiteHref('signup', surface, 'nav') : '/signup?
 // v3 chrome ("Die Linie"): Courses, Pricing and Exams sit in the bar and on the first
 // level of the phone menu — the doors a buyer and an exam candidate look for — and
 // leave their groups so no link appears twice.
-const PROMOTED = ['ai-practice', 'how-it-works', 'pricing', 'pruefung'];
-const libraryHref = lang === 'ar' ? '/ar/#free-library' : '/#free-library';
+const PROMOTED = ['pricing', 'pruefung'];
+const libraryHref = '/library/';
 const libraryLabel = lang === 'ar' ? 'المكتبة المجانية' : 'Free library';
 const libraryLang = lang === 'ar' ? 'ar' : 'en';
 const onCatalogue = Astro.url.pathname === '/courses/';
 const promoted = PROMOTED.map((key) => navItems.find((i) => i.key === key)).filter(Boolean);
-const navGroups = NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => !PROMOTED.includes(i.key)) })).filter((g) => g.items.length);
+const accountPlan = navItems.find(item => item.key === 'ai-practice');
 const night = false;
 // theme-color matches the top of the page (mobile-native: status bar = header).
 const themeColor = night ? nacht.DEFAULT : color.paper;
@@ -183,9 +183,12 @@ const authAttrs = (item) =>
     </a>
     <nav class="c4-site-nav" aria-label="Main" data-ground="paper" lang="en" dir="ltr">
       <div class="c4-wrap c4-nav-inner">
-        <a href="/" class="c4-brand" aria-label="DeutschMeister home"><span class="c4-brand-mark" aria-hidden="true">DM</span><span>DeutschMeister</span></a>
+        <a href="/" class="c4-brand" aria-label="DeutschMeister home"><img class="c4-brand-mark" src="/logo.webp" alt="" width="38" height="38" /><span>DeutschMeister</span></a>
         <div class="c4-desktop-nav">
-          <details class="c4-nav-dropdown"><summary>Courses <span aria-hidden="true">⌄</span></summary><div class="c4-dropdown-panel"><a href="/courses/">All courses →</a>{navGroups.map((group) => <div><p>{group.labelEn}</p>{group.items.filter((i) => i.key !== 'courses').map((item) => <a href={item.href} {...authAttrs(item)}>{item.labelEn}</a>)}</div>)}</div></details>
+          <details class="c4-nav-dropdown"><summary>Courses <span aria-hidden="true">⌄</span></summary><div class="c4-dropdown-panel course-picker">
+            <a href="/courses/">All courses →</a>
+            {STATIONS.map(st => <a href={st.coursePage}><bdi dir="ltr">{st.code}</bdi><span>{courseNames[st.level].name}</span></a>)}
+          </div></details>
           {promoted.map((item) => <a href={item.href} {...authAttrs(item)} aria-current={Astro.url.pathname === item.href ? 'page' : undefined}>{item.labelEn}</a>)}
           {/* Where this row does not fit, the same door is in the menu. */}
           <a class="c4-library-link c4-library-wide" href={libraryHref} lang={libraryLang}>{libraryLabel}</a>
@@ -195,6 +198,7 @@ const authAttrs = (item) =>
         {/* Only a signed-in visitor has courses to go back to: the catalogue shows a guest the usual doors. */}
         {onCatalogue && <a class="c4-button library-home" data-auth-only style="display:none" href="/dashboard">My courses</a>}
         <div class="c4-nav-account">
+          {accountPlan && <a href={accountPlan.href} data-auth-only style="display:none">{accountPlan.labelEn}</a>}
           <a href="/login" data-anon-only data-login-next>Log in</a>
           <a href="/course/a1.1/l/1" data-anon-only class="c4-button" data-track="course_selected" data-track-level="a1.1" data-track-surface="nav">Try lesson 1 free</a>
           {!onCatalogue && <>
@@ -207,14 +211,15 @@ const authAttrs = (item) =>
           <ol class="c4-mobile-levels" aria-label="Courses by level">{STATIONS.map((st) => <li><a href={st.coursePage}><strong>{st.code}</strong><span>{st.status === 'building' ? 'Coming next' : st.level === 'a1.1' ? 'Lesson 1 free' : courseNames[st.level].name}</span></a></li>)}</ol>
           {promoted.map((item) => <a href={item.href} {...authAttrs(item)}>{item.labelEn}</a>)}
           <a href={libraryHref} lang={libraryLang} class="c4-library-item">{libraryLabel}</a>
-          <details><summary>More ways to learn</summary>{navItems.filter((item) => !PROMOTED.includes(item.key) && item.key !== 'courses').map((item) => <a href={item.href} {...authAttrs(item)}>{item.labelEn}</a>)}</details>
+          <details><summary>More ways to learn</summary>{navItems.filter((item) => !PROMOTED.includes(item.key) && item.key !== 'courses' && item.key !== 'ai-practice').map((item) => <a href={item.href} {...authAttrs(item)}>{item.labelEn}</a>)}</details>
           <a href="/course/a1.1/l/1" data-anon-only class="c4-button">Try lesson 1 free</a><a href={FREE_COURSE_HREF} data-auth-only data-continue-course style="display:none" class="c4-button">Continue learning →</a>
-          <a href={navSignupHref} data-anon-only>Create a free account</a><a href="/pricing/" data-upgrade style="display:none">Upgrade</a><a href="/login" data-anon-only data-login-next>Log in</a><a href={SUPPORT_LINK.href}>{SUPPORT_LINK.labelEn}</a>
+          <a href={navSignupHref} data-anon-only>Create a free account</a><a href="/pricing/" data-upgrade style="display:none">Upgrade</a>{accountPlan && <a href={accountPlan.href} data-auth-only style="display:none">{accountPlan.labelEn}</a>}
+          <a href="/login" data-anon-only data-login-next>Log in</a><a href={SUPPORT_LINK.href}>{SUPPORT_LINK.labelEn}</a>
         </div></details>
       </div>
     </nav>
     <script is:inline>
-      // A same-document jump must also dismiss any menu covering the section.
+      // Dismiss the menu when navigating to the library.
       document.querySelectorAll('.c4-library-link, .c4-library-item').forEach(function (door) {
         door.addEventListener('click', function () {
           document.querySelectorAll('.c4-site-nav details[open]').forEach(function (menu) { menu.open = false; });
@@ -230,7 +235,7 @@ const authAttrs = (item) =>
 
     <footer class="c4-site-footer" lang="en" dir="ltr">
       <div class="c4-wrap c4-footer-grid">
-        <div class="c4-footer-brand"><a href="/" class="c4-brand"><span class="c4-brand-mark" aria-hidden="true">DM</span><span>DeutschMeister</span></a><p>Practical German for real life in Germany.</p><a href={SUPPORT_LINK.href}>{SUPPORT_LINK.labelEn}</a></div>
+        <div class="c4-footer-brand"><a href="/" class="c4-brand"><img class="c4-brand-mark" src="/logo.webp" alt="" width="38" height="38" /><span>DeutschMeister</span></a><p>Practical German for real life in Germany.</p><a href={SUPPORT_LINK.href}>{SUPPORT_LINK.labelEn}</a></div>
         {FOOTER_GROUPS.map((group) => <div class="c4-footer-group"><h2>{group.titleEn}</h2><ul>{group.items.slice(0, 4).map((item) => <li><a href={item.href}>{item.labelEn}</a></li>)}</ul>{group.items.length > 4 && <details><summary>More resources</summary><ul>{group.items.slice(4).map((item) => <li><a href={item.href}>{item.labelEn}</a></li>)}</ul></details>}</div>)}
         <ul class="c4-footer-socials">{SOCIAL_LINKS.map((item) => <li><a href={item.href} target="_blank" rel="noopener noreferrer" aria-label={item.labelEn}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           {item.key === 'youtube' && <><rect x="2" y="5" width="20" height="14" rx="4" /><path d="m10 9 5 3-5 3z" /></>}

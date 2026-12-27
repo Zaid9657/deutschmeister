@@ -46,7 +46,7 @@ const LevelPage = () => {
   // A2.1 to B2.2 bought: that course has its own player, not the /course/:level page.
   const ownsEdition = !level.startsWith('a1.') && hasFullCourse(level);
 
-  // "In den Trainer": enqueue the visible words as SRS cards (idempotent).
+  // "In den Trainer": enqueue the selected category as SRS cards (idempotent).
   // 'added' only when the write landed (enqueueWords returns 0 on an error),
   // and only for the words it added: another category or level starts again
   // at "In den Trainer" (the effect after the category state resets it).
@@ -90,6 +90,7 @@ const LevelPage = () => {
   const [vocabLoading, setVocabLoading] = useState(true);
   const [grammarLoading, setGrammarLoading] = useState(true);
   const [readingLoading, setReadingLoading] = useState(true);
+  const [wordLimit, setWordLimit] = useState(12);
   const [selectedCategory, setSelectedCategory] = useState('all');
   useEffect(() => {
     trainerAddTarget.current = null;
@@ -215,7 +216,7 @@ const LevelPage = () => {
     for (const { category } of levelVocabulary) {
       if (category) counts.set(category, (counts.get(category) || 0) + 1);
     }
-    return [...counts].sort(([a], [b]) => a.localeCompare(b));
+    return [...counts].sort(([a], [b]) => a.localeCompare(b, 'de', { numeric: true }));
   }, [levelVocabulary]);
 
   // Filter vocabulary by selected category
@@ -227,6 +228,7 @@ const LevelPage = () => {
   // Reset filters when level changes
   useEffect(() => {
     setSelectedCategory('all');
+    setWordLimit(12);
   }, [level]);
 
   return (
@@ -296,15 +298,39 @@ const LevelPage = () => {
                 )}
                 {!vocabLoading && (
                   <>
+                    {/* Keep the first word in reach even with dozens of categories. */}
+                    {categories.length > 1 && (
+                      <label className="mb-5 flex flex-wrap items-center gap-3 font-bold text-siegel">
+                        <Filter className="w-4 h-4" aria-hidden="true" />
+                        {say('Category', 'Kategorie', 'الفئة')}
+                        <select value={selectedCategory} onChange={event => { setSelectedCategory(event.target.value); setWordLimit(12); }}
+                          className="min-h-11 min-w-0 max-w-full flex-1 rounded-xl border border-rule bg-white px-3 text-base text-ink sm:max-w-sm">
+                          <option value="all">{say('All', 'Alle', 'الكل')} ({levelVocabulary.length})</option>
+                          {[false, true].map(course => {
+                            const group = categories.filter(([name]) => /^Course\s[AB][12]\.[12]\s/i.test(name) === course);
+                            return group.length > 0 && (
+                              <optgroup key={String(course)} label={course ? say('Course lessons', 'Kurslektionen', 'دروس الكورس') : say('Topics', 'Themen', 'المواضيع')}>
+                                {group.map(([category, count]) => (
+                                  <option key={category} value={category}>{category} ({count})</option>
+                                ))}
+                              </optgroup>
+                            );
+                          })}
+                        </select>
+                      </label>
+                    )}
+
                     {/* Into the trainer — the persisted replacement for the old
                         "Mark learned" checkbox, which was never saved for
                         logged-in users. Adds the (filtered) words as SRS cards. */}
                     {user && filteredVocabulary.length > 0 && (
                       <Card raised edge="siegel" tone="wash" className="mb-5 flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                         <p className="text-sm text-siegel-deep">
-                          Diese Wörter in wachsenden Abständen üben, statt sie nur zu lesen?
+                          {say(`Add all ${filteredVocabulary.length} words in this selection for spaced review.`,
+                            `Alle ${filteredVocabulary.length} Wörter dieser Auswahl regelmäßig wiederholen.`,
+                            `أضف كل كلمات هذه المجموعة للمراجعة المتباعدة. عدد الكلمات ${filteredVocabulary.length}`)}
                         </p>
-                        <div className="flex shrink-0 flex-wrap items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-3">
                           <Button
                             size="sm"
                             onClick={handleAddToTrainer}
@@ -312,43 +338,26 @@ const LevelPage = () => {
                             className="shrink-0"
                           >
                             {trainerAddState === 'added'
-                              ? 'Im Trainer ✓'
+                              ? say('Added ✓', 'Im Trainer ✓', 'تمت الإضافة ✓')
                               : trainerAddState === 'adding'
-                                ? 'Wird hinzugefügt…'
+                                ? say('Adding…', 'Wird hinzugefügt…', 'جارٍ الإضافة…')
                                 : trainerAddState === 'error'
-                                  ? 'Nicht hinzugefügt — nochmal versuchen'
-                                  : selectedCategory === 'all'
-                                    ? 'In den Trainer'
-                                    : `${selectedCategory} in den Trainer`}
+                                  ? say('Not added · Retry', 'Nicht hinzugefügt — nochmal versuchen', 'لم تتم الإضافة · أعد المحاولة')
+                                  : say('Add to trainer', 'In den Trainer', 'أضف إلى بطاقات المراجعة')}
                           </Button>
                           {/* The first review can start the day the words are added. */}
                           {trainerAddState === 'added' && (
                             <Link to="/vocabulary" className="text-sm font-bold text-siegel transition-colors hover:text-siegel-deep">
-                              Jetzt üben →
+                              {say('Practise now →', 'Jetzt üben →', 'تدرّب الآن ←')}
                             </Link>
                           )}
                         </div>
                       </Card>
                     )}
 
-                    {/* Keep the first word in reach even with dozens of categories. */}
-                    {categories.length > 1 && (
-                      <label className="mb-5 flex flex-wrap items-center gap-3 font-bold text-siegel">
-                        <Filter className="w-4 h-4" aria-hidden="true" />
-                        {say('Category', 'Kategorie', 'الفئة')}
-                        <select value={selectedCategory} onChange={event => setSelectedCategory(event.target.value)}
-                          className="min-h-11 min-w-0 max-w-full flex-1 rounded-xl border border-rule bg-white px-3 text-base text-ink sm:max-w-sm">
-                          <option value="all">{say('All', 'Alle', 'الكل')} ({levelVocabulary.length})</option>
-                          {categories.map(([category, count]) => (
-                            <option key={category} value={category}>{category} ({count})</option>
-                          ))}
-                        </select>
-                      </label>
-                    )}
-
                     {/* Word cards */}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {filteredVocabulary.map((word, index) => (
+                      {filteredVocabulary.slice(0, wordLimit).map((word, index) => (
                         <Reveal key={word.id} delay={Math.min(index, 8) * 70}>
                           <WordCard word={word} level={level} />
                         </Reveal>
@@ -370,6 +379,14 @@ const LevelPage = () => {
                         </div>
                       )}
                     </div>
+                    {filteredVocabulary.length > wordLimit && (
+                      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                        <span className="text-sm text-graphite" dir="ltr">{wordLimit} / {filteredVocabulary.length}</span>
+                        <Button variant="secondary" onClick={() => setWordLimit(limit => limit + 12)}>
+                          {say('Show more words', 'Mehr Wörter anzeigen', 'عرض كلمات إضافية')}
+                        </Button>
+                      </div>
+                    )}
                   </>
                 )}
               </div>

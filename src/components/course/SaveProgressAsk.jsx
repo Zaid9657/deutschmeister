@@ -19,7 +19,7 @@ import { lektionPath, rememberPlace, saveProgressSignupHref, settleAsk } from '.
 // into /login → /signup, or into a confirmation e-mail opened in a new tab,
 // where only the stored return path and the run hand-off survive.
 
-export default function SaveProgressAsk({ level, lektion, done, total, onContinue }) {
+export default function SaveProgressAsk({ level, lektion, done, next = 2, total, onContinue }) {
   const [lang] = useLessonLang();
   const heading = useRef(null);
   const here = lektionPath(level, lektion.nr);
@@ -54,7 +54,7 @@ export default function SaveProgressAsk({ level, lektion, done, total, onContinu
           </span>
           <div className="min-w-0 flex-1 text-[0.9375rem] leading-relaxed">
             {/* What was done and what comes next, for the part that has been described (part 1 of the guided first Lektion). */}
-            {done === 1 && lektion.nr === 1 && <p className="mb-3 text-ink">{t('saveAsk.done', lang)} {t('saveAsk.next.2', lang)}</p>}
+            {done === 1 && lektion.nr === 1 && <p className="mb-3 text-ink">{t('saveAsk.done', lang)} {next === 2 && t('saveAsk.next.2', lang)}</p>}
             <p className="text-graphite">{t('saveAsk.body', lang)}</p>
           </div>
         </div>

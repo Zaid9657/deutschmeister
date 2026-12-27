@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { alignTranscript, selfConfirmedResult } from '../src/lib/lesson/readaloud.js';
-import { canRetryReadAloud, canSelfConfirmReadAloud } from '../src/lib/lesson/readAloudControls.js';
+import { canRetryReadAloud, canSelfConfirmReadAloud, holdReadAloud, readAloudBusy, watchReadAloud } from '../src/lib/lesson/readAloudControls.js';
 
 function deferred() {
   let resolve;
@@ -12,7 +12,7 @@ function deferred() {
 }
 
 // Run the component's actual hooks and callbacks without rendering its JSX.
-function readAloud({ delayMic = false, delayBlob = false, delayAuth = false, delayResponse = false, keepVoice = false } = {}) {
+function readAloud({ delayMic = false, delayBlob = false, failBlob = false, delayAuth = false, delayResponse = false, keepVoice = false } = {}) {
   const source = readFileSync(new URL('../src/components/lesson/ReadAloudLine.jsx', import.meta.url), 'utf8');
   const start = source.indexOf('\n  const { user }');
   const end = source.indexOf('\n  return (', start);
@@ -50,12 +50,12 @@ function readAloud({ delayMic = false, delayBlob = false, delayAuth = false, del
       stop() { this.state = 'inactive'; this.onstop?.(); }
     },
     pickAudioMimeType: () => 'audio/webm', micErrorMessage: (err) => err.message,
-    blobToBase64: async () => delayBlob ? blob.promise : 'audio',
+    blobToBase64: async () => { if (failBlob) throw new Error('conversion failed'); return delayBlob ? blob.promise : 'audio'; },
     getAuthHeaders: async () => { authCalls++; return delayAuth ? auth.promise : { Authorization: 'Bearer jwt' }; },
     fetch: async (url, init) => { calls.push({ url, init }); return delayResponse ? response.promise : reply; },
     setTimeout: (callback) => { timers.set(++timerId, callback); return timerId; },
     clearTimeout: (id) => timers.delete(id),
-    alignTranscript, selfConfirmedResult, canRetryReadAloud, canSelfConfirmReadAloud, Blob,
+    alignTranscript, selfConfirmedResult, holdReadAloud, canRetryReadAloud, canSelfConfirmReadAloud, Blob,
     keepTake: (...args) => { kept.push(args); return true; },
     console: { error() {} },
   };
@@ -156,12 +156,13 @@ test('read-aloud: unmount during authentication never uploads the clip', async (
   const h = readAloud({ delayAuth: true });
   await h.component.startRecording();
   h.audioChunk();
-  await h.component.handleStopped();
+  const stopped = h.component.handleStopped();
+  await flush();
   assert.equal(h.authCalls(), 1);
   h.unmount();
   const updatesBefore = h.updates.length;
   h.authorize();
-  await flush();
+  await stopped;
   assert.equal(h.calls.length, 0);
   assert.equal(h.updates.length, updatesBefore);
 });
@@ -170,13 +171,14 @@ test('read-aloud: a scoring response after unmount cannot report a result', asyn
   const h = readAloud({ delayResponse: true });
   await h.component.startRecording();
   h.audioChunk();
-  await h.component.handleStopped();
+  const stopped = h.component.handleStopped();
   await flush();
   assert.equal(h.calls.length, 1);
   h.unmount();
   const updatesBefore = h.updates.length;
+  assert.equal(readAloudBusy(), false);
   h.reply();
-  await flush();
+  await stopped;
   assert.equal(h.results.length, 0);
   assert.equal(h.updates.length, updatesBefore);
 });
@@ -215,4 +217,37 @@ test('read-aloud: keepVoice keeps the take on the device only while the line is 
   late.convertBlob();
   await stopped;
   assert.equal(late.kept.length, 0, 'a take that finishes after the learner left is not kept');
+});
+
+test('navigation remains locked from microphone release through conversion and scoring, even across concurrent lines', async () => {
+  const changes = [];
+  const stop = watchReadAloud(() => changes.push(readAloudBusy()));
+  const h = readAloud({ delayBlob:true, delayResponse:true });
+  await h.component.startRecording();
+  h.audioChunk();
+  const stopped = h.component.handleStopped();
+  assert.equal(h.stops(), 1);
+  assert.equal(readAloudBusy(), true);
+  h.convertBlob();
+  await flush();
+  assert.equal(readAloudBusy(), true);
+  const other = holdReadAloud();
+  h.reply();
+  await stopped;
+  assert.equal(h.results.length, 1);
+  assert.equal(readAloudBusy(), true);
+  other();
+  other();
+  stop();
+  assert.deepEqual(changes, [true,false]);
+});
+
+test('conversion failure frees navigation and offers an unscored fallback', async () => {
+  const h = readAloud({ failBlob:true });
+  await h.component.startRecording();
+  h.audioChunk();
+  await h.component.handleStopped();
+  assert.equal(readAloudBusy(), false);
+  assert.equal(h.calls.length, 0);
+  assert.deepEqual(h.updates.slice(-2), ['server','idle']);
 });

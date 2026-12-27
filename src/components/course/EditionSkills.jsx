@@ -35,7 +35,10 @@ export default function EditionSkills({ host, language, unit, scene, current, co
   const open = (kind, label) => {
     const root = host.current;
     if (!root) return;
-    const target = native[kind] && visible(root, native[kind]);
+    // Only focus an actual, visible German answer field. On every other
+    // activity the writing shortcut keeps its optional practice sheet.
+    const writing = kind === 'write' && visible(root, 'textarea[lang=de]:not([readonly])');
+    const target = writing && writing.tagName === 'TEXTAREA' ? writing : native[kind] && visible(root, native[kind]);
     if (target) {
       target.focus({ preventScroll: true });
       target.scrollIntoView({ block: 'center' });

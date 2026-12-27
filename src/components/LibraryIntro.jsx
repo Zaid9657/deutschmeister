@@ -22,7 +22,7 @@ export default function LibraryIntro({ skill, level, lead, next, children, conte
   return (
     <header className="mb-5">
       <nav aria-label={library} className="flex flex-wrap items-center gap-x-3 text-sm font-bold text-siegel">
-        <a className="inline-flex min-h-11 items-center gap-2 hover:underline" href={lang === 'ar' ? '/ar/#free-library' : '/#free-library'}>
+        <a className="inline-flex min-h-11 items-center gap-2 hover:underline" href={lang === 'ar' ? '/ar/library/' : '/library/'}>
           <Library size={17} aria-hidden="true" />
           {library}
         </a>

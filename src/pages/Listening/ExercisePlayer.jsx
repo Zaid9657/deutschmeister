@@ -6,6 +6,7 @@ import { answeredIn, questionGroups } from '../../components/listening/questionG
 import { useExerciseDetails, useSaveProgress } from '../../hooks/useListening';
 import { hasRecording } from '../../lib/listeningRecording.js';
 import { calculateScore, allQuestionsAnswered, exerciseAudioUrl } from '../../utils/listeningHelpers';
+import ListeningPractice from '../../components/listening/ListeningPractice.jsx';
 import AudioPlayer from '../../components/listening/AudioPlayer';
 import QuestionCard from '../../components/listening/QuestionCard';
 import ResultsView from '../../components/listening/ResultsView';
@@ -31,6 +32,7 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
   const { exercise, dialogues, questions, loading, error } = useExerciseDetails(level, exerciseNumber);
   const { saveProgress } = useSaveProgress();
 
+  const [practice, setPractice] = useState(false);
   const [answers, setAnswers] = useState({});
   const [playsUsed, setPlaysUsed] = useState(0);
   const [submitted, setSubmitted] = useState(false);
@@ -61,7 +63,22 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
     ? say('Other questions', 'Weitere Fragen', 'أسئلة أخرى')
     : say('Dialogue', 'Dialog', 'الحوار') + ' ' + group.dialogue;
 
+  const testStarted = Object.keys(answers).length > 0;
   const groupCopy = {
+    mode: say('Correction mode', 'Korrekturmodus', 'طريقة التصحيح'),
+    practice: say('Practice one by one', 'Einzeln üben', 'تدريب سؤالًا بسؤال'),
+    test: say('Test · submit together', 'Test · alles abgeben', 'اختبار بتسليم كامل'),
+    modeHelp: practice
+      ? say('Immediate feedback, no grade. Switching to the test clears practice answers and keeps the play count.',
+        'Sofortige Rückmeldung ohne Note. Beim Teststart werden die Übungsantworten gelöscht. Die Wiedergaben zählen weiter.',
+        'تصحيح فوري بلا درجة. الانتقال للاختبار يمسح إجابات التدريب ويُبقي عدّاد الاستماع.')
+      : testStarted
+      ? say('Finish the test to see the answers. Practice is available on your next attempt.',
+        'Nach der Abgabe sehen Sie die Lösungen. Beim nächsten Versuch können Sie üben.',
+        'سلّم الاختبار لرؤية الحلول. يمكنك اختيار التدريب في المحاولة التالية.')
+      : say('Choose before answering. In the test, you see corrections and your score after submission.',
+        'Wählen Sie vor der ersten Antwort. Im Test sehen Sie die Korrekturen und das Ergebnis nach der Abgabe.',
+        'اختر قبل الإجابة. في الاختبار تظهر التصحيحات والدرجة بعد تسليم كل الإجابات.'),
     choose: say('Choose questions', 'Fragen wählen', 'اختر مجموعة الأسئلة'),
     all: say('All questions','Alle Fragen','كل الأسئلة'),
     unfinished: say('First incomplete group', 'Erste offene Gruppe', 'أول مجموعة غير مكتملة'),
@@ -87,7 +104,7 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
   };
 
   const handleSubmit = async () => {
-    if (submitted || questions.length === 0) return;
+    if (practice || submitted || !allQuestionsAnswered(questions, answers)) return;
 
     const calculatedScore = calculateScore(questions, answers);
     setScore(calculatedScore);
@@ -162,7 +179,7 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
           className="mb-4 -ml-3"
         >
           <ArrowLeft size={18} />
-          {levelKey} - {isGerman ? 'Übungen' : 'Exercises'}
+          {levelKey} · {say('Exercises', 'Übungen', 'التمارين')}
         </Button>
 
         {/* If submitted, show results */}
@@ -196,6 +213,25 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
               />
             </div>
 
+            {orderedQuestions.length > 0 && (
+              <div className="space-y-2">
+                <div className="grid grid-cols-2 gap-1 rounded-clay border border-rule bg-paper-sunk p-1"
+                  role="group" aria-label={groupCopy.mode}>
+                  {[false, true].map(isPractice => (
+                    <button key={String(isPractice)} type="button" aria-pressed={practice === isPractice}
+                      disabled={isPractice && testStarted}
+                      onClick={() => setPractice(isPractice)}
+                      className="min-h-11 rounded-xl px-2 py-2 text-sm font-bold text-siegel-deep aria-pressed:bg-siegel aria-pressed:text-white disabled:opacity-50">
+                      {isPractice ? groupCopy.practice : groupCopy.test}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-sm text-graphite">
+                  {groupCopy.modeHelp}
+                </p>
+              </div>
+            )}
+
             {/* Audio player */}
             <div className="top-16 z-20 bg-paper py-1 [@media(min-height:640px)]:sticky [body:has([data-urgency])_&]:!static">
               <AudioPlayer
@@ -203,73 +239,79 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
                 onPlayCountChange={setPlaysUsed}
               />
             </div>
-            <div className="space-y-4">
-              <div ref={groupHeading} tabIndex={-1} className="scroll-mt-64">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-display text-lg font-semibold text-ink">
-                    {say('Questions', 'Fragen', 'الأسئلة')} <bdi dir="ltr">{Object.keys(answers).length}/{questions.length}</bdi>
-                  </h2>
-                  {groups.length > 1 && (
-                    <select className="min-h-11 max-w-full rounded-xl border border-rule bg-white px-3 font-bold text-siegel-deep"
-                      aria-label={groupCopy.choose}
-                      value={part} onChange={e => setPart(Number(e.target.value))}>
-                      {groups.map((group, i) => (
-                        <option key={i} value={i}>
-                          {groupName(group)} · {answeredIn(group, answers)}/{group.keys.length}
-                        </option>
-                      ))}
-                      <option value={-1}>{groupCopy.all}</option>
-                    </select>
-                  )}
+            {practice ? (
+              <ListeningPractice questions={orderedQuestions} dialogues={dialogues} />
+            ) : (
+              <>
+                <div className="space-y-4">
+                  <div ref={groupHeading} tabIndex={-1} className="scroll-mt-64">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h2 className="font-display text-lg font-semibold text-ink">
+                        {say('Questions', 'Fragen', 'الأسئلة')} <bdi dir="ltr">{Object.keys(answers).length}/{questions.length}</bdi>
+                      </h2>
+                      {groups.length > 1 && (
+                        <select className="min-h-11 max-w-full rounded-xl border border-rule bg-white px-3 font-bold text-siegel-deep"
+                          aria-label={groupCopy.choose}
+                          value={part} onChange={e => setPart(Number(e.target.value))}>
+                          {groups.map((group, i) => (
+                            <option key={i} value={i}>
+                              {groupName(group)} · {answeredIn(group, answers)}/{group.keys.length}
+                            </option>
+                          ))}
+                          <option value={-1}>{groupCopy.all}</option>
+                        </select>
+                      )}
+                    </div>
+                    <p className="mt-1 text-sm text-graphite">
+                      {current
+                        ? groupCopy.explanation
+                        : groupCopy.allHelp}
+                    </p>
+                  </div>
+                  {orderedQuestions.map((q, i) => (
+                    <QuestionCard
+                      key={q.id || q.question_number}
+                      hidden={Boolean(current && (i < current.first || i >= current.first + current.keys.length))}
+                      question={q}
+                      selectedAnswer={answers[q.id || q.question_number]}
+                      onAnswer={handleAnswer}
+                      index={i}
+                    />
+                  ))}
                 </div>
-                <p className="mt-1 text-sm text-graphite">
-                  {current
-                    ? groupCopy.explanation
-                    : groupCopy.allHelp}
-                </p>
-              </div>
-              {orderedQuestions.map((q, i) => (
-                <QuestionCard
-                  key={q.id || q.question_number}
-                  hidden={Boolean(current && (i < current.first || i >= current.first + current.keys.length))}
-                  question={q}
-                  selectedAnswer={answers[q.id || q.question_number]}
-                  onAnswer={handleAnswer}
-                  index={i}
-                />
-              ))}
-            </div>
 
-            {current && (
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <Button variant="secondary" disabled={part === 0} onClick={() => switchGroup(part - 1)}>
-                  {say('Previous', 'Zurück', 'السابق')}
-                </Button>
-                {part + 1 < groups.length ? (
-                  <Button onClick={() => switchGroup(part + 1)}>
-                    {groupName(groups[part + 1])}
-                  </Button>
-                ) : missing >= 0 && missing !== part && (
-                  <Button onClick={() => switchGroup(missing)}>
-                    {groupCopy.unfinished}
-                  </Button>
+                {current && (
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Button variant="secondary" disabled={part === 0} onClick={() => switchGroup(part - 1)}>
+                      {say('Previous', 'Zurück', 'السابق')}
+                    </Button>
+                    {part + 1 < groups.length ? (
+                      <Button onClick={() => switchGroup(part + 1)}>
+                        {groupName(groups[part + 1])}
+                      </Button>
+                    ) : missing >= 0 && missing !== part && (
+                      <Button onClick={() => switchGroup(missing)}>
+                        {groupCopy.unfinished}
+                      </Button>
+                    )}
+                  </div>
                 )}
-              </div>
-            )}
 
-            {/* Submit button — the one primary action on this screen */}
-            <Button
-              size="lg"
-              shimmer
-              onClick={handleSubmit}
-              disabled={!allAnswered || saving}
-              className="w-full"
-            >
-              <Send size={18} />
-              {saving
-                ? (isGerman ? 'Wird gespeichert...' : 'Saving...')
-                : (isGerman ? 'Antworten abgeben' : 'Submit Answers')}
-            </Button>
+                {/* Submit button — the one primary action on this screen */}
+                <Button
+                  size="lg"
+                  shimmer
+                  onClick={handleSubmit}
+                  disabled={!allAnswered || saving}
+                  className="w-full"
+                >
+                  <Send size={18} />
+                  {saving
+                    ? (isGerman ? 'Wird gespeichert...' : 'Saving...')
+                    : (isGerman ? 'Antworten abgeben' : 'Submit Answers')}
+                </Button>
+              </>
+            )}
           </div>
         )}
       </div>

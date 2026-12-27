@@ -28,7 +28,7 @@ import { writingSummary } from '../../lib/lesson/skillStatus.js';
 /** Below this share of the maximum the Lektion counts the writing as a miss. */
 const PASS_PCT = 0.6;
 
-export default function WritingStage({ stage, lektionId: place = null, onBack, onDone, onResult, onReport }) {
+export default function WritingStage({ stage, lektionId: place = null, onBack, onDone, onResult, onReport, onPending }) {
   const schreiben = stage.schreiben || {};
   const { user } = useAuth();
   // The key of the saved draft and of the request, unchanged; `place` is only the way back from the sign-up.
@@ -38,7 +38,11 @@ export default function WritingStage({ stage, lektionId: place = null, onBack, o
   const [graded, setGraded] = useState(false);
   // A text is being graded — the first one or the improved version. Leaving now would unmount its
   // feedback while the request still spends the learner's revision (Codex review, 2026-10-15).
-  const [pending, setPending] = useState(false);
+  const [pending, setLocalPending] = useState(false);
+  const setPending = useCallback(busy => {
+    setLocalPending(busy);
+    onPending?.(busy);
+  }, [onPending]);
   const [lang] = useLessonLang();
 
   // Moving on ends the kept assessment: Back keeps it, and a later re-run of the Lektion starts a

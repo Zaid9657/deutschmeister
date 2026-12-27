@@ -1,5 +1,5 @@
+import useUiText from '../hooks/useUiText.js';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp, HelpCircle, Eye, EyeOff, CheckCircle } from 'lucide-react';
 import Card from './ui/Card.jsx';
 import Chip from './ui/Chip.jsx';
@@ -9,12 +9,11 @@ import Chip from './ui/Chip.jsx';
 // rule 3); the one thing you can press — "show answer" — is a raised chip,
 // and the revealed answer arrives as a limette (success) wash WITH a check,
 // never as colour alone.
-const ComprehensionQuestions = ({ questions }) => {
-  const { i18n } = useTranslation();
-  const [isOpen, setIsOpen] = useState(false);
+const ComprehensionQuestions = ({ questions, isOpen, setIsOpen }) => {
+  const { say } = useUiText();
+  const [drafts, setDrafts] = useState({});
   const [revealedAnswers, setRevealedAnswers] = useState({});
   const arabic = typeof window !== 'undefined' && window.dmReviewLanguage === 'ar';
-  const isGerman = i18n.language === 'de';
 
   if (!questions || questions.length === 0) return null;
 
@@ -32,6 +31,7 @@ const ComprehensionQuestions = ({ questions }) => {
       {/* Header / Toggle */}
       <button
         type="button"
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
         className="w-full flex items-center justify-between p-4 hover:bg-paper-sunk transition-colors"
       >
@@ -39,15 +39,15 @@ const ComprehensionQuestions = ({ questions }) => {
           <div className="w-9 h-9 rounded-clay bg-siegel-wash text-siegel flex items-center justify-center">
             <HelpCircle className="w-4 h-4" />
           </div>
-          <div className="text-left">
+          <div className="text-start">
             <h3 className="font-display text-[1.0625rem] font-semibold text-ink">
-              {isGerman ? 'Verständnisfragen' : 'Comprehension Questions'}
+              {say('Comprehension Questions', 'Verständnisfragen', 'أسئلة الفهم')}
             </h3>
             <p className="font-data text-[0.6875rem] text-graphite">
-              {questions.length} {isGerman ? 'Fragen' : 'questions'}
+              {questions.length} {say('questions', 'Fragen', 'أسئلة')}
               {viewedCount > 0 && (
                 <span className="text-accent-limette-ink ml-1">
-                  ({viewedCount}/{questions.length} {isGerman ? 'beantwortet' : 'answered'})
+                  ({viewedCount}/{questions.length} {say('shown', 'angezeigt', 'معروضة')})
                 </span>
               )}
             </p>
@@ -75,7 +75,7 @@ const ComprehensionQuestions = ({ questions }) => {
                     {index + 1}
                   </span>
                   <div className="flex-1">
-                    <p lang="de" className="font-bold text-ink">
+                    <p lang="de" dir="ltr" className="font-bold text-ink">
                       {q.question_de}
                     </p>
                     {arabic && q.question_en && (
@@ -98,23 +98,29 @@ const ComprehensionQuestions = ({ questions }) => {
 
               {/* Answer toggle */}
               <div className="px-4 py-3">
-                <Chip tone="quiet" raised size="md" onClick={() => toggleAnswer(index)}>
+                <label className="mb-3 block text-sm font-semibold text-graphite">
+                  {say('Try an answer in German (optional, not saved)', 'Eigene Antwort auf Deutsch (freiwillig, nicht gespeichert)', 'جرّب الإجابة بالألمانية (اختياري، لا يُحفظ)')}
+                  <textarea rows={2} dir="ltr" lang="de" value={drafts[index] || ''}
+                    className="mt-2 block w-full rounded-xl border border-rule bg-white p-3 text-base font-normal text-ink"
+                    onChange={event => setDrafts({ ...drafts, [index]: event.target.value })} />
+                </label>
+                <Chip tone="quiet" raised size="md" aria-expanded={!!revealedAnswers[index]} onClick={() => toggleAnswer(index)}>
                   {revealedAnswers[index] ? (
                     <>
                       <EyeOff className="w-4 h-4" />
-                      {isGerman ? 'Antwort verbergen' : 'Hide answer'}
+                      {say('Hide answer', 'Antwort verbergen', 'أخفِ الإجابة')}
                     </>
                   ) : (
                     <>
                       <Eye className="w-4 h-4" />
-                      {isGerman ? 'Antwort zeigen' : 'Show answer'}
+                      {say('Compare with example', 'Mit Beispiel vergleichen', 'قارن بالإجابة النموذجية')}
                     </>
                   )}
                 </Chip>
 
                 {revealedAnswers[index] && (
                   <div className="mt-3 p-3 rounded-clay border border-accent-limette bg-accent-limette-wash animate-pop-in">
-                    <p lang="de" className="text-sm font-bold text-accent-limette-ink">
+                    <p lang="de" dir="ltr" className="text-sm font-bold text-accent-limette-ink">
                       {q.answer_de}
                     </p>
                     {q.answer_en && (

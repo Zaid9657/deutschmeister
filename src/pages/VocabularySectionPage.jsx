@@ -220,7 +220,7 @@ const VocabularySectionPage = () => {
           {/* The trainer — the persisted practice mode over the user's own deck */}
           {user && (
             <div className="mb-8">
-              <SrsTrainer />
+              <SrsTrainer key={user.id} />
             </div>
           )}
 

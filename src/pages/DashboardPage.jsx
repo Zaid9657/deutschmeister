@@ -301,7 +301,7 @@ function LearnerDashboard({ user }) {
         <p className="break-words text-base font-extrabold sm:text-lg">{welcomeBack ? say('Welcome back', 'Willkommen zurück') : 'Guten Tag'}{nameText}</p>
         <div className="flex flex-wrap items-center gap-x-4">
           {summary && <p className="text-sm font-semibold text-graphite">{summary}</p>}
-          <a href="/#free-library" className={quietLink}><BookOpen size={16} aria-hidden="true" />{say('Free library', 'Gratis-Mediathek')}</a>
+          <a href="/library/" className={quietLink}><BookOpen size={16} aria-hidden="true" />{say('Free library', 'Gratis-Mediathek')}</a>
         </div>
       </div>
       {library.level ? <CourseLibrary library={library} courseSeat={courseSeat} place={editionPlace}

@@ -17,7 +17,7 @@ const bands = [...new Set(SELLABLE_LEVELS.map(bandOf))];
     {bands.map(band => <button type="button" data-band={band}>{band}</button>)}
     <button type="button" data-band="">All</button>
   </div>
-  <p class="text-graphite text-sm mb-4">Each course is sold separately. {PRICE_TAX_NOTE}</p>
+  <p class="text-graphite text-center mb-4">Each course is sold separately. {PRICE_TAX_NOTE}</p>
   <OwnerNotes />
   <div class="pairs">
     {SELLABLE_LEVELS.map((level) => {
@@ -78,8 +78,8 @@ const bands = [...new Set(SELLABLE_LEVELS.map(bandOf))];
 </script>
 <style>
   .comparison { min-width: 0; }
-  .filters:not([hidden]) { display: flex; gap: .4rem; margin-bottom: .7rem; flex-wrap: wrap; }
-  .filters button { min-height: 44px; min-width: 44px; padding: .4rem clamp(.6rem,2vw,1.6rem); font-weight: 750; border-radius: 2rem; @apply bg-paper-sunk text-siegel; }
+  .filters:not([hidden]) { display: flex; gap: .5rem; margin-block: 1rem; justify-content: center; flex-wrap: wrap; }
+  .filters button { min-height: 44px; min-width: 44px; padding: .4rem clamp(.6rem,2vw,1.6rem); font-weight: 800; font-size: clamp(1rem, 2vw, 1.23rem); border-radius: 2rem; @apply bg-paper-sunk text-siegel; }
   .filters button[aria-pressed="true"] { @apply bg-siegel text-white; }
   .pairs { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
   .option:not([hidden]) { display: flex; flex-direction: column; }

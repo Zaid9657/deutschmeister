@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import useUiText from '../hooks/useUiText.js';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle, XCircle, ListChecks } from 'lucide-react';
 import Card from './ui/Card.jsx';
@@ -19,6 +20,7 @@ import Chip from './ui/Chip.jsx';
  */
 const ReadingChecks = ({ checks, onAllAnswered }) => {
   const { i18n } = useTranslation();
+  const { say } = useUiText();
   const arabic = typeof window !== 'undefined' && window.dmReviewLanguage === 'ar';
   const isGerman = i18n.language === 'de';
   const [answers, setAnswers] = useState({});
@@ -70,16 +72,20 @@ const ReadingChecks = ({ checks, onAllAnswered }) => {
         </div>
         <div>
           <h3 className="font-display text-[1.0625rem] font-semibold text-ink">
-            {heading}
+            {arabic ? allChoice ? 'اختر الإجابة الصحيحة' : 'صح أم خطأ؟' : heading}
           </h3>
           <p className="font-data text-[0.6875rem] text-graphite">
             {allAnswered
-              ? `${correctCount} ${isGerman ? 'von' : 'of'} ${total} ${isGerman ? 'richtig' : 'correct'}`
-              : `${answeredCount}/${total} ${isGerman ? 'beantwortet' : 'answered'}`}
+              ? arabic ? `${correctCount} من ${total} صحيحة` : `${correctCount} ${isGerman ? 'von' : 'of'} ${total} ${isGerman ? 'richtig' : 'correct'}`
+              : arabic ? `أجبت عن ${answeredCount} من ${total}` : `${answeredCount}/${total} ${isGerman ? 'beantwortet' : 'answered'}`}
           </p>
         </div>
       </div>
 
+      <div className="px-4 pt-4">
+        <progress aria-label={say('Questions answered', 'Beantwortete Fragen', 'أسئلة أجبت عنها')}
+          value={answeredCount} max={total} className="block h-1.5 w-full accent-siegel" />
+      </div>
       <div className="px-4 py-3 space-y-3">
         {checks.map((check, index) => {
           const selected = answers[index];
@@ -88,7 +94,7 @@ const ReadingChecks = ({ checks, onAllAnswered }) => {
           const options = check.type === 'choice' ? check.options : ['richtig', 'falsch'];
           const label = (opt) => {
             if (check.type === 'choice') return opt;
-            return opt === 'richtig' ? (isGerman ? 'Richtig' : 'True') : (isGerman ? 'Falsch' : 'False');
+            return opt === 'richtig' ? say('True', 'Richtig', 'صح') : say('False', 'Falsch', 'خطأ');
           };
 
           return (
@@ -100,7 +106,7 @@ const ReadingChecks = ({ checks, onAllAnswered }) => {
                     {index + 1}
                   </span>
                   <div className="flex-1">
-                    <p lang="de" className="font-bold text-ink">{check.statement_de}</p>
+                    <p lang="de" dir="ltr" className="font-bold text-ink">{check.statement_de}</p>
                     {arabic && check.statement_en && (
                       <details className="dm-translation">
                         <summary>عرض ترجمة السؤال</summary>
@@ -127,7 +133,8 @@ const ReadingChecks = ({ checks, onAllAnswered }) => {
                   {options.map((opt) => {
                     const isThisSelected = selected === opt;
                     let tone = 'quiet';
-                    if (isAnswered && isThisSelected) tone = isCorrect ? 'limette' : 'himbeer';
+                    if (isAnswered && opt === check.answer) tone = 'limette';
+                    else if (isAnswered && isThisSelected) tone = 'himbeer';
                     return (
                       <Chip
                         key={opt}
@@ -135,7 +142,7 @@ const ReadingChecks = ({ checks, onAllAnswered }) => {
                         raised={!isAnswered}
                         size="md"
                         onClick={isAnswered ? undefined : () => selectAnswer(index, opt)}
-                        className={isAnswered && !isThisSelected ? 'opacity-50' : ''}
+                        className="min-h-11 justify-center min-w-12"
                       >
                         {label(opt)}
                       </Chip>
@@ -146,6 +153,7 @@ const ReadingChecks = ({ checks, onAllAnswered }) => {
                 {/* Verdict — wash AND a word, never colour alone */}
                 {isAnswered && (
                   <div
+                    role="status"
                     className={`mt-3 p-3 rounded-clay border animate-pop-in ${
                       isCorrect
                         ? 'border-accent-limette bg-accent-limette-wash'
@@ -153,12 +161,17 @@ const ReadingChecks = ({ checks, onAllAnswered }) => {
                     }`}
                   >
                     <p className={`text-sm font-bold ${isCorrect ? 'text-accent-limette-ink' : 'text-accent-himbeer-ink'}`}>
-                      {isCorrect ? (isGerman ? 'Richtig!' : 'Correct!') : (isGerman ? 'Leider falsch' : 'Not quite')}
+                      {isCorrect ? say('Correct!', 'Richtig!', 'إجابة صحيحة') : say('Correct answer', 'Richtige Antwort', 'الإجابة الصحيحة') + ' · ' + label(check.answer)}
                     </p>
                     {check.explanation_de && (
-                      <p className={`text-xs mt-1 ${isCorrect ? 'text-accent-limette-ink/80' : 'text-accent-himbeer-ink/80'}`}>
+                      <p dir="auto" className={`text-sm mt-1 ${isCorrect ? 'text-accent-limette-ink/80' : 'text-accent-himbeer-ink/80'}`}>
                         {check.explanation_de}
                       </p>
+                    )}
+                    {!isCorrect && (
+                      <a href="#reading-text" className="mt-2 inline-block text-sm font-bold text-siegel-deep underline">
+                        {say('Read the passage again', 'Text noch einmal lesen', 'ارجع إلى النص')}
+                      </a>
                     )}
                   </div>
                 )}

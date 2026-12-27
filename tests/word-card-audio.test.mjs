@@ -25,6 +25,7 @@ async function mount(name, props, { load, voices = [{ lang: 'de-DE', name: 'Anna
   const { default: Card } = await loadJsxModule(`src/components/${name}.jsx`, {
     react: state.react, 'react-i18next': { useTranslation: () => ({ t: (key) => key }) }, 'framer-motion': { motion: { div: 'div' }, AnimatePresence: 'AnimatePresence' },
     'lucide-react': { Volume2: 'Volume2', Check: 'Check', BookOpen: 'BookOpen', Eye: 'Eye', EyeOff: 'EyeOff' }, '../contexts/ProgressContext': { useProgress: () => ({ isItemLearned: () => false }) },
+    '../hooks/useUiText.js': { default: () => ({ say: en => en }) },
     './ui/Button.jsx': { default: 'Button' }, './ui/Card.jsx': { default: 'Card' }, './ui/Chip.jsx': { default: 'Chip' },
     './lesson/PlayButton.jsx': { AudioFailureNotice: 'AudioFailureNotice', SoundIcon: 'SoundIcon' }, '../utils/wordDisplay': await import('../src/utils/wordDisplay.js'),
     '../lib/lesson/speech.js': speech, '../lib/lesson/usePlayback.js': await playbackOn(state, speech),
@@ -34,7 +35,7 @@ async function mount(name, props, { load, voices = [{ lang: 'de-DE', name: 'Anna
   const speakers = () => find(view(), (n) => n.type === 'button' && find(n, (x) => x.type === 'SoundIcon').length);
   const press = async (n) => { mock.timers.enable({ apis: ['setTimeout'] }); speakers()[n].props.onClick(); await settle(); mock.timers.tick(1600); await settle(); mock.timers.tick(1); await settle(); mock.timers.reset(); };
   view(); example()?.props.onClick();
-  return { spoken: () => spoken.map((u) => u.text), recordings: () => log.filter((row) => row.startsWith('play ')).map((row) => row.split(' ')[1]), made, press, signs: () => speakers().map((b) => find(b, (x) => x.type === 'SoundIcon')[0].props.state), notes: () => find(view(), (n) => n.type === 'AudioFailureNotice').map((n) => n.props.reason).filter(Boolean) };
+  return { view, spoken: () => spoken.map((u) => u.text), recordings: () => log.filter((row) => row.startsWith('play ')).map((row) => row.split(' ')[1]), made, press, signs: () => speakers().map((b) => find(b, (x) => x.type === 'SoundIcon')[0].props.state), notes: () => find(view(), (n) => n.type === 'AudioFailureNotice').map((n) => n.props.reason).filter(Boolean) };
 }
 const TISCH = { id: 'w1', word: 'Tisch', example: 'Der Tisch ist neu.', audioUrl: 'https://cdn.example/audio/words/tisch.mp3' };
 
@@ -85,4 +86,17 @@ test('a word or sentence card that stays silent says why', async () => {
   const speaks = await mount('SentenceCard', { sentence: { id: 's1', german: 'Ich wohne in Köln.', english: 'I live in Cologne.' } });
   await speaks.press(0);
   assert.deepEqual([speaks.spoken(), speaks.signs(), speaks.notes()], [['Ich wohne in Köln.'], ['playing'], []]);
+});
+
+test('the card hides the meaning until revealed and lets the learner hide it again', async () => {
+  const { view } = await mount('WordCard', { word: { ...TISCH, translation: 'table' } });
+  const toggle = () => find(view(), n => n.type === 'button' && n.props['aria-expanded'] != null)[0];
+  const meaning = () => find(view(), n => n.props?.children?.includes('table'));
+  assert.equal(meaning().length, 0);
+  assert.equal(toggle().props['aria-expanded'], false);
+  toggle().props.onClick();
+  assert.equal(meaning().length, 1);
+  assert.equal(toggle().props['aria-expanded'], true);
+  toggle().props.onClick();
+  assert.equal(meaning().length, 0);
 });

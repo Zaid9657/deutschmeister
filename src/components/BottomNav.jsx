@@ -47,7 +47,7 @@ const buildTabs = ({ hasAccess, courseHome }) => {
   const home = { key: 'home', label: 'Start', href: '/dashboard', Icon: LayoutDashboard };
   return [
     ...(hasAccess ? [home, course] : [course]),
-    { key: 'library', label: 'Material', href: '/#free-library', Icon: Library, fullLoad: true },
+    { key: 'library', label: 'Material', href: '/library/', Icon: Library, fullLoad: true },
     { key: 'exams', label: 'Prüfung', href: '/pruefung/', Icon: GraduationCap, fullLoad: true },
     { key: 'words', label: 'Wörter', href: '/vocabulary', Icon: BookMarked },
     { key: 'profile', label: 'Profil', href: '/profile', Icon: User },

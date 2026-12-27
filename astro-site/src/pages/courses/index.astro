@@ -1,4 +1,5 @@
 ---
+import RouteBand from '../../components/concept/RouteBand.astro';
 import Layout from '../../layouts/Layout.astro';
 import CoursePrice from '../../components/CoursePrice.astro';
 import Scene from '../../components/concept/Scene.astro';
@@ -46,10 +47,12 @@ const jsonLd = {
     <div class="top">
       <h1 class="library-heading" id="courses-h">German courses</h1>
       <div class="helper">
-        <a href="/#free-library"><Icon name="book" size={19} />Free library</a>
+        <a href="/library/"><Icon name="book" size={19} />Free library</a>
         <a href="/level-test/">Free level test →</a>
       </div>
     </div>
+    <h2 class="mb-3 mt-4 text-xl font-bold">Choose a level to see the full course</h2>
+    <RouteBand hero />
     <div class="facts"><p>{COURSE_FACTS_EN}</p><OwnerNotes /></div>
     <details class="goal-picker">
       <summary>What do you want to do in German?</summary>
@@ -57,7 +60,7 @@ const jsonLd = {
     </details>
     <div class="spread">
       <nav class="selector" aria-label="Choose a course">
-        <strong class="selector-title">Choose a course</strong>
+        <strong class="selector-title">Compare courses</strong>
         <div class="options">
           {bands.map(band => <div class="band" role="group" aria-label={band}>
           {levels.filter(r => r.code.startsWith(band + '.')).map(r => <a class="choice" href={'#'+r.slug} aria-controls={r.slug} aria-label={r.code+' · '+r.guide.name}>

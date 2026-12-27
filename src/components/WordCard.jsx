@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import useUiText from '../hooks/useUiText.js';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Volume2, Check, BookOpen } from 'lucide-react';
@@ -22,6 +23,8 @@ import { usePlayback } from '../lib/lesson/usePlayback.js';
  */
 const WordCard = ({ word, level }) => {
   const { t } = useTranslation();
+  const { say } = useUiText();
+  const [revealed, setRevealed] = useState(false);
   const { isItemLearned, markAsLearned, unmarkAsLearned } = useProgress();
   const [showExample, setShowExample] = useState(false);
 
@@ -73,7 +76,7 @@ const WordCard = ({ word, level }) => {
           {/* Main word */}
           <div className="mb-4">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-2xl font-display font-semibold text-ink">
+              <h3 lang="de" dir="ltr" className="min-w-0 break-words text-2xl font-display font-semibold text-ink">
                 {word.article && !hasArticlePrefix(word.article, word.word) && (
                   // The separating space must be a real text node: `mr-1` alone
                   // looked right but made the word one string ("dieFrau") for
@@ -92,7 +95,16 @@ const WordCard = ({ word, level }) => {
               </button>
             </div>
             {soundOf('word') === 'failed' && <AudioFailureNotice reason={sound.reason} />}
-            <p className="text-graphite">{word.translation}</p>
+            {word.translation && (
+              <>
+                <button type="button" aria-expanded={revealed} onClick={() => setRevealed(!revealed)}
+                  className="min-h-11 w-full rounded-xl bg-siegel-wash px-3 font-bold text-siegel-deep hover:underline">
+                  {revealed ? say('Hide meaning', 'Bedeutung ausblenden', 'إخفاء المعنى')
+                    : say('Show meaning', 'Bedeutung anzeigen', 'إظهار المعنى')}
+                </button>
+                {revealed && <p lang="en" dir="ltr" className="mt-2 text-graphite">{word.translation}</p>}
+              </>
+            )}
           </div>
 
           {/* Example section */}
@@ -105,7 +117,7 @@ const WordCard = ({ word, level }) => {
                 className="mb-4 p-4 bg-paper-sunk rounded-clay"
               >
                 <div className="flex items-start justify-between">
-                  <p className="text-ink font-medium">{word.example}</p>
+                  <p lang="de" dir="ltr" className="text-ink font-medium">{word.example}</p>
                   <button
                     onClick={speakExample}
                     disabled={soundOf('example') === 'loading'}
@@ -121,7 +133,7 @@ const WordCard = ({ word, level }) => {
           </AnimatePresence>
 
           {/* Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="secondary"
               onClick={() => setShowExample(!showExample)}

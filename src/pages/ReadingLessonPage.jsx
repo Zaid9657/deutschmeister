@@ -1,3 +1,4 @@
+import useUiText from '../hooks/useUiText.js';
 import { readingWords, readingMinutes } from '../utils/readingLabels';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -37,6 +38,7 @@ const ReadingLessonPage = () => {
   const { level, lessonId } = useParams();
   const navigate = useNavigate();
   const { i18n, t } = useTranslation();
+  const { say } = useUiText();
   const { setCurrentLevel } = useTheme();
   const { isItemLearned, markAsLearned } = useProgress();
   const { user } = useAuth();
@@ -47,6 +49,8 @@ const ReadingLessonPage = () => {
   const allLessons = result?.key === routeKey ? result.allLessons : [];
   const loading = result?.key !== routeKey;
   const [showTranslation, setShowTranslation] = useState(false);
+  const [showWords, setShowWords] = useState(false);
+  const [showQuestions, setShowQuestions] = useState(false);
   // Completing the lesson is the earned moment; RE-OPENING a finished one is
   // not. `isCompleted` comes from persisted progress, so the celebration has
   // to key off this session's click instead (docs/design/playbook.md: pass =
@@ -72,6 +76,9 @@ const ReadingLessonPage = () => {
     let cancelled = false;
     const controller = new AbortController();
     setShowTranslation(false);
+    setShowWords(window.location.hash === '#reading-words');
+    setShowQuestions(window.location.hash === '#reading-questions');
+    setJustCompleted(false);
     const load = async () => {
       const [fetchedLesson, fetchedAll] = await Promise.all([
         getReadingLessonById(lessonId, level).then(row => arabicReading(row, controller.signal)),
@@ -137,7 +144,7 @@ const ReadingLessonPage = () => {
                 ? 'Diese Lektion konnte nicht in der Datenbank gefunden werden.'
                 : 'This lesson could not be found in the database.'}
             </p>
-            <Button onClick={() => navigate(`/level/${level}`)}>
+            <Button onClick={() => navigate(`/reading/${level}`)}>
               {t('common.back')}
             </Button>
           </Card>
@@ -154,26 +161,34 @@ const ReadingLessonPage = () => {
     ? lesson.contentEn.split('\n').filter((p) => p.trim())
     : [];
 
+  const parallel = germanParagraphs.length === englishParagraphs.length && englishParagraphs.length > 0;
+  const sections = [
+    ['reading-text', say('Text', 'Text', 'النص')],
+    lesson.keyVocabulary?.length && ['reading-words', say('Words', 'Wörter', 'المفردات'), setShowWords],
+    lesson.checks?.length && ['reading-checks', say('Check', 'Test', 'اختبر فهمك')],
+    lesson.questions?.length && ['reading-questions', say('Questions', 'Fragen', 'الأسئلة'), setShowQuestions],
+  ].filter(Boolean);
+
   return (
     <LevelSubscriptionGuard level={lesson.level}>
     <div className="min-h-screen bg-paper font-body text-ink pt-20 pb-12">
       <SEO
-        title={lesson ? `${lesson.title_en || lesson.title} - German Reading ${level.toUpperCase()}` : `German Reading Practice ${level.toUpperCase()}`}
-        description={lesson ? `Read and understand: ${lesson.title_en || lesson.title}. German reading practice for ${level.toUpperCase()} with vocabulary and comprehension questions.` : `German reading exercises for level ${level.toUpperCase()}.`}
+        title={`${lesson.titleEn || lesson.titleDe} - German Reading ${level.toUpperCase()}`}
+        description={`Read and understand: ${lesson.titleEn || lesson.titleDe}. German reading practice for ${level.toUpperCase()} with vocabulary and comprehension questions.`}
         path={`/reading/${level}/${lessonId}`}
       />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-6">
-          <Button variant="ghost" size="sm" onClick={() => navigate(`/level/${level}`)} className="mb-3 -ml-3">
+          <Button variant="ghost" size="sm" onClick={() => navigate(`/reading/${level}`)} className="mb-3 -ml-3">
             <ArrowLeft className="w-5 h-5" />
             {t('common.back')}
           </Button>
 
           {/* Lesson Title Card */}
           <Card raised edge={isCompleted ? 'limette' : 'siegel'} className="p-6">
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-clay bg-siegel text-white shadow-raise-siegel flex items-center justify-center flex-shrink-0">
+            <div className="flex items-center gap-3 sm:gap-4">
+              <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-clay bg-siegel text-white shadow-raise-siegel flex items-center justify-center flex-shrink-0">
                 <BookOpen className="w-7 h-7" />
               </div>
               <div className="flex-1 min-w-0">
@@ -202,23 +217,32 @@ const ReadingLessonPage = () => {
 
         {/* Reading Content — reference material, so it stays FLAT: hairlines,
             generous line height, nothing floating (design-tokens.js rule 3). */}
-        <Reveal className="mb-6">
+        <nav aria-label={say('Lesson sections', 'Lektionsabschnitte', 'أقسام درس القراءة')}
+          className="mb-4 flex flex-wrap gap-1 rounded-xl bg-siegel-wash p-1">
+          {sections.map(([id, label, expand]) => (
+            <a key={id} href={`#${id}`} onClick={() => expand?.(true)}
+              className="inline-flex min-h-11 flex-auto items-center justify-center rounded-lg px-2 text-sm font-bold text-siegel-deep hover:bg-white focus:bg-white">
+              {label}
+            </a>
+          ))}
+        </nav>
+        <Reveal id="reading-text" tabIndex={-1} className="mb-6 scroll-mt-28">
           <Card className="overflow-hidden">
             {/* Content Header */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-paper-sunk px-6 py-4">
               <h2 className="font-display text-[1.0625rem] font-semibold text-ink">
-                {isGerman ? 'Lesetext' : 'Reading Text'}
+                {say('Reading text', 'Lesetext', 'نص القراءة')}
               </h2>
-              <Button variant="secondary" size="sm" onClick={() => setShowTranslation(!showTranslation)}>
+              <Button variant="secondary" size="sm" aria-pressed={showTranslation} disabled={!englishParagraphs.length} onClick={() => setShowTranslation(!showTranslation)}>
                 {showTranslation ? (
                   <>
                     <EyeOff className="w-4 h-4" />
-                    {isGerman ? 'Übersetzung verbergen' : 'Hide translation'}
+                    {say('Hide translation', 'Übersetzung verbergen', 'أخفِ الترجمة')}
                   </>
                 ) : (
                   <>
                     <Eye className="w-4 h-4" />
-                    {isGerman ? 'Übersetzung zeigen' : 'Show translation'}
+                    {say('Show translation', 'Übersetzung zeigen', 'أظهر الترجمة')}
                   </>
                 )}
               </Button>
@@ -227,36 +251,30 @@ const ReadingLessonPage = () => {
             {lesson.arabicUnavailable && (
               <p role="status" className="px-6 pt-4">تعذّر تحميل الترجمة العربية. يمكنك متابعة القراءة بالألمانية أو <button className="underline" onClick={() => window.location.reload()}>إعادة المحاولة</button>.</p>
             )}
-            {/* German Text */}
-            <div className="p-6">
-              <div className="max-w-prose">
+            {/* Match the two columns only when both versions have the same
+                paragraph count. Without alignment, keep a full translation. */}
+            <div className="p-4 sm:p-6">
+              <div className={showTranslation && parallel ? 'divide-y divide-rule' : 'max-w-prose'}>
                 {germanParagraphs.map((paragraph, index) => (
-                  <p
-                    key={index}
-                    lang="de"
-                    className="text-ink leading-[1.8] mb-5 last:mb-0 font-body text-base sm:text-lg"
-                  >
-                    {paragraph}
-                  </p>
+                  <div key={index} className={showTranslation && parallel
+                    ? 'grid gap-2 py-4 sm:grid-cols-2 sm:gap-6 first:pt-0 last:pb-0'
+                    : 'mb-4 last:mb-0'}>
+                    <p lang="de" dir="ltr" className="text-left text-ink leading-[1.8] text-base sm:text-lg">
+                      {paragraph}
+                    </p>
+                    {showTranslation && parallel && (
+                      <p dir="auto" className="rounded-lg bg-siegel-wash px-3 py-2 leading-relaxed text-siegel-deep">
+                        {englishParagraphs[index]}
+                      </p>
+                    )}
+                  </div>
                 ))}
               </div>
-
-              {/* English Translation */}
-              {showTranslation && englishParagraphs.length > 0 && (
-                <div className="mt-6 pt-6 border-t border-rule animate-pop-in">
-                  <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel mb-3">
-                    {typeof window !== 'undefined' && window.dmReviewLanguage === 'ar' ? (lesson.arabicUnavailable ? 'الترجمة الإنجليزية' : 'ترجمة النص') : isGerman ? 'Englische Übersetzung' : 'English Translation'}
-                  </p>
-                  <div className="max-w-prose">
-                    {englishParagraphs.map((paragraph, index) => (
-                      <p
-                        key={index}
-                        className="text-graphite leading-[1.8] mb-5 last:mb-0 text-base italic"
-                      >
-                        {paragraph}
-                      </p>
-                    ))}
-                  </div>
+              {showTranslation && !parallel && englishParagraphs.length > 0 && (
+                <div className="mt-5 space-y-3 rounded-xl bg-siegel-wash p-4">
+                  {englishParagraphs.map((paragraph, index) => (
+                    <p key={index} dir="auto" className="text-siegel-deep leading-relaxed">{paragraph}</p>
+                  ))}
                 </div>
               )}
             </div>
@@ -264,20 +282,20 @@ const ReadingLessonPage = () => {
         </Reveal>
 
         {/* Key Vocabulary */}
-        <Reveal delay={80} className="mb-6">
-          <VocabularyList vocabulary={lesson.keyVocabulary} />
+        <Reveal id="reading-words" tabIndex={-1} delay={80} className="mb-6 scroll-mt-28">
+          <VocabularyList vocabulary={lesson.keyVocabulary} isOpen={showWords} setIsOpen={setShowWords} />
         </Reveal>
 
         {/* Auto-checkable Richtig/Falsch and exam-style choice items */}
         {lesson.checks?.length > 0 && (
-          <Reveal delay={120} className="mb-6">
+          <Reveal id="reading-checks" tabIndex={-1} delay={120} className="mb-6 scroll-mt-28">
             <ReadingChecks key={lesson.id} checks={lesson.checks} onAllAnswered={handleChecksComplete} />
           </Reveal>
         )}
 
         {/* Comprehension Questions */}
-        <Reveal delay={160} className="mb-6">
-          <ComprehensionQuestions questions={lesson.questions} />
+        <Reveal id="reading-questions" tabIndex={-1} delay={160} className="mb-6 scroll-mt-28">
+          <ComprehensionQuestions key={lesson.id} questions={lesson.questions} isOpen={showQuestions} setIsOpen={setShowQuestions} />
         </Reveal>
 
         {/* Mark Complete / Navigation */}
@@ -315,7 +333,7 @@ const ReadingLessonPage = () => {
             )}
 
             {/* Previous / Next Navigation */}
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <Button
                 variant="ghost"
                 size="sm"

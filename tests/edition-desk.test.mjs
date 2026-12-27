@@ -23,7 +23,7 @@ test('edition plan returns to the account bookmark and offers only finished unit
     saveLabel: 'جارٍ الحفظ…',
   });
   assert.deepEqual(links(), [
-    '/dashboard?level=b1.2&ui=ar', '#/learn/b12/03/b', '#/learn/b12/00/plan', '/ar/#free-library',
+    '/dashboard?level=b1.2&ui=ar', '#/learn/b12/03/b', '#/learn/b12/00/plan', '/ar/library/',
     '#/learn/b12/01/a', '#/learn/b12/02/b',
   ]);
   assert.equal(page.nodes(n => n.props?.['data-course-frame'] === '')[0].props.dir, 'rtl');
@@ -36,7 +36,7 @@ test('combined player tracks a level change with no invented completion or cross
   const { selected, page, links, props } = await desk({ lang: 'en', level: '', hash: '', places: { recent: '/learn/b12/01/a' } });
   assert.deepEqual(selected, [['demo', 'b1.2']]);
   assert.match(page.text(), /Das sehe ich anders/);
-  assert.ok(links().includes('/#free-library'));
+  assert.ok(links().includes('/library/'));
   assert.equal(page.nodes(n => n.type === 'details').length, 0);
   props.hash = '#/learn/b22/00/plan';
   page.render();

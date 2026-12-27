@@ -457,13 +457,14 @@ test('Phase 2b: the actual Arabic help renders closed, RTL, with German examples
   const { default: ArabicHelp } = await loadJsxModule('src/components/lesson/ArabicHelp.jsx', {
     './NoticeStage.jsx': { isolateLatin },
     '../../lib/lesson/arabicHelp.js': arabic,
+    '../../lib/lesson/lessonLang.js': { useLessonLang:() => ['en'] },
   });
   const tree = ArabicHelp({ text: arabic.feedbackArabic('check.fault.article') });
   assert.equal(tree.type, 'details');
   assert.equal(tree.props.lang, 'ar');
   assert.equal(tree.props.dir, 'rtl');
   assert.equal(tree.props.open, undefined);
-  assert.ok(text(tree).includes('مساعدة بالعربية'));
+  assert.ok(text(tree).includes('Arabic help'));
   const german = elements(tree, (el) => el.type === 'bdi');
   assert.ok(german.some((el) => text(el).includes('der, die, das, ein, mein')));
   for (const run of german) {

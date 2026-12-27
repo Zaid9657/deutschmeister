@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FileText, ChevronDown, ChevronUp } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import useUiText from '../../hooks/useUiText.js';
 import Card from '../ui/Card.jsx';
 
 /**
@@ -45,16 +45,31 @@ function transcriptLines(dialogue, isGerman) {
   return [];
 }
 
+// Only quote a line when the author's explanation points unambiguously to
+// that line in this dialogue. Return the original transcript verbatim.
+export function quotedLine(dialogues, explanation) {
+  if (typeof explanation !== 'string') return null;
+  const quoted = [...explanation.matchAll(/["„“«]([^"“”»]+)["“”»]/gu)];
+  if (quoted.length !== 1) return null;
+  const words = s => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const phrase = words(quoted[0][1]);
+  if (!phrase.includes(' ')) return null;
+  const matches = dialogues.flatMap(d => transcriptLines(d, false))
+    .filter(line => (' ' + words(line.text) + ' ').includes(' ' + phrase + ' '));
+  return matches.length === 1 ? matches[0].text : null;
+}
+
 // The transcript is reference material, so it stays FLAT (design-tokens.js
 // rule 3): a hairline card, generous line height, no resting shadow.
-const DialogueTranscript = ({ dialogues }) => {
+const DialogueTranscript = ({ dialogues, excerpt }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const { i18n } = useTranslation();
-  const isGerman = i18n.language === 'de';
+  const { lang, say } = useUiText();
+  const isGerman = lang === 'de';
 
   // Only dialogues that have something to show; no lines at all → no toggle onto an empty card.
   const scenes = (dialogues || [])
-    .map((dialogue) => ({ dialogue, lines: transcriptLines(dialogue, isGerman) }))
+    .map((dialogue) => ({ dialogue, lines: transcriptLines(dialogue, isGerman).map(line =>
+      lang === 'ar' && line.label ? { ...line, label: line.label.replace(/^Speaker /, 'المتحدث ') } : line) }))
     .filter((scene) => scene.lines.length > 0);
   if (scenes.length === 0) return null;
 
@@ -69,7 +84,9 @@ const DialogueTranscript = ({ dialogues }) => {
       >
         <div className="flex items-center gap-2 text-ink font-bold">
           <FileText size={18} className="text-siegel" />
-          {isGerman ? 'Transkript anzeigen' : 'Show Transcript'}
+          {excerpt != null
+            ? say('Read dialogue ', 'Dialog lesen · ', 'اقرأ الحوار ') + excerpt
+            : say('Full transcript', 'Vollständiges Transkript', 'نص التسجيل الكامل')}
         </div>
         {isOpen ? <ChevronUp size={18} className="text-graphite" /> : <ChevronDown size={18} className="text-graphite" />}
       </button>
@@ -79,7 +96,7 @@ const DialogueTranscript = ({ dialogues }) => {
         <div className="px-5 pb-5 space-y-5 border-t border-rule pt-4 animate-pop-in">
           {scenes.map(({ dialogue, lines }, index) => {
             const heading = [
-              dialogue.dialogue_number != null ? `${isGerman ? 'Dialog' : 'Dialogue'} ${dialogue.dialogue_number}` : null,
+              dialogue.dialogue_number != null ? `${say('Dialogue', 'Dialog', 'الحوار')} ${dialogue.dialogue_number}` : null,
               dialogue.title,
             ].filter(Boolean).join(' · ');
             return (
@@ -93,7 +110,7 @@ const DialogueTranscript = ({ dialogues }) => {
                       </span>
                     )}
                     <div className="flex-1">
-                      <p className="text-ink text-sm leading-relaxed">{line.text}</p>
+                      <p lang="de" dir="ltr" className="text-left text-ink text-sm leading-relaxed">{line.text}</p>
                       {line.translation && (
                         <p className="text-graphite text-xs mt-0.5 italic">{line.translation}</p>
                       )}

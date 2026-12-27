@@ -1,3 +1,4 @@
+import { labelHelpSwitch } from '../../lib/course/helpSwitch.js';
 import { anaScene, followScene } from '../../lib/course/anaScene.js';
 import { useEffect, useState, useRef } from 'react';
 import { localizePlayer } from '../../lib/course/playerArabic.js';
@@ -84,8 +85,8 @@ export default function PlayerGuide({ host, level, language, onLanguage, unit, s
     if (host.current) return followScene(host.current, level, setScene);
   }, [host, level]);
   useEffect(() => {
-    if (ar && host.current) return localizePlayer(host.current);
-  }, [ar, host]);
+    if (host.current) return ar ? localizePlayer(host.current) : labelHelpSwitch(host.current, language);
+  }, [ar, host, language]);
   if (!turns[scene]) return null;
   return <>
     {unit && <EditionSkills key={unit.run} host={host} language={language} unit={unit} current={skill} scene={scene} colors={color}/>}

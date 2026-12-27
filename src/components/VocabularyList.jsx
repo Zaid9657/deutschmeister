@@ -1,5 +1,4 @@
 import { readingWords } from '../utils/readingLabels';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, ChevronUp, BookOpen } from 'lucide-react';
@@ -11,9 +10,8 @@ import Card from './ui/Card.jsx';
  * per-level `theme.gradient` icon tile is gone — a level is not a case, and
  * colour means case (rule 1).
  */
-const VocabularyList = ({ vocabulary }) => {
+const VocabularyList = ({ vocabulary, isOpen, setIsOpen }) => {
   const { i18n } = useTranslation();
-  const [isOpen, setIsOpen] = useState(false);
   const isGerman = i18n.language === 'de';
 
   if (!vocabulary || vocabulary.length === 0) return null;
@@ -30,7 +28,7 @@ const VocabularyList = ({ vocabulary }) => {
           <div className="w-8 h-8 rounded-clay bg-siegel-wash text-siegel flex items-center justify-center">
             <BookOpen className="w-4 h-4" />
           </div>
-          <div className="text-left">
+          <div className="text-start">
             <h3 className="font-semibold text-ink">
               {isGerman ? 'Schlüsselvokabular' : 'Key Vocabulary'}
             </h3>
@@ -63,7 +61,7 @@ const VocabularyList = ({ vocabulary }) => {
                     key={index}
                     className="flex items-center gap-3 px-3 py-2 rounded-md bg-paper-sunk transition-colors hover:bg-siegel-wash"
                   >
-                    <span lang="de" className="font-medium text-ink min-w-0 flex-1">
+                    <span lang="de" dir="ltr" className="font-medium text-ink min-w-0 flex-1">
                       {item.de}
                     </span>
                     <span className="text-graphite text-sm min-w-0 flex-1 text-right">

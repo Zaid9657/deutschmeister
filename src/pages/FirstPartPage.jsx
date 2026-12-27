@@ -1,3 +1,4 @@
+import Logo from '../components/Logo.jsx';
 import { editionUnit, editionSkill, editionSkills } from '../lib/course/editionSkills.js';
 import PlayerGuide from '../components/course/PlayerGuide.jsx';
 import { useEffect, useRef, useState } from 'react';
@@ -84,8 +85,8 @@ function Player({ level, part }) {
   }, [level]);
   const unit = editionUnit(level, '#/learn/' + level.replace('.', '') + '/01/a');
   return <div className="min-h-screen bg-paper font-body text-ink">
-    <div data-course-frame="" lang={frameLang} dir={frameLang === 'ar' ? 'rtl' : 'ltr'} translate="no" className="ed-sample bg-siegel-deep text-white">
-      <a className="inline-flex min-h-11 items-center gap-3 font-bold" href={coursePage(level)}><b dir="ltr" className="border-b-4 border-coral text-xl">DM</b>{frame(`← ${code} course`, `← Kurs ${code}`, `→ دورة ${code}`)}</a>
+    <div data-course-frame="" lang={frameLang} dir={frameLang === 'ar' ? 'rtl' : 'ltr'} translate="no" className="ed-sample border-b border-rule bg-white text-siegel-deep">
+      <a className="inline-flex min-h-11 items-center gap-3 font-bold" href={coursePage(level)}><span dir="ltr"><Logo to={null} face="chrome" wordmarkClassName="hidden lg:inline" /></span>{frame(`← ${code} course`, `← Kurs ${code}`, `→ دورة ${code}`)}</a>
       <span className="font-bold">{frame(`First part, free · about ${part.minutes} minutes`, `Erster Teil, kostenlos · etwa ${part.minutes} Minuten`, `الجزء الأول مجاني · حوالي ${part.minutes} دقيقة`)}</span>
       <span role="status">{kept && !over && frame('Your place is kept on this device', 'Ihre Stelle bleibt auf diesem Gerät gespeichert', 'مكانك محفوظ على هذا الجهاز')}</span>
     </div>
