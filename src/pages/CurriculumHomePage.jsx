@@ -588,7 +588,7 @@ export default function CurriculumHomePage({ curriculum }) {
         <footer className="mt-4 border-t border-rule pt-6 text-sm text-graphite">
           <p>
             {de ? (endowed ? `${payNotice ? '' : 'Alle Lektionen sind für Sie offen. '}Ihr Fortschritt wird nach jedem Schritt gespeichert.` : 'Wir empfehlen die Lektionen der Reihe nach. Ihr Fortschritt wird nach jedem Schritt gespeichert.') : (endowed ? `${payNotice ? 'Your progress saves' : 'Every lesson is open for you and saves'} on every step.` : 'We suggest the lessons in order. Your progress saves on every step.')}
-            {de ? (user ? ' Auf jedem Gerät.' : ' Bis zur Anmeldung bleibt Ihr Fortschritt auf diesem Gerät.') : (user ? ' On any device.' : ' Your progress saves on this device until you sign in.')}
+            {de ? (user ? ' Der aktuelle Übungsschritt kann nur in diesem Browser gespeichert sein.' : ' Bis zur Anmeldung bleibt Ihr Fortschritt auf diesem Gerät.') : (user ? ' Unfinished exercises may only be saved in this browser.' : ' Your progress saves on this device until you sign in.')}
           </p>
           <div className="mt-2 flex flex-wrap gap-x-5">
             <Link to={`/course/${level}/review`} className={FOOT_LINK}>{de ? 'Wiederholen' : 'Review'}</Link>

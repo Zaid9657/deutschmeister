@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import useUiText from '../hooks/useUiText.js';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, ChevronRight, CheckCircle, Sun, TreePine, Waves, Moon, Lock } from 'lucide-react';
@@ -15,7 +16,7 @@ import Button from '../components/ui/Button.jsx';
 import Card from '../components/ui/Card.jsx';
 import Chip from '../components/ui/Chip.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
-import Aurora from '../components/ui/Aurora.jsx';
+import LibraryIntro from '../components/LibraryIntro.jsx';
 import Stat from '../components/ui/Stat.jsx';
 
 // Name + glyph only. This map used to carry a `color` gradient per band — a
@@ -143,6 +144,7 @@ function VocabularyLevelCard({
 const levels = mainLevels.flatMap((mainLevel) => getSubLevels(mainLevel));
 
 const VocabularySectionPage = () => {
+  const { say } = useUiText();
   const navigate = useNavigate();
   const { progress } = useProgress();
   const { user } = useAuth();
@@ -202,37 +204,18 @@ const VocabularySectionPage = () => {
       />
       <div className="min-h-screen bg-paper font-body text-ink pt-20 pb-12">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header */}
-          <div className="relative overflow-hidden rounded-clay mb-8 -mx-2 px-2 py-4 sm:-mx-4 sm:px-4">
-            <Aurora />
-            <div className="relative">
-              <div className="flex items-center gap-4 mb-3">
-                <div className="w-14 h-14 rounded-clay bg-siegel-wash text-siegel flex items-center justify-center shrink-0">
-                  <BookOpen className="w-7 h-7" />
-                </div>
-                <div>
-                  <Reveal
-                    as="h1"
-                    className="font-display text-[2.125rem] font-semibold leading-[1.05] tracking-[-0.022em] sm:text-[3rem]"
-                  >
-                    Vocabulary
-                  </Reveal>
-                  <p role="status" className="mt-1 text-[0.8125rem] text-graphite">
-                    {countsLoading ? 'Loading word counts…' : failedLevels.length > 0
-                      ? 'Some word counts are unavailable.'
-                      : `${totalWords} words across ${levels.length} levels`}
-                  </p>
-                  {failedLevels.length > 0 && (
-                    <Button variant="secondary" size="sm" className="mt-2" onClick={retryCounts}>Retry word counts</Button>
-                  )}
-                </div>
-              </div>
-              <Reveal as="p" delay={120} className="max-w-2xl text-[0.9375rem] leading-relaxed text-graphite sm:text-base">
-                Build your German vocabulary with curated word lists for each CEFR level.
-                Each word includes pronunciation, example sentences, and category tags.
-              </Reveal>
-            </div>
-          </div>
+          <LibraryIntro skill="vocabulary" lead={say('Choose a level to practise words with pronunciation and examples.',
+            'Wählen Sie eine Stufe und üben Sie Wörter mit Aussprache und Beispielen.',
+            'اختر مستوى وتدرّب على الكلمات مع النطق والأمثلة.')}>
+            <p role="status" className="mt-2 text-sm font-bold">
+              {countsLoading ? say('Loading word counts…', 'Wortzahlen werden geladen…', 'جارٍ حساب عدد الكلمات…') : failedLevels.length > 0
+                ? say('Some word counts are unavailable.', 'Einige Wortzahlen fehlen.', 'تعذّر تحميل عدد الكلمات لبعض المستويات.')
+                : say(`${totalWords} words across ${levels.length} levels`, `${totalWords} Wörter in ${levels.length} Stufen`, `${totalWords} كلمة في ${levels.length} مستويات`)}
+            </p>
+            {failedLevels.length > 0 && (
+              <Button variant="secondary" size="sm" className="mt-2" onClick={retryCounts}>{say('Retry word counts', 'Erneut laden', 'إعادة المحاولة')}</Button>
+            )}
+          </LibraryIntro>
 
           {/* The trainer — the persisted practice mode over the user's own deck */}
           {user && (

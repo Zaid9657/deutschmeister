@@ -1,11 +1,11 @@
 ---
+import { SUPPORT_LINK } from '../data/navigation.js';
 import Layout from '../layouts/Layout.astro';
 import '../styles/global.css';
 import { LEGAL, isPrivacyReleaseReady } from '../data/legal.js';
 
 const LINK = 'font-bold text-siegel underline decoration-siegel/40 underline-offset-2 transition-colors hover:text-siegel-deep';
 const H2 = 'mb-2 font-display text-[1.25rem] font-semibold leading-snug text-ink';
-const fact = (value, placeholder) => value || `[${placeholder}]`;
 const controllerAddress = [
   LEGAL.operator.street,
   [LEGAL.operator.postalCode, LEGAL.operator.city].filter(Boolean).join(' '),
@@ -24,28 +24,28 @@ const controllerAddress = [
     <div class="mx-auto max-w-prose px-5 py-12 sm:py-16">
       {!isPrivacyReleaseReady && (
         <p class="mb-8 rounded-clay border border-accent-aprikose-edge bg-accent-aprikose-wash px-4 py-3 text-sm leading-relaxed text-accent-aprikose-ink">
-          <strong>Draft — not legally approved:</strong> this page describes the data
-          flows visible in the product and repository. The controller details,
-          production-service inventory, retention decisions, and legal review still
-          require operator evidence. The page remains excluded from search until then.
+          <strong>Draft</strong> · We are still verifying the operator details, service providers and data retention periods.
         </p>
       )}
 
       <header class="reveal mb-8">
         <h1 class="font-display text-[2.125rem] font-semibold leading-tight tracking-[-0.018em] text-ink sm:text-[2.5rem]">Privacy Policy</h1>
         <p class="mt-3 font-data text-[0.8125rem] text-graphite">
-          Last updated: 25 December 2026 · Applies to deutsch-meister.de
+          Updated on 27 December 2026 for deutsch-meister.de
         </p>
       </header>
 
       <div class="space-y-8 text-[0.9375rem] leading-relaxed text-graphite sm:text-base">
         <section>
           <h2 class={H2}>1. Controller and contact</h2>
-          <p>
-            Controller: {fact(LEGAL.operator.name, 'full legal name of the controller')}<br />
-            Address: {fact(controllerAddress, 'street, postal code, city, country')}<br />
-            Privacy email: <a href={`mailto:${LEGAL.operator.email}`} class={LINK}>{LEGAL.operator.email}</a>
-          </p>
+          {isPrivacyReleaseReady && (
+            <p>
+              Controller: {LEGAL.operator.name}<br />
+              Address: {controllerAddress}<br />
+              Privacy email: <a href={`mailto:${LEGAL.operator.email}`} class={LINK}>{LEGAL.operator.email}</a>
+            </p>
+          )}
+          <p><a href={SUPPORT_LINK.href} class={LINK}>Contact us about privacy</a></p>
           <p class="mt-3">
             DeutschMeister is an online German-learning platform at
             <a href="https://deutsch-meister.de/" class={LINK}>deutsch-meister.de</a>.
@@ -107,6 +107,7 @@ const controllerAddress = [
 
         <section>
           <h2 class={H2}>5. AI features</h2>
+          <p class="mb-3">The short self-recording in the conversation player stays on your device. Leaving the exercise discards it. Speaking tasks submitted for assessment are processed separately.</p>
           <p>
             When you actively use Sentence X-Ray, AI speaking, writing evaluation, or
             AI answer explanations, the text you submit and the context needed to
@@ -202,15 +203,15 @@ const controllerAddress = [
             Depending on the circumstances, you may request access, correction,
             deletion, restriction, or portability of your personal data, and object to
             certain processing. You may withdraw consent at any time without affecting
-            processing that was lawful before withdrawal. Email
-            <a href={`mailto:${LEGAL.operator.email}`} class={LINK}>{LEGAL.operator.email}</a>.
+            processing that was lawful before withdrawal.
+            <a href={SUPPORT_LINK.href} class={LINK}>Contact us about privacy</a>.
             We respond without undue delay and normally within one month; identity may
             need to be confirmed before account data is disclosed or deleted.
           </p>
           <p class="mt-3">
             You also have the right to complain to a competent data-protection
             supervisory authority. The locally competent authority depends on the
-            controller address that is still missing from this draft.
+            location of the controller.
           </p>
         </section>
 

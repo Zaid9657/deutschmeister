@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import useUiText from '../hooks/useUiText.js';
 import { Link } from 'react-router-dom';
 import { Headphones, Clock, Play, ChevronRight, Radio } from 'lucide-react';
 import { supabase } from '../utils/supabase';
@@ -15,7 +16,7 @@ import Button from '../components/ui/Button.jsx';
 import Card from '../components/ui/Card.jsx';
 import Chip from '../components/ui/Chip.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
-import Aurora from '../components/ui/Aurora.jsx';
+import LibraryIntro from '../components/LibraryIntro.jsx';
 import Tilt from '../components/ui/Tilt.jsx';
 
 // Level name only. Each entry used to carry four colour fields (a gradient, a
@@ -46,6 +47,8 @@ function formatTime(seconds) {
 }
 
 const PodcastsPage = () => {
+  const { lang } = useUiText();
+  const germanRange = `Gespräche aus dem Alltag • ${PODCAST_LEVELS[0]} bis ${PODCAST_LEVELS.at(-1)}`;
   const [podcastsByLevel, setPodcastsByLevel] = useState({});
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
@@ -148,31 +151,11 @@ const PodcastsPage = () => {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Hero Section */}
-        <div className="relative overflow-hidden rounded-clay text-center mb-12 py-6">
-          <Aurora />
-          <div className="relative">
-            <Reveal as="div">
-              <Chip tone="aprikose" size="md">
-                <Radio className="w-4 h-4" />
-                Podcasts
-              </Chip>
-            </Reveal>
-            <Reveal
-              as="h1"
-              delay={60}
-              className="mt-4 font-display text-[2.125rem] font-semibold leading-[1.05] tracking-[-0.022em] sm:text-[3.5rem]"
-            >
-              German Podcasts for Learners
-            </Reveal>
-            <Reveal as="p" delay={120} className="mt-4 mx-auto max-w-2xl text-[1.0625rem] leading-relaxed text-graphite sm:text-[1.1875rem]">
-              {`Conversations on everyday topics • ${PODCAST_LEVELS[0]} to ${PODCAST_LEVELS.at(-1)}`}
-            </Reveal>
-            <Reveal as="p" delay={180} className="mt-2 mx-auto max-w-xl text-[0.9375rem] leading-relaxed text-graphite">
-              Listen to German conversations designed for language learners, graded by level so you always understand most of what you hear.
-            </Reveal>
-          </div>
-        </div>
+        <LibraryIntro skill="podcasts" heading={<><Radio size={25} aria-hidden="true" />Podcasts</>}>
+          <p className="mt-3 leading-relaxed">
+            {lang === 'de' ? germanRange : `Conversations on everyday topics • ${PODCAST_LEVELS[0]} to ${PODCAST_LEVELS.at(-1)}`}
+          </p>
+        </LibraryIntro>
 
         {/* Podcast Grid by Level */}
         {loading ? (
