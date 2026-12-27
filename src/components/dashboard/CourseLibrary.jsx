@@ -1,4 +1,5 @@
-import { ArrowRight, Bookmark, Languages, Map as MapIcon } from 'lucide-react';
+import { ArrowRight, BookOpen, Bookmark, Languages, Map as MapIcon } from 'lucide-react';
+import { levelToSlug } from '../../data/courseContents.js';
 import { courseGuide } from '../../data/courseGuide.js';
 import { outlines } from '../../data/courseOutlines.js';
 import { courseDestination } from '../../lib/courseLibrary.js';
@@ -27,11 +28,11 @@ export default function CourseLibrary({ library, courseSeat, onSelect, primary, 
   const code = level.toUpperCase();
   const ar = lang === 'ar';
   const destination = courseDestination(level, courseSeat) + (ar && edition ? '&ui=ar' : '');
-  // Only the protected edition knows its own map. Standalone learners
-  // have the spaced review queue and their course plan in the app.
-  const shortcut = edition
+  // A map is an explicit choice. The main button still opens the saved activity.
+  const map = edition
     ? destination + '#/learn/' + level.replace('.', '') + '/00/plan'
-    : '/course/' + level + '/review' + (ar ? '?ui=ar' : '');
+    : destination + (ar ? '?ui=ar' : '');
+  const overview = (ar ? '/ar' : '') + '/courses/' + levelToSlug(level) + '/';
   return (
     <section className="dm-library learn" dir={ar ? 'rtl' : 'ltr'} aria-labelledby="library-title">
       <div className="top flex-wrap">
@@ -68,10 +69,17 @@ export default function CourseLibrary({ library, courseSeat, onSelect, primary, 
                   {edition ? editionAction(level, place, say) : primary.label}<ArrowRight aria-hidden="true" />
                 </Button>
                 {!edition && secondary}
-                {(edition || primary.kind !== 'review') && <a href={shortcut} className="study-shortcut">
-                  {edition ? <><MapIcon aria-hidden="true" />{say('To the course plan', 'Zum Kursplan')}</>
-                    : <><Bookmark aria-hidden="true" />{say('Review', 'Wiederholen')}</>}
+                {!edition && primary.kind !== 'review' && <a href={destination + '/review' + (ar ? '?ui=ar' : '')} className="study-shortcut">
+                  <Bookmark aria-hidden="true" />{say('Review', 'Wiederholen')}
                 </a>}
+              </div>
+              <div className="flex w-full flex-wrap items-center gap-x-5 text-sm">
+                {(edition || primary.target.to !== destination) && <a href={map} className={edition ? 'study-shortcut' : 'inline-flex min-h-11 items-center gap-2'} data-course-map={level}>
+                  <MapIcon aria-hidden="true" />{say('Course map', 'Kursplan')}
+                </a>}
+                <a href={overview} className="inline-flex min-h-11 items-center gap-2" data-course-guide={level}>
+                  <BookOpen aria-hidden="true" />{say('Course details', 'Kursdetails')}
+                </a>
               </div>
               {/* Under the button, so a number that arrives after a change of course moves no button. */}
               {edition && place?.finished && <p data-units-finished={place.finished} className="max-[620px]:!mt-3 text-[0.9375rem] font-bold text-siegel-deep">{say(`${place.finished} of ${place.total} units finished`, `${place.finished} von ${place.total} Einheiten fertig`)}</p>}

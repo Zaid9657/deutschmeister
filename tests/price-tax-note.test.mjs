@@ -15,10 +15,10 @@ test('the tax note states that prices include VAT, in English, German and Arabic
 });
 
 test('every public price component renders the tax note from pricing.js', () => {
+  assert.doesNotMatch(read('astro-site/src/pages/courses/index.astro'), /CoursePrice|ProductPrice|€|data-price/, 'the chooser has no price surface');
   const surfaces = [
     'astro-site/src/components/concept/Ladder.astro',
     'astro-site/src/components/concept/OfferPage.astro',
-    'astro-site/src/pages/courses/index.astro',
     'astro-site/src/pages/courses/[level].astro',
   ];
   for (const path of surfaces) {

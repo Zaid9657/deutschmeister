@@ -68,7 +68,7 @@ const FAQPage = () => {
         <nav className="mb-8 flex flex-wrap gap-2" aria-label="Question categories">
           {FAQ_CATEGORIES.map((category, i) => <a key={category.title} href={`#faq-category-${i}`} className="rounded-pill border border-rule bg-white px-4 py-2 text-sm font-bold text-siegel-deep">{category.title} <span className="text-graphite">({category.items.length})</span></a>)}
         </nav>
-        <p className="mb-8 text-sm text-graphite">Choosing a course? <a href="/courses/" className="font-bold text-siegel-deep underline">See all courses with their prices.</a></p>
+        <p className="mb-8 text-sm text-graphite">Choosing a course? <a href="/pricing/" className="font-bold text-siegel-deep underline">See all courses with their prices.</a></p>
         <div className="space-y-12">
           {FAQ_CATEGORIES.map((category, catIdx) => {
             const Icon = CATEGORY_ICONS[category.title] ?? BookOpen;

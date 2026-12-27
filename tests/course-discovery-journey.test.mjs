@@ -12,7 +12,11 @@ const pricing = read('astro-site/src/pages/pricing.astro');
 test('every goal is distinct and opens its course, with a genuine A1.2 preview', () => {
   const goals = Object.values(courseGuide).map(g => g.title);
   assert.equal(new Set(goals.filter(Boolean)).size, 8);
-  assert.match(catalogue, /goal-picker[\s\S]*?levels\.map\(r => <a href=\{r.href\}>.*r.guide.title/);
+  assert.match(catalogue, /goal-picker[\s\S]*?id=\{r.slug\}[\s\S]*?<a class="guide" href=\{r.href\} data-details>[\s\S]*?r.guide.title/);
+  assert.doesNotMatch(catalogue, /href=\{['"]#['"]|class="syllabus"|class="panels"/);
+  const script = read('astro-site/src/lib/courseCatalogue.js');
+  assert.doesNotMatch(script, /preventDefault|pushState|\.hidden\s*=/, 'never intercept a click on a level');
+  assert.match(script, /!snapshot\?\.verified[\s\S]*?levelOpen\(snapshot, level\)[\s\S]*?courseDestination\(level, snapshot.courseSeat\)/);
   assert.match(catalogue, /'a1\.2' && <a href=\{r.href \+ '#lesson-preview'\}/);
   assert.match(detail, /id="lesson-preview"/);
 });

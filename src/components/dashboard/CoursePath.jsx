@@ -10,7 +10,7 @@ export default function CoursePath({ level, path, heading, linkClass }) {
     <section className="min-w-0" aria-labelledby="course-heading">
       <div className="flex flex-wrap items-center justify-between gap-x-3">
         <h2 id="course-heading" className={heading}>{say('Your course', 'Ihr Kurs')}</h2>
-        <Link to={`/course/${level}`} className={linkClass}>{say('Full course', 'Ganzer Kurs')} <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        {!path.guided && <Link to={`/course/${level}`} className={linkClass}>{say('Course map', 'Kursplan')} <ArrowUpRight size={16} aria-hidden="true" /></Link>}
       </div>
       <ol className="mt-1">
         {path.visible.map((node, index) => {
