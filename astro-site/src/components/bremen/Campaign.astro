@@ -1,0 +1,194 @@
+---
+import { scenes } from './Campaign.js';
+import { levelToSlug } from '../../data/courseContents.js';
+import { courseForLevel } from '../../data/pricing.js';
+import { courseNames } from '../../../../src/data/courseNames.js';
+import CoursePrice from '../CoursePrice.astro';
+import Skyline from './Skyline.astro';
+import Icon from '../concept/Icon.astro';
+
+const links = scenes.map(scene => ({
+  ...scene, href: '/courses/' + levelToSlug(scene.level) + '/?goal=' + scene.id,
+}));
+const sound = 'M11 4 5 9H2v6h3l6 5zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14';
+---
+<div data-campaign>
+  <section class="campaign" data-campaign-panel hidden aria-labelledby="campaign-title">
+    <div class="bremen-wrap split">
+      <div class="bremen-town"><Skyline /></div>
+      <div class="campaign-copy">
+        <div class="kicker">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path class="cafe" d="M3 9h14v4a7 7 0 0 1-14 0ZM17 10h2a3 3 0 0 1 0 6h-3M2 21h18M6 3l1 3m4-3 1 3" />
+            <path class="work" d="M3 7h18v13H3zM8 7V4h8v3M3 12l9 2 9-2m-9 0v4" />
+            <path class="start" d="M15 8a4 4 0 1 0-8 0 4 4 0 1 0 8 0M3 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2" />
+          </svg>
+          <span data-campaign-label></span> · <bdi dir="ltr" data-campaign-level></bdi>
+        </div>
+        <div role="heading" aria-level="1" id="campaign-title" tabindex="-1">
+          <span data-copy="head"></span>
+          <span class="focus"><span data-copy="focus"></span><svg viewBox="0 0 270 16" preserveAspectRatio="none" fill="currentColor" aria-hidden="true" class="bremen-underline"><path d="M2 12Q112-8 265 9Q273 11 267 15Q125-1 4 15Q0 15 2 12Z" /></svg></span>
+        </div>
+        <p data-campaign-prompt></p>
+        <div class="actions" data-campaign-explain>
+          <a class="primary" data-course-link data-campaign-cta href={links[0].href}>Explore the course <span aria-hidden="true">→</span></a>
+          <button type="button" class="text-link" data-campaign-try>Try the question first</button>
+        </div>
+        <div data-campaign-question>
+          <div class="ask" dir="ltr">
+            <span data-other-scenes><Icon name="chat" size={19} /></span>
+            <button type="button" class="listen" aria-label="Listen to the question" aria-describedby="campaign-german" aria-pressed="false" data-start-only data-campaign-audio="/bremen/audio/name-question.mp3">
+              <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d={sound}/></svg>
+            </button>
+            <span id="campaign-german" lang="de" translate="no" data-german-prompt></span>
+          </div>
+          <div class="options" dir="ltr" role="group" aria-labelledby="campaign-german">
+            {['A','B'].map((letter, i) => <button type="button" data-campaign-option={i} lang="de" translate="no" aria-pressed="false">
+              <b aria-hidden="true">{letter}</b><span></span>
+            </button>)}
+          </div>
+          <p role="status" data-campaign-feedback></p>
+          <div class="actions" data-campaign-success>
+            <a class="primary" href={links[0].href} data-course-link data-other-scenes data-campaign-cta>See your course <span aria-hidden="true">→</span></a>
+            <a class="primary" href="/course/a1.1/l/1" data-start-only data-campaign-cta>Try it with your name <span aria-hidden="true">→</span></a>
+            <button type="button" class="listen" aria-label="Listen to the answer" aria-pressed="false" data-start-only data-campaign-audio="/bremen/audio/name-answer.mp3">
+              <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d={sound}/></svg>
+            </button>
+            <button type="button" class="text-link" data-campaign-try>Start again</button>
+          </div>
+          <p role="status" data-campaign-audio-status></p>
+        </div>
+        <small data-campaign-trust>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 12 5 5L20 6" /></svg>
+          Choose an answer for free. No account needed.
+        </small>
+        <a class="text-link" data-auth-only data-continue-course style="display:none" href="/course/a1.1">Continue learning <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="context">
+        <figure>
+          <img data-campaign-art loading="lazy" decoding="async" width="580" height="387" src="/bremen/journey/3.webp" alt="" />
+          <figcaption>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12Z"/><circle cx="12" cy="10" r="3"/>
+            </svg>
+            <span data-copy="caption"></span>
+          </figcaption>
+        </figure>
+        <div data-campaign-recommendation>
+          {links.map(({ level, id, href }) => (
+            <div class="recommendation" data-campaign-course={id} hidden>
+              <div><strong>{courseNames[level].name}</strong><p data-copy="why"></p></div>
+              <a class="text-link" href={href} data-campaign-cta>
+                <span class="sr-only">{courseNames[level].name}</span>
+                {!courseForLevel(level).comingSoon && <bdi dir="ltr"><CoursePrice level={level} amount /></bdi>}
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="bremen-wrap routes" aria-labelledby="campaign-choices">
+    <div class="choices-title">
+      <h2 id="campaign-choices">What would you like to try?</h2>
+      <a href="#levels" class="text-link">Another goal <span aria-hidden="true">→</span></a>
+    </div>
+    <ul>
+      {links.map(({ id, art, title, level, href }) => (
+        <li>
+          <a class="route" href={href} data-campaign-scene={id}>
+            <img width="80" height="70" alt="" loading="lazy" decoding="async" src={'/bremen/journey/' + art + '.webp'} />
+            <span><bdi dir="ltr">{level.toUpperCase()}</bdi><strong>{title}</strong></span>
+            <Icon name="arrow-right" size={17} />
+          </a>
+        </li>
+      ))}
+    </ul>
+    <button type="button" class="text-link" hidden data-campaign-back>Back to Ana’s conversation</button>
+  </section>
+</div>
+<script>
+  import { initCampaign } from './Campaign.js';
+  const root = document.querySelector('[data-campaign]');
+  if (root) initCampaign(root);
+</script>
+
+<style>
+  [data-campaign] [hidden] { display:none; }
+  [data-campaign] { color:var(--bremen-deep); }
+  .campaign { background:var(--bremen-cream); overflow:clip; scroll-margin-top:5rem; }
+  .split { display:grid; grid-template-columns:minmax(0,.94fr) minmax(0,1fr); align-items:center; gap:clamp(2rem,3.55vw,2.85rem); padding-block:1.85rem 2.15rem; position:relative; isolation:isolate; }
+  .bremen-town { opacity:.1; }
+  .kicker, .ask, .actions, .options button, .text-link, .primary, .route, figcaption, [data-campaign-trust] { display:flex; align-items:center; gap:.55rem; }
+  .kicker { color:var(--bremen-action); font-size:.92rem; font-weight:550; gap:.38rem; }
+  .kicker bdi { font-size:.825rem; }
+  .kicker path { display:none; }
+  [data-scene="cafe"] .cafe, [data-scene="work"] .work, [data-scene="start"] .start { display:block; }
+  #campaign-title { margin:.48rem 0 1.65rem; font-size:clamp(2.35rem,5.1vw,3.45rem); line-height:1.21; font-weight:735; }
+  :global(html[dir="ltr"]) #campaign-title { letter-spacing:-.04em; line-height:1.1; }
+  .focus { display:table; position:relative; color:var(--bremen-action); }
+  .focus .bremen-underline { bottom:-.14em; }
+  [data-campaign-prompt] { color:var(--bremen-muted); font-weight:425; line-height:1.8; font-size:1.025rem; }
+  .ask { color:var(--bremen-action); min-height:2.4rem; margin-block:1rem .5rem; gap:.7rem; font-weight:680; font-size:1.4rem; line-height:1.22; }
+  .listen { display:grid; place-items:center; color:var(--bremen-action); background:var(--bremen-mint); border:1px solid var(--bremen-rule); border-radius:50%; width:44px; height:44px; flex:none; }
+  .listen[aria-pressed="true"] { background:var(--bremen-action); color:theme('colors.white'); }
+  .listen svg { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .options { display:grid; gap:.6rem; }
+  .options button { min-height:3.35rem; padding:.52rem 1rem; text-align:start; border-radius:.85rem; border:1px solid color-mix(in srgb,var(--bremen-rule),var(--bremen-action) 12%); background:theme('colors.white'); gap:.85rem; font-size:1.12rem; font-weight:650; }
+  .options b { display:grid; place-items:center; width:24px; height:24px; flex:none; border:1px solid color-mix(in srgb,var(--bremen-rule),var(--bremen-action) 28%); border-radius:50%; font-size:.85rem; color:var(--bremen-muted); }
+  .options button[aria-disabled="true"] { cursor:default; }
+  .options button[aria-pressed="true"], .route[aria-current] { border-color:var(--bremen-action); background:var(--bremen-mint); }
+  .options button[aria-pressed="true"] b { background:var(--bremen-action); color:theme('colors.white'); }
+  [data-stage="wrong"] button[aria-pressed="true"] { background:var(--bremen-cream); border-color:var(--bremen-line); }
+  [data-stage="wrong"] button[aria-pressed="true"] b { background:var(--bremen-cream); border-color:var(--bremen-line); color:var(--bremen-deep); }
+  [data-campaign-trust], [data-campaign-feedback]:not(:empty), [data-campaign-audio-status]:not(:empty) { margin-top:.8rem; color:var(--bremen-muted); font-size:.87rem; line-height:1.65; }
+  [data-campaign-feedback]:not(:empty) { border-inline-start:3px solid var(--bremen-action); padding-inline-start:.7rem; color:var(--bremen-deep); font-size:.95rem; }
+  [data-stage="wrong"] [data-campaign-feedback]:not(:empty) { border-color:var(--bremen-line); }
+  .actions { margin-top:1rem; flex-wrap:wrap; gap:.6rem 1rem; }
+  .actions > *, .text-link { min-height:44px; font-size:.9rem; font-weight:560; }
+  .primary { padding:.65rem 1.1rem; border-radius:.8rem; color:theme('colors.white'); background:var(--bremen-action); }
+  .text-link { color:var(--bremen-action); width:fit-content; text-decoration:underline; text-underline-offset:.32em; }
+  figure { position:relative; }
+  figure img { width:100%; aspect-ratio:1.16; height:auto; border-radius:1.3rem; object-fit:cover; }
+  figcaption { position:absolute; inset-inline-start:.9rem; bottom:.8rem; gap:.35rem; padding:.32rem .8rem; border-radius:2rem; background:var(--bremen-cream); font-size:.84rem; font-weight:550; }
+  .recommendation, .choices-title { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+  .recommendation { margin:1rem .25rem .1rem; }
+  .recommendation strong { font-size:1.19rem; line-height:1.5; }
+  .recommendation p { margin-top:.1rem; font-size:.87rem; color:var(--bremen-muted); line-height:1.7; }
+  .recommendation a, .choices-title a { flex:none; }
+  .routes { padding-block:1.2rem 1.85rem; }
+  .choices-title h2 { font-size:1.46rem; font-weight:710; line-height:1.45; }
+  .routes ul { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.82rem; margin-top:.8rem; }
+  .route { padding:.55rem; border:1px solid var(--bremen-rule); border-radius:1rem; height:100%; gap:.7rem; }
+  .route img { width:clamp(3.75rem,7.8vw,5rem); height:4.35rem; border-radius:.75rem; object-fit:cover; }
+  .route bdi { font-size:.8rem; color:var(--bremen-action); font-weight:580; }
+  .route strong { display:block; font-size:1rem; font-weight:630; line-height:1.6; }
+  .route :global(svg) { flex:none; margin-inline-start:auto; }
+  :global(html[dir="rtl"]) .route :global(svg) { transform:scaleX(-1); }
+  [data-campaign-back] { margin:1rem auto 0; }
+  @media (hover:hover) and (pointer:fine) {
+    .route:hover, .options button[aria-disabled="false"]:hover { border-color:var(--bremen-action); }
+    .primary:hover { background:var(--bremen-deep); }
+  }
+  @media (min-width:761px) { .bremen-wrap { width:min(88.6%,61.25rem); } }
+  @media (max-width:760px) {
+    .split { grid-template-columns:1fr; gap:1.35rem; padding-block:1.75rem 2rem; }
+    .bremen-town { display:none; }
+    .kicker { font-size:.84rem; }
+    #campaign-title { font-size:clamp(1.95rem,8.85vw,2.75rem); margin-block:.28rem 1.3rem; }
+    [data-campaign-prompt] { font-size:.945rem; }
+    .ask { margin-block:.48rem .35rem; font-size:1.26rem; }
+    .options button { min-height:2.95rem; font-size:1rem; }
+    figure img { aspect-ratio:1.76; }
+    .recommendation, .choices-title { gap:.7rem; }
+    .recommendation strong { font-size:1rem; }
+    .recommendation p { font-size:.825rem; }
+    .choices-title h2 { font-size:1.26rem; }
+    .routes { padding-top:.92rem; }
+    .routes ul { grid-template-columns:1fr; gap:.5rem; margin-top:.65rem; }
+    .route { padding:.4rem .8rem .4rem .55rem; }
+    .route img { width:4.3rem; height:3rem; }
+    .route bdi { font-size:.76rem; }
+  }
+</style>

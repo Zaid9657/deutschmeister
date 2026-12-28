@@ -1,3 +1,4 @@
+import CharacterAvatar from '../illustrations/CharacterAvatar.jsx';
 import { labelHelpSwitch } from '../../lib/course/helpSwitch.js';
 import { anaScene, followScene } from '../../lib/course/anaScene.js';
 import { useEffect, useState, useRef } from 'react';
@@ -38,11 +39,11 @@ function Turn({ code, ar }) {
   const label = tr('دورك مع آنا','Your turn with Ana');
   return <div className="ana-turn">
     <button type="button" aria-haspopup="dialog" onClick={() => modal.current.showModal()}>
-      <img src="/art/a11/ana-160.webp" width="44" height="44" alt="" />
+      <CharacterAvatar name="Ana" size={44} />
       {label} <span aria-hidden="true">{ar ? '←' : '→'}</span>
     </button>
     <dialog className="ana-lab" ref={modal} aria-label={label} onClose={reset}>
-      <header><img src="/art/a11/ana-160.webp" width="44" height="44" alt="" />
+      <header><CharacterAvatar name="Ana" size={44} />
         <div><strong lang="de" dir="ltr">{place}</strong><div>{tr('تدريب اختياري','Optional practice')} · <bdi>{step+1} / 3</bdi></div></div>
         <button type="button" onClick={close} aria-label={tr('العودة للدرس','Back to lesson')}>×</button>
       </header>

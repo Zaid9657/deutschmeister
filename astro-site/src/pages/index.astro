@@ -1,196 +1,127 @@
 ---
-import SocialRow from '../components/concept/SocialRow.astro';
-import Icon from '../components/concept/Icon.astro';
-import PracticeLab from '../components/concept/PracticeLab.astro';
-import FreeLibrary from '../components/concept/FreeLibrary.astro';
 import Layout from '../layouts/Layout.astro';
 import { ORGANIZATION_FULL } from '../data/organization.js';
+import { bremen } from '../data/design-tokens.js';
+import { PROMISE_LINE, PROMISE_REASON } from '../data/marketing.js';
+import Conversation from '../components/bremen/Conversation.astro';
+import Campaign from '../components/bremen/Campaign.astro';
+import StoryImage from '../components/bremen/StoryImage.astro';
+import Skyline from '../components/bremen/Skyline.astro';
+import Levels from '../components/bremen/Levels.astro';
+import AnaLine from '../components/story/AnaLine.astro';
 import Scene from '../components/concept/Scene.astro';
+import FreeLibrary from '../components/concept/FreeLibrary.astro';
+import FirstStop from '../components/linie/FirstStop.astro';
+import HomeDoors from '../components/concept/HomeDoors.astro';
 import ProofCounts from '../components/concept/ProofCounts.astro';
 import RouteBand from '../components/concept/RouteBand.astro';
 import Offers from '../components/concept/Offers.astro';
-import LevelTiles from '../components/concept/LevelTiles.astro';
-import HomeDoors from '../components/concept/HomeDoors.astro';
+import PracticeLab from '../components/concept/PracticeLab.astro';
 import TeamLine from '../components/concept/TeamLine.astro';
-import { PROMISE_LINE, PROMISE_REASON } from '../data/marketing.js';
-import FirstStop from '../components/linie/FirstStop.astro';
 import CourseCheckout from '../components/CourseCheckout.astro';
-import AnaLine from '../components/story/AnaLine.astro';
 import '../styles/global.css';
 import '../styles/library.css';
+import '../styles/bremen.css';
+
 const HOME_SIGNUP_HREF = '/signup?ref=home&utm_medium=onsite&utm_content=hero';
 const title = 'Learn German for Real Life | DeutschMeister';
 const description = 'You want to learn German. Where do you start? Try the first A1.1 Lektion free, then build your German with practical lessons for everyday life in Germany.';
 const scenes = [
-  { name: 'scene-cafe', title: 'Order a coffee in German', body: 'Learn the key phrases to order drinks, ask about options, and pay with confidence.', href: '/courses/a1-1/', alt: 'A learner ordering a coffee from a barista' },
-  { name: 'scene-work', title: 'Ask for something at work', body: 'Learn to make polite requests, clarify details, and communicate in a professional setting.', href: '/courses/a1-2/', alt: 'A learner talking with a colleague at work' },
-  { name: 'scene-doctor', title: 'Explain what hurts at the doctor', body: 'Learn the essential phrases to describe your symptoms, answer questions, and understand what’s next.', href: '/courses/a1-2/#lesson-preview', alt: 'A learner explaining her symptoms to a doctor' },
+  { name: 'scene-cafe', title: 'Order coffee', phrase: 'Einen Kaffee, bitte.', body: 'Learn the key phrases to order drinks, ask about options, and pay with confidence.', href: '/courses/a1-1/', alt: 'A learner ordering a coffee from a barista' },
+  { name: 'scene-work', title: 'Ask a colleague for help', phrase: 'Können Sie mir helfen?', body: 'Learn to make polite requests, clarify details, and communicate in a professional setting.', href: '/courses/a1-2/', alt: 'A learner talking with a colleague at work' },
+  { name: 'scene-doctor', title: 'Describe pain to a doctor', phrase: 'Mein Rücken tut weh.', body: 'Learn the essential phrases to describe your symptoms, answer questions, and understand what’s next.', href: '/courses/a1-2/#lesson-preview', alt: 'A patient describing his symptoms to a doctor' },
 ];
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: 'DeutschMeister', url: 'https://deutsch-meister.de/', description, inLanguage: ['en', 'de'] },
   { '@context': 'https://schema.org', ...ORGANIZATION_FULL },
 ];
+const pageVars = Object.entries(bremen).filter(([key]) => key !== 'preload').map(([key,value]) => '--bremen-' + key + ':' + value).join(';');
 ---
-<Layout title={title} description={description} canonical="https://deutsch-meister.de/" jsonLd={jsonLd} startAlternates>
-  <!-- A sign-in that failed after its state expired comes back to the site root, not to /login.
-       Hand it to the log-in page, which says what happened (src/lib/googleSignIn.js). -->
+<Layout title={title} description={description} canonical="https://deutsch-meister.de/" jsonLd={jsonLd} preloads={bremen.preload} startAlternates>
+  <style is:global set:html={':root{' + pageVars + '}'}></style>
   <script is:inline>
+    // An expired sign-in redirect belongs to the login page, even when it returns to /.
     if (/[?&#]error(_code)?=/.test(location.search + location.hash)) location.replace('/login' + location.search + location.hash);
   </script>
-  <div class="c4-home">
-    <div class="home-intro">
-      <section class="c4-home-hero c4-wrap" aria-labelledby="hero-h">
-        <div class="c4-home-art"><Scene name="hero-group" alt="Three adult learners practising German together at a café table in Berlin" hero sizes="(max-width: 640px) 100vw, 600px" /></div>
-        <div class="c4-home-copy">
-          <div class="c4-eyebrow">Free practice · No account needed</div>
-          <h1 id="hero-h">Learn German through<br /><span>everyday situations.</span></h1>
-          <p>Book an appointment, order coffee or introduce yourself at work. Choose a skill or follow Ana through a guided lesson.</p>
-          <div class="journey-actions">
-            <a href="/listening/" class="c4-button" data-anon-only><Icon name="headphones" size={20} />Try listening</a>
-            <a href="/library/" class="c4-button c4-button-outline"><Icon name="book" size={20} />Browse free practice</a>
+  <div class="bremen-home">
+    <div class="bremen-intro">
+      <section class="c4-home-hero bremen-wrap" aria-labelledby="hero-h">
+        <div class="bremen-town"><Skyline /></div>
+        <div class="bremen-copy">
+          <div class="bremen-kicker">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+              <path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v5q6 5 12 0v-5m4-2v7" />
+            </svg>
+            <span>For beginners</span><i aria-hidden="true"></i><span>Free without an account</span>
           </div>
-          <nav class="shortcuts" aria-label="Explore learning options">
-            <a href="/course/a1.1/l/1" class="c4-text-link" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="hero">Try lesson 1 free <span aria-hidden="true">→</span></a>
-            <a href="/course/a1.1" class="c4-button" data-auth-only data-continue-course style="display:none">Continue learning →</a>
-            <a class="c4-text-link dm-level" href="/level-test/">Find my level →</a>
-            <a href="#practice-lab">See AI Practice examples</a>
-          </nav>
-          <SocialRow />
+          <h1 id="hero-h" tabindex="-1">Your first <span>German chat<svg viewBox="0 0 270 16" preserveAspectRatio="none" fill="currentColor" aria-hidden="true" class="bremen-underline"><path d="M2 12Q112-8 265 9Q273 11 267 15Q125-1 4 15Q0 15 2 12Z" /></svg>
+            <svg class="bremen-rays" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="m32 17-2-12m-8 17L10 11m6 21L3 30"/></svg>
+          </span></h1>
+          <p>Join Ana on her first day in Bremen<span> and learn how to introduce yourself, one sentence at a time</span>.</p>
         </div>
-        <FirstStop />
+        <Conversation><StoryImage scene="reception" alt="Ana introduces herself to the receptionist in Bremen" hero /></Conversation>
+        <div class="bremen-actions">
+          <a href="/course/a1.1/l/1" class="bremen-start" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="hero">Try lesson 1 free <span aria-hidden="true">→</span></a>
+          <a href="/course/a1.1" class="bremen-start" data-auth-only data-continue-course style="display:none">Continue learning <span aria-hidden="true">→</span></a>
+          <a class="bremen-level" href="/level-test/">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 19a10 10 0 1 1 18 0h-4M7 19H3m9-14v2M5 10l2 1m11-1 1-1m-6 7 3-5"/><circle cx="12" cy="17" r="1.7"/></svg>
+            <span>Find your level</span>
+          </a>
+        </div>
       </section>
     </div>
-    <FreeLibrary />
-    <section class="c4-wrap home-scenes" id="how-it-works" aria-labelledby="scenes-h" data-track-view="offer">
-      <h2 id="scenes-h">What will I learn in everyday German?</h2>
-      <ul>{scenes.map((scene) => <li><article data-c4-reveal>
-        <Scene name={scene.name} alt={scene.alt} sizes="(max-width: 640px) 34vw, 400px" />
-        <div><h3>{scene.title}</h3><p>{scene.body}</p><a href={scene.href} class="c4-text-link">Explore the lesson <span aria-hidden="true">→</span></a></div>
-      </article></li>)}</ul>
+
+    <Campaign />
+    <AnaLine />
+    <section class="bremen-wrap everyday" id="how-it-works" aria-labelledby="scenes-h" data-track-view="offer">
+      <h2 id="scenes-h">German for everyday life</h2>
+      <ul>{scenes.map(scene => <li data-c4-reveal>
+        <Scene name={scene.name} alt={scene.alt} sizes="(max-width: 680px) 110px, 320px" />
+        <details>
+          <summary>{scene.title}</summary>
+          <p lang="de" dir="ltr" translate="no">{scene.phrase}</p>
+          <p>{scene.body}</p>
+          <a href={scene.href} class="c4-text-link">Explore the lesson <span aria-hidden="true">→</span></a>
+        </details>
+      </li>)}</ul>
     </section>
-    <AnaLine offer={false} />
-    <HomeDoors />
-    <section class="c4-wrap c4-home-path" aria-labelledby="path-h">
-      <div><h2 id="path-h">A clear path from<br /><span>A1.1 to B2.2</span></h2><p>Build your German step by step — from your first words (A1.1) to confident communication in everyday life, work, and study (B2.2).</p></div>
-      <RouteBand />
-    </section>
-    <PracticeLab />
-    <div class="c4-wrap home-team"><TeamLine band /></div>
-    <section class="c4-wrap home-offers" aria-labelledby="goals-h">
-      <div class="head"><h2 id="goals-h">All eight levels</h2><p>Choose a level to see its lessons and its one-time price.</p></div>
-      <ProofCounts />
-      <LevelTiles />
-      <p class="ways"><a href="/pricing/" class="c4-text-link">Compare course prices →</a><a href={HOME_SIGNUP_HREF} class="c4-text-link" data-anon-only>Create a free account →</a></p>
-      <details class="dm-catalogue"><summary>See all courses and the exam pack</summary><Offers /></details>
-    </section>
-    <section class="home-close" aria-labelledby="close-h" data-home-close>
-      <div class="c4-wrap">
-        <img src="/art/a11/otter-satisfied-512.webp" width="512" height="512" alt="" loading="lazy" decoding="async" />
-        <div>
-          <h2 id="close-h">Take the next step:<br /><span class="c4-underline">Start with lesson 1.</span></h2>
-          <p class="c4-promise-line"><strong>{PROMISE_LINE}</strong> {PROMISE_REASON}</p>
-          <p class="ways"><a href="/course/a1.1/l/1" class="c4-button" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="home_close">Try lesson 1 free <span aria-hidden="true">→</span></a><a href="/courses/" class="c4-text-link">See all courses →</a></p>
+
+    <Levels />
+    <div class="bremen-wrap bremen-resources">
+      <div class="resource-links">
+        <a href="/library/" class="c4-text-link">Browse free practice</a>
+        <a href="/listening/" class="c4-text-link" data-anon-only>Try listening</a>
+        <a href="#practice-lab" class="c4-text-link">See AI Practice examples</a>
+      </div>
+      <details class="bremen-writing">
+        <summary>Practise writing three answers</summary>
+        <FirstStop />
+      </details>
+      <FreeLibrary />
+      <HomeDoors />
+    </div>
+
+    <div class="bremen-wrap bremen-more">
+      <details class="dm-catalogue">
+        <summary id="goals-h">See all courses and the exam pack</summary>
+        <ProofCounts />
+        <RouteBand />
+        <Offers />
+      </details>
+      <div class="more-actions"><a href="/pricing/" class="c4-text-link">Compare course prices →</a><a href={HOME_SIGNUP_HREF} class="c4-text-link" data-anon-only>Create a free account →</a></div>
+      <PracticeLab />
+      <TeamLine band />
+    </div>
+    <section class="bremen-close" aria-labelledby="close-h" data-home-close>
+      <div class="bremen-wrap">
+        <h2 id="close-h">Start with lesson 1.</h2>
+        <p><strong>{PROMISE_LINE}</strong> {PROMISE_REASON}</p>
+        <div class="more-actions">
+          <a href="/course/a1.1/l/1" class="c4-button" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="home_close">Try lesson 1 free <span aria-hidden="true">→</span></a>
+          <a href="/courses/" class="c4-text-link">See all courses →</a>
         </div>
       </div>
     </section>
     <CourseCheckout />
   </div>
 </Layout>
-
-<style>
-.home-intro { background:color-mix(in srgb,theme('colors.accent.aprikose.wash') 28%,theme('colors.white')); }
-.c4-home .c4-home-copy h1 {font-family:theme('fontFamily.body');font-weight:900;color:theme('colors.siegel.deep')}
-.c4-home .c4-home-copy h1::after {content:'';display:block;width:3.8rem;height:.27rem;border-radius:1rem;background:theme('colors.coral');margin-top:.85rem}
-.c4-home-copy .c4-eyebrow {display:inline-flex;align-items:center;background:theme('colors.siegel.wash');color:theme('colors.siegel.deep');border-radius:2rem;padding:.4rem .9rem;line-height:1.6;margin-bottom:.9rem}
-.c4-home .journey-actions .c4-button {min-height:3.25rem;border-radius:.85rem;gap:.6rem;padding-inline:1.2rem}
-.c4-home .shortcuts a {min-height:44px;display:inline-flex;align-items:center;gap:.4rem;}
-.c4-home .shortcuts a[data-auth-only] {text-decoration:none;color:theme('colors.white')}
-.home-intro .c4-home-art {border:1px solid theme('colors.rule');border-bottom:0}
-.c4-home :global(.c4-exercise) {border:1px solid theme('colors.rule');border-top:0}
-.c4-home :global(.c4-exercise h2) {font:800 1.4rem/1.3 theme('fontFamily.body');color:theme('colors.siegel.deep')}
-
-.c4-home .c4-home-hero { display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:0 5%;align-items:center;min-height:0;padding-block:2.5rem;width:min(100% - 5rem,75rem); }
-.c4-home .c4-home-copy {grid-row:1/3; align-self:center;padding:0;}
-.c4-home .c4-home-copy h1 {font-size:clamp(2.25rem,3.7vw,3.48rem);line-height:1.09;max-width:100%}
-.c4-home .c4-home-copy > p {margin:1.35rem 0 1.6rem;line-height:1.6;font-size:1.1rem}
-.c4-home .c4-home-art {position:relative;inset:auto;grid-column:2;grid-row:1;width:100%;height:clamp(150px,16vw,225px);align-self:end;border-radius:1.25rem 1.25rem 0 0;overflow:hidden}
-.c4-home .c4-home-art::after {display:none}
-.c4-home-art :global(img) {object-position:center 57%}
-.c4-home :global(.c4-exercise) {grid-column:2;grid-row:2;position:relative;inset:auto;align-self:start;width:100%;box-shadow:none;border-radius:0 0 1.25rem 1.25rem;padding:1.1rem 1.4rem}
-.c4-home :global(.c4-exercise h2 br),.c4-home :global(.c4-exercise header p),.c4-home :global(.fs-item > p:first-child),.c4-home :global(.fs-nav[hidden]) {display:none}
-.c4-home :global(.c4-exercise-question) {font-size:.95rem}
-.c4-home :global(.fs-answer summary) {font-size:.9rem}
-.c4-home :global(.fs-input) {min-height:44px}
-.c4-home .dm-level{margin-inline-start:1.3rem}
-/* Ana, whose sentence the visitor completes, sits on the edge between the picture and the task. */
-.c4-home :global(.c4-exercise header) {position:relative;padding-inline-end:5.5rem}
-.c4-home :global(.fs-ana) {position:absolute;inset-inline-end:0;top:-3.1rem;width:5rem;height:5rem;border:4px solid theme('colors.white');border-radius:50%}
-/* Three moments of a day in Germany, as pictures. */
-.home-scenes {padding-block:1.25rem 2.25rem}
-.home-scenes ul {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem;margin-top:1.35rem;padding:0;list-style:none}
-.home-scenes article {display:flex;flex-direction:column;height:100%}
-.home-scenes :global(img) {width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:1.25rem}
-.home-scenes article > div {display:flex;flex-direction:column;flex:1;padding-top:.9rem}
-.home-scenes h3 {font-size:1.35rem;line-height:1.2}
-.home-scenes article p {margin-top:.45rem;color:theme('colors.graphite')}
-.home-scenes a {margin-top:auto;padding-top:.35rem;min-height:44px}
-/* Two of our pictures fade out at the rim: shown a little larger, their edge is as clean as the others'. */
-.home-scenes :global(img[src*='scene-cafe']) {clip-path:inset(4% round 1rem);scale:1.087}
-.c4-home :global(.c4-home-path) {padding-bottom:2.25rem}
-.home-team {padding-block:2.25rem 0}
-.home-offers {padding-block:2.25rem}
-.home-offers .head {display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem 1.5rem;margin-bottom:1.5rem}
-.home-offers .head p {color:theme('colors.graphite')}
-.ways {display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 2rem}
-.dm-catalogue {border-block:1px solid theme('colors.rule');margin-top:1rem}
-.dm-catalogue summary {cursor:pointer;font-weight:700;padding:1.15rem 0;color:theme('colors.siegel.DEFAULT')}
-.home-close {background:theme('colors.siegel.wash');margin-bottom:-1rem;padding-block:clamp(1.75rem,4vw,3rem) 0}
-.home-close .c4-wrap {display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);gap:clamp(1.5rem,5vw,4.5rem);align-items:center}
-.home-close img {align-self:end;width:100%;height:auto}
-.home-close .c4-wrap > div {padding-bottom:clamp(1.75rem,4vw,3rem)}
-.home-close .c4-promise-line {max-width:42rem;margin-block:1.1rem 1.35rem;color:theme('colors.graphite')}
-.home-close .c4-promise-line strong {color:theme('colors.ink')}
-.journey-actions,.shortcuts{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1.3rem}
-.shortcuts{margin-top:.65rem}
-.shortcuts a{font-weight:800;font-size:.96rem;color:theme('colors.siegel.DEFAULT');text-decoration:underline;text-underline-offset:.26em}
-:global(html[dir=rtl]) .c4-home .c4-home-hero{direction:rtl}
-:global(html[dir=rtl]) .c4-home .c4-home-copy{padding-right:0}
-:global(html[dir=rtl]) .c4-home .c4-home-copy h1{line-height:1.44}
-.c4-home .c4-home-copy h1{text-wrap:balance}
-.c4-home .c4-home-copy .dm-level{margin-inline-start:0;padding:.45rem .95rem;background:theme('colors.siegel.wash');border-radius:2rem;font-weight:900;text-decoration:none;border:1px solid currentColor}
-@media(max-width:800px){
- .c4-home .c4-home-hero{grid-template-columns:1fr;grid-template-rows:auto auto auto;width:calc(100% - 2rem);padding-block:1.4rem .25rem}
- .c4-home .c4-home-copy{grid-column:1;grid-row:1;padding-bottom:1.2rem}
- .c4-home .c4-home-art{grid-column:1;grid-row:2;height:clamp(120px,34vw,200px)}
- .c4-home :global(.c4-exercise){grid-column:1;grid-row:3;padding:.8rem 1rem}
- .c4-home .c4-home-copy > p {margin:1rem 0;font-size:1rem}
- .c4-home :global(.fs-ana) {top:-2.4rem;width:4.25rem;height:4.25rem}
- .c4-home .dm-level{margin-inline-start:.65rem;font-size:.88rem}
- .c4-home .dm-level{font-size:.88rem}
- .c4-home .c4-home-copy h1{font-size:clamp(1.85rem,8vw,2.45rem)}
- .journey-actions,.shortcuts{gap:.5rem .9rem}
- .shortcuts{padding-top:0;margin-top:.45rem;column-gap:1.1rem;row-gap:0}
- .c4-home .journey-actions {display:grid;grid-template-columns:auto auto;gap:.5rem;justify-content:start}
- .c4-home .journey-actions .c4-button {padding-inline:.65rem;font-size:.9rem;line-height:1.35;gap:.35rem}
- .c4-home .journey-actions :global(svg) {flex:none;width:1rem}
- .c4-home .c4-home-copy .c4-eyebrow {margin-bottom:.65rem;font-size:.78rem}
- .shortcuts a{font-size:.89rem}
- .c4-home .c4-home-copy .c4-button{padding-inline:1rem}
- .home-scenes {padding-block:.75rem 1.5rem}
- .home-scenes ul {grid-template-columns:minmax(0,1fr);gap:1.1rem;margin-top:1rem}
- .home-scenes article {display:grid;grid-template-columns:34% minmax(0,1fr);gap:.9rem;align-items:start}
- .home-scenes :global(img) {aspect-ratio:1;border-radius:.9rem}
- .home-scenes article > div {padding-top:0}
- .home-scenes h3 {font-size:1.12rem}
- .home-scenes article p {margin-top:.3rem;font-size:.95rem;line-height:1.4}
- .home-scenes :global(img[src*='scene-cafe']) {clip-path:inset(4% round .8rem)}
- .c4-home :global(.c4-home-path) {padding-bottom:1.5rem}
- .home-team {padding-top:1.5rem}
- .home-close {margin-bottom:-.5rem}
- .home-offers {padding-block:1.5rem}
- .home-offers .head {margin-bottom:1.1rem}
- .home-close .c4-wrap {grid-template-columns:minmax(0,1fr);gap:0}
- .home-close img {grid-row:2;justify-self:center;width:9rem}
- .home-close .c4-wrap > div {padding-bottom:1rem}
-}
-</style>

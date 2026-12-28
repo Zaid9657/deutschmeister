@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageHeader, Section, Tabs, Stat, StatRow, DataTable, Pager, Badge, ErrorLine, Spinner, Footnote, NotInstrumented, KeyValues, Field, Input, Select, ReasonField, PrimaryButton, SecondaryButton, dmy, hm, num, money, pct } from '../../components/admin/adminUi.jsx';
+import CampaignTools from '../../components/admin/CampaignTools.jsx';
 import { DailyBars } from '../../components/admin/charts.jsx';
 import { useAdminData, useAdminMutation } from '../../components/admin/useAdminData.js';
 import { useAdminSession } from '../../components/admin/AdminSessionContext.jsx';
@@ -116,6 +117,7 @@ export default function MarketingPage() {
       {error ? <ErrorLine>{error}</ErrorLine> : null}
       {data && tab === 'overview' ? (
         <>
+          <CampaignTools />
           <Section title="Kanalzuordnung: Registrierungen nach Quelle" note={`${num(data.attribution.capturedUsers)} von ${num(data.attribution.totalUsers)} Nutzern haben eine erfasste Quelle. ${data.attribution.definition}`}>
             <KeyValues items={Object.entries(data.attribution.bySource || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, num(v)])} />
           </Section>

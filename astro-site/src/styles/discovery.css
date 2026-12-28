@@ -1,0 +1,126 @@
+/* Bremen typography and palette scoped to the four public decision surfaces. */
+@font-face { font-family:'DM Sans'; src:url('/bremen/fonts/dm-sans-latin.woff2') format('woff2'); font-weight:100 1000; font-display:swap }
+@font-face { font-family:'Alexandria'; src:url('/bremen/fonts/alexandria-arabic.woff2') format('woff2'); font-weight:100 900; font-display:swap }
+body:has([data-discovery]){background:var(--bremen-cream)}
+html body:has([data-discovery]) :is(.c4-wrap,.c4-site-nav,.c4-site-footer,h1,h2,h3,h4,p,span,strong,button,summary,a,li,input),html body .jd,html body .jd :is(span,p,small,strong,button,bdi,input,a,summary) {font-family:var(--bremen-font);letter-spacing:normal}
+body:has([data-discovery]) .c4-wrap {width:min(72rem,100% - 3rem)}
+body:has([data-discovery]) .c4-wrap :is(h1,h2,h3) {line-height:1.35;color:var(--bremen-deep)}
+html body .jd {position:relative;color:var(--bremen-text);font-size:1rem;text-align:start;line-height:1.65;min-width:0}
+html body .jd :is(button,a,summary){min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;line-height:1.55;font-weight:650;font-size:.88rem;text-decoration:none}
+html body .jd [hidden],html body .jd[hidden],html body .goal-picker [hidden] {display:none!important}
+html body .jd :is(p,strong,small) {margin:0;line-height:1.65}
+html body .jd small, html body .jd .jd-note{display:block;color:var(--bremen-muted);font-size:.82rem}
+.jd-note:empty,.jd:empty,.jd-after:empty,.jd-terms:empty{display:none!important}
+.jd-flex,.jd-search,html body .jd-return {display:flex;align-items:center;gap:.45rem 1rem;flex-wrap:wrap}
+html body .jd-return {justify-content:center;background:var(--bremen-mint);padding:.25rem .75rem;gap:.15rem 1rem;border-block:1px solid var(--bremen-rule)}
+.jd [dir=ltr]{unicode-bidi:isolate}
+html body .jd .jd-title{color:var(--bremen-deep);display:block;font-size:clamp(1.35rem,2.4vw,2rem);font-weight:760;line-height:1.4}
+.jd-tag {font-size:.84rem;color:var(--bremen-action);font-weight:720}
+html body .jd :is(.jd-primary,.jd-soft,.jd-chip,.jd-option){border-radius:.85rem;padding:.62rem 1.2rem;border:1px solid var(--bremen-rule);background:theme('colors.white');color:var(--bremen-deep)}
+html body .jd .jd-primary,html body .jd .jd-chip[aria-pressed=true]{background:var(--bremen-action);border-color:var(--bremen-action);color:theme('colors.white')}
+html body .jd .jd-chip{padding:.52rem .96rem;border-radius:4rem;font-size:.85rem}
+html body .jd .jd-soft {background:var(--bremen-mint);color:var(--bremen-action)}
+html body .jd .jd-link,html body .jd summary {color:var(--bremen-action);text-decoration:underline;text-underline-offset:.25rem}
+.jd > .jd-flex:first-child {gap:.5rem}
+.jd-offer,.jd-suggestion {display:grid;grid-template-columns:45% minmax(0,1fr);align-items:stretch;margin:1.2rem auto 1.6rem;border-radius:1.5rem;overflow:hidden;background:theme('colors.white');border:1px solid var(--bremen-rule)}
+.jd-suggestion > img,.jd-feature img,.jd[data-discovery=example] img{width:100%;height:100%;object-fit:cover;min-height:0;object-position:center 40%}
+.jd-suggestion>img {max-height:24rem}
+.jd-info,.jd-quote-text {display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:.62rem;padding:clamp(1.15rem,3vw,2.5rem)}
+.jd-quote{display:flex;flex-direction:column;gap:.35rem;direction:ltr;align-items:flex-start;width:100%;padding-block:.3rem}
+.jd-quote bdi{background:var(--bremen-cream);border-radius:.8rem .8rem .8rem .2rem;padding:.48rem .94rem;font-weight:600}
+.jd-quote bdi+bdi{background:var(--bremen-mint);color:var(--bremen-action);align-self:flex-end;border-radius:.8rem .8rem .2rem .8rem}
+.jd-search {padding-block:1rem;border-block:1px solid var(--bremen-rule)}
+.jd-search input {width:100%;flex:1 1 17rem;background:theme('colors.white');border:1px solid var(--bremen-rule);border-radius:.9rem;min-height:48px;padding:.7rem 1.05rem}
+html body .jd-search .jd-flex{gap:.4rem}
+html body .directory:has(.jd-suggestion) [data-c4-route]{display:none}
+html body .directory:has(.jd-suggestion) .guide{flex-direction:column;align-items:start;padding:.8rem}
+.directory .guide img {width:100%;aspect-ratio:1.9;object-fit:cover;border-radius:.65rem;object-position:center 40%}
+html body .directory .guide strong small {display:block;margin:.42rem 0 0;color:var(--bremen-muted);font-size:.92rem;font-weight:500;line-height:1.4}
+.directory:has(.jd-suggestion) .guide span {display:none}
+.jd-feature {display:flex;flex-direction:column;justify-content:center;background:var(--bremen-mint)}
+.jd-feature img{height:auto;max-height:25rem;flex:1}
+.jd-feature .jd-quote {padding:1.5rem}
+.jd-feature .jd-quote bdi+bdi {background:theme('colors.white')}
+.jd-price{display:flex;gap:.9rem;align-items:center;flex-wrap:wrap}
+.jd-price>bdi{font-size:2.7rem;color:var(--bremen-action);font-weight:750;line-height:1.25}
+.jd-terms{padding:.75rem 1rem;border-inline-start:3px solid var(--bremen-line);background:var(--bremen-cream);font-size:.9rem}
+.jd-caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#main [data-launch-hint] { display:block; font-size:.84rem; line-height:1.55; margin-block-start:.35rem; color:var(--bremen-action); font-weight:600 }
+#quote,#all-offers{scroll-margin-block-start:6rem}
+html body:has([data-discovery=price]) .pricing-intro {padding-block:1.6rem 1rem}
+html body:has([data-discovery=price]) .pricing-intro h1{font-size:clamp(1.55rem,3vw,2.45rem)}
+html body:has([data-discovery=price]) .pricing-intro p {line-height:1.65;margin-top:.5rem;font-size:.94rem;max-width:none}
+html body .course-page .c4-level-hero:has(.jd-practice){display:grid;grid-template-columns:1fr 1.12fr .85fr;align-items:center;gap:1.45rem;padding-block:2rem;width:min(78rem,100% - 3rem)}
+.c4-level-hero:has(.jd-practice)::after,.c4-level-hero:has(.jd-practice)>img{display:none}
+html body .course-page .c4-level-hero:has(.jd-practice)>:is(.c4-level-copy,.c4-level-price){grid-column:auto;width:100%;min-width:0;padding:0;max-width:none}
+html body .course-page .c4-level-hero:has(.jd-practice) .c4-level-copy h1{font-size:clamp(1.6rem,2.45vw,2.52rem);line-height:1.45}
+html body .course-page .c4-level-hero:has(.jd-practice)> .c4-level-price,.jd[data-discovery=example]{background:theme('colors.white');padding:1.15rem;border-radius:1.25rem;border:1px solid var(--bremen-rule);box-shadow:none}
+html body .jd[data-discovery=example]{padding:0;overflow:hidden}
+html body .jd[data-discovery=example] img{height:auto;max-height:14rem;object-fit:cover;aspect-ratio:1.75}
+.jd-practice{padding:1.15rem;display:grid;gap:.48rem}
+.jd-practice strong {text-align:left;font-size:1.17rem}
+.jd-answers{display:grid;gap:.55rem}
+html body .jd .jd-option{justify-content:flex-start;direction:ltr;text-align:left;font-weight:520;font-size:1rem;padding:.6rem .8rem}
+html body .jd .jd-option:disabled{cursor:default}
+html body .jd .jd-right{background:var(--bremen-mint);border-color:var(--bremen-action);color:var(--bremen-action)}
+html body .jd .jd-wrong{border-color:var(--bremen-line)}
+.jd-lines{display:block;white-space:pre-line;text-align:left}
+.jd-gift{margin-top:.45rem}
+.jd-help {width:min(94vw,30rem);margin:auto;border-radius:1.25rem;border:1px solid var(--bremen-rule);padding:1.55rem;color:var(--bremen-deep);background:theme('colors.white')}
+.jd-help::backdrop{background:color-mix(in srgb,var(--bremen-deep) 46%,transparent)}
+.jd-help .jd-flex{justify-content:space-between}
+html body .jd .jd-help summary{display:flex;justify-content:space-between;text-decoration:none;min-height:54px}
+.jd-help summary:after{content:'+'}
+.jd-help [open] summary:after{content:'−'}
+.jd-help details{border-top:1px solid var(--bremen-rule);margin-block:.45rem}
+@media (hover:hover) and (pointer:fine){html body .jd :is(.jd-chip,.jd-soft,.jd-option):not(:disabled):hover{border-color:var(--bremen-action)}html body .jd .jd-primary:hover{background:var(--bremen-deep)}}
+@media(max-width:1050px){
+  html body .course-page .c4-level-hero:has(.jd-practice){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  html body .course-page .c4-level-hero:has(.jd-practice)> .c4-level-price{grid-column:1/-1}
+}
+@media(max-width:730px){
+  body:has([data-discovery]) .c4-wrap,html body .course-page .c4-level-hero:has(.jd-practice){width:calc(100% - 2rem)}
+  html body .course-page .c4-level-hero:has(.jd-practice){grid-template-columns:minmax(0,1fr);padding-block:1.1rem 1.4rem;gap:1rem}
+  .jd-suggestion,.jd-offer{grid-template-columns:minmax(0,1fr);margin-block:.8rem 1rem}
+  html body .jd-suggestion>img,html body .jd-feature img{height:auto;width:100%;aspect-ratio:1.95;max-height:14rem}
+  html body .jd-feature .jd-quote{display:none}
+  .jd> .jd-flex:first-child {flex-wrap:nowrap;overflow-x:auto;padding:.22rem .2rem;scrollbar-width:thin}
+  .jd> .jd-flex:first-child .jd-chip {flex-shrink:0;min-width:3.3rem}
+  html body .jd .jd-chip {padding:.45rem .8rem}
+  html body .jd-search .jd-flex{gap:.3rem}
+  html body .jd-search .jd-chip{padding:.35rem .62rem}
+  html body .jd-return{font-size:.82rem;column-gap:.7rem}
+  html body .jd-return a,html body .jd-return button{font-size:.77rem}
+}
+
+html body .jd-more{line-height:1.75;color:var(--bremen-muted);font-size:.94rem;display:grid;gap:.45rem}
+html body:has([data-discovery]) .c4-level-price .course-facts{line-height:1.7;font-size:.81rem;font-weight:550;margin-top:.7rem}
+html body .course-page .c4-level-hero:has(.jd-practice){border:none}
+html body .course-page .c4-level-hero:has(.jd-practice) .c4-level-copy h1{line-height:1.3}
+@media(max-width:730px){
+  html body .course-page .c4-level-hero:has(.jd-practice){padding-block-start:.8rem}
+  html body .jd[data-discovery=example] img {max-height:10rem;object-position:center 36%}
+  html body .jd-practice{padding:.8rem .9rem}
+  html body:has([data-discovery=price]) .pricing-intro {padding-block:1rem .5rem}
+  html body:has([data-discovery=price]) .pricing-intro h1{font-size:1.75rem}
+}
+html body .jd-gift .jd-help{max-height:88dvh;overflow:auto}
+html body .jd-gift input{display:block;width:100%;padding:.55rem .8rem;min-height:44px;border:1px solid var(--bremen-rule);border-radius:.7rem;margin-block:.6rem;font:inherit}
+html body .jd-gift .jd-quote{margin:.25rem auto;line-height:1.55}
+html body .jd-gift .jd-quote bdi{font-size:.91rem}
+
+/* The phone reminder lives in the offer, in normal reading order. */
+html body .jd.jd-exit {width:min(92vw,28rem);border-radius:1.3rem;overflow:auto;background:theme('colors.white');border:1px solid var(--bremen-rule);padding:0}
+html body dialog.jd.jd-exit {position:fixed;inset:0;margin:auto;max-height:90vh}
+dialog.jd-exit::backdrop {background:color-mix(in srgb,var(--bremen-deep) 46%,transparent)}
+html body .jd.jd-exit img {display:block;width:100%;aspect-ratio:2.6;object-fit:cover;object-position:center 25%}
+html body .jd.jd-exit .jd-exit-copy {padding:.6rem 1.25rem 1rem}
+html body .jd.jd-exit .jd-flex {justify-content:space-between;color:var(--bremen-action)}
+html body .jd.jd-exit .jd-soft {font-size:1.4rem;line-height:1;width:44px;padding:0;border-radius:50%}
+html body .jd.jd-exit h2 {margin:.3rem 0;font-size:clamp(1.25rem,3vw,1.6rem)}
+html body .jd.jd-exit p {font-size:.92rem;line-height:1.7;color:var(--bremen-muted)}
+html body .jd.jd-exit :is(.jd-primary,.jd-link) {width:100%;margin-top:.55rem}
+html body aside.jd.jd-exit {width:100%;margin:.9rem 0;background:var(--bremen-mint)}
+html body aside.jd.jd-exit img {max-height:6rem}
+html body aside.jd.jd-exit + [data-save-choice] :is(button.jd-soft,small) {display:none}
+@media print {.jd-exit {display:none}}

@@ -44,7 +44,9 @@ test('The strip on the homepage shows the product; the library counts stand in t
   assert.doesNotMatch(strip, /GRAMMAR_TOPIC_COUNT|VOCAB|READING|LISTENING/, 'the free library is not the product');
   const library = read(`${C}FreeLibrary.astro`);
   for (const name of ['GRAMMAR_TOPIC_COUNT', 'READING']) assert.match(library, new RegExp(name), name);
-  assert.ok(home.indexOf('<ProofCounts />') > home.indexOf('id="goals-h"') && home.indexOf('<ProofCounts />') < home.indexOf('<LevelTiles />'));
+  assert.match(home, /<Levels \/>[\s\S]*<FreeLibrary \/>/);
+  assert.match(home, /<summary id="goals-h">[^<]+<\/summary>\s*<ProofCounts \/>\s*<RouteBand \/>\s*<Offers \/>/);
+  assert.equal(count(home, '<ProofCounts />'), 1);
 });
 
 test('The homepage ends with one main action and one quiet one; the team has a place of its own', () => {
@@ -181,9 +183,11 @@ test('The header: the library is a menu item, one main button, one language link
   assert.equal(count(layout, 'c4-language-link'), 1);
 });
 
-test('A1.1: the station scene stands beside "Transport and travel"', () => {
+test('A1.1: adult Ana and a Bremen tram stand beside "Transport and travel"', () => {
   const sales = read('astro-site/src/data/salesCurriculum.js');
-  assert.match(sales, /name: 'a11\/l10-bahnhof', alt: 'Ana, an otter, asks at the counter of a railway station'/);
+  assert.match(sales, /name: 'bremen-tram', alt: 'Ana in Bremen with a tram outside the town hall\.'/);
+  assert.doesNotMatch(sales, /an otter|a badger|a11\/l10-bahnhof/);
+  assert.ok(read(`${C}Scene.astro`).includes('/bremen/journey/0.webp'));
   assert.match(read(`${C}Scene.astro`), /a11\//);
 });
 

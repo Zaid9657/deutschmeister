@@ -88,10 +88,12 @@ const jsonLd = {
         <a class="plan-link" href="#lessons-h"><Icon name="layers" size={18} />To the course plan</a>
         <p class="course-facts">{COURSE_FACTS_EN}</p>
       </div>
+      <div class="jd" data-discovery="example" data-level={level}></div>
       <aside class="c4-level-price" aria-label="Course purchase" data-buy-start>
         <p class="c4-price" data-buyer-only><CoursePrice level={level} stacked /></p>
         <PurchaseDoor level={level} surface="level_hero" />
         <p class="c4-small c4-tax-note" data-buyer-only>{PRICE_TAX_NOTE}</p>
+        <div class="jd" data-save-choice={level} data-buyer-only></div>
         <OwnerNotes />
         <a href="/level-test/" class="c4-text-link">Check your level for free →</a>
         <ul class="c4-checks" data-buyer-only>{courseBoxLines(level).map((line) => <li>{line}</li>)}</ul>
@@ -145,10 +147,12 @@ const jsonLd = {
       <div class="c4-level-copy"><p class="c4-level-badge">German {code} · {guide.band}</p><h1 id="level-h">{isFree ? <>Your first words.<br /><span class="c4-underline">Your first conversations.</span></> : <>You can introduce yourself. Now handle<br /><span class="c4-underline">real everyday situations.</span></>}</h1><p><strong>{guide.title}.</strong> <span>{guide.copy}</span></p><FreePart level={level} surface="free_part_hero" />
         <a class="plan-link" href="#lessons-h"><Icon name="layers" size={18} />To the course plan</a>
         <p class="course-facts">{COURSE_FACTS_EN}</p></div>
+      <div class="jd" data-discovery="example" data-level={level}></div>
       <aside class="c4-level-price" aria-label="Course purchase" data-buy-start>
         <p class="c4-price" data-buyer-only><CoursePrice level={level} stacked /></p>
         <PurchaseDoor level={level} surface="level_hero" />
         <p class="c4-small c4-tax-note" data-buyer-only>{PRICE_TAX_NOTE}</p>
+        <div class="jd" data-save-choice={level} data-buyer-only></div>
         <OwnerNotes />
         <a href="/level-test/" class="c4-text-link">Check your level for free →</a>
         <ul class="c4-checks" data-buyer-only>{courseBoxLines(level).map((line) => <li>{line}</li>)}</ul>

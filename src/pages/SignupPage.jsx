@@ -32,6 +32,7 @@ import { postAuthPath } from '../lib/buyIntent';
 import { peekBuyIntent } from '../lib/buyIntent.js';
 import { PLANS, LEVEL_COURSES, courseForProduct, currentPrice, coursePriceLine, eur } from '../data/pricing.js';
 import { usePriceNow } from '../components/CoursePrice.jsx';
+import { CourseQuestions, CourseReviewStyle, CourseSummaryFrame, SaveCourseButton, useCourseChoice } from '../components/CheckoutChoice.jsx';
 import PurchaseSummary, { PurchaseNotes, RefundLink } from '../components/PurchaseSummary.jsx';
 import EmailCodeForm from '../components/EmailCodeForm.jsx';
 import useUiText from '../hooks/useUiText.js';
@@ -101,6 +102,8 @@ const SignupPage = () => {
   const [codeHere, setCodeHere] = useState(false);
   const continuesElsewhere = checkoutElsewhere && !codeHere;
   const purchase = continuesElsewhere ? null : pendingPurchase(priceNow);
+  const reviewLevel = LEVEL_COURSES[purchase?.key]?.levels[0];
+  const choice = useCourseChoice(Boolean(reviewLevel));
   const pack = packWords(purchase, lang);
   // The exam task the visitor came for: from the practice tests' door
   // (components/TaskSignupDoor.jsx) or from the panel under their letter
@@ -307,7 +310,8 @@ const SignupPage = () => {
   }
 
   return (
-    <div className="relative mx-auto flex min-h-screen max-w-6xl items-start justify-center gap-12 bg-paper px-4 pb-12 pt-20 font-body sm:px-6 sm:pt-24 lg:pt-28">
+    <div className="relative mx-auto flex min-h-screen max-w-6xl items-start justify-center gap-12 bg-paper px-4 pb-12 pt-20 font-body sm:px-6 sm:pt-24 lg:pt-28" data-course-review={reviewLevel || undefined}>
+      {reviewLevel && <CourseReviewStyle />}
       <SEO title="Create account" description="Create a free DeutschMeister account to save lesson progress and try AI Practice." path="/signup" />
       <motion.div
         initial={false}
@@ -351,7 +355,11 @@ const SignupPage = () => {
               )}
             </p>
           )}
-          {purchase && <PurchaseSummary purchase={purchase} confirming={Boolean(sentTo)} />}
+          {purchase && (
+            <CourseSummaryFrame purchase={sentTo ? null : purchase} now={priceNow} boxed>
+              <PurchaseSummary purchase={purchase} confirming={Boolean(sentTo)} />
+            </CourseSummaryFrame>
+          )}
         </div>
 
         {/* Form */}
@@ -603,6 +611,12 @@ const SignupPage = () => {
           <p className="mt-3 text-center text-xs text-graphite">
             {pack?.pay || tr(purchase ? 'Your account is free. You pay for the course at checkout.' : 'Free account · no credit card · no automatic charge when the trial ends')}
           </p>
+          {reviewLevel && (
+            <div className="mt-3 border-t border-rule pt-1">
+              <SaveCourseButton level={reviewLevel} choice={choice} />
+              <CourseQuestions level={reviewLevel} />
+            </div>
+          )}
           {purchase && <p className="text-center"><RefundLink /></p>}
 
           {/* Login link */}

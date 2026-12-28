@@ -25,6 +25,8 @@ import { localDoneIds } from '../lib/course/localProgress.js';
 import { useLessonLang } from '../lib/lesson/strings.js';
 import { useScreenTitle } from '../hooks/useScreenTitle.js';
 import LangToggle from '../components/lesson/LangToggle.jsx';
+import CourseRating from '../components/dashboard/CourseRating.jsx';
+import ExamInterest from '../components/dashboard/ExamInterest.jsx';
 
 // The end of the path: the one screen that may celebrate (design rule 2 —
 // himbeer only for a completed goal). Hands the learner to the final test if
@@ -180,6 +182,8 @@ export default function CourseCompletePage() {
         {curriculum && <div className="mt-6">
           <Link to={`/course/${level}/review`} className="font-bold text-siegel hover:text-siegel-deep">{de ? 'Gelerntes wiederholen' : 'Review what you have learned'} →</Link>
         </div>}
+        {user && loaded && complete && <CourseRating key={level} level={level} courseDone={complete} />}
+        {user && loaded && complete && level === 'a1.2' && <ExamInterest level={level} complete={complete} />}
         <Reveal delay={120} className="mt-6">
           <Card className="p-5" data-next-step={step?.kind || 'loading'}>
             {step?.kind === 'draft' ? (

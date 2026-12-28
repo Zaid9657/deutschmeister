@@ -64,6 +64,8 @@ async function open({ buy = KEY, state = null, lang = 'en', opened = false } = {
     '../data/pricing.js': pricing, '../data/marketing.js': marketing,
     '../lib/purchaseStory.js': { purchaseStory },
     '../data/curricula/index.js': { curriculumFor: () => null },
+    '../components/CheckoutChoice.jsx': { CourseQuestions: none, CourseReviewStyle: none, CourseSummaryFrame: ({ children }) => children, SaveCourseButton: none, SavedCourseOffer: none, useCourseChoice: () => ({}) },
+    '../hooks/useUiText.js': { default: () => ({ lang, say: (en, de) => lang === 'de' ? de : en }) },
     '../components/CoursePrice.jsx': { default: none, usePriceNow: () => new Date('2026-12-25') },
     '../components/ui/Button.jsx': { default: 'Button' }, '../components/CouponField.jsx': { default: none }, '../components/ReportProblemLink.jsx': { default: none },
     '../components/ui/Card.jsx': { default: 'Card' }, '../components/ui/Chip.jsx': { default: 'Chip' }, '../components/ui/Reveal.jsx': { default: 'Reveal' },

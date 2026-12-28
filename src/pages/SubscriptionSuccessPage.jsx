@@ -10,7 +10,9 @@ import confettiBurst from '../lib/confetti.js';
 import { consumeCheckoutSuccess } from '../lib/funnelTracking';
 import { forgetOpenPurchase } from '../lib/openPurchase.js';
 import { courseHomeFor } from '../lib/courseEntry.js';
-import { ALL_LEVELS, COURSE_PRO_DAYS, courseForProduct, ownedPurchases } from '../data/pricing.js';
+import { sayIn, uiLanguage } from '../lib/uiLanguage.js';
+import { ALL_LEVELS, COURSE_PRO_DAYS, courseForProduct, isProductOnSale, ownedPurchases, ownsProduct, productKeyForLevel } from '../data/pricing.js';
+import { levelToSlug } from '../data/courseContents.js';
 import { checkoutEntitlementConfirmed, checkoutProductKey, hasRecurringBilling, isRecurringProduct } from '../lib/checkoutAccess.js';
 import { safeGetJSON, safeRemove } from '../utils/safeStorage';
 
@@ -75,8 +77,10 @@ const formatDate = (iso) => {
 
 const SubscriptionSuccessPage = () => {
   const navigate = useNavigate();
-  const { refreshSubscription, verifySubscription, hasActiveSubscription, hasLevelAccess, purchases, subscription } = useSubscription();
+  const { refreshSubscription, verifySubscription, hasActiveSubscription, hasLevelAccess, hasFullCourse,
+    accountVerified, billingVerified, courseSeat, loading: accessLoading, purchases, subscription } = useSubscription();
   const [polling, setPolling] = useState(true);
+  const [skipped, setSkipped] = useState(false);
   const [pendingProduct] = useState(() => checkoutProductKey(safeGetJSON('dm_checkout_pending', null, { session: true })?.plan));
   const celebratedRef = useRef(false);
   // verify-subscription replays a missed subscription event; it cannot recover
@@ -133,6 +137,19 @@ const SubscriptionSuccessPage = () => {
   const startHref = editionHome || courseBought?.home || (courseBought
     ? (courseHome === `/course/${firstLevel}` ? courseHome : `/level/${firstLevel}`)
     : telcBought ? '/telc-b1-kurs' : '/dashboard');
+  const lang = uiLanguage(typeof document === 'undefined' ? 'en' : document.documentElement.lang);
+  const say = sayIn(lang);
+  const code = firstLevel?.toUpperCase();
+  const openLabel = code ? say(`Open ${code}`, `${code} öffnen`, `افتح ${code}`)
+    : courseBought ? say('Open the exam plan', 'Prüfungsplan öffnen', 'افتح خطة الامتحان')
+    : telcBought ? say('Open the plan', 'Plan öffnen', 'افتح الخطة')
+    : say('Start learning', 'Jetzt lernen', 'ابدأ التعلّم');
+  const destination = lang === 'ar' ? startHref + (startHref.includes('?') ? '&' : '?') + 'ui=ar' : startHref;
+  const nextKey = productKeyForLevel('a1.2');
+  const showNext = !skipped && verified && !previousAccess && !accessLoading && !courseSeat
+    && accountVerified === true && billingVerified === true
+    && justBought?.product_key === productKeyForLevel('a1.1') && justBought.status === 'active'
+    && hasFullCourse('a1.1') && !hasFullCourse('a1.2') && !ownsProduct(nextKey, purchases) && isProductOnSale(nextKey);
 
   useEffect(() => {
     if (verified) setPolling(false);
@@ -229,7 +246,7 @@ const SubscriptionSuccessPage = () => {
               If you see an unexpected charge, contact support before paying again.
             </p>
             <div className="mt-6 flex flex-col items-start gap-4">
-              <Button to={startHref}>Open learning material <ArrowRight size={18} aria-hidden="true" /></Button>
+              <Button to={destination}>{openLabel}<ArrowRight size={18} aria-hidden="true" /></Button>
               <ReportProblemLink topic="payment" newTab />
             </div>
           </Card>
@@ -239,6 +256,17 @@ const SubscriptionSuccessPage = () => {
             <h1 className="mt-3 font-sign text-[clamp(2.25rem,8vw,3.5rem)] font-extrabold leading-[0.95] [font-stretch:78%]">
               {heading}
             </h1>
+            {/* An already-started course may have a saved place, even on a new purchase. */}
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              <Button variant="linie" size="lg" to={destination}>
+                {openLabel}<ArrowRight className="h-5 w-5" aria-hidden="true" />
+              </Button>
+              <p className="min-w-0 flex-[1_1_15rem] text-sm text-nacht-muted">{say(
+                'Your place is saved after every finished step, on any device you sign in on.',
+                'Nach jedem abgeschlossenen Schritt wird Ihr Stand in Ihrem Konto gespeichert.',
+                'بنحفظ تقدّمك بعد كل خطوة بتكمّلها، وبتقدر ترجع إلها من أي جهاز بنفس الحساب.'
+              )}</p>
+            </div>
 
             {/* The ticket: what was bought, what it carries, until when. */}
             <div className="mt-8 grid overflow-hidden rounded-xl border border-rule bg-white text-ink sm:grid-cols-[11rem_1fr]">
@@ -246,7 +274,7 @@ const SubscriptionSuccessPage = () => {
                 <p className="text-[0.8125rem] font-extrabold">
                   {courseBought || telcBought ? 'Einzelfahrschein' : 'AI Practice'}
                 </p>
-                <p className="font-sign text-[2.75rem] font-extrabold leading-none [font-stretch:75%]">
+                <p className="font-sign text-[2.75rem] font-extrabold leading-none [font-stretch:75%] [overflow-wrap:anywhere]">
                   {courseBought ? courseBought.code : telcBought ? 'telc B1' : 'AI Practice'}
                 </p>
                 {stopIndex >= 0 && (
@@ -287,17 +315,27 @@ const SubscriptionSuccessPage = () => {
               </div>
             </div>
 
-            {/* The one `celebrate` moment is the confetti; the door is the line's key. */}
-            <div className="mt-8 flex flex-col items-start gap-4">
-              <Button variant="linie" size="lg" to={startHref}>
-                {courseBought ? (firstLevel ? `Start ${firstLevel.toUpperCase()} — day 1` : 'Open the exam plan') : telcBought ? 'Open the plan' : 'Start learning'}
-                <ArrowRight className="h-5 w-5" aria-hidden="true" />
-              </Button>
-              <p className="text-[0.875rem] text-nacht-muted">Your place is saved after every finished step, on any device you sign in on.</p>
+            <div className="mt-5 flex flex-col items-start gap-4">
               {/* On nacht the link takes the line's colour (siegel teal is ~3:1 here). */}
               <span className="[&_a]:!text-siegel-deep [&_a:hover]:!text-siegel">
                 <ReportProblemLink topic="payment" />
               </span>
+              {showNext && <aside data-next-after-purchase className="w-full border-t border-rule pt-4 text-sm" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+                <p className="text-nacht-muted">{say(
+                  'Curious about A1.2? It’s a separate course you can explore later.',
+                  'Was kommt in A1.2? Diesen separaten Kurs können Sie sich auch später ansehen.',
+                  'حابّ تعرف شو بتتعلّم في A1.2؟ هاي دورة منفصلة، وبتقدر تشوفها لاحقًا.'
+                )}</p>
+                <div className="flex flex-wrap gap-x-6">
+                  <a href={(lang === 'ar' ? '/ar' : '') + '/courses/' + levelToSlug('a1.2') + '/'}
+                    className="inline-flex min-h-11 items-center font-bold text-siegel-deep underline underline-offset-4">
+                    {say('Explore A1.2', 'A1.2 ansehen', 'شوف تفاصيل A1.2')}
+                  </a>
+                  <button type="button" className="min-h-11 font-bold text-graphite hover:underline" onClick={() => setSkipped(true)}>
+                    {say('Skip', 'Überspringen', 'تخطَّ')}
+                  </button>
+                </div>
+              </aside>}
             </div>
           </>
         ) : (

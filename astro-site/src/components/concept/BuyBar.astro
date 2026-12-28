@@ -17,23 +17,34 @@ const course = levelCoursesWithVariants().find((c) => c.levels.includes(level));
 </aside>}
 
 <script>
+  import { offerBetween, readyOffer } from '../../lib/courseOfferState.js';
   const bar = document.querySelector<HTMLElement>('[data-buy-bar]');
   const start = document.querySelector<HTMLElement>('[data-buy-start]');
   const close = document.querySelector<HTMLElement>('[data-buy-close]');
-  if (bar && start && close && 'IntersectionObserver' in window) {
-    const seen = new Map<Element, IntersectionObserverEntry>();
+  if (bar && start && close) {
+    const phone = matchMedia('(max-width: 800px)');
+    let frame = 0;
     const update = () => {
-      const [top, end] = [seen.get(start), seen.get(close)];
-      if (!top || !end) return;
-      const between = top.boundingClientRect.bottom < top.rootBounds!.top + 1 && !end.isIntersecting && end.boundingClientRect.top > 0;
-      const buyable = Boolean(bar.querySelector('[data-course-variant]')) && !document.querySelector('[data-course-return-bar]');
-      bar.toggleAttribute('data-open', between && buyable);
-      document.documentElement.classList.toggle('buy-bar-open', between && buyable);
+      frame = 0;
+      const buyable = phone.matches && !document.querySelector('[data-course-return-bar]')
+        && !document.querySelector('dialog[open], [data-course-exit], [data-discovery=example] .jd-wrong')
+        && bar.querySelector('button[data-course-variant]:enabled:not([aria-busy="true"])')
+        && !bar.querySelector('[data-price-fallback]') && readyOffer(start);
+      const visible = Boolean(buyable && offerBetween(start.getBoundingClientRect(), close.getBoundingClientRect(), innerHeight));
+      bar.toggleAttribute('data-open', visible);
+      document.documentElement.classList.toggle('buy-bar-open', visible);
     };
-    // The site's header covers the first 64 pixels.
-    const watch = new IntersectionObserver((entries) => { for (const entry of entries) seen.set(entry.target, entry); update(); }, { rootMargin: '-64px 0px 0px' });
-    watch.observe(start);
-    watch.observe(close);
+    // Read both live rectangles together. An intersection alone can miss a
+    // jump from above to below the closing panel or a later ownership change.
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('pageshow', schedule);
+    new MutationObserver(schedule).observe(document.body, {
+      subtree: true, childList: true, attributes: true,
+      attributeFilter: ['class','open','disabled','hidden','aria-busy','aria-hidden','aria-disabled','inert','data-course-variant'],
+    });
+    schedule();
   }
 </script>
 
@@ -57,6 +68,13 @@ const course = levelCoursesWithVariants().find((c) => c.levels.includes(level));
   p { display: flex; align-items: baseline; gap: .45rem; font-size: 1.15rem; font-weight: 800; line-height: 1.2; white-space: nowrap; }
   b { color: theme('colors.siegel.DEFAULT'); }
   .buy-bar :global(.c4-button) { min-height: 46px; padding-inline: 1.1rem; gap: .5rem; font-size: 1rem; white-space: nowrap; }
+  @media (max-width: 800px) {
+    .buy-bar { gap: .6rem; padding-inline: clamp(.65rem, 3.5vw, 1rem); }
+    .buy-bar :global([data-course-door]) { flex: 1; min-width: 0; max-width: 61%; }
+    .buy-bar :global(.c4-button) { width: 100%; margin: 0; font-size: .875rem; line-height: 1.35; padding: .5rem .55rem; white-space: normal; }
+    .buy-bar b { font-size: .95rem; }
+    .buy-bar :global([data-price-layout=amount]) { font-size: 1.35rem; direction: ltr; unicode-bidi: isolate; }
+  }
   @media (prefers-reduced-motion: reduce) { .buy-bar { transition: none; } }
   @media print { .buy-bar { display: none; } }
 </style>

@@ -4,6 +4,7 @@ import { fontPreloads, color, nacht, linie } from '../data/design-tokens.js';
 import Showtime from '../components/Showtime.astro';
 import Motion from '../components/concept/Motion.astro';
 import '../styles/concept4.css';
+import Journey from '../components/bremen/Journey.astro';
 import { onsiteHref, surfaceForPath } from '../lib/onsiteLinks.js';
 import { STATIONS, FREE_COURSE_HREF } from '../data/offers.js';
 import { courseNames } from '../../../src/data/courseNames.js';
@@ -230,6 +231,7 @@ const authAttrs = (item) =>
     <!-- Page content -->
     <main id="main" class="pt-[calc(4rem+env(safe-area-inset-top))]">
       <Step1Welcome lang={lang} />
+      {(/^(?:\/|\/courses\/(?:[ab][12]-[12]\/)?|\/pricing\/)$/.test(Astro.url.pathname)) && <Journey />}
       <slot />
     </main>
 

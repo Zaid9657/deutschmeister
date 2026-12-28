@@ -10,4 +10,4 @@ const pass = name === 'offer-pass';
 const width = wide ? 1168 : route || pass ? 1344 : 1024;
 const height = wide ? 880 : route || pass ? 576 : name.startsWith('cando') ? 1024 : 688;
 ---
-<img class={className} src={`${file}-800.webp`} srcset={`${file}-800.webp 800w, ${file}-${width}.webp ${width}w`} sizes={sizes} width={width} height={height} alt={alt} loading={hero ? 'eager' : 'lazy'} decoding="async" fetchpriority={hero ? 'high' : undefined} />
+{name === 'bremen-tram' ? <img class={className} src="/bremen/journey/0.webp" width="872" height="581" alt={alt} loading="lazy" decoding="async" /> : <img class={className} src={`${file}-800.webp`} srcset={`${file}-800.webp 800w, ${file}-${width}.webp ${width}w`} sizes={sizes} width={width} height={height} alt={alt} loading={hero ? 'eager' : 'lazy'} decoding="async" fetchpriority={hero ? 'high' : undefined} />}

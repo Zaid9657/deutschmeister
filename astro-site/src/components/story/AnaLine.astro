@@ -1,106 +1,96 @@
 ---
-// "Follow Ana": twelve stops on one line. A plain list in a scroller, so it works with a thumb, a
-// keyboard and a screen reader and needs no JavaScript.
-import { A11_ART } from '../../../../src/data/curricula/a11.art.js';
-import CoursePrice from '../CoursePrice.astro';
-import { ANA_STOPS, ANA_TEXT, sceneSources } from '../../data/anaStory.js';
-// `offer`: the course line below the story. Off where the course card follows directly (home pages).
-interface Props { lang?: 'en' | 'ar'; offer?: boolean; }
-const { lang = 'en', offer = true } = Astro.props;
-const w = ANA_TEXT[lang];
+import { ANA_STOPS, ANA_TEXT } from '../../data/anaStory.js';
+import StoryImage from '../bremen/StoryImage.astro';
+
+const { lang = 'en' } = Astro.props;
 const ar = lang === 'ar';
+const w = ANA_TEXT[lang];
 const lesson = ar ? '/course/a1.1/l/1?ui=ar' : '/course/a1.1/l/1';
-// Plain on both pages: the Arabic build turns it into /ar/courses/a1-1/ (the page exists only after it).
 const course = '/courses/a1-1/';
-const pad = (n) => String(n).padStart(2, '0');
+const stops = [
+  { nr:2, scene:'registration', title:'Registering an address', titleAr:'تسجيل السكن', alt:'Ana registers her address at the citizens’ office', altAr:'تسجّل آنا عنوانها في مكتب خدمات المواطنين' },
+  { nr:9, scene:'cafe', title:'At the café', titleAr:'في المقهى', alt:'A server brings Ana coffee at her table', altAr:'تقدّم النادلة القهوة لآنا على طاولتها' },
+  { nr:12, scene:'birthday', title:'A birthday invitation', titleAr:'دعوة عيد الميلاد', alt:'Ana celebrates her birthday with friends', altAr:'تحتفل آنا بعيد ميلادها مع أصدقائها' },
+];
+const labels = new Intl.NumberFormat(ar ? 'ar-EG' : 'en');
 ---
-<section class="ana" aria-labelledby="ana-h">
-  <div class="c4-wrap ana-head">
-    <h2 id="ana-h">{w.title[0]}<br /><span>{w.title[1]}</span></h2>
-    <p>{w.lead}</p>
-  </div>
-  <div class="ana-scroll" tabindex="0" role="group" aria-label={w.scenes}>
-    <ol class="ana-track">
-      {ANA_STOPS.map((s) => {
-        const art = A11_ART.situations[`a1.1-l${pad(s.nr)}`];
-        const img = sceneSources(art.src);
-        return (
-          <li class:list={['ana-stop', s.nr === 1 && 'is-open']}>
-            <img src={img.small} srcset={img.srcset} sizes="(max-width: 800px) 76vw, 340px" width="1168" height="880" alt="" loading="lazy" decoding="async" />
-            <span class="ana-dot" aria-hidden="true"></span>
-            <p class="ana-place"><b><bdi dir="ltr">{s.nr} / {ANA_STOPS.length}</bdi></b> {ar ? s.placeAr : s.place}</p>
-            <p class="ana-line" lang="de" dir="ltr" translate="no">{s.line}</p>
-            <p class="ana-en">{ar ? s.ar : s.en}</p>
-          </li>
-        );
-      })}
-    </ol>
-  </div>
-  <div class="c4-wrap ana-foot">
-    <a class="c4-button" href={lesson} data-track="course_selected" data-track-level="a1.1" data-track-surface="ana_line">{w.start} <span aria-hidden="true">{w.arrow}</span></a>
-    <div class="ana-move" data-ana-move hidden>
-      <button type="button" data-step="-1" aria-label={w.previous}><span aria-hidden="true">{ar ? '→' : '←'}</span></button>
-      <button type="button" data-step="1" aria-label={w.next}><span aria-hidden="true">{w.arrow}</span></button>
+<section class="ana-journey" aria-labelledby="ana-h">
+  <div class="bremen-wrap">
+    <div class="journey-head">
+      <div>
+        <h2 id="ana-h">{ar ? 'رحلة آنا في بريمن' : 'Ana’s journey in Bremen'}</h2>
+        <p>{w.lead}</p>
+      </div>
+      <a href="/courses/" class="journey-all">
+        <span>{ar ? 'استكشف الدورات' : 'Explore all courses'}</span>
+        <span>{ar ? 'الدورات' : 'Courses'}</span>
+        <span aria-hidden="true">{ar ? '←' : '→'}</span>
+      </a>
     </div>
+    <ol class="journey-stops">
+      {stops.map(s => <li>
+        <figure>
+          <StoryImage scene={s.scene} alt={ar ? s.altAr : s.alt} />
+          <figcaption>{(ar ? 'الدرس ' : 'Lesson ') + labels.format(s.nr)}</figcaption>
+        </figure>
+        <span class="stop-track" aria-hidden="true"></span>
+        <h3>{ar ? s.titleAr : s.title}</h3>
+        <p lang="de" dir="ltr" translate="no">{ANA_STOPS.find(stop => stop.nr === s.nr).line}</p>
+      </li>)}
+    </ol>
+    <details class="all-stops">
+      <summary>{ar ? 'مواقف الدروس الاثني عشر' : 'All twelve lesson scenes'}</summary>
+      <ol>
+        {ANA_STOPS.map(s => <li><span>{ar ? s.ar : s.en}</span><bdi lang="de" dir="ltr" translate="no">{s.line}</bdi></li>)}
+      </ol>
+      <div class="more-actions">
+        <a href={lesson} data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="ana_story">{w.start}</a>
+        <a href={course}>{w.course}</a>
+      </div>
+    </details>
   </div>
-  {offer && <div class="c4-wrap ana-offer">
-    <p><strong>{w.offer}</strong> {w.offerMore} <CoursePrice level="a1.1" language={lang} /></p>
-    <a class="c4-button c4-button-outline" href={course} data-track="course_selected" data-track-level="a1.1" data-track-surface="ana_line_course">{w.course} <span aria-hidden="true">{w.arrow}</span></a>
-  </div>}
 </section>
-
-<script>
-  // Two arrows for the strip: without them little on a phone says that it moves sideways.
-  for (const section of document.querySelectorAll<HTMLElement>('.ana')) {
-    const scroller = section.querySelector<HTMLElement>('.ana-scroll');
-    const stop = section.querySelector<HTMLElement>('.ana-stop');
-    const move = section.querySelector<HTMLElement>('[data-ana-move]');
-    if (!scroller || !stop || !move) continue;
-    const buttons = [...move.querySelectorAll<HTMLButtonElement>('button')];
-    const forward = getComputedStyle(scroller).direction === 'rtl' ? -1 : 1;
-    const update = () => {
-      const at = Math.abs(scroller.scrollLeft);
-      buttons[0].disabled = at < 8;
-      buttons[1].disabled = at > scroller.scrollWidth - scroller.clientWidth - 8;
-    };
-    for (const button of buttons) button.addEventListener('click', () => {
-      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      scroller.scrollBy({ left: Number(button.dataset.step) * forward * stop.offsetWidth, behavior: calm ? 'auto' : 'smooth' });
-    });
-    scroller.addEventListener('scroll', update, { passive: true });
-    addEventListener('resize', update);
-    move.hidden = false;
-    update();
-  }
-</script>
-
 <style>
-.ana { scroll-margin-top: 4rem; padding-block: clamp(2.5rem, 6vw, 4.5rem); background: theme('colors.siegel.wash'); overflow: hidden; }
-.ana-head { display: grid; gap: 1rem 4rem; grid-template-columns: 1fr 1fr; align-items: end; margin-bottom: 2rem; }
-.ana-head p { max-width: 34rem; font-size: 1.05rem; line-height: 1.55; color: theme('colors.graphite'); }
-.ana-scroll { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: theme('colors.siegel.DEFAULT') transparent; padding-bottom: 1rem; }
-.ana-scroll:focus-visible { outline: 3px solid theme('colors.siegel.DEFAULT'); outline-offset: -3px; }
-.ana-track { --edge: max(2.5rem, calc((100vw - 80rem) / 2)); position: relative; display: flex; width: max-content; margin: 0; padding: 0; padding-inline: var(--edge); list-style: none; }
-.ana-stop { position: relative; width: min(76vw, 21.25rem); padding-inline-end: 1.5rem; scroll-snap-align: start; scroll-margin-inline-start: var(--edge); }
-.ana-stop img { display: block; width: 100%; height: auto; aspect-ratio: 1168 / 880; object-fit: cover; border-radius: 1.25rem; }
-.ana-offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid theme('colors.rule'); }
-.ana-offer p { max-width: 44rem; font-size: 1.05rem; line-height: 1.55; }
-/* The line: one piece per stop, so it can never miss a dot. */
-.ana-stop::before { content: ''; position: absolute; inset-inline: 0; top: calc((min(76vw, 21.25rem) - 1.5rem) * 880 / 1168 + 1.7rem); height: 4px; background: theme('colors.siegel.DEFAULT'); }
-.ana-stop:last-child::before { inset-inline-end: calc(100% - 1rem); }
-.ana-dot { position: relative; display: block; width: 1.4rem; height: 1.4rem; margin-block: 1.1rem .8rem; border: 4px solid theme('colors.siegel.DEFAULT'); border-radius: 50%; background: theme('colors.white'); }
-.is-open .ana-dot { background: theme('colors.coral'); }
-.ana-place { font-size: .85rem; font-weight: 700; color: theme('colors.siegel.deep'); }
-.ana-place b { margin-inline-end: .3rem; }
-.ana-line { margin-top: .3rem; font-family: theme('fontFamily.display'); font-weight: 650; font-size: 1.3rem; line-height: 1.22; letter-spacing: -.015em; color: theme('colors.ink'); text-align: start; }
-.ana-en { margin-top: .4rem; font-size: 1rem; line-height: 1.45; color: theme('colors.graphite'); }
-.ana-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
-.ana-move:not([hidden]) { display: flex; gap: .5rem; }
-.ana-move button { width: 48px; height: 48px; border: 2px solid theme('colors.siegel.DEFAULT'); border-radius: 50%; background: theme('colors.white'); color: theme('colors.siegel.deep'); font-size: 1.2rem; font-weight: 800; }
-.ana-move button:disabled { opacity: .35; }
-:global([dir='rtl']) .ana-line { text-align: right; }
-@media (max-width: 800px) {
-  .ana-head { grid-template-columns: 1fr; margin-bottom: 1.4rem; }
-  .ana-track { --edge: 1rem; }
-}
+  .ana-journey { background:var(--bremen-mint,theme('colors.siegel.wash')); padding-block:2.55rem 2rem; }
+  .bremen-wrap { width:min(100% - 2.5rem,61.25rem); margin:auto; }
+  .journey-head,.journey-all,.more-actions {display:flex;align-items:center;justify-content:space-between;gap:1rem}
+  .journey-head {margin-bottom:1.45rem}
+  .journey-head p {font-size:.95rem; margin-top:.4rem;color:var(--bremen-muted)}
+  .journey-all,.more-actions a,summary {font-weight:600; color:var(--bremen-action,theme('colors.siegel.DEFAULT')); font-size:.9rem; min-height:44px; cursor:pointer;}
+  .journey-all {gap:.6rem;flex-shrink:0}
+  .journey-all span:nth-child(2) {display:none}
+  .journey-all span:last-child {font-size:1.3rem}
+  .journey-stops {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.375rem; list-style:none; padding:0; margin:0}
+  .journey-stops li {position:relative}
+  figure {position:relative;aspect-ratio:1.85;overflow:hidden;border-radius:1rem;margin:0;}
+  figure :global(img) {width:100%;height:100%;object-fit:cover;object-position:center 38%}
+  figcaption {position:absolute;inset-block-end:.65rem;inset-inline-start:.7rem;background:theme('colors.white');padding:.35rem .75rem;border-radius:2rem;color:var(--bremen-deep);font-weight:600;font-size:.8rem}
+  .stop-track {display:block;margin-top:1.5rem;width:calc(100% + 1.375rem);height:2px;background:color-mix(in srgb,theme('colors.siegel.DEFAULT') 35%,transparent);position:relative}
+  li:last-child .stop-track {width:100%;background:linear-gradient(to right, color-mix(in srgb,theme('colors.siegel.DEFAULT') 35%,transparent),transparent)}
+  :global([dir=rtl]) li:last-child .stop-track {background:linear-gradient(to left, color-mix(in srgb,theme('colors.siegel.DEFAULT') 35%,transparent),transparent)}
+  .stop-track::before {content:'';position:absolute;inset-inline-start:0;top:-6px;background:theme('colors.siegel.wash');width:14px;height:14px;border:3px solid theme('colors.siegel.DEFAULT');border-radius:50%}
+  li:first-child .stop-track::before {background:var(--bremen-line,theme('colors.coral'))}
+  .journey-stops h3 {margin-top:.85rem;font-size:1.12rem;font-weight:650;line-height:1.65}
+  .journey-stops p {font-size:1rem;color:var(--bremen-muted);line-height:1.55;margin-top:.25rem;text-align:left;font-weight:500}
+  :global(html[dir=rtl]) .journey-stops p {text-align:right}
+  .all-stops {margin-top:1rem}
+  summary {padding-block:.65rem}
+  .all-stops ol {padding-inline-start:1.5rem;list-style:decimal}
+  .all-stops li {border-top:1px solid theme('colors.rule'); padding-block:.5rem}
+  .all-stops bdi {display:block}
+  .more-actions {justify-content:start;flex-wrap:wrap;margin-top:.8rem}
+  .more-actions a {text-decoration:underline;text-underline-offset:.2rem}
+  @media(max-width:680px){
+    .ana-journey {padding-block:1.75rem 1rem}
+    .journey-head {gap:.45rem;margin-bottom:1rem}
+    :global(html[lang=en]) .journey-head h2 {font-size:clamp(1.1rem,5.25vw,1.45rem)}
+    .journey-head p,.journey-all span:first-child {display:none}
+    .journey-all span:nth-child(2) {display:inline}
+    .journey-all {font-size:.8rem;gap:.3rem}
+    .journey-stops {grid-template-columns:1fr;padding-inline-start:1.375rem;gap:1.45rem}
+    .stop-track,li:last-child .stop-track {position:absolute;inset-inline-start:-1.15rem;top:10px;width:2px;height:calc(100% + 1.45rem);margin:0}
+    li:last-child .stop-track,:global([dir=rtl]) li:last-child .stop-track {height:95%;background:linear-gradient(color-mix(in srgb,theme('colors.siegel.DEFAULT') 35%,transparent),transparent)}
+    .stop-track::before,li:last-child .stop-track::before {inset-inline-start:-6px;top:-3px}
+    .journey-stops h3 {margin-top:.5rem}
+  }
 </style>

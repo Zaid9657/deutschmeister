@@ -46,6 +46,7 @@ export async function signupPage({ lang = 'en', from = null, purchase = null, se
     '../components/ui/Card.jsx': { default: 'Card' }, '../components/ui/AccountPreview.jsx': { default: 'AccountPreview' }, '../components/Logo': { default: 'Logo' },
     '../data/marketing.js': marketing, '../data/offers.js': { FREE_COURSE_HREF: '/course/a1.1' }, '../lib/placement.js': { pendingPlacement: () => null },
     '../lib/buyIntent': buyIntent, '../lib/buyIntent.js': buyIntent, '../data/pricing.js': pricing,
+    '../components/CheckoutChoice.jsx': { CourseQuestions: 'CourseQuestions', CourseReviewStyle: 'CourseReviewStyle', CourseSummaryFrame: 'CourseSummaryFrame', SaveCourseButton: 'SaveCourseButton', useCourseChoice: () => ({}) },
     '../components/CoursePrice.jsx': { usePriceNow: () => NOW },
     '../components/PurchaseSummary.jsx': { default: 'PurchaseSummary', PurchaseNotes: 'PurchaseNotes', RefundLink: 'RefundLink' },
     '../components/EmailCodeForm.jsx': { default: 'EmailCodeForm' },

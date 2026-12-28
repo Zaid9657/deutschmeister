@@ -9,7 +9,7 @@ import { lektionMinutesEstimate, lektionPartEstimate } from '../src/data/curricu
 import { packRun, readRun, saveRun, resumeStageIndex, migrateRun } from '../src/lib/lesson/runState.js';
 import { stageSteps } from '../src/lib/lesson/stageReach.js';
 import { sessionCompleted } from '../src/lib/lesson/sessions.js';
-import { A11_ART } from '../src/data/curricula/a11.art.js';
+import { bremenSituations } from '../src/data/bremenCast.js';
 import * as tokens from '../src/data/design-tokens.js';
 import { loadJsxModule } from './helpers/renderJsx.mjs';
 import { sayText } from '../src/lib/lesson/scene.js';
@@ -381,15 +381,17 @@ test('estimates and content-free funnel steps follow every lesson’s actual gui
 
 test('L2–12 scenes use complete illustrations, drawn or inline, and L12’s cross-level story preview is grounded in live A1.2', async () => {
   const { default: Scene } = await loadJsxModule('src/components/illustrations/SituationScene.jsx', {
-    '../../data/design-tokens.js': tokens, '../../data/curricula/a11.art.js': { A11_ART },
+    '../../data/design-tokens.js': tokens, '../../data/bremenCast.js': { bremenSituations },
   });
   for (const lesson of c.lektionen.slice(1)) {
     const tree = Scene({ lektionId: lesson.id, className: 'w-full rounded-3xl border border-rule object-cover' });
-    const art = A11_ART.situations[lesson.id];
-    // The rollout (2026-11-19) draws a Lektion's scene batch by batch; until then it is the inline SVG.
+    const art = bremenSituations[lesson.id];
+    assert.ok(art.alt && art.ar, lesson.id);
+    // Use the active adult scene when available and the original neutral object SVG otherwise.
     if (art.src) {
       assert.equal(tree.type, 'img', lesson.id);
       assert.equal(tree.props.alt, art.alt);
+      assert.equal(tree.props.src, art.src);
       continue;
     }
     assert.equal(tree.type, 'svg'); assert.equal(tree.props.viewBox, '0 0 160 100');

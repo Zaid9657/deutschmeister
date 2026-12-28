@@ -35,7 +35,10 @@ test('library gives guests a level test, skill pickers and a sentence tool; soci
   const library = page('pages/library');
   for (const href of ['/level-test/', '/grammar/', '/listening/', '/reading/', '/vocabulary', '/analyze/', '/speaking/', '/schreiben']) assert.ok(library.includes(href));
   assert.doesNotMatch(library, /\/(?:listening|reading|level)\/a1\.1/);
-  assert.match(page('pages/index'), /<SocialRow \/>/);
+  assert.doesNotMatch(page('pages/index'), /<SocialRow/);
+  const footer = page('layouts/Layout').split('<footer')[1].split('</footer>')[0];
+  assert.match(footer, /class="c4-footer-socials">\{SOCIAL_LINKS\.map/);
+  assert.match(footer, /href=\{item\.href\} target="_blank" rel="noopener noreferrer" aria-label=\{item\.labelEn\}/);
   assert.match(page('components/concept/SocialRow'), /SOCIAL_LINKS\.map/);
   for (const {key} of SOCIAL_LINKS) assert.ok(page('components/concept/SocialRow').includes('.'+key));
 });

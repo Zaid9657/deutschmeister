@@ -1,12 +1,5 @@
-// "Follow Ana": the A1.1 course told as twelve stops, from her suitcase at the hostel reception to
-// her birthday party. Rendered by components/story/AnaHero.astro and AnaLine.astro.
-//
-// NOTHING HERE IS INVENTED. Every German sentence is a line of that Lektion's own dialogue and every
-// picture is that Lektion's own scene (src/data/curricula/a11.js, a11.art.js): the page shows what
-// the course contains. tests/ana-story.test.mjs fails when a line leaves the dialogue, when a
-// picture is missing or when the number of Lektionen changes.
-//
-// `en` says what happens in the scene; it promises no result.
+// The homepage highlights three milestones from the twelve A1.1 dialogues.
+// The words stay aligned with the lesson speakers. Illustrations belong to the homepage.
 export const ANA_STOPS = [
   { nr: 1, who: 'Ana', line: 'Guten Tag. Ich heiße Ana Chakiri.', en: 'Ana arrives in Bremen and says her name.', place: 'Reception', ar: 'تصل آنا إلى بريمن وتقول اسمها.', placeAr: 'الاستقبال' },
   { nr: 2, who: 'Ana', line: 'Ich komme aus Marokko und wohne in Bremen.', en: 'She registers at the public office.', place: 'Public office', ar: 'تسجّل بياناتها في مكتب خدمات المواطنين.', placeAr: 'الدائرة الحكومية' },
@@ -26,7 +19,7 @@ export const ANA_STOPS = [
 export const ANA_TEXT = {
   en: {
     title: ['Follow Ana from her', 'first day in Bremen'],
-    lead: 'Ana is the otter with the red bag. She arrives with a suitcase and one sentence. Twelve lessons later she invites everyone to her birthday. You learn what she says, scene by scene.',
+    lead: 'From a first hello to a birthday invitation in 12 lessons.',
     scenes: 'The twelve scenes; scroll sideways', previous: 'Previous scene', next: 'Next scene',
     start: 'Start here, free', arrow: '→',
     offer: 'All twelve lessons are the A1.1 course.', offerMore: 'The first is free. Pay once for the rest and keep it:',
@@ -34,7 +27,7 @@ export const ANA_TEXT = {
   },
   ar: {
     title: ['رافق آنا منذ', 'يومها الأول في بريمن'],
-    lead: 'آنا هي القُضاعة ذات الحقيبة الحمراء. تصل ومعها حقيبة سفر وجملة واحدة. وبعد اثني عشر درسًا تدعو الجميع إلى عيد ميلادها. تتعلّم ما تقوله، مشهدًا بعد مشهد.',
+    lead: 'من أول تحية إلى دعوة الأصدقاء في ١٢ درسًا.',
     scenes: 'المشاهد الاثنا عشر، مرّر جانبيًا', previous: 'المشهد السابق', next: 'المشهد التالي',
     start: 'ابدأ من هنا مجانًا', arrow: '←',
     offer: 'الدروس الاثنا عشر هي دورة A1.1.', offerMore: 'الدرس الأول مجاني. تدفع مرة واحدة مقابل البقية وتبقى لك:',

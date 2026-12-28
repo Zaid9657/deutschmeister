@@ -43,8 +43,9 @@ test('all approved scenes exist as responsive WebP pairs with explicit layout an
 test('the money pages use the approved compositions and no replaced train board or station art', () => {
   const home = read('astro-site/src/pages/index.astro');
   assert.match(home, /You want to learn German/); assert.match(home, /Where do you start/);
-  // Founder's pick 2026-11-09 ("3"): the home hero shows adult learners together, not the single character.
-  for (const scene of ['hero-group', 'scene-cafe', 'scene-work', 'scene-doctor']) assert.ok(home.includes(`'${scene}'`) || home.includes(`"${scene}"`));
+  // The Bremen welcome features Ana with the receptionist, followed by three everyday situations.
+  assert.match(home, /<Conversation><StoryImage scene="reception" alt="Ana introduces herself to the receptionist in Bremen" hero/);
+  for (const scene of ['scene-cafe', 'scene-work', 'scene-doctor']) assert.ok(home.includes(`'${scene}'`) || home.includes(`"${scene}"`));
   assert.match(home, /<FirstStop/); assert.match(home, /<RouteBand/); assert.match(home, /<Offers/);
   const pricing = read('astro-site/src/pages/pricing.astro');
   assert.match(pricing, /Pay once for/); assert.match(pricing, /your next course/);
