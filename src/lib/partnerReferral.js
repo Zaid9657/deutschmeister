@@ -4,7 +4,7 @@
 // https://docs.lemonsqueezy.com/help/affiliates-for-merchants/getting-referrals
 import {
   currentPrice, regularPrice, productKeyForLevel, isProductOnSale, launchDiscountCode,
-  LAUNCH_CODES, coursePriceLine, eur, deEur,
+  A11_PARTNER_CHECKOUT, LAUNCH_CODES, coursePriceLine, eur, deEur,
 } from '../data/pricing.js';
 
 const LEVEL = 'a1.1';
@@ -34,15 +34,17 @@ export function partnerOffer(program, affiliate, level, now, coupon) {
   const launch = launchDiscountCode(level, now);
   const amount = currentPrice(level, now);
   if (launch && Math.round(amount * 100) <= partner) {
-    return { affiliate, source: 'launch', code: launch, amount };
+    return { affiliate, checkout: A11_PARTNER_CHECKOUT, source: 'launch', code: LAUNCH_CODES.a11Referral, amount };
   }
   if (!launch && coupon?.productKey === PRODUCT && typeof coupon.code === 'string' &&
     coupon.code.trim() && !Object.values(LAUNCH_CODES).includes(coupon.code.trim().toUpperCase()) &&
     coupon.code.trim().toUpperCase() !== program.discount.toUpperCase() &&
     Number.isSafeInteger(coupon.final) && coupon.final >= 0 && coupon.final < partner) {
+    // Merchant coupons remain bound to the regular checkout. The affiliate
+    // product cannot redeem one of these codes or earn a commission on it.
     return { affiliate, source: 'manual', code: coupon.code, amount: coupon.final / 100 };
   }
-  return { affiliate, source: 'partner', code: program.discount, amount: partner / 100 };
+  return { affiliate, checkout: A11_PARTNER_CHECKOUT, source: 'partner', code: program.discount, amount: partner / 100 };
 }
 
 export function installPartnerReferral(browser, affiliates, discount) {

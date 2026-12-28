@@ -464,7 +464,7 @@ test('the course copy claims the AI Practice window the webhook actually grants'
   // grants proDays from its own courseForVariant map. If they diverge, the
   // sales page promises a window the server does not grant.
   const webhook = read('netlify/functions/lemonsqueezy-webhook.mjs');
-  assert.match(webhook, /import \{ COURSE_PRO_DAYS, OFFER_PRODUCTS \} from '\.\/_shared\/pricing\.mjs'/);
+  assert.match(webhook, /import \{ A11_PARTNER_CHECKOUT, COURSE_PRO_DAYS, OFFER_PRODUCTS \} from '\.\/_shared\/pricing\.mjs'/);
   assert.match(webhook, /proDays: OFFER_PRODUCTS\[productKey\]\?\.proDays \|\| COURSE_PRO_DAYS/);
   assert.equal(COURSES.telc_b1_komplett.proMonths, Math.floor(COURSE_PRO_DAYS / 30));
 });

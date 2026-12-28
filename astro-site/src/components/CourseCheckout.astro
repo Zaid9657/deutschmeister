@@ -38,10 +38,13 @@
     const level = LEVEL_COURSES[intentKey]?.levels[0];
     if (level) params.set('enabled', String(LEVEL_COURSES[intentKey].checkoutVariant));
     const offer = globalThis.dmPartner?.quote(level);
-    if (offer) params.set('aff', offer.affiliate);
+    if (offer?.checkout) {
+      params.set('enabled', String(offer.checkout.variant));
+      params.set('aff', offer.affiliate);
+    }
     const code = offer?.code || (level ? launchDiscountCode(level) : null);
     if (code) params.set('checkout[discount_code]', code);
-    return 'https://deutsch-meister.lemonsqueezy.com/checkout/buy/' + variant + '?' + params.toString();
+    return 'https://deutsch-meister.lemonsqueezy.com/checkout/buy/' + (offer?.checkout?.checkoutId || variant) + '?' + params.toString();
   }
 
   // One entitlement read for the signed-in visitor (lib/levelAccess.js), the

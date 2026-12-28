@@ -1,5 +1,5 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
-import { A1_LAUNCH_PRODUCTS, CURRENCY, LAUNCH_ENDS_AT, LEVEL_COURSES, isLaunchActive, launchPrice } from './pricing.mjs';
+import { A11_PARTNER_CHECKOUT, A1_LAUNCH_PRODUCTS, CURRENCY, LAUNCH_ENDS_AT, LEVEL_COURSES, isLaunchActive, launchPrice } from './pricing.mjs';
 import { fullCourseReason } from './lib/levelEntitlement.js';
 import { courseAccessUntil, reconcileUserEntitlement } from './subscriptionEntitlement.mjs';
 
@@ -21,6 +21,7 @@ export function launchConfig(env = process.env) {
   const sourceVariant = env.LEMONSQUEEZY_COURSE_A1_1_VARIANT_ID?.trim();
   const collision = Object.entries(env).some(([key, value]) => key !== 'LEMONSQUEEZY_A1_LAUNCH_PAIR_VARIANT_ID'
     && /^LEMONSQUEEZY_.*_VARIANT_ID$/.test(key) && value.trim() === variant)
+    || String(A11_PARTNER_CHECKOUT.variant) === variant
     || Object.values(LEVEL_COURSES).some(item => String(item.checkoutVariant) === variant)
     || (env.LEMONSQUEEZY_PRO_VARIANT_IDS || '').split(',').some(value => value.trim() === variant);
   if (!id(variant) || !id(sourceVariant) || collision || !apiKey || !secret?.trim()
@@ -92,7 +93,9 @@ async function verifiedSource(db, config, email, row, userId) {
   if (!id(orderId) || row.user_id !== userId || row.product_key !== 'course_a1_1'
     || row.status !== 'active' || Number(row.price_paid) !== CREDIT || !await noRefund(db, orderId)) return false;
   const order = await provider(config, 'orders/' + orderId);
-  return paid(order, orderId, config.sourceVariant, email, minor(CREDIT), true);
+  const verifiedVariant = String(order?.attributes?.first_order_item?.variant_id);
+  if (verifiedVariant !== config.sourceVariant && verifiedVariant !== String(A11_PARTNER_CHECKOUT.variant)) return false;
+  return paid(order, orderId, verifiedVariant, email, minor(CREDIT), true);
 }
 
 export async function a1Quote(db, config, userId, sessionId, now = Date.now()) {

@@ -201,6 +201,20 @@ test('pair signs provider checkout, provisions both levels and only one original
   assert.equal(row.status, 'refunded');
 });
 
+test('only an eligible A1.1 order from the dedicated partner product can also earn the original credit', async () => {
+  originalOrder();
+  const original = orders.get('101').attributes;
+  original.first_order_item.variant_id = 2088893;
+  assert.equal((await request()).available, false);
+  original.first_order_item.variant_id = 2399561;
+  assert.equal((await request()).kind, 'upgrade');
+  assert.equal((await request('checkout', 'upgrade')).status, 200);
+  assert.equal(submitted.attributes.custom_price, 4000);
+  assert.equal(await deliver(order(201, 4000)), 200);
+  assert.equal(tables.purchases[1].a1_source_order_id, '101');
+  assert.equal(tables.purchases[1].access_until, tables.purchases[1].created_at);
+});
+
 test('verified A1.1 owner receives only the balance and no new AI days; refund of upgrade leaves A1.1 intact', async () => {
   const source = originalOrder();
   const before = structuredClone(source);

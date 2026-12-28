@@ -770,6 +770,7 @@ test('unsettled, test, zero-value and foreign store events do not issue course a
 
 // These public variant numbers are independent of any earlier configured variants.
 for (const [variantId, product, gross] of [
+  [2399561, 'course_a1_1', 2000],
   [2397290, 'course_a2_1', 5500],
   [2397294, 'course_a2_2', 6000],
   [2397295, 'course_b1_1', 6500],
@@ -782,7 +783,7 @@ for (const [variantId, product, gross] of [
     const order = 'individual-' + product;
     const paid = event('order_created', order, {
       status: 'paid', store_id: 309512, test_mode: false, created_at: created, total: gross, discount_total: gross,
-      currency: 'EUR', first_order_item: { variant_id: variantId, product_id: 1541701, product_name: 'German course' },
+      currency: 'EUR', first_order_item: { variant_id: variantId, product_id: variantId === 2399561 ? 1543291 : 1541701, product_name: 'German course' },
     });
     await deliver(paid);
     await deliver(paid);

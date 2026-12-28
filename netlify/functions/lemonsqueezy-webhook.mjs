@@ -1,7 +1,7 @@
 import { sendRetryableMail } from './_shared/retryableMail.mjs';
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
-import { COURSE_PRO_DAYS, OFFER_PRODUCTS } from './_shared/pricing.mjs';
+import { A11_PARTNER_CHECKOUT, COURSE_PRO_DAYS, OFFER_PRODUCTS } from './_shared/pricing.mjs';
 import { fulfilA1Order, isLaunchOrder, refundA1Order } from './_shared/a1Launch.mjs';
 import { BILLING_PORTAL_URL, SIGNED_URL_MAX_AGE_MS, pickUpdatePaymentUrl } from './_shared/dunningLink.mjs';
 import { courseAccessUntil, profileIdForEmail, reconcileSubscriptionEvent, reconcileUserEntitlement } from './_shared/subscriptionEntitlement.mjs';
@@ -349,10 +349,11 @@ const COURSE_VARIANT_ENV = {
   LEMONSQUEEZY_COURSE_ALLE_VARIANT_ID: 'course_alle',
 };
 
-// Public variant numbers on the single-payment A2.1–B2.2 product. Keep the
+// Public variant numbers on the partner and single-payment products. Keep the
 // existing environment mappings as aliases for paid orders on older products.
 // Verify these numbers only after the webhook signature check. They are never credentials.
 const EDITION_ORDER_VARIANTS = Object.freeze({
+  [A11_PARTNER_CHECKOUT.variant]: 'course_a1_1',
   2397290: 'course_a2_1',
   2397294: 'course_a2_2',
   2397295: 'course_b1_1',

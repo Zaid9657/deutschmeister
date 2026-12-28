@@ -135,7 +135,7 @@ export const SUBLEVEL_PRICES_EUR = {
 /** Owner decision 2026-11-26. End is inclusive, in Europe/Berlin. */
 export const LAUNCH_ENDS_AT = '2027-01-31T22:59:59Z';
 export const LAUNCH_VALID_UNTIL = '2027-01-31';
-export const LAUNCH_CODES = Object.freeze({ a11: 'LAUNCH80', other: 'LAUNCH50', higher: 'LEVEL50' });
+export const LAUNCH_CODES = Object.freeze({ a11: 'LAUNCH80', a11Referral: 'A11REF80', other: 'LAUNCH50', higher: 'LEVEL50' });
 const instant = (now) => now instanceof Date ? now.getTime() : typeof now === 'number' ? now : Date.parse(now);
 // The final advertised second is included; regular prices start at midnight Berlin.
 export const isLaunchActive = (now = Date.now()) => instant(now) < Date.parse(LAUNCH_ENDS_AT) + 1000;
@@ -194,6 +194,15 @@ export const productKeyForLevel = (level) => `course_${String(level).toLowerCase
 
 // The store's "enabled" parameter limits a checkout to the exact advertised
 // variant. Numeric IDs are public identifiers, separate from the checkout UUIDs.
+// Lemon Squeezy commissions apply to entire products. The ordinary A1.1
+// product also contains other levels. The hidden one-variant product below
+// isolates approved A1.1 referrals while keeping the same course entitlement.
+// Both identifiers are public checkout routing data.
+export const A11_PARTNER_CHECKOUT = Object.freeze({
+  variant: 2399561,
+  checkoutId: 'cd4125f4-1423-430d-9fd3-0b43d2ca1040',
+});
+
 const CHECKOUT_VARIANTS = Object.freeze({
   'a1.1': 2390323,
   'a1.2': 2088893,

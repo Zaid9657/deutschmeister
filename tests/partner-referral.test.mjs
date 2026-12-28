@@ -44,13 +44,15 @@ function checkout(page, time) {
     ...runtime, launchDiscountCode: level => pricing.launchDiscountCode(level, time),
   });
   return {
+    astroUrl: (product = key) => new URL(direct('test-variant', '', 'test-user', product)),
+    spaUrl: (coupon, product = key) => new URL(app.getCheckoutUrl('test-variant', '', 'test-user', coupon, product, time)),
     astro: (product = key) => new URL(direct('test-variant', '', 'test-user', product)).searchParams,
     spa: (coupon, product = key) => new URL(app.getCheckoutUrl('test-variant', '', 'test-user', coupon, product, time)).searchParams,
   };
 }
 
 test('no configuration or malformed provider configuration means no program', () => {
-  for (const [ids, deal] of [[undefined,code],['',code],[affiliate,''],['a,,b',code],['a?b',code],[affiliate,'x&aff=other'],[affiliate,pricing.LAUNCH_CODES.a11]]) {
+  for (const [ids, deal] of [[undefined,code],['',code],[affiliate,''],['a,,b',code],['a?b',code],[affiliate,'x&aff=other'],[affiliate,pricing.LAUNCH_CODES.a11],[affiliate,pricing.LAUNCH_CODES.a11Referral]]) {
     assert.equal(approvedProgram(ids, deal), null);
   }
   const blocked = Object.assign(new EventTarget(), { setTimeout() {}, clearTimeout() {}, location: {} });
@@ -117,13 +119,20 @@ test('one approved affiliate, one price across the Berlin cutoff, real checkout 
   const page = launch();
   globalThis.dmPartner = page.dmPartner;
   t.after(() => { delete globalThis.dmPartner; });
-  for (const [instant, amount, discount] of [[end + 999, 20, pricing.LAUNCH_CODES.a11], [after, 90, code]]) {
-    const { astro, spa } = checkout(page, instant);
+  for (const [instant, amount, discount] of [[end + 999, 20, 'A11REF80'], [after, 90, code]]) {
+    const { astro, spa, astroUrl, spaUrl } = checkout(page, instant);
+    for (const url of [astroUrl(), spaUrl()]) {
+      assert.equal(url.pathname, '/checkout/buy/cd4125f4-1423-430d-9fd3-0b43d2ca1040');
+    }
+    for (const url of [astroUrl('course_a1_2'), spaUrl(null, 'course_a1_2'), checkout(launch({search:''}), instant).spaUrl()]) {
+      assert.equal(url.pathname, '/checkout/buy/test-variant');
+    }
     for (const p of [astro(), spa()]) {
       assert.deepEqual(p.getAll('aff'), [affiliate]);
       assert.deepEqual(p.getAll(params), [discount]);
       assert.equal(p.has(ledger), false);
-      assert.equal(p.get('enabled'), String(pricing.LEVEL_COURSES[key].checkoutVariant));
+      assert.equal(p.get('enabled'), '2399561');
+      assert.notEqual(p.get('enabled'), String(pricing.LEVEL_COURSES[key].checkoutVariant));
       assert.equal(p.get('checkout[custom][user_id]'), 'test-user');
     }
     assert.equal(page.dmPartner.quote('a1.1', instant).amount, amount);
@@ -151,8 +160,10 @@ test('only a better verified coupon for the same product replaces the automatic 
   assert.equal(page.dmPartner.quote('a1.1', after, valid).amount, 75);
   assert.deepEqual(spa(valid).getAll(params), [valid.code]);
   assert.equal(spa(valid).get(ledger), valid.code);
-  assert.equal(spa(valid).get('aff'), affiliate);
-  assert.equal(checkout(page, end).spa(valid).get(params), pricing.LAUNCH_CODES.a11);
+  assert.equal(spa(valid).has('aff'), false);
+  assert.equal(checkout(page, after).spaUrl(valid).pathname, '/checkout/buy/test-variant');
+  assert.equal(spa(valid).get('enabled'), String(pricing.LEVEL_COURSES[key].checkoutVariant));
+  assert.equal(checkout(page, end).spa(valid).get(params), pricing.LAUNCH_CODES.a11Referral);
   assert.equal(checkout(launch({search:''}), after).spa(valid).get(ledger), valid.code);
 });
 
