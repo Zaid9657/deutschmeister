@@ -1,14 +1,7 @@
 import { color, accent } from '../../data/design-tokens.js';
-import { A11_ART } from '../../data/curricula/a11.art.js';
+import { bremenSituations } from '../../data/bremenCast.js';
 
-// Flat-vector situation scenes, one per A1.1 Lektion — the Wave 2 placeholder
-// art (docs/design/a11-art-style.md, BLOCKED on downloading the AI-generated
-// bytes). Every fill is imported from design-tokens.js: no hex literal, no
-// grammatical-case colour (rule 1: colour means grammatical case, never decoration).
-// Landscape 16:10, paper ground, reduced-motion safe (nothing here animates).
-// When the owner's Higgsfield run lands, `A11_ART.situations[id].src`/
-// `srcSmall` get filled and this component renders an `<img>` instead — see
-// the branch below.
+// The Bremen course uses adult scenes and neutral drawings of objects for the remaining situations.
 
 const INK = color.ink;
 const TEAL = color.siegel;
@@ -172,15 +165,9 @@ const SCENES = {
   ),
 };
 
-/**
- * One flat-vector scene per Lektion, 16:10 landscape. Renders the owner's
- * photo once `A11_ART.situations[lektionId].src` is filled; until then, this
- * placeholder. `srcSmall`/`src` follow the manifest's contract (see its
- * header): a `<img loading="lazy">` when present, the inline SVG otherwise.
- */
 export default function SituationScene({ lektionId, className = '' }) {
-  const entry = A11_ART.situations?.[lektionId];
-  const alt = entry?.alt || '';
+  const entry = bremenSituations[lektionId];
+  const alt = typeof document !== 'undefined' && document.documentElement.lang === 'ar' ? entry?.ar : entry?.alt;
 
   if (entry?.srcSmall || entry?.src) {
     return (
@@ -201,7 +188,7 @@ export default function SituationScene({ lektionId, className = '' }) {
   if (!Scene) return null;
 
   return (
-    <svg viewBox="0 0 160 100" role="img" aria-label={alt || 'Course situation illustration'} className={className}>
+    <svg viewBox="0 0 160 100" role="img" aria-label={alt} className={className}>
       <rect x="0" y="0" width="160" height="100" fill={color.paper} />
       <Scene />
     </svg>

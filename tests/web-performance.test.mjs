@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import viteConfig from '../vite.config.js';
-import { fontFaces, fontFacesItalic, fontPreloads, signFontFaces, signFontPreloads, tailwindFontFamily, tailwindSignFont } from '../src/data/design-tokens.js';
+import { bremen, fontFaces, fontFacesItalic, fontPreloads, signFontFaces, signFontPreloads, tailwindFontFamily, tailwindSignFont } from '../src/data/design-tokens.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const root = new URL('..', import.meta.url).pathname;
@@ -96,8 +96,7 @@ test('both heads preload exactly the token fontPreloads, and nothing points at G
 
   const layout = read('astro-site/src/layouts/Layout.astro');
   assert.match(layout, /import \{ fontPreloads[^}]*\} from '\.\.\/data\/design-tokens\.js'/);
-  // v4: a page may pass its own `preloads` (the homepage sets signs above the
-  // fold); every other page gets the token list, rendered by the same map.
+  // Every page gets the token list or its own set of brand fonts via the same map.
   assert.match(layout, /preloads = fontPreloads,/);
   assert.match(layout, /preloads\.map\(\(href\) => \(\s*<link rel="preload" href=\{href\} as="font" type="font\/woff2" crossorigin \/>/);
   // A page that passes preloads builds them only from the token lists.
@@ -112,6 +111,18 @@ test('both heads preload exactly the token fontPreloads, and nothing points at G
   walkPages(pagesDir);
   for (const file of pageFiles) {
     const src = readFileSync(file, 'utf8');
+    if (file === join(pagesDir, 'index.astro')) {
+      assert.match(src, /import \{ bremen \} from '\.\.\/data\/design-tokens\.js'/);
+      assert.match(src, /preloads=\{bremen\.preload\}/);
+      const css = read('astro-site/src/styles/bremen.css');
+      assert.deepEqual(bremen.preload, [...css.matchAll(/url\('([^']+\.woff2)'\)/g)].map(m => m[1]));
+      assert.equal(bremen.preload.length, 2);
+      for (const href of bremen.preload) {
+        assert.match(href, /^\/bremen\/fonts\/[\w-]+\.woff2$/);
+        assert.equal(readFileSync(join(root, 'public', href)).subarray(0, 4).toString(), 'wOF2');
+      }
+      continue;
+    }
     if (!/preloads=\{/.test(src)) continue;
     assert.match(src, /const preloads = \[\.\.\.signFontPreloads, \.\.\.fontPreloads\.filter/, `${file}: preloads must come from the token lists`);
   }

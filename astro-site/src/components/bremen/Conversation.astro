@@ -1,0 +1,316 @@
+---
+import { turns } from './conversation-turns.js';
+import Icon from '../concept/Icon.astro';
+const sound = 'M11 4 5 9H2v6h3l6 5zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14';
+---
+<article id="first-stop" class="bremen-conversation" data-bremen-conversation data-track-view="demo" aria-label="Ana at reception">
+  <div class="scene">
+    <slot />
+    {turns.map((turn, i) => (
+      <button class="bubble" type="button" data-question data-say={`/bremen/audio/${turn.id}-question.mp3`}
+        aria-label="Listen to the question" aria-describedby={`question-${turn.id}`} aria-pressed="false" disabled hidden={i !== 0}>
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d={sound}/></svg>
+        <span lang="de" dir="ltr" id={`question-${turn.id}`}>{turn.question}</span>
+      </button>
+    ))}
+  </div>
+  <div class="practice">
+    <p role="status" data-audio-status hidden></p>
+    {turns.map((turn, i) => (
+      <section data-turn={turn.id} class:list={['turn', { longer: turn.words.length > 3 }]} aria-labelledby={`task-${turn.id}`}>
+        <div class="status">
+          <span>
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0" /></svg>
+            Ana at reception
+          </span>
+          <span class="meter">
+            <bdi dir="ltr"><strong>{i + 1}</strong> / {turns.length}</bdi>
+            <span aria-hidden="true">{turns.map((_, n) => <i class:list={{ active: n <= i }} />)}</span>
+          </span>
+        </div>
+        {i > 0 && <p class="fallback-question" lang="de" dir="ltr">{turn.question}</p>}
+        <div data-puzzle>
+          <h2 tabindex="-1" id={`task-${turn.id}`}>{turn.instruction}</h2>
+          <div class="bank" dir="ltr" lang="de">
+            {turn.words.map(word => <button type="button" data-word>{word}</button>)}
+          </div>
+          <div class="submission" dir="ltr">
+            <div class="sentence" role="group" aria-label="Your answer" aria-live="polite" aria-atomic="true">
+              {turn.words.map(() => <button type="button" data-answer disabled aria-hidden="true" translate="no"></button>)}
+              <span aria-hidden="true">.</span>
+            </div>
+            <button type="button" data-check disabled>
+              <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+              Check
+            </button>
+          </div>
+          <p data-feedback role="alert"></p>
+          <details data-help>
+            <summary>Show the answer</summary>
+            <strong lang="de" dir="ltr" data-model>{turn.answer}</strong>
+            <span>{turn.meaning}</span>
+          </details>
+        </div>
+        <div class="success" data-success hidden>
+          <p tabindex="-1"><strong>That’s right!</strong> <span>{turn.meaning}</span></p>
+          <button type="button" class="listen" aria-label="Listen to the answer" aria-describedby={`response-${turn.id}`}
+            data-say={`/bremen/audio/${turn.id}-answer.mp3`} aria-pressed="false">
+            <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d={sound}/></svg>
+            <span lang="de" dir="ltr" id={`response-${turn.id}`}>{turn.answer}</span>
+          </button>
+          <div class="choices">
+            {i + 1 < turns.length ? (
+              <button type="button" class="go" data-next>Next question<Icon name="arrow-right" size={18}/></button>
+            ) : (
+              <>
+                <a class="go" data-anon-only href="/course/a1.1/l/1" data-track="course_selected" data-track-level="a1.1" data-track-surface="demo_done">
+                  Try lesson 1 free<Icon name="arrow-right" size={18}/>
+                </a>
+                <a class="go" data-auth-only data-continue-course style="display:none" href="/course/a1.1">
+                  Continue learning<Icon name="arrow-right" size={18}/>
+                </a>
+              </>
+            )}
+            <button type="button" data-restart>Start again</button>
+          </div>
+          {i + 1 === turns.length && (
+            <a data-gift-inline download href="/bremen/guides/phrases-en.pdf">
+              <Icon name="gift" size={18}/><span></span>
+            </a>
+          )}
+        </div>
+      </section>
+    ))}
+  </div>
+</article>
+
+<dialog data-bremen-gift aria-labelledby="gift-title" aria-describedby="gift-description">
+  <button type="button" class="gift-close" data-gift-close>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="21" height="21" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>
+  </button>
+  <div class="gift-grid">
+    <div class="gift-copy">
+      <div class="gift-label"><Icon name="gift" size={19}/><span data-gift-label="kicker"></span></div>
+      <h2 id="gift-title" data-gift-label="title" tabindex="-1"></h2>
+      <p id="gift-description" data-gift-label="description"></p>
+      <a data-gift-download download href="/bremen/guides/phrases-en.pdf">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+        <span data-gift-label="download"></span>
+      </a>
+      <p data-gift-status role="status"></p>
+      <a data-gift-practice href="#campaign-choices" hidden><span data-gift-label="practice"></span><span aria-hidden="true">→</span></a>
+      <button type="button" data-gift-return data-gift-label="back"></button>
+    </div>
+    <figure>
+      <img width="580" height="387" loading="lazy" decoding="async" src="/bremen/journey/3.webp" alt="" />
+      <figcaption>
+        <small dir="ltr" translate="no">BREMEN / A1</small>
+        <strong dir="ltr" lang="de" translate="no">Einen Kaffee, bitte.</strong>
+        <span data-gift-label="example"></span>
+      </figcaption>
+    </figure>
+  </div>
+</dialog>
+
+<script>
+  import { initConversation } from './conversation.js';
+  import { initGift } from './gift.js';
+  import { claimBremenPrompt } from '../../../../src/lib/bremenPrompt.js';
+  const conversation = document.querySelector('#first-stop');
+  const gift = document.querySelector('[data-bremen-gift]');
+  if (conversation) initConversation(conversation, initGift(conversation, gift, claimBremenPrompt));
+</script>
+
+<style>
+  .bremen-conversation [data-gift-inline] {
+    font-weight:600; color:var(--bremen-action); border-top:1px solid var(--bremen-rule); width:100%;
+    text-decoration:underline; text-underline-offset:.25rem; font-size:.875rem;
+  }
+  :global(body:has([data-bremen-gift][open])) { overflow:hidden; }
+  [data-bremen-gift]:not([open]), [data-bremen-gift] [hidden] { display:none; }
+  dialog[data-bremen-gift] {
+    position:fixed; inset:0; margin:auto; padding:0; border:0; border-radius:1.55rem;
+    color:var(--bremen-deep); background:var(--bremen-cream); font-family:var(--bremen-font);
+    width:min(50.375rem,100% - 2rem); max-width:none; max-height:calc(100dvh - 2rem);
+    overflow:auto; overscroll-behavior:contain;
+  }
+  [data-bremen-gift]::backdrop { background:color-mix(in srgb,var(--bremen-deep) 66%,transparent); backdrop-filter:blur(2px); }
+  .gift-grid { display:grid; grid-template-columns:1.06fr 1fr; }
+  .gift-close,.gift-label,.gift-copy :is(a,button) {
+    display:flex; align-items:center; justify-content:center; gap:.55rem; min-height:44px;
+    font-weight:600; color:var(--bremen-action); line-height:1.65;
+  }
+  .gift-close {
+    position:absolute; inset-inline-end:.8rem; top:.8rem; background:theme('colors.white');
+    border:1px solid var(--bremen-rule); border-radius:50%; width:44px; z-index:1;
+  }
+  .gift-copy { padding:2.4rem 1.94rem 1.5rem; align-self:center; }
+  .gift-label { font-size:.88rem; min-height:auto; justify-content:flex-start; }
+  .gift-label :global(svg) { flex-shrink:0; }
+  #gift-title { margin:.7rem 0; font-size:clamp(1.45rem,3.2vw,2rem); font-weight:700; line-height:1.42; text-wrap:balance; }
+  #gift-description { font-size:1rem; line-height:1.8; color:var(--bremen-muted); }
+  .gift-copy a[data-gift-download] { margin:1.25rem 0 .45rem; border-radius:.88rem; min-height:52px; background:var(--bremen-action); color:theme('colors.white'); }
+  [data-gift-status] { text-align:center; font-size:.85rem; line-height:1.7; color:var(--bremen-muted); }
+  .gift-copy button, .gift-copy [data-gift-practice] { font-size:.9rem; width:100%; text-decoration:underline; text-underline-offset:.25rem; }
+  .gift-grid figure { display:flex; flex-direction:column; background:var(--bremen-deep); color:theme('colors.white'); }
+  .gift-grid img { object-fit:cover; width:100%; height:0; min-height:13rem; flex:1; }
+  .gift-grid figcaption { display:flex; flex-direction:column; align-items:flex-start; padding:1.25rem 1.5rem 1.45rem; gap:.25rem; font-size:.95rem; }
+  .gift-grid small { letter-spacing:.14em; color:var(--bremen-mint); font-size:.75rem; font-weight:650; }
+  .gift-grid strong { font-size:1.55rem; line-height:1.42; font-weight:680; }
+  @media (max-width:680px) {
+    .gift-grid { display:flex; flex-direction:column-reverse; }
+    .gift-grid figure { flex:none; }
+    .gift-grid img { flex:none; min-height:0; height:clamp(105px,22vh,185px); object-position:center 34%; }
+    .gift-grid figcaption { flex-flow:row wrap; gap:.45rem; justify-content:space-between; align-items:center; padding:.65rem 1rem; font-size:.84rem; }
+    .gift-grid strong { font-size:1.14rem; }
+    .gift-grid small { display:none; }
+    .gift-copy { padding:1.25rem 1.3rem .875rem; width:100%; }
+    #gift-title { margin:.45rem 0; }
+    .gift-copy a[data-gift-download] { margin-top:.85rem; }
+  }
+  @media (max-height:630px) and (max-width:680px) { .gift-grid img { height:100px; } }
+  .bremen-conversation {
+    container-type: inline-size;
+    position: relative;
+    min-width: 0;
+    width: 100%;
+    scroll-margin-top: 5rem;
+    color: var(--bremen-deep);
+    font-family: var(--bremen-font);
+    border-radius: 1.375rem;
+    border: 1px solid theme('colors.edge');
+    background: theme('colors.white');
+    --line: color-mix(in srgb, var(--bremen-action) 38%, theme('colors.white'));
+    --pale: theme('colors.siegel.wash');
+  }
+  .bremen-conversation [hidden] { display: none !important; }
+  .bremen-conversation :is(button,a) {
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: inherit; line-height: 1.45; gap: .45rem;
+    min-height: 44px; cursor: pointer; color: inherit;
+  }
+  .bremen-conversation :disabled { cursor: default; }
+  .bremen-conversation svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .scene {
+    overflow: hidden; position: relative; aspect-ratio: 2.19; background: var(--pale);
+    border-radius: 1.32rem 1.32rem 0 0;
+  }
+  .scene :global(picture), .scene :global(img) {
+    display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 27%;
+  }
+  .bremen-conversation .bubble {
+    position: absolute; top: 3%; right: 2.5%; direction: ltr; background: theme('colors.white');
+    font: 660 1rem/1.35 var(--bremen-latin); min-height: 36px; border-radius: .875rem;
+    padding: .3rem .8rem; max-width: 95%;
+  }
+  .bubble::before { content: ''; position: absolute; inset: -4px 0; }
+  .bubble svg, .status { color: var(--bremen-action); }
+  .bremen-conversation [data-say][aria-pressed=true] {
+    background: var(--bremen-action); color: theme('colors.white');
+  }
+  [data-say][aria-pressed=true] svg { color: inherit; }
+  [data-say][aria-pressed=true] svg path { d: path("M8 5v14M16 5v14"); stroke-width: 4; }
+  .practice { padding: 1.25rem 1.5rem 1.4rem; }
+  .status, .status span, .choices, .bank, .submission, .sentence {
+    display: flex; align-items: center; gap: .48rem;
+  }
+  .status { justify-content: space-between; font-weight: 550; font-size: .8125rem; line-height: 1.6; }
+  .status .meter { font-family: var(--bremen-latin); font-weight: 600; gap: .625rem; }
+  .meter span { gap: .24rem; }
+  .meter i { width: 1.5rem; height: .3rem; border-radius: .25rem; background: theme('colors.rule'); }
+  .meter i.active { background: var(--bremen-action); }
+  .bremen-conversation .turn h2 {
+    font: 640 1.125rem/1.65 var(--bremen-font); color: var(--bremen-deep); text-align: center;
+    margin: .9375rem 0 .75rem; text-wrap: balance;
+  }
+  .bank { justify-content: center; gap: .625rem; flex-wrap: wrap; }
+  .bank button {
+    background: color-mix(in srgb, var(--pale) 56%, theme('colors.white'));
+    border: 1px solid var(--line); border-bottom-width: 3px; border-radius: .6875rem;
+    padding: .25rem 1.25rem; min-height: 46px; font: 630 1.125rem/1.35 var(--bremen-latin);
+  }
+  .bank button:disabled {
+    color: theme('colors.graphite'); border-color: theme('colors.rule'); background: theme('colors.paper-sunk');
+    text-decoration: line-through;
+  }
+  .submission { margin-top: 1.25rem; gap: .75rem; }
+  .sentence { flex: 1; min-width: 0; font: 650 1.06rem/1.4 var(--bremen-latin); }
+  .sentence button {
+    flex: 1 1 auto; min-width: 0; min-height: 45px; border-radius: .5rem; padding-inline: .20rem;
+    background: var(--pale); color: var(--bremen-action); border-bottom: 2px solid transparent;
+  }
+  .sentence button:disabled { background: none; border-bottom: 2px dashed var(--line); border-radius: 0; }
+  .sentence > span { align-self: flex-end; font-size: 1.25rem; }
+  .bremen-conversation :is([data-check], .go) {
+    min-height: 45px; padding: .5rem 1.125rem; border-radius: .6875rem; color: theme('colors.white');
+    background: var(--bremen-action); font: 600 .9rem/1.55 var(--bremen-font); text-decoration: none;
+  }
+  .bremen-conversation [data-check]:disabled { background: var(--pale); color: theme('colors.graphite'); }
+  .bremen-conversation :is([data-feedback],[data-audio-status]) {
+    color: theme('colors.coral-accessible'); text-align: center; font-size: .875rem; line-height: 1.7;
+  }
+  [data-feedback]:not(:empty) { margin-top: .55rem; }
+  [data-audio-status] { margin-bottom: .6rem; }
+  .bremen-conversation .success {
+    display: grid; justify-items: center; gap: .5rem; margin-top: .75rem; text-align: center;
+    font-size: .9375rem; line-height: 1.7;
+  }
+  .bremen-conversation .listen {
+    direction: ltr; gap: .625rem; font: 730 1.4rem/1.45 var(--bremen-latin);
+    color: var(--bremen-action); border-radius: .625rem; padding-inline: .625rem;
+  }
+  .choices { justify-content: center; flex-wrap: wrap; gap: .375rem 1rem; }
+  .bremen-conversation :is([data-restart],summary) {
+    text-decoration: underline; text-underline-offset: .25rem; color: var(--bremen-action);
+    font-size: .875rem; font-weight: 600; cursor: pointer;
+  }
+  summary { line-height: 2.75rem; }
+  [data-help] { text-align: center; }
+  [data-help] strong { display: block; font-family: var(--bremen-latin); }
+  /* Leave the prompts and the answer disclosures readable without scripting. */
+  :global(html:not(.js)) .bremen-conversation :is(.bank,.submission,.bubble svg),
+  .bremen-conversation[data-ready] .fallback-question { display: none; }
+  .bremen-conversation:not([data-ready]) .turn + .turn { margin-top: 1.6rem; }
+  .fallback-question { text-align: center; font-family: var(--bremen-latin); }
+  :global(html.js) .bremen-conversation:not([data-ready]) :is(.turn + .turn, details) { display: none; }
+  @media (hover:hover) and (pointer:fine) {
+    .bank button:enabled:hover, .sentence button:enabled:hover { background: var(--pale); border-color: var(--bremen-action); }
+    .bremen-conversation :is(.go,[data-check]:enabled):hover { background: var(--bremen-deep); }
+    .bremen-conversation [data-say]:enabled:hover { outline: 2px solid var(--bremen-action); outline-offset: 1px; }
+  }
+  @container (max-width: 445px) {
+    .scene { aspect-ratio: 1.95; }
+    .scene :global(img) { object-position: center bottom; }
+    .bremen-conversation .bubble { font-size: .875rem; gap: .375rem; padding: .25rem .6875rem; }
+    .bubble svg { width: 1.125rem; height: 1.125rem; }
+    .practice { padding: 1rem 1rem 1.3rem; }
+    .status { font-size: .75rem; }
+    .status .meter { gap: .4375rem; }
+    .meter i { width: 1.06rem; }
+    .bremen-conversation .turn h2 { font-size: 1rem; line-height: 1.75; margin-block: 1rem .8125rem; }
+    .bank { gap: .5rem; }
+    .bank button { font-size: 1.0625rem; padding-inline: 1rem; }
+    .longer .bank button { font-size: .9375rem; padding-inline: .625rem; }
+    .submission { margin-top: 1.125rem; gap: .625rem; }
+    .sentence { font-size: .97rem; gap: .3125rem; }
+    .longer .sentence { font-size: .875rem; gap: .25rem; }
+    .longer .sentence button { padding-inline: .125rem; }
+    .bremen-conversation [data-check] { min-width: 72px; font-size: .8125rem; padding-inline: .65rem; gap: .25rem; }
+  }
+  @container (max-width: 335px) {
+    .practice { padding: .8rem .75rem 1rem; }
+    .bremen-conversation .bubble { font-size: .8125rem; min-height: 31px; }
+    .bremen-conversation .listen { font-size: 1.05rem; }
+    .longer .bank { gap: .3125rem; }
+    .longer .bank button { padding-inline: .44rem; }
+    .longer .submission { flex-wrap: wrap; justify-content: center; }
+    .longer .sentence { flex-basis: 100%; }
+    .status .meter span { display: none; }
+    .bank button { padding-inline: .75rem; }
+  }
+  @media (max-width:480px) and (max-height:730px) {
+    .practice { padding-block: .625rem .75rem; }
+    .bremen-conversation .turn h2 { margin-block: .55rem; }
+    .submission { margin-top: .65rem; }
+  }
+</style>

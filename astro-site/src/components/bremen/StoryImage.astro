@@ -1,0 +1,11 @@
+---
+const { scene, alt, hero = false } = Astro.props;
+const file = '/bremen/art/' + scene;
+---
+<img
+  src={file + '-640.webp'}
+  srcset={file + '-640.webp 640w, ' + file + '-1168.webp 1168w'}
+  width="1168" height={hero ? 584 : 779}
+  sizes={hero ? '(max-width: 760px) 95vw, 490px' : '(max-width: 680px) 90vw, 320px'}
+  alt={alt} loading={hero ? 'eager' : 'lazy'} decoding="async" fetchpriority={hero ? 'high' : 'auto'}
+/>

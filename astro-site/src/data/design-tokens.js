@@ -509,3 +509,12 @@ export const emailBrand = {
   siegel: '#0A8276', siegelLift: '#0A7468', siegelWash: '#E3F6F3',
   gold: '#FBBF24', ink: '#14201D', graphite: '#5A6360', rule: '#E2E7E5', paper: '#FCFCFA', white: '#FFFFFF',
 };
+
+// Homepage only. The standalone Bremen family is not applied to the course player.
+export const bremen = {
+  deep: '#073F37', action: '#006C5F', cream: '#FFFBF4', mint: '#F0F8F3',
+  muted: '#4B655F', text: '#15332E', line: '#EF7752', rule: '#D7E5DD',
+  font: "'DM Sans', 'Alexandria', " + font.body,
+  latin: "'DM Sans', " + font.body,
+  preload: ['/bremen/fonts/dm-sans-latin.woff2', '/bremen/fonts/alexandria-arabic.woff2'],
+};

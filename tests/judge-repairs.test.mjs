@@ -41,8 +41,12 @@ test('the log-in page names the course whose lessons sent somebody there', () =>
   assert.equal(editionCourse(undefined), null);
 });
 
-test('the story strip has two arrows with a name in both languages', () => {
+test('all twelve story scenes are available through a named, keyboard-operable control in both languages', () => {
   const strip = read('astro-site/src/components/story/AnaLine.astro');
-  assert.match(strip, /data-step="-1" aria-label=\{w\.previous\}/);
-  for (const lang of ['en', 'ar']) assert.ok(ANA_TEXT[lang].previous && ANA_TEXT[lang].next, lang);
+  assert.match(strip, /<details class="all-stops">\s*<summary>\{ar \? 'مواقف الدروس الاثني عشر' : 'All twelve lesson scenes'\}<\/summary>/);
+  assert.match(strip, /ANA_STOPS\.map\(s => <li><span>\{ar \? s\.ar : s\.en\}/);
+  const catalog = JSON.parse(read('translations/bremen.json'));
+  assert.equal(catalog['All twelve lesson scenes'], 'مواقف الدروس الاثني عشر');
+  assert.doesNotMatch(strip, /data-step=|overflow-x:\s*(scroll|auto)/);
+  for (const lang of ['en', 'ar']) assert.ok(ANA_TEXT[lang].lead && ANA_TEXT[lang].course, lang);
 });

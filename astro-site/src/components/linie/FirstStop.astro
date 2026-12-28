@@ -41,7 +41,7 @@ const items = DEMO_ITEM_IDS.map((id) => {
 ---
 
 <article class="firststop c4-exercise" aria-labelledby="fs-h" data-track-view="demo" data-first-stop>
-  <header><img class="fs-ana" src="/art/a11/ana-160.webp" width="160" height="160" alt="Ana" decoding="async" /><p class="c4-eyebrow">Quick exercise</p><h2 id="fs-h">Say your name <br />in German</h2></header>
+  <header><p class="c4-eyebrow">Quick exercise</p><h2 id="fs-h">Say your name <br />in German</h2></header>
   <p class="sr-only" role="status" aria-live="polite" data-fs-status></p>
   <ol class="c4-exercise-items" data-fs-items>
     {items.map((it, i) => (
@@ -101,7 +101,7 @@ const items = DEMO_ITEM_IDS.map((id) => {
   import { DEMO_ITEM_LABELS } from '../../data/firstStop.js';
   import { motionLinie } from '../../data/design-tokens.js';
 
-  const root = document.querySelector('[data-first-stop]');
+  const root = document.querySelector('.firststop[data-first-stop]');
   if (root) {
     const items = [...root.querySelectorAll('[data-fs-item]')];
     const status = root.querySelector('[data-fs-status]');

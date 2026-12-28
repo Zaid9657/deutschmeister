@@ -1,22 +1,8 @@
 import { color, accent } from '../../data/design-tokens.js';
 import { A11_META } from '../../data/curricula/a11.meta.js';
-import { A11_ART } from '../../data/curricula/a11.art.js';
+import { bremenPortraits } from '../../data/bremenCast.js';
 
-// Flat-vector busts for the A1.1 cast — the Wave 2 placeholder art
-// (docs/design/a11-art-style.md, BLOCKED on downloading the AI-generated
-// bytes; see that file's status note). Every fill below is imported from
-// design-tokens.js: nothing here is a hex literal (tests/course-art.test.mjs
-// greps for `#`) and nothing here uses the four grammatical-case colours —
-// design-tokens.js rule 1 reserves them for naming a case, never for
-// decoration. When the owner's Higgsfield run lands (docs/owner-prompts.md,
-// "Generate the A1.1 course art"), `A11_ART.characters[name].src`/`srcSmall`
-// get filled and this component renders an `<img>` instead of these shapes —
-// see the branch below.
-//
-// Eight distinct silhouettes, one accessory each (drawing decisions only,
-// never a course fact — see the cast table in docs/design/a11-art-style.md):
-// Ana (earrings), Frau Kaya (bun), Herr Weber (glasses), Lena (collar),
-// Frau Wolf (scarf), Tim (beard), Paul (tie), Herr Schmidt (cap).
+// Use the illustrated adult profiles from Bremen when available and the human SVGs for other roles.
 
 const SKIN = {
   warm: accent.aprikose.bright,
@@ -147,28 +133,15 @@ function Accessory({ kind, cast }) {
   }
 }
 
-/**
- * One SVG bust per A1.1 cast member. Renders the owner's photo once
- * `A11_ART.characters[name].src` is filled (see the manifest header); until
- * then, this flat-vector placeholder.
- */
 export default function CharacterAvatar({ name, size = 40, className = '' }) {
   const cast = CAST[name];
   const roleEn = ROLE_EN[name] || '';
   const label = roleEn ? `${name}, ${roleEn}` : name || 'Course character';
-  const art = A11_ART.characters?.[name];
+  const art = bremenPortraits[name];
 
   if (art?.src) {
     return (
-      <img
-        src={art.src}
-        loading="lazy"
-        width={size}
-        height={size}
-        alt={art.alt || label}
-        className={className}
-        style={{ borderRadius: '50%', objectFit: 'cover' }}
-      />
+      <span role="img" aria-label={name} className={className} style={{ display:'inline-block', flexShrink:0, width:size, height:size, borderRadius:'50%', backgroundImage:'url('+art.src+')', backgroundSize:'360% auto', backgroundPosition:art.position }} />
     );
   }
 

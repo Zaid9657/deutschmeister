@@ -1,0 +1,150 @@
+/* Only the two homepages load these faces. German words keep their Latin face in both directions. */
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/bremen/fonts/dm-sans-latin.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Alexandria';
+  src: url('/bremen/fonts/alexandria-arabic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+html body:has(.bremen-home) :is(.bremen-home, .c4-site-nav, .c4-site-footer),
+html body .bremen-home :is(h1,h2,h3,h4,p,a,span,strong,em,bdi,li,button,summary,input),
+html body:has(.bremen-home) :is(.c4-site-nav,.c4-site-footer) :is(p,a,span,li,summary) {
+  font-family: var(--bremen-font);
+}
+html body:has(.bremen-home) :is(.c4-brand,.c4-desktop-nav a,.c4-nav-inner summary,.c4-nav-account a,.c4-language-link,.bremen-home h1,.bremen-home h2,.bremen-home h3,.bremen-home button) {
+  font-family: var(--bremen-font);
+  letter-spacing: normal;
+}
+html body:has(.bremen-home) .c4-site-nav { color:var(--bremen-deep); background:theme('colors.white'); }
+html body:has(.bremen-home) .c4-nav-inner { width:min(100% - 2.5rem,61.25rem); }
+html body:has(.bremen-home) .c4-brand { direction:ltr; letter-spacing:-.03em; font-weight:750; }
+html body:has(.bremen-home) .c4-brand-mark { border-radius:.72rem; }
+html body:has(.bremen-home) .c4-nav-account [data-track-surface="nav"] { display:none; }
+html body:has(.bremen-home) .c4-nav-account [data-login-next] {
+  border-radius:.72rem; border:1px solid var(--bremen-action); color:var(--bremen-action); padding-inline:1.15rem;
+}
+html body:has(.bremen-home) .c4-desktop-nav { gap:1.35rem; }
+html body:has(.bremen-home) .c4-desktop-nav > :is(a,details > summary) { font-weight:500; }
+
+.bremen-home { background:theme('colors.white'); color:var(--bremen-text); }
+.bremen-wrap { width:min(100% - 2.5rem,61.25rem); margin-inline:auto; }
+.bremen-home :is(.journey-head,.everyday,.bremen-close,.library) h2, .bremen-home #levels-heading {
+  font-weight:720; color:var(--bremen-deep); line-height:1.5; font-size:clamp(1.48rem,3vw,2.1rem);
+}
+.bremen-intro { background:var(--bremen-cream); overflow:clip; }
+.bremen-home .c4-home-hero {
+  position:relative; isolation:isolate; display:grid; min-height:0;
+  grid-template-columns:minmax(0, .92fr) minmax(0, 1fr);
+  column-gap:clamp(2rem,6.6vw,5rem); row-gap:1.85rem;
+  padding-block:2.75rem 3rem;
+}
+.bremen-town { position:absolute; bottom:0; inset-inline-start:-6%; width:56%; color:var(--bremen-action); opacity:.2; z-index:-1; pointer-events:none; }
+.bremen-town svg { display:block; width:100%; }
+.bremen-copy { align-self:end; position:relative; }
+.bremen-kicker { display:flex; align-items:center; gap:.55rem; font-size:.875rem; font-weight:550; color:var(--bremen-action); }
+.bremen-kicker i { background:currentColor; width:.25rem; height:.25rem; border-radius:50%; }
+.bremen-home .bremen-copy h1 { margin:.6rem 0 1.65rem; font-size:clamp(2.25rem,4.72vw,3.35rem); line-height:1.41; font-weight:735; color:var(--bremen-deep); }
+.bremen-copy h1 span { color:var(--bremen-action); display:table; position:relative; }
+.bremen-underline { position:absolute; width:100%; height:.23em; bottom:-.035em; left:0; color:var(--bremen-line); }
+.bremen-rays { position:absolute; width:.52em; bottom:.46em; right:103%; color:var(--bremen-line); }
+html[dir='ltr'] .bremen-rays { transform:scaleX(-1); left:103%; right:auto; }
+html[dir='ltr'] .bremen-home .bremen-copy h1 { letter-spacing:-.04em; line-height:1.2; }
+html[dir='ltr'] .bremen-underline { bottom:-.16em; }
+.bremen-copy > p { line-height:1.85; font-size:1.075rem; font-weight:420; color:var(--bremen-muted); max-width:26rem; }
+.bremen-home .bremen-conversation { grid-area:1/2/3/3; align-self:center; }
+.bremen-actions { display:flex; gap:1.4rem; align-items:center; flex-wrap:wrap; align-self:start; padding-block-end:2.75rem; }
+.bremen-actions a { display:inline-flex; min-height:44px; align-items:center; gap:.6rem; justify-content:center; font-weight:600; }
+.bremen-actions .bremen-start { min-height:56px; padding:.7rem 1.55rem; background:var(--bremen-action); color:theme('colors.white'); font-size:1.015rem; border-radius:.78rem; gap:1.15rem; }
+.bremen-start span { font-size:1.45rem; line-height:1; }
+.bremen-actions .bremen-level { font-size:.94rem; color:var(--bremen-action); }
+.bremen-level span { text-decoration:underline; text-underline-offset:.32em; }
+.bremen-home summary { cursor:pointer; }
+.bremen-home .more-actions,.resource-links { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1.6rem; }
+.bremen-home .more-actions a,.resource-links a { min-height:44px; display:inline-flex; align-items:center; }
+.bremen-home .everyday { padding-block:2.8rem; }
+.everyday ul { margin-top:1.3rem; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.375rem; }
+.everyday img { width:100%; aspect-ratio:1.7; object-fit:cover; border-radius:1rem; }
+.everyday summary,.bremen-writing > summary,.dm-catalogue > summary { min-height:48px; display:flex; justify-content:space-between; align-items:center; gap:.75rem; color:var(--bremen-action); font-weight:620; }
+.everyday summary { margin-top:.3rem; font-size:1.1rem; }
+.everyday summary::-webkit-details-marker,.bremen-writing > summary::-webkit-details-marker,.dm-catalogue > summary::-webkit-details-marker { display:none; }
+.everyday summary:after,.bremen-writing > summary:after,.dm-catalogue > summary:after { content:'+'; font-size:1.35rem; }
+.everyday [open] summary:after,.bremen-writing[open] > summary:after,.dm-catalogue[open] > summary:after { content:'−'; }
+.everyday details p { margin-block:.3rem .6rem; line-height:1.75; color:var(--bremen-muted); }
+.everyday details p[lang] { font-weight:650; color:var(--bremen-deep); }
+.bremen-resources { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:1.25rem 2rem; padding-block:2.5rem 1rem; }
+.bremen-home .bremen-resources .home-doors { display:contents; }
+.bremen-home .bremen-resources .home-doors .exam { grid-column:2; grid-row:1; align-self:start; }
+.bremen-home .bremen-resources .home-doors .course,.resource-links,.bremen-writing { grid-column:1/-1; }
+.bremen-home .bremen-resources .library { grid-column:1; grid-row:1; padding:0; background:none; }
+.bremen-home .bremen-resources .library > .c4-wrap { width:100%; }
+.bremen-home .bremen-resources .library ul { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.bremen-home .bremen-resources .library li a { padding:.76rem; }
+.bremen-home .bremen-resources .library .samples { padding:1rem; }
+.bremen-home .bremen-resources .library .levels a { padding-inline:.65rem; }
+.bremen-home .bremen-resources .library .samples h3 { font-weight:600; }
+.bremen-writing .c4-exercise { position:static; width:100%; box-shadow:none; }
+.bremen-more { padding-block:1rem 2.5rem; }
+.dm-catalogue > summary,.bremen-writing > summary { border-block:1px solid var(--bremen-rule); min-height:60px; }
+.bremen-more > .more-actions { margin-block:1rem 2rem; }
+.bremen-close { padding-block:3rem; background:var(--bremen-mint); }
+.bremen-close p { margin:.65rem auto 1.3rem; line-height:1.8; }
+@media(hover:hover) and (pointer:fine) {
+  .bremen-start:hover { background:var(--bremen-deep); }
+  .bremen-level:hover,.everyday summary:hover { color:var(--bremen-deep); }
+}
+/* The guest header fits on a landscape tablet. The account menu keeps its original breakpoint. */
+@media (min-width:970px) and (max-width:1100px) {
+  html body:has(.bremen-home) .c4-nav-inner:not(:has([data-login-next][style*="none"])) :is(.c4-desktop-nav,.c4-nav-account,.c4-library-wide) { display:flex; }
+  html body:has(.bremen-home) .c4-nav-inner:not(:has([data-login-next][style*="none"])) .c4-mobile-menu { display:none; }
+  html body:has(.bremen-home) .c4-nav-inner .c4-language-link { margin:0; }
+}
+@media (max-width:970px) {
+  .bremen-home .c4-home-hero { column-gap:2rem; }
+  .bremen-actions { gap:.4rem 1rem; }
+  .bremen-actions .bremen-level { font-size:.85rem; }
+  .bremen-actions .bremen-start { font-size:1rem; padding-inline:1rem; }
+  .bremen-resources { grid-template-columns:minmax(0,1fr); }
+  .bremen-home .bremen-resources .home-doors .exam { grid-area:2/1; }
+  .bremen-home .bremen-resources .library { grid-column:1/-1; }
+}
+@media (max-width:760px) {
+  .bremen-home .c4-home-hero { display:flex; flex-direction:column; width:min(100% - 2rem,28rem); gap:1.25rem; padding:1.35rem 0 1.8rem; }
+  .bremen-copy { width:100%; text-align:center; }
+  .bremen-kicker { font-size:.8rem; gap:.38rem; justify-content:center; }
+  .bremen-kicker svg { width:17px; }
+  .bremen-home .bremen-copy h1 { font-size:clamp(1.35rem,6.99vw,2.1rem); line-height:1.5; margin:.42rem 0 .85rem; }
+  .bremen-copy h1 span { display:inline-block; }
+  .bremen-copy > p { font-size:.9375rem; margin-inline:auto; }
+  .bremen-copy p span,.bremen-rays { display:none; }
+  .bremen-town { width:110%; inset-inline-start:-5%; opacity:.135; }
+  .bremen-actions { justify-content:center; padding:0; width:100%; gap:.6rem 1.1rem; }
+  .bremen-conversation:has([data-turn="home"]:not([hidden]) [data-success]:not([hidden])) ~ .bremen-actions .bremen-start { display:none; }
+  .bremen-actions .bremen-start { min-height:48px; font-size:.94rem; gap:.6rem; }
+  .bremen-actions .bremen-level { font-size:.85rem; gap:.4rem; }
+  .bremen-wrap { width:calc(100% - 2rem); }
+  .bremen-home .everyday,.bremen-resources,.bremen-close { padding-block:1.8rem; }
+  .everyday ul { grid-template-columns:1fr; gap:.9rem; }
+  .everyday li { display:grid; grid-template-columns:6.25rem minmax(0,1fr); align-items:center; gap:.85rem; }
+  .everyday img { aspect-ratio:1.35; border-radius:.7rem; align-self:start; }
+  .everyday summary { font-size:.98rem; margin:0; }
+}
+@media (max-width:375px) {
+  .bremen-actions { gap:.15rem .8rem; }
+  .bremen-actions .bremen-start { padding-inline:.8rem; font-size:.875rem; gap:.3rem; }
+  .bremen-actions .bremen-level { font-size:.8rem; }
+}
+@media (max-width:560px) {
+  .bremen-home .bremen-resources .library ul { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .bremen-home .bremen-resources .library .levels a { padding-inline:.25rem; }
+}
+
+@media (max-width:480px) and (max-height:730px) {
+  .bremen-home .c4-home-hero { padding-block-start:.7rem; gap:.68rem; }
+  .bremen-home .bremen-copy h1 { margin:.12rem 0 .45rem; }
+  .bremen-copy > p { font-size:.875rem; }
+}

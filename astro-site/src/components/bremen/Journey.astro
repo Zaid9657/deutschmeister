@@ -1,0 +1,10 @@
+---
+import { bremen } from '../../data/design-tokens.js';
+import '../../styles/discovery.css';
+const vars = Object.entries(bremen).filter(([key]) => key !== 'preload').map(([key,value]) => '--bremen-' + key + ':' + value).join(';');
+---
+<style is:global set:html={':root{' + vars + '}'}></style>
+<div class="jd jd-return" data-saved-level hidden></div>
+<script>
+  import '../../lib/discovery.js';
+</script>

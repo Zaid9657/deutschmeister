@@ -37,6 +37,9 @@ import CourseAccessRetry from '../components/CourseAccessRetry.jsx';
 import Button from '../components/ui/Button.jsx';
 import QuickPractice from '../components/dashboard/QuickPractice.jsx';
 import RealLifePractice from '../components/dashboard/RealLifePractice.jsx';
+import FriendExercise from '../components/dashboard/FriendExercise.jsx';
+import CourseRating from '../components/dashboard/CourseRating.jsx';
+import { curriculumFor } from '../data/curricula/index.js';
 import LessonScene from '../components/dashboard/LessonScene.jsx';
 import ExamGoal from '../components/dashboard/ExamGoal.jsx';
 import OpenPurchaseLine from '../components/course/OpenPurchaseLine.jsx';
@@ -256,6 +259,10 @@ function LearnerDashboard({ user }) {
   </div>;
 
   const path = edition || kind === 'unknown' ? null : dashboardPath(level, doneIds, level && hasFullCourse(level));
+  // Only an actual first lesson in this account's guided course counts.
+  // Placement, a completed later step, and unconfirmed reads are insufficient.
+  const firstLesson = path?.guided && courseLevel === level && curriculumFor(level)?.lektionen[0];
+  const firstLessonDone = Boolean(canResume && firstLesson && hasLevelAccess(level) && doneIds?.has(firstLesson.id));
   const active = path?.active;
   const lesson = saved?.lesson || (kind === 'course' && active?.kind === 'lektion' ? active : null);
   const preview = lesson && (de ? lessonPreviewDe : lessonPreview)(level, lesson.nr);
@@ -270,6 +277,11 @@ function LearnerDashboard({ user }) {
   const welcomeBack = !!(stats.lessonActivity || path?.completed || exam?.activity || saved || stats.streakForgiving);
   const freeLesson = lesson && !hasFullCourse(level);
   const previous = path?.review;
+  // The strict activity streak is zero only when neither today nor yesterday
+  // has an activity. Bring the learner's own question forward once, leaving a
+  // due deck or a saved course step as the main action.
+  const returning = previous?.href && !stats.incomplete && stats.lessonActivity === true
+    && stats.streak === 0 && stats.activitiesToday === 0 && kind !== 'review';
   const map = path?.guided ? '/course/' + level : null;
   const alternative = (lesson && previous) || (map && plan.secondary?.href === map) ? null : plan.secondary;
   const caption = kind === 'exam' ? say('Exam preparation', 'Prüfungsvorbereitung') : kind === 'placement' ? say('Placement test', 'Einstufungstest')
@@ -380,7 +392,12 @@ function LearnerDashboard({ user }) {
               <a className={quietLink} href={kind === 'exam' ? '/pruefung/' : '/courses/'}>{kind === 'exam' ? say('Browse exams', 'Prüfungen ansehen') : say('Browse courses', 'Kurse ansehen')} →</a>
             </section>}
         </div>
-        <div id="practice" tabIndex={-1} className="min-w-0 scroll-mt-24">
+        <div id="practice" tabIndex={-1} className={`min-w-0 scroll-mt-24 ${returning ? 'rounded-2xl border border-rule bg-siegel-wash p-5 max-md:order-first' : ''}`}>
+          {returning && <p className="mb-2 text-sm font-bold text-siegel-deep" data-practice-return={previous.nr}>
+            {say(`Ease back in with one question from lesson ${previous.nr}.`,
+              `Steigen Sie mit einer Frage aus Lektion ${previous.nr} wieder ein.`,
+              `خلّينا نرجع بسؤال واحد من الدرس ${previous.nr}.`)}
+          </p>}
           {practiceLesson ? <QuickPractice level={level} lessonNr={practiceLesson.nr} review={!!path.review} onAttempt={() => record('practice')} />
             : kind === 'exam' ? <section><h2 className={heading}>{say('Try a short reply', 'Schreiben Sie eine kurze Antwort')}</h2>
               <p className="mt-4 border-t border-rule pt-4 text-graphite">{say('A friend invites you to dinner. Thank them and ask what time to come.', 'Eine Freundin lädt Sie zum Abendessen ein. Bedanken Sie sich und fragen Sie, wann Sie kommen sollen.')}</p>
@@ -396,6 +413,8 @@ function LearnerDashboard({ user }) {
       <div id={edition ? 'practice' : undefined} tabIndex={edition ? -1 : undefined} className={edition ? 'mt-8 scroll-mt-24' : undefined}>
         <RealLifePractice key={studyLevel} userId={user.id} level={studyLevel || profile?.current_level} onAction={record} />
       </div>
+      <FriendExercise firstLessonDone={firstLessonDone} />
+      {firstLessonDone && path.completed === 1 && <CourseRating key={level} level={level} lessonDone={firstLessonDone} />}
       {kind !== 'exam' && examTrack && <div className="mb-7 border-t border-rule pt-6">{examGoal}</div>}
       <StartedPlanLinks userId={user.id} className="mb-6" />
       {(owned.length > 0 || trial) && <section className="mb-6 border-t border-rule pt-5">

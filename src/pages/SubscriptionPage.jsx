@@ -17,11 +17,13 @@ import { planStatusCopy } from '../lib/planStatus.js';
 import { subscriptionHeadingCopy } from '../lib/subscriptionHeading.js';
 import { markCheckoutStarted, consumeCheckoutSuccess, trackCheckoutReopened, trackPricingViewed } from '../lib/funnelTracking';
 import { forgetOpenPurchase, readOpenPurchase, rememberOpenPurchase } from '../lib/openPurchase.js';
-import { num, productKeyForLevel, isProductOnSale, currentPrice, isLaunchActive, PRICE_TAX_NOTE, PRICE_TAX_NOTE_DE } from '../data/pricing.js';
-import { LEVEL_COUNT, READING_LESSON_COUNT, COURSE_PAYMENT_REASSURANCE } from '../data/marketing.js';
+import { num, eur, deEur, productKeyForLevel, isProductOnSale, currentPrice, isLaunchActive, coursePriceLine, PRICE_TAX_NOTE, PRICE_TAX_NOTE_DE, PRICE_TAX_NOTE_AR } from '../data/pricing.js';
+import { LEVEL_COUNT, READING_LESSON_COUNT, COURSE_PAYMENT_REASSURANCE, COURSE_PAYMENT_REASSURANCE_DE, COURSE_PAYMENT_REASSURANCE_AR } from '../data/marketing.js';
 import { purchaseStory } from '../lib/purchaseStory.js';
 import { curriculumFor } from '../data/curricula/index.js';
 import CoursePrice, { usePriceNow } from '../components/CoursePrice.jsx';
+import { CourseQuestions, CourseReviewStyle, CourseSummaryFrame, SaveCourseButton, SavedCourseOffer, useCourseChoice } from '../components/CheckoutChoice.jsx';
+import useUiText from '../hooks/useUiText.js';
 import Button from '../components/ui/Button.jsx';
 import CouponField from '../components/CouponField.jsx';
 import ReportProblemLink from '../components/ReportProblemLink.jsx';
@@ -46,6 +48,7 @@ const REOPEN_AFTER_MS = 10 * 1000;
 
 const SubscriptionPage = () => {
   const { i18n } = useTranslation();
+  const { lang, say } = useUiText();
   const { user } = useAuth();
   const {
     isInFreeTrial,
@@ -178,6 +181,10 @@ const SubscriptionPage = () => {
     || levelCourses.find((c) => c.variantId && !c.comingSoon)
     || levelCourses[0];
   const selectedCurriculum = curriculumFor(selectedCourse.levels[0]);
+  const reviewLevel = checkout?.levels[0];
+  const reviewSurface = reviewLevel || (!checkout && visibleLevelCourses.length ? 'catalogue' : undefined);
+  const canReview = Boolean(user) && billingVerified && !subLoading && !reloading && !courseSeat && !verifying && !reopen;
+  const choice = useCourseChoice();
 
   const startPurchase = (productKey, variantId, price) => {
     if (!variantId || !isProductOnSale(productKey) || subLoading || verifying || !billingVerified || ownsCheckoutProduct(productKey, purchases)) return;
@@ -331,7 +338,8 @@ const SubscriptionPage = () => {
   );
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-paper pt-24 pb-12 px-4 font-body">
+    <div className="relative min-h-screen overflow-hidden bg-paper pt-24 pb-12 px-4 font-body" data-course-review={reviewSurface}>
+      {reviewSurface && <CourseReviewStyle />}
       <SEO title={checkout ? heading.title : 'Courses and purchases'} description={checkout ? heading.lead : 'Buy a course once or manage your purchases.'} path="/subscription" noindex />
       <Aurora />
       <div className="relative max-w-4xl mx-auto">
@@ -358,15 +366,23 @@ const SubscriptionPage = () => {
 
         {checkout && (
           <Card className="mx-auto mb-8 max-w-xl p-6" data-course-checkout>
-            <h2 className="font-display text-xl text-ink">{checkout.name}</h2>
-            {!checkoutAvailable && (
-              <>
-                <p className="mt-3 text-base leading-relaxed text-ink">{checkout.priceLine}</p>
-                <p className="mt-2 text-xs text-graphite" data-price-tax-note>{PRICE_TAX_NOTE}</p>
-                <p className="mt-4 text-sm leading-relaxed text-graphite">{COURSE_PAYMENT_REASSURANCE}</p>
-                <p className="mt-2 text-sm text-graphite">{checkout.proDays} days of AI Practice included.</p>
-              </>
-            )}
+            <CourseSummaryFrame purchase={checkoutAvailable ? null : checkout} now={priceNow} hasCoupon={coupon?.productKey === checkout.key}>
+              <h2 className="font-display text-xl text-ink">{isGerman && checkout.nameDe ? checkout.nameDe : checkout.name}</h2>
+              {!checkoutAvailable && (
+                <>
+                  <p className="mt-2 text-base leading-relaxed text-ink">
+                    {reviewLevel && lang !== 'en' ? coursePriceLine(reviewLevel, priceNow, lang) : checkout.priceLine}
+                  </p>
+                  <p className="mt-2 text-xs text-graphite" data-price-tax-note>{say(PRICE_TAX_NOTE, PRICE_TAX_NOTE_DE, PRICE_TAX_NOTE_AR)}</p>
+                  <p className="mt-4 text-sm leading-relaxed text-graphite">{say(COURSE_PAYMENT_REASSURANCE, COURSE_PAYMENT_REASSURANCE_DE, COURSE_PAYMENT_REASSURANCE_AR)}</p>
+                  <p className="mt-2 text-sm text-graphite">{say(
+                    <>{checkout.proDays} days of AI Practice included.</>,
+                    `${checkout.proDays} Tage AI Practice inklusive.`,
+                    `يشمل ${checkout.proDays} يومًا من التدريب بالذكاء الاصطناعي.`,
+                  )}</p>
+                </>
+              )}
+            </CourseSummaryFrame>
             {checkoutSeat ? (
               <Button to="/course/edition" className="mt-5 w-full">Open my courses</Button>
             ) : checkoutAvailable ? (
@@ -396,6 +412,12 @@ const SubscriptionPage = () => {
                   : <Button onClick={() => startPurchase(checkout.key, checkoutTarget.variantId, checkout.price)} disabled={subLoading || verifying || !billingVerified || reloading} className="mt-5 w-full">{isGerman ? 'Weiter zur Zahlung' : 'Continue to payment'}</Button>}
               </>
             ) : <p role="status" className="mt-4 text-sm text-graphite">Checkout is unavailable right now. Please try again later.</p>}
+            {canReview && reviewLevel && checkoutTarget?.variantId && !checkoutAvailable && (
+              <div className="mt-2">
+                <SaveCourseButton level={reviewLevel} choice={choice} />
+                <CourseQuestions level={reviewLevel} />
+              </div>
+            )}
           </Card>
         )}
 
@@ -592,6 +614,13 @@ const SubscriptionPage = () => {
                 ? `Eine Teilstufe für immer, plus ${selectedCourse.proDays} Tage AI Practice (KI-Sprechen, Schreibkorrektur, Satz-Röntgen) inklusive. Danach bleibt die Stufe Ihre, und nichts verlängert sich.`
                 : `One sub-level for good, plus ${selectedCourse.proDays} days of AI Practice (AI speaking, writing feedback, Sentence X-Ray) included. After that the level stays yours, and nothing renews.`}
             />
+            {canReview && !blockedLevel && !paymentFailed && choice.saved && (
+              <SavedCourseOffer
+                choice={choice}
+                courses={orderedLevelCourses.filter((c) => !ownsCheckoutProduct(c.key, purchases))}
+                now={priceNow}
+              />
+            )}
             {/* The level the learner was just refused leads, with its card first. */}
             {leadCourse && (
               <p className="mt-6 text-center text-[0.9375rem] font-bold text-ink">
@@ -609,9 +638,11 @@ const SubscriptionPage = () => {
                 return (
                   <Card
                     key={c.key}
+                    id={`review-${c.key}`}
+                    tabIndex={-1}
                     raised
                     edge={c.key === leadCourse?.key ? 'siegel' : 'paper'}
-                    className={`relative flex flex-col p-5 ${c.comingSoon ? 'opacity-80' : ''}`}
+                    className={`relative flex scroll-mt-24 flex-col p-5 ${c.comingSoon ? 'opacity-80' : ''}`}
                   >
                     {c.comingSoon && (
                       <div className="absolute -top-3 left-1/2 -translate-x-1/2">
@@ -622,15 +653,24 @@ const SubscriptionPage = () => {
                     )}
                     <Chip tone="label" className="mb-2 self-start">{c.code}</Chip>
                     <h3 className="text-[1.0625rem] font-bold leading-tight text-ink">{isGerman ? c.nameDe : c.name}</h3>
-                    {!c.comingSoon && <p className="mt-2 font-display text-[1.75rem] font-semibold leading-none tracking-[-0.02em] text-ink">
-                      <CoursePrice level={firstLevel} language={i18n.language} />
-                      <span className="ml-1 font-body text-xs font-normal tracking-normal text-graphite">
-                        {isGerman ? 'einmalig' : 'one time'}
-                      </span>
-                    </p>}
-                    {!c.comingSoon && <p className="mt-2 text-xs text-graphite">
-                      {isGerman ? `${c.code} · lebenslang` : `${c.code} · lifetime`}
-                    </p>}
+                    {!c.comingSoon && (
+                      <div className="mt-3 flex-1 border-t border-rule pt-3">
+                        <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                          <bdi dir="ltr" className="text-2xl font-extrabold text-siegel-deep">
+                            {(lang === 'de' ? deEur : eur)(currentPrice(firstLevel, priceNow))}
+                          </bdi>
+                          <span className="text-sm text-ink">{say('one time', 'einmalig', 'دفعة واحدة')}</span>
+                        </p>
+                        {isLaunchActive(priceNow) && (
+                          <p className="mt-2 text-sm leading-relaxed text-graphite">
+                            <CoursePrice level={firstLevel} language={lang} />
+                          </p>
+                        )}
+                        <p className="mt-2 text-xs text-graphite">
+                          {say(`${c.code} · lifetime`, `${c.code} · lebenslang`, `${c.code} · مدى الحياة`)}
+                        </p>
+                      </div>
+                    )}
                     {owned ? (
                       <Button to={ownedLevelHref(firstLevel, hasLevelAccess)} variant="secondary" size="md" className="mt-4 w-full">
                         {isGerman ? 'Gekauft · öffnen →' : 'Owned · open →'}
@@ -651,10 +691,23 @@ const SubscriptionPage = () => {
                         {isGerman ? `${c.code}-Kurs kaufen` : `Get the ${c.code} course`}
                       </Button>
                     )}
+                    {canReview && c.variantId && !owned && !c.comingSoon && (
+                      <SaveCourseButton level={firstLevel} choice={choice} compact />
+                    )}
                   </Card>
                 );
               })}
             </div>
+            {canReview && canBuyLevel && (
+              <>
+                <p className="mt-3 text-center text-xs text-graphite">{say(
+                  'Saved courses stay in this browser only. Prices can change.',
+                  'Vorgemerkte Kurse bleiben in diesem Browser. Preise können sich ändern.',
+                  'يُحفظ اختيارك في هذا المتصفّح فقط. قد تتغيّر الأسعار.',
+                )}</p>
+                <CourseQuestions level={leadCourse?.levels[0]} />
+              </>
+            )}
           </Reveal>
         )}
 
