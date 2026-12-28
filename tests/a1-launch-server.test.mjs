@@ -65,7 +65,14 @@ globalThis.fetch = async (url, init = {}) => {
     return filter === 'eq.' + value;
   });
   const method = init.method || 'GET';
-  if (method === 'GET') return json(rows.filter(match));
+  if (method === 'GET') {
+    const matches = rows.filter(match);
+    const response = json(matches);
+    if (headers.get('prefer')?.includes('count=exact')) {
+      response.headers.set('content-range', `${matches.length ? '0-' + (matches.length - 1) : '*'}/${matches.length}`);
+    }
+    return response;
+  }
   if (method === 'POST' && table === 'purchases' && rows.some(r => r.a1_checkout_nonce === body.a1_checkout_nonce
       || (r.status === 'active' && r.product_key.startsWith('a1_launch_')))) {
     return json({ code: '23505', message: 'duplicate' }, 409);
@@ -336,4 +343,64 @@ test('matching level access alone is not proof of a launch checkout', () => {
     assert.equal(checkoutEntitlementConfirmed(item.key, { purchases: [{ product_key: 'course_a1', status: 'active' }] }), false);
     assert.equal(checkoutEntitlementConfirmed(item.key, { purchases: [{ product_key: item.key, status: 'active' }] }), true);
   }
+});
+
+for (const flag of ['meta', 'order', 'item']) {
+  test(`signed ${flag} test refund is isolated both before and after standalone A1.1 and pair delivery`, async () => {
+    await request('checkout');
+    const valid = order();
+    const source = order(101, 2000, 2390323);
+    const events = [
+      [source, { user_id: buyer }, 'course_a1_1'],
+      [valid, submitted.attributes.checkout_data.custom, 'a1_launch_pair'],
+    ];
+    for (const [data, custom, key] of events) {
+      // Reset ownership so each route receives this buyer's first purchase.
+      tables.purchases.length = tables.subscriptions.length = 0;
+      const testData = structuredClone(data);
+      const meta = { test_mode: flag === 'meta' };
+      testData.attributes.test_mode = flag === 'order';
+      testData.attributes.first_order_item.test_mode = flag === 'item';
+      assert.equal(await deliver(testData, 'order_refunded', custom, meta), 200);
+      assert.equal(tables.webhook_logs.at(-1).event_type, 'test_order_refunded');
+      assert.equal(await deliver(data, 'order_created', custom), 200);
+      assert.equal(tables.purchases[0]?.product_key, key);
+      const before = structuredClone([tables.purchases, tables.profiles, tables.subscriptions]);
+      assert.equal(await deliver(testData, 'order_refunded', custom, meta), 200);
+      assert.deepEqual([tables.purchases, tables.profiles, tables.subscriptions], before);
+      assert.equal(tables.webhook_logs.at(-1).event_type, 'test_order_refunded');
+      assert.equal(await deliver(data, 'order_refunded', { ...custom, test_mode: true }), 200);
+      assert.equal(tables.purchases[0].status, 'refunded');
+      assert.equal(tables.webhook_logs.at(-1).event_type, 'order_refunded');
+    }
+    assert.ok(tables.webhook_logs.every(r => !r.payload.meta.custom_data.dm_a1));
+  });
+}
+
+test('historical test refunds cannot deny quote, original credit or purchase in the handler, genuine refunds still do', async () => {
+  originalOrder();
+  const logged = (id, flag) => ({ event_type: 'order_refunded', payload: {
+    meta: { test_mode: flag === 'meta' },
+    data: { id, attributes: { test_mode: flag === 'order', first_order_item: { test_mode: flag === 'item' } } },
+  } });
+  tables.webhook_logs.push(logged('101', 'meta'), logged('101', 'order'), logged('201', 'item'));
+  assert.equal((await request()).kind, 'upgrade');
+  tables.webhook_logs.push(logged('101', 'live'));
+  assert.equal((await request()).reason, 'ineligible');
+  tables.webhook_logs.pop();
+  assert.equal((await request('checkout', 'upgrade')).status, 200);
+  const event = order(201, 4000);
+  tables.webhook_logs.push(logged('201', 'live'));
+  assert.equal(await deliver(event), 200);
+  assert.equal(tables.purchases.length, 1);
+  tables.webhook_logs.splice(3, 1);
+  assert.equal(await deliver(event), 200);
+  assert.equal(tables.purchases[1]?.product_key, 'a1_launch_upgrade');
+});
+
+test('standalone A1.1 with only the item test flag does not create access', async () => {
+  const source = order(101, 2000, 2390323);
+  source.attributes.first_order_item.test_mode = true;
+  assert.equal(await deliver(source, 'order_created', { user_id: buyer }), 200);
+  assert.deepEqual(tables.purchases, []);
 });

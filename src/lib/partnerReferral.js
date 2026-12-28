@@ -11,6 +11,7 @@ const LEVEL = 'a1.1';
 const PRODUCT = productKeyForLevel(LEVEL);
 const OFF = 10;
 const CONSENT = 'dm_cookie_consent';
+const REFERRAL_CONSENT = 'dm_partner_consent_v1';
 const KEY = 'dm_ls_a11_partner_v1';
 const TTL = 30 * 24 * 60 * 60 * 1000;
 const VALID = /^[a-zA-Z0-9_-]{1,64}$/;
@@ -57,11 +58,14 @@ export function installPartnerReferral(browser, affiliates, discount) {
   if (!program) { clear(); return; }
   let timer;
   let previous;
-  const choice = () => {
-    try { return browser.localStorage.getItem(CONSENT); }
+  const choice = (key) => {
+    try { return browser.localStorage.getItem(key); }
     catch { return 'declined'; }
   };
-  const consented = () => choice() === 'accepted';
+  // An earlier analytics decision cannot authorize sharing a referral.
+  const consented = () => choice(CONSENT) === 'accepted' && choice(REFERRAL_CONSENT) === 'accepted';
+  const needsConsent = () => program.accepts(incoming) && choice(CONSENT) === 'accepted'
+    && choice(REFERRAL_CONSENT) === null;
   const read = () => {
     if (!consented()) return null;
     try {
@@ -95,7 +99,7 @@ export function installPartnerReferral(browser, affiliates, discount) {
         } catch { clear(); }
       }
       incoming = null;
-    } else if (choice() === 'declined') incoming = null;
+    } else if (choice(CONSENT) === 'declined' || choice(REFERRAL_CONSENT) === 'declined') incoming = null;
     refresh();
   };
   const quote = (level, now = Date.now(), coupon) => level === LEVEL
@@ -130,18 +134,21 @@ export function installPartnerReferral(browser, affiliates, discount) {
     const offer = quote(LEVEL, now, coupon);
     return offer && offer.source !== 'manual' ? priceLine(LEVEL, now, lang) : '';
   };
-  browser.dmPartner = Object.freeze({ quote, priceLine, hint, preferredOverCoupon });
+  browser.dmPartner = Object.freeze({ quote, priceLine, hint, preferredOverCoupon, needsConsent });
   browser.addEventListener('dm-consent-accepted', capture);
+  browser.addEventListener('dm-referral-choice', capture);
   browser.addEventListener('dm-consent-declined', () => {
     // consent.js also fires this event while the first question is still open.
-    if (choice() === 'declined') incoming = null;
+    if (choice(CONSENT) === 'declined') incoming = null;
     clear();
     refresh();
   });
   browser.addEventListener('storage', e => {
-    if (e.key === KEY || e.key === CONSENT || e.key === null) refresh();
+    if (e.key === CONSENT || e.key === REFERRAL_CONSENT || e.key === null) capture();
+    else if (e.key === KEY) refresh();
   });
   browser.addEventListener('pageshow', refresh);
   browser.addEventListener('focus', refresh);
   capture();
+  if (needsConsent()) browser.dmCookieConsent?.refreshReferral?.();
 }
