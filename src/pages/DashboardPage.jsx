@@ -1,4 +1,5 @@
 import CourseLibrary from '../components/dashboard/CourseLibrary.jsx';
+import FollowupPreference from '../components/FollowupPreference.jsx';
 import CoursePath from '../components/dashboard/CoursePath.jsx';
 import MorePractice from '../components/dashboard/MorePractice.jsx';
 import { courseLibrary, courseDestination } from '../lib/courseLibrary.js';
@@ -376,6 +377,7 @@ function LearnerDashboard({ user }) {
         <a href={nextCourse.href} className={quietLink}>{say('See what is inside', 'Kursinhalt ansehen')}</a>
       </p> : null} />
 
+      {user.email_confirmed_at && !owned.length && <FollowupPreference user={user} source="dashboard" />}
       {!edition && <div className="my-6 grid gap-7 sm:my-9 md:grid-cols-[1.3fr_1fr] md:gap-[6%]">
         <div id="learning-path" className="min-w-0 scroll-mt-24" tabIndex={-1}>
           {path ? <CoursePath level={level} path={path} heading={heading} linkClass={quietLink} /> : kind === 'exam' && examGoal ? examGoal :

@@ -129,6 +129,7 @@ export function runCourseCheckout({ body, signedIn = true, user = 'learner', sna
   };
   const opened = [];
   const tracked = [];
+  const signals = [];
   const stored = new Map();
   const location = { href: '/start-page' };
   // Fake timers: nothing fires until the test calls runTimers().
@@ -153,6 +154,7 @@ export function runCourseCheckout({ body, signedIn = true, user = 'learner', sna
     document, localStorage, LEVEL_COURSES, currentPrice, launchDiscountCode, isProductOnSale,
     sessionStorage: { setItem: (k, v) => stored.set(`session:${k}`, v) },
     window: { location, LemonSqueezy: { Url: { Open: (url) => opened.push(url) } } },
+    courseSignal: (type, level, user) => signals.push({ type, level, user }),
     track: (event, props) => tracked.push({ event, props }),
     __levelAccess: () => Promise.resolve(lib),
     setTimeout: (fn, ms) => timers.push({ fn, ms, done: false }),
@@ -166,7 +168,7 @@ export function runCourseCheckout({ body, signedIn = true, user = 'learner', sna
   vm.runInNewContext(source, context);
   ready();
   return {
-    opened, tracked, stored, location,
+    opened, tracked, signals, stored, location,
     /** Another tab signs in a different account (the stored session changes). */
     signIn(id) { viewer = id; },
     /** How many times the page loaded the entitlement snapshot. */

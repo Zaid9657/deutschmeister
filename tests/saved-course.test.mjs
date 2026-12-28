@@ -74,18 +74,20 @@ test('blocked storage never claims a successful save or interrupts checkout', ()
 
 async function view(lang = 'en') {
   const hooks = pageHooks();
+  const signals = [];
   const component = await loadJsxModule('src/components/CheckoutChoice.jsx', {
     react: hooks.react, 'lucide-react': { Bookmark: 'Bookmark', BookmarkCheck: 'BookmarkCheck', MessageCircle: 'MessageCircle' },
     '../data/design-tokens.js': { bremen }, '../data/courseGuide.js': { courseGuide }, '../data/firstParts.js': parts,
     '../data/marketing.js': marketing, '../data/navigation.js': { SUPPORT_LINK }, '../data/pricing.js': pricing,
     '../hooks/useUiText.js': { default: () => ({ lang, say: sayIn(lang) }) }, '../lib/firstRun.js': { FIRST_LESSON_HREF },
+    '../lib/shopSignals.js': { courseSignal: (action, level) => signals.push([action, level]) },
     '../lib/savedCourse.js': bookmark, './ui/Card.jsx': { default: 'Card' },
   }, { window, setTimeout: () => 1, clearTimeout() {} });
-  return { ...component, state: () => hooks.render(() => component.useCourseChoice()) };
+  return { ...component, signals, state: () => hooks.render(() => component.useCourseChoice()) };
 }
 
 test('the actual button saves only on click, syncs with other tabs, and lets the visitor remove it', async () => {
-  const { state, SaveCourseButton } = await view();
+  const { state, SaveCourseButton, signals } = await view();
   const render = () => SaveCourseButton({ level: 'a1.1', choice: state() });
   const button = () => elements(render()).find((e) => e.type === 'button');
   assert.equal(button().props.type, 'button');
@@ -99,6 +101,7 @@ test('the actual button saves only on click, syncs with other tabs, and lets the
   button().props.onClick();
   assert.equal(readSavedCourse().level, 'a1.1');
   button().props.onClick();
+  assert.deepEqual(signals, [['saved', 'a1.1'], ['saved', 'a1.1'], ['cancelled', 'a1.1']]);
   assert.equal(readSavedCourse(), null);
   assert.equal(window.localStorage.length, 0);
   Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });

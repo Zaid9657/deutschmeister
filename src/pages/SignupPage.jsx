@@ -52,8 +52,8 @@ const pendingPurchase = (now = Date.now()) => {
   const course = courseForProduct(key);
   if (course) {
     const level = LEVEL_COURSES[key]?.levels[0];
-    const price = level ? currentPrice(level, now) : course.price;
-    return { key, levels: course.levels, name: course.name, label: course.name, price, priceLine: level ? coursePriceLine(level, now) : eur(price), once: true };
+    const price = level ? globalThis.dmPartner?.quote(level, now)?.amount ?? currentPrice(level, now) : course.price;
+    return { key, levels: course.levels, name: course.name, label: course.name, price, priceLine: level ? globalThis.dmPartner?.priceLine(level, now) || coursePriceLine(level, now) : eur(price), once: true };
   }
   const plan = PLANS[key];
   if (plan) return { label: plan.name, price: plan.price, priceLine: eur(plan.price), once: false, interval: plan.interval };
@@ -103,6 +103,7 @@ const SignupPage = () => {
   const continuesElsewhere = checkoutElsewhere && !codeHere;
   const purchase = continuesElsewhere ? null : pendingPurchase(priceNow);
   const reviewLevel = LEVEL_COURSES[purchase?.key]?.levels[0];
+  const reviewSurface = reviewLevel || (purchase?.key === 'a1_launch_pair' ? 'a1' : undefined);
   const choice = useCourseChoice(Boolean(reviewLevel));
   const pack = packWords(purchase, lang);
   // The exam task the visitor came for: from the practice tests' door
@@ -310,8 +311,8 @@ const SignupPage = () => {
   }
 
   return (
-    <div className="relative mx-auto flex min-h-screen max-w-6xl items-start justify-center gap-12 bg-paper px-4 pb-12 pt-20 font-body sm:px-6 sm:pt-24 lg:pt-28" data-course-review={reviewLevel || undefined}>
-      {reviewLevel && <CourseReviewStyle />}
+    <div className="relative mx-auto flex min-h-screen max-w-6xl items-start justify-center gap-12 bg-paper px-4 pb-12 pt-20 font-body sm:px-6 sm:pt-24 lg:pt-28" data-course-review={reviewSurface}>
+      {reviewSurface && <CourseReviewStyle />}
       <SEO title="Create account" description="Create a free DeutschMeister account to save lesson progress and try AI Practice." path="/signup" />
       <motion.div
         initial={false}

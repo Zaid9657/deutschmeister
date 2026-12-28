@@ -1,5 +1,8 @@
 import { ALL_LEVELS, COURSE_PRO_DAYS as days, SELLABLE_LEVELS as sale } from '../data/pricing.js'
 import { sceneFor, lessonExample, scenes, exercises, courseQuote, matchLevels, practiceCalendar } from '../../../src/lib/courseDiscovery.js'
+import { a1Offer, a1Terms } from '../../../src/lib/a1Offer.js'
+import { LAUNCH_ENDS_AT, isLaunchActive } from '../data/pricing.js'
+import { courseSignal, shopClient } from './shopSignals.js'
 import { readSavedCourse, saveCourse, forgetSavedCourse, SAVED_COURSE_DAYS, SAVED_COURSE_KEY } from '../../../src/lib/savedCourse.js'
 import { turns } from '../components/bremen/conversation-turns.js'
 import { track } from './track.js'
@@ -77,6 +80,11 @@ function help(level) {
   }})
   return box('assist',btn(t('عندك سؤال؟','Questions?'),()=>{panel.showModal();track('course_help_opened',{surface:'offer',level})}),panel)
 }
+function forgotLevel(level) {
+  if (!forgetSavedCourse())return false
+  courseSignal('cancelled', level)
+  return true
+}
 const ribbon = document.querySelector('[data-saved-level]')
 function updateSaved() {
   const current=readSavedCourse()
@@ -88,7 +96,7 @@ function updateSaved() {
       ribbon.append(element('strong',{},t('اختيارك المحفوظ ','Your saved choice '),ltr(level.toUpperCase())),
         nav(t('راجع السعر','Review price'),base+'/pricing/?level='+level+'#quote'),
         nav(t('ارجع للدورة','Return to course'),courseLink(level)),
-        btn(t('إزالة','Remove'),()=>{forgetSavedCourse();updateSaved()}))
+        btn(t('إزالة','Remove'),()=>{if(forgotLevel(level))updateSaved()}))
     }
   }
   for(const area of document.querySelectorAll('[data-save-choice]')) {
@@ -99,6 +107,7 @@ function updateSaved() {
     const control=btn(saved?t('إزالة الاختيار المحفوظ','Remove saved choice'):t('احفظ اختياري','Save my choice'),()=>{
       const ok=saved?forgetSavedCourse():saveCourse(level)
       if(!ok){text.textContent=t('التخزين غير متاح بهالمتصفح.','Storage is unavailable in this browser.');return}
+      courseSignal(saved?'cancelled':'saved',level)
       track('course_choice_saved',{level,choice:saved?'removed':'saved',surface:'offer'})
       updateSaved()
       area.querySelector('button')?.focus({preventScroll:true})
@@ -166,6 +175,48 @@ function catalogue(root) {
   if(goal) centerCurrent(chips)
 }
 
+// Optional, below the individual course action. Guests can review the pair.
+// Returning learners see the balance only after an authenticated order check.
+function pairOption(container,level) {
+  if(!container || !['a1.1','a1.2'].includes(level) || !isLaunchActive())return
+  const area=element('div',{class:'jd jd-pair','data-a1-choice':level})
+  container.append(area)
+  const lang=ar?'ar':'en'
+  shopClient().then(client=>a1Offer(client,lang,{allowGuest:true})).then(offer=>{
+    if(!area.isConnected || !offer.available || !isLaunchActive())return
+    const upgrade=offer.kind==='upgrade'
+    const terms=a1Terms(lang)
+    const destination=(offer.guest?'/signup':'/subscription')+'?buy=a1_launch_pair'+(ar?'&ui=ar':'')
+    const label=upgrade?t('أضف A1.2','Add A1.2'):t('باقة الدورتين','Both courses')
+    const amount=upgrade?terms.upgrade:terms.pair
+    const reason=upgrade
+      ? t('حسبنالك '+terms.credit+' اللي دفعتها. مدة التدريب الذكي بتضلّ زي ما هي.','Your '+terms.credit+' payment counts toward the bundle. Your AI period stays unchanged.')
+      : t('وفّر '+terms.saving+' مقارنة بشراء الدورتين كل واحدة لحالها.','Save '+terms.saving+' compared with buying the two courses separately.')
+    const line=element('strong',{},label)
+    if(!upgrade)line.append(' ',ltr('A1.1 + A1.2'))
+    area.append(box('pair-title',line,ltr(amount)),note(reason),
+      note(t('دفعة واحدة شاملة الضريبة. لغاية '+terms.date+' بتوقيت برلين.','One payment including VAT. Until '+terms.date+' Berlin time.')),
+      nav(upgrade?t('راجع الترقية','Review upgrade'):t('راجع الباقة','Review bundle'),destination))
+  }).catch(()=>area.remove())
+}
+function expirePair() {
+  const delay=Date.parse(LAUNCH_ENDS_AT)+1000-Date.now()
+  if(delay<=0)document.querySelectorAll('[data-a1-choice]').forEach(area=>area.remove())
+  else setTimeout(expirePair,Math.min(delay,2147483647))
+}
+expirePair()
+window.addEventListener('pageshow',()=>{
+  if(!isLaunchActive())document.querySelectorAll('[data-a1-choice]').forEach(area=>area.remove())
+})
+window.addEventListener('storage',event=>{
+  if(event.key===null || /^sb-.*-auth-token$/.test(event.key)){
+    document.querySelectorAll('[data-a1-choice]').forEach(area=>{
+      const container=area.parentElement
+      area.remove()
+      pairOption(container,area.dataset.a1Choice)
+    })
+  }
+})
 function example(root) {
   const level=root.dataset.level,key=sceneFor(level,goal)
   if(!key)return
@@ -201,6 +252,8 @@ function example(root) {
     element('p',{},exercises[key][ar?4:5]),ask,answers,feedback,after))
   const hero=root.closest('.c4-level-hero')
   const offer=hero?.querySelector('[data-buy-start]')
+  if(sale.includes(level))courseSignal('viewed',level)
+  pairOption(offer,level)
   if (offer?.querySelector('button[data-course-variant]')) {
     explainLaunch(offer.querySelector('[data-course-price-display]'), offer.querySelector('.c4-tax-note[data-buyer-only]'), level, ar)
   }
@@ -243,6 +296,7 @@ function offerBookmark(root) {
     const save=btn(t('احفظ اختياري','Save my choice'),()=>{
       if(!available() || readSavedCourse()){dismiss();return}
       if(!saveCourse(level)){response.textContent=t('التخزين غير متاح بهالمتصفح.','Storage is unavailable in this browser.');return}
+      courseSignal('saved',level)
       track('course_choice_saved',{level,choice:'saved',surface:'offer'})
       updateSaved()
       title.textContent=t('حفظنا اختيارك','Your choice is saved')
@@ -299,11 +353,14 @@ function showPrices(root) {
   if(!selected)return
   root.id='quote'
   function render() {
-    const {cost,difference,offer:launch,planned,end}=courseQuote(selected)
+    const {cost:baseCost,difference,offer:launch,planned,end}=courseQuote(selected)
+    const cost=globalThis.dmPartner?.quote(selected)?.amount ?? baseCost
+    const hint=globalThis.dmPartner?.hint(selected,Date.now(),ar?'ar':'en')
     const key=sceneFor(selected,goal)
     const img=picture(key)
     const price=box('price',ltr(cash(cost)),note(t('دفعة واحدة، شاملة الضريبة','One payment, VAT included')))
     const text=box('terms')
+    if(hint)text.append(note(hint))
     if(launch) {
       text.append(element('strong',{},t('فرق السعر ','Price difference '),ltr(cash(difference)),t(' عن السعر المخطط',' vs the planned price')),
         element('p',{},t('سعر الإطلاق لغاية ','Launch price until '),today(end),t(' بتوقيت برلين. السعر المخطط من ',' Berlin time. Planned from '),today(end+1000),' · ',ltr(cash(planned))))
@@ -313,6 +370,7 @@ function showPrices(root) {
     summary.replaceChildren(box('tag',ltr(selected.toUpperCase()),' · '+scenes[key][ar?2:3]),heading(exercises[key][ar?4:5]),
       price,text,element('p',{},t('الدورة بتضلّ إلك. التدريب بالذكاء الاصطناعي بحدود مدفوعة لـ '+days+' يوم، بعدها بترجع للحدود المجانية.','Keep the course. AI Practice uses paid limits for '+days+' days, then returns to free limits.')),
       box('flex',link,nav(t('قارن كل المستويات','Compare all courses'),'#all-offers')),save)
+    pairOption(summary,selected)
     offer.replaceChildren(box('feature',img,box('quote',say(lessonExample(key).question),say(lessonExample(key).reply))),summary)
     for(const button of controls.children)button.setAttribute('aria-pressed',String(button.dataset.level===selected))
     caption.textContent=selected.toUpperCase()+' · '+cash(cost)
@@ -341,6 +399,7 @@ function showPrices(root) {
   const refresh=()=>{
     if(last!==courseQuote(selected).offer){last=!last;render()}
   }
+  window.addEventListener('dm-partner-change',render)
   window.addEventListener('pageshow',refresh)
   document.addEventListener('visibilitychange',refresh)
   const wait=courseQuote(selected).end-Date.now()+1200

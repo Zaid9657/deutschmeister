@@ -41,7 +41,7 @@ export const trackPricingViewed = () => track('pricing_viewed');
 // What the shop charges now for a product key; null for a key pricing.js does not know.
 const chargedPrice = (key) => {
   const level = Object.prototype.hasOwnProperty.call(LEVEL_COURSES, key) ? LEVEL_COURSES[key].levels[0] : null;
-  return level ? currentPrice(level) : checkoutPrice(key);
+  return level ? globalThis.dmPartner?.quote(level)?.amount ?? currentPrice(level) : checkoutPrice(key);
 };
 // Which course, and the price on the button at that moment (the launch price
 // while it runs). Both are looked up in pricing.js by product key; a key it does

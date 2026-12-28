@@ -26,6 +26,7 @@ import EmailCodeForm from '../components/EmailCodeForm.jsx';
 import { EMAIL_CODE_ENABLED } from '../config/emailCode.js';
 import useUiText from '../hooks/useUiText.js';
 import { accountWord } from '../lib/accountWords.js';
+import { CourseReviewStyle } from '../components/CheckoutChoice.jsx';
 import { packWords } from '../lib/purchaseContents.js';
 import { usePriceNow } from '../components/CoursePrice.jsx';
 
@@ -239,7 +240,9 @@ const LoginPage = () => {
   }
 
   return (
-    <div className="relative mx-auto flex min-h-screen max-w-6xl items-start justify-center gap-12 bg-paper px-4 pb-12 pt-20 font-body sm:px-6 sm:pt-24 lg:pt-28">
+    <div className="relative mx-auto flex min-h-screen max-w-6xl items-start justify-center gap-12 bg-paper px-4 pb-12 pt-20 font-body sm:px-6 sm:pt-24 lg:pt-28"
+      data-course-review={purchase?.key === 'a1_launch_pair' ? 'a1' : undefined}>
+      {purchase?.key === 'a1_launch_pair' && <CourseReviewStyle />}
       <SEO title="Log in" description="Log in to your DeutschMeister account to continue learning German grammar from A1 to B2." path="/login" />
       <motion.div
         initial={false}

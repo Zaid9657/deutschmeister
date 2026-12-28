@@ -13,10 +13,12 @@ export function usePriceNow() {
     };
     schedule();
     window.addEventListener('focus', refresh);
+    window.addEventListener('dm-partner-change', refresh);
     document.addEventListener('visibilitychange', refresh);
     return () => {
       clearTimeout(timer);
       window.removeEventListener('focus', refresh);
+      window.removeEventListener('dm-partner-change', refresh);
       document.removeEventListener('visibilitychange', refresh);
     };
   }, []);
@@ -25,5 +27,5 @@ export function usePriceNow() {
 
 export default function CoursePrice({ level, language = 'en' }) {
   const now = usePriceNow();
-  return <span data-launch-ends-at={LAUNCH_ENDS_AT}>{coursePriceLine(level, now, language)}</span>;
+  return <span data-launch-ends-at={LAUNCH_ENDS_AT}>{globalThis.dmPartner?.priceLine(level, now, language) || coursePriceLine(level, now, language)}</span>;
 }

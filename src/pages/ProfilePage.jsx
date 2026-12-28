@@ -13,6 +13,7 @@ import SEO from '../components/SEO';
 import Button from '../components/ui/Button.jsx';
 import Card from '../components/ui/Card.jsx';
 import SupportRequestForm from '../components/SupportRequestForm.jsx';
+import FollowupPreference from '../components/FollowupPreference.jsx';
 import Chip from '../components/ui/Chip.jsx';
 import SectionHeading from '../components/ui/SectionHeading.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
@@ -417,6 +418,8 @@ const ProfilePage = () => {
                 ))}
               </div>
             </div>
+
+            <FollowupPreference user={user} />
 
             {/* Language Setting */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 border-b border-rule">

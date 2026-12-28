@@ -20,6 +20,9 @@ import Card from '../components/ui/Card.jsx';
 import Aurora from '../components/ui/Aurora.jsx';
 import { peekBuyIntent } from '../lib/buyIntent.js';
 import { purchaseStory } from '../lib/purchaseStory.js';
+import { CourseReviewStyle } from '../components/CheckoutChoice.jsx';
+import { packWords } from '../lib/purchaseContents.js';
+import useUiText from '../hooks/useUiText.js';
 import PurchaseSummary from '../components/PurchaseSummary.jsx';
 import { usePriceNow } from '../components/CoursePrice.jsx';
 
@@ -100,6 +103,7 @@ function ResendConfirmation({ user }) {
 
 const VerifyEmailPage = () => {
   const navigate = useNavigate();
+  const { lang } = useUiText();
   const purchase = purchaseStory(peekBuyIntent(), usePriceNow());
   const { user, isEmailVerified, signOut } = useAuth();
   useEffect(() => { trackVerificationPageViewed(); }, []);
@@ -140,7 +144,9 @@ const VerifyEmailPage = () => {
   if (!user) return null;
 
   return (
-    <div className="relative min-h-screen overflow-hidden flex items-center justify-center bg-paper px-4 py-12">
+    <div className="relative min-h-screen overflow-hidden flex items-center justify-center bg-paper px-4 py-12"
+      data-course-review={purchase?.key === 'a1_launch_pair' ? 'a1' : undefined}>
+      {purchase?.key === 'a1_launch_pair' && <CourseReviewStyle />}
       <SEO title="Verify Your Email" description="Confirm your email address to activate your DeutschMeister account." path="/verify-email" noindex />
       <Aurora />
       <motion.div
@@ -154,7 +160,7 @@ const VerifyEmailPage = () => {
           </div>
 
           <h1 className="font-display text-[1.5625rem] font-semibold leading-tight tracking-[-0.018em] text-ink mb-3">
-            {purchase ? 'Confirm your email to buy this course' : 'Confirm your email'}
+            {packWords(purchase, lang)?.confirm || (purchase ? 'Confirm your email to buy this course' : 'Confirm your email')}
           </h1>
           {purchase && <PurchaseSummary purchase={purchase} confirming />}
 

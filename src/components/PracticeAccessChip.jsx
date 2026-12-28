@@ -22,6 +22,6 @@ export default function PracticeAccessChip({ level, levelAccess, examPractice = 
   if (user && !accountVerified) return null;
   const course = courseForLevel(level);
   if (!course) return <Chip tone="quiet"><Lock size={12} aria-hidden="true" />{say('Locked', 'Gesperrt')}</Chip>;
-  const price = currentPrice(level);
+  const price = globalThis.dmPartner?.quote(level)?.amount ?? currentPrice(level);
   return <Chip tone="quiet"><Lock size={12} aria-hidden="true" />{say(`${course.code} course · ${eur(price)}`, `Kurs ${course.code} · ${deEur(price)}`, `دورة ${course.code} · ${eur(price)}`)}</Chip>;
 }

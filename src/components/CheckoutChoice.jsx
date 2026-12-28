@@ -18,6 +18,7 @@ import {
   SAVED_COURSE_DAYS, SAVED_COURSE_KEY, SAVED_COURSE_TTL,
   forgetSavedCourse, readSavedCourse, saveCourse,
 } from '../lib/savedCourse.js';
+import { courseSignal } from '../lib/shopSignals.js';
 import Card from './ui/Card.jsx';
 
 const QUIET = 'inline-flex min-h-11 items-center justify-center gap-2 text-sm font-bold text-siegel-deep underline underline-offset-4 hover:text-siegel';
@@ -74,6 +75,7 @@ export function useCourseChoice(enabled = true) {
     const ok = removing ? forgetSavedCourse() : saveCourse(level);
     setFailed(ok ? null : level);
     if (ok) {
+      void courseSignal(removing ? 'cancelled' : 'saved', level);
       setRestored(false); // Avoid shifting the chooser when a course is saved.
       setSaved(readSavedCourse());
     }
@@ -89,11 +91,11 @@ function CoursePicture({ level }) {
 
 // Keep the original localized price line (including both sides of the launch
 // date) and steps. The prominent amount is always recomputed, never restored.
-export function CourseSummaryFrame({ purchase, now, boxed = false, hasCoupon = false, children }) {
+export function CourseSummaryFrame({ purchase, now, boxed = false, hasCoupon = false, coupon, children }) {
   const { lang, say } = useUiText();
   const level = purchase?.levels?.[0];
   if (!courseGuide[level] || purchase.key !== productKeyForLevel(level) || !isProductOnSale(purchase.key)) return children;
-  const amount = (lang === 'de' ? deEur : eur)(currentPrice(level, now));
+  const amount = (lang === 'de' ? deEur : eur)(globalThis.dmPartner?.quote(level, now, coupon)?.amount ?? currentPrice(level, now));
   const summary = (
     <div className="flow-root text-start" data-choice-summary={level}>
       <div className={boxed ? 'float-start mt-3' : 'float-start'}><CoursePicture level={level} /></div>
@@ -157,7 +159,7 @@ export function SavedCourseOffer({ choice, courses, now }) {
           <h3 className="font-bold text-ink">
             {say('Your saved course', 'Ihr vorgemerkter Kurs', 'الدورة اللي حفظتها')} <bdi dir="ltr">{course.code}</bdi>
           </h3>
-          <p className="mt-1 text-sm text-ink">{coursePriceLine(level, now, lang)}</p>
+          <p className="mt-1 text-sm text-ink">{globalThis.dmPartner?.priceLine(level, now, lang) || coursePriceLine(level, now, lang)}</p>
           <p className="mt-1 text-xs text-graphite">{say(PRICE_TAX_NOTE, PRICE_TAX_NOTE_DE, PRICE_TAX_NOTE_AR)}</p>
         </div>
       </div>
