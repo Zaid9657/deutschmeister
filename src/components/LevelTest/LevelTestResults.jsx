@@ -112,7 +112,7 @@ const LevelTestResults = ({
   const startCourse = placedAtStart ? {
     owned: hasFullCourse('a1.1'),
     pageHref: `${station.coursePage}?${doorTag}`,
-    priceLine: coursePriceLine('a1.1', priceNow, lang),
+    priceLine: globalThis.dmPartner?.priceLine('a1.1', priceNow, lang) || coursePriceLine('a1.1', priceNow, lang),
   } : null;
   const startGuide = courseGuide['a1.1'];
   // Name and description come from the guide the course list and the course page use, too.

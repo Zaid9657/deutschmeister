@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Crown, Clock, Shield, Loader2, RefreshCw, AlertCircle } from 'lucide-react';
+import A1Checkout from '../components/A1Checkout.jsx';
+import { courseSignal } from '../lib/shopSignals.js';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { LEMONSQUEEZY_CONFIG } from '../config/lemonsqueezy';
@@ -182,6 +184,7 @@ const SubscriptionPage = () => {
     || levelCourses[0];
   const selectedCurriculum = curriculumFor(selectedCourse.levels[0]);
   const reviewLevel = checkout?.levels[0];
+  const reviewOffer = !checkoutAvailable && globalThis.dmPartner?.quote(reviewLevel, priceNow, coupon);
   const reviewSurface = reviewLevel || (!checkout && visibleLevelCourses.length ? 'catalogue' : undefined);
   const canReview = Boolean(user) && billingVerified && !subLoading && !reloading && !courseSeat && !verifying && !reopen;
   const choice = useCourseChoice();
@@ -190,7 +193,7 @@ const SubscriptionPage = () => {
     if (!variantId || !isProductOnSale(productKey) || subLoading || verifying || !billingVerified || ownsCheckoutProduct(productKey, purchases)) return;
     const level = LEMONSQUEEZY_CONFIG.levelCourses[productKey]?.levels[0];
     if (level && courseSeat) return;
-    if (level) price = currentPrice(level);
+    if (level) price = globalThis.dmPartner?.quote(level, Date.now(), coupon)?.amount ?? currentPrice(level);
     const checkoutUrl = LEMONSQUEEZY_CONFIG.getCheckoutUrl(
       variantId,
       user?.email || '',
@@ -198,6 +201,11 @@ const SubscriptionPage = () => {
       coupon?.productKey === productKey ? coupon : null,
       productKey
     );
+    openAndVerify(productKey, price, checkoutUrl, level);
+  };
+
+  const openAndVerify = (productKey, price, checkoutUrl, level) => {
+    if (level) void courseSignal('checkout', level, user?.id);
     markCheckoutStarted(productKey, price);
     openCheckout(checkoutUrl);
 
@@ -337,6 +345,13 @@ const SubscriptionPage = () => {
     </Button>
   );
 
+  if (searchParams.get('buy') === 'a1_launch_pair') {
+    const acquired = billingVerified && purchases.some(order => order.status === 'active'
+      && (order.product_key === 'a1_launch_pair' || order.product_key === 'a1_launch_upgrade'));
+    return <A1Checkout key={user?.id} userId={user?.id} verified={billingVerified} seat={courseSeat}
+      acquired={acquired} busy={subLoading || reloading} pending={verifying} onReady={openAndVerify} refresh={refreshSubscription} />;
+  }
+
   return (
     <div className="relative min-h-screen overflow-hidden bg-paper pt-24 pb-12 px-4 font-body" data-course-review={reviewSurface}>
       {reviewSurface && <CourseReviewStyle />}
@@ -366,12 +381,13 @@ const SubscriptionPage = () => {
 
         {checkout && (
           <Card className="mx-auto mb-8 max-w-xl p-6" data-course-checkout>
-            <CourseSummaryFrame purchase={checkoutAvailable ? null : checkout} now={priceNow} hasCoupon={coupon?.productKey === checkout.key}>
+            <CourseSummaryFrame purchase={checkoutAvailable ? null : checkout} now={priceNow} coupon={coupon} hasCoupon={!reviewOffer && coupon?.productKey === checkout.key}>
               <h2 className="font-display text-xl text-ink">{isGerman && checkout.nameDe ? checkout.nameDe : checkout.name}</h2>
               {!checkoutAvailable && (
                 <>
                   <p className="mt-2 text-base leading-relaxed text-ink">
-                    {reviewLevel && lang !== 'en' ? coursePriceLine(reviewLevel, priceNow, lang) : checkout.priceLine}
+                    {reviewOffer ? globalThis.dmPartner.priceLine(reviewLevel, priceNow, lang, coupon)
+                      : reviewLevel && lang !== 'en' ? coursePriceLine(reviewLevel, priceNow, lang) : checkout.priceLine}
                   </p>
                   <p className="mt-2 text-xs text-graphite" data-price-tax-note>{say(PRICE_TAX_NOTE, PRICE_TAX_NOTE_DE, PRICE_TAX_NOTE_AR)}</p>
                   <p className="mt-4 text-sm leading-relaxed text-graphite">{say(COURSE_PAYMENT_REASSURANCE, COURSE_PAYMENT_REASSURANCE_DE, COURSE_PAYMENT_REASSURANCE_AR)}</p>
@@ -635,6 +651,7 @@ const SubscriptionPage = () => {
               {!courseSeat && orderedLevelCourses.map((c) => {
                 const firstLevel = c.levels[0];
                 const owned = ownsCheckoutProduct(c.key, purchases);
+                const partner = !owned && c.variantId && globalThis.dmPartner?.quote(firstLevel, priceNow, coupon);
                 return (
                   <Card
                     key={c.key}
@@ -657,13 +674,15 @@ const SubscriptionPage = () => {
                       <div className="mt-3 flex-1 border-t border-rule pt-3">
                         <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                           <bdi dir="ltr" className="text-2xl font-extrabold text-siegel-deep">
-                            {(lang === 'de' ? deEur : eur)(currentPrice(firstLevel, priceNow))}
+                            {(lang === 'de' ? deEur : eur)(partner?.amount ?? currentPrice(firstLevel, priceNow))}
                           </bdi>
                           <span className="text-sm text-ink">{say('one time', 'einmalig', 'دفعة واحدة')}</span>
                         </p>
-                        {isLaunchActive(priceNow) && (
+                        {(isLaunchActive(priceNow) || partner) && (
                           <p className="mt-2 text-sm leading-relaxed text-graphite">
-                            <CoursePrice level={firstLevel} language={lang} />
+                            {partner && partner.source !== 'launch'
+                              ? globalThis.dmPartner.hint(firstLevel, priceNow, lang, coupon)
+                              : <CoursePrice level={firstLevel} language={lang} />}
                           </p>
                         )}
                         <p className="mt-2 text-xs text-graphite">

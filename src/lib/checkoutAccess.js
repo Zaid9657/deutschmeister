@@ -1,4 +1,4 @@
-import { PLANS, COURSES, LEVEL_COURSES, LEGACY_LEVEL_COURSES, OFFER_PRODUCTS, ownsProduct } from '../data/pricing.js';
+import { PLANS, COURSES, LEVEL_COURSES, LEGACY_LEVEL_COURSES, OFFER_PRODUCTS, A1_LAUNCH_PRODUCTS, ownsProduct } from '../data/pricing.js';
 
 // hasOwnProperty.call, not Object.hasOwn: the SPA's build target includes
 // Safari 14, which lacks Object.hasOwn, and esbuild does not polyfill it
@@ -8,7 +8,7 @@ const owns = (products, key) => Object.prototype.hasOwnProperty.call(products, k
 
 export const isRecurringProduct = (key) => owns(PLANS, key);
 
-const CHECKOUT_PRODUCTS = [PLANS, COURSES, LEVEL_COURSES, LEGACY_LEVEL_COURSES, OFFER_PRODUCTS];
+const CHECKOUT_PRODUCTS = [PLANS, COURSES, LEVEL_COURSES, LEGACY_LEVEL_COURSES, OFFER_PRODUCTS, A1_LAUNCH_PRODUCTS];
 
 export const checkoutProductKey = (key) =>
   CHECKOUT_PRODUCTS.some((products) => owns(products, key)) ? key : null;
@@ -38,7 +38,9 @@ export const hasRecurringBilling = (subscription, now = Date.now()) => {
 };
 
 export const checkoutEntitlementConfirmed = (key, { isSubscribed, purchases = [] }) =>
-  isRecurringProduct(key) ? isSubscribed === true : Boolean(key && ownsCheckoutProduct(key, purchases));
+  isRecurringProduct(key) ? isSubscribed === true
+    : owns(A1_LAUNCH_PRODUCTS, key) ? purchases.some(p => p.status === 'active' && p.product_key === key)
+      : Boolean(key && ownsCheckoutProduct(key, purchases));
 
 // A renewal that failed (Lemon Squeezy past_due, or unpaid once its retries
 // ran out). The fix is a new card in the portal, never a new plan, so

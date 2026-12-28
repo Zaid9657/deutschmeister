@@ -2,7 +2,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { nextPath, returnPath } from '../lib/loginReturn.js';
 import { clearBuyIntent } from '../lib/buyIntent.js';
 import { packWords, purchaseContents, purchaseName, purchasePrice } from '../lib/purchaseContents.js';
-import { PRICE_TAX_NOTE, PRICE_TAX_NOTE_AR, PRICE_TAX_NOTE_DE } from '../data/pricing.js';
+import { LEVEL_COURSES, PRICE_TAX_NOTE, PRICE_TAX_NOTE_AR, PRICE_TAX_NOTE_DE } from '../data/pricing.js';
 import { COURSE_PAYMENT_REASSURANCE, COURSE_PAYMENT_REASSURANCE_AR, COURSE_PAYMENT_REASSURANCE_DE } from '../data/marketing.js';
 import useUiText from '../hooks/useUiText.js';
 import { usePriceNow } from './CoursePrice.jsx';
@@ -26,7 +26,7 @@ export default function PurchaseSummary({ purchase, confirming = false, loggingI
   return (
     <div className="mt-3 text-start" data-purchase-summary>
       <p className="font-bold text-ink">{lang === 'en' ? purchase.name : purchaseName(purchase, lang)}</p>
-      <p className="mt-1 text-sm leading-snug text-ink">{lang === 'en' ? purchase.priceLine : purchasePrice(purchase, lang, now)}</p>
+      <p className="mt-1 text-sm leading-snug text-ink">{globalThis.dmPartner?.priceLine(LEVEL_COURSES[purchase.key]?.levels[0], now, lang) || (lang === 'en' ? purchase.priceLine : purchasePrice(purchase, lang, now))}</p>
       {!confirming && <p className="mt-1 text-sm leading-snug text-graphite" data-purchase-contents>{purchaseContents(purchase, lang)}</p>}
       <p className="mt-1 text-xs text-graphite">{say(PRICE_TAX_NOTE, PRICE_TAX_NOTE_DE, PRICE_TAX_NOTE_AR)}</p>
       {steps && (
@@ -65,7 +65,11 @@ export function PurchaseNotes({ purchase, confirming = false, loggingIn = false 
   return (
     <div className="mt-5 border-t border-rule pt-4 text-start text-sm leading-relaxed text-graphite" data-purchase-notes>
       <p>
-        {loggingIn && !confirming
+        {purchase?.key === 'a1_launch_pair' && (loggingIn || confirming)
+          ? say('Continue in this browser to check your price. You decide whether to pay after you review the order.',
+            'Prüfen Sie Ihren Preis in diesem Browser. Sie entscheiden erst danach über die Zahlung.',
+            'كمّل بنفس المتصفّح عشان تتأكّد من السعر. بتقرّر إذا بدك تدفع بعد مراجعة الطلب.')
+          : loggingIn && !confirming
           ? say('Your checkout opens after you log in.', 'Die Bezahlseite öffnet sich, sobald Sie angemeldet sind.')
           : !confirming ? say(
             'We send one email to confirm your address. Open it in this browser.',

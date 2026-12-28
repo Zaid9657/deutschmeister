@@ -135,7 +135,7 @@ export const SUBLEVEL_PRICES_EUR = {
 /** Owner decision 2026-11-26. End is inclusive, in Europe/Berlin. */
 export const LAUNCH_ENDS_AT = '2027-01-31T22:59:59Z';
 export const LAUNCH_VALID_UNTIL = '2027-01-31';
-export const LAUNCH_CODES = Object.freeze({ a11: 'LAUNCH80', other: 'LAUNCH50', higher: 'LEVEL50' });
+export const LAUNCH_CODES = Object.freeze({ a11: 'LAUNCH80', a11Referral: 'A11REF80', other: 'LAUNCH50', higher: 'LEVEL50' });
 const instant = (now) => now instanceof Date ? now.getTime() : typeof now === 'number' ? now : Date.parse(now);
 // The final advertised second is included; regular prices start at midnight Berlin.
 export const isLaunchActive = (now = Date.now()) => instant(now) < Date.parse(LAUNCH_ENDS_AT) + 1000;
@@ -194,6 +194,15 @@ export const productKeyForLevel = (level) => `course_${String(level).toLowerCase
 
 // The store's "enabled" parameter limits a checkout to the exact advertised
 // variant. Numeric IDs are public identifiers, separate from the checkout UUIDs.
+// Lemon Squeezy commissions apply to entire products. The ordinary A1.1
+// product also contains other levels. The hidden one-variant product below
+// isolates approved A1.1 referrals while keeping the same course entitlement.
+// Both identifiers are public checkout routing data.
+export const A11_PARTNER_CHECKOUT = Object.freeze({
+  variant: 2399561,
+  checkoutId: 'cd4125f4-1423-430d-9fd3-0b43d2ca1040',
+});
+
 const CHECKOUT_VARIANTS = Object.freeze({
   'a1.1': 2390323,
   'a1.2': 2088893,
@@ -252,6 +261,21 @@ export const OFFER_PRODUCTS = {
   all_access: { key: 'all_access', code: 'All-Access Pass', name: 'All-Access Pass', price: 199, proDays: 365, proMonths: 12, levels: ALL_LEVELS, allExamPacks: true, home: '/course/a1.1', slug: 'all-access' },
 };
 
+// These order keys are delivered permanently, but may be sold only through
+// the authenticated A1 checkout. No generic checkout link or coupon product.
+// The earlier A1.1 row remains the source of that level and its AI window.
+const pairPrice = 60;
+export const A1_LAUNCH_PRODUCTS = Object.freeze({
+  a1_launch_pair: {
+    key: 'a1_launch_pair', code: 'A1.1 + A1.2', name: 'German A1.1 + A1.2', nameDe: 'Deutsch A1.1 + A1.2',
+    price: pairPrice, levels: ['a1.1', 'a1.2'], proDays: COURSE_PRO_DAYS, home: '/course/a1.1',
+  },
+  a1_launch_upgrade: {
+    key: 'a1_launch_upgrade', code: 'A1.2', name: 'German A1.2', nameDe: 'Deutsch A1.2',
+    price: cents(pairPrice - launchPrice('a1.1')), levels: ['a1.2'], proDays: 0, home: '/course/a1.2',
+  },
+});
+
 /** Retired keys remain resolvable for existing ownership; never checkout targets. */
 export const RETIRED_PRODUCT_KEYS = ['monthly', 'yearly', 'a1_complete', 'all_access', 'telc_b1_komplett', ...Object.keys(LEGACY_LEVEL_COURSES)];
 export const isProductOnSale = (key) => key === OFFER_PRODUCTS.a1_exam_pack.key
@@ -265,7 +289,7 @@ export const ownsExamProgramme = (purchases = [], slug) => purchases.some((p) =>
   (!p.status || p.status === 'active') && examsForProduct(p.product_key).includes(slug));
 
 /** A course (current or legacy) by product key, or null — what a purchases row means. */
-export const courseForProduct = (productKey) => OFFER_PRODUCTS[productKey] || LEVEL_COURSES[productKey] || LEGACY_LEVEL_COURSES[productKey] || null;
+export const courseForProduct = (productKey) => A1_LAUNCH_PRODUCTS[productKey] || OFFER_PRODUCTS[productKey] || LEVEL_COURSES[productKey] || LEGACY_LEVEL_COURSES[productKey] || null;
 
 /** Levels a product key unlocks — [] for unknown keys and for the telc course. */
 export const levelsForProduct = (productKey) => courseForProduct(productKey)?.levels || [];
@@ -346,4 +370,5 @@ export const CATALOGUE_EURO_AMOUNTS = Object.freeze([
   MONTHLY_PRICE_EUR, YEARLY_PRICE_EUR, YEARLY_AS_MONTHLY_EUR, MONTHLY_PER_DAY_EUR,
   YEARLY_PER_DAY_EUR, COURSE_TELC_B1_PRICE_EUR, ...Object.values(SUBLEVEL_PRICES_EUR),
   ...ALL_LEVELS.map(launchPrice), ...Object.values(OFFER_PRODUCTS).map((p) => p.price),
+  ...Object.values(A1_LAUNCH_PRODUCTS).map((p) => p.price),
 ]);

@@ -61,7 +61,21 @@ export function enhanceCoursePrices() {
       const line = coursePriceLine(node.dataset.coursePriceDisplay, Date.now(), node.dataset.priceLanguage);
       // The Arabic review build also localizes the full discount and effective date.
       const full = node.dataset.priceLanguage === 'ar' && globalThis.dmArabic?.manual?.[line];
-      renderCoursePrice(node, full || line);
+      const level = node.dataset.coursePriceDisplay;
+      const lang = node.dataset.priceLanguage;
+      const offer = globalThis.dmPartner?.quote(level);
+      // The launch price and dates remain canonical. A private discount is
+      // never written into the public structured-data offer below.
+      const personal = offer?.source === 'partner'
+        ? globalThis.dmPartner.priceLine(level, Date.now(), lang) : '';
+      const stacked = node.dataset.priceLayout === 'stacked' && node.closest('.course-page');
+      const compact = node.dataset.priceLayout === 'compact';
+      const shown = personal && (stacked || compact) ? personal.split(' · ')[0] : personal;
+      renderCoursePrice(node, shown || full || line);
+      if (offer && compact) {
+        const until = node.closest('[data-course-cost]').querySelector('[data-price-until]');
+        until.textContent += globalThis.dmPartner.hint(level, Date.now(), lang);
+      }
     });
     document.querySelectorAll('[data-course-schema]').forEach((node) => {
       const schema = JSON.parse(node.textContent);
@@ -76,6 +90,7 @@ export function enhanceCoursePrices() {
     if (until > 0) setTimeout(() => { refresh(); schedule(); }, Math.min(until, 2147483647));
   };
   schedule();
+  window.addEventListener('dm-partner-change', refresh);
   window.addEventListener('pageshow', refresh, { once: true });
   document.addEventListener('visibilitychange', refresh);
 }

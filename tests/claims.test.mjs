@@ -464,7 +464,7 @@ test('the course copy claims the AI Practice window the webhook actually grants'
   // grants proDays from its own courseForVariant map. If they diverge, the
   // sales page promises a window the server does not grant.
   const webhook = read('netlify/functions/lemonsqueezy-webhook.mjs');
-  assert.match(webhook, /import \{ COURSE_PRO_DAYS, OFFER_PRODUCTS \} from '\.\/_shared\/pricing\.mjs'/);
+  assert.match(webhook, /import \{ A11_PARTNER_CHECKOUT, COURSE_PRO_DAYS, OFFER_PRODUCTS \} from '\.\/_shared\/pricing\.mjs'/);
   assert.match(webhook, /proDays: OFFER_PRODUCTS\[productKey\]\?\.proDays \|\| COURSE_PRO_DAYS/);
   assert.equal(COURSES.telc_b1_komplett.proMonths, Math.floor(COURSE_PRO_DAYS / 30));
 });
@@ -494,14 +494,14 @@ test('the functions\' synced pricing copy matches the data layer', async () => {
     assert.equal(shared.deEur(p), deEur(p), `functions deEur(${p}) formats differently than the data layer`);
   }
   // Every product key a purchases row can carry resolves to the same levels.
-  const keys = [...Object.keys(COURSES), ...Object.keys(LEVEL_COURSES), ...Object.keys(LEGACY_LEVEL_COURSES)];
+  const keys = [...Object.keys(COURSES), ...Object.keys(LEVEL_COURSES), ...Object.keys(LEGACY_LEVEL_COURSES), ...Object.keys(shared.A1_LAUNCH_PRODUCTS)];
   for (const key of keys) {
     assert.deepEqual(shared.productInfo(key)?.levels, levelsForProduct(key), `productInfo(${key}).levels drifted`);
     assert.equal(shared.productKeyForLevel(key.replace(/^course_/, '').replace('_', '.')), productKeyForLevel(key.replace(/^course_/, '').replace('_', '.')));
   }
   assert.equal(shared.productInfo('nope'), null);
   // The allow-list holds every figure a page may state, and nothing else.
-  const pagePrices = [MONTHLY_PRICE_EUR, YEARLY_PRICE_EUR, YEARLY_AS_MONTHLY_EUR, MONTHLY_PER_DAY_EUR, YEARLY_PER_DAY_EUR, COURSE_TELC_B1_PRICE_EUR, ...Object.values(SUBLEVEL_PRICES_EUR), ...ALL_LEVELS.map(shared.launchPrice), ...Object.values(shared.OFFER_PRODUCTS).map((p) => p.price)];
+  const pagePrices = [MONTHLY_PRICE_EUR, YEARLY_PRICE_EUR, YEARLY_AS_MONTHLY_EUR, MONTHLY_PER_DAY_EUR, YEARLY_PER_DAY_EUR, COURSE_TELC_B1_PRICE_EUR, ...Object.values(SUBLEVEL_PRICES_EUR), ...ALL_LEVELS.map(shared.launchPrice), ...Object.values(shared.OFFER_PRODUCTS).map((p) => p.price), ...Object.values(shared.A1_LAUNCH_PRODUCTS).map((p) => p.price)];
   assert.deepEqual([...shared.CATALOGUE_EURO_AMOUNTS].sort((a, b) => a - b), pagePrices.sort((a, b) => a - b));
 });
 

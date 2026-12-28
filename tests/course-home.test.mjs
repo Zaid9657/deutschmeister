@@ -181,7 +181,7 @@ test('LevelTestResults links the free first lesson of A1.1 from every result, ne
   assert.match(src, /const placedAtStart = finalSublevel === 'A1\.1';/);
   // An A1.1 result: the course card with its price, and lesson 1 as its free try.
   assert.match(src, /<Button to=\{FIRST_LESSON_HREF\}>\{startCourse\.owned \? say\('Start lesson 1', 'Lektion 1 beginnen'\) : say\('Try lesson 1 free', 'Lektion 1 kostenlos testen'\)\}/);
-  assert.match(src, /priceLine: coursePriceLine\('a1\.1', priceNow, lang\)/, 'the price is derived');
+  assert.match(src, /priceLine: globalThis\.dmPartner\?\.priceLine\('a1\.1', priceNow, lang\) \|\| coursePriceLine\('a1\.1', priceNow, lang\)/, 'the partner price and fallback are both derived for the same level, date and language');
   // A higher result: the same lesson as the way back, and nothing that opens A1.1's home. That home said
   // "above A1.1" and offered only A1.1 for sale (first-session finding 9, 2026-12-26).
   assert.match(src, /\{!placedAtStart && \(\s*<Card interactive as=\{Link\} to=\{FIRST_LESSON_HREF\}/);

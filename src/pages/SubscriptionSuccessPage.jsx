@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, ArrowRight, AlertCircle } from 'lucide-react';
 import { useSubscription } from '../contexts/SubscriptionContext';
+import { A1UpgradeLink } from '../components/A1Checkout.jsx';
 import SEO from '../components/SEO';
 import Button from '../components/ui/Button.jsx';
 import Card from '../components/ui/Card.jsx';
@@ -295,7 +296,9 @@ const SubscriptionSuccessPage = () => {
                       <span className="block text-graphite">A few short activities a day, in the order that leads to the exam. The course area stays yours.</span>
                     </li>
                   )}
-                  {(courseBought || telcBought) && (
+                  {courseBought?.key === 'a1_launch_upgrade' ? (
+                    <li><strong>{say('Your AI Practice window stays unchanged.', 'Ihre KI-Laufzeit bleibt gleich.', 'مدّة تدريبك بالذكاء الاصطناعي بتضلّ زي ما هي.')}</strong></li>
+                  ) : (courseBought || telcBought) && (
                     <li>
                       <strong>{`${courseBought?.proDays || COURSE_PRO_DAYS} days of AI Practice on board`}</strong>
                       <span className="block text-graphite">{proLine}</span>
@@ -326,6 +329,7 @@ const SubscriptionSuccessPage = () => {
                   'Was kommt in A1.2? Diesen separaten Kurs können Sie sich auch später ansehen.',
                   'حابّ تعرف شو بتتعلّم في A1.2؟ هاي دورة منفصلة، وبتقدر تشوفها لاحقًا.'
                 )}</p>
+                <A1UpgradeLink />
                 <div className="flex flex-wrap gap-x-6">
                   <a href={(lang === 'ar' ? '/ar' : '') + '/courses/' + levelToSlug('a1.2') + '/'}
                     className="inline-flex min-h-11 items-center font-bold text-siegel-deep underline underline-offset-4">

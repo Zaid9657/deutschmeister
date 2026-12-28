@@ -222,6 +222,7 @@ test('B signs in elsewhere and does not own the course: the checkout opens for B
   page.signIn('B');
   await buy.click();
   assert.equal(page.opened.length, 1);
+  assert.deepEqual(page.signals, [{ type: 'checkout', level: 'a1.2', user: 'B' }]);
   assert.match(page.opened[0], /checkout%5Bcustom%5D%5Buser_id%5D=B\b/, 'the checkout carries the account that was checked');
 });
 

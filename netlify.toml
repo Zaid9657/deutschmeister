@@ -73,6 +73,11 @@
 [functions."course-reminder"]
   schedule = "0 18 * * *"
 
+# Opt-in follow-ups share the hourly schedule declared by the function.
+# Disabled until FOLLOWUP_ENABLED is set. Dry runs never claim a delivery.
+[functions."followup-reminders"]
+  schedule = "17 * * * *"
+
 [functions."weekly-truth"]
   schedule = "0 6 * * 1"
 

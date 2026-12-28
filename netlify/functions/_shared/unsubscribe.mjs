@@ -55,7 +55,7 @@ export function verifyUnsubscribeToken(userId, token, secret = unsubscribeSecret
  */
 export function unsubscribeUrl(userId, { lang = null } = {}) {
   const url = `${BASE_URL}${UNSUBSCRIBE_PATH}?uid=${userId}&token=${unsubscribeToken(userId)}`;
-  return lang === 'de' ? `${url}&lang=de` : url;
+  return lang === 'de' || lang === 'ar' ? `${url}&lang=${lang}` : url;
 }
 
 /** The two headers for a Resend item's `headers` field, pointing at the same URL as the body link. */

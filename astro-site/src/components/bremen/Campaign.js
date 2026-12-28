@@ -99,11 +99,12 @@ export function initCampaign(root) {
   const languageHome = languageLink?.getAttribute('href');
   const isArabic = document.documentElement.lang === 'ar';
   const source = new URLSearchParams(window.location.search);
-  if (source.get('utm_source') === 'partner' || source.get('ref') === 'partner') {
+  const partnerLabel = source.get('utm_source') === 'partner' || source.get('ref') === 'partner';
+  if (partnerLabel || globalThis.dmPartner) {
     for (const offer of courses) {
       const price = offer.querySelector('[data-course-price-display]');
       if (price?.dataset.coursePriceDisplay) {
-        explainLaunch(price, offer.querySelector('div'), price.dataset.coursePriceDisplay, isArabic);
+        explainLaunch(price, offer.querySelector('div'), price.dataset.coursePriceDisplay, isArabic, !partnerLabel);
       }
     }
   }

@@ -216,12 +216,14 @@ const checkoutContext = (overrides = {}) => {
     window: { location: { href: '/subscription' } },
     LEMONSQUEEZY_CONFIG: { levelCourses: {}, getCheckoutUrl: (variant) => `https://checkout/${variant}` },
     isProductOnSale, currentPrice: () => 100, ownsCheckoutProduct,
+    courseSignal() {},
     markCheckoutStarted() {}, openCheckout: (url) => opened.push(url),
     setPendingProduct() {}, setVerifying() {}, setVerifyMessage() {},
     pollRef: { current: null }, setInterval: () => 1, clearInterval() {},
     refreshSubscription: async () => {}, verifySubscription: async () => false,
     ...overrides,
   };
+  context.openAndVerify = pageHandler('openAndVerify', context);
   return { context, opened };
 };
 

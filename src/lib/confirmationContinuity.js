@@ -9,7 +9,7 @@ export function safeConfirmationDestination(path, enabled = AUTH_CONTINUITY_ENAB
   if (!enabled || typeof path !== 'string') return null;
   if (isSafeReturnPath(path, true)) return path;
   const product = /^\/subscription\?buy=([a-z0-9_]+)$/.exec(path)?.[1];
-  return product && (Object.prototype.hasOwnProperty.call(COURSES, product) || Object.prototype.hasOwnProperty.call(PLANS, product) || Object.prototype.hasOwnProperty.call(LEVEL_COURSES, product) || Object.prototype.hasOwnProperty.call(OFFER_PRODUCTS, product)) ? path : null;
+  return product && (product === 'a1_launch_pair' || Object.prototype.hasOwnProperty.call(COURSES, product) || Object.prototype.hasOwnProperty.call(PLANS, product) || Object.prototype.hasOwnProperty.call(LEVEL_COURSES, product) || Object.prototype.hasOwnProperty.call(OFFER_PRODUCTS, product)) ? path : null;
 }
 
 export function confirmationReturnFromSearch(search, enabled = AUTH_CONTINUITY_ENABLED) {

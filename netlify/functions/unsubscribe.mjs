@@ -37,6 +37,21 @@ try {
 
 // The scope sentence is the same on every page that states it, in both languages.
 export const COPY = Object.freeze({
+  ar: {
+    back: 'العودة إلى دويتش مايستر',
+    invalidTitle: 'الرابط غير صالح',
+    invalid: 'رابط إلغاء الاشتراك غير صالح أو انتهت صلاحيته. للمساعدة راسلنا على zaid@deutsch-meister.de.',
+    errorTitle: 'تعذّر تحديث اختيارك',
+    error: 'حاول مرة ثانية أو راسلنا على zaid@deutsch-meister.de.',
+    askTitle: 'هل تريد إلغاء الاشتراك برسائل دويتش مايستر؟',
+    ask: 'ستتوقف الجملة اليومية وتذكيرات التعلّم والعروض. ستصلك رسائل الحساب والدفع كالمعتاد.',
+    askButton: 'إلغاء الاشتراك',
+    doneTitle: 'ألغينا اشتراكك بالرسائل',
+    done: 'توقفت الجملة اليومية وتذكيرات التعلّم والعروض. ستصلك رسائل الحساب والدفع كالمعتاد، ولن يتأثر تقدّمك.',
+    undoButton: 'تراجع',
+    resubscribedTitle: 'أعدنا تفعيل الرسائل العامة',
+    resubscribed: 'يمكنك تفعيل تذكيرات الدورات الاختيارية بشكل منفصل من إعدادات حسابك.',
+  },
   en: {
     back: 'Back to DeutschMeister',
     invalidTitle: 'Invalid link',
@@ -69,12 +84,12 @@ export const COPY = Object.freeze({
   },
 });
 
-const langOf = (qs) => (qs?.lang === 'de' ? 'de' : 'en');
+const langOf = (qs) => (qs?.lang === 'de' || qs?.lang === 'ar' ? qs.lang : 'en');
 
 /** The form target: this function with the same signed uid/token (and language). */
 function actionUrl(uid, token, lang) {
   const params = `uid=${encodeURIComponent(uid)}&amp;token=${encodeURIComponent(token)}`;
-  return `${UNSUBSCRIBE_PATH}?${params}${lang === 'de' ? '&amp;lang=de' : ''}`;
+  return `${UNSUBSCRIBE_PATH}?${params}${lang === 'en' ? '' : '&amp;lang=' + lang}`;
 }
 
 /** One POST button; `action` travels in the body, never in a link a scanner could open. */
@@ -86,7 +101,7 @@ const formButton = (target, action, label, primary) => `<form method="post" acti
 function htmlPage(lang, title, message, { form = '', linkBack = true } = {}) {
   const t = COPY[lang];
   return `<!DOCTYPE html>
-<html lang="${lang}">
+<html lang="${lang}"${lang === 'ar' ? ' dir="rtl"' : ''}>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -109,7 +124,7 @@ function htmlPage(lang, title, message, { form = '', linkBack = true } = {}) {
     <h1>${title}</h1>
     <p>${message}</p>
     ${form}
-    ${linkBack ? `<a href="https://deutsch-meister.de">${t.back}</a>` : ''}
+    ${linkBack ? `<a href="https://deutsch-meister.de${lang === 'ar' ? '/ar/' : ''}">${t.back}</a>` : ''}
   </div>
 </body>
 </html>`;

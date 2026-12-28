@@ -63,6 +63,7 @@ async function open({ buy = KEY, state = null, lang = 'en', opened = false } = {
     },
     '../data/pricing.js': pricing, '../data/marketing.js': marketing,
     '../lib/purchaseStory.js': { purchaseStory },
+    '../lib/shopSignals.js': { courseSignal: () => {} }, '../components/A1Checkout.jsx': { default: none },
     '../data/curricula/index.js': { curriculumFor: () => null },
     '../components/CheckoutChoice.jsx': { CourseQuestions: none, CourseReviewStyle: none, CourseSummaryFrame: ({ children }) => children, SaveCourseButton: none, SavedCourseOffer: none, useCourseChoice: () => ({}) },
     '../hooks/useUiText.js': { default: () => ({ lang, say: (en, de) => lang === 'de' ? de : en }) },

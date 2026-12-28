@@ -82,7 +82,6 @@ export const LEMONSQUEEZY_CONFIG = {
   // from the discount total).
   getCheckoutUrl: (variantId, userEmail, userId, coupon, productKey, now = Date.now()) => {
     if (!variantId || (productKey && !isProductOnSale(productKey))) return null;
-    const baseUrl = `https://deutsch-meister.lemonsqueezy.com/checkout/buy/${variantId}`;
     const params = new URLSearchParams({
       'checkout[email]': userEmail || '',
       'checkout[custom][user_id]': userId || '',
@@ -90,13 +89,22 @@ export const LEMONSQUEEZY_CONFIG = {
     const level = LEVEL_COURSES[productKey]?.levels[0];
     if (level) params.set('enabled', String(LEVEL_COURSES[productKey].checkoutVariant));
     const launchCode = level ? launchDiscountCode(level, now) : null;
-    const manualCode = Object.values(LAUNCH_CODES).includes(coupon?.code) ? null : coupon?.code;
-    const code = launchCode || manualCode;
+    const manualCode = coupon?.productKey === productKey && typeof coupon?.code === 'string'
+      && !Object.values(LAUNCH_CODES).includes(coupon.code.trim().toUpperCase()) ? coupon.code : null;
+    const offer = globalThis.dmPartner?.quote(level, now, coupon);
+    if (offer?.checkout) {
+      params.set('enabled', String(offer.checkout.variant));
+      params.set('aff', offer.affiliate);
+    }
+    const code = offer?.code || launchCode || manualCode;
     if (code) {
       params.set('checkout[discount_code]', String(code));
-      // Launch codes belong to the provider, not the app coupon ledger.
-      if (!launchCode) params.set('checkout[custom][coupon]', String(code).trim().toUpperCase());
+      // Provider discounts do not belong to the app's redemption ledger.
+      if (offer ? offer.source === 'manual' : !launchCode) {
+        params.set('checkout[custom][coupon]', String(code).trim().toUpperCase());
+      }
     }
+    const baseUrl = `https://deutsch-meister.lemonsqueezy.com/checkout/buy/${offer?.checkout?.checkoutId || variantId}`;
     return `${baseUrl}?${params.toString()}`;
   },
 };

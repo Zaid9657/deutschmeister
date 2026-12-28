@@ -6,7 +6,7 @@
 // email round-trip in a fresh tab) and hands every post-auth redirect the
 // destination that resumes it: /subscription?buy=<key>, which opens the
 // checkout once and clears the intent. Only known product keys are honoured.
-import { isProductOnSale } from '../data/pricing.js';
+import { isProductOnSale, isLaunchActive } from '../data/pricing.js';
 import { safeGet, safeSet, safeRemove } from '../utils/safeStorage.js';
 import { confirmationReturnFromSearch } from './confirmationContinuity.js';
 import { peekReturnPath } from './returnPath.js';
@@ -21,14 +21,18 @@ const KEY = 'dm_buy_intent';
 // every product key through this exact pattern.
 const VALID = /^(monthly|yearly|telc_b1_komplett|a1_exam_pack|a1_complete|all_access|course_[a-z0-9]+(?:_[0-9])?)$/;
 
+// The pair is a request to review an authenticated quote. The regular
+// checkout remains closed to both launch variants, including upgrades.
+const canResume = key => key === 'a1_launch_pair' ? isLaunchActive() : VALID.test(key || '') && isProductOnSale(key);
+
 export const setBuyIntent = (productKey) => {
-  if (VALID.test(productKey || '') && isProductOnSale(productKey)) safeSet(KEY, productKey);
+  if (canResume(productKey)) safeSet(KEY, productKey);
 };
 
 export const buyIntentFromSearch = (search = '') => {
   const values = new URLSearchParams(search).getAll('buy');
   const key = values.length === 1 ? values[0] : null;
-  return key && VALID.test(key) && isProductOnSale(key) ? key : null;
+  return key && canResume(key) ? key : null;
 };
 
 export const peekBuyIntent = (search = typeof window !== 'undefined' ? window.location?.search || '' : '') => {
@@ -38,7 +42,7 @@ export const peekBuyIntent = (search = typeof window !== 'undefined' ? window.lo
     return requested;
   }
   const v = safeGet(KEY);
-  return v && VALID.test(v) && isProductOnSale(v) ? v : null;
+  return v && canResume(v) ? v : null;
 };
 
 export const clearBuyIntent = () => safeRemove(KEY);

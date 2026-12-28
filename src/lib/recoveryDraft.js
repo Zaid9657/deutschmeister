@@ -1,5 +1,5 @@
-// Deliberately pure. No scheduled function, storage, address, recipient lookup or sending.
-// Input is a synthetic journey / must be rebuilt from verified state for any future live adapter.
+// Pure timing and copy rules. The followup-reminders job obtains a verified
+// snapshot before calling this function, and again immediately before dispatch.
 const day=86400000
 const waits={signup:day,viewed:day,saved:day,checkout:7200000}
 const titles={
@@ -12,7 +12,7 @@ const copy={
   signup:['ابدأ بأول محادثة في بريمن وجرّب جوابك مجانًا.','Try your first conversation in Bremen for free.'],
   viewed:['شوف مثال من المستوى أو جرّب اختبار تحديد المستوى مجانًا.','See an example or check your level for free.'],
   saved:['شوف محتوى الدورة وسعرها الحالي قبل ما تقرر.','Review the course and its current price before deciding.'],
-  checkout:['اخترت دورة وما اكتمل الطلب. تأكّد من السعر بحسابك قبل ما تكمّل.','Your order is incomplete. Check your current price before continuing.']
+  checkout:['إذا لسه حابب تكمّل طلبك، راجع تفاصيل الدورة والسعر الحالي.','If you still want to continue, review the course and its current price.']
 }
 export function recoveryDraft(snapshot,now=Date.now()){
   const { marketingOptIn, unsubscribed, order, hasAccess, events, previous, locale, level }=snapshot||{}

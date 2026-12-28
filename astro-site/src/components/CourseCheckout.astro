@@ -15,6 +15,7 @@
 // (tests/course-door-rule.test.mjs).
 ---
 <script>
+  import { courseSignal } from '../lib/shopSignals.js';
   import { track } from '../lib/track.js';
   import { LEVEL_COURSES, currentPrice, launchDiscountCode, isProductOnSale } from '../data/pricing.js';
 
@@ -36,9 +37,14 @@
     const params = new URLSearchParams({ 'checkout[email]': email || '', 'checkout[custom][user_id]': id || '' });
     const level = LEVEL_COURSES[intentKey]?.levels[0];
     if (level) params.set('enabled', String(LEVEL_COURSES[intentKey].checkoutVariant));
-    const code = level ? launchDiscountCode(level) : null;
+    const offer = globalThis.dmPartner?.quote(level);
+    if (offer?.checkout) {
+      params.set('enabled', String(offer.checkout.variant));
+      params.set('aff', offer.affiliate);
+    }
+    const code = offer?.code || (level ? launchDiscountCode(level) : null);
     if (code) params.set('checkout[discount_code]', code);
-    return 'https://deutsch-meister.lemonsqueezy.com/checkout/buy/' + variant + '?' + params.toString();
+    return 'https://deutsch-meister.lemonsqueezy.com/checkout/buy/' + (offer?.checkout?.checkoutId || variant) + '?' + params.toString();
   }
 
   // One entitlement read for the signed-in visitor (lib/levelAccess.js), the
@@ -64,7 +70,7 @@
 
   async function open(variant, intentKey, amount, surface) {
     const level = LEVEL_COURSES[intentKey]?.levels[0];
-    if (level) amount = currentPrice(level);
+    if (level) amount = globalThis.dmPartner?.quote(level)?.amount ?? currentPrice(level);
     const u = currentUser();
     if (!isProductOnSale(intentKey) && !u) return;
     track('checkout_intent', { product: intentKey, surface, signed_in: Boolean(u) });
@@ -97,6 +103,7 @@
     // this same sessionStorage flag on /subscription/success, so a checkout that
     // starts on a static page is still seen finishing in the app.
     try { sessionStorage.setItem('dm_checkout_pending', JSON.stringify({ plan: intentKey, amount: amount || null })); } catch (e) { /* private mode */ }
+    if (level) courseSignal('checkout', level, u.id);
     track('checkout_opened', { product: intentKey, surface, amount: amount || undefined });
     const url = checkoutUrl(variant, u.email, u.id, intentKey);
     if (window.LemonSqueezy && window.LemonSqueezy.Url && window.LemonSqueezy.Url.Open) {
