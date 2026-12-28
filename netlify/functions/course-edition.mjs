@@ -3,26 +3,26 @@ import { gunzipSync } from 'node:zlib';
 import { getAuthenticatedUserId } from './_shared/auth.mjs';
 import { supabase, supabaseKey } from './_shared/supabase.mjs';
 
-const manifest = '7c7d7acaf109da745fae8ea085639dab4d36d6447e4cfd2c30e34199ccf7f665';
+const manifest = '9cd8a83cb81fd025c2a84cfb50e200657837670ca669874813f17e1b308fea88';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const releases = Object.freeze({
-  'a21': '3e5adce167fd3f1d2f58197b2949f5c9f2ce79ff139a877358c993a95a3d8a31',
-  'a22': '1b92c8c9565ce22c3a822e194b41cdccab0edf0ffc3a54b3d30d0a999e22692a',
-  'b11': 'd793d845fa8f3dd14808e30d1bff6ed842e6e29402bccac1b75d58fd3ca353d2',
-  'b12': '3beeb34f9e61c262aeefad394c1218ad8135d14e9969ac25e3b7f692acf76503',
-  'b21': 'd1d6d862fd2e76c18bef493cc218a82f394f5ac65504a47c04b0a361818ee14d',
-  'b22': '9b9eb2141e1dcbda2a3218731b791d526ae88fc3017901021f268c42f5ab1cb3'
+  'a21': 'f1f18c84bbb25c7329f4507a771f461b14a34854a68548a36089ed43fa807539',
+  'a22': '67927670d15a2c29ce02e2b638f94c1b3f53b295e31b85dabc5f07cda1cd6b0d',
+  'b11': '31194cb195f27dd3f2273fb805b88ac3c91dae7c8cbedce8ede708b85e36f50c',
+  'b12': 'dff185d3e5fba23e324323e84184b795bad03ac3aa4d8d64e000dc5e97ff2788',
+  'b21': 'ee2ce31410b947165003c6d9c5817b2ee6e9e0ef0277b98bc7b9f10954a34358',
+  'b22': 'eb1edb1aaa8810914ac592975fdf89b62a9f195cf7e8f393b282907f0c516df7'
 });
 // The first part of each of these courses (about 15 minutes of chapter 1) is open to everybody, without an account
 // (owner decision 2026-12-25). It is a package of its own: these manifests name no other lesson of the course.
 // Built and searched for paid texts by release/first-lesson/build in the course workspace.
 const firstParts = Object.freeze({
-  'a21': '020ea14bb88b0763c78b78052cf64be1d4d91c49a94df823d8eceb7bdda21a5c',
-  'a22': '29d1d170e413b79b157afacf755a1ee76cea1dc1e9ad524b8cea3e6a08a7b26d',
-  'b11': '6d9f47bc970b6f50487e7af3c688696ab46705e7f8ff36497a1548459526f52b',
-  'b12': 'ebfa47e61362f55c8b6cabcb9957a10ca73ff86c40d850974ab770bbfbcf15c8',
-  'b21': '13e02fcb6797c0d2f773aecf54072370281e9afd99d3e20ff453cee11fb6a4c8',
-  'b22': '3729488286d0899293fd6eb5c46902dd8dc02633494970b8f42b418f37b79fff'
+  'a21': 'fffc740c8d314c21f132681c2a4b321d1f1c3c6db6f2b5f6063fc4d114f3c20a',
+  'a22': '60af67263fe1b2401c79cd4ecf5c2c207f4654a8ebfb78a76bb454e076d84fe4',
+  'b11': '1c3b2babc69977cb8bc31b75b2913b048d6fcb1bb6b6eaadd0e71ff8b73ae04d',
+  'b12': '6ae7eeea791e7e46f318beab29a7a8138f0d401783e1f74dceae281c3758094b',
+  'b21': '41fe06dcf10b6d67c4661ae98d0cc6cafe4ddc592704feed709aba6a3a87e8eb',
+  'b22': '3a49c57f252c8336b9fa8a215a0ff5cf5b75e37cf15df837c3366edbea1cf027'
 });
 const origin = 'https://deutsch-meister.de';
 const bucket = 'dm-learner-edition';

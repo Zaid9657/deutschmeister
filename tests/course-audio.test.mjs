@@ -1,5 +1,5 @@
 // Guard suite for the recorded course audio (plan P1, "Recorded audio
-// everywhere"). The recordings of A1.1 and A1.2 were made once with Google Chirp 3 HD and are
+// everywhere"). The recordings of A1.1 and A1.2 were made once with Google voices (Gemini TTS since 2026-12-28, Chirp 3 HD before) and are
 // connected by scripts/connect-course-audio.mjs (2026-12): every text the lessons speak must have
 // its recording, of exactly these words, in the voice of the person who says it. The plan of the
 // texts is still planRenders (scripts/generate-course-audio.mjs, the older Azure run), so that
@@ -267,7 +267,7 @@ test('the committed manifest has the exact exported shape', () => {
   }
 });
 
-// The 30 German voices of Google Chirp 3 HD, as the recordings name them.
+// The 30 German voices of Google, as the recordings name them (the label keeps the form of the first recordings).
 const GOOGLE_FEMALE = ['Achernar', 'Aoede', 'Autonoe', 'Callirrhoe', 'Despina', 'Erinome', 'Gacrux', 'Kore', 'Laomedeia', 'Leda', 'Pulcherrima', 'Sulafat', 'Vindemiatrix', 'Zephyr'].map((n) => `de-DE-Chirp3-HD-${n}`);
 const GOOGLE_MALE = ['Achird', 'Algenib', 'Algieba', 'Alnilam', 'Charon', 'Enceladus', 'Fenrir', 'Iapetus', 'Orus', 'Puck', 'Rasalgethi', 'Sadachbia', 'Sadaltager', 'Schedar', 'Umbriel', 'Zubenelgenubi'].map((n) => `de-DE-Chirp3-HD-${n}`);
 const GOOGLE_VOICES = new Set([...GOOGLE_FEMALE, ...GOOGLE_MALE]);

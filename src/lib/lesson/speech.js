@@ -1,4 +1,4 @@
-// Every sound of the course. A1 has a recording for each text the lessons speak (Google Chirp 3 HD, made
+// Every sound of the course. A1 has a recording for each text the lessons speak (Google voices, made
 // once: scripts/connect-course-audio.mjs); the browser's own voice is the emergency exit for a recording
 // that does not load. Sound is NEVER the only channel: every caller shows the text as well.
 
