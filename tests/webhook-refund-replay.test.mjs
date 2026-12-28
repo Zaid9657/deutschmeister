@@ -38,6 +38,7 @@ let purchases = new Map(); // lemonsqueezy_order_id → row
 let logs = []; // webhook_logs rows, as the handler writes them
 let failPurchaseLookup = false;
 let failLogLookup = false;
+let logRowLimit = Infinity;
 let failLogInsert = false;
 
 const json = (body, status = 200) =>
@@ -86,7 +87,16 @@ globalThis.fetch = async (url, init = {}) => {
       if (failLogLookup) return json({ message: 'stub log failure', code: 'XX000' }, 500);
       const type = (u.searchParams.get('event_type') || '').replace(/^eq\./, '');
       const id = (u.searchParams.get('payload->data->>id') || '').replace(/^eq\./, '');
-      return json(logs.filter((l) => l.event_type === type && String(l.payload?.data?.id) === id).map((_, i) => ({ id: `log-${i}` })));
+      const matches = logs.filter(l => l.event_type === type && String(l.payload?.data?.id) === id);
+      const rows = matches.slice(0, Math.min(logRowLimit, Number(u.searchParams.get('limit') || matches.length)));
+      const response = json(rows.map((l, i) => ({
+        id: `log-${i}`,
+        ...(u.searchParams.get('select')?.includes('payload') ? { payload: l.payload } : {}),
+      })));
+      if (new Headers(init.headers).get('prefer')?.includes('count=exact')) {
+        response.headers.set('content-range', `${rows.length ? '0-' + (rows.length - 1) : '*'}/${matches.length}`);
+      }
+      return response;
     }
   }
   // Every other read (subscriptions, profiles, auth users) finds nothing, and
@@ -103,6 +113,7 @@ beforeEach(() => {
   logs = [];
   failPurchaseLookup = false;
   failLogLookup = false;
+  logRowLimit = Infinity;
   failLogInsert = false;
 });
 
@@ -256,4 +267,75 @@ test('a test-mode order with no account is tagged [TEST]', async () => {
   const [alert] = mails.filter((m) => /has no account/.test(m.subject));
   assert.ok(alert);
   assert.match(alert.subject, /^\[TEST\] /);
+});
+
+function testRefund(flag) {
+  const payload = orderEvent('order_refunded', { status: 'refunded', refunded: true });
+  const attributes = payload.data.attributes;
+  attributes.test_mode = attributes.first_order_item.test_mode = false;
+  if (flag === 'meta') payload.meta.test_mode = true;
+  if (flag === 'order') attributes.test_mode = true;
+  if (flag === 'item') attributes.first_order_item.test_mode = true;
+  return payload;
+}
+
+for (const flag of ['meta', 'order', 'item']) {
+  test(`signed ${flag} test refund cannot revoke an existing course or suppress delivery if received first`, async () => {
+    const refund = testRefund(flag);
+    const paid = orderEvent('order_created');
+    assert.equal((await handler(signed(refund))).statusCode, 200);
+    assert.deepEqual(logs.map(row => row.event_type), ['test_order_refunded']);
+    assert.equal((await handler(signed(paid))).statusCode, 200);
+    assert.equal(purchases.get(ORDER)?.status, 'active');
+    const before = structuredClone(purchases.get(ORDER));
+    calls = [];
+    assert.equal((await handler(signed(refund))).statusCode, 200);
+    assert.deepEqual(purchases.get(ORDER), before);
+    assert.deepEqual(grantWrites(), []);
+    assert.deepEqual(logs.map(row => row.event_type), ['test_order_refunded', 'order_created', 'test_order_refunded']);
+    assert.equal(mails.length, 0);
+  });
+}
+
+test('missing attributes on a test refund never invoke entitlement code and signatures are still required', async () => {
+  const payload = { data: { id: ORDER }, meta: { event_name: 'order_refunded', test_mode: true } };
+  purchases.set(ORDER, { status: 'active', user_id: USER, product_key: 'course_a1_1' });
+  assert.equal((await handler({ ...signed(payload), headers: {} })).statusCode, 401);
+  assert.equal((await handler({ ...signed(payload), body: JSON.stringify({ ...payload, foo: 1 }) })).statusCode, 401);
+  assert.equal(logs.length, 0);
+  assert.equal((await handler(signed(payload))).statusCode, 200);
+  assert.deepEqual(calls.map(c => new URL(c.href).pathname), ['/rest/v1/webhook_logs']);
+  assert.equal(logs[0].event_type, 'test_order_refunded');
+  assert.equal(purchases.get(ORDER).status, 'active');
+});
+
+test('historical test refunds are ignored without rewriting the audit log', async () => {
+  for (const flag of ['meta', 'order', 'item']) logs.push({ event_type: 'order_refunded', payload: testRefund(flag) });
+  const before = structuredClone(logs);
+  assert.equal((await handler(signed(orderEvent('order_created')))).statusCode, 200);
+  assert.equal(purchases.get(ORDER)?.status, 'active');
+  assert.deepEqual(logs.slice(0, before.length), before);
+});
+
+test('real historical refund after any test rows still blocks delivery, even without the newer provider flags', async () => {
+  const real = orderEvent('order_refunded', { status: 'partial_refund' });
+  delete real.meta.test_mode;
+  real.meta.custom_data.test_mode = true; // buyer data cannot bypass a genuine refund
+  for (const payload of [testRefund('meta'), testRefund('item'), real]) {
+    logs.push({ event_type: 'order_refunded', payload });
+  }
+  assert.equal((await handler(signed(orderEvent('order_created')))).statusCode, 200);
+  assert.deepEqual(grantWrites(), []);
+  assert.equal(purchases.size, 0);
+});
+
+test('a truncated history showing only tests must fail closed if a real refund could be hidden', async () => {
+  logs.push({ event_type: 'order_refunded', payload: testRefund('item') },
+    { event_type: 'order_refunded', payload: orderEvent('order_refunded', { status: 'refunded' }) });
+  logRowLimit = 1;
+  assert.equal((await handler(signed(orderEvent('order_created')))).statusCode, 500);
+  assert.deepEqual(grantWrites(), []);
+  logRowLimit = Infinity;
+  assert.equal((await handler(signed(orderEvent('order_created')))).statusCode, 200);
+  assert.deepEqual(grantWrites(), []);
 });

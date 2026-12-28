@@ -2,7 +2,7 @@ import { sendRetryableMail } from './_shared/retryableMail.mjs';
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
 import { A11_PARTNER_CHECKOUT, COURSE_PRO_DAYS, OFFER_PRODUCTS } from './_shared/pricing.mjs';
-import { fulfilA1Order, isLaunchOrder, refundA1Order } from './_shared/a1Launch.mjs';
+import { fulfilA1Order, hasLiveOrderRefund, isLaunchOrder, isTestOrder, refundA1Order } from './_shared/a1Launch.mjs';
 import { BILLING_PORTAL_URL, SIGNED_URL_MAX_AGE_MS, pickUpdatePaymentUrl } from './_shared/dunningLink.mjs';
 import { courseAccessUntil, profileIdForEmail, reconcileSubscriptionEvent, reconcileUserEntitlement } from './_shared/subscriptionEntitlement.mjs';
 
@@ -161,6 +161,9 @@ export const handler = async (event) => {
 
     console.log('Webhook received:', eventType, 'Data ID:', data?.id);
     const launch = isLaunchOrder(data, payload.meta);
+    // Keep signed test refunds out of both revocation routes and the live
+    // refund evidence used for late deliveries, including standalone orders.
+    const testRefund = eventType === 'order_refunded' && isTestOrder(data, payload.meta);
     if (!launch) console.log('Meta:', JSON.stringify(payload.meta));
 
     // Handle event types
@@ -172,6 +175,7 @@ export const handler = async (event) => {
           await handleOrderCreated(data, payload.meta);
           break;
         case 'order_refunded':
+          if (testRefund) break;
           // A buyer-supplied custom field cannot redirect a refund away
           // from a legacy order. Only the dedicated variant uses this RPC.
           if (isLaunchOrder(data, null)) await refundA1Order(supabase, data, payload.meta);
@@ -206,10 +210,6 @@ export const handler = async (event) => {
     // Log result. A note (an event with nothing to apply) rides in the payload:
     // the error column means failure to the sentinel and the truth mail.
     if (launch && payload.meta.custom_data) delete payload.meta.custom_data.dm_a1;
-    // Keep diagnostics from test callbacks separate from the live refund
-    // evidence used by a later order_created delivery.
-    const testRefund = launch && eventType === 'order_refunded'
-      && (payload.meta.test_mode === true || data?.attributes?.test_mode === true);
     const logged = await logWebhookEvent(testRefund ? 'test_order_refunded' : eventType, handlerNote ? { ...payload, dm_note: handlerNote } : payload, !handlerError, handlerError?.message);
 
     if (handlerError) {
@@ -431,7 +431,7 @@ async function handleOrderCreated(data, meta) {
   // Only a captured, live order may create a new paid level entitlement.
   const levelOrder = courseForVariant(attributes.first_order_item?.variant_id);
   if (/^course_[ab][12]_[12]$/.test(levelOrder?.productKey || '')) {
-    if (meta?.test_mode === true || attributes.test_mode === true) return;
+    if (isTestOrder(data, meta)) return;
     if (attributes.status === 'pending') throw new Error('Pending course payment requires reconciliation');
     if (attributes.status !== 'paid' || attributes.refunded === true || !orderId ||
         !Number.isSafeInteger(attributes.total) || attributes.total <= 0 ||
@@ -536,17 +536,7 @@ async function handleCourseOrder({ course, orderId, customData, attributes, meta
   // Without this an automatic retry of the original paid order_created — e.g.
   // a no-account order the owner refunded, once the buyer has signed up —
   // granted a refunded order (Codex review of the telc pilot PR A).
-  const { data: loggedRefunds, error: refundLogError } = await supabase
-    .from('webhook_logs')
-    .select('id')
-    .eq('event_type', 'order_refunded')
-    .eq('payload->data->>id', orderId)
-    .limit(1);
-  if (refundLogError) {
-    console.error('course order: refund log lookup error:', JSON.stringify(refundLogError));
-    throw new Error(`course order refund log lookup failed: ${refundLogError.message}`);
-  }
-  if (loggedRefunds?.length) {
+  if (await hasLiveOrderRefund(supabase, orderId)) {
     console.log(`course order ${orderId}: a refund for it is on record — not granting`);
     return;
   }

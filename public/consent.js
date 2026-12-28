@@ -11,6 +11,7 @@
   'use strict';
 
   var STORAGE_KEY = 'dm_cookie_consent'; // 'accepted' | 'declined'
+  var REFERRAL_KEY = 'dm_partner_consent_v1';
   var GA_ID = 'G-RXNM5897FC';
 
   function readChoice() {
@@ -21,6 +22,16 @@
   }
   function clearChoice() {
     try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+  }
+
+  function setReferral(value) {
+    try {
+      if (value) window.localStorage.setItem(REFERRAL_KEY, value);
+      else window.localStorage.removeItem(REFERRAL_KEY);
+      if (value !== 'accepted') window.localStorage.removeItem('dm_ls_a11_partner_v1');
+    } catch { /* The checkout requires a readable, explicit choice. */ }
+    window.dispatchEvent(new CustomEvent('dm-referral-choice'));
+    refreshReferral();
   }
 
   function setAnalyticsPermission(allowed) {
@@ -75,7 +86,7 @@
     '#dm-cookie-banner p{margin:0;flex:1 1 100%;color:inherit;font:inherit}' +
     '#dm-cookie-banner a{color:#FFFFFF;text-decoration:underline;text-underline-offset:2px}' +
     '#dm-cookie-banner .dm-cookie-keys{display:flex;gap:8px;flex:1 1 100%}' +
-    '#dm-cookie-banner button{flex:1 1 0;min-width:0;min-height:44px;margin:0;padding:0 20px;cursor:pointer;border-radius:12px;' +
+    '#dm-cookie-banner button{flex:1 1 0;min-width:0;min-height:44px;margin:0;padding:0 12px;cursor:pointer;border-radius:12px;' +
     'border:1.5px solid #EDF8F3;background:#05453E;color:#FFFFFF;font:inherit;font-size:15px;font-weight:700}' +
     '#dm-cookie-banner :focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}' +
     '@media (hover:hover) and (pointer:fine){#dm-cookie-banner button:hover{background:#035E53}}' +
@@ -89,14 +100,20 @@
   var WORDS = {
     en: {
       text: 'Analytics cookies (Google Analytics, PostHog) show us how the site is used. They load only if you accept.',
+      referral: 'Allow partner referrals? We’ll save the partner code on this device for up to 30 days and share it with Lemon Squeezy at A1.1 checkout for any eligible discount and partner commission.',
+      referralLabel: 'Partner referrals', analyticsLabel: 'Analytics cookies',
       link: 'Privacy Policy', decline: 'Decline', accept: 'Accept'
     },
     de: {
       text: 'Analyse-Cookies (Google Analytics, PostHog) messen die Nutzung. Sie laden nur, wenn Sie zustimmen.',
+      referral: 'Partnerempfehlungen erlauben? Wir speichern den Partnercode bis zu 30 Tage auf diesem Gerät und senden ihn beim A1.1-Kauf an Lemon Squeezy für einen möglichen Rabatt und eine Partnerprovision.',
+      referralLabel: 'Partnerempfehlungen', analyticsLabel: 'Analyse-Cookies',
       link: 'Datenschutz', decline: 'Ablehnen', accept: 'Zustimmen'
     },
     ar: {
       text: 'توضّح لنا ملفات تعريف ارتباط التحليلات (Google Analytics وPostHog) كيفية استخدام الموقع. ولا تُحمَّل إلا إذا وافقت.',
+      referral: 'بتوافق نحفظ كود الشريك على هالجهاز لمدة تصل لـ30 يوم؟ عند دفع ثمن دورة A1.1، بنشارك الكود مع Lemon Squeezy لتطبيق الخصم واحتساب عمولة الشريك إذا انطبقت الشروط.',
+      referralLabel: 'إحالات الشركاء', analyticsLabel: 'ملفات تعريف ارتباط التحليلات',
       link: 'سياسة الخصوصية', decline: 'رفض', accept: 'قبول'
     }
   };
@@ -122,28 +139,42 @@
   }
 
   function removeBanner() {
+    purpose = '';
     var el = document.getElementById('dm-cookie-banner');
     if (el && el.parentNode) el.parentNode.removeChild(el);
     setBannerHeight(0);
     reserveSpace(false);
   }
 
-  function showBanner() {
-    if (document.getElementById('dm-cookie-banner')) return;
+  var purpose = '';
+  function showBanner(referral) {
+    var next = referral ? 'referral' : 'analytics';
+    var existing = document.getElementById('dm-cookie-banner');
+    if (existing && purpose === next) return;
+    if (existing) removeBanner();
+    purpose = next;
     addStyle();
-    var words = WORDS[pageLanguage()];
+    var language = pageLanguage();
+    var words = WORDS[language];
 
     var bar = document.createElement('div');
     bar.id = 'dm-cookie-banner';
     bar.setAttribute('role', 'dialog');
     bar.setAttribute('aria-live', 'polite');
-    bar.setAttribute('aria-label', 'Cookie consent');
+    bar.setAttribute('aria-label', referral ? words.referralLabel : words.analyticsLabel);
+    bar.setAttribute('aria-describedby', 'dm-cookie-description');
+    bar.setAttribute('data-purpose', next);
+    bar.setAttribute('lang', language);
+    bar.setAttribute('dir', language === 'ar' ? 'rtl' : 'ltr');
 
     var wrap = document.createElement('div');
     wrap.className = 'dm-cookie-row';
 
     var msg = document.createElement('p');
-    msg.innerHTML = words.text + ' <a href="/privacy/">' + words.link + '</a>';
+    msg.id = 'dm-cookie-description';
+    msg.innerHTML = referral
+      ? words.referral + ' <a href="' + (language === 'ar' ? '/ar' : '') + '/privacy/#partner-referrals" target="_blank" rel="noopener">' + words.link + '</a>'
+      : words.text + ' <a href="/privacy/">' + words.link + '</a>';
 
     var btns = document.createElement('div');
     btns.className = 'dm-cookie-keys';
@@ -157,11 +188,13 @@
     accept.type = 'button';
     accept.textContent = words.accept;
 
-    accept.addEventListener('click', function () { saveChoice('accepted'); loadAnalytics(); removeBanner(); });
+    accept.addEventListener('click', function () {
+      if (referral) setReferral('accepted');
+      else acceptAnalytics();
+    });
     decline.addEventListener('click', function () {
-      saveChoice('declined');
-      declineAnalytics();
-      removeBanner();
+      if (referral) setReferral('declined');
+      else rejectAnalytics();
     });
 
     btns.appendChild(decline);
@@ -170,14 +203,43 @@
     wrap.appendChild(btns);
     bar.appendChild(wrap);
     (document.body || document.documentElement).appendChild(bar);
+    if (referral && existing) decline.focus?.({ preventScroll: true });
     setBannerHeight(bar.offsetHeight || 0);
     reserveSpace(true);
     if (window.ResizeObserver) new ResizeObserver(function () { if (bar.parentNode) setBannerHeight(bar.offsetHeight || 0); }).observe(bar);
   }
 
+  // Show this short second choice only for a recognised partner link.
+  // Either script may finish loading first.
+  function refreshReferral() {
+    if (readChoice() === 'accepted' && window.dmPartner?.needsConsent?.()) showBanner(true);
+    else if (purpose === 'referral') removeBanner();
+  }
+  function applyAnalytics() {
+    loadAnalytics();
+    refreshReferral();
+    if (purpose !== 'referral') removeBanner();
+  }
+  function acceptAnalytics() {
+    saveChoice('accepted');
+    applyAnalytics();
+  }
+  function rejectAnalytics() {
+    saveChoice('declined');
+    setReferral(null);
+    declineAnalytics();
+    removeBanner();
+  }
+  function resetChoices() {
+    clearChoice();
+    setReferral(null);
+    declineAnalytics();
+    showBanner();
+  }
+
   function init() {
     var choice = readChoice();
-    if (choice === 'accepted') { loadAnalytics(); removeBanner(); return; }
+    if (choice === 'accepted') { applyAnalytics(); return; }
     declineAnalytics();
     if (choice === 'declined') { removeBanner(); return; }
     showBanner();
@@ -185,15 +247,18 @@
 
   window.addEventListener('storage', function (event) {
     if (event.key === STORAGE_KEY || event.key === null) init();
+    if (event.key === REFERRAL_KEY) refreshReferral();
   });
 
   // Small API so a "Manage cookies" / "Withdraw consent" link (e.g. on the
   // Privacy page) can re-open or change the choice later.
   window.dmCookieConsent = {
-    accept: function () { saveChoice('accepted'); loadAnalytics(); removeBanner(); },
-    decline: function () { saveChoice('declined'); declineAnalytics(); removeBanner(); },
-    reset: function () { clearChoice(); declineAnalytics(); showBanner(); },
-    manage: function () { clearChoice(); declineAnalytics(); showBanner(); }
+    accept: acceptAnalytics,
+    decline: rejectAnalytics,
+    reset: resetChoices,
+    manage: function () { resetChoices(); },
+    refreshReferral: refreshReferral,
+    withdrawReferral: function () { setReferral('declined'); }
   };
 
   if (document.readyState === 'loading') {

@@ -14,15 +14,17 @@ const affiliate = 'SyntheticA';
 const code = 'SYNTHETIC-DEAL';
 const key = 'course_a1_1';
 const consent = 'dm_cookie_consent';
+const referralConsent = 'dm_partner_consent_v1';
 const stored = 'dm_ls_a11_partner_v1';
 const params = 'checkout[discount_code]';
 const ledger = 'checkout[custom][coupon]';
 
-function launch({ search = '?aff=' + affiliate, permission = 'accepted', storage = memoryStorage() } = {}) {
+function launch({ search = '?aff=' + affiliate, permission = 'accepted', referral = 'accepted', storage = memoryStorage() } = {}) {
   const page = Object.assign(new EventTarget(), {
     location: { search }, localStorage: storage, setTimeout: () => 1, clearTimeout() {},
   });
   if (permission) storage.setItem(consent, permission);
+  if (referral) storage.setItem(referralConsent, referral);
   page.location.href = 'https://example.test/ar/' + search + '#sample';
   page.history = { state: { screen: 'first' }, replaceState(state, title, href) {
     assert.equal(state, this.state);
@@ -102,6 +104,26 @@ test('explicit consent and withdrawal gate capture, checkout and browser persist
     page.dispatchEvent(new Event('dm-consent-accepted'));
     assert.equal(page.dmPartner.quote('a1.1', after), null, 're-accepting cannot revive a previous referral');
   }
+});
+
+test('a previous analytics choice never approves referral storage or either checkout', () => {
+  const storage = memoryStorage();
+  storage.setItem(stored, JSON.stringify({ aff: affiliate, at: Date.now() }));
+  const page = launch({ referral: null, storage });
+  assert.equal(page.dmPartner.needsConsent(), true);
+  page.dispatchEvent(new Event('dm-consent-accepted'));
+  assert.equal(storage.getItem(stored), null);
+  const { astro, spa } = checkout(page, after);
+  for (const url of [astro(), spa()]) assert.equal(url.has('aff'), false);
+  storage.setItem(referralConsent, 'accepted');
+  page.dispatchEvent(new Event('dm-referral-choice'));
+  for (const url of [astro(), spa()]) assert.equal(url.get('aff'), affiliate);
+  storage.setItem(referralConsent, 'declined');
+  page.dispatchEvent(Object.assign(new Event('storage'), { key: referralConsent }));
+  assert.equal(storage.getItem(stored), null);
+  assert.equal(storage.getItem(consent), 'accepted');
+  for (const url of [astro(), spa()]) assert.equal(url.has('aff'), false);
+  assert.equal(launch({ referral: null, search: '?aff=foreign' }).dmPartner.needsConsent(), false);
 });
 
 test('stale, invalid or removed partners cannot authorize a checkout', () => {

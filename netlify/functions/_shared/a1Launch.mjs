@@ -82,16 +82,30 @@ async function verifiedEmail(db, userId) {
   return emailOf(user.email);
 }
 
-async function noRefund(db, orderId) {
-  const rows = await checked(db.from('webhook_logs').select('id').eq('event_type', 'order_refunded')
-    .eq('payload->data->>id', orderId).limit(1));
-  return rows.length === 0;
+// Only provider fields count. In particular custom_data is buyer-controlled.
+export function isTestOrder(data, meta) {
+  return meta?.test_mode === true || data?.attributes?.test_mode === true
+    || data?.attributes?.first_order_item?.test_mode === true;
+}
+
+// Old logs can mix signed test and live refunds under one order ID. Inspect
+// every matching refund without changing the audit trail. Missing flags on
+// historical events do not invalidate refund evidence. If a PostgREST row
+// limit hides any evidence, fail closed instead of granting a refunded order.
+export async function hasLiveOrderRefund(db, orderId) {
+  const { data: rows, count, error } = await db.from('webhook_logs')
+    .select('id,payload', { count: 'exact' }).eq('event_type', 'order_refunded')
+    .eq('payload->data->>id', orderId);
+  if (error || !Array.isArray(rows)) throw new Error('Order refund log lookup failed');
+  if (rows.some(row => !isTestOrder(row.payload?.data, row.payload?.meta))) return true;
+  if ((rows.length || count != null) && count !== rows.length) throw new Error('Incomplete refund log lookup');
+  return false;
 }
 
 async function verifiedSource(db, config, email, row, userId) {
   const orderId = row?.lemonsqueezy_order_id;
   if (!id(orderId) || row.user_id !== userId || row.product_key !== 'course_a1_1'
-    || row.status !== 'active' || Number(row.price_paid) !== CREDIT || !await noRefund(db, orderId)) return false;
+    || row.status !== 'active' || Number(row.price_paid) !== CREDIT || await hasLiveOrderRefund(db, orderId)) return false;
   const order = await provider(config, 'orders/' + orderId);
   const verifiedVariant = String(order?.attributes?.first_order_item?.variant_id);
   if (verifiedVariant !== config.sourceVariant && verifiedVariant !== String(A11_PARTNER_CHECKOUT.variant)) return false;
@@ -199,7 +213,7 @@ export async function fulfilA1Order(db, data, meta, now = Date.now()) {
   const { item, userId, email, orderId, nonce, original } = verified;
   const purchase = key => checked(db.from('purchases').select('*').eq('lemonsqueezy_order_id', key).maybeSingle());
   const prior = await purchase(orderId);
-  if (prior?.status === 'refunded' || !await noRefund(db, orderId)) return;
+  if (prior?.status === 'refunded' || await hasLiveOrderRefund(db, orderId)) return;
   if (prior) {
     if (prior.user_id !== userId || prior.product_key !== item.key || prior.a1_checkout_nonce !== nonce
       || prior.a1_source_order_id !== original || prior.status !== 'active') throw new Error('A1 launch order conflict');
@@ -240,7 +254,7 @@ export async function fulfilA1Order(db, data, meta, now = Date.now()) {
 export async function refundA1Order(db, data, meta, now = Date.now()) {
   const a = data?.attributes;
   const orderId = String(data?.id || '');
-  if (meta?.test_mode === true || a?.test_mode === true) return;
+  if (isTestOrder(data, meta)) return;
   if (!id(orderId) || data?.type !== 'orders' || String(a?.store_id) !== STORE || a.test_mode !== false
     || !['refunded', 'partial_refund'].includes(a.status) || String(a.first_order_item?.order_id) !== orderId
     || String(a.first_order_item.variant_id) !== process.env.LEMONSQUEEZY_A1_LAUNCH_PAIR_VARIANT_ID?.trim()) {

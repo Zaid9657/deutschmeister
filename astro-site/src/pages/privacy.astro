@@ -31,7 +31,7 @@ const controllerAddress = [
       <header class="reveal mb-8">
         <h1 class="font-display text-[2.125rem] font-semibold leading-tight tracking-[-0.018em] text-ink sm:text-[2.5rem]">Privacy Policy</h1>
         <p class="mt-3 font-data text-[0.8125rem] text-graphite">
-          Updated on 27 December 2026 for deutsch-meister.de
+          Updated on 29 December 2026 for deutsch-meister.de
         </p>
       </header>
 
@@ -125,7 +125,7 @@ const controllerAddress = [
         </section>
 
         <section>
-          <h2 class={H2}>6. Optional analytics and your choice</h2>
+          <h2 class={H2}>6. Optional analytics and partner referrals</h2>
           <p>
             Google Analytics 4 and PostHog are optional. Their scripts load only after
             you choose “Accept” in the consent banner. If you decline, the product does
@@ -138,9 +138,35 @@ const controllerAddress = [
             type="button"
             class="mt-4 rounded-full border border-siegel px-4 py-2 text-sm font-bold text-siegel transition-colors hover:bg-siegel hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-siegel focus-visible:ring-offset-2"
           >
-            Review or withdraw analytics consent
+            Review or withdraw both choices
           </button>
           <p id="cookie-consent-status" class="mt-2 text-sm" aria-live="polite"></p>
+          <h3 id="partner-referrals" class="mt-6 scroll-mt-24 font-semibold text-ink">Partner referrals for A1.1</h3>
+          <p class="mt-1">
+            When you follow an approved partner link, accepting analytics alone does not save the referral.
+            We ask separately before using partner codes. You can decline and still buy a course at the
+            standard price or the public launch price.
+          </p>
+          <p class="mt-3">
+            With both permissions, we use local storage on this browser to remember the last approved
+            partner code and the time we saved it for up to 30 days. At an eligible A1.1 checkout we send
+            the code to Lemon Squeezy to apply the available offer and credit the partner for a qualifying sale.
+            The referral does not apply to a bundle or an upgrade.
+          </p>
+          <p class="mt-3">
+            This browser remembers your separate choice until you change it or clear site data.
+            Withdrawing removes the saved code and stops future sharing from this browser. It cannot
+            recall a code already sent to Lemon Squeezy. To be asked again, review both choices above,
+            then open a partner link.
+          </p>
+          <button
+            id="withdraw-referral-consent"
+            type="button"
+            class="mt-4 rounded-full border border-siegel px-4 py-2 text-sm font-bold text-siegel transition-colors hover:bg-siegel hover:text-white focus-visible:ring-2 focus-visible:ring-siegel focus-visible:ring-offset-2"
+          >
+            Withdraw referral consent
+          </button>
+          <p id="referral-consent-status" class="mt-2 text-sm" aria-live="polite"></p>
           <h3 class="mt-6 font-semibold text-ink">What stays on your own device</h3>
           <p class="mt-1">To make the website work, your browser keeps some entries in its own storage. They stay on your device until the website no longer needs them or you clear them there.</p>
           <ul class="mt-3 list-disc space-y-2 ps-5">
@@ -232,7 +258,17 @@ const controllerAddress = [
     document.getElementById('manage-cookie-consent')?.addEventListener('click', () => {
       window.dmCookieConsent?.manage();
       const status = document.getElementById('cookie-consent-status');
-      if (status) status.textContent = 'Analytics is paused. Choose Accept or Decline in the open consent panel.';
+      if (status) status.textContent = document.documentElement.lang === 'ar'
+        ? 'أوقفنا التحليلات والإحالات مؤقتًا. اختر تفضيلات التحليلات من اللوحة المفتوحة.'
+        : 'Analytics and referrals are paused. Choose your analytics preference in the open panel.';
+      document.getElementById('referral-consent-status').textContent = '';
+    });
+    document.getElementById('withdraw-referral-consent')?.addEventListener('click', () => {
+      if (!window.dmCookieConsent?.withdrawReferral) return;
+      window.dmCookieConsent.withdrawReferral();
+      document.getElementById('referral-consent-status').textContent = document.documentElement.lang === 'ar'
+        ? 'تم إيقاف إحالات الشركاء على هذا المتصفّح.'
+        : 'Partner referrals are off in this browser.';
     });
   </script>
 </Layout>
