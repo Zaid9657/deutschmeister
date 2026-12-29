@@ -121,3 +121,20 @@
   .course-page .c4-level-copy h1 + p { margin-top: .6rem; }
   .course-page .c4-level-price { padding-block: .7rem; }
 }
+
+/* Same checkpoint cards in the guided A1 courses and the chapter editions. */
+.course-page .c4-syllabus { display: block; }
+.course-page .c4-syllabus > .course-chapters p { margin-top: 0; }
+.course-page .c4-syllabus > .course-chapters .pace { margin-top: .35rem; }
+.course-page .course-parts article { overflow: hidden; background: theme('colors.white'); padding: 0; }
+.course-page .course-parts h3 { background: theme('colors.siegel.wash'); padding: 1rem 1.25rem; }
+.course-page .course-parts ol { padding-inline: 1.25rem; }
+.course-page .course-parts li { grid-template-columns: 2.125rem minmax(0,1fr); gap: .625rem; padding-block: 1rem; overflow-wrap: anywhere; }
+.course-page .course-parts li > b {
+  height: 2.125rem; display: grid; place-items: center; border: 1px solid theme('colors.rule');
+  border-radius: 50%; color: theme('colors.siegel.deep'); font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  .course-page .course-chapters > div:first-child, .course-page .course-parts { grid-template-columns: minmax(0,1fr); }
+  .course-page .course-parts ol { padding-inline: 1rem; }
+}

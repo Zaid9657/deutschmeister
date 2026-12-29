@@ -90,7 +90,7 @@ test('only the sign-in handoff redirects, with replace and the selected language
   assert.equal(ResumeEntry(props), null);
 });
 
-test('a plain login hands off once; explicit returns, protected links and checkouts keep their destination', async () => {
+test('a plain login stays on the dashboard; explicit returns, protected links and checkouts keep their destination', async () => {
   const location = { pathname: '/login', search: '', hash: '' };
   const moves = [];
   let pending = false;
@@ -109,7 +109,7 @@ test('a plain login hands off once; explicit returns, protected links and checko
     '../lib/buyIntent.js': { peekBuyIntent: () => pending ? 'course_a1_1' : null },
   }, { globals: { window: { location } } });
   page.render();
-  assert.deepEqual(moves.pop(), ['/dashboard', true]);
+  assert.deepEqual(moves.pop(), ['/dashboard', undefined]);
   location.state = { from: { pathname: '/dashboard' } };
   page.render();
   assert.deepEqual(moves.pop(), ['/dashboard', undefined]);

@@ -305,7 +305,7 @@ function fakeSupabase(rows, { fail = () => null } = {}) {
     const hits = rows.filter(matches(q));
     if (q.values) {
       hits.forEach((r) => Object.assign(r, q.values));
-      return { data: null, error: null };
+      return { data: q.single && hits.length ? { word_id: hits[0].word_id } : null, error: null };
     }
     if (q.head) return { data: null, count: hits.length, error: null };
     const sorted = [...hits].sort((a, b) => {
@@ -325,6 +325,7 @@ function fakeSupabase(rows, { fail = () => null } = {}) {
       const chain = {
         select(_columns, opts) { q.head = Boolean(opts?.head); return chain; },
         update(values) { q.values = values; return chain; },
+        maybeSingle() { q.single = true; return chain; },
         eq(col, v) { q.filters.push(['eq', col, v]); return chain; },
         gt(col, v) { q.filters.push(['gt', col, v]); return chain; },
         lte(col, v) { q.filters.push(['lte', col, v]); return chain; },
@@ -402,6 +403,7 @@ test('recordReview returns the saved state (null when the write failed) and stil
   const rows = deckRows();
   const { recordReview } = await loadSrsService(fakeSupabase(rows));
   const card = rows.find((r) => r.word_id === 'r0');
+  const stale = { ...card };
   const saved = await recordReview('u1', { ...card }, GRADES.AGAIN);
   assert.equal(saved.interval_days, 0);
   assert.equal(saved.lapses, 1);
@@ -409,6 +411,8 @@ test('recordReview returns the saved state (null when the write failed) and stil
   assert.equal(card.lapses, 1, 'the row was written');
   assert.equal(card.due_at, saved.due_at, 'and the returned state is what was written');
   assert.ok(card.last_reviewed_at, 'the review is stamped on the row');
+  assert.equal(await recordReview('u1', stale, GRADES.EASY), null, 'a stale second tab cannot report success');
+  assert.equal(card.due_at, saved.due_at, 'the stale grade did not replace the newer review');
   const { recordReview: failing } = await loadSrsService(fakeSupabase(rows, { fail: () => ({ message: 'Failed to fetch' }) }));
   assert.equal(await quietly(() => failing('u1', { ...card }, GRADES.GOOD)), null);
 });

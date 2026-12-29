@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { livePage } from './helpers/liveHooks.mjs';
-import { editionSkill, editionSkills, editionUnit, nativeAudioActive } from '../src/lib/course/editionSkills.js';
+import { editionSkill, editionSkills, editionUnit, editionPracticeTarget, nativeAudioActive } from '../src/lib/course/editionSkills.js';
 import { firstParts } from '../src/data/firstParts.js';
 import { interfaceArabic } from '../src/lib/course/playerArabic.js';
 
@@ -69,4 +69,25 @@ test('only native pause and stop actions block practice audio or a second microp
   for (const label of ['Pause after each line to repeat it', 'Stop for today — continue here next time', 'Play', 'Start recording', null]) {
     assert.equal(nativeAudioActive(label), false);
   }
+});
+
+test('A1 chapter players show the six tools without borrowing a lettered run or awarding a step', async () => {
+  for (const language of ['en', 'ar']) {
+    for (const part of ['1', '2']) {
+      const unit = editionPracticeTarget('', '#/learn/a1' + part + '/02/play?stage=7');
+      assert.deepEqual(unit, { level:'a1.' + part, chapter:'02' });
+      const page = await livePage('src/components/course/EditionSkills.jsx', {
+        'src/components/course/EditionPractice.jsx': { default:'EditionPractice' },
+      }, { props: { unit, language, scene:'office', current:null, colors:{}, host:{ current:null } }, deep:true });
+      page.render();
+      const tools = page.nodes(n => n.props?.['data-skill']);
+      assert.deepEqual(tools.map(n => n.props['data-skill']), ['listen','words','read','rule','speak','write']);
+      assert.ok(tools.every(n => !n.props['aria-current']));
+    }
+  }
+  for (const bad of ['#/learn/a11/00/play', '#/learn/a11/13/play', '#/learn/a11/02/checkpoint', '#/learn/b11/02/play', '#/learn/a11/02/play/next']) {
+    assert.equal(editionPracticeTarget('', bad), null);
+  }
+  assert.equal(editionPracticeTarget('b2.2', '#/learn/a11/02/play'), null);
+  assert.deepEqual(editionPracticeTarget('', '#/learn/a21/03/a'), editionUnit('', '#/learn/a21/03/a'));
 });

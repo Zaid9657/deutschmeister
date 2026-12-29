@@ -13,6 +13,7 @@ import { levels } from '../data/content';
 import { fetchWordsForLevel, fetchSentencesForLevel } from '../services/vocabularyService';
 import { fetchTopicsForLevel } from '../services/grammarService';
 import { getReadingLessonsByLevel } from '../services/readingService';
+import LevelDeck from '../components/vocab/LevelDeck.jsx';
 import WordCard from '../components/WordCard';
 import SentenceCard from '../components/SentenceCard';
 import GrammarTopicCard from '../components/GrammarTopicCard';
@@ -90,6 +91,7 @@ const LevelPage = () => {
   const [vocabLoading, setVocabLoading] = useState(true);
   const [grammarLoading, setGrammarLoading] = useState(true);
   const [readingLoading, setReadingLoading] = useState(true);
+  const [showDeck, setShowDeck] = useState(true);
   const [wordLimit, setWordLimit] = useState(12);
   const [selectedCategory, setSelectedCategory] = useState('all');
   useEffect(() => {
@@ -225,6 +227,9 @@ const LevelPage = () => {
     return levelVocabulary.filter((w) => w.category === selectedCategory);
   }, [levelVocabulary, selectedCategory]);
 
+  const flashcards = useMemo(() => filteredVocabulary.filter(w => w.word && w.translation?.trim() && w.translation !== 'null'), [filteredVocabulary]);
+  const compact = activeTab === 'vocabulary' && showDeck;
+
   // Reset filters when level changes
   useEffect(() => {
     setSelectedCategory('all');
@@ -250,8 +255,8 @@ const LevelPage = () => {
       />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <LibraryIntro skill={activeTab} level={displayLevel}
-          context={say(`${displayLevel} library: extra practice`, `Bibliothek ${displayLevel}: zusätzlich üben`)}
-          lead={say('Practise in any order. This does not change your place in the course.', 'Üben Sie in beliebiger Reihenfolge. Ihr Platz im Kurs ändert sich dadurch nicht.', 'تدرّب بأي ترتيب. لن يتغيّر مكانك في الدورة.')}>
+          context={!compact && say(`${displayLevel} library: extra practice`, `Bibliothek ${displayLevel}: zusätzlich üben`)}
+          lead={!compact && say('Practise in any order. This does not change your place in the course.', 'Üben Sie in beliebiger Reihenfolge. Ihr Platz im Kurs ändert sich dadurch nicht.', 'تدرّب بأي ترتيب. لن يتغيّر مكانك في الدورة.')}>
           {(courseFor(level) || ownsEdition) && (
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
               {ownsEdition
@@ -262,7 +267,8 @@ const LevelPage = () => {
         </LibraryIntro>
 
         <nav aria-label={say('Practice by skill', 'Üben nach Fertigkeit', 'تدريب حسب المهارة')}
-          className="mb-6 grid grid-cols-2 gap-2 min-[430px]:grid-cols-3 md:flex md:flex-wrap [&>button]:justify-center [&>button]:px-2 md:[&>button]:px-4">
+          className={compact ? 'mb-3 flex gap-2 overflow-x-auto pb-1 [&>button]:shrink-0' :
+            'mb-6 grid grid-cols-2 gap-2 min-[430px]:grid-cols-3 md:flex md:flex-wrap [&>button]:justify-center [&>button]:px-2 md:[&>button]:px-4'}>
           {tabs.map((tab) => (
             <Chip
               key={tab.id}
@@ -298,28 +304,44 @@ const LevelPage = () => {
                 )}
                 {!vocabLoading && (
                   <>
-                    {/* Keep the first word in reach even with dozens of categories. */}
-                    {categories.length > 1 && (
-                      <label className="mb-5 flex flex-wrap items-center gap-3 font-bold text-siegel">
-                        <Filter className="w-4 h-4" aria-hidden="true" />
-                        {say('Category', 'Kategorie', 'الفئة')}
-                        <select value={selectedCategory} onChange={event => { setSelectedCategory(event.target.value); setWordLimit(12); }}
-                          className="min-h-11 min-w-0 max-w-full flex-1 rounded-xl border border-rule bg-white px-3 text-base text-ink sm:max-w-sm">
-                          <option value="all">{say('All', 'Alle', 'الكل')} ({levelVocabulary.length})</option>
-                          {[false, true].map(course => {
-                            const group = categories.filter(([name]) => /^Course\s[AB][12]\.[12]\s/i.test(name) === course);
-                            return group.length > 0 && (
-                              <optgroup key={String(course)} label={course ? say('Course lessons', 'Kurslektionen', 'دروس الكورس') : say('Topics', 'Themen', 'المواضيع')}>
-                                {group.map(([category, count]) => (
-                                  <option key={category} value={category}>{category} ({count})</option>
-                                ))}
-                              </optgroup>
-                            );
-                          })}
-                        </select>
-                      </label>
-                    )}
+                    <div className="mx-auto mb-3 flex max-w-2xl flex-wrap items-center justify-between gap-2">
+                      {/* Keep the first word in reach even with dozens of categories. */}
+                      {categories.length > 1 && (
+                        <label className="flex min-w-0 flex-auto items-center gap-2 font-bold text-siegel">
+                          <Filter className="w-4 h-4" aria-hidden="true" />
+                          {say('Category', 'Kategorie', 'الفئة')}
+                          <select value={selectedCategory} onChange={event => { setSelectedCategory(event.target.value); setWordLimit(12); }}
+                            className="min-h-11 min-w-0 max-w-full flex-1 rounded-xl border border-rule bg-white px-3 text-base text-ink sm:max-w-sm">
+                            <option value="all">{say('All', 'Alle', 'الكل')} ({levelVocabulary.length})</option>
+                            {[false, true].map(course => {
+                              const group = categories.filter(([name]) => /^Course\s[AB][12]\.[12]\s/i.test(name) === course);
+                              return group.length > 0 && (
+                                <optgroup key={String(course)} label={course ? say('Course lessons', 'Kurslektionen', 'دروس الكورس') : say('Topics', 'Themen', 'المواضيع')}>
+                                  {group.map(([category, count]) => (
+                                    <option key={category} value={category}>{category} ({count})</option>
+                                  ))}
+                                </optgroup>
+                              );
+                            })}
+                          </select>
+                        </label>
+                      )}
 
+                      <div className="flex gap-1 rounded-pill border border-rule bg-white p-1">
+                        <Button size="sm" aria-pressed={showDeck} variant={showDeck ? 'primary' : 'ghost'} onClick={() => setShowDeck(true)}>
+                          {say('Flashcards', 'Lernkarten', 'بطاقات')}
+                        </Button>
+                        <Button size="sm" aria-pressed={!showDeck} variant={showDeck ? 'ghost' : 'primary'} onClick={() => setShowDeck(false)}>
+                          {say('Word list', 'Wortliste', 'قائمة الكلمات')}
+                        </Button>
+                      </div>
+                    </div>
+                    {showDeck && flashcards.length > 0 && (
+                      <div className="mb-4">
+                        <LevelDeck key={JSON.stringify([user?.id, level, selectedCategory])}
+                          userId={user?.id} level={level} words={flashcards} />
+                      </div>
+                    )}
                     {/* Into the trainer — the persisted replacement for the old
                         "Mark learned" checkbox, which was never saved for
                         logged-in users. Adds the (filtered) words as SRS cards. */}
@@ -357,7 +379,7 @@ const LevelPage = () => {
 
                     {/* Word cards */}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {filteredVocabulary.slice(0, wordLimit).map((word, index) => (
+                      {(!showDeck || !flashcards.length) && filteredVocabulary.slice(0, wordLimit).map((word, index) => (
                         <Reveal key={word.id} delay={Math.min(index, 8) * 70}>
                           <WordCard word={word} level={level} />
                         </Reveal>
@@ -379,7 +401,7 @@ const LevelPage = () => {
                         </div>
                       )}
                     </div>
-                    {filteredVocabulary.length > wordLimit && (
+                    {(!showDeck || !flashcards.length) && filteredVocabulary.length > wordLimit && (
                       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                         <span className="text-sm text-graphite" dir="ltr">{wordLimit} / {filteredVocabulary.length}</span>
                         <Button variant="secondary" onClick={() => setWordLimit(limit => limit + 12)}>
