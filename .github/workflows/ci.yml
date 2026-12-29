@@ -9,6 +9,9 @@ on:
       refresh_grammar:
         type: boolean
         default: false
+      republish:
+        type: boolean
+        default: false
     outputs:
       kind:
         value: ${{ jobs.build.outputs.kind }}
@@ -43,6 +46,8 @@ jobs:
       - name: Prepare and validate the weekly snapshot
         if: inputs.refresh_grammar
         id: grammar
+        env:
+          REPUBLISH: ${{ inputs.republish }}
         run: node scripts/weekly-grammar.mjs prepare
 
       - name: Lint

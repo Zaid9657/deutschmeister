@@ -16,9 +16,13 @@ const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).replace(/\n$/, '');
 const run = (script, ...args) => execFileSync(process.execPath, ['scripts/' + script, ...args], { stdio: 'inherit' });
 
-export function classify(previous, next) {
+export function classify(previous, next, replay = false) {
   const { dumpedAt: oldDate, ...oldContent } = previous;
   const { dumpedAt: date, ...content } = next;
+  // The actual time of the export is useful for same-day release verification.
+  // It must never turn a routine freshness check into a content deployment.
+  delete oldContent.exportedAt;
+  delete content.exportedAt;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < oldDate) throw new Error('Invalid snapshot date');
   const topics = new Set();
   for (const table of ['topics', 'rules', 'examples', 'exercises']) {
@@ -38,8 +42,16 @@ export function classify(previous, next) {
     }
   }
   if (!isDeepStrictEqual(oldContent, content)) return 'content';
+  if (replay) {
+    if (!next.exportedAt?.startsWith(date + 'T') || !Number.isFinite(Date.parse(next.exportedAt)) ||
+        (previous.exportedAt && next.exportedAt <= previous.exportedAt))
+      throw new Error('Redeploy requires a fresh export');
+    return 'replay';
+  }
   return date === oldDate ? 'current' : 'date';
 }
+
+const manualReplay = () => process.env.GITHUB_EVENT_NAME === 'workflow_dispatch' && process.env.REPUBLISH === 'true';
 
 async function prepare() {
   if (git('status', '--porcelain', '--untracked-files=no')) throw new Error('Expected a clean checkout');
@@ -56,14 +68,14 @@ async function prepare() {
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
-  const kind = classify(previous, snapshot);
-  if (kind === 'content') {
+  const kind = classify(previous, snapshot, manualReplay());
+  if (kind === 'content' || kind === 'replay') {
     writeFileSync(cache, JSON.stringify(snapshot));
     run('build-llms.mjs');
     for (const level of ['a1.1', 'a1.2']) run('build-lesson-pool.mjs', level);
   } else if (kind === 'date') {
     // Preserve object key order when the REST API serializes the same rows differently.
-    writeFileSync(cache, JSON.stringify({ ...previous, dumpedAt: snapshot.dumpedAt }));
+    writeFileSync(cache, JSON.stringify({ ...previous, dumpedAt: snapshot.dumpedAt, exportedAt: snapshot.exportedAt }));
   }
   for (const level of ['a1.1', 'a1.2']) run('validate-curriculum.mjs', level);
   git('add', '--', ...generated);
@@ -78,7 +90,7 @@ async function prepare() {
 }
 
 export function publish(dir, kind, expectedTree, base) {
-  if (!['date', 'content'].includes(kind) || git('rev-parse', 'HEAD') !== base)
+  if (!['date', 'content', 'replay'].includes(kind) || git('rev-parse', 'HEAD') !== base)
     throw new Error('Invalid candidate or base revision');
   git('apply', '--index', '--whitespace=nowarn', join(dir, 'weekly.patch'));
   const paths = git('diff', '--cached', '--name-only').split('\n');
@@ -86,7 +98,7 @@ export function publish(dir, kind, expectedTree, base) {
       git('diff', '--cached', '--summary') || git('write-tree') !== expectedTree)
     throw new Error('Unexpected files or mismatch with the tested tree');
   const previous = JSON.parse(git('show', 'HEAD:' + cache));
-  if (classify(previous, json(cache)) !== kind || (kind === 'date' && paths.length !== 1))
+  if (classify(previous, json(cache), manualReplay()) !== kind || (kind === 'date' && paths.length !== 1))
     throw new Error('Unexpected refresh type');
   const subject = kind === 'date' ? 'Verify weekly grammar freshness [skip netlify]' : 'Refresh verified weekly grammar';
   git('-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com', 'commit', '-m', subject);
