@@ -1,8 +1,6 @@
-/* Bremen typography and palette scoped to the four public decision surfaces. */
-@font-face { font-family:'DM Sans'; src:url('/bremen/fonts/dm-sans-latin.woff2') format('woff2'); font-weight:100 1000; font-display:swap }
-@font-face { font-family:'Alexandria'; src:url('/bremen/fonts/alexandria-arabic.woff2') format('woff2'); font-weight:100 900; font-display:swap }
+/* Keep the palette and use the site’s existing type styles. */
 body:has([data-discovery]){background:var(--bremen-cream)}
-html body:has([data-discovery]) :is(.c4-wrap,.c4-site-nav,.c4-site-footer,h1,h2,h3,h4,p,span,strong,button,summary,a,li,input),html body .jd,html body .jd :is(span,p,small,strong,button,bdi,input,a,summary) {font-family:var(--bremen-font);letter-spacing:normal}
+html body .jd,html body .jd :is(span,p,small,strong,button,bdi,input,a,summary) {font-family:var(--bremen-font);letter-spacing:normal}
 body:has([data-discovery]) .c4-wrap {width:min(72rem,100% - 3rem)}
 body:has([data-discovery]) .c4-wrap :is(h1,h2,h3) {line-height:1.35;color:var(--bremen-deep)}
 html body .jd {position:relative;color:var(--bremen-text);font-size:1rem;text-align:start;line-height:1.65;min-width:0}
@@ -50,14 +48,22 @@ html body .directory .guide strong small {display:block;margin:.42rem 0 0;color:
 .jd-caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #main [data-launch-hint] { display:block; font-size:.84rem; line-height:1.55; margin-block-start:.35rem; color:var(--bremen-action); font-weight:600 }
 #quote,#all-offers{scroll-margin-block-start:6rem}
-html body:has([data-discovery=price]) .pricing-intro {padding-block:1.6rem 1rem}
+html body:has([data-discovery=price]) .pricing-intro {padding-block:1.6rem 1rem;text-align:center}
+html body .jd[data-discovery=price] > .jd-flex:first-child {justify-content:center;flex-wrap:wrap;overflow:visible}
+html body .jd[data-discovery=price] > .jd-flex .jd-chip{font-size:1rem;font-weight:800;padding-inline:1rem}
+html body .jd[data-discovery=price] > .jd-flex a.jd-chip{background:var(--bremen-mint);border-color:var(--bremen-action)}
+@media (max-width:640px){
+  html body .jd[data-discovery=price] > .jd-flex:first-child{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  html body .jd[data-discovery=price] > .jd-flex a.jd-chip{grid-column:1/-1}
+  html body .jd[data-discovery=price] > .jd-flex .jd-chip{min-width:0;padding-inline:.2rem}
+}
 html body:has([data-discovery=price]) .pricing-intro h1{font-size:clamp(1.55rem,3vw,2.45rem)}
 html body:has([data-discovery=price]) .pricing-intro p {line-height:1.65;margin-top:.5rem;font-size:.94rem;max-width:none}
-html body .course-page .c4-level-hero:has(.jd-practice){display:grid;grid-template-columns:1fr 1.12fr .85fr;align-items:center;gap:1.45rem;padding-block:2rem;width:min(78rem,100% - 3rem)}
+html body .course-page .c4-level-hero:has(.jd-practice){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr) minmax(0,.92fr);align-items:start;gap:1.5rem;padding-block:1.25rem;width:min(78rem,100% - 3rem)}
 .c4-level-hero:has(.jd-practice)::after,.c4-level-hero:has(.jd-practice)>img{display:none}
-html body .course-page .c4-level-hero:has(.jd-practice)>:is(.c4-level-copy,.c4-level-price){grid-column:auto;width:100%;min-width:0;padding:0;max-width:none}
+html body .course-page .c4-level-hero:has(.jd-practice)>:is(.c4-level-copy,.c4-level-price){grid-column:auto;width:100%;min-width:0;padding:0;max-width:none;margin:0}
 html body .course-page .c4-level-hero:has(.jd-practice) .c4-level-copy h1{font-size:clamp(1.6rem,2.45vw,2.52rem);line-height:1.45}
-html body .course-page .c4-level-hero:has(.jd-practice)> .c4-level-price,.jd[data-discovery=example]{background:theme('colors.white');padding:1.15rem;border-radius:1.25rem;border:1px solid var(--bremen-rule);box-shadow:none}
+html body .course-page .c4-level-hero:has(.jd-practice)> aside.c4-level-price,.jd[data-discovery=example]{background:theme('colors.white');padding:1.15rem;border-radius:1.25rem;border:1px solid var(--bremen-rule);box-shadow:none}
 html body .jd[data-discovery=example]{padding:0;overflow:hidden}
 html body .jd[data-discovery=example] img{height:auto;max-height:14rem;object-fit:cover;aspect-ratio:1.75}
 .jd-practice{padding:1.15rem;display:grid;gap:.48rem}
@@ -97,7 +103,18 @@ html body .jd .jd-help summary{display:flex;justify-content:space-between;text-d
 }
 
 html body .jd-more{line-height:1.75;color:var(--bremen-muted);font-size:.94rem;display:grid;gap:.45rem}
-html body:has([data-discovery]) .c4-level-price .course-facts{line-height:1.7;font-size:.81rem;font-weight:550;margin-top:.7rem}
+html body .course-page .c4-level-copy .course-facts{line-height:1.6;font-size:.9rem;font-weight:500;margin-top:1rem;color:var(--bremen-muted)}
+.course-includes summary {cursor:pointer;min-height:44px;align-content:center;font-size:.92rem;font-weight:800;color:var(--bremen-deep)}
+.course-includes {margin-top:.6rem;border-top:1px solid var(--bremen-rule)}
+html body .c4-level-hero>.jd-pair:not(:empty) {
+  grid-column:1/-1;margin:0;background:var(--bremen-mint);border:1px solid var(--bremen-rule);
+  border-radius:1rem;padding:1rem 1.25rem;display:grid;gap:.3rem 1.25rem;
+}
+@media(min-width:801px){
+  html body .c4-level-hero>.jd-pair:not(:empty){grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
+  html body .c4-level-hero>.jd-pair .jd-pair-title{grid-row:1/3;display:grid;margin:0;gap:.15rem}
+  html body .c4-level-hero>.jd-pair a{grid-column:3;grid-row:1/3}
+}
 html body .course-page .c4-level-hero:has(.jd-practice){border:none}
 html body .course-page .c4-level-hero:has(.jd-practice) .c4-level-copy h1{line-height:1.3}
 @media(max-width:730px){

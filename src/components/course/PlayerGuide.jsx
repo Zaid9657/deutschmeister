@@ -90,7 +90,7 @@ export default function PlayerGuide({ host, level, language, onLanguage, unit, s
   }, [ar, host, language]);
   if (!turns[scene]) return null;
   return <>
-    {unit && <EditionSkills key={unit.run} host={host} language={language} unit={unit} current={skill} scene={scene} colors={color}/>}
+    {unit && <EditionSkills key={unit.run || unit.level + ':' + unit.chapter} host={host} language={language} unit={unit} current={skill} scene={scene} colors={color}/>}
     {language !== 'de' && <aside translate="no" className="ana-guide" lang={language} dir={ar ? 'rtl' : 'ltr'}>
     <Turn key={scene} code={scene} ar={ar} />
     <button type="button" className="ana-language" lang={ar ? 'en' : 'ar'} onClick={() => onLanguage(ar ? 'en' : 'ar')}>

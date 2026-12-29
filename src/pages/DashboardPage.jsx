@@ -5,7 +5,7 @@ import MorePractice from '../components/dashboard/MorePractice.jsx';
 import { courseLibrary, courseDestination } from '../lib/courseLibrary.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, FileText, Headphones, Map as MapIcon, Mic, RotateCcw, ScanSearch } from 'lucide-react';
+import { ArrowRight, BookOpen, BookOpenText, FileText, Headphones, Layers, Map as MapIcon, Mic, PenLine, RotateCcw, ScanSearch } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useProgress } from '../contexts/ProgressContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
@@ -91,28 +91,43 @@ export function StudentProgress({ path, level, stats, goal, showReview, onReview
 
 function StudyTools({ level, review, cur, canPractise, canOpen }) {
   const { say } = useUiText();
-  const practice = [
-    { title: say('Speaking', 'Sprechen'), Icon: Mic, to: `/speaking/?level=${level}` },
-    { title: say('Sentence X-Ray', 'Satz-Analyse'), Icon: ScanSearch, to: '/analyze/' },
+  const skills = [
+    { title: say('Grammar', 'Grammatik'), Icon: BookOpenText, to: `/grammar/${level}/`, fullLoad: true },
+    { title: say('Vocabulary', 'Wortschatz'), Icon: Layers, to: canOpen ? `/level/${level}?tab=vocabulary` : '/vocabulary' },
     { title: say('Listening', 'Hören'), Icon: Headphones, to: canPractise ? `/listening/${level}` : '/listening/' },
     { title: say('Reading', 'Lesen'), Icon: FileText, to: canPractise ? `/reading/${level}` : '/reading/' },
+    { title: say('Speaking', 'Sprechen'), Icon: Mic, to: `/speaking/?level=${level}` },
+    { title: say('Writing', 'Schreiben'), Icon: PenLine, to: '/schreiben' },
+  ];
+  const practice = [
     review
       ? { title: say('Review', 'Wiederholen'), topic: say(review.topic.titleEn, review.topic.titleDe), Icon: RotateCcw, to: `/grammar/${review.level}/${review.topic.slug}/`, fullLoad: true }
       : { title: say('Review', 'Wiederholen'), topic: say('Revisit your current grammar topic', 'Ihr aktuelles Grammatikthema noch einmal ansehen'), Icon: RotateCcw,
           to: cur.nextTopic ? `/grammar/${cur.level}/${cur.nextTopic.slug}/` : '/grammar/', fullLoad: true },
-    canOpen ? { title: <MorePractice level={level} />, Icon: BookOpen, to: `/level/${level}` }
-      : { title: say(`Explore ${level.toUpperCase()} grammar`, `Grammatik ${level.toUpperCase()} ansehen`), Icon: BookOpen, to: `/grammar/${level}/`, fullLoad: true },
+    { title: say('Sentence X-Ray', 'Satz-Analyse'), Icon: ScanSearch, to: '/analyze/' },
+    ...(canOpen ? [{ title: <MorePractice level={level} />, Icon: BookOpen, to: `/level/${level}` }] : []),
   ];
-  return <section className="border-t border-rule pt-6">
-    <h2 className={heading}>{say('More ways to practise', 'Weitere Übungen')}</h2>
-    <div className="mt-4 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+  return <section aria-labelledby="practice-heading" className="min-w-0 rounded-[1.25rem] border border-rule bg-white p-4 sm:p-5">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 id="practice-heading" className={heading}>{say('Practice', 'Übungen')}</h2>
+      <bdi dir="ltr" className="rounded-pill bg-siegel-wash px-3 py-1 text-sm font-extrabold text-siegel">{level.toUpperCase()}</bdi>
+    </div>
+    <nav aria-labelledby="practice-heading" className="my-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2">
+      {skills.map(({ title, Icon, to, fullLoad }) => {
+        const body = <><Icon size={21} aria-hidden="true" /><span>{title}</span></>;
+        const props = { 'data-dashboard-skill': to, className: 'flex min-h-[4.75rem] min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-rule bg-paper px-1 py-2 text-center text-sm font-extrabold text-siegel [overflow-wrap:anywhere] hover:border-siegel hover:bg-siegel-wash focus-visible:border-siegel' };
+        return fullLoad ? <a key={to} href={to} {...props}>{body}</a> : <Link key={to} to={to} {...props}>{body}</Link>;
+      })}
+    </nav>
+    <h3 className="border-t border-rule pt-4 text-sm font-bold text-graphite">{say('More ways to practise', 'Weitere Übungen')}</h3>
+    <div>
       {practice.map(({ title, topic, Icon, to, fullLoad }) => {
         const body = <><Icon size={19} className="shrink-0" aria-hidden="true" /><span>{title}{topic && <span className="block text-sm font-normal text-graphite">{topic}</span>}</span></>;
-        const classes = 'flex min-h-14 items-center gap-3 border-b border-rule py-3 font-extrabold text-siegel hover:underline';
+        const classes = 'flex min-h-11 items-center gap-2 py-1 text-sm font-extrabold text-siegel hover:underline';
         return fullLoad ? <a key={to} href={to} className={classes}>{body}</a> : <Link key={to} to={to} className={classes}>{body}</Link>;
       })}
     </div>
-    <a className={`${quietLink} mt-3`} href="/grammar/">{say(<>Browse all {GRAMMAR_TOPIC_COUNT} grammar topics →</>, <>Alle {GRAMMAR_TOPIC_COUNT} Grammatikthemen ansehen →</>)}</a>
+    <a className={quietLink} href="/grammar/">{say(<>Browse all {GRAMMAR_TOPIC_COUNT} grammar topics →</>, <>Alle {GRAMMAR_TOPIC_COUNT} Grammatikthemen ansehen →</>)}</a>
   </section>;
 }
 
@@ -275,7 +290,7 @@ function LearnerDashboard({ user }) {
   const products = [...new Set(owned.map((p) => courseForProduct(p.product_key)).filter(Boolean))];
   const purchaseLinks = products.map((product) => <Link key={product.key} className={quietLink} to={product.home || courseDestination(product.levels[0], courseSeat)}>{say(product.name, product.nameDe)} →</Link>);
   const hasCourse = products.some((p) => p.levels.includes(level));
-  const welcomeBack = !!(stats.lessonActivity || path?.completed || exam?.activity || saved || stats.streakForgiving);
+  const welcomeBack = !!(editionPlace?.started || stats.lessonActivity || path?.completed || exam?.activity || saved || stats.streakForgiving);
   const freeLesson = lesson && !hasFullCourse(level);
   const previous = path?.review;
   // The strict activity streak is zero only when neither today nor yesterday
@@ -312,65 +327,74 @@ function LearnerDashboard({ user }) {
       <ResumeEntry href={editionTarget?.href || loginLesson?.href} lang={lang} />
       <SEO title={say('Dashboard - Your German Learning Progress', 'Dashboard – Ihr Lernfortschritt')} path="/dashboard"
         description={say('Return to your German course, review a lesson or practise for your exam.', 'Lernen Sie in Ihrem Deutschkurs weiter, wiederholen Sie eine Lektion oder üben Sie für Ihre Prüfung.')} />
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <p className="break-words text-base font-extrabold sm:text-lg">{welcomeBack ? say('Welcome back', 'Willkommen zurück') : 'Guten Tag'}{nameText}</p>
+      <header className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b border-rule pb-4 sm:mb-6">
+        <div className="min-w-0">
+          <p className="mb-1 text-sm font-extrabold text-siegel">{say('Dashboard', 'Lernübersicht')}</p>
+          <h1 className="font-display text-3xl font-semibold text-siegel-deep [overflow-wrap:anywhere] sm:text-[2.625rem] sm:leading-tight">
+            {welcomeBack ? say('Welcome back', 'Willkommen zurück') : 'Guten Tag'}<bdi>{nameText}</bdi>
+          </h1>
+        </div>
         <div className="flex flex-wrap items-center gap-x-4">
           {summary && <p className="text-sm font-semibold text-graphite">{summary}</p>}
-          <a href={lang === 'ar' ? '/ar/library/' : '/library/'} className={quietLink}><BookOpen size={16} aria-hidden="true" />{say('Free library', 'Gratis-Mediathek')}</a>
+          <a href={lang === 'ar' ? '/ar/library/' : '/library/'} className={quietLink}><BookOpen size={18} aria-hidden="true" />{say('Free library', 'Gratis-Mediathek')}<ArrowRight size={16} aria-hidden="true" /></a>
         </div>
-      </div>
-      {library.level ? <CourseLibrary library={library} courseSeat={courseSeat} place={editionPlace}
-        onSelect={value => {
-          if (!library.levels.includes(value)) return;
-          if (window.location?.href && window.history?.replaceState) {
-            const url = new URL(window.location.href);
-            url.searchParams.set('level', value);
-            if (lang === 'ar') url.searchParams.set('ui', 'ar');
-            window.history.replaceState(window.history.state, '', url);
-          }
-          selectDashboardLevel(user.id, value);
-          setRequested(null);
-          setPreferred(value);
-          track('dashboard_action', { surface: 'dashboard', choice: 'switch', level: value, step: kind });
-        }}
-        title={preview?.title || plan.title}
-        detail={<>{placeSaved}{preview?.detail || plan.detail}</>}
-        primary={edition ? null : { kind, target: target(plan), label: resume || plan.cta }}
-        onOpen={() => record('primary')}
-        secondary={<>
-          {alternative && <ActionLink action={alternative} onClick={() => record('secondary')} className={quietLink} />}
-          {kind === 'unknown' && <button className={quietLink} onClick={reload}>{say('Retry progress', 'Fortschritt neu laden')}</button>}
-        </>}
-      /> : <section aria-labelledby="next-step" className="grid items-center overflow-hidden rounded-[1.25rem] bg-siegel-wash px-5 py-5 sm:rounded-[1.625rem] sm:px-9 sm:py-7 md:grid-cols-[1.32fr_1fr] md:gap-4 lg:px-12 lg:py-9">
+      </header>
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-6">
         <div className="min-w-0">
-          <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-siegel">{label && `${label} / `}{caption}</p>
-          <h1 id="next-step" className="mt-3 font-display text-[2.1rem] font-semibold leading-[1.06] tracking-tight [overflow-wrap:anywhere] sm:text-5xl lg:text-[3.5rem]">{preview?.title || plan.title}</h1>
-          <p className="mt-3 max-w-[42ch] text-base leading-relaxed text-graphite sm:text-lg">
-            {placeSaved}{preview?.detail || plan.detail}{plan.topic && <>{' '}<span>{plan.topic}</span></>}
-          </p>
-          <div className="mt-5 flex flex-col items-stretch gap-x-5 gap-y-1 sm:flex-row sm:flex-wrap sm:items-center">
-            <Button {...target(plan)} onClick={() => record('primary')} className="min-h-[3.25rem] !whitespace-normal text-balance !px-3 text-center sm:!px-5" data-dashboard-action={kind}>
-              {resume || plan.cta}<ArrowRight aria-hidden="true" size={18} className="shrink-0" />
-            </Button>
-            {alternative && <ActionLink action={alternative} onClick={() => record('secondary')} className={quietLink} />}
-            {kind === 'unknown' && <button className={quietLink} onClick={reload}>{say('Retry progress', 'Fortschritt neu laden')}</button>}
-          </div>
-          {map && <div className="mt-2 flex flex-wrap items-center gap-x-5">
-            <Link to={map + (lang === 'ar' ? '?ui=ar' : '')} data-course-map={level} className={quietLink}>
-              <MapIcon size={17} aria-hidden="true" />{say('Course map', 'Kursplan')}
-            </Link>
-            {kind !== 'offer' && kind !== 'review' && <a className={quietLink} data-course-guide={level}
-              href={(lang === 'ar' ? '/ar' : '') + '/courses/' + levelToSlug(level) + '/'}>
-              <BookOpen size={17} aria-hidden="true" />{say('Course details', 'Kursdetails')}
-            </a>}
-          </div>}
+          {library.level ? <CourseLibrary library={library} courseSeat={courseSeat} place={editionPlace}
+            onSelect={value => {
+              if (!library.levels.includes(value)) return;
+              if (window.location?.href && window.history?.replaceState) {
+                const url = new URL(window.location.href);
+                url.searchParams.set('level', value);
+                if (lang === 'ar') url.searchParams.set('ui', 'ar');
+                window.history.replaceState(window.history.state, '', url);
+              }
+              selectDashboardLevel(user.id, value);
+              setRequested(null);
+              setPreferred(value);
+              track('dashboard_action', { surface: 'dashboard', choice: 'switch', level: value, step: kind });
+            }}
+            title={preview?.title || plan.title}
+            detail={<>{placeSaved}{preview?.detail || plan.detail}</>}
+            primary={edition ? null : { kind, target: target(plan), label: resume || plan.cta }}
+            onOpen={() => record('primary')}
+            secondary={<>
+              {alternative && <ActionLink action={alternative} onClick={() => record('secondary')} className={quietLink} />}
+              {kind === 'unknown' && <button className={quietLink} onClick={reload}>{say('Retry progress', 'Fortschritt neu laden')}</button>}
+            </>}
+          /> : <section aria-labelledby="next-step" className="grid items-center overflow-hidden rounded-[1.25rem] bg-siegel-wash px-5 py-5 sm:rounded-[1.625rem] sm:px-9 sm:py-7 md:grid-cols-[1.32fr_1fr] md:gap-4 lg:px-12 lg:py-9">
+            <div className="min-w-0">
+              <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-siegel">{label && `${label} / `}{caption}</p>
+              <h2 id="next-step" className="mt-3 font-display text-[2.1rem] font-semibold leading-[1.06] tracking-tight [overflow-wrap:anywhere] sm:text-[2.75rem] lg:text-[2.5rem]">{preview?.title || plan.title}</h2>
+              <p className="mt-3 max-w-[42ch] text-base leading-relaxed text-graphite sm:text-lg">
+                {placeSaved}{preview?.detail || plan.detail}{plan.topic && <>{' '}<span>{plan.topic}</span></>}
+              </p>
+              <div className="mt-5 flex flex-col items-stretch gap-x-5 gap-y-1 sm:flex-row sm:flex-wrap sm:items-center">
+                <Button {...target(plan)} onClick={() => record('primary')} className="min-h-[3.25rem] !whitespace-normal text-balance !px-3 text-center sm:!px-5" data-dashboard-action={kind}>
+                  {resume || plan.cta}<ArrowRight aria-hidden="true" size={18} className="shrink-0" />
+                </Button>
+                {alternative && <ActionLink action={alternative} onClick={() => record('secondary')} className={quietLink} />}
+                {kind === 'unknown' && <button className={quietLink} onClick={reload}>{say('Retry progress', 'Fortschritt neu laden')}</button>}
+              </div>
+              {map && <div className="mt-2 flex flex-wrap items-center gap-x-5">
+                <Link to={map + (lang === 'ar' ? '?ui=ar' : '')} data-course-map={level} className={quietLink}>
+                  <MapIcon size={17} aria-hidden="true" />{say('Course map', 'Kursplan')}
+                </Link>
+                {kind !== 'offer' && kind !== 'review' && <a className={quietLink} data-course-guide={level}
+                  href={(lang === 'ar' ? '/ar' : '') + '/courses/' + levelToSlug(level) + '/'}>
+                  <BookOpen size={17} aria-hidden="true" />{say('Course details', 'Kursdetails')}
+                </a>}
+              </div>}
+            </div>
+            <LessonScene level={level} nr={lesson?.nr || previous?.nr} exam={kind === 'exam'} />
+          </section>}
+
+          <StudentProgress path={path} level={level} stats={stats} goal={goal} de={de}
+            showReview={!!lesson} onReview={() => record('secondary')} />
         </div>
-        <LessonScene level={level} nr={lesson?.nr || previous?.nr} exam={kind === 'exam'} />
-      </section>}
-
-      <StudentProgress path={path} level={level} stats={stats} goal={goal} de={de}
-        showReview={!!lesson} onReview={() => record('secondary')} />
-
+        <StudyTools level={studyLevel} review={review} cur={studyCur} canPractise={canPractise} canOpen={canOpen} />
+      </div>
       {/* At most one quiet line about a course: a payment left open, else the course after this one. */}
       <OpenPurchaseLine userId={user.id} de={de} className="mt-3" fallback={nextCourse && kind !== 'complete' ? <p data-next-course={nextCourse.level} className="mt-3 flex flex-wrap items-center gap-x-5 border-b border-rule text-sm">
         <span className="py-2 text-graphite">{say(`Your next course: ${nextCourse.code}.`, `Ihr nächster Kurs: ${nextCourse.code}.`)}</span>
@@ -378,8 +402,8 @@ function LearnerDashboard({ user }) {
       </p> : null} />
 
       {user.email_confirmed_at && !owned.length && <FollowupPreference user={user} source="dashboard" />}
-      {!edition && <div className="my-6 grid gap-7 sm:my-9 md:grid-cols-[1.3fr_1fr] md:gap-[6%]">
-        <div id="learning-path" className="min-w-0 scroll-mt-24" tabIndex={-1}>
+      {!edition && <div className="my-6 grid items-start gap-5 sm:my-8 md:grid-cols-[1.3fr_1fr]">
+        <div id="learning-path" className="min-w-0 scroll-mt-24 rounded-2xl border border-rule bg-white p-5" tabIndex={-1}>
           {path ? <CoursePath level={level} path={path} heading={heading} linkClass={quietLink} /> : kind === 'exam' && examGoal ? examGoal :
             kind === 'grammar' ? <section>
               <h2 className={heading}>{say('Your grammar path', 'Ihr Weg durch die Grammatik')}</h2>
@@ -394,7 +418,7 @@ function LearnerDashboard({ user }) {
               <a className={quietLink} href={kind === 'exam' ? '/pruefung/' : '/courses/'}>{kind === 'exam' ? say('Browse exams', 'Prüfungen ansehen') : say('Browse courses', 'Kurse ansehen')} →</a>
             </section>}
         </div>
-        <div id="practice" tabIndex={-1} className={`min-w-0 scroll-mt-24 ${returning ? 'rounded-2xl border border-rule bg-siegel-wash p-5 max-md:order-first' : ''}`}>
+        <div id="practice" tabIndex={-1} className={`min-w-0 scroll-mt-24 rounded-2xl border border-rule p-5 ${returning ? 'bg-siegel-wash max-md:order-first' : 'bg-white'}`}>
           {returning && <p className="mb-2 text-sm font-bold text-siegel-deep" data-practice-return={previous.nr}>
             {say(`Ease back in with one question from lesson ${previous.nr}.`,
               `Steigen Sie mit einer Frage aus Lektion ${previous.nr} wieder ein.`,
@@ -453,7 +477,6 @@ function LearnerDashboard({ user }) {
           {topicProgress > 0 && <li>{say(<>{studyCur.nextTopic.titleEn} · {topicProgress}%</>, <>{studyCur.nextTopic.titleDe} · {`${topicProgress}\u00a0%`}</>)}</li>}
         </ul>
       </details>}
-      <StudyTools level={studyLevel} review={review} cur={studyCur} canPractise={canPractise} canOpen={canOpen} />
     </div>
   );
 }
