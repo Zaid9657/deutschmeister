@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { supabase } from './supabase.js';
+import { applyGrammarReview } from './reviewedGrammar.js';
 
 const SUB_LEVELS = ['a1.1', 'a1.2', 'a2.1', 'a2.2', 'b1.1', 'b1.2', 'b2.1', 'b2.2'];
 
@@ -8,7 +9,7 @@ const SUB_LEVELS = ['a1.1', 'a1.2', 'a2.1', 'a2.2', 'b1.1', 'b1.2', 'b2.1', 'b2.
 //
 // When GRAMMAR_CONTENT_CACHE points at a JSON file of shape
 //   { topics: [...], rules: [...], examples: [...], exercises: [...] }
-// (full rows, same columns as the Supabase tables — see
+// (published content without topic review metadata — see
 // scripts/dump-grammar-cache.mjs), every function below serves from it and no
 // Supabase request is made. This lets the Astro site build in environments
 // without Supabase egress (CI, sandboxes) and can act as an outage fallback.
@@ -24,9 +25,9 @@ function normalizeSnapshot(raw) {
   const topicIds = new Set(topics.map((t) => t.id));
   return {
     topics,
-    rules:     (raw.rules ?? []).filter((r) => topicIds.has(r.topic_id)),
-    examples:  (raw.examples ?? []).filter((e) => topicIds.has(e.topic_id)),
-    exercises: (raw.exercises ?? []).filter((e) => topicIds.has(e.topic_id)),
+    rules:     applyGrammarReview((raw.rules ?? []).filter((r) => topicIds.has(r.topic_id))),
+    examples:  applyGrammarReview((raw.examples ?? []).filter((e) => topicIds.has(e.topic_id))),
+    exercises: applyGrammarReview((raw.exercises ?? []).filter((e) => topicIds.has(e.topic_id))),
     dumpedAt:  raw.dumpedAt ?? null,
   };
 }

@@ -25,6 +25,12 @@ const EXAMS = [
 /** The file without its comments: they may name what was removed. */
 const code = (path) => read(path).replace(/\{\/\*[\s\S]*?\*\/\}|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, '').replace(/(^|\s)\/\/ .*$/gm, '$1');
 
+test('grammar cards contain the oversized highlight with room for keyboard focus', () => {
+  for (const file of [TOPIC, 'astro-site/src/pages/grammar/index.astro']) {
+    assert.match(code(file), /atropos-inner !overflow-clip \[overflow-clip-margin:8px\]/, file);
+  }
+});
+
 test('no typewriter face in the grammar pages, the exam pages and the guides', () => {
   for (const file of [...GRAMMAR, ...EXAMS]) assert.doesNotMatch(code(file), /\bfont-(?:data|accent|mono)\b/, file);
 });

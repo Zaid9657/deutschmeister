@@ -66,6 +66,16 @@ test('README quality gates agree with zero-warning lint and full offline CI', ()
   assert.match(ci, /node scripts\/check-built-html\.mjs dist\s*$/m);
 });
 
+test('CI runs the full suite against built grammar and Arabic pages and rejects skips', () => {
+  const ci = read('.github/workflows/ci.yml');
+  const suite = ci.indexOf('run: npm test');
+  for (const command of ['npm --prefix astro-site ci', 'npm --prefix astro-site run build', 'node astro-site/build-arabic.mjs']) {
+    const step = ci.indexOf(command);
+    assert.ok(step >= 0 && step < suite, `${command} must run before npm test`);
+  }
+  assert.match(ci.slice(suite), /grep -Fx '# skipped 0'/);
+});
+
 function scriptFiles(directory, prefix = '') {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const rel = `${prefix}${entry.name}`;
