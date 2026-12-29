@@ -1,3 +1,4 @@
+import { roomHref } from '../../lib/course/room.js';
 import { ArrowRight, BookOpen, Bookmark, Languages, Map as MapIcon } from 'lucide-react';
 import { levelToSlug } from '../../data/courseContents.js';
 import { courseGuide } from '../../data/courseGuide.js';
@@ -29,9 +30,10 @@ export default function CourseLibrary({ library, courseSeat, onSelect, primary, 
   const ar = lang === 'ar';
   const destination = courseDestination(level, courseSeat) + (ar && edition ? '&ui=ar' : '');
   // A map is an explicit choice. The main button still opens the saved activity.
+  const mode = courseSeat ? 'combined' : edition ? 'edition' : 'guided';
   const map = edition
     ? destination + '#/learn/' + level.replace('.', '') + '/00/plan'
-    : destination + (ar ? '?ui=ar' : '');
+    : roomHref(level, mode, 'map', lang);
   const overview = (ar ? '/ar' : '') + '/courses/' + levelToSlug(level) + '/';
   return (
     <section className="dm-library learn" dir={ar ? 'rtl' : 'ltr'} aria-labelledby="library-title">
@@ -74,6 +76,9 @@ export default function CourseLibrary({ library, courseSeat, onSelect, primary, 
                 </a>}
               </div>
               <div className="flex w-full flex-wrap items-center gap-x-5 text-sm">
+                <a className="inline-flex min-h-11 items-center gap-2 font-bold" data-course-room={level} href={roomHref(level, mode, 'lessons', lang)}>
+                  <BookOpen aria-hidden="true" />{say('Course room', 'Kursraum')}
+                </a>
                 {(edition || primary.target.to !== destination) && <a href={map} className={edition ? 'study-shortcut' : 'inline-flex min-h-11 items-center gap-2'} data-course-map={level}>
                   <MapIcon aria-hidden="true" />{say('Course map', 'Kursplan')}
                 </a>}

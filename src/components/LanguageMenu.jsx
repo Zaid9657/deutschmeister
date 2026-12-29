@@ -1,3 +1,5 @@
+import { useLessonLang } from '../lib/lesson/lessonLang.js';
+import { useLocation } from 'react-router-dom';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -12,7 +14,10 @@ export default function LanguageMenu() {
   const boxRef = useRef(null);
   const listId = useId();
   const reading = typeof window !== 'undefined' ? window.dmReviewLanguage : undefined;
-  const current = reading === 'ar' ? 'ar' : i18n.language === 'de' ? 'de' : 'en';
+  const [lessonLang, setLessonLang] = useLessonLang();
+  const { pathname } = useLocation();
+  const inRoom = /^\/course\/a1\.[12]\/?$/.test(pathname);
+  const current = inRoom && reading !== 'ar' ? lessonLang : reading === 'ar' ? 'ar' : i18n.language === 'de' ? 'de' : 'en';
   const languages = [['en', 'English'], ['de', 'Deutsch'], ...(reading ? [['ar', 'العربية']] : [])];
   const other = current === 'ar' || !reading ? (current === 'en' ? 'Deutsch' : 'English') : 'العربية';
   const name = { en: 'choose a language', de: 'Sprache wählen', ar: 'اختر اللغة' }[current];
@@ -39,7 +44,14 @@ export default function LanguageMenu() {
     setOpen(false);
     if (lang === current) return;
     if (lang === 'ar' || current === 'ar') window.dmSelectLanguage(lang);
-    else i18n.changeLanguage(lang);
+    else {
+      if (inRoom) {
+        setLessonLang(lang);
+        // Keep a language specified on an incoming link consistent on reload.
+        if (reading && new URLSearchParams(window.location.search).has('lang')) return window.dmSelectLanguage(lang);
+      }
+      i18n.changeLanguage(lang);
+    }
   };
 
   return (

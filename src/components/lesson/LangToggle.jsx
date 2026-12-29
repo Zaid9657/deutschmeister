@@ -12,10 +12,13 @@ import { LESSON_LANGS, t, useLessonLang } from '../../lib/lesson/strings.js';
  * Each pill is labelled in its own language („Deutsch" / "English") so the
  * learner who cannot read the current chrome can still find the way out.
  */
-export default function LangToggle({ className = '' }) {
+export default function LangToggle({ className = '', syncQuery = false }) {
   const [lang, setLang] = useLessonLang();
   const review = typeof window !== 'undefined' && window.dmReviewLanguage;
   const arabic = review === 'ar';
+  // Room links can pin ?lang=. Update it as well as local storage so a
+  // reload of the same tab cannot restore the previous language.
+  const pinned = syncQuery && review && new URLSearchParams(window.location.search).has('lang');
   return (
     <div data-language-picker
       role="group"
@@ -29,7 +32,7 @@ export default function LangToggle({ className = '' }) {
           <button
             key={code}
             type="button"
-            onClick={() => arabic || code === 'ar' ? window.dmSelectLanguage(code) : setLang(code)}
+            onClick={() => arabic || code === 'ar' || pinned ? window.dmSelectLanguage(code) : setLang(code)}
             aria-pressed={on}
             className={`min-h-11 min-w-11 rounded-pill px-1.5 font-data text-xs font-bold uppercase tracking-[0.02em] sm:px-2 sm:tracking-[0.08em] transition-colors duration-100 motion-reduce:transition-none ${
               on ? 'bg-siegel text-white' : 'text-graphite hover:text-siegel-deep'

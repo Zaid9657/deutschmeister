@@ -12,7 +12,7 @@ import { sayIn } from '../../lib/uiLanguage.js';
 const route = /^#\/learn\/([ab][12])([12])\/(00|0[1-9]|1[0-2])\/([a-z0-9-]+)(?:\?.*)?$/;
 const link = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 text-center text-sm font-bold hover:bg-siegel-wash focus-visible:outline-siegel max-sm:flex-col max-sm:gap-1 max-sm:text-xs';
 
-export default function EditionDesk({ userId, lang, back, level, hash, places, saveLabel }) {
+export default function EditionDesk({ userId, lang, back, level, hash, places, saveLabel, courseHome }) {
   const say = sayIn(lang);
   const at = route.exec(hash || '#' + places.recent);
   const active = level || (at && at[1] + '.' + at[2]);
@@ -39,6 +39,9 @@ export default function EditionDesk({ userId, lang, back, level, hash, places, s
         <a href={back} className={link}>
           <Home size={18} aria-hidden="true" />{say('My courses', 'Meine Kurse', 'دوراتي')}
         </a>
+        {courseHome && <a className={link} href={courseHome} data-back-room="">
+          <BookOpen size={18} aria-hidden="true" />{say('Course', 'Kurs', 'الدورة')}
+        </a>}
         {resume && !resume.endsWith('/00/plan') &&
           <a className={link} href={'#' + resume}>
             <BookOpen size={18} aria-hidden="true" />{say('Resume', 'Fortsetzen', 'تابع درسك')}

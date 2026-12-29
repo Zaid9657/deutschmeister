@@ -1,3 +1,4 @@
+import { roomHref } from '../../lib/course/room.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, RotateCcw, X } from 'lucide-react';
@@ -712,6 +713,8 @@ function CheckpointRun() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
+  const roomParams = new URLSearchParams(globalThis.location?.search);
+  const backToRoom = roomHref(curriculum.level, 'guided', roomParams.get('via'), globalThis.dmReviewLanguage || lang, roomParams);
   const sectionsCovered = SECTION_ORDER.map((s) => SECTION_LABELS[s]).join(' · ');
   const current = items[index];
   const pct = items.length ? Math.round((index / items.length) * 100) : 0;
@@ -721,7 +724,7 @@ function CheckpointRun() {
       <div className="mx-auto max-w-2xl px-4 pb-8 pt-6 sm:pb-12 sm:pt-10">
         {(phase === 'run' || phase === 'sectionFeedback') && <h1 className="sr-only">{checkpoint.title}</h1>}
         <div className="mb-6 flex items-center gap-3">
-          <Link to={`/course/${curriculum.level}`} className="inline-flex items-center gap-1 text-sm font-bold text-siegel hover:text-siegel-deep">
+          <Link to={backToRoom} data-back-room="" className="inline-flex items-center gap-1 text-sm font-bold text-siegel hover:text-siegel-deep">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {curriculum.code}
           </Link>
           {phase === 'run' && (
