@@ -95,7 +95,7 @@ const SchreibenPage = () => {
   useEffect(() => setExamKey(defaultExamKey), [defaultExamKey, examSlug]);
 
   const tasks = writingTasksForExam(examKey);
-  const feedbackSpeech = { dir: 'auto', translate: 'no' };
+  const feedbackSpeech = { ...writtenIn(lang), translate: 'no' };
   const wantedTask = searchParams.get('task');
   const wantsRevision = searchParams.get('revise') === '1';
   const [taskKey, setTaskKey] = useState(() => wantedTask);
@@ -425,7 +425,7 @@ const SchreibenPage = () => {
                       <span className="text-accent-himbeer-ink line-through">{c.original}</span>
                       {' → '}
                       <span className="text-accent-limette-ink font-bold">{c.corrected}</span>
-                      {c.note && <span {...feedbackSpeech} className="block text-graphite text-[0.8125rem] mt-0.5">{c.note}</span>}
+                      {c.note && <bdi translate="no" className="block text-graphite text-[0.8125rem] mt-0.5">{c.note}</bdi>}
                     </li>
                   ))}
                 </ul>
@@ -433,7 +433,7 @@ const SchreibenPage = () => {
               {Array.isArray(lastLetter.feedback?.improvements) && lastLetter.feedback.improvements.length > 0 && (
                 <ul className="mt-3 space-y-1">
                   {lastLetter.feedback.improvements.map((line) => (
-                    <li key={line} {...feedbackSpeech} className="text-sm text-graphite">· {line}</li>
+                    <li key={line} className="text-sm text-graphite">· <bdi translate="no">{line}</bdi></li>
                   ))}
                 </ul>
               )}
@@ -453,9 +453,9 @@ const SchreibenPage = () => {
                   'Lesen Sie den Text und tragen Sie pro Zeile ein Feld ein. Eine Anrede ist nicht nötig.',
                   'اقرأ الموقف بالألمانية وانقل البيانات المطلوبة منه. اكتب كل حقل في سطر مستقل، من دون تحية.')
                 : activeTask.register === 'informell'
-                  ? say('Write a friendly message in German. Cover every point and use du.',
+                  ? say('Write a friendly message in German. Cover every point and use an informal tone.',
                     'Schreiben Sie eine persönliche Nachricht. Gehen Sie auf alle Punkte ein und duzen Sie den Empfänger.',
-                    'اكتب رسالة ودّية بالألمانية. تناول كل النقاط واستخدم صيغة المخاطبة du.')
+                    'اكتب رسالة ودّية بالألمانية. تناول كل النقاط واستخدم أسلوبًا غير رسمي.')
                   : say('Write a polite message in German. Address each point and use a suitable greeting and closing.',
                     'Schreiben Sie eine höfliche Nachricht zu allen Punkten mit passender Anrede und Grußformel.',
                     'اكتب رسالة مهذّبة بالألمانية. تناول كل النقاط وابدأ بتحية واختم بعبارة مناسبة.')}
@@ -653,7 +653,7 @@ const SchreibenPage = () => {
                     <div>
                       <p className="text-sm font-bold text-ink mb-2">{say('Strengths', 'Das gelingt Ihnen', 'نقاط القوة')}</p>
                       <ul className="space-y-1">
-                        {result.strengths.map((line) => <li key={line} {...feedbackSpeech} className="text-sm text-graphite">· {line}</li>)}
+                        {result.strengths.map((line) => <li key={line} className="text-sm text-graphite">· <bdi translate="no">{line}</bdi></li>)}
                       </ul>
                     </div>
                   )}
@@ -661,7 +661,7 @@ const SchreibenPage = () => {
                     <div>
                       <p className="text-sm font-bold text-ink mb-2">{say('What to work on next', 'Daran arbeiten Sie als Nächstes', 'ما يمكنك تحسينه')}</p>
                       <ul className="space-y-1">
-                        {result.improvements.map((line) => <li key={line} {...feedbackSpeech} className="text-sm text-graphite">· {line}</li>)}
+                        {result.improvements.map((line) => <li key={line} className="text-sm text-graphite">· <bdi translate="no">{line}</bdi></li>)}
                       </ul>
                     </div>
                   )}
@@ -679,7 +679,7 @@ const SchreibenPage = () => {
                         <span className="text-accent-himbeer-ink line-through">{c.original}</span>
                         {' → '}
                         <span className="text-accent-limette-ink font-bold">{c.corrected}</span>
-                        {c.note && <span {...feedbackSpeech} className="block text-graphite text-[0.8125rem] mt-0.5">{c.note}</span>}
+                        {c.note && <bdi translate="no" className="block text-graphite text-[0.8125rem] mt-0.5">{c.note}</bdi>}
                       </li>
                     ))}
                   </ul>
