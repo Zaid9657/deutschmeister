@@ -10,6 +10,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { applyGrammarReview, reviewedGrammar } from '../astro-site/src/lib/reviewedGrammar.js';
 import { fold } from '../astro-site/arabic-leftovers.mjs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
@@ -26,7 +27,7 @@ const LESSONS = [
     [/Ich mag Musik/, /im Sommer/, /der Sprung/, /etwas Bestimmtes/]],
   ['A1.1', 'nouns-gender', [/female people always take die/, /-ung[^"]{0,40}no exceptions/i], [/words for women normally take die/, /der Sprung/]],
   ['A1.2', 'basic-sentence-structure', [/no exceptions/i], [/Kommst du\?/]],
-  ['A2.2', 'simple-past-sein-haben', [/es war is always singular/, /ist immer Singular, nie waren/], [/The sentence is about the weather/]],
+  ['A2.2', 'simple-past-sein-haben', [/es war is always singular/, /ist immer Singular, nie waren/], [/Here es is the subject/, /Es waren viele Leute da/, /With weather, es war is singular/]],
   ['B1.1', 'relative-clauses-nom-acc', [/brauchen kommas/], [/brauchen Kommas/]],
   ['B1.2', 'verbs-with-prepositions', [/ALWAYS accusative: auf, für/, /auf\/für\/über\/um = Akkusativ/], [/bestehen auf \+ dative/]],
   ['B1.2', 'passive-voice-present', [/DEM LEHRER/], [/von wem\. Das Buch wird von dem Lehrer gelesen/]],
@@ -46,14 +47,32 @@ const sql = read('migrations/2026-12-25-grammar-wrong-rules.sql');
 const updates = sql.split(/\n(?=update grammar_)/).slice(1);
 const unquote = (s) => s.replace(/''/g, "'");
 
-test('the migration writes exactly the text of the snapshot, and only over the old text', () => {
+// The public A2 lessons now use a more precise direction example and distinguish
+// singular weather from plural subjects. Pin those newer texts field by field.
+const newer = {
+  "f8299b00-bbdf-4f99-939a-deae3e40f62f.content.paragraphs_en.2": "The same verb can take both: Wir fahren in die Stadt (destination, acc) vs. Wir fahren in der Stadt herum (inside, dat).",
+  "6865ec4c-24b4-5fe8-b04f-fff794fb85d0.memory_trick_en": "es gab never changes. With es war the subject decides: Es war kalt, but Es waren viele Leute da.",
+  "6865ec4c-24b4-5fe8-b04f-fff794fb85d0.memory_trick_de": "es gab ändert sich nie. Bei es war zählt das Subjekt: Es war kalt. Es waren viele Leute da.",
+  "6865ec4c-24b4-5fe8-b04f-fff794fb85d0.key_insight_en": "es gab stays singular, exactly like es gibt.",
+  "6865ec4c-24b4-5fe8-b04f-fff794fb85d0.key_insight_de": "es gab bleibt immer Singular: Es gab viele Leute. Bei es war entscheidet das Subjekt: Es war kalt. Aber: Es waren viele Leute da.",
+  "e056934e-2d6b-5e6e-bbee-dc81084fb502.content.mistakes.1.explanation_en": "With weather, es war is singular: Es war sehr kalt.",
+  "e056934e-2d6b-5e6e-bbee-dc81084fb502.content.mistakes.1.explanation_de": "Bei Wetter steht es war im Singular: Es war sehr kalt.",
+  "e056934e-2d6b-5e6e-bbee-dc81084fb502.memory_trick_en": "es gab: always singular. es war: the subject decides: Es war kalt. Es waren viele Leute da.",
+  "e056934e-2d6b-5e6e-bbee-dc81084fb502.memory_trick_de": "es gab: immer Singular. es war: Das Subjekt entscheidet: Es war kalt. Es waren viele Leute da.",
+  "d2072227-0a14-548a-9cc9-a41aae0da3ee.explanation_en": "Here es is the subject, so the verb is singular: Es war sehr kalt im Winter. But: Es waren viele Leute da (subject: viele Leute).",
+  "d2072227-0a14-548a-9cc9-a41aae0da3ee.explanation_de": "Hier ist es das Subjekt, also Singular: Es war sehr kalt im Winter. Aber: Es waren viele Leute da (Subjekt: viele Leute)."
+};
+
+test('guarded corrections match the SQL exactly and preserve later published explanations', () => {
+  assert.equal(Object.keys(reviewedGrammar).length, updates.length);
+  const seen = new Set();
   assert.equal(updates.length, 21);
   for (const update of updates) {
     const table = update.match(/^update grammar_(rules|examples|exercises)\n/)[1];
     const id = update.match(/\nwhere id = '([0-9a-f-]{36})'/)[1];
     const row = cache[table].find((r) => r.id === id);
     const [set, where] = update.split('\nwhere id = ');
-    const now = JSON.stringify(row);
+    const edits = reviewedGrammar[id];
     const written = [
       ...set.matchAll(/to_jsonb\('((?:[^']|'')*)'::text\)/g),
       ...set.matchAll(/^(?:set | {4})(?:title|explanation|memory_trick|key_insight|formal_note|why_correct)_\w+ = '((?:[^']|'')*)'/gm),
@@ -61,9 +80,24 @@ test('the migration writes exactly the text of the snapshot, and only over the o
     const guards = [...where.matchAll(/\n {2}and .+? = '((?:[^']|'')*)'/g)].map((m) => unquote(m[1]));
     assert.ok(written.length > 0, id);
     assert.equal(guards.length, written.length, id + ': every changed text is guarded by its old value');
-    for (const text of written) assert.ok(now.includes(JSON.stringify(text).slice(1, -1)), id + ' snapshot lacks: ' + text.slice(0, 80));
+    assert.deepEqual(edits.map(([, original]) => original), guards, id);
+    assert.deepEqual(edits.map(([, , reviewed]) => reviewed), written, id);
+    for (const [path, original, reviewed] of edits) {
+      const field = id + '.' + path;
+      const keys = path.split('.');
+      const key = keys.pop();
+      const container = (value) => keys.reduce((obj, part) => obj[part], value);
+      assert.equal(container(row)[key], newer[field] ?? reviewed, field);
+      if (field in newer) seen.add(field);
+      const legacy = structuredClone(row);
+      container(legacy)[key] = original;
+      applyGrammarReview([legacy]);
+      assert.equal(container(legacy)[key], reviewed, field);
+    }
+    assert.deepEqual(applyGrammarReview([structuredClone(row)]), [row]);
     for (const text of guards) assert.ok(!written.includes(text), id + ' changes nothing: ' + text.slice(0, 80));
   }
+  assert.deepEqual(seen, new Set(Object.keys(newer)));
   // Text only: no answer, option, access rule or price is touched.
   assert.equal(/correct_answer|options|is_free|is_premium|price|delete |insert |alter |drop /i.test(sql.replace(/^--.*$/gm, '')), false);
 });

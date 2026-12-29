@@ -25,17 +25,6 @@ jobs:
       - name: Check duplicated data files stay in sync
         run: node scripts/check-duplicates.mjs
 
-      # Guards what the buyer is told: derived pricing figures, no retyped price
-      # literals, no "unlimited" claim on a metered plan, and — the one that
-      # earns its keep — the limits in src/data/marketing.js parsed out of the
-      # Netlify functions that enforce them and compared. See tests/claims.test.mjs.
-      # NOTE: package.json's test script leaves the glob UNQUOTED on purpose, so
-      # the shell expands it to real paths. This job pins Node 20, whose --test
-      # takes file paths rather than glob patterns (glob support landed in Node
-      # 22), and a quoted glob reaches node verbatim and fails to match.
-      - name: Claim + pricing guards
-        run: npm test
-
       - name: Syntax-check Netlify functions
         run: |
           for f in netlify/functions/*.mjs netlify/functions/*.js netlify/functions/_shared/*.mjs; do
@@ -95,6 +84,15 @@ jobs:
 
       - name: Find English left on Arabic pages
         run: node astro-site/check-arabic.mjs
+
+      # Some tests need Astro's parser, astro-site/dist/grammar and dist/ar.
+      # Explicit bash enables pipefail, preserving npm's exit status through tee.
+      - name: Run all tests including pricing and built pages
+        shell: bash
+        run: npm test | tee "$RUNNER_TEMP/node-tests.tap"
+
+      - name: Require zero skipped tests
+        run: grep -Fx '# skipped 0' "$RUNNER_TEMP/node-tests.tap"
 
       - name: Keep private keys out of the public files
         run: node scripts/check-bundle-secrets.mjs dist

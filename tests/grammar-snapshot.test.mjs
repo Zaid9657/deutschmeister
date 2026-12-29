@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { applyGrammarReview, reviewedGrammar } from '../astro-site/src/lib/reviewedGrammar.js';
 
 const grammarUrl = new URL('../astro-site/src/lib/grammar.js', import.meta.url);
 const source = readFileSync(grammarUrl, 'utf8');
@@ -68,7 +69,7 @@ function loadGrammar({ cache = committedCache, live = fixture([]), offline = fal
     .replace(/^export \{[^}]+\};?\n?/gm, '')
     .replace(/^export /gm, '');
   const api = vm.runInNewContext(`${script}\n({ getAllTopicPaths, getTopicsForLevel, getAllTopics, getTopicFull });`, {
-    supabase,
+    supabase, applyGrammarReview,
     readFileSync: () => JSON.stringify(cache),
     process: { env: offline ? { GRAMMAR_CONTENT_CACHE: 'fixture.json' } : {} },
     URL,
@@ -195,23 +196,36 @@ test('the committed grammar cache remains a complete offline source with publica
 
 test('grammar cache dumps retain publication flags and omit unpublished topics and their content', async () => {
   const content = mixedPublication();
+  Object.assign(content.topics[0], { owner_id: 'private', reviewer_id: 'private', future_internal_field: 'private' });
+  const id = 'fb99776b-fad3-43d8-aacb-3e96a29bdf40';
+  const [, original, reviewed] = reviewedGrammar[id].find(([path]) => path === 'memory_trick_en');
+  Object.assign(content.rules[0], { id, memory_trick_en: original, key_insight_en: 'Newer wording' });
   let output;
   const dump = readFileSync(new URL('../scripts/dump-grammar-cache.mjs', import.meta.url), 'utf8')
     .replace(/^import .*;\n/gm, '');
   await vm.runInNewContext(`(async () => { ${dump} })()`, {
+    applyGrammarReview,
     process: { env: { SUPABASE_URL: 'https://example.invalid', SUPABASE_ANON_KEY: 'test' }, argv: ['node', 'dump', 'fixture.json'] },
     fetch: async (url) => {
       const request = new URL(url);
       assert.equal(request.searchParams.get('select'), '*', 'full rows retain is_published');
       const table = request.pathname.split('/').at(-1);
       const key = { grammar_topics: 'topics', grammar_rules: 'rules', grammar_examples: 'examples', grammar_exercises: 'exercises' }[table];
-      return { ok: true, json: async () => content[key] };
+      return { ok: true, json: async () => plain(content[key]) };
     },
     writeFileSync: (_path, data) => { output = JSON.parse(data); },
     console: { log() {} },
   });
   assert.deepEqual(output.topics.map((t) => t.slug), ['first', 'last']);
   assert.ok(output.topics.every((t) => t.is_published === true));
+  assert.deepEqual(output.topics[0], topic('first', 1));
+  assert.equal(output.rules[0].memory_trick_en, reviewed);
+  assert.equal(output.rules[0].key_insight_en, 'Newer wording');
+  for (const api of [loadGrammar({ live: content }), loadGrammar({ offline: true, cache: output })]) {
+    const topic = await api.getTopicFull('a1.1', 'first');
+    assert.deepEqual(plain(topic.rules), [output.rules[0]]);
+  }
+  assert.ok(committedCache.topics.every((t) => !('owner_id' in t || 'reviewer_id' in t)));
   for (const table of ['rules', 'examples', 'exercises']) {
     assert.deepEqual(output[table].map((row) => row.topic_id), ['first', 'last']);
   }

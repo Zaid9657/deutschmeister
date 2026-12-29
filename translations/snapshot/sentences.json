@@ -1,4 +1,6 @@
 {
+  "Dative reflexive = when the sentence also has an accusative object. Ich wasche MICH (accusative, no other object) vs. Ich wasche MIR die Hände (dative + accusative object). A body part after a preposition changes nothing: Ich habe mich am Fuß verletzt.": "يأتي الضمير الانعكاسي في الداتيف إذا كان في الجملة مفعول به آخر في حالة النصب. قارن بين ⁦Ich wasche mich⁩ (الضمير في النصب ولا يوجد مفعول به آخر) و⁦Ich wasche mir die Hände⁩ (الضمير في الداتيف واليدان في النصب). أمّا ذكر عضو من الجسم بعد حرف جر فلا يغيّر حالة الضمير، مثل ⁦Ich habe mich am Fuß verletzt.⁩",
+  "Help, thank, please, belong, believe, answer, follow, congratulate: the person is in the DATIVE in German!": "مع الأفعال الألمانية التي تعني «يساعد، يشكر، يُعجب، يخصّ، يصدّق، يجيب، يتبع، يهنّئ»، يأتي الاسم أو الضمير الدالّ على الشخص في حالة الداتيف.",
   "W and V SWAP in German! W→V, V→F.": "الحرفان W وV يتبدّل نطقهما بالألمانية! ⁦W→V⁩ و⁦V→F⁩.",
   "Umlauts are NOT decoration — they change the meaning! schon = already, schön = beautiful.": "نقطتا الأوملاوت ليستا للزينة، فهما تغيّران المعنى! تعني schon «بالفعل» وتعني schön «جميل».",
   "The plural article is ALWAYS die, regardless of the singular gender. This simplifies things!": "أداة تعريف الجمع هي دائمًا die، مهما كان جنس المفرد. وهذا يسهّل الأمر!",

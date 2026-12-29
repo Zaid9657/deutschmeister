@@ -11,9 +11,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { directionProblems, germanRuns, isolateGerman } from '../astro-site/arabic-direction.mjs';
 
-// The page parser belongs to the Astro build. GitHub runs these tests before it installs that build, so there the
-// cases that need a parsed page are skipped; later in the same run check-arabic.mjs reads every built Arabic page
-// with the same rule and stops the release on a fault.
+// The parser belongs to Astro. Local source-only runs can omit the build.
+// CI installs Astro and builds both languages before npm test, then rejects any skip.
 const parser = await (async () => {
   try { return await import(createRequire(new URL('../astro-site/package.json', import.meta.url)).resolve('parse5')); }
   catch (error) { if (error.code === 'MODULE_NOT_FOUND') return null; throw error; }
