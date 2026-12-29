@@ -38,7 +38,7 @@ export {
 export const STRINGS = {
   en: {
     'offer.next': 'Continue with lesson {nr}',
-    'offer.bridge': 'You have finished this lesson. The next situation to practise is “{title}”.',
+    'offer.bridge': 'Next up: “{title}”.',
     'offer.goals': 'What you learn in lesson {nr}',
     'offer.opens': 'Your purchase opens the remaining {remaining} lessons and {checkpoints} checkpoints.',
     'offer.opensWithTest': 'Your purchase opens the remaining {remaining} lessons and {checkpoints} checkpoints, plus the final test.',
@@ -600,7 +600,7 @@ export const STRINGS = {
 
   de: {
     'offer.next': 'Weiter mit Lektion {nr}',
-    'offer.bridge': 'Sie haben diese Lektion abgeschlossen. Als Nächstes üben Sie die Situation „{title}“.',
+    'offer.bridge': 'Als Nächstes üben Sie „{title}“.',
     'offer.goals': 'Das lernen Sie in Lektion {nr}',
     'offer.opens': 'Mit dem Kauf öffnen Sie die übrigen {remaining} Lektionen und {checkpoints} Checkpoints.',
     'offer.opensWithTest': 'Mit dem Kauf öffnen Sie die übrigen {remaining} Lektionen und {checkpoints} Checkpoints sowie den Abschlusstest.',
@@ -1149,6 +1149,12 @@ const NEW_ARABIC = {
   'keys.label': 'الحروف الألمانية',
   'recap.goDeeper.minutes': 'المدة بالدقائق: نحو {n}',
   'intro.free': 'مجاني ومن دون حساب. يمكنك التوقف في أي وقت: يحفظ هذا المتصفّح مكانك لمدة {days} أيام.',
+  'offer.next': 'تابع إلى الدرس {nr}',
+  'offer.bridge': 'موضوعك التالي «\u2066{title}\u2069».',
+  'offer.opens': 'تشمل الدورة {remaining} درسًا متبقيًا و{checkpoints} اختبارات مرحلية.',
+  'offer.opensWithTest': 'تشمل الدورة {remaining} درسًا متبقيًا و{checkpoints} اختبارات مرحلية واختبارًا نهائيًا.',
+  'offer.once': 'ادفع مرة واحدة واحتفظ بالدورة. تشمل الدورة {proDays} يومًا من التدريب الذكي.',
+  'offer.coursePage': 'استكشف الدورة',
   'offer.buy': 'احصل على دورة {code}',
   'practice.tip': 'تلميح: {hint}',
   'scene.correction': 'المعنى هو: {answer}',

@@ -45,7 +45,16 @@ const UeberUnsPage = () => {
         </div>
       </section>
 
-      <div className="mx-auto max-w-4xl px-4 pb-12 sm:px-6">
+      <section className="border-y border-nacht-rule bg-nacht py-12 text-nacht-text" data-ground="nacht">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+          <SectionHeading title={t(why.title)} className="mb-5" />
+          <div className="max-w-2xl space-y-4 text-[1rem] leading-relaxed text-nacht-muted sm:text-[1.0625rem]">
+            {why.body.map((text) => <Reveal as="p" key={text.en}>{t(text)}</Reveal>)}
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-4xl px-4 pt-12 sm:px-6">
         <dl className="grid gap-px overflow-hidden rounded-xl border border-rule bg-rule sm:grid-cols-3" aria-label={t(ABOUT.factsLabel)}>
           {facts.map((fact) => (
             <div key={fact.en} className="flex items-baseline gap-3 bg-white px-5 py-4 sm:block sm:p-5">
@@ -55,15 +64,6 @@ const UeberUnsPage = () => {
           ))}
         </dl>
       </div>
-
-      <section className="border-y border-nacht-rule bg-nacht py-12 text-nacht-text" data-ground="nacht">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6">
-          <SectionHeading title={t(why.title)} className="mb-5" />
-          <div className="max-w-2xl space-y-4 text-[1rem] leading-relaxed text-nacht-muted sm:text-[1.0625rem]">
-            {why.body.map((text) => <Reveal as="p" key={text.en}>{t(text)}</Reveal>)}
-          </div>
-        </div>
-      </section>
 
       <section className="py-12">
         <div className="mx-auto max-w-4xl px-4 sm:px-6">

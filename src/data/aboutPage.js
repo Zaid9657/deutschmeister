@@ -16,10 +16,7 @@ const first = STATIONS[0].level.toUpperCase();
 const last = STATIONS.at(-1).level.toUpperCase();
 
 export const ABOUT = {
-  title: {
-    en: 'German courses for people who need German in real life.',
-    de: 'Deutschkurse für alle, die Deutsch im Alltag brauchen.',
-  },
+  title: { en: 'About us · Why we built DeutschMeister', de: 'Über uns · Warum wir DeutschMeister entwickelt haben' },
   actions: {
     free: { href: `${FREE_COURSE_HREF}/l/1`, en: 'Try lesson 1 free', de: 'Lektion 1 kostenlos testen' },
     courses: { href: '/courses/', en: 'See all courses', de: 'Alle Kurse ansehen' },
@@ -36,15 +33,19 @@ export const ABOUT = {
     { figure: '1', en: 'payment per course, no subscription', de: 'Zahlung pro Kurs, kein Abonnement' },
   ],
   why: {
-    title: { en: 'Why we made it', de: 'Warum es DeutschMeister gibt' },
+    title: { en: 'We knew the words. Then someone answered.', de: 'Wir kannten die Wörter. Dann kam die Antwort.' },
     body: [
       {
-        en: 'Migrants, doctors, nurses, students and other professionals need German that works outside the classroom: at an office, at work and in an exam.',
-        de: 'Zugewanderte, Ärztinnen und Ärzte, Pflegekräfte, Studierende und andere Berufstätige brauchen Deutsch, das außerhalb des Unterrichts trägt: im Amt, bei der Arbeit und in der Prüfung.',
+        en: 'When we arrived in Germany, we could read sentences that we struggled to understand out loud. We could prepare a question before a phone call. What if the person on the other end spoke quickly or asked us something back?',
+        de: 'Als wir nach Deutschland kamen, konnten wir Sätze lesen, die wir beim Hören kaum verstanden. Vor einem Anruf konnten wir uns eine Frage zurechtlegen. Aber was, wenn unser Gegenüber schnell sprach oder eine Rückfrage stellte?',
       },
       {
-        en: 'So every course is built from everyday situations. You learn the words and the grammar a situation needs, and then you use them.',
-        de: 'Deshalb besteht jeder Kurs aus Alltagssituationen. Sie lernen die Wörter und die Grammatik, die eine Situation braucht, und wenden sie dann an.',
+        en: 'We had spent hours memorising vocabulary and filling in blanks. We needed more chances to listen, think and answer in our own words.',
+        de: 'Wir hatten stundenlang Vokabeln gelernt und Lückentexte ausgefüllt. Was uns fehlte, waren Gelegenheiten, zuzuhören, kurz nachzudenken und in eigenen Worten zu antworten.',
+      },
+      {
+        en: 'That is why we built DeutschMeister around everyday situations. Take an appointment. You hear the time, realise you cannot make it and suggest another day. Our goal is for you to practise that exchange before you need it in Germany.',
+        de: 'Deshalb stehen bei DeutschMeister Alltagssituationen im Mittelpunkt. Etwa ein Termin: Sie hören die Uhrzeit, merken, dass es nicht passt, und schlagen einen anderen Tag vor. Wir möchten, dass Sie das Gespräch üben können, bevor Sie es in Deutschland brauchen.',
       },
     ],
   },

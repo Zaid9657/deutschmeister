@@ -110,7 +110,7 @@ html[dir='ltr'] .bremen-underline { bottom:-.16em; }
   .bremen-copy p span,.bremen-rays { display:none; }
   .bremen-town { width:110%; inset-inline-start:-5%; opacity:.135; }
   .bremen-actions { justify-content:center; padding:0; width:100%; gap:.6rem 1.1rem; }
-  .bremen-conversation:has([data-turn="home"]:not([hidden]) [data-success]:not([hidden])) ~ .bremen-actions .bremen-start { display:none; }
+
   .bremen-actions .bremen-start { min-height:48px; font-size:.94rem; gap:.6rem; }
   .bremen-actions .bremen-level { font-size:.85rem; gap:.4rem; }
   .bremen-wrap { width:calc(100% - 2rem); }
@@ -134,4 +134,21 @@ html[dir='ltr'] .bremen-underline { bottom:-.16em; }
   .bremen-home .c4-home-hero { padding-block-start:.7rem; gap:.68rem; }
   .bremen-home .bremen-copy h1 { margin:.12rem 0 .45rem; }
   .bremen-copy > p { font-size:.875rem; }
+}
+
+/* Keep the choices ahead of the mini exercise in reading and tab order. */
+.bremen-home .bremen-copy h1 {font-size:clamp(2rem, 4vw, 3rem);line-height:1.24}
+.bremen-kicker {flex-wrap:wrap}
+.bremen-home .bremen-actions {gap:.1rem 1.35rem}
+.bremen-actions .bremen-start {flex-basis:100%;max-width:22rem}
+.bremen-actions small {flex-basis:100%;font-size:.87rem;color:var(--bremen-muted)}
+.bremen-trust .more-actions {justify-content:center;flex-wrap:wrap;gap:.5rem 1.5rem}
+#levels {scroll-margin-top:6rem}
+@media (max-width: 760px) {
+  .bremen-home .bremen-copy h1 {font-size:clamp(1.5rem,6.4vw,1.98rem);line-height:1.32}
+  .bremen-home .bremen-copy h1 span {display:table;margin-inline:auto}
+  .bremen-home .bremen-actions {text-align:center}
+  .bremen-actions small {font-size:.8rem}
+  .bremen-home .c4-home-hero {gap:.85rem}
+  .bremen-home .bremen-copy > p {line-height:1.55}
 }

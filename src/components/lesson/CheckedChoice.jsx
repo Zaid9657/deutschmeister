@@ -6,7 +6,7 @@ import { guidedFeedback, feedbackReason } from '../../lib/lesson/guidedFeedback.
 import { t } from '../../lib/lesson/strings.js';
 
 /** Scene, sound and reading share the same choice grader and optional repair turn. */
-export default function CheckedChoice({ item, lang, onResult, onNext, hintFirst = false, translations = null, replay = null, locked: waits = false, lockedNote = null, startsHere = false }) {
+export default function CheckedChoice({ item, lang, onResult, onNext, hintFirst = false, translations = null, replay = null, locked: waits = false, lockedNote = null, startsHere = false, firstGreeting = false }) {
   const arabic = typeof window !== 'undefined' && window.dmReviewLanguage === 'ar';
   const [answer, setAnswer] = useState(null);
   const [verdict, setVerdict] = useState(null);
@@ -44,6 +44,13 @@ export default function CheckedChoice({ item, lang, onResult, onNext, hintFirst 
         <p role="status" className="font-semibold text-ink">
           {verdict && (verdict.hintOnly ? `${t('otter.retry', lang)} ${verdict.hint}`.trim() : <Filled line={`${item.feedbackKey || 'scene'}.${verdict.result === RESULT.WRONG ? 'correction' : 'correct'}`} blank="answer" lang={lang}>{label(item.answer)}</Filled>)}
         </p>
+        {firstGreeting && verdict?.result === RESULT.CORRECT && !verdict.hintOnly && (
+          <p className="mt-1 text-sm font-bold text-siegel-deep" translate="no">
+            {arabic ? 'أحسنت! فهمت كيف تُعرّف آنا بنفسها. الآن جرّب باسمك.'
+              : lang === 'de' ? 'Gut gemacht! Jetzt stellen Sie sich mit Ihrem Namen vor.'
+                : 'You understood how Ana introduces herself. Now try it with your name.'}
+          </p>
+        )}
         {verdict && !verdict.hintOnly && <p className="mt-1 text-sm text-graphite">{arabic && item.pair
           ? <><span lang="de">{item.pair.de}</span> – <span>{item.pair.en}</span></>
           : <>{label(item.answer)} · {feedbackReason(item, lang)}</>}</p>}

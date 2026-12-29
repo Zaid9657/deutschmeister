@@ -635,15 +635,15 @@ ${faqSection(PODCAST_FAQS)}
     <p class="mx-auto mt-5 max-w-2xl ${LEAD}">${FOUNDER_LINE_EN}</p>
     <p class="mt-7 flex flex-wrap justify-center gap-3">${aboutLink('free', BTN_PRIMARY)}${aboutLink('courses')}</p>
   </div></section>
-  <div class="mx-auto max-w-4xl px-4 pb-12 sm:px-6"><dl class="grid gap-px overflow-hidden rounded-xl border border-rule bg-rule sm:grid-cols-3" aria-label="${esc(ABOUT.factsLabel.en)}">${ABOUT.facts.map((fact) => `
-    <div class="flex items-baseline gap-3 bg-white px-5 py-4 sm:block sm:p-5"><dt class="font-display text-[2rem] font-semibold leading-none text-siegel-deep">${esc(fact.figure)}</dt><dd class="text-[0.9375rem] text-graphite sm:mt-2">${esc(fact.en)}</dd></div>`).join('')}
-  </dl></div>
   <section class="border-y border-nacht-rule bg-nacht py-12 text-nacht-text"><div class="mx-auto max-w-4xl px-4 sm:px-6"><div class="max-w-2xl">
     <h2 class="${H_SECTION}">${esc(ABOUT.why.title.en)}</h2>
     <div class="mt-5 space-y-4 text-[1rem] leading-relaxed text-nacht-muted sm:text-[1.0625rem]">${ABOUT.why.body.map((text) => `
       <p>${esc(text.en)}</p>`).join('')}
     </div>
   </div></div></section>
+  <div class="mx-auto max-w-4xl px-4 pt-12 sm:px-6"><dl class="grid gap-px overflow-hidden rounded-xl border border-rule bg-rule sm:grid-cols-3" aria-label="${esc(ABOUT.factsLabel.en)}">${ABOUT.facts.map((fact) => `
+    <div class="flex items-baseline gap-3 bg-white px-5 py-4 sm:block sm:p-5"><dt class="font-display text-[2rem] font-semibold leading-none text-siegel-deep">${esc(fact.figure)}</dt><dd class="text-[0.9375rem] text-graphite sm:mt-2">${esc(fact.en)}</dd></div>`).join('')}
+  </dl></div>
   <section class="py-12"><div class="mx-auto max-w-4xl px-4 sm:px-6">
     <h2 class="${H_SECTION}">${esc(ABOUT.what.title.en)}</h2>
     <div class="mt-6 grid gap-4 sm:grid-cols-2">${ABOUT.what.items.map((item) => `

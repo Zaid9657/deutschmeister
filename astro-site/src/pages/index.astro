@@ -17,6 +17,10 @@ import ProofCounts from '../components/concept/ProofCounts.astro';
 import RouteBand from '../components/concept/RouteBand.astro';
 import Offers from '../components/concept/Offers.astro';
 import PracticeLab from '../components/concept/PracticeLab.astro';
+import Tour from '../components/bremen/Tour.astro';
+import Compare from '../components/bremen/Compare.astro';
+import { LEVEL_COUNT } from '../data/marketing.js';
+import { SUPPORT_LINK } from '../data/navigation.js';
 import TeamLine from '../components/concept/TeamLine.astro';
 import CourseCheckout from '../components/CourseCheckout.astro';
 import '../styles/global.css';
@@ -29,7 +33,7 @@ const description = 'You want to learn German. Where do you start? Try the first
 const scenes = [
   { name: 'scene-cafe', title: 'Order coffee', phrase: 'Einen Kaffee, bitte.', body: 'Learn the key phrases to order drinks, ask about options, and pay with confidence.', href: '/courses/a1-1/', alt: 'A learner ordering a coffee from a barista' },
   { name: 'scene-work', title: 'Ask a colleague for help', phrase: 'Können Sie mir helfen?', body: 'Learn to make polite requests, clarify details, and communicate in a professional setting.', href: '/courses/a1-2/', alt: 'A learner talking with a colleague at work' },
-  { name: 'scene-doctor', title: 'Describe pain to a doctor', phrase: 'Mein Rücken tut weh.', body: 'Learn the essential phrases to describe your symptoms, answer questions, and understand what’s next.', href: '/courses/a1-2/#lesson-preview', alt: 'A patient describing his symptoms to a doctor' },
+  { name: 'scene-doctor', title: 'Change an appointment', phrase: 'Passt es Ihnen am Freitag?', body: 'Explain why you need a different time and agree on a new appointment.', href: '/courses/a2-1/#story-h', alt: 'A patient describing his symptoms to a doctor' },
 ];
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: 'DeutschMeister', url: 'https://deutsch-meister.de/', description, inLanguage: ['en', 'de'] },
@@ -52,14 +56,13 @@ const pageVars = Object.entries(bremen).filter(([key]) => key !== 'preload').map
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
               <path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v5q6 5 12 0v-5m4-2v7" />
             </svg>
-            <span>For beginners</span><i aria-hidden="true"></i><span>Free without an account</span>
+            <bdi dir="ltr">A1–B2</bdi><i aria-hidden="true"></i><span>{LEVEL_COUNT} courses</span><i aria-hidden="true"></i><span>Pay once per course</span>
           </div>
-          <h1 id="hero-h" tabindex="-1">Your first <span>German chat<svg viewBox="0 0 270 16" preserveAspectRatio="none" fill="currentColor" aria-hidden="true" class="bremen-underline"><path d="M2 12Q112-8 265 9Q273 11 267 15Q125-1 4 15Q0 15 2 12Z" /></svg>
+          <h1 id="hero-h" tabindex="-1">Learn German <span>for life in Germany<svg viewBox="0 0 270 16" preserveAspectRatio="none" fill="currentColor" aria-hidden="true" class="bremen-underline"><path d="M2 12Q112-8 265 9Q273 11 267 15Q125-1 4 15Q0 15 2 12Z" /></svg>
             <svg class="bremen-rays" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="m32 17-2-12m-8 17L10 11m6 21L3 30"/></svg>
           </span></h1>
-          <p>Join Ana on her first day in Bremen<span> and learn how to introduce yourself, one sentence at a time</span>.</p>
+          <p>Practise everyday conversations and get AI feedback on your speaking and writing. Choose explanations in English or Arabic.</p>
         </div>
-        <Conversation><StoryImage scene="reception" alt="Ana introduces herself to the receptionist in Bremen" hero /></Conversation>
         <div class="bremen-actions">
           <a href="/course/a1.1/l/1" class="bremen-start" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="hero">Try lesson 1 free <span aria-hidden="true">→</span></a>
           <a href="/course/a1.1" class="bremen-start" data-auth-only data-continue-course style="display:none">Continue learning <span aria-hidden="true">→</span></a>
@@ -67,11 +70,16 @@ const pageVars = Object.entries(bremen).filter(([key]) => key !== 'preload').map
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 19a10 10 0 1 1 18 0h-4M7 19H3m9-14v2M5 10l2 1m11-1 1-1m-6 7 3-5"/><circle cx="12" cy="17" r="1.7"/></svg>
             <span>Find your level</span>
           </a>
+          <a class="bremen-level" href="#levels"><span>Explore courses</span></a>
+          <small data-anon-only>Start A1.1 with one free lesson. No account needed.</small>
         </div>
+        <Conversation><StoryImage scene="reception" alt="Ana introduces herself to the receptionist in Bremen" hero /></Conversation>
       </section>
     </div>
 
     <Campaign />
+    <Tour />
+    <PracticeLab />
     <AnaLine />
     <section class="bremen-wrap everyday" id="how-it-works" aria-labelledby="scenes-h" data-track-view="offer">
       <h2 id="scenes-h">German for everyday life</h2>
@@ -86,6 +94,7 @@ const pageVars = Object.entries(bremen).filter(([key]) => key !== 'preload').map
       </li>)}</ul>
     </section>
 
+    <Compare />
     <Levels />
     <div class="bremen-wrap bremen-resources">
       <div class="resource-links">
@@ -109,8 +118,13 @@ const pageVars = Object.entries(bremen).filter(([key]) => key !== 'preload').map
         <Offers />
       </details>
       <div class="more-actions"><a href="/pricing/" class="c4-text-link">Compare course prices →</a><a href={HOME_SIGNUP_HREF} class="c4-text-link" data-anon-only>Create a free account →</a></div>
-      <PracticeLab />
-      <TeamLine band />
+      <section class="bremen-trust" aria-label="Meet the team">
+        <TeamLine band />
+        <div class="more-actions">
+          <a href={SUPPORT_LINK.href} class="c4-text-link">Ask us before buying</a>
+          <a href="/share-your-story/" class="c4-text-link">Share your learning experience</a>
+        </div>
+      </section>
     </div>
     <section class="bremen-close" aria-labelledby="close-h" data-home-close>
       <div class="bremen-wrap">

@@ -25,6 +25,7 @@ export function makeSitemapFilter(comingSoon = COMING_SOON_LEVELS) {
     (page === `${SITE}/` ||
       page === `${SITE}/ar/` ||
       page === `${SITE}/pricing/` ||
+      page === `${SITE}/doctors/` ||
       page.includes('/courses/') ||
       page.includes('/grammar/') ||
       page.includes('/vergleich') ||

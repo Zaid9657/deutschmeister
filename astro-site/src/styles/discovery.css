@@ -144,3 +144,10 @@ html body aside.jd.jd-exit {width:100%;margin:.9rem 0;background:var(--bremen-mi
 html body aside.jd.jd-exit img {max-height:6rem}
 html body aside.jd.jd-exit + [data-save-choice] :is(button.jd-soft,small) {display:none}
 @media print {.jd-exit {display:none}}
+
+html body .jd-pair .jd-recommended {
+  display:block;width:fit-content;margin-block-end:.3rem;padding:.2rem .65rem;
+  border-radius:.5rem;font-size:.81rem;line-height:1.5;font-weight:700;
+  background:var(--bremen-deep);color:var(--bremen-cream);
+}
+html body .jd-pair .jd-pair-title + .jd-note {font-weight:700;color:var(--bremen-deep)}

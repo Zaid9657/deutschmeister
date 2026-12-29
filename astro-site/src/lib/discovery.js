@@ -193,7 +193,10 @@ function pairOption(container,level) {
       ? t('حسبنالك '+terms.credit+' اللي دفعتها. مدة التدريب الذكي بتضلّ زي ما هي.','Your '+terms.credit+' payment counts toward the bundle. Your AI period stays unchanged.')
       : t('وفّر '+terms.saving+' مقارنة بشراء الدورتين كل واحدة لحالها.','Save '+terms.saving+' compared with buying the two courses separately.')
     const line=element('strong',{},label)
-    if(!upgrade)line.append(' ',ltr('A1.1 + A1.2'))
+    if(!upgrade) {
+      line.append(' ',ltr('A1.1 + A1.2'))
+      line.prepend(element('span',{class:'jd-recommended'},t('نوصي بها لإكمال مستوى A1','Recommended for the full A1 level')))
+    }
     area.append(box('pair-title',line,ltr(amount)),note(reason),
       note(t('دفعة واحدة شاملة الضريبة. لغاية '+terms.date+' بتوقيت برلين.','One payment including VAT. Until '+terms.date+' Berlin time.')),
       nav(upgrade?t('راجع الترقية','Review upgrade'):t('راجع الباقة','Review bundle'),destination))

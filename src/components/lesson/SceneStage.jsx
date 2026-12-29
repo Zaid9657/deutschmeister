@@ -85,7 +85,7 @@ export default function SceneStage({ stage, lektionId, itemIndex, onItemChange, 
           </Card>
         </li>)}
       </ol>}
-      {phase === 'meaning' && <CheckedChoice replay={arrival ? <PlayLines key={index} lektionId={lektionId} lines={chunk.lines} onLine={setHeardNow} /> : null} translations={arabic ? chunk.lines : null} hintFirst startsHere key={chunk.meaning.id} item={chunk.meaning} lang={lang} onResult={onResult} onNext={next} />}
+      {phase === 'meaning' && <CheckedChoice replay={arrival ? <PlayLines key={index} lektionId={lektionId} lines={chunk.lines} onLine={setHeardNow} /> : null} translations={arabic ? chunk.lines : null} hintFirst startsHere firstGreeting={arrival && index === 0} key={chunk.meaning.id} item={chunk.meaning} lang={lang} onResult={onResult} onNext={next} />}
       {phase === 'say' && <div className="mt-5">
         <h1 className="mb-4 font-display text-3xl font-semibold text-siegel">{t('scene.say', lang)}</h1>
         {chunk.say.ownName && <label className="mb-4 block text-sm font-semibold text-nacht-text">
