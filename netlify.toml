@@ -465,6 +465,12 @@
   from = "/level-test"
   to = "/app.html"
   status = 200
+# Fragment selects a public, noindex dialogue. No account or course entitlement required.
+[[redirects]]
+  from = "/germany-practice"
+  to = "/app.html"
+  status = 200
+
 [[redirects]]
   from = "/dashboard"
   to = "/app.html"

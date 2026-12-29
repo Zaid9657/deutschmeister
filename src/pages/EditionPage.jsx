@@ -1,6 +1,8 @@
 import { editionUnit, editionSkill, editionSkills } from '../lib/course/editionSkills.js';
 import { dashboardForCourse } from '../lib/course/anaScene.js';
 import EditionDesk from '../components/course/EditionDesk.jsx';
+import GuideCard from '../components/GuideCard.jsx';
+import { finishedUnit } from '../lib/guideLesson.js';
 import PlayerGuide from '../components/course/PlayerGuide.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
@@ -209,6 +211,8 @@ function Player({ id, level, email, onLogin }) {
       {!status && <PlayerGuide unit={unit} skill={unit && skills[unit.run]} host={node} level={level} language={frameLang} onLanguage={setReading} />}
       <div ref={node} hidden={!!status} dir="ltr" lang={lessonLang} data-course-player="" />
     </div>
+    {!status && finishedUnit(unit, places) &&
+      <GuideCard level={unit.level} nr={Number(unit.chapter)} lang={frameLang} />}
   </div>;
 }
 

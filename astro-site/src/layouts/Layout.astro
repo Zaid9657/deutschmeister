@@ -8,6 +8,7 @@ import Journey from '../components/bremen/Journey.astro';
 import { onsiteHref, surfaceForPath } from '../lib/onsiteLinks.js';
 import { STATIONS, FREE_COURSE_HREF } from '../data/offers.js';
 import { courseNames } from '../../../src/data/courseNames.js';
+import { guideNav } from '../../../src/lib/stepGuide.js';
 import Step1Arrival from '../components/Step1Arrival.astro';
 import Step1Welcome from '../components/Step1Welcome.astro';
 import { STEP1_FOOTER, step1Home, isBuyingPage } from '../data/step1germany.js';
@@ -86,6 +87,7 @@ const navSignupHref = surface ? onsiteHref('signup', surface, 'nav') : '/signup?
 // leave their groups so no link appears twice.
 const PROMOTED = ['pricing', 'pruefung'];
 const libraryHref = '/library/';
+const guide = guideNav(lang);
 const libraryLabel = lang === 'ar' ? 'المكتبة المجانية' : 'Free library';
 const libraryLang = lang === 'ar' ? 'ar' : 'en';
 const onCatalogue = Astro.url.pathname === '/courses/';
@@ -116,6 +118,23 @@ const authAttrs = (item) =>
          exists only under html.js, so no-JS visitors and crawlers see everything. -->
     <script is:inline>document.documentElement.classList.add('js');</script>
     <Step1Arrival />
+    <script>
+      // The guide cannot know whether the learner is signed in here.
+      async function openMyCourses() {
+        if (location.hash !== '#my-courses' || !['/', '/ar/'].includes(location.pathname)) return;
+        const params = new URLSearchParams(location.search);
+        if (params.get('utm_source') !== 'step1germany' || params.get('utm_medium') !== 'header') return;
+        if (!Object.keys(localStorage).some(key => /^sb-.*-auth-token$/.test(key))) return;
+        const { supabase } = await import('../lib/supabase.js');
+        const { data } = await supabase.auth.getUser();
+        if (data.user?.email_confirmed_at && location.hash === '#my-courses') {
+          const ui = location.pathname === '/ar/' ? 'ui=ar' :
+            params.get('utm_content') === 's1g_header_de' ? 'lang=de' : 'lang=en';
+          location.replace('/dashboard?' + ui);
+        }
+      }
+      openMyCourses().catch(() => { /* Keep the public page on session or storage failure. */ });
+    </script>
     <script src="/partner-entry.js" defer></script>
     <!-- Analytics is loaded only after cookie consent — see /consent.js -->
     <script src="/consent.js?v=2" defer></script>
@@ -199,6 +218,11 @@ const authAttrs = (item) =>
           {/* Where this row does not fit, the same door is in the menu. */}
           <a class="c4-library-link c4-library-wide" href={libraryHref} lang={libraryLang}>{libraryLabel}</a>
         </div>
+        <a class="guide-switch" data-guide-nav href={guide.href} title={guide.name} aria-label={guide.name}
+          lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} translate="no" rel="noreferrer">
+          <img alt="" width="29" height="29" src="/step1germany.png" />
+          <span>{guide.label}</span><bdi aria-hidden="true">↗</bdi>
+        </a>
         {/* The one language control, first in the account group as in the app's header (Navbar.jsx). */}
         <a href="/ar/" lang="ar" hreflang="ar" class="c4-language-link" aria-current={lang === 'ar' ? 'page' : undefined}>العربية</a>
         {/* Only a signed-in visitor has courses to go back to: the catalogue shows a guest the usual doors. */}

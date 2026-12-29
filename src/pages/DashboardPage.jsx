@@ -22,6 +22,7 @@ import { writingBankKey } from '../lib/writingStandIn.js';
 import { dashboardPath } from '../lib/dashboardPath.js';
 import { readDashboardLevel, selectDashboardLevel } from '../lib/dashboardSelection.js';
 import { editionResume, guidedResume } from '../lib/course/resume.js';
+import GuideCard from '../components/GuideCard.jsx';
 import ResumeEntry from '../components/dashboard/ResumeEntry.jsx';
 import { withTimeout } from '../utils/withTimeout.js';
 import { track } from '../lib/analytics';
@@ -302,6 +303,8 @@ function LearnerDashboard({ user }) {
   const days = getTrialDaysRemaining();
   const grammarDone = studyCur.topics.filter((t) => isTopicCompleted(progress, studyCur.level, t.id)).length;
   const topicProgress = studyCur.nextTopic ? topicPercent(progress, studyCur.level, studyCur.nextTopic.id) : 0;
+  const guideCard = <GuideCard surface="dashboard" lang={lang} level={level}
+    nr={edition ? Number(editionPlace?.place?.slice(0, 2)) : lesson?.nr ?? previous?.nr} />;
   const resume = saved && say(`Resume lesson ${lesson.nr}`, `Lektion ${lesson.nr} fortsetzen`, `تابع الدرس ${lesson.nr}`);
   const placeSaved = saved?.exact ? say('Your place is saved. ', 'Ihr Stand ist gespeichert. ', 'مكانك محفوظ. ') : null;
   const historyFailed = stats.incomplete || stats.speakingSessions === null || stats.xrayChecks === null;
@@ -319,7 +322,7 @@ function LearnerDashboard({ user }) {
           <a href={lang === 'ar' ? '/ar/library/' : '/library/'} className={quietLink}><BookOpen size={16} aria-hidden="true" />{say('Free library', 'Gratis-Mediathek')}</a>
         </div>
       </div>
-      {library.level ? <CourseLibrary library={library} courseSeat={courseSeat} place={editionPlace}
+      {library.level ? <CourseLibrary library={library} guideCard={guideCard} courseSeat={courseSeat} place={editionPlace}
         onSelect={value => {
           if (!library.levels.includes(value)) return;
           if (window.location?.href && window.history?.replaceState) {
@@ -368,6 +371,7 @@ function LearnerDashboard({ user }) {
         <LessonScene level={level} nr={lesson?.nr || previous?.nr} exam={kind === 'exam'} />
       </section>}
 
+      {!library.level && guideCard}
       <StudentProgress path={path} level={level} stats={stats} goal={goal} de={de}
         showReview={!!lesson} onReview={() => record('secondary')} />
 

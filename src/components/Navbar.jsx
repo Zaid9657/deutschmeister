@@ -11,6 +11,8 @@ import { courseHomeFor } from '../lib/courseEntry.js';
 import { isDashboard } from '../lib/chrome.js';
 import { isAdminEmail } from '../config/admins';
 import Logo from './Logo';
+import { GuideLink } from './GuideLink.jsx';
+import { uiLanguage } from '../lib/uiLanguage.js';
 import LanguageMenu from './LanguageMenu.jsx';
 
 const NavItem = ({ item, children, ...props }) => item.kind === 'static'
@@ -115,6 +117,9 @@ export default function Navbar() {
       <a href="/courses/">{isGerman ? 'Alle Kurse' : 'All courses →'}</a>
       {STATIONS.map(st => <a key={st.level} href={st.coursePage}><bdi dir="ltr">{st.code}</bdi><span>{isGerman ? courseNames[st.level].nameDe : courseNames[st.level].name}</span></a>)}
     </div></details>{promoted.map((item) => <NavItem key={item.key} item={item} className="whitespace-nowrap">{label(item)}</NavItem>)}<a className="c4-library-link c4-library-wide whitespace-nowrap" href="/library/">{isGerman ? 'Gratis-Mediathek' : 'Free library'}</a></>}</div>
+    <GuideLink lang={location.pathname === '/germany-practice'
+      ? /^#(ar|en|de|es|ru|tr)\//.exec(location.hash)?.[1] || uiLanguage(i18n.language)
+      : uiLanguage(i18n.language)} />
     <LanguageMenu />
     <div className="c4-nav-account">{account}</div>
     <div className="c4-mobile-menu" ref={mobileRef}><button type="button" className="c4-menu-toggle" onClick={() => setIsOpen(!isOpen)} aria-expanded={isOpen} aria-controls="app-mobile-menu" aria-label={isGerman ? (isOpen ? 'Menü schließen' : 'Menü öffnen') : isOpen ? 'Close menu' : 'Open menu'}>{isOpen ? <X size={26} /> : <Menu size={26} />}</button>{isOpen && <div id="app-mobile-menu" className={`c4-mobile-panel !right-0 ${user ? 'c4-mobile-panel-authed' : ''}`}>

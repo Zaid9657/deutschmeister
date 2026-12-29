@@ -639,3 +639,27 @@ html:not(.js) .fs-form { display: none; }
 .c4-nav-dropdown .course-picker > a:first-child { grid-column:1/-1; border-bottom:1px solid theme('colors.rule'); }
 .c4-nav-dropdown .course-picker bdi { font-weight:800;color:theme('colors.siegel.deep'); }
 .c4-nav-dropdown .course-picker a:is(:hover,:focus-visible) { background:theme('colors.siegel.wash'); }
+
+/* The public site and the app share the same partner switch. */
+.c4-nav-inner:has(.guide-switch) { gap:clamp(.45rem,1vw,1rem); }
+.guide-switch {
+  display:inline-flex; align-items:center; justify-content:center; gap:.28rem;
+  font-family:theme('fontFamily.body'); color:theme('colors.siegel.deep');
+  min-height:44px; min-width:44px; flex:none; white-space:nowrap; font-size:.8rem; font-weight:700;
+}
+.guide-switch img { width:29px; height:29px; }
+.guide-switch span { display:none; }
+.guide-switch:focus-visible { outline:2px solid theme('colors.siegel.DEFAULT'); outline-offset:2px; }
+@media (min-width:1220px), (min-width:620px) and (max-width:969px), (min-width:360px) and (max-width:440px) {
+  .guide-switch span { display:inline; }
+}
+@media (min-width:970px) and (max-width:1319px) {
+  .c4-nav-inner:has(.guide-switch) :is(.c4-nav-account,.c4-desktop-nav) { gap:.8rem; }
+}
+@media (max-width:1100px) {
+  .c4-nav-inner .guide-switch { margin-inline-start:auto; }
+  html body .c4-nav-inner .guide-switch + .c4-language-link { margin:0; }
+}
+@media (max-width:440px) {
+  .c4-nav-inner:has(.guide-switch) :is(.c4-brand span,.c4-nav-wordmark) { display:none; }
+}

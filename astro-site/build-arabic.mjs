@@ -1,4 +1,5 @@
 // Generate Arabic counterparts after merging. Only the production context opts into indexing.
+import { guideNav } from '../src/lib/stepGuide.js';
 import { parse, serialize, parseFragment } from 'parse5';
 import { mkdirSync, readFileSync, writeFileSync, readdirSync, copyFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -174,6 +175,13 @@ export default el => (component, props, slots, options) =>
         n.childNodes[0].value = choices[choice];
         set(n,'lang','ar'); set(n,'dir','rtl');
       }
+      return;
+    }
+    if (tag === 'a' && attr(n,'data-guide-nav') !== undefined) {
+      const guide = guideNav('ar');
+      set(n, 'lang', 'ar'); set(n, 'dir', 'rtl'); set(n, 'href', guide.href);
+      set(n, 'aria-label', guide.name); set(n, 'title', guide.name);
+      n.childNodes.find(node => node.tagName === 'span').childNodes[0].value = guide.label;
       return;
     }
     if (tag === 'html') { set(n,'lang','ar'); set(n,'dir','rtl'); }
