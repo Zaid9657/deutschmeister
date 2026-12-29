@@ -1,16 +1,32 @@
 ---
 import Icon from './Icon.astro';
 import { ANON_DAILY_LIMIT, TRIAL_DAYS, TRIAL_SPEAKING_SESSIONS, TRIAL_WRITING_EVALUATIONS } from '../../data/marketing.js';
+
 const examples = [
-  { title: 'Make a polite request', icon: 'chat', line: 'Was möchten Sie?', task: 'Order a coffee and ask how much it costs.',
-    action: 'Show a suggested reply', answer: 'Einen Kaffee, bitte. Was kostet er?', reason: 'Use bitte for a polite request, then ask the price.',
-    href: '/speaking/', link: 'Open speaking practice' },
-  { title: 'Find the mistake', icon: 'reading', line: 'Ich bestellen einen Kaffee.',
-    action: 'Show the correction', answer: 'Ich bestelle einen Kaffee.', reason: 'The verb takes the ending -e after ich.',
-    href: '/schreiben', link: 'Open writing practice' },
-  { title: 'Understand the ending', icon: 'layers', line: 'Warum „einen Kaffee“?',
-    action: 'Explain the grammar', answer: 'der Kaffee → einen Kaffee', reason: 'Kaffee is masculine. As the direct object here, it takes einen instead of ein.',
-    href: '/analyze/', link: 'Analyse a sentence' },
+  {
+    id: 'speak', name: 'Speaking', icon: 'podcast',
+    prompt: 'You order a coffee', line: 'Ich möchte ein Kaffee.',
+    feedback: 'Corrected reply', answer: ['Ich möchte ', 'einen', ' Kaffee.'],
+    why: 'Kaffee is masculine. As the direct object here, it takes einen instead of ein.',
+    access: 'Sign in to start a conversation. Check your balance before recording.',
+    href: '/speaking/', link: 'Open speaking practice',
+  },
+  {
+    id: 'write', name: 'Writing', icon: 'reading',
+    prompt: 'You text a friend', line: 'Morgen ich gehe ins Café.',
+    feedback: 'Corrected message', answer: ['Morgen ', 'gehe ich', ' ins Café.'],
+    why: 'Start with Morgen to say when. The verb goes second, so ich follows gehe.',
+    access: 'Draft for free. Sign in for AI feedback using your writing allowance.',
+    href: '/schreiben/start-deutsch-1', link: 'Open writing practice',
+  },
+  {
+    id: 'xray', name: 'Sentence X-Ray', icon: 'layers',
+    prompt: 'Who gets the coffee?', line: 'Ana bringt dem Gast einen Kaffee.',
+    feedback: 'Recipient in the dative', answer: ['Ana bringt ', 'dem Gast', ' einen Kaffee.'],
+    why: 'The guest receives the coffee. The dative turns der Gast into dem Gast.',
+    access: 'Opening the sentence is free. Only requesting an analysis uses your daily allowance.',
+    href: '/analyze/', link: 'Analyse a sentence',
+  },
 ];
 const limits = [
   [TRIAL_DAYS, 'AI Practice trial in days'],
@@ -19,41 +35,91 @@ const limits = [
   [ANON_DAILY_LIMIT, 'Daily guest analyses'],
 ];
 ---
-<section id="practice-lab" class="c4-wrap" aria-labelledby="lab-title">
+<section id="practice-lab" class="bremen-wrap" aria-labelledby="lab-title">
   <p class="c4-eyebrow">AI Practice</p>
   <h2 id="lab-title">One café visit, three ways to practise</h2>
-  <p>Open an example to see how feedback works. These examples are written in advance.</p>
-  <div class="examples">
-    {examples.map(example => <article>
-      <Icon name={example.icon} size={28} />
-      <h3>{example.title}</h3>
-      <p class="phrase" lang="de" dir="ltr" translate="no">{example.line}</p>
-      {example.task && <p>{example.task}</p>}
-      <details>
-        <summary>{example.action}</summary>
-        <p class="answer" lang="de" dir="ltr" translate="no">{example.answer}</p>
-        <p>{example.reason}</p>
-        <a href={example.href} class="c4-text-link">{example.link}</a>
-      </details>
-    </article>)}
-  </div>
-  <dl>{limits.map(([amount, label]) => <div><dt>{label}</dt><dd>{amount}</dd></div>)}</dl>
-  <div class="more"><p>Speaking and writing require an account.</p><a href="/pricing/" class="c4-text-link">See course access and limits</a></div>
+  <p class="lab-note">These examples are written in advance. Switch between them without using any credit.</p>
+
+  <fieldset>
+    <legend class="sr-only">Choose a practice example</legend>
+    <div class="lab-picker">
+      {examples.map((item, i) => <>
+        <input class="sr-only" type="radio" name="practice-example" id={'choose-' + item.id}
+          checked={i === 0} aria-controls={'example-' + item.id} />
+        <label for={'choose-' + item.id}>
+          <Icon name={item.icon} size={21} />
+          <span>{item.name}</span>
+        </label>
+      </>)}
+      {examples.map(item => (
+        <article id={'example-' + item.id} aria-labelledby={'prompt-' + item.id}>
+          <div class="lab-comparison">
+            <div>
+              <h3 id={'prompt-' + item.id}>{item.prompt}</h3>
+              <p class="phrase" lang="de" dir="ltr" translate="no">{item.line}</p>
+            </div>
+            <div class="lab-answer">
+              <p class="answer-label">{item.feedback}</p>
+              <p class="phrase" lang="de" dir="ltr" translate="no">{item.answer[0]}<strong>{item.answer[1]}</strong>{item.answer[2]}</p>
+              <p class="lab-why">{item.why}</p>
+            </div>
+          </div>
+          <div class="lab-action">
+            <p>{item.access}</p>
+            <a class="c4-button" rel={item.id === 'xray' ? 'nofollow' : undefined} href={item.id === 'xray' ? item.href + '?s=' + encodeURIComponent(item.line) : item.href}>
+              {item.link}<span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </fieldset>
+  <details>
+    <summary>What can I try for free?</summary>
+    <dl>{limits.map(([amount, label]) => <div><dt>{label}</dt><dd>{amount}</dd></div>)}</dl>
+    <a href="/pricing/" class="c4-text-link">See course access and limits <span aria-hidden="true">→</span></a>
+  </details>
 </section>
+
 <style>
-  section{scroll-margin-top:6rem;padding-block:2rem}
-  h2{margin:.55rem 0 .7rem;text-wrap:balance}
-  h3{font-size:1.15rem;font-weight:800;margin-block:.7rem}
-  .examples,dl{display:grid;gap:1rem;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:1.4rem}
-  article{background:white;border-radius:1.2rem;padding:1.25rem;border:1px solid theme('colors.rule');color:theme('colors.siegel.DEFAULT')}
-  article p{color:theme('colors.ink')}
-  .phrase,.answer{font-size:1.15rem;font-weight:bold;overflow-wrap:anywhere}
-  .answer{background:theme('colors.siegel.wash');padding:.8rem;border-radius:.7rem;margin-bottom:.6rem}
-  summary{margin-top:.8rem;cursor:pointer;font-weight:bold;padding-block:.65rem;border-top:1px solid theme('colors.rule')}
-  dl{grid-template-columns:repeat(4,minmax(0,1fr));background:theme('colors.siegel.wash');padding:1rem 1.3rem;border-radius:1rem}
-  dl div{display:flex;gap:.7rem;align-items:center;font-size:.95rem}
-  dd{order:-1;font-size:1.7rem;font-weight:800;color:theme('colors.siegel.DEFAULT')}
-  .more{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem;margin-top:1rem}
-  details a{margin-top:.7rem}
-  @media(max-width:800px){.examples{grid-template-columns:1fr}dl{grid-template-columns:1fr 1fr}article{padding:1rem}.examples,dl{gap:.7rem}}
+  #practice-lab { scroll-margin-top: 6rem; padding-block: clamp(1.7rem,4vw,3rem); }
+  h2 { color: var(--bremen-deep); font-size: clamp(1.48rem,3vw,2.1rem); font-weight: 720; line-height: 1.5; text-wrap: balance; }
+  .lab-note, .lab-action p { color: theme('colors.graphite'); line-height: 1.6; }
+  .lab-note { margin-block: .25rem 1.2rem; }
+  fieldset { min-inline-size: 0; }
+  .lab-picker { position: relative; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .35rem; }
+  label {
+    display: flex; align-items: center; justify-content: center; gap: .55rem; padding: .65rem .25rem;
+    min-height: 3rem; cursor: pointer; color: theme('colors.siegel.deep'); font-weight: 750;
+    border: 1px solid theme('colors.rule'); border-radius: .8rem; line-height: 1.4; text-align: center;
+  }
+  input:checked + label { background: theme('colors.siegel.DEFAULT'); color: theme('colors.white'); border-color: currentColor; }
+  input:focus-visible + label { outline: 3px solid theme('colors.siegel.deep'); outline-offset: 2px; }
+  article {
+    display: none; grid-column: 1 / -1; border-radius: 1.1rem; margin-top: .4rem;
+    border: 1px solid theme('colors.rule'); padding: clamp(.85rem,2.4vw,1.6rem);
+  }
+  #choose-speak:checked ~ #example-speak,
+  #choose-write:checked ~ #example-write,
+  #choose-xray:checked ~ #example-xray { display: block; }
+  .lab-comparison { display: grid; grid-template-columns: 1fr 1.3fr; align-items: center; gap: 1.25rem; }
+  .lab-answer { background: theme('colors.siegel.wash'); padding: 1rem 1.2rem; border-radius: .85rem; }
+  h3, .answer-label { font-size: .95rem; color: theme('colors.siegel.deep'); font-weight: 700; }
+  .phrase { font-size: clamp(1.15rem,2.1vw,1.45rem); line-height: 1.55; font-weight: 600; margin-top: .35rem; }
+  .phrase strong { text-decoration: underline; text-underline-offset: .19em; }
+  .lab-why { margin-top: .6rem; line-height: 1.6; }
+  .lab-action { display: flex; align-items: center; justify-content: space-between; gap: .85rem; margin-top: 1rem; }
+  .lab-action p { font-size: .94rem; max-width: 55ch; }
+  .lab-action a { flex-shrink: 0; border-radius: .8rem; text-align: center; }
+  summary { cursor: pointer; width: fit-content; font-weight: 750; padding-block: .85rem; color: theme('colors.siegel.deep'); }
+  dl { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .85rem; }
+  dl div { display: flex; gap: .6rem; align-items: center; font-size: .94rem; }
+  dd { order: -1; font-size: 1.65rem; font-weight: 800; color: theme('colors.siegel.DEFAULT'); }
+  @media (max-width: 700px) {
+    label { flex-direction: column; gap: .25rem; font-size: .875rem; }
+    .lab-comparison { grid-template-columns: 1fr; gap: .8rem; }
+    .lab-answer { padding: .9rem; }
+    .lab-action { flex-direction: column; align-items: stretch; }
+    dl { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  }
 </style>

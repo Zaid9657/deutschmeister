@@ -1,0 +1,46 @@
+---
+import Icon from '../concept/Icon.astro';
+---
+<div class="tour bremen-wrap">
+  <details data-lesson-film>
+    <summary><Icon name="video" size={21}/><span>Watch the 48-second tour</span></summary>
+    <div class="screen">
+      <video controls preload="none" playsinline width="960" height="540" src="/bremen/tour.mp4" aria-label="How a lesson works">
+        <track kind="subtitles" label="English" srclang="en" src="/bremen/tour-en.vtt" default />
+        <track kind="subtitles" label="العربية" srclang="ar" src="/bremen/tour-ar.vtt" />
+      </video>
+      <div>
+        <h2>From your first answer to your next lesson</h2>
+        <p>A silent, illustrated example. Introduce yourself, correct a café order, write a message and see why a word changes. Flip a vocabulary card, then return to your next lesson from the dashboard.</p>
+        <a href="/course/a1.1/l/1" class="c4-text-link" data-anon-only>Try lesson 1 free →</a>
+        <a href="/dashboard" class="c4-text-link" data-auth-only style="display:none">Continue learning</a>
+      </div>
+    </div>
+  </details>
+  <a href="#practice-lab"><Icon name="sparkles" size={21}/>Try AI examples</a>
+  <a href="/doctors/"><Icon name="book" size={21}/>German for doctors</a>
+  <a href="#compare">Compare learning formats</a>
+</div>
+<script>
+  const panel = document.querySelector<HTMLDetailsElement>('[data-lesson-film]');
+  const movie = panel?.querySelector('video');
+  if (panel && movie) {
+    panel.addEventListener('toggle', () => {
+      if (!panel.open) movie.pause();
+    });
+    if (document.documentElement.lang === 'ar') {
+      for (const track of movie.textTracks) track.mode = track.language === 'ar' ? 'showing' : 'disabled';
+    }
+  }
+</script>
+<style>
+  .tour {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.1rem 1rem;padding-block:.65rem;border-bottom:1px solid var(--bremen-rule)}
+  summary,.tour > a {display:inline-flex;gap:.55rem;align-items:center;min-height:44px;cursor:pointer;font-size:.96rem;font-weight:700;color:var(--bremen-deep);text-decoration:underline;text-underline-offset:.25rem}
+  summary::-webkit-details-marker{display:none}
+  details[open] {width:100%}
+  .screen {display:grid;grid-template-columns:1.9fr 1fr;align-items:center;gap:1.5rem;padding-block:.5rem 1rem}
+  video {display:block;max-width:100%;height:auto;border-radius:1rem;background:var(--bremen-deep)}
+  h2 {font-size:1.35rem;font-weight:750;line-height:1.35;color:var(--bremen-deep)}
+  p {margin-block:.75rem;line-height:1.65}
+  @media(max-width:760px){.tour{justify-content:space-around;gap:.2rem .45rem}.screen{grid-template-columns:100%;gap:1rem}summary,.tour>a{font-size:.86rem;gap:.3rem}}
+</style>

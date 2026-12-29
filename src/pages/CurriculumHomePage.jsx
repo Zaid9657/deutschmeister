@@ -3,6 +3,7 @@ import { CourseLayout, StudyAside } from '../components/course/room/CourseLayout
 import { RoomPanel } from '../components/course/room/RoomPanel.jsx';
 import { roomNavigation } from '../lib/course/room.js';
 import { roomName, stepLabel } from '../lib/course/roomText.js';
+import PurchaseEntry from '../components/course/PurchaseEntry.jsx';
 import LessonRing from '../components/course/LessonRing.jsx';
 import EditionLink from '../components/EditionLink';
 import { useEffect, useMemo, useState } from 'react';
@@ -131,7 +132,7 @@ export default function CurriculumHomePage({ curriculum }) {
   const [lang] = useLessonLang();
   useScreenTitle(null, uiLanguage(lang)); // SEO below carries the title
   const de = lang === 'de';
-  const { profile, hasFullCourse, loading: subLoading, accountVerified } = useSubscription() || {};
+  const { profile, hasFullCourse, loading: subLoading, accountVerified, billingVerified } = useSubscription() || {};
   const [searchParams, setSearchParams] = useSearchParams();
   const navigation = roomNavigation(searchParams, setSearchParams);
   const { tab } = navigation;
@@ -325,6 +326,8 @@ export default function CurriculumHomePage({ curriculum }) {
   </div>;
   return (
     <div className="min-h-screen bg-paper font-body text-ink" lang={language}>
+      {ready && accountVerified && billingVerified && owner && fullCourse &&
+        <PurchaseEntry level={level} items={items} language={language} />}
       <SEO title={`${curriculum.code} ${de ? 'Kurs' : 'Course'}`} path={`/course/${curriculum.code.toLowerCase()}`} />
       <div className="course-room cr-site">
         <CourseHeader {...navigation} level={level} lang={language}>

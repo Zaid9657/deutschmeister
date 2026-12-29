@@ -1,0 +1,112 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Scene from '../components/concept/Scene.astro';
+import Icon from '../components/concept/Icon.astro';
+import { STATIONS } from '../data/offers.js';
+import '../styles/global.css';
+
+const title = 'German for doctors moving to Germany | DeutschMeister';
+const description = 'Learn everyday German from A1 to B2. Try a conversation, find your current level and choose your next course before moving on to medical German.';
+const stages = [
+  ['A1', 'Meet your new team', 'Introduce yourself, spell your name and ask for directions.'],
+  ['A2', 'Manage appointments', 'Suggest a new time on the phone and write a clear request.'],
+  ['B1', 'Work together', 'Share tasks with colleagues and explain a change of plan.'],
+  ['B2', 'Discuss a decision', 'Compare options, respond to objections and explain a compromise.'],
+];
+---
+<Layout title={title} description={description} canonical="https://deutsch-meister.de/doctors/">
+  <article class="c4-wrap doctors">
+    <header>
+      <div class="intro">
+        <p class="label">General German · A1 to B2</p>
+        <h1>German for doctors moving to Germany</h1>
+        <p>From meeting your colleagues to explaining a change of plan, practise the conversations you will have at work and around town.</p>
+        <div class="actions">
+          <a class="c4-button" href="/course/a1.1/l/1" data-anon-only>Try lesson 1 free <span aria-hidden="true">→</span></a>
+          <a class="c4-button" href="/dashboard" data-auth-only style="display:none">Continue learning <span aria-hidden="true">→</span></a>
+          <a class="c4-text-link" href="/level-test/"><Icon name="target" size={21} />Find your level</a>
+        </div>
+        <p class="note" data-anon-only>Start with introductions in A1.1. No account needed for lesson 1.</p>
+      </div>
+      <figure>
+        <Scene name="scene-doctor" alt="A patient speaking with a doctor" hero sizes="(max-width: 760px) 94vw, 500px" />
+        <figcaption>
+          <p class="label">At the clinic · Try saying this aloud</p>
+          <p lang="de" dir="ltr">Seit wann haben Sie Schmerzen?</p>
+          <details>
+            <summary>Check the meaning and a possible reply</summary>
+            <p>How long have you been in pain?</p>
+            <p lang="de" dir="ltr">Seit gestern Abend.</p>
+            <p>Since yesterday evening.</p>
+          </details>
+        </figcaption>
+      </figure>
+    </header>
+
+    <section aria-labelledby="stages">
+      <h2 id="stages">Which conversations do you want to practise?</h2>
+      <ol>
+        {stages.map(([band, name, detail]) => <li>
+          <bdi class="band">{band}</bdi>
+          <h3>{name}</h3>
+          <p>{detail}</p>
+          <div class="courses">
+            {STATIONS.filter(station => station.band === band).map(station =>
+              <a href={station.coursePage}><bdi>{station.code}</bdi><span aria-hidden="true">→</span></a>)}
+          </div>
+        </li>)}
+      </ol>
+      <a class="c4-text-link" href="/pricing/">Compare course prices →</a>
+    </section>
+
+    <footer>
+      <div>
+        <h2>Ready for medical German?</h2>
+        <p>DeutschMeister teaches general German. Medical language training and preparation for the Fachsprachprüfung are separate and are not included in your course.</p>
+      </div>
+      <a class="c4-button c4-button-outline" href="https://medmeister.io/" rel="noreferrer">Visit MedMeister <span aria-hidden="true">→</span></a>
+    </footer>
+  </article>
+</Layout>
+
+<style>
+  .doctors { color:theme('colors.siegel.deep'); padding-block:clamp(1rem,3vw,2.5rem) 3rem; }
+  .doctors :is(h1,h2,h3) { line-height:1.2; text-wrap:balance; }
+  .doctors p { color:theme('colors.graphite'); line-height:1.6; }
+  header { display:grid; grid-template-columns:1.15fr 1fr; align-items:center; gap:clamp(1rem,4vw,3rem); padding:clamp(1rem,4vw,3.5rem); border-radius:1.5rem; background:theme('colors.siegel.wash'); }
+  .doctors .label { color:theme('colors.siegel.DEFAULT'); font-size:.9rem; font-weight:800; }
+  h1 { margin:.75rem 0 1rem; }
+  .intro h1 + p { font-size:1.125rem; max-width:47ch; }
+  .actions { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem 1.5rem; margin:1.5rem 0 .65rem; }
+  .note { font-size:.925rem; }
+  figure, li { border:1px solid theme('colors.rule'); background:theme('colors.white'); border-radius:1.15rem; overflow:hidden; }
+  figure :global(img) { width:100%; height:clamp(10rem,18vw,15rem); object-fit:cover; object-position:50% 12%; }
+  figcaption { padding:1rem 1.3rem; }
+  .doctors p[lang='de'] { font-size:clamp(1.18rem,1.7vw,1.5rem); font-weight:750; margin-block-start:.35rem; color:theme('colors.siegel.deep'); }
+  summary { padding-block:.65rem; min-height:44px; font-weight:700; color:theme('colors.siegel.DEFAULT'); cursor:pointer; }
+  summary:hover { text-decoration:underline; }
+  section { padding-block:clamp(2rem,4vw,3.5rem) 1.5rem; }
+  ol { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; margin-block:1.5rem .55rem; }
+  li { padding:clamp(1rem,2vw,1.5rem); display:flex; flex-direction:column; gap:.75rem; }
+  .band { align-self:flex-start; padding:.25rem .7rem; background:theme('colors.siegel.deep'); color:theme('colors.white'); border-radius:theme('borderRadius.pill'); font-weight:800; }
+  .doctors h3 { font-size:1.35rem; }
+  .courses { display:flex; gap:.5rem; margin-top:auto; }
+  .courses a { flex:1; display:flex; gap:.4rem; min-height:44px; justify-content:center; align-items:center; font-weight:800; border-radius:.65rem; background:theme('colors.siegel.wash'); }
+  .courses a:is(:hover,:focus-visible) { background:theme('colors.siegel.DEFAULT'); color:theme('colors.white'); }
+  footer { border-block-start:1px solid theme('colors.rule'); padding-block-start:2rem; display:flex; gap:1rem; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+  footer p { max-width:65ch; margin-block-start:.65rem; }
+  @media(max-width:1000px) { ol {grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media(max-width:760px) {
+    .doctors {width:calc(100% - 2rem)}
+    .doctors h1 {font-size:2rem}
+    header { grid-template-columns:1fr; }
+    .actions {margin-block:1rem .35rem}
+    .actions a { flex-grow:1; justify-content:center; }
+    figcaption {padding:.9rem}
+  }
+  @media(max-width:540px) {
+    ol {grid-template-columns:1fr; gap:.75rem}
+    li {display:grid; grid-template-columns:auto 1fr; align-items:center}
+    li p, .courses {grid-column:1 / -1}
+  }
+</style>

@@ -78,6 +78,7 @@ const REQUIRED = [
   'courses/b2-2/index.html',
   'grammar/index.html',
   'library/index.html',
+  'doctors/index.html',
   'vergleich/index.html',
   'leitfaden/index.html',
   'leitfaden/telc-b1/index.html',

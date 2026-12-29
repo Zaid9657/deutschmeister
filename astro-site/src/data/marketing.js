@@ -321,6 +321,6 @@ export const yearlyPriceLine = () => `${eur(YEARLY_PRICE_EUR)}/year — ${UNLIMI
 export const PROMISE_LABEL = 'Our promise';
 export const PROMISE_LINE = 'Try a full lesson before you pay. No account needed.';
 export const PROMISE_REASON =
-  'In a group class you wait for your turn. Here every minute is yours: you write and speak, and each answer is checked in seconds.';
+  'Here every minute is yours. Replay a line, try your reply and return to the parts you find difficult.';
 // Short Arabic restatement of the promise and its reason above, without a new outcome claim.
-export const PROMISE_START_AR = 'جرّب درسًا كاملًا قبل أن تدفع، ودون حساب. كل دقيقة لك للكتابة والتحدّث مع التحقّق من كل إجابة خلال ثوانٍ.';
+export const PROMISE_START_AR = 'جرّب درسًا كاملًا قبل أن تدفع، ودون حساب. أعد سماع الجملة، وجرّب ردّك، وراجع ما صعب عليك.';

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Loader2, ArrowRight, AlertCircle } from 'lucide-react';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { A1UpgradeLink } from '../components/A1Checkout.jsx';
+import PracticeAllowance from '../components/course/PracticeAllowance.jsx';
 import SEO from '../components/SEO';
 import Button from '../components/ui/Button.jsx';
 import Card from '../components/ui/Card.jsx';
@@ -47,7 +48,17 @@ export const renewingPlan = (subscription, now = Date.now()) => Boolean(
  *
  * @param {{ proUntil: string|null, renewing: boolean, recurringBilling: boolean }} state
  */
-export const proLineFor = ({ proUntil, renewing, recurringBilling }) => {
+export const proLineFor = ({ proUntil, renewing, recurringBilling }, language = typeof document === 'undefined' ? 'en' : uiLanguage(document.documentElement.lang)) => {
+  if (language === 'ar') {
+    if (renewing) return 'اشتراكك في التدريب الذكي يشمل هذه الأدوات ويستمرّ بالتجدّد كالمعتاد.';
+    const windowText = proUntil ? `تتوفّر المحادثة وتصحيح الكتابة وتحليل الجمل حتى ${proUntil}.` : 'تتوفّر الأدوات خلال مدة التدريب الذكي المشمولة.';
+    return windowText + (recurringBilling ? ' الدورة نفسها لا تتجدّد.' : ' بعدها تعود لحدود الاستخدام المجاني بلا رسوم تلقائية.');
+  }
+  if (language === 'de') {
+    if (renewing) return 'Ihr bestehendes KI-Abonnement deckt das Training ab und verlängert sich wie bisher.';
+    const windowText = proUntil ? `Gespräche, Textkorrekturen und Satzanalysen sind bis zum ${proUntil} enthalten.` : 'Die Werkzeuge stehen im enthaltenen KI-Zeitraum zur Verfügung.';
+    return windowText + (recurringBilling ? ' Der Kurs selbst verlängert sich nicht.' : ' Danach gelten die kostenlosen Kontingente ohne weitere Abbuchung.');
+  }
   if (renewing) return 'Your AI Practice subscription already covers the AI tools and keeps renewing as before.';
   const open = proUntil
     ? `AI speaking, writing feedback and Sentence X-Ray are open until ${proUntil}.`
@@ -68,9 +79,9 @@ export const openHeading = ({ course, telc }) => {
   return course.levels.length === 1 ? `Your ${course.code} course is open.` : 'Your courses are open.';
 };
 
-const formatDate = (iso) => {
+const formatDate = (iso, lang) => {
   try {
-    return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    return new Date(iso).toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'long', year: 'numeric' });
   } catch {
     return null;
   }
@@ -114,7 +125,9 @@ const SubscriptionSuccessPage = () => {
   const courseBought = ticketKey ? courseForProduct(ticketKey) : null;
   const telcBought = ticketKey === 'telc_b1_komplett';
   const firstLevel = courseBought ? courseBought.levels[0] : null;
-  const proUntil = justBought?.access_until ? formatDate(justBought.access_until) : null;
+  const lang = uiLanguage(typeof document === 'undefined' ? 'en' : document.documentElement.lang);
+  const say = sayIn(lang);
+  const proUntil = justBought?.access_until ? formatDate(justBought.access_until, lang) : null;
   const proLine = proLineFor({ proUntil, renewing: renewingPlan(subscription), recurringBilling: hasRecurringBilling(subscription) });
 
   // Derive verification from context state on every render (a [] effect kept
@@ -138,14 +151,19 @@ const SubscriptionSuccessPage = () => {
   const startHref = editionHome || courseBought?.home || (courseBought
     ? (courseHome === `/course/${firstLevel}` ? courseHome : `/level/${firstLevel}`)
     : telcBought ? '/telc-b1-kurs' : '/dashboard');
-  const lang = uiLanguage(typeof document === 'undefined' ? 'en' : document.documentElement.lang);
-  const say = sayIn(lang);
   const code = firstLevel?.toUpperCase();
   const openLabel = code ? say(`Open ${code}`, `${code} öffnen`, `افتح ${code}`)
     : courseBought ? say('Open the exam plan', 'Prüfungsplan öffnen', 'افتح خطة الامتحان')
     : telcBought ? say('Open the plan', 'Plan öffnen', 'افتح الخطة')
     : say('Start learning', 'Jetzt lernen', 'ابدأ التعلّم');
   const destination = lang === 'ar' ? startHref + (startHref.includes('?') ? '&' : '?') + 'ui=ar' : startHref;
+  // A bundle stays on the chooser. The receipt hands off a level, never a
+  // progress record, and only after this account's purchase is confirmed.
+  const single = courseBought?.levels.length === 1;
+  const openLesson = single && verified && !previousAccess && justBought?.status === 'active'
+    && accountVerified === true && billingVerified === true && !accessLoading && !courseSeat
+    && startHref === '/course/' + firstLevel && hasFullCourse(firstLevel);
+  const days = courseBought?.proDays || COURSE_PRO_DAYS;
   const nextKey = productKeyForLevel('a1.2');
   const showNext = !skipped && verified && !previousAccess && !accessLoading && !courseSeat
     && accountVerified === true && billingVerified === true
@@ -234,17 +252,20 @@ const SubscriptionSuccessPage = () => {
           <Card className="p-6 text-center sm:p-8">
             <Loader2 className="mx-auto mb-4 h-14 w-14 animate-spin text-ink" aria-hidden="true" />
             <h1 className="font-sign text-[1.75rem] font-extrabold leading-tight text-ink [font-stretch:82%]">
-              Confirming your payment…
+              {say('Confirming your payment…', 'Ihre Zahlung wird geprüft …', 'جارٍ التحقق من دفعتك…')}
             </h1>
-            <p className="mt-2 text-graphite">This usually takes a few seconds. Please keep this page open.</p>
+            <p className="mt-2 text-graphite">{say('This usually takes a few seconds. Please keep this page open.', 'Bitte lassen Sie diese Seite kurz geöffnet.', 'عادةً يستغرق التحقق بضع ثوانٍ. أبقِ هذه الصفحة مفتوحة.')}</p>
           </Card>
         ) : previousAccess ? (
           <Card className="p-6 sm:p-8">
-            <p className="text-sm font-bold text-siegel-deep">Already in your account</p>
+            <p className="text-sm font-bold text-siegel-deep">{say('Already in your account', 'Bereits im Konto', 'موجودة في حسابك مسبقًا')}</p>
             <h1 className="mt-2 font-display text-3xl font-bold text-ink">{courseBought?.name || 'telc B1'}</h1>
             <p className="mt-4 text-graphite">
-              You already have access. This does not confirm a new payment.
-              If you see an unexpected charge, contact support before paying again.
+              {say(
+                'You already have access. This does not confirm a new payment. If you see an unexpected charge, contact support before paying again.',
+                'Sie haben bereits Zugriff. Eine neue Zahlung wurde nicht bestätigt. Bei einer unerwarteten Belastung kontaktieren Sie bitte den Support, bevor Sie erneut zahlen.',
+                'الدورة متاحة لك مسبقًا. هذا لا يؤكّد دفعة جديدة. إذا ظهر خصم غير متوقّع، تواصل مع الدعم قبل أن تدفع مجددًا.'
+              )}
             </p>
             <div className="mt-6 flex flex-col items-start gap-4">
               <Button to={destination}>{openLabel}<ArrowRight size={18} aria-hidden="true" /></Button>
@@ -253,14 +274,17 @@ const SubscriptionSuccessPage = () => {
           </Card>
         ) : verified ? (
           <>
-            <p className="text-[0.8125rem] font-extrabold text-siegel-deep">Payment confirmed</p>
+            <p className="text-[0.8125rem] font-extrabold text-siegel-deep">
+              {say('Payment confirmed', 'Zahlung bestätigt', 'تم تأكيد الدفع')}
+            </p>
             <h1 className="mt-3 font-sign text-[clamp(2.25rem,8vw,3.5rem)] font-extrabold leading-[0.95] [font-stretch:78%]">
-              {heading}
+              {single ? say(heading, `Willkommen in ${code}!`, `أهلًا بك في ${code}!`)
+                : courseBought?.levels.length ? say(heading, 'Ihre Kurse sind bereit.', 'دوراتك جاهزة الآن.') : heading}
             </h1>
             {/* An already-started course may have a saved place, even on a new purchase. */}
             <div className="mt-5 flex flex-wrap items-center gap-4">
-              <Button variant="linie" size="lg" to={destination}>
-                {openLabel}<ArrowRight className="h-5 w-5" aria-hidden="true" />
+              <Button variant="linie" size="lg" to={destination} state={openLesson ? { openPurchasedLesson: firstLevel } : undefined}>
+                {openLesson ? say(`Start or continue ${code}`, `${code} starten oder fortsetzen`, `ابدأ أو تابع ${code}`) : openLabel}<ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Button>
               <p className="min-w-0 flex-[1_1_15rem] text-sm text-nacht-muted">{say(
                 'Your place is saved after every finished step, on any device you sign in on.',
@@ -269,25 +293,32 @@ const SubscriptionSuccessPage = () => {
               )}</p>
             </div>
 
+            {courseBought && courseBought.levels.length > 0 && courseBought.key !== 'a1_launch_upgrade' &&
+              <PracticeAllowance lang={lang} />}
+
             {/* The ticket: what was bought, what it carries, until when. */}
             <div className="mt-8 grid overflow-hidden rounded-xl border border-rule bg-white text-ink sm:grid-cols-[11rem_1fr]">
               <div className="flex flex-col justify-between gap-4 bg-linie p-6 text-linie-ink sm:border-r-[3px] sm:border-dashed sm:border-linie-ink/30">
                 <p className="text-[0.8125rem] font-extrabold">
-                  {courseBought || telcBought ? 'Einzelfahrschein' : 'AI Practice'}
+                  {courseBought || telcBought ? say('One-time purchase', 'Einmalkauf', 'دفعة واحدة') : 'AI Practice'}
                 </p>
                 <p className="font-sign text-[2.75rem] font-extrabold leading-none [font-stretch:75%] [overflow-wrap:anywhere]">
                   {courseBought ? courseBought.code : telcBought ? 'telc B1' : 'AI Practice'}
                 </p>
                 {stopIndex >= 0 && (
-                  <p className="text-[0.8125rem] font-bold">{`Stop ${stopIndex + 1} of ${ALL_LEVELS.length}`}</p>
+                  <p className="text-[0.8125rem] font-bold">{say(`Stop ${stopIndex + 1} of ${ALL_LEVELS.length}`, `Stufe ${stopIndex + 1} von ${ALL_LEVELS.length}`, `المستوى ${stopIndex + 1} من ${ALL_LEVELS.length}`)}</p>
                 )}
               </div>
               <div className="p-6">
                 <ul className="space-y-3 text-[0.9375rem] leading-relaxed">
                   {courseBought && (
                     <li>
-                      <strong>{`${courseBought.name}, yours to keep${courseBought.allExamPacks ? ' — courses and exam packs as released' : ''}`}</strong>
-                      <span className="block text-graphite">{courseBought.key === 'a1_exam_pack' ? 'Your A1 exam plan, short practice test and practice tasks — no expiry, nothing renews.' : courseBought.allExamPacks ? 'A1.1, A1.2 and the A1 Exam Pack are ready. Everything else is coming next, included when released.' : 'The guided course and its practice material stay in your account. Nothing renews.'}</span>
+                      <strong>{single ? say(`${courseBought.name}, yours to keep`, `${courseBought.nameDe || courseBought.name} bleibt in Ihrem Konto`, `دورة ${code} تبقى في حسابك`) : say(
+                        `${courseBought.name}, yours to keep${courseBought.allExamPacks ? ' — courses and exam packs as released' : ''}`,
+                        `${courseBought.nameDe || courseBought.name} bleibt in Ihrem Konto`,
+                        `تحتفظ بحزمة ${courseBought.code} في حسابك`
+                      )}</strong>
+                      <span className="block text-graphite">{courseBought.key === 'a1_exam_pack' ? 'Your A1 exam plan, short practice test and practice tasks — no expiry, nothing renews.' : courseBought.allExamPacks ? 'A1.1, A1.2 and the A1 Exam Pack are ready. Everything else is coming next, included when released.' : say('The guided course and its practice material stay in your account. Nothing renews.', 'Sie behalten den Kurs und die Übungen ohne automatische Verlängerung.', 'تحتفظ بالدروس والتمارين دون تجديد تلقائي للدورة.')}</span>
                     </li>
                   )}
                   {telcBought && (
@@ -300,7 +331,7 @@ const SubscriptionSuccessPage = () => {
                     <li><strong>{say('Your AI Practice window stays unchanged.', 'Ihre KI-Laufzeit bleibt gleich.', 'مدّة تدريبك بالذكاء الاصطناعي بتضلّ زي ما هي.')}</strong></li>
                   ) : (courseBought || telcBought) && (
                     <li>
-                      <strong>{`${courseBought?.proDays || COURSE_PRO_DAYS} days of AI Practice on board`}</strong>
+                      <strong>{say(`${days} days of AI Practice on board`, `${days} Tage KI-Training inklusive`, `${days} يومًا من التدريب الذكي`)}</strong>
                       <span className="block text-graphite">{proLine}</span>
                     </li>
                   )}
@@ -311,8 +342,8 @@ const SubscriptionSuccessPage = () => {
                     </li>
                   )}
                   <li>
-                    <strong>A receipt by email</strong>
-                    <span className="block text-graphite">Lemon Squeezy, our payment provider, sends the invoice to the address you paid with.</span>
+                    <strong>{say('A receipt by email', 'Rechnung per E-Mail', 'فاتورتك عبر البريد الإلكتروني')}</strong>
+                    <span className="block text-graphite">{say('Lemon Squeezy, our payment provider, sends the invoice to the address you paid with.', 'Lemon Squeezy sendet die Rechnung an die beim Kauf verwendete E-Mail-Adresse.', 'ترسل لك بوابة الدفع Lemon Squeezy الفاتورة إلى البريد المستخدم عند الدفع.')}</span>
                   </li>
                 </ul>
               </div>
@@ -349,22 +380,23 @@ const SubscriptionSuccessPage = () => {
             </div>
 
             <h1 className="mb-4 font-sign text-[1.75rem] font-extrabold leading-tight text-ink [font-stretch:82%]">
-              Payment not yet confirmed
+              {say('Payment not yet confirmed', 'Zahlung noch nicht bestätigt', 'لم تتأكد الدفعة بعد')}
             </h1>
             <p className="mb-4 text-[0.9375rem] leading-relaxed text-graphite sm:text-base" role="status">
-              We could not verify this purchase yet. If you paid, please do not pay again.
+              {say('We could not verify this purchase yet. If you paid, please do not pay again.', 'Der Kauf konnte noch nicht bestätigt werden. Falls Sie bereits gezahlt haben, zahlen Sie bitte nicht erneut.', 'لم نتمكن من تأكيد الشراء بعد. إذا دفعت بالفعل، فلا تدفع مرة أخرى.')}
             </p>
             <p className="mb-6 text-sm text-graphite">
-              Wait a minute, then check again. If you have a receipt and access is still missing,
-              contact support with your order number.
+              {say('Wait a minute, then check again. If you have a receipt and access is still missing, contact support with your order number.',
+                'Warten Sie eine Minute und prüfen Sie erneut. Falls Sie eine Rechnung haben und der Zugang fehlt, senden Sie dem Support Ihre Bestellnummer.',
+                'انتظر دقيقة ثم تحقّق مجددًا. إذا وصلتك الفاتورة وما زالت الدورة مغلقة، تواصل مع الدعم واذكر رقم الطلب.')}
             </p>
 
             <div className="flex flex-col items-center gap-3">
               <Button size="lg" onClick={checkAgain}>
-                Check again
+                {say('Check again', 'Erneut prüfen', 'تحقّق مجددًا')}
               </Button>
               <button type="button" onClick={() => navigate('/dashboard')} className="inline-flex min-h-11 items-center text-sm font-bold text-siegel hover:underline">
-                Go to Dashboard
+                {say('Go to Dashboard', 'Zur Lernübersicht', 'العودة إلى لوحة التحكم')}
               </button>
               <ReportProblemLink topic="payment" />
             </div>
