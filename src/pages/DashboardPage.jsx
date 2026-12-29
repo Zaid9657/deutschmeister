@@ -1,3 +1,4 @@
+import { roomHref } from '../lib/course/room.js';
 import CourseLibrary from '../components/dashboard/CourseLibrary.jsx';
 import FollowupPreference from '../components/FollowupPreference.jsx';
 import CoursePath from '../components/dashboard/CoursePath.jsx';
@@ -359,7 +360,10 @@ function LearnerDashboard({ user }) {
             {kind === 'unknown' && <button className={quietLink} onClick={reload}>{say('Retry progress', 'Fortschritt neu laden')}</button>}
           </div>
           {map && <div className="mt-2 flex flex-wrap items-center gap-x-5">
-            <Link to={map + (lang === 'ar' ? '?ui=ar' : '')} data-course-map={level} className={quietLink}>
+            <Link to={roomHref(level, 'guided', 'lessons', lang)} data-course-room={level} className={quietLink}>
+              <BookOpen size={17} aria-hidden="true" />{say('Course room', 'Kursraum')}
+            </Link>
+            <Link to={roomHref(level, 'guided', 'map', lang)} data-course-map={level} className={quietLink}>
               <MapIcon size={17} aria-hidden="true" />{say('Course map', 'Kursplan')}
             </Link>
             {kind !== 'offer' && kind !== 'review' && <a className={quietLink} data-course-guide={level}

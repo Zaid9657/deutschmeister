@@ -9,7 +9,7 @@ import { loadJsxModule } from './helpers/renderJsx.mjs';
 test('the next step precedes the purchase panel and the current saved lesson has one resume action', () => {
   const home = readFileSync(new URL('../src/pages/CurriculumHomePage.jsx', import.meta.url), 'utf8');
   assert.match(home, /const resumeCurrent = loaded && current && unfinished\?\.id === current\.id;/);
-  assert.match(home, /<Button to=\{hrefFor\(level, current\)\}[\s\S]*?resumeCurrent \? \(de \? 'Fortsetzen' : 'Resume'\)[\s\S]*?data-lektion-gate/);
+  assert.match(home, /<Button to=\{hrefFor\(level, current\)\}[\s\S]*?resumeCurrent \? say\('Resume', 'Fortsetzen', 'تابع الدرس'\)[\s\S]*?data-lektion-gate/);
   assert.match(home, /loaded && unfinished && !resumeCurrent && !done\.has\(unfinished\.id\)/);
 });
 

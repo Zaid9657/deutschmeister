@@ -19,7 +19,9 @@ test('each purchased course distinguishes the course guide, the map and the prim
       const map = by(page, 'data-course-map');
       assert.equal(guide.length, 1, name);
       assert.equal(map.length, 1, name);
-      const expected = level.startsWith('a1.') ? '/course/' + level + (arabic ? '?ui=ar' : '')
+      const base = level.startsWith('a1.') ? '/course/' + level + '?' : '/course/edition?level=' + level + '&';
+      assert.equal(destination(by(page, 'data-course-room')[0]), base + 'tab=lessons' + (arabic ? '&ui=ar' : ''));
+      const expected = level.startsWith('a1.') ? '/course/' + level + '?tab=map' + (arabic ? '&ui=ar' : '')
         : '/course/edition?level=' + level + (arabic ? '&ui=ar' : '') + '#/learn/' + level.replace('.', '') + '/00/plan';
       assert.equal(destination(map[0]), expected);
       assert.equal(guide[0].props.href, (arabic ? '/ar' : '') + '/courses/' + level.replace('.', '-') + '/');
@@ -36,7 +38,8 @@ test('each purchased course distinguishes the course guide, the map and the prim
 test('the free first lesson and a saved unit keep priority over browsing; no invented course before checks', async () => {
   const first = await startPage(STATES['new learner in the trial'], 'ar');
   assert.equal(destination(by(first,'data-dashboard-action')[0]), '/course/a1.1/l/1');
-  assert.equal(destination(by(first,'data-course-map')[0]), '/course/a1.1?ui=ar');
+  assert.equal(destination(by(first,'data-course-room')[0]), '/course/a1.1?tab=lessons&ui=ar');
+  assert.equal(destination(by(first,'data-course-map')[0]), '/course/a1.1?tab=map&ui=ar');
   assert.equal(destination(by(first,'data-course-guide')[0]), '/ar/courses/a1-1/');
   const saved = await startPage(STATES['buyer of B1.2 with a place'], 'en');
   const open = by(saved, 'data-dashboard-action')[0];

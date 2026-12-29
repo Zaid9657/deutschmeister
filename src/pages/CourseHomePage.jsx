@@ -1,3 +1,4 @@
+import { roomHref } from '../lib/course/room.js';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { BookOpen, Headphones, Mic, PenTool, Search, Target, ClipboardCheck, Check, Lock, Flame, Zap, Trophy } from 'lucide-react';
@@ -56,7 +57,9 @@ export default function CourseHomePage() {
   }, [user, course]);
 
   if (/^(a2|b[12])\.[12]$/.test(level) && (courseSeat || courseForLevel(level)?.comingSoon === false)) {
-    return <FullPageRedirect to={'/course/edition?level=' + level} />;
+    const query = new URLSearchParams(window.location.search);
+    const target = roomHref(level, courseSeat ? 'combined' : 'edition', query.get('tab'), query.get('ui'), query);
+    return <FullPageRedirect to={target} />;
   }
   if (!course) return <FullPageRedirect to="/courses/" />;
   // A rebuilt level (docs/course-standard-2026-09-12.md) renders the

@@ -94,7 +94,8 @@ test('a course screen names itself in the tab, says its language, and its skip l
     'src/pages/lesson/ReviewPage.jsx': /useScreenTitle\(curriculum && /,
     'src/pages/CourseCompletePage.jsx': /useScreenTitle\(`/,
     'src/pages/CourseCertificatePage.jsx': /useScreenTitle\(`/,
-    'src/pages/CurriculumHomePage.jsx': /useScreenTitle\(null, lang\)/,
+    'src/pages/CurriculumHomePage.jsx': /useScreenTitle\(null, uiLanguage\(lang\)\)/,
+    'src/components/course/room/EditionRoom.jsx': /useScreenTitle\(null, lang\)/,
   };
   for (const [file, call] of Object.entries(titled)) assert.match(read(file), call, file);
   const hook = read('src/hooks/useScreenTitle.js');

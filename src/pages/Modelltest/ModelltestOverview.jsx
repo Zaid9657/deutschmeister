@@ -1,3 +1,5 @@
+import { roomHref } from '../../lib/course/room.js';
+import { sayIn } from '../../lib/uiLanguage.js';
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { Clock, Play, RotateCcw, History } from 'lucide-react';
@@ -83,6 +85,11 @@ const ModelltestOverview = () => {
     <div className="min-h-screen bg-paper text-ink pt-24 pb-12 px-4">
       <SEO title={mock.title} description="Übungstest mit Zeitlimit und Auswertung." path={`/modelltest/${examSlug}`} noindex />
       <div className="max-w-2xl mx-auto">
+        {mock.courseLevel?.startsWith('a1.') && searchParams.has('via') && <Link data-back-room=""
+          to={roomHref(mock.courseLevel, 'guided', searchParams.get('via'), globalThis.dmReviewLanguage, searchParams)}
+          className="inline-flex min-h-11 items-center gap-2 font-bold text-siegel">
+          {sayIn(globalThis.dmReviewLanguage === 'ar' ? 'ar' : 'de')('Course', 'Zum Kurs', 'العودة إلى الدورة')} <bdi>{mock.courseLevel.toUpperCase()}</bdi>
+        </Link>}
         <SectionHeading size="page" level={1} eyebrow={resolved.nameDe} title={mock.title} lead={mock.courseLevel ? describeCourseTest(mock, 'de') : mock.intro} />
 
         {/* Reference material — what is in the test — stays flat. */}
