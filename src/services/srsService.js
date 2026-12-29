@@ -67,7 +67,7 @@ export async function fetchDeckCounts(userId) {
  */
 export async function recordReview(userId, card, grade, schedule = 'adaptive') {
   const next = review(card, grade, new Date(), schedule);
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('vocab_srs_cards')
     .update({
       ease: next.ease,
@@ -79,12 +79,16 @@ export async function recordReview(userId, card, grade, schedule = 'adaptive') {
       last_reviewed_at: new Date().toISOString(),
     })
     .eq('user_id', userId)
-    .eq('word_id', card.word_id);
+    .eq('word_id', card.word_id)
+    // Two tabs can show the same word. A stale grade must not overwrite a newer one.
+    .eq('reps', card.reps)
+    .select('word_id')
+    .maybeSingle();
   if (error) {
     console.error('[srsService] recordReview:', error.message);
     return null;
   }
-  return { ...next, last_grade: grade };
+  return data ? { ...next, last_grade: grade } : null;
 }
 
 /** Add words to the deck (idempotent — existing cards keep their schedule). */
@@ -125,4 +129,23 @@ export async function removeCard(userId, wordId) {
     .eq('word_id', wordId);
   if (error) console.error('[srsService] removeCard:', error.message);
   return !error;
+}
+
+// Only read the selected words. Keep PostgREST URLs short even with a full level.
+export async function levelSchedule(userId, words) {
+  const ids = words.map(w => w.id).filter(id => /^[0-9a-f-]{36}$/i.test(id));
+  const batches = [];
+  for (let i = 0; i < ids.length; i += 75) {
+    batches.push(supabase.from('vocab_srs_cards')
+      .select('word_id,reps,lapses,ease,interval_days,due_at')
+      .eq('user_id', userId).in('word_id', ids.slice(i, i + 75)));
+  }
+  const results = await Promise.all(batches);
+  if (results.some(r => r.error || !Array.isArray(r.data))) throw new Error('Cannot read review schedule');
+  return new Map(results.flatMap(r => r.data.map(card => [card.word_id, card])));
+}
+
+export async function gradeLevelWord(userId, wordId, previous, grade) {
+  if (!previous && !await enqueueWords(userId, [wordId])) return null;
+  return recordReview(userId, previous || { word_id: wordId, reps: 0 }, grade, 'fixed');
 }

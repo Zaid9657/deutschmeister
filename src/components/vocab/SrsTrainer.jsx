@@ -20,7 +20,7 @@ import Stat from '../ui/Stat.jsx';
 // The vocabulary trainer (renovation Phase 6) — the persisted practice mode
 // the 1,935-word list never had. Flashcards over the user's own deck
 // (vocab_srs_cards): German side first, reveal, grade, and a fixed interval
-// or the adaptive SM-2-lite scheduler sets the next review. The revealed side can be heard:
+// or the adaptive SM-2-lite scheduler sets the next review. Both sides can be heard:
 // the word's recording where it has one (most A1.1 words do), else the
 // browser's German voice, labelled "Computerstimme" as in the course.
 //
@@ -33,7 +33,7 @@ import Stat from '../ui/Stat.jsx';
 // Grades are pressable raised chips in the accent tones (tokens rule 2:
 // accents are energy, never a CTA) — again → himbeer, hard → aprikose,
 // good → limette, easy → the siegel-wash label.
-const GRADE_BUTTONS = [
+export const GRADE_BUTTONS = [
   { grade: GRADES.AGAIN, label: ['Again', 'Nochmal', 'مجدّدًا'], time: ['10 min', '10 Min.', '١٠ دقائق'], hint: ['This round', 'gleich wieder', 'في هذه الجولة'], tone: 'himbeer' },
   { grade: GRADES.HARD, label: ['Hard', 'Schwer', 'صعب'], time: ['1 day', '1 Tag', 'يوم'], hint: ['Soon', 'kurzer Abstand', 'قريبًا'], tone: 'aprikose' },
   { grade: GRADES.GOOD, label: ['Good', 'Gut', 'جيّد'], time: ['3 days', '3 Tage', '٣ أيام'], hint: ['Standard', 'normaler Abstand', 'فترة عادية'], tone: 'limette' },
@@ -43,7 +43,7 @@ const GRADE_BUTTONS = [
 // The two faces of the flashcard share one grid cell so the card is as tall
 // as its taller side; the flip is a pure CSS 3D rotate (reduced motion
 // collapses the transition to an instant swap via the global gate).
-const FACE = 'col-start-1 row-start-1 flex flex-col items-center justify-center px-4 py-8 text-center [backface-visibility:hidden]';
+const FACE = 'col-start-1 row-start-1 flex min-h-36 min-w-0 flex-col items-center justify-center px-4 py-5 text-center [overflow-wrap:anywhere] [backface-visibility:hidden]';
 
 // Only real DB ids: the word mapper falls back to `word-${index}` for a row
 // without one, and those cannot reference public.words (as LevelPage.jsx).
@@ -271,7 +271,7 @@ const SrsTrainer = () => {
   }
 
   return (
-    <Card raised className="p-6">
+    <Card raised className="p-4 sm:p-6">
       <div className="flex items-center justify-between mb-4">
         <div>
           <p className="flex items-center gap-2 text-[0.75rem] font-extrabold uppercase tracking-[0.025em] text-siegel">
@@ -285,9 +285,9 @@ const SrsTrainer = () => {
       </div>
 
       {/* The flashcard: front = German, back = meaning. Flips on reveal. */}
-      <div key={card.word_id} className="animate-pop-in [perspective:1000px]">
+      <div key={`${card.word_id}:${card.reps}`} className="animate-pop-in [perspective:1000px]">
         <div
-          className={`grid transition-transform duration-500 ease-snap [transform-style:preserve-3d] ${revealed ? '[transform:rotateY(180deg)]' : ''}`}
+          className={`grid grid-cols-1 transition-transform duration-section ease-snap motion-reduce:transition-none [transform-style:preserve-3d] ${revealed ? '[transform:rotateY(180deg)]' : ''}`}
           aria-live="polite"
         >
           <Card tone="sunk" className={FACE} aria-hidden={revealed}>
@@ -299,28 +299,31 @@ const SrsTrainer = () => {
             <p lang="de" dir="ltr" className="break-words font-display text-2xl font-semibold text-ink">
               {displayGerman(word.article, word.german)}
             </p>
-            <p lang="en" dir="ltr" className="mt-3 text-lg text-graphite">{word.english}</p>
-            {word.example_sentence && (
-              <p lang="de" dir="ltr" className="mt-2 text-sm text-graphite italic">{word.example_sentence}</p>
-            )}
-            {word.plural && word.plural !== 'null' && (
-              <p className="mt-1 text-[0.8125rem] text-graphite">{say('Plural', 'Plural', 'الجمع')} · <bdi>{word.plural}</bdi></p>
-            )}
             {revealed && (
-              <WordSound url={word.audio_url} text={displayGerman(word.article, word.german)} />
+              <>
+                <p lang="en" dir="ltr" className="mt-3 text-lg text-graphite">{word.english}</p>
+                {word.plural && word.plural !== 'null' && (
+                  <p className="mt-1 text-[0.8125rem] text-graphite">{say('Plural', 'Plural', 'الجمع')} · <bdi>{word.plural}</bdi></p>
+                )}
+              </>
             )}
           </Card>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+          <WordSound url={word.audio_url} text={displayGerman(word.article, word.german)} />
+          <WordExample text={word.example_sentence} />
         </div>
       </div>
 
       <div className="mt-5">
-        {!revealed ? (
-          <Button size="lg" className="w-full" onClick={() => setRevealed(true)}>
-            {say('Show meaning', 'Aufdecken', 'إظهار المعنى')}
-          </Button>
-        ) : (
+        <Button variant={revealed ? 'secondary' : 'primary'} className="w-full" disabled={saving}
+          aria-expanded={revealed} onClick={() => setRevealed(!revealed)}>
+          {revealed ? say('Hide meaning', 'Bedeutung ausblenden', 'إخفاء المعنى')
+            : say('Show meaning', 'Aufdecken', 'إظهار المعنى')}
+        </Button>
+        {revealed && (
           <>
-            <label className="mb-3 flex items-center justify-center gap-2 text-sm font-bold text-siegel">
+            <label className="my-1 flex min-h-11 cursor-pointer items-center justify-center gap-2 text-sm font-bold text-siegel">
               <input type="checkbox" checked={!fixed} disabled={saving} onChange={event => setFixed(!event.target.checked)} />
               {say('Use adaptive intervals', 'Adaptive Abstände nutzen', 'تعديل المواعيد حسب أدائي')}
             </label>
@@ -331,7 +334,7 @@ const SrsTrainer = () => {
                   raised
                   size="md"
                   tone={b.tone}
-                  className="w-full justify-center py-2.5 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="min-h-11 w-full justify-center py-2.5 disabled:cursor-not-allowed disabled:opacity-50"
                   onClick={() => grade(b.grade)}
                   disabled={saving}
                 >
@@ -345,6 +348,9 @@ const SrsTrainer = () => {
             {saveFailed && (
               <p role="alert" className="mt-3 text-center text-[0.8125rem] font-bold text-accent-aprikose-ink">
                 {say('Save failed. Try again.', 'Nicht gespeichert — bitte nochmal versuchen.', 'تعذّر الحفظ. حاول مجدّدًا.')}
+                <Button className="ms-2" size="sm" variant="secondary" onClick={reload}>
+                  {say('Reload cards', 'Karten neu laden', 'إعادة تحميل البطاقات')}
+                </Button>
               </p>
             )}
           </>
@@ -356,19 +362,43 @@ const SrsTrainer = () => {
 
 export default SrsTrainer;
 
-/** Hear the word: its recording, else the computer voice, and the card says which one spoke. */
-export function WordSound({ url, text }) {
+/** Key the parent by card so a new prompt starts without a hint, even after an adaptive repeat. */
+export function WordExample({ text }) {
   const { say } = useUiText();
-  const { state, reason, device, play, stop } = usePlayback({ item: text });
+  const [open, setOpen] = useState(false);
+  const sentence = text?.trim();
+  if (!sentence || sentence === 'null') return null;
   return (
-    <div className="mt-3">
-      <div className="flex items-center gap-2">
+    <>
+      <Button size="sm" variant="secondary" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? say('Hide example', 'Beispiel ausblenden', 'إخفاء المثال')
+          : say('Show example', 'Beispiel anzeigen', 'إظهار المثال')}
+      </Button>
+      {open && (
+        <div className="flex w-full flex-wrap items-center justify-center gap-2 rounded-xl bg-paper-sunk p-3">
+          <p lang="de" dir="ltr" className="min-w-0 flex-auto text-center font-medium text-ink [overflow-wrap:anywhere]">{sentence}</p>
+          <WordSound example text={sentence} />
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Hear the word: its recording, else the computer voice, and the card says which one spoke. */
+export function WordSound({ url = null, text, example = false }) {
+  const { say } = useUiText();
+  const { state, reason, device, play, stop, locked } = usePlayback({ item: text });
+  const listen = example ? say('Listen to example', 'Beispiel anhören', 'استمع للمثال')
+    : say('Listen', 'Aussprache anhören', 'استمع للنطق');
+  return (
+    <div>
+      <div className="flex items-center justify-center gap-2">
         <button
           type="button"
           onClick={state === 'playing' ? stop : () => play(() => playWord(url, text))}
-          disabled={state === 'loading'}
-          aria-label={state === 'playing' ? say('Stop', 'Stopp', 'إيقاف') : say('Listen', 'Aussprache anhören', 'استمع للنطق')}
-          className="flex h-10 w-10 items-center justify-center rounded-pill bg-white text-siegel hover:bg-siegel hover:text-white"
+          disabled={locked || state === 'loading'}
+          aria-label={state === 'playing' ? say('Stop', 'Stopp', 'إيقاف') : listen}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill border border-rule bg-white text-siegel hover:bg-siegel hover:text-white"
         >
           <SoundIcon state={state} idle={Volume2} />
         </button>

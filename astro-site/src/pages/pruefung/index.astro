@@ -1,6 +1,6 @@
 ---
 // The exam hub index — "which exam are you preparing for?" as a page.
-// Lists the four tracks from the shared registry; each card leads to its hub.
+// Supported tracks lead to hubs. Planned courses have only an information panel.
 import Layout from '../../layouts/Layout.astro';
 import '../../styles/global.css';
 import Aurora from '../../components/Aurora.astro';
@@ -50,6 +50,7 @@ const jsonLd = {
           </p>
           <nav class="mt-5 flex flex-wrap gap-2" aria-labelledby="hero-h">
             {EXAM_HUBS.map(hub => <a class="rounded-clay border border-siegel bg-white px-4 py-3 font-bold text-siegel hover:underline" href={`/pruefung/${hub.slug}/`}>{hub.nameDe} →</a>)}
+            <a href="#oesd" class="rounded-clay border border-dashed border-rule bg-siegel-wash px-4 py-3 font-bold text-siegel-deep hover:underline">ÖSD · Demnächst</a>
           </nav>
         </header>
       </div>
@@ -69,6 +70,14 @@ const jsonLd = {
           </li>
         ))}
       </ul>
+
+      <section id="oesd" aria-labelledby="oesd-title" class="mt-6 scroll-mt-24 rounded-clay border border-rule bg-siegel-wash p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="oesd-title" class="font-display text-xl font-semibold leading-snug">ÖSD-Vorbereitungskurse</h2>
+          <span lang="en" class="rounded-pill bg-white px-3 py-1 text-sm font-bold text-siegel-deep">Coming soon</span>
+        </div>
+        <p class="mt-2 leading-relaxed text-graphite">Wir planen Kurse zur Vorbereitung auf die ÖSD-Prüfungen. Die Anmeldung ist noch nicht geöffnet.</p>
+      </section>
 
       <p class="reveal mt-10 border-t border-rule pt-6 text-[0.9375rem] leading-relaxed text-graphite" style="--rd:200ms">
         Lernen Sie ohne Prüfungstermin? Dann führt Ihr Weg über die
