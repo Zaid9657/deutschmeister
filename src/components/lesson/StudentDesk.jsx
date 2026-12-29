@@ -196,7 +196,7 @@ export default function StudentDesk({ navigation, curriculum, lektion, stage, st
       {sheet && <><div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="text-xl font-bold" translate="no">{say(...sheet.slice(2,5))} · <bdi>{sheet[3]}</bdi></h2>
         <button type="button" className="min-h-11 min-w-11" onClick={() => dialog.current.close()} aria-label={say('Close','Schließen','أغلق')}><X/></button>
-      </div><Reference kind={sheet[0]} lesson={lektion} say={say}/>
+      </div><p className="mb-3 text-sm" translate="no">{say('Extra practice · no score or AI credit used','Zusatzübung · ohne Bewertung oder KI-Verbrauch','تدريب إضافي لا يؤثر في الدرجة ولا يستهلك الرصيد')}</p><Reference kind={sheet[0]} lesson={lektion} say={say}/>
       <button className="mt-5 min-h-11 rounded-xl bg-siegel px-5 font-bold text-white" onClick={() => dialog.current.close()}>{say('Return to my step','Zurück zur Aufgabe','ارجع إلى خطوتي')}</button></>}
     </dialog>
   </div>;

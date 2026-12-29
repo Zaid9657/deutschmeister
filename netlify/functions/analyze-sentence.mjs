@@ -27,7 +27,7 @@ try {
 }
 
 // Tiers: anonymous | free_expired | free_trial | pro
-const DAILY_LIMITS = {
+export const DAILY_LIMITS = {
   anonymous:    1,
   free_expired: 1,
   free_trial:   10,
@@ -68,8 +68,14 @@ JSON format:
   "fullTranslation": "string — natural English translation of the whole sentence"
 }`;
 
+// The prompt itself partitions cached results. Keep the existing English
+// prompt stable, and never interpolate arbitrary client text into instructions.
+const ARABIC_PROMPT = SYSTEM_PROMPT.replaceAll('English', 'Arabic') + `
+Use clear Modern Standard Arabic for translation, fullTranslation, every explanation and the insight title.
+Retain each original German text verbatim. Keep all JSON keys, role, case and grammarTopic identifiers exactly as specified.`;
+
 // Returns { tier, limit } for a user_id.
-async function getUserTier(userId) {
+export async function getUserTier(userId) {
   if (!supabase || !userId) return { tier: 'anonymous', limit: DAILY_LIMITS.anonymous };
 
   const { data: profile } = await supabase
@@ -180,10 +186,10 @@ function validAnalysis(analysis) {
 // until the owner applies it, lookups and stores fail open (the model answers).
 const CACHED_ENTRIES = new Set(['link', 'example']);
 
-function xrayCacheKey(sentence) {
+function xrayCacheKey(sentence, systemPrompt) {
   try {
     const normalised = sentence.trim().replace(/\s+/g, ' ').normalize('NFC');
-    const prompt = createHash('sha256').update(SYSTEM_PROMPT).digest('hex');
+    const prompt = createHash('sha256').update(systemPrompt).digest('hex');
     return createHash('sha256').update(`${normalised}|${CLAUDE_MODEL}|${prompt}`).digest('hex');
   } catch (error) {
     console.error('xray cache key failed:', error.message);
@@ -260,7 +266,7 @@ export const handler = async (event) => {
   let usageId = null;
   let delivered = false;
   try {
-    const { sentence, anonymousId, source: rawSource } = JSON.parse(event.body || '{}');
+    const { sentence, anonymousId, source: rawSource, language } = JSON.parse(event.body || '{}');
 
     // Tier is derived from the verified JWT when present; without a valid
     // token the caller is anonymous (1/day) — a body-supplied userId is
@@ -340,7 +346,8 @@ export const handler = async (event) => {
     const usage = { tier, limit: limit === Infinity ? null : limit, usedToday: usedToday + 1, remaining };
 
     // --- Shared analysis of a fixed sentence (AI-21) ---
-    const cacheKey = CACHED_ENTRIES.has(source.entry) ? xrayCacheKey(sentence) : null;
+    const systemPrompt = language === 'ar' ? ARABIC_PROMPT : SYSTEM_PROMPT;
+    const cacheKey = CACHED_ENTRIES.has(source.entry) ? xrayCacheKey(sentence, systemPrompt) : null;
     const cached = cacheKey ? await cachedAnalysis(cacheKey) : null;
     if (cached) {
       delivered = true;
@@ -367,7 +374,7 @@ export const handler = async (event) => {
           // and latency down; disabling thinking outright is not (it can leak
           // reasoning tags into the visible response).
           output_config: { effort: 'low' },
-          system: SYSTEM_PROMPT,
+          system: systemPrompt,
           messages: [
             { role: 'user', content: `Analyze this German sentence: "${sentence.trim()}"` },
           ],

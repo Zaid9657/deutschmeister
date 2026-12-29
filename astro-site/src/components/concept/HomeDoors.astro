@@ -55,6 +55,13 @@ const t = arabic ? {
     <p>{t.exam}</p>
     <ul class="exams">
       {EXAM_TRACKS.map((track) => <li><a href={`/pruefung/${track.slug}/`} data-exam-door={track.key}><b dir="ltr">{track.level}</b><span lang="de" dir="ltr" translate="no">{track.nameDe}</span><span class="go" aria-hidden="true">{arabic ? '←' : '→'}</span></a></li>)}
+      <li>
+        <a href="/pruefung/#oesd">
+          <b dir="ltr" translate="no">ÖSD</b>
+          <span>{arabic ? 'دورات التحضير قريبًا' : 'Prep courses coming soon'}</span>
+          <span class="go" aria-hidden="true">{arabic ? '←' : '→'}</span>
+        </a>
+      </li>
     </ul>
     <a href="/pruefung/" class="c4-button c4-button-outline">{t.examCta}</a>
   </article>

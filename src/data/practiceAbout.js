@@ -135,7 +135,7 @@ export const PRACTICE_ABOUT = {
     en: {
       title: 'What the Sentence X-Ray shows',
       paragraphs: [
-        'German marks the role of a word with its case. The Sentence X-Ray takes any German sentence and labels every part of it: which words are the subject, the direct object and the indirect object, which case each one is in, and why. It adds an English translation and one short explanation of the most useful rule in that sentence.',
+        'German marks the role of a word with its case. The Sentence X-Ray takes any German sentence and labels every part of it: which words are the subject, the direct object and the indirect object, which case each one is in, and why. It adds a translation and one short explanation of the most useful rule in that sentence.',
         'The four cases have fixed colours, the same ones used in all our grammar lessons, so you learn to see the structure of a sentence at a glance. The analysis is written by AI and can be wrong. For a rule you want to be sure of, the matching grammar lesson explains it step by step.',
       ],
       pointsTitle: 'Good sentences to try',

@@ -123,8 +123,8 @@ export async function startPage(state, lang, { wait = true } = {}) {
     'src/services/nextWritingTask.js': { fetchNextWritingTask: async () => 'task-3' },
     'src/services/reviewService.js': { fetchReviewCounts: async () => ({ total: state.due || 0, due: state.due || 0 }) },
     'src/utils/withTimeout.js': { withTimeout: (promise) => promise },
-    'src/utils/supabase.js': { supabase: { from: () => ({ update: () => ({ eq: async () => ({ error: { message: 'offline' } }) }) }) } },
-  }, { deep: true, globals: { document: element(), window: element(), AbortController, console: { ...console, error() {} } } });
+    'src/utils/supabase.js': { getAuthHeaders: async () => state.snapshot ? { Authorization: 'Bearer synthetic' } : {}, supabase: { from: () => ({ update: () => ({ eq: async () => ({ error: { message: 'offline' } }) }) }) } },
+  }, { deep: true, globals: { fetch: async () => ({ ok: true, json: async () => state.snapshot }), document: element(), window: element(), AbortController, console: { ...console, error() {} } } });
   page.render();
   if (wait) for (let i = 0; i < 8; i += 1) await page.settle();
   return page;

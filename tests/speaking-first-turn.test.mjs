@@ -161,3 +161,21 @@ test('the test clip is local, bounded to three seconds, replayable, and cleaned 
   assert.match(source, /URL\.revokeObjectURL\(r\.url\)/);
   assert.doesNotMatch(source, /fetch\(|localStorage|sessionStorage|audioBase64/);
 });
+
+test('a suspected language mismatch invites a fresh recording and only the new answer counts', async () => {
+  const s = session({ status: 422, data: { stage: 'stt', code: 'uncertain_german' } });
+  await s.sendTurn('clip', 'audio/webm');
+  assert.equal(s.state.error.retryable, false);
+  assert.match(s.state.error.message, /German.*microphone/);
+  assert.equal(s.context.recordState, 'idle');
+  assert.equal(s.context.lastRecordingRef.current, null);
+  assert.equal(s.state.messages.length, 0);
+  s.retryTurn();
+  assert.equal(s.state.requests.length, 1);
+  assert.ok(!s.state.events.some(e => e.result === 'completed'));
+  assert.match(JSON.parse(read('translations/speaking-recovery.json'))[s.state.error.message], /الألمانية/);
+  s.context.fetch = async () => ({ ok: true, status: 200, json: async () => ({ userTranscript: 'Hallo', replyText: 'Guten Tag' }) });
+  await s.sendTurn('new clip', 'audio/webm');
+  assert.equal(s.state.messages.length, 2);
+  assert.equal(s.state.events.filter(e => e.result === 'completed').length, 1);
+});

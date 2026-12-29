@@ -18,7 +18,7 @@ import { FREE_LEKTIONEN, LEKTION_GATE_FROM } from './_shared/supportCatalog.mjs'
 //   - per-tier limits enforced by counting writing_submissions rows; the
 //     numbers here are parsed and compared by tests/claims.test.mjs, and any
 //     user-facing claim about them derives from src/data/marketing.js
-const WRITING_LIMITS = {
+export const WRITING_LIMITS = {
   free_trial: 2, // total, lifetime (matches the speaking trial posture)
   pro: 20, // per calendar month
   free_expired: 0,

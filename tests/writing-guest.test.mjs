@@ -36,22 +36,22 @@ const quietQuery = () => {
 };
 
 /** The writing page as one visitor has it open: type, press, reload (a new call of writingPage). */
-async function writingPage({ user = null, slug = 'telc-b1', search = '', lang = 'de', answer = null, clipboard = true, profile = null } = {}) {
+async function writingPage({ user = null, slug = 'telc-b1', search = '', lang = 'de', answer = null, auth = null, clipboard = true, profile = null } = {}) {
   const hooks = pageHooks();
   const requests = [];
   const events = [];
   const copied = [];
   const editor = { focused: 0, selected: 0, shown: 0, scrollIntoView() { this.shown += 1; }, focus() { this.focused += 1; }, select() { this.selected += 1; } };
   const track = (name) => (...args) => events.push([name, ...args]);
-  const page = { user, search };
+  const page = { user, search, slug };
   const { default: useLetterDraft } = await loadJsxModule('src/hooks/useLetterDraft.js', { react: hooks.react, '../lib/writingDraft.js': drafts });
   const { default: Page } = await loadJsxModule('src/pages/SchreibenPage.jsx', {
     react: hooks.react,
-    'react-router-dom': { useParams: () => ({ examSlug: slug }), useSearchParams: () => [new URLSearchParams(page.search)] },
+    'react-router-dom': { useParams: () => ({ examSlug: page.slug }), useSearchParams: () => [new URLSearchParams(page.search)] },
     'lucide-react': icon,
     '../contexts/AuthContext': { useAuth: () => ({ user: page.user }) },
     '../contexts/SubscriptionContext': { useSubscription: () => ({ profile, purchases: [], hasProduct: () => false, hasActiveSubscription: () => false, loading: false }) },
-    '../utils/supabase': { supabase: { from: quietQuery }, getAuthHeaders: async () => ({ Authorization: 'Bearer test' }) },
+    '../utils/supabase': { supabase: { from: quietQuery }, getAuthHeaders: auth ?? (async () => ({ Authorization: 'Bearer test' })) },
     '../data/examTracks': tracks, '../data/writingTasks': bank, '../data/pricing.js': pricing,
     '../components/CompletionMoment': { default: 'CompletionMoment' }, '../components/SEO': { default: 'SEO' },
     '../components/ui/Button.jsx': { default: 'Button' }, '../components/ui/Card.jsx': { default: 'Card' }, '../components/ui/Chip.jsx': { default: 'Chip' },
@@ -62,7 +62,7 @@ async function writingPage({ user = null, slug = 'telc-b1', search = '', lang = 
     '../hooks/useUiText.js': { default: () => ({ lang, say: sayIn(lang) }) },
     '../components/WritingAccountAsk.jsx': { default: 'WritingAccountAsk' },
   }, {
-    fetch: async (url, options) => { requests.push([url, JSON.parse(options.body), options.headers]); return { ok: answer?.status ? answer.status < 400 : true, json: async () => answer?.body ?? answer }; },
+    fetch: async (url, options) => { requests.push([url, JSON.parse(options.body), options.headers]); if (typeof answer === 'function') return answer(); return { ok: answer?.status ? answer.status < 400 : true, json: async () => answer?.body ?? answer }; },
     navigator: { clipboard: { writeText: async (text) => { if (!clipboard) throw new Error('blocked'); copied.push(text); } } },
     URLSearchParams,
   });
@@ -200,6 +200,116 @@ test('after the sign-up the text is back at its task, is assessed once and leave
   assert.deepEqual({ ...p.requests[0][1] }, { exam_key: 'telc_b1', task_key: TASKS[0].taskKey, text: `${LETTER} Bitte antworten Sie bald.` });
   assert.equal(p.ask(), undefined);
   assert.equal(localStorage.getItem(drafts.DRAFTS_KEY), null);
+});
+
+test('during grading the editor, draft and task stay pinned, even on a double tap', async () => {
+  (await writingPage()).type(LETTER);
+  let finish;
+  const p = await writingPage({ user: { id: 'u1' }, answer: () => new Promise((resolve) => { finish = resolve; }) });
+  const submit = p.button('Bewerten lassen').props.onClick;
+  const first = submit();
+  await submit();
+  p.show();
+  assert.equal(p.requests.length, 1);
+  assert.equal(p.one('textarea').props.readOnly, true);
+  assert.equal(p.one('select').props.disabled, true);
+  assert.ok(p.all().filter((e) => e.props.role === 'radio').every((e) => e.props.disabled));
+  assert.equal(p.button('Text löschen').props.disabled, true);
+  finish({ ok: true, json: async () => RESULT });
+  await first;
+  p.show();
+  assert.ok(p.one('CompletionMoment'));
+});
+
+test('a route change during authentication cancels an unsent assessment', async () => {
+  let finish;
+  const p = await writingPage({ user: { id: 'u1' }, auth: () => new Promise((resolve) => { finish = resolve; }) });
+  p.type(LETTER);
+  const pending = p.press('Bewerten lassen');
+  p.page.slug = 'start-deutsch-1';
+  p.show(); p.show();
+  finish({});
+  await pending;
+  assert.equal(p.one('select').props.value, 'goethe_a1');
+  assert.equal(p.one('textarea').props.readOnly, false);
+  assert.equal(p.requests.length, 0);
+});
+
+test('late successes, refusals and network errors cannot change a revisited editor or clear its draft', async () => {
+  for (const outcome of ['success', 'refusal', 'network']) {
+    freshBrowser();
+    (await writingPage()).type(LETTER);
+    const replies = [];
+    const p = await writingPage({ user: { id: 'u1' }, answer: () => new Promise((resolve, reject) => replies.push({ resolve, reject })) });
+    const first = p.press('Bewerten lassen');
+    await new Promise((resolve) => setImmediate(resolve));
+    p.page.search = `?task=${TASKS[1].taskKey}`;
+    p.show(); p.show();
+    p.page.search = `?task=${TASKS[0].taskKey}`;
+    p.show(); p.show();
+    assert.equal(p.text(), LETTER);
+    p.type(OTHER);
+    const second = p.press('Bewerten lassen');
+    await new Promise((resolve) => setImmediate(resolve));
+    if (outcome === 'network') replies[0].reject(new Error('offline'));
+    else replies[0].resolve({ ok: outcome === 'success', json: async () => outcome === 'success' ? RESULT : { error: 'limit_reached' } });
+    await first;
+    assert.equal(p.one('CompletionMoment'), undefined);
+    assert.equal(p.all().some((e) => e.props.role === 'alert'), false);
+    assert.equal(p.one('textarea').props.readOnly, true, 'new request still active');
+    assert.equal((await writingPage({ user: { id: 'u1' } })).text(), OTHER);
+    replies[1].resolve({ ok: true, json: async () => RESULT });
+    await second;
+    assert.ok(p.one('CompletionMoment'));
+    assert.equal(localStorage.getItem(drafts.DRAFTS_KEY), null);
+  }
+});
+
+test('the active German task and word target are visible before grading in both interface languages', async () => {
+  for (const lang of ['ar', 'en']) {
+    const p = await writingPage({ user: { id: 'u1' }, lang, slug: 'start-deutsch-1', answer: RESULT });
+    assert.ok(p.one('details'));
+    assert.equal(p.one('textarea').props.dir, 'ltr');
+    assert.equal(p.one('textarea').props.lang, 'de');
+    assert.ok(p.screen().includes(lang === 'ar' ? 'الطول المستهدف' : 'Exam target'));
+    assert.ok(p.screen().includes(lang === 'ar' ? 'كل تقييم لنص امتحاني' : 'Each exam assessment'));
+    p.type('Name:Keller Vorname:Anna Geburtsdatum:03.05.1991 Adresse:Gartenstraße 5, 50667 Köln Land:Österreich');
+    await p.press(lang === 'ar' ? 'طلب التقييم' : 'Assess my text');
+    assert.equal(p.requests[0][1].feedback_lang, lang === 'en' ? 'en' : undefined);
+  }
+});
+
+test('a changed account sees neither the old unsaved letter nor a pending assessment', async () => {
+  let finish;
+  const p = await writingPage({ user: { id: 'u1' }, answer: () => new Promise((resolve) => { finish = resolve; }) });
+  p.type(LETTER);
+  const pending = p.press('Bewerten lassen');
+  await new Promise((resolve) => setImmediate(resolve));
+  p.page.user = { id: 'u2' };
+  p.show();
+  assert.equal(p.text(), '');
+  p.type(OTHER);
+  finish({ ok: true, json: async () => RESULT });
+  await pending;
+  assert.equal(p.text(), OTHER);
+  assert.equal(p.one('CompletionMoment'), undefined);
+});
+
+test('only real revision advice opens the editor with the original text, without another assessment', async () => {
+  const p = await writingPage({ user: { id: 'u1' }, lang: 'en', answer: { ...RESULT, improvements: ['  ', 'Add a deadline.'] } });
+  p.type(LETTER);
+  await p.press('Assess my text');
+  assert.equal(p.one('CompletionMoment').props.nextLabel, 'Next task');
+  await p.press('Edit my text');
+  assert.equal(p.text(), LETTER);
+  assert.ok(p.screen().includes('Add a deadline.'));
+  assert.equal(p.requests.length, 1);
+  p.choose(TASKS[1].title);
+  assert.ok(!p.screen().includes('Add a deadline.'));
+  const noTip = await writingPage({ user: { id: 'u1' }, lang: 'en', answer: { ...RESULT, improvements: ['   '] } });
+  noTip.type(LETTER);
+  await noTip.press('Assess my text');
+  assert.equal(noTip.button('Edit my text'), undefined);
 });
 
 test('a text that was not assessed, or not saved to the account, stays on the device', async () => {

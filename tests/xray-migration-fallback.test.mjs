@@ -8,7 +8,7 @@ import { isMissingSchema, logMigrationPending } from '../netlify/functions/_shar
 import { uaClass, cleanSource } from '../netlify/functions/_shared/xraySource.mjs';
 
 const source = readFileSync(new URL('../netlify/functions/analyze-sentence.mjs', import.meta.url), 'utf8')
-  .replace(/^import .*;\n/gm, '').replace('export const handler', 'const handler');
+  .replace(/^import .*;\n/gm, '').replace(/^export /gm, '');
 const event = { httpMethod: 'POST', headers: { 'x-nf-client-connection-ip': '192.0.2.1' },
   body: JSON.stringify({ sentence: 'Guten Tag.', anonymousId: 'browser-anon-123' }) };
 const missingCodes = ['PGRST202', 'PGRST204', 'PGRST205', '42883', '42P01', '42703'];

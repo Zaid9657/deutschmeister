@@ -34,9 +34,9 @@ export default function CourseLibrary({ library, courseSeat, onSelect, primary, 
     : destination + (ar ? '?ui=ar' : '');
   const overview = (ar ? '/ar' : '') + '/courses/' + levelToSlug(level) + '/';
   return (
-    <section className="dm-library learn" dir={ar ? 'rtl' : 'ltr'} aria-labelledby="library-title">
+    <section className="dm-library learn bg-white" dir={ar ? 'rtl' : 'ltr'} aria-labelledby="library-title">
       <div className="top flex-wrap">
-        <h1 className="library-heading" id="library-title">{say('My courses', 'Meine Kurse')}</h1>
+        <h2 className="library-heading" id="library-title">{say('My courses', 'Meine Kurse')}</h2>
         <div className="helper flex-wrap">
           {levels.length > 1 && <label className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-rule bg-paper px-3 text-sm font-bold text-siegel-deep">
             {say('Change course', 'Kurs wechseln')}
@@ -49,18 +49,10 @@ export default function CourseLibrary({ library, courseSeat, onSelect, primary, 
         </div>
       </div>
       <div className="spread">
-        <article className="feature" id="my-course" aria-live="polite" aria-labelledby="next-step">
-          <figure key={level}>
-            <img src={'/art/scenes/' + guide.scene + '-800.webp'} alt={say(guide.alt, pictureDe[level])} />
-            <details className="phrase">
-              <summary title={say('Show English translation', 'Englische Übersetzung zeigen')}><span lang="de" dir="ltr">{guide.say}</span>
-                <span className="sr-only">{say('English translation', 'Englische Übersetzung')}</span><Languages aria-hidden="true" /></summary>
-              <span className="translation" lang={lang === 'de' ? 'en' : undefined}>{guide.en}</span>
-            </details>
-          </figure>
+        <article className="feature !grid !grid-cols-1 !gap-4 sm:!grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] sm:!gap-5" id="my-course" aria-live="polite" aria-labelledby="next-step">
           <div>
-            <p className="meta"><b>{code}</b><em />{say(guide.band, guide.bandDe)}<em />{courseSeat ? say('Free access', 'Freier Zugang') : say('Full course', 'Ganzer Kurs')}</p>
-            <h2 className="course-heading" id="next-step">{edition ? say(guide.title, guide.titleDe) : title}</h2>
+            <p className="meta !mt-0"><b>{code}</b><em />{say(guide.band, guide.bandDe)}<em />{courseSeat ? say('Free access', 'Freier Zugang') : say('Full course', 'Ganzer Kurs')}</p>
+            <h3 className="course-heading !text-3xl xl:!text-4xl" id="next-step">{edition ? say(guide.title, guide.titleDe) : title}</h3>
             <p className="description">{edition ? say(guide.copy, guide.copyDe) : detail}</p>
             <div className="terms">
               <div className="actions">
@@ -82,14 +74,28 @@ export default function CourseLibrary({ library, courseSeat, onSelect, primary, 
                 </a>
               </div>
               {/* Under the button, so a number that arrives after a change of course moves no button. */}
-              {edition && place?.finished && <p data-units-finished={place.finished} className="max-[620px]:!mt-3 text-[0.9375rem] font-bold text-siegel-deep">{say(`${place.finished} of ${place.total} units finished`, `${place.finished} von ${place.total} Einheiten fertig`)}</p>}
+              {edition && place?.finished && <div className="w-full max-[620px]:mt-3">
+                <p id="units-done" data-units-finished={place.finished} className="text-sm font-bold text-siegel-deep">{say(`${place.finished} of ${place.total} units finished`, `${place.finished} von ${place.total} Einheiten fertig`)}</p>
+                <div role="progressbar" aria-labelledby="units-done" aria-valuemin={0} aria-valuenow={place.finished} aria-valuemax={place.total}
+                  className="mt-2 h-2 overflow-hidden rounded-full bg-siegel-wash">
+                  <div className="h-full rounded-full bg-siegel" style={{ width: `${100 * place.finished / place.total}%` }} />
+                </div>
+              </div>}
             </div>
             {guideCard}
-            {edition && outline && <details className="syllabus" key={'chapters-' + level}>
-              <summary>{say(`${outline.lessons.length} chapters · ${outline.units} units`, `${outline.lessons.length} Kapitel · ${outline.units} Einheiten`)}</summary>
-              <ol lang="de" dir="ltr">{outline.lessons.map(name => <li key={name}>{name}</li>)}</ol>
-            </details>}
           </div>
+          <figure key={level} className="self-stretch">
+            <img className="!h-32 sm:absolute sm:inset-0 sm:!h-full" src={'/art/scenes/' + guide.scene + '-800.webp'} alt={say(guide.alt, pictureDe[level])} />
+            <details className="phrase">
+              <summary title={say('Show English translation', 'Englische Übersetzung zeigen')}><span lang="de" dir="ltr">{guide.say}</span>
+                <span className="sr-only">{say('English translation', 'Englische Übersetzung')}</span><Languages aria-hidden="true" /></summary>
+              <span className="translation" lang={lang === 'de' ? 'en' : undefined}>{guide.en}</span>
+            </details>
+          </figure>
+          {edition && outline && <details className="syllabus !mt-0 sm:col-span-2" key={'chapters-' + level}>
+            <summary>{say(`${outline.lessons.length} chapters · ${outline.units} units`, `${outline.lessons.length} Kapitel · ${outline.units} Einheiten`)}</summary>
+            <ol lang="de" dir="ltr">{outline.lessons.map(name => <li key={name}>{name}</li>)}</ol>
+          </details>}
         </article>
       </div>
     </section>

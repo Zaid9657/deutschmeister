@@ -14,6 +14,7 @@ function analysisHarness() {
   const source = page.slice(page.indexOf('  const analyze = async'), page.indexOf('  const handleKeyDown ='));
   assert.ok(source, 'the page analysis handler was not found');
   const bindings = {
+    limitReached: null, sourceEntry: 'typed', lang: 'en',
     sentence: 'Die Mutter gibt dem Kind einen Apfel.',
     analysisInFlight: { current: false },
     setLoading: () => {}, setError: (value) => errors.push(value), setResult: (value) => result.push(value),
@@ -83,14 +84,28 @@ test('X-Ray Learn more resolves the real level and slug from the published gramm
     assert.equal(link.href, `/grammar/${row.sub_level.toLowerCase()}/${row.slug}/`);
   }
   assert.match(page, /import \{ topics as grammarTopics \} from '\.\.\/\.\.\/grammar-content-cache\.json'/);
-  assert.match(page, /grammarTopicLink\(word\.grammarTopic, grammarTopics\)/);
+  assert.match(page, /grammarTopicLink\(word\.grammarTopic, grammarTopics, lang\)/);
   assert.match(page, /\{topic && \(/);
   assert.match(page, /href=\{topic\.href\}/);
 });
 
 test('X-Ray omits nonexistent, unpublished and non-string grammar suggestions', () => {
-  for (const suggestion of ['articles', 'does-not-exist', null, ['dative-case'], {}]) {
+  for (const suggestion of ['__proto__', 'constructor', 'does-not-exist', null, ['dative-case'], {}]) {
     assert.equal(grammarTopicLink(suggestion, topics), null);
   }
   assert.equal(grammarTopicLink('hidden-topic', [{ slug: 'hidden-topic', sub_level: 'A1.1', is_published: false }]), null);
+});
+
+test('all fourteen X-Ray topic identifiers point to published lessons in both reading languages', () => {
+  const api = readFileSync(new URL('../netlify/functions/analyze-sentence.mjs', import.meta.url), 'utf8');
+  const ids = api.match(/slug from this list: \[([^\]]+)\]/)[1].split(', ');
+  assert.equal(new Set(ids).size, 14);
+  for (const id of ids) {
+    const en = grammarTopicLink(id, topics);
+    assert.ok(en && topics.some(t => t.is_published && en.slug === t.slug), id);
+    assert.equal(grammarTopicLink(id, topics, 'ar').href, '/ar' + en.href);
+  }
+  const hidden = topics.map(row => row.slug === 'modal-verbs-intro' ? { ...row, is_published: false } : row);
+  assert.equal(grammarTopicLink('modal-verbs', hidden), null);
+  assert.equal(grammarTopicLink('word-order', topics).href, '/grammar/a1.2/basic-sentence-structure/');
 });

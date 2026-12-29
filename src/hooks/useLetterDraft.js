@@ -15,13 +15,17 @@ import { openDraft, removeDraft, saveDraft } from '../lib/writingDraft.js';
 export default function useLetterDraft({ userId = null, examKey, taskKey, setText, textRef }) {
   const [held, setHeld] = useState(false); // the editor holds a text that is kept on this device
   const [stored, setStored] = useState(true); // false: this browser stores nothing
-  const now = useRef({ held: false, stored: true });
+  const now = useRef({ held: false, stored: true, userId });
   const hold = (next) => { now.current.held = next; setHeld(next); };
 
   useEffect(() => {
     if (!taskKey) return;
     const letter = { owner: userId, examKey, taskKey };
-    const putAway = (!userId || now.current.held) && now.current.stored;
+    // A change of account on the same mounted page must not carry the
+    // previous writer's unsaved text into the next person's editor.
+    const leftAccount = now.current.userId && now.current.userId !== userId;
+    now.current.userId = userId;
+    const putAway = leftAccount || ((!userId || now.current.held) && now.current.stored);
     // Typed and not kept anywhere: never replaced.
     if (!putAway && textRef.current.trim()) { hold(!userId); return; }
     const draft = openDraft(letter);

@@ -99,7 +99,13 @@ test('the Arabic reading keeps the same page, with the localized guide and CTA',
     }
     assert.equal(card.length, 1, name);
     const title = titles[new URL(card[0].props.href).pathname.split('/')[3]];
+    const balance = new Map([
+      ['AI practice left on your account', 'المتبقي من التدريب الذكي في حسابك'],
+      ['Some balances could not be checked.', 'تعذّر التحقق من بعض الأرصدة.'],
+      ['Retry', 'إعادة المحاولة'],
+    ]);
     const expected = wordsOf(english.tree).map(w => {
+      if (balance.has(w.text)) return { ...w, text: balance.get(w.text) };
       if (w.marked !== 'en' || !['', 'Step1Germany', 'Open guide', '↗', title.en].includes(w.text)) return w;
       const text = w.text === title.en ? title.ar : w.text === 'Open guide' ? 'افتح الدليل' : w.text;
       return { ...w, text, marked: 'ar' };

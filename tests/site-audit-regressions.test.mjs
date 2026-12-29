@@ -53,8 +53,8 @@ test('Sentence X-Ray has a programmatic label and enforces its displayed limit',
   assert.match(sentenceXray, /maxLength=\{500\}/);
 });
 
-test('Sentence X-Ray explains that example chips consume the daily allowance', () => {
-  assert.match(sentenceXray, /Trying an example uses one of your daily Sentence X-Ray analyses\./);
+test('Sentence X-Ray distinguishes preparing an example from using a daily analysis', () => {
+  assert.match(sentenceXray, /Choosing an example is free\. Only pressing Analyze or Enter uses one daily analysis\./);
 });
 
 test('the SPA navigation exposes 44px controls and a scrollable mobile menu', () => {

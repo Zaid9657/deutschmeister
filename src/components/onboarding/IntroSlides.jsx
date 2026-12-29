@@ -205,6 +205,10 @@ export default function IntroSlides({ onComplete }) {
                       <Chip tone="label">{track.level}</Chip>
                     </Card>
                   ))}
+                  <p className="mt-2 text-sm font-semibold text-graphite" translate="no">
+                    <bdi dir="ltr">ÖSD</bdi> · {typeof window !== 'undefined' && window.dmReviewLanguage === 'ar' ? 'دورات التحضير قريبًا' :
+                      language?.startsWith('de') ? 'Vorbereitungskurse demnächst' : 'Prep courses coming soon'}
+                  </p>
                   <button
                     onClick={() => chooseExam('none')}
                     className="mt-1 text-sm font-bold text-siegel transition-colors hover:text-siegel-deep"

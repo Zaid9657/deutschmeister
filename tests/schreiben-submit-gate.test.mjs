@@ -62,5 +62,5 @@ test('"Nächste Aufgabe schreiben" opens the next task of the bank, wrapping rou
   assert.equal(nextTaskKey([bank[0]], bank[0].taskKey), bank[0].taskKey);
   assert.match(PAGE, /const writeNext = \(\) => \{\s*setTaskKey\(nextTaskKey\(tasks, activeTask\?\.taskKey\)\);\s*reset\(\);/);
   assert.match(PAGE, /onNext=\{writeNext\}/);
-  assert.match(PAGE, /nextLabel=\{tasks\.length > 1 \? 'Nächste Aufgabe schreiben' : 'Diese Aufgabe noch einmal schreiben'\}/);
+  assert.match(PAGE, /nextLabel=\{tasks\.length > 1\s*\? say\('Next task', 'Nächste Aufgabe schreiben', 'المهمة التالية'\)\s*: say\('Try this task again', 'Diese Aufgabe noch einmal schreiben', 'أعد هذه المهمة'\)\}/);
 });

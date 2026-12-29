@@ -1,0 +1,13 @@
+---
+import { COURSE_PRO_DAYS } from '../data/pricing.js';
+import { PRO_SPEAKING_SESSIONS_PER_MONTH as sessions, PRO_INCLUDED_SESSION_MINUTES as minutes, PRO_WRITING_EVALUATIONS_PER_MONTH as texts, PRO_DAILY_LIMIT as analyses } from '../data/marketing.js';
+---
+<div class="allowance" data-buyer-only>
+  <strong>{COURSE_PRO_DAYS} days of AI Practice · shared per account</strong>
+  <span>{sessions} conversations × {minutes} min and {texts} writing evaluations per month</span>
+  <span>{analyses} Sentence X-Ray analyses per day</span>
+</div>
+<style>
+  .allowance { margin-block: .6rem; padding-inline-start: .8rem; border-inline-start: 3px solid theme('colors.siegel.DEFAULT'); color: theme('colors.siegel.deep'); font-size: .92rem; line-height: 1.45; text-align: start; }
+  .allowance span { display: block; }
+</style>

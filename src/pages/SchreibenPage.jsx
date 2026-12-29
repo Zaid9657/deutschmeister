@@ -11,7 +11,6 @@ import SEO from '../components/SEO';
 import Button from '../components/ui/Button.jsx';
 import Card from '../components/ui/Card.jsx';
 import Chip from '../components/ui/Chip.jsx';
-import SectionHeading from '../components/ui/SectionHeading.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
 import Stat from '../components/ui/Stat.jsx';
 import { examFeedbackOffer, writingOfferMoment } from '../lib/examFeedbackOffer.js';
@@ -25,7 +24,12 @@ import useUiText from '../hooks/useUiText.js';
 import WritingAccountAsk from '../components/WritingAccountAsk.jsx';
 
 const FIELD = 'w-full rounded-clay border border-rule bg-white px-4 py-3 text-base text-ink placeholder:text-graphite focus:border-siegel focus:outline-none';
-const CRITERIA = [['task', 'Aufgabe'], ['structure', 'Aufbau'], ['accuracy', 'Korrektheit'], ['vocabulary', 'Wortschatz']];
+const CRITERIA = [
+  ['task', 'Task', 'Aufgabe', 'تنفيذ المطلوب'],
+  ['structure', 'Structure', 'Aufbau', 'التنظيم'],
+  ['accuracy', 'Accuracy', 'Korrektheit', 'الدقة'],
+  ['vocabulary', 'Vocabulary', 'Wortschatz', 'المفردات'],
+];
 // Each criterion carries an equal share of the server's maximum (derive, never retype).
 const CRITERION_MAX = MAX_WRITING_POINTS / CRITERIA.length;
 
@@ -88,19 +92,28 @@ const SchreibenPage = () => {
   const defaultExamKey = practice?.bank.key || wantedExam;
 
   const [examKey, setExamKey] = useState(defaultExamKey);
-  useEffect(() => setExamKey(defaultExamKey), [defaultExamKey]);
+  useEffect(() => setExamKey(defaultExamKey), [defaultExamKey, examSlug]);
 
   const tasks = writingTasksForExam(examKey);
+  const englishFeedback = lang === 'en' && examKey === 'goethe_a1';
+  const feedbackSpeech = writtenIn(englishFeedback ? 'en' : 'de');
   const wantedTask = searchParams.get('task');
   const wantsRevision = searchParams.get('revise') === '1';
   const [taskKey, setTaskKey] = useState(() => wantedTask);
+  // Returning from a named task to the base route selects its bank's first task.
+  useEffect(() => {
+    if (wantedTask === null) {
+      setTaskKey(null);
+      setLoadedFor(null);
+    }
+  }, [wantedTask, examSlug]);
   // A link to another task while the page is open selects that task.
   useEffect(() => {
     if (!wantedTask) return;
     setTaskKey(wantedTask);
     setResult(null);
     setLoadedFor(null);
-  }, [wantedTask]);
+  }, [wantedTask, examSlug]);
   const activeTask = tasks.find((t) => t.taskKey === taskKey) || tasks[0] || null;
   const feedbackOffer = examFeedbackOffer({
     examKey: activeTask?.examKey,
@@ -115,6 +128,10 @@ const SchreibenPage = () => {
   const [text, setText] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
+  const [revisionTip, setRevisionTip] = useState(null);
+  const firstTip = Array.isArray(result?.improvements)
+    ? result.improvements.find((tip) => typeof tip === 'string' && tip.trim())
+    : null;
   const [errorMsg, setErrorMsg] = useState(null);
   const [errorBody, setErrorBody] = useState(null); // the refusal behind errorMsg, if the server sent one
   const [asking, setAsking] = useState(false); // without an account: the panel under the text
@@ -123,6 +140,20 @@ const SchreibenPage = () => {
 
   const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
   const minWords = submitWordFloor(activeTask);
+
+  const picker = useRef(null);
+  // A route can change during sign-in header retrieval or grading, including
+  // A → B → A. A response belongs to one editor visit, not just a task key.
+  const pending = useRef(null);
+  useEffect(() => {
+    setSubmitting(false);
+    setResult(null);
+    setErrorMsg(null);
+    setErrorBody(null);
+    setRevisionTip(null);
+    if (picker.current) picker.current.open = false;
+    return () => { pending.current = null; };
+  }, [user?.id, examSlug, wantedTask, wantsRevision, examKey, activeTask?.taskKey]);
 
   // The offer for the moment the learner is at (src/lib/examFeedbackOffer.js): after a trial
   // result, when the trial is over (403) or at the trial's limit (429). A refusal is a paywall.
@@ -141,7 +172,8 @@ const SchreibenPage = () => {
   const textRef = useRef(text);
   useEffect(() => { textRef.current = text; }, [text]);
   const draft = useLetterDraft({ userId: user?.id, examKey, taskKey: activeTask?.taskKey, setText, textRef });
-  useEffect(() => { setAsking(false); setCleared(null); }, [examKey, activeTask?.taskKey]);
+  useEffect(() => { setAsking(false); setCleared(null); }, [user?.id, examKey, activeTask?.taskKey]);
+  useEffect(() => { setHistory([]); setLoadedFor(null); }, [user?.id]);
   useEffect(() => {
     if (!user || !revising) return undefined;
     let alive = true;
@@ -184,33 +216,47 @@ const SchreibenPage = () => {
 
   const submit = async () => {
     if (!activeTask || submitting) return;
+    if (pending.current || wordCount < minWords) return;
     // No account: nothing leaves this device. The panel says what the assessment needs.
     if (!user) {
       if (!asking) trackLetterAskShown(activeTask.taskKey);
       setAsking(true);
       return;
     }
+    setRevisionTip(null);
+    const request = {};
+    pending.current = request; // two taps before React paints the disabled button
     setSubmitting(true);
     setErrorMsg(null);
     setErrorBody(null);
     setResult(null);
     try {
+      const headers = await getAuthHeaders();
+      if (pending.current !== request) return;
       const res = await fetch('/.netlify/functions/evaluate-writing', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(await getAuthHeaders()) },
-        body: JSON.stringify({ exam_key: examKey, task_key: activeTask.taskKey, text }),
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify({
+          exam_key: examKey, task_key: activeTask.taskKey, text,
+          ...(englishFeedback ? { feedback_lang: 'en' } : {}),
+        }),
       });
       const data = await res.json();
+      if (pending.current !== request) return;
       if (!res.ok) {
         setErrorBody(data);
         // The alert names the offer the card under it shows (writingOfferMoment).
         const shown = writingOfferMoment({ error: data, offer: feedbackOffer })?.offer;
         setErrorMsg(
           data.error === 'limit_reached'
-            ? `Limit erreicht (${data.used}/${data.limit}). ${data.tier === 'free_trial' ? 'Mit AI Practice bekommen Sie mehr Bewertungen pro Monat.' : 'Nächsten Monat geht es weiter.'}`
+            ? say(`Assessment limit reached (${data.used}/${data.limit}).`,
+              `Limit erreicht (${data.used}/${data.limit}). ${data.tier === 'free_trial' ? 'Mit AI Practice bekommen Sie mehr Bewertungen pro Monat.' : 'Nächsten Monat geht es weiter.'}`,
+              `وصلت إلى حدّ التقييمات (${data.used}/${data.limit}).`)
             : data.error === 'subscription_required'
-              ? `Ihre Testphase ist abgelaufen – weitere Bewertungen gibt es mit „${shown.title}“.`
-              : 'Die Bewertung ist fehlgeschlagen. Bitte versuchen Sie es noch einmal.'
+              ? say(`Your trial has ended. More assessments are available with ${shown.title}.`,
+                `Ihre Testphase ist abgelaufen – weitere Bewertungen gibt es mit „${shown.title}“.`,
+                `انتهت الفترة التجريبية. تتوفر تقييمات إضافية مع ${shown.title}.`)
+              : say('Assessment failed. Please try again.', 'Die Bewertung ist fehlgeschlagen. Bitte versuchen Sie es noch einmal.', 'تعذّر التقييم. حاول مرة أخرى.')
         );
       } else if (data.evaluation_failed) {
         setErrorMsg(data.message);
@@ -220,10 +266,14 @@ const SchreibenPage = () => {
         if (data.saved !== false) draft.forget();
       }
     } catch (e) {
+      if (pending.current !== request) return;
       console.error('evaluate-writing call failed:', e);
-      setErrorMsg('Netzwerkfehler – bitte versuchen Sie es noch einmal.');
+      setErrorMsg(say('Network error. Please try again.', 'Netzwerkfehler – bitte versuchen Sie es noch einmal.', 'تعذّر الاتصال. حاول مرة أخرى.'));
     } finally {
-      setSubmitting(false);
+      if (pending.current === request) {
+        pending.current = null;
+        setSubmitting(false);
+      }
     }
   };
 
@@ -248,6 +298,7 @@ const SchreibenPage = () => {
   // Back from the sign-up with a letter: show the letter, not the top of the page, where it seems to be lost.
   const cameBack = Boolean(user) && draft.held;
   useEffect(() => { if (cameBack) editor.current?.scrollIntoView({ block: 'center' }); }, [cameBack]);
+  useEffect(() => { if (revisionTip) editor.current?.focus(); }, [revisionTip]);
   const started = useRef(new Set()); // the tasks this visitor began on this page view
   const typing = (value) => {
     if (!user && value.trim() && !started.current.has(activeTask.taskKey)) {
@@ -286,14 +337,10 @@ const SchreibenPage = () => {
   return (
     <div className="min-h-screen bg-paper text-ink pt-24 pb-12 px-4">
       <SEO title="Schreibtraining" description="Exam-style German writing with AI feedback." path="/schreiben" noindex />
-      <div className="max-w-2xl mx-auto">
-        <SectionHeading
-          size="page"
-          level={1}
-          eyebrow="Schreibtraining"
-          title="Der Brief, den die Prüfung von Ihnen will"
-          lead="Schreiben Sie die Aufgabe unter echten Bedingungen – die KI bewertet nach den vier dokumentierten Kriterien: Aufgabe, Aufbau, Korrektheit, Wortschatz, mit konkreten Korrekturen."
-        />
+      <div className="max-w-2xl mx-auto" {...speech}>
+        <h1 className="font-display text-3xl text-ink">
+          {say('Writing practice', 'Schreibtraining', 'تدريب الكتابة')}
+        </h1>
 
         {standIn && (
           <Card tone="wash" className="mt-6 p-4 text-start" data-stand-in {...speech}>
@@ -302,80 +349,80 @@ const SchreibenPage = () => {
           </Card>
         )}
 
-        {/* Exam picker */}
-        <Reveal delay={180} className="mt-6">
-          <label className="block sm:max-w-xs">
-            <span className="block text-xs text-graphite mb-1">Prüfung</span>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <label className="flex min-w-0 flex-1 basis-60 items-center gap-2 text-sm font-bold">
+            {say('Exam', 'Prüfung', 'الامتحان')}
             <select
               value={examKey}
+              disabled={submitting}
+              {...writtenIn('de')}
               onChange={(e) => { setExamKey(e.target.value); setTaskKey(null); setResult(null); setLoadedFor(null); }}
-              className={FIELD}
+              className={`${FIELD} min-w-0`}
             >
               {EXAM_TRACKS.filter((t) => WRITING_TASKS.some((w) => w.examKey === t.key)).map((t) => (
                 <option key={t.key} value={t.key}>{t.nameDe}</option>
               ))}
             </select>
           </label>
-        </Reveal>
-
-        {/* Task picker — the cards a learner chooses from, so they press */}
-        {tasks.length > 0 && (
-          <div className="mt-4" role="radiogroup" aria-label="Aufgabe">
-            <span className="block text-xs text-graphite mb-2">Aufgabe</span>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {tasks.map((t, i) => {
-                const selected = activeTask?.taskKey === t.taskKey;
-                return (
-                  <Reveal key={t.taskKey} delay={80 * i}>
+          {tasks.length > 1 && (
+            <details ref={picker} className="w-full sm:w-auto sm:open:w-full">
+              <summary className="cursor-pointer py-3 text-sm font-bold text-siegel">
+                {say('Change task', 'Aufgabe wechseln', 'غيّر المهمة')} ({tasks.length})
+              </summary>
+              <div className="grid max-h-72 gap-2 overflow-y-auto p-1 sm:grid-cols-2" role="radiogroup" aria-label={say('Task', 'Aufgabe', 'المهمة')}>
+                {tasks.map((t) => {
+                  const selected = activeTask?.taskKey === t.taskKey;
+                  return (
                     <Card
+                      key={t.taskKey}
                       interactive
                       as="button"
                       type="button"
                       role="radio"
                       aria-checked={selected}
-                      edge={selected ? 'siegel' : 'paper'}
+                      disabled={submitting}
+                      {...writtenIn('de')}
                       tone={selected ? 'wash' : 'paper'}
-                      className={`w-full h-full p-4 text-left ${selected ? 'border-siegel' : ''}`}
+                      className={`w-full p-3 text-start ${selected ? 'border-siegel' : ''}`}
                       onClick={() => { setTaskKey(t.taskKey); setResult(null); setLoadedFor(null); }}
                     >
                       <span className="block font-bold text-ink">{t.title}</span>
-                      <span className="mt-1 block text-[0.75rem] text-graphite">
-                        {t.register} · {t.minWords}–{t.maxWords} Wörter
-                      </span>
+                      <span className="text-xs text-graphite">{t.register} · {t.minWords}–{t.maxWords} Wörter</span>
                     </Card>
-                  </Reveal>
-                );
-              })}
-            </div>
-          </div>
-        )}
+                  );
+                })}
+              </div>
+            </details>
+          )}
+        </div>
 
         {activeTask && !result && revising && lastLetter !== undefined && (
           lastLetter ? (
-            <Card className="mt-5 p-4" aria-label="Ihre letzte Korrektur">
+            <Card className="mt-5 p-4" aria-label={say('Last feedback', 'Ihre letzte Korrektur', 'آخر تقييم')}>
               <p className="text-[0.75rem] font-extrabold uppercase tracking-[0.025em] text-graphite">
-                Ihre letzte Korrektur · {new Date(lastLetter.created_at).toLocaleDateString('de-DE')} · {lastLetter.total_score}/{lastLetter.max_score}
+                {say('Last feedback', 'Ihre letzte Korrektur', 'آخر تقييم')} · {new Date(lastLetter.created_at).toLocaleDateString(lang)} · {lastLetter.total_score}/{lastLetter.max_score}
               </p>
               {loadedFor === activeTask.taskKey ? (
                 <p className="mt-2 text-sm leading-relaxed text-ink">
-                  Ihr Brief steht unten im Textfeld. Arbeiten Sie die Korrekturen ein und lassen Sie ihn neu bewerten.
+                  {say('Your last text is in the editor. Use the corrections to revise it.', 'Ihr Brief steht unten im Textfeld. Arbeiten Sie die Korrekturen ein.', 'نصّك الأخير في المحرّر. راجعه بالاستعانة بالتصحيحات.')}
                 </p>
               ) : (
                 <p className="mt-2 text-sm leading-relaxed text-ink">
-                  Im Textfeld steht nicht Ihr letzter Brief zu dieser Aufgabe.{' '}
+                  {say('Your current text differs from the last submission.', 'Im Textfeld steht nicht Ihr letzter Brief zu dieser Aufgabe.', 'النص الحالي مختلف عن آخر نص أرسلته لهذه المهمة.')} {' '}
                   <button
                     type="button"
+                    disabled={submitting}
                     onClick={() => { setText(lastLetter.submission_text); setLoadedFor(activeTask.taskKey); }}
                     className="font-bold text-siegel underline underline-offset-2 hover:text-siegel-deep"
                   >
-                    Ihren letzten Brief laden
+                    {say('Load your last text', 'Ihren letzten Brief laden', 'حمّل آخر نص')}
                   </button>
                 </p>
               )}
               {Array.isArray(lastLetter.feedback?.corrections) && lastLetter.feedback.corrections.length > 0 && (
                 <ul className="mt-3 space-y-2">
                   {lastLetter.feedback.corrections.map((c, i) => (
-                    <li key={i} className="text-sm leading-relaxed">
+                    <li key={i} {...writtenIn('de')} className="text-sm leading-relaxed">
                       <span className="text-accent-himbeer-ink line-through">{c.original}</span>
                       {' → '}
                       <span className="text-accent-limette-ink font-bold">{c.corrected}</span>
@@ -394,14 +441,15 @@ const SchreibenPage = () => {
             </Card>
           ) : (
             <Card tone="sunk" className="mt-5 p-4 text-sm text-ink">
-              Zu dieser Aufgabe gibt es noch keinen Entwurf. Schreiben Sie zuerst den Brief und lassen Sie ihn bewerten – überarbeitet wird danach.
+              {say('No previous assessment for this task. Write your first draft below.', 'Noch keine Bewertung für diese Aufgabe. Schreiben Sie unten Ihren ersten Entwurf.', 'لا يوجد تقييم سابق لهذه المهمة. اكتب مسوّدتك الأولى أدناه.')}
             </Card>
           )
         )}
 
         {activeTask && !result && (
           <>
-            <Card tone="sunk" className="mt-5 p-4">
+            <Card tone="wash" className="mt-3 p-4 text-start" {...writtenIn('de')}>
+              <h2 className="mb-2 text-lg font-bold leading-snug">{activeTask.title}</h2>
               <p className="text-sm text-ink leading-relaxed">{activeTask.task}</p>
               <ul className="mt-2 space-y-1">
                 {activeTask.leitpunkte.map((p) => (
@@ -409,7 +457,7 @@ const SchreibenPage = () => {
                 ))}
               </ul>
               <p className="mt-2 text-[0.75rem] text-graphite">
-                Register: {activeTask.register} · {activeTask.minWords}–{activeTask.maxWords} Wörter
+                Register: {activeTask.register}
               </p>
               {activeTask.pointsNote && (
                 <p className="mt-2 text-sm text-graphite leading-relaxed">{activeTask.pointsNote}</p>
@@ -417,13 +465,27 @@ const SchreibenPage = () => {
             </Card>
 
             <div className="mt-4">
+              {revisionTip && (
+                <p className="mb-3 rounded-xl border border-rule bg-white p-3 text-sm">
+                  <strong>{say('Revise this first', 'Zuerst überarbeiten', 'ابدأ بهذا التعديل')}</strong>
+                  <span {...feedbackSpeech} className="mt-1 block">{revisionTip}</span>
+                </p>
+              )}
+              <label htmlFor="writing-text" className="mb-2 flex flex-wrap items-center justify-between gap-1 text-sm">
+                <span className="font-bold">{say('Write in German', 'Schreiben Sie auf Deutsch', 'اكتب بالألمانية')}</span>
+                <span className={inRange ? 'text-accent-limette-ink' : 'text-graphite'}>
+                  {say('Exam target', 'Prüfungsziel', 'الطول المستهدف للامتحان')}{' '}
+                  <bdi {...writtenIn('de')}>{activeTask.minWords}–{activeTask.maxWords}</bdi> {say('words', 'Wörter', 'كلمة')}
+                </span>
+              </label>
               <textarea
+                id="writing-text"
+                readOnly={submitting}
                 ref={editor}
                 value={text}
                 onChange={(e) => typing(e.target.value)}
-                rows={12}
+                rows={6}
                 {...writtenIn('de')} // on the Arabic page too: read from the right, every full stop stood on the wrong side
-                aria-label="Ihr Text"
                 aria-describedby={draft.held ? 'draft-note' : undefined}
                 placeholder="Schreiben Sie Ihren Text hier …"
                 className={`${FIELD} p-4 leading-relaxed`}
@@ -440,6 +502,7 @@ const SchreibenPage = () => {
                   {(text || cleared) && (
                     <button
                       type="button"
+                      disabled={submitting}
                       onClick={text ? clearText : restoreText}
                       className="min-h-11 text-sm font-bold text-siegel underline underline-offset-2 hover:text-siegel-deep"
                     >
@@ -447,6 +510,16 @@ const SchreibenPage = () => {
                     </button>
                   )}
                 </div>
+              )}
+              <p className="mt-2 text-sm leading-relaxed text-graphite">
+                {user
+                  ? say('Each exam assessment uses one writing credit, including a revision. Editing is free.', 'Jede Prüfungsbewertung zählt, auch bei einer Überarbeitung. Das Bearbeiten ist kostenlos.', 'كل تقييم لنص امتحاني يستهلك تقييم كتابة واحدًا، حتى عند إعادة التقييم. تعديل النص مجاني.')
+                  : say('Sign in for feedback. Writing here is free.', 'Für Feedback melden Sie sich an. Das Schreiben ist kostenlos.', 'الكتابة هنا مجانية. سجّل الدخول للحصول على التقييم.')}
+              </p>
+              {wordCount >= minWords && !inRange && (
+                <p className="mt-2 text-sm font-bold text-accent-aprikose-ink">
+                  {say('You can practise now. Your text is outside the exam range.', 'Sie können schon üben. Ihr Text liegt außerhalb der Prüfungsvorgabe.', 'يمكنك طلب تقييم تدريبي الآن. طول النص خارج النطاق المطلوب للامتحان.')}
+                </p>
               )}
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                 <Chip tone={inRange ? 'limette' : 'quiet'} size="md" className="tabular-nums">
@@ -507,13 +580,22 @@ const SchreibenPage = () => {
                   <Stat value={result.total_score} size="lg" />
                   <span className="pb-1 font-display text-xl text-graphite">/ {MAX_WRITING_POINTS}</span>
                 </div>
-                <p className="mt-3 text-sm text-graphite leading-relaxed">{result.feedback}</p>
+                <p {...feedbackSpeech} className="mt-3 text-sm text-graphite leading-relaxed">{result.feedback}</p>
+                {firstTip && (
+                  <div className="mt-4 rounded-xl bg-siegel-wash p-4 text-start">
+                    <p className="font-bold">{say('Revise this first', 'Zuerst überarbeiten', 'ابدأ بهذا التعديل')}</p>
+                    <p {...feedbackSpeech} className="mt-1 text-sm">{firstTip}</p>
+                    <Button className="mt-3" onClick={() => { setRevisionTip(firstTip); setResult(null); }}>
+                      {say('Edit my text', 'Text bearbeiten', 'عدّل نصّي')}
+                    </Button>
+                  </div>
+                )}
                 <p className="mt-3 text-[0.75rem] text-graphite">
-                  Einschätzung nach Prüfungskriterien – keine offizielle Bewertung und keine Vorhersage Ihres Ergebnisses.
+                  {say('Practice score only. This is not an official grade or a prediction.', 'Einschätzung nach Prüfungskriterien – keine offizielle Bewertung und keine Vorhersage Ihres Ergebnisses.', 'هذه نتيجة تدريبية فقط، ولا تتنبأ بدرجة الامتحان الرسمية.')}
                 </p>
                 {result.saved === false && (
                   <p role="status" className="mt-3 rounded-clay border border-accent-aprikose/30 bg-accent-aprikose-wash px-3 py-2 text-sm text-accent-aprikose-ink">
-                    Ihre Bewertung konnte nicht gespeichert werden — notieren Sie sich die Korrekturen.
+                    {say('We could not save your feedback. Copy the corrections now.', 'Ihre Bewertung konnte nicht gespeichert werden — notieren Sie sich die Korrekturen.', 'تعذّر حفظ التقييم. انسخ التصحيحات الآن.')}
                   </p>
                 )}
               </Card>
@@ -522,13 +604,13 @@ const SchreibenPage = () => {
             {/* The four criteria as reference rows with siegel progress */}
             <Reveal delay={90}>
               <Card className="overflow-hidden">
-                {CRITERIA.map(([key, label]) => {
+                {CRITERIA.map(([key, ...labels]) => {
                   const score = result.scores?.[key];
                   const pct = typeof score === 'number' ? Math.max(0, Math.min(100, (score / CRITERION_MAX) * 100)) : 0;
                   return (
                     <div key={key} className="px-5 py-3.5 border-b border-rule last:border-b-0">
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-sm font-bold text-ink">{label}</span>
+                        <span className="text-sm font-bold text-ink">{say(...labels)}</span>
                         <span className="text-[0.8125rem] text-graphite">{score ?? '–'}/{CRITERION_MAX}</span>
                       </div>
                       <div className="h-2 rounded-pill bg-paper-sunk overflow-hidden">
@@ -544,7 +626,7 @@ const SchreibenPage = () => {
                         {result.leitpunkt_check[i]
                           ? <CheckCircle className="w-4 h-4 text-accent-limette-ink mt-0.5 shrink-0" />
                           : <XCircle className="w-4 h-4 text-accent-himbeer-ink mt-0.5 shrink-0" />}
-                        <span className="text-graphite">{p}</span>
+                        <span {...writtenIn('de')} className="text-graphite">{p}</span>
                       </li>
                     ))}
                   </ul>
@@ -557,7 +639,7 @@ const SchreibenPage = () => {
                 <Card className="grid gap-4 p-5 sm:grid-cols-2">
                   {Array.isArray(result.strengths) && result.strengths.length > 0 && (
                     <div>
-                      <p className="text-sm font-bold text-ink mb-2">Das gelingt Ihnen</p>
+                      <p className="text-sm font-bold text-ink mb-2">{say('Strengths', 'Das gelingt Ihnen', 'نقاط القوة')}</p>
                       <ul className="space-y-1">
                         {result.strengths.map((line) => <li key={line} className="text-sm text-graphite">· {line}</li>)}
                       </ul>
@@ -565,7 +647,7 @@ const SchreibenPage = () => {
                   )}
                   {Array.isArray(result.improvements) && result.improvements.length > 0 && (
                     <div>
-                      <p className="text-sm font-bold text-ink mb-2">Daran arbeiten Sie als Nächstes</p>
+                      <p className="text-sm font-bold text-ink mb-2">{say('What to work on next', 'Daran arbeiten Sie als Nächstes', 'ما يمكنك تحسينه')}</p>
                       <ul className="space-y-1">
                         {result.improvements.map((line) => <li key={line} className="text-sm text-graphite">· {line}</li>)}
                       </ul>
@@ -578,10 +660,10 @@ const SchreibenPage = () => {
             {Array.isArray(result.corrections) && result.corrections.length > 0 && (
               <Reveal delay={180}>
                 <Card className="p-5">
-                  <p className="text-sm font-bold text-ink mb-3">Korrekturen</p>
+                  <p className="text-sm font-bold text-ink mb-3">{say('Corrections', 'Korrekturen', 'التصحيحات')}</p>
                   <ul className="space-y-3">
                     {result.corrections.map((c, i) => (
-                      <li key={i} className="text-sm leading-relaxed">
+                      <li key={i} {...writtenIn('de')} className="text-sm leading-relaxed">
                         <span className="text-accent-himbeer-ink line-through">{c.original}</span>
                         {' → '}
                         <span className="text-accent-limette-ink font-bold">{c.corrected}</span>
@@ -595,13 +677,17 @@ const SchreibenPage = () => {
 
             <Reveal delay={270}>
               <CompletionMoment
-                headline="Text bewertet!"
+                headline={say('Text assessed', 'Text bewertet!', 'تمّ تقييم النص')}
                 detail={(
-                  <span className="text-[0.8125rem]">
-                    {`Noch ${Math.max(0, (result.limit ?? 0) - (result.used ?? 0))} Bewertung(en) in Ihrem Kontingent.`}
-                  </span>
+                  Number.isFinite(result.limit) && Number.isFinite(result.used) && (
+                    <span className="text-[0.8125rem]">
+                      {say('Assessments left', 'Verbleibende Bewertungen', 'التقييمات المتبقية')} · {Math.max(0, result.limit - result.used)}
+                    </span>
+                  )
                 )}
-                nextLabel={tasks.length > 1 ? 'Nächste Aufgabe schreiben' : 'Diese Aufgabe noch einmal schreiben'}
+                nextLabel={tasks.length > 1
+                  ? say('Next task', 'Nächste Aufgabe schreiben', 'المهمة التالية')
+                  : say('Try this task again', 'Diese Aufgabe noch einmal schreiben', 'أعد هذه المهمة')}
                 onNext={writeNext}
               />
             </Reveal>
@@ -617,13 +703,13 @@ const SchreibenPage = () => {
         {history.length > 0 && !result && (
           <Reveal className="mt-10">
             <p className="flex items-center gap-2 text-[0.75rem] font-extrabold uppercase tracking-[0.025em] text-graphite">
-              <Sparkles className="w-3.5 h-3.5" /> Ihre letzten Texte
+              <Sparkles className="w-3.5 h-3.5" /> {say('Recent texts', 'Ihre letzten Texte', 'آخر النصوص')}
             </p>
             <ul className="mt-3 space-y-2">
               {history.map((h) => (
                 <Card as="li" key={h.id} className="flex items-center justify-between px-4 py-3 text-sm">
                   <span className="text-graphite">
-                    {new Date(h.created_at).toLocaleDateString('de-DE')} · {h.task_key}
+                    {new Date(h.created_at).toLocaleDateString(lang)} · <bdi>{WRITING_TASKS.find((t) => t.examKey === h.exam_key && t.taskKey === h.task_key)?.title ?? h.task_key}</bdi>
                   </span>
                   <span className="font-bold text-ink">{h.total_score}/{h.max_score}</span>
                 </Card>
@@ -633,7 +719,11 @@ const SchreibenPage = () => {
         )}
 
         <p className="mt-10 text-[0.75rem] leading-relaxed text-graphite">
-          {MOCK_DISCLAIMER_DE}
+          {say(
+            'Independent practice material. DeutschMeister is not affiliated with the providers of telc, Goethe-Zertifikat or DTZ. Scores are estimates based on public criteria, not official grades.',
+            MOCK_DISCLAIMER_DE,
+            'مواد تدريبية مستقلة. لا تنتمي DeutschMeister إلى الجهات المقدّمة لامتحانات telc أو Goethe-Zertifikat أو DTZ. النتائج تقديرية وفق المعايير المعلنة وليست درجات رسمية.',
+          )}
         </p>
       </div>
     </div>
