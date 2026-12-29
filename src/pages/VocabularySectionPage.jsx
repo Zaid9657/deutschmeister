@@ -179,10 +179,13 @@ const VocabularySectionPage = () => {
   const totalWords = Object.values(wordCounts).reduce((sum, count) => sum + count, 0);
 
   // Calculate completed words for a level (from progress tracking)
-  // Learned word ids live in progress[level].vocabulary. This returned a hard 0,
-  // so every progress bar on the page sat at 0% no matter how much was learned.
   const getCompletedCount = (level) => progress?.[level]?.vocabulary?.length ?? 0;
 
+  // Count only the levels this visitor can actually open, even if the
+  // public metadata includes counts for locked courses.
+  const accessible = levels.filter(level => isLevelFree(level) || (user && hasLevelAccess(level)));
+  const availableWords = accessible.length === levels.length ? totalWords
+    : accessible.reduce((sum, level) => sum + (wordCounts[level] || 0), 0);
 
   return (
     <>
@@ -208,7 +211,7 @@ const VocabularySectionPage = () => {
             <p role="status" className="mt-2 text-sm font-bold">
               {countsLoading ? say('Loading word counts…', 'Wortzahlen werden geladen…', 'جارٍ حساب عدد الكلمات…') : failedLevels.length > 0
                 ? say('Some word counts are unavailable.', 'Einige Wortzahlen fehlen.', 'تعذّر تحميل عدد الكلمات لبعض المستويات.')
-                : say(`${totalWords} words across ${levels.length} levels`, `${totalWords} Wörter in ${levels.length} Stufen`, `${totalWords} كلمة في ${levels.length} مستويات`)}
+                : say(`${availableWords} words available to you`, `${availableWords} verfügbare Wörter`, `${availableWords} كلمة متاحة لك`)}
             </p>
             {failedLevels.length > 0 && (
               <Button variant="secondary" size="sm" className="mt-2" onClick={retryCounts}>{say('Retry word counts', 'Erneut laden', 'إعادة المحاولة')}</Button>
