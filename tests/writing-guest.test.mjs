@@ -269,13 +269,15 @@ test('the active German task and word target are visible before grading in both 
   for (const lang of ['ar', 'en']) {
     const p = await writingPage({ user: { id: 'u1' }, lang, slug: 'start-deutsch-1', answer: RESULT });
     assert.ok(p.one('details'));
+    assert.ok(p.screen().includes(lang === 'ar' ? 'كل حقل في سطر' : 'one field per line'));
     assert.equal(p.one('textarea').props.dir, 'ltr');
     assert.equal(p.one('textarea').props.lang, 'de');
     assert.ok(p.screen().includes(lang === 'ar' ? 'الطول المستهدف' : 'Exam target'));
     assert.ok(p.screen().includes(lang === 'ar' ? 'كل تقييم لنص امتحاني' : 'Each exam assessment'));
     p.type('Name:Keller Vorname:Anna Geburtsdatum:03.05.1991 Adresse:Gartenstraße 5, 50667 Köln Land:Österreich');
     await p.press(lang === 'ar' ? 'طلب التقييم' : 'Assess my text');
-    assert.equal(p.requests[0][1].feedback_lang, lang === 'en' ? 'en' : undefined);
+    assert.equal(p.requests[0][1].feedback_lang, lang);
+    assert.ok(p.one('CompletionMoment'));
   }
 });
 

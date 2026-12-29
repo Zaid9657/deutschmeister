@@ -286,7 +286,7 @@ export function tierUsage(windowCount, courseRows, taskKey, since = null) {
 }
 
 // The feedback language a learner may ask for (the lesson chrome's language). Anything else is German.
-export const FEEDBACK_LANGS = new Set(['de', 'en']);
+export const FEEDBACK_LANGS = new Set(['de', 'en', 'ar']);
 
 export function buildWritingPrompt(task, submission, feedbackLang = 'de') {
   const leitpunkte = task.leitpunkte.map((p, i) => `${i + 1}. ${p}`).join('\n');
@@ -307,9 +307,11 @@ export function buildWritingPrompt(task, submission, feedbackLang = 'de') {
   // same output shape — only the feedback wording is constrained.
   // An A0 learner using the English interface could not read German feedback about their own text
   // (Codex learner-value review): they may ask for English. German examples and corrections stay German.
-  const english = feedbackLang === 'en' && FEEDBACK_LANGS.has(feedbackLang);
-  const levelLine = english && task.examKey === 'goethe_a1'
-    ? '\n\nWICHTIG: Der Schüler ist auf Niveau A1 und liest die Oberfläche auf Englisch. Schreib "feedback", "strengths", "improvements" und jede "note" in short, simple English (höchstens 60 Wörter, kurze Sätze, kein Fachjargon); "original" und "corrected" bleiben Deutsch. Die Bewertungskriterien bleiben unverändert.'
+  const language = ({ en: 'Englisch', ar: 'Arabisch' })[FEEDBACK_LANGS.has(feedbackLang) ? feedbackLang : 'de'] || 'Deutsch';
+  const levelLine = language !== 'Deutsch'
+    ? '\n\nWICHTIG: Schreib "feedback", "strengths", "improvements" und jede "note" '
+      + (language === 'Arabisch' ? 'auf einfachem Hocharabisch' : 'in short, simple English')
+      + ' (höchstens 60 Wörter, kurze Sätze, kein Fachjargon). "original" und "corrected" bleiben Deutsch. Die Bewertungskriterien bleiben unverändert.'
     : task.examKey === 'goethe_a1'
       ? '\n\nWICHTIG: Der Schüler ist auf Niveau A1. Schreib das Feedback in kurzem, einfachem Deutsch (höchstens 60 Wörter, kurze Sätze, kein Fachjargon). Die Bewertungskriterien bleiben unverändert.'
       : '';
@@ -336,7 +338,7 @@ Antworte NUR mit einem JSON-Objekt in diesem Format (keine Erklärung davor oder
 {
   "scores": { "task": <0-5>, "structure": <0-5>, "accuracy": <0-5>, "vocabulary": <0-5> },
   "total_score": <0-${MAX_WRITING_POINTS}>,
-  "feedback": "<3-4 Sätze Feedback auf Deutsch: was gut war, was fehlt>",
+  "feedback": "<3-4 Sätze Feedback auf ${language}: was gut war, was fehlt>",
   "leitpunkt_check": [${leitpunktCheckSlots}],
   "corrections": [
     { "original": "<fehlerhafte Stelle aus dem Text>", "corrected": "<korrigierte Version>", "note": "<kurze Erklärung>" }

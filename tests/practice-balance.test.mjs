@@ -84,3 +84,16 @@ test('all exam goals take priority over the dashboard level, including the discl
     assert.equal(write.props.to, '/schreiben/' + track.slug);
   }
 });
+
+test('writing feedback uses the requested language and keeps corrections in German', async () => {
+  const { buildWritingPrompt } = await import('../netlify/functions/evaluate-writing.mjs');
+  const { WRITING_TASKS } = await import('../src/data/writingTasks.js');
+  for (const task of WRITING_TASKS.filter(task => !task.course)) {
+    for (const [lang, label] of [['ar', 'Arabisch'], ['en', 'Englisch']]) {
+      const prompt = buildWritingPrompt(task, 'Guten Tag!', lang);
+      assert.ok(prompt.includes('Feedback auf ' + label));
+      assert.ok(prompt.includes('"original" und "corrected" bleiben Deutsch'));
+    }
+    assert.match(buildWritingPrompt(task, 'Guten Tag!', 'invalid'), /Feedback auf Deutsch/);
+  }
+});
