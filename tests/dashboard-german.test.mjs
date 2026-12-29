@@ -4,6 +4,7 @@
 // without its German fails by itself.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { titles } from '../src/data/guideTitles.js';
 import { STATES, startPage, wordsOf, clickThrough } from './helpers/startPage.mjs';
 import { EXAM_TRACKS } from '../src/data/examTracks.js';
 import { productInfo } from '../src/data/pricing.js';
@@ -39,15 +40,22 @@ function problems(german, english) {
   });
 }
 /** Every address and what the page passes along with it, in order. */
-const addresses = (page) => page.nodes((n) => n.props?.to || n.props?.href)
-  .map(({ props: { to, href, state } }) => JSON.stringify([to || href, state || null]));
+// A guide stays at the same topic, with only its public language prefix translated.
+const addresses = (page, lang) => page.nodes((n) => n.props?.to || n.props?.href)
+  .map(({ props: { to, href, state } }) => {
+    if (href?.startsWith('https://step1germany.com/')) {
+      assert.ok(href.startsWith('https://step1germany.com/' + lang + '/articles/'), href);
+      href = href.replace('/' + lang + '/articles/', '/en/articles/');
+    }
+    return JSON.stringify([to || href, state || null]);
+  });
 
 for (const [name, state] of Object.entries(STATES)) {
   test(`start page in German: ${name}`, async () => {
     const german = await startPage(state, 'de');
     const english = await startPage(state, 'en');
     assert.deepEqual(problems(wordsOf(german.tree), wordsOf(english.tree)), []);
-    assert.deepEqual(addresses(german), addresses(english), 'the language changes no address and no step');
+    assert.deepEqual(addresses(german, 'de'), addresses(english, 'en'), 'the language changes no address and no step');
     // English stands in the German page only behind "Englische Übersetzung".
     const shown = german.nodes((n) => n.type !== 'details' && [n.props?.children].flat(Infinity).some((child) => child?.props?.lang === 'en'));
     assert.deepEqual(shown.map((n) => german.text(n)), []);
@@ -78,10 +86,25 @@ test('everything that opens on the start page is German too: exercise, exam date
   assert.equal(steps, english.size + 2, 'the translation is opened once on each level');
 });
 
-test('the Arabic reading still gets the English page, text for text', async () => {
+test('the Arabic reading keeps the same page, with the localized guide and CTA', async () => {
   for (const [name, state] of Object.entries(STATES)) {
     const [arabic, english] = await Promise.all(['ar', 'en'].map((lang) => startPage(state, lang)));
-    assert.deepEqual(wordsOf(arabic.tree), wordsOf(english.tree), name);
+    const partner = page => addresses(page, page === arabic ? 'ar' : 'en').filter(row => row.includes('https://step1germany.com/'));
+    assert.deepEqual(partner(arabic), partner(english), name);
+    const card = english.nodes(n => n.props?.href?.startsWith('https://step1germany.com/en/articles/'));
+    if (!card.length) {
+      // The loading and verification fallback has no primary action or guide.
+      assert.deepEqual(wordsOf(arabic.tree), wordsOf(english.tree), name);
+      continue;
+    }
+    assert.equal(card.length, 1, name);
+    const title = titles[new URL(card[0].props.href).pathname.split('/')[3]];
+    const expected = wordsOf(english.tree).map(w => {
+      if (w.marked !== 'en' || !['', 'Step1Germany', 'Open guide', '↗', title.en].includes(w.text)) return w;
+      const text = w.text === title.en ? title.ar : w.text === 'Open guide' ? 'افتح الدليل' : w.text;
+      return { ...w, text, marked: 'ar' };
+    });
+    assert.deepEqual(wordsOf(arabic.tree), expected, name);
   }
 });
 

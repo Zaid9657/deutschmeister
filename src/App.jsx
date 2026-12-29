@@ -69,6 +69,7 @@ const A21PhasePage = lazy(() => import('./pages/A21PhasePage'));
 const A22PhasePage = lazy(() => import('./pages/A22PhasePage'));
 const CourseHomePage = lazy(() => import('./pages/CourseHomePage'));
 const CourseLessonPage = lazy(() => import('./pages/CourseLessonPage'));
+const GuidePracticePage = lazy(() => import('./pages/GuidePracticePage.jsx'));
 const LessonPlayerPage = lazy(() => import('./pages/lesson/LessonPlayerPage'));
 const CheckpointPage = lazy(() => import('./pages/lesson/CheckpointPage'));
 const ReviewPage = lazy(() => import('./pages/lesson/ReviewPage'));
@@ -169,6 +170,7 @@ function Shell() {
                         link a full page load — two homepages, one of them dead. On the
                         Vite dev server "/" now falls through to NotFoundPage; open
                         astro-site to work on the real homepage. */}
+                    <Route path="/germany-practice" element={<GuidePracticePage />} />
                     <Route path="/intro" element={<IntroPage />} />
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/signup" element={<SignupPage />} />

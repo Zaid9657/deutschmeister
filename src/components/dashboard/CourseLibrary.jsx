@@ -20,7 +20,7 @@ const pictureDe = {
   'b2.2': 'Zwei Frauen und ein Mann besprechen einen Plan',
 };
 
-export default function CourseLibrary({ library, courseSeat, onSelect, primary, onOpen, title, detail, secondary, place }) {
+export default function CourseLibrary({ library, courseSeat, onSelect, primary, onOpen, title, detail, secondary, place, guideCard }) {
   const { lang, say } = useUiText();
   const { level, levels, edition } = library;
   const guide = courseGuide[level];
@@ -84,6 +84,7 @@ export default function CourseLibrary({ library, courseSeat, onSelect, primary, 
               {/* Under the button, so a number that arrives after a change of course moves no button. */}
               {edition && place?.finished && <p data-units-finished={place.finished} className="max-[620px]:!mt-3 text-[0.9375rem] font-bold text-siegel-deep">{say(`${place.finished} of ${place.total} units finished`, `${place.finished} von ${place.total} Einheiten fertig`)}</p>}
             </div>
+            {guideCard}
             {edition && outline && <details className="syllabus" key={'chapters-' + level}>
               <summary>{say(`${outline.lessons.length} chapters · ${outline.units} units`, `${outline.lessons.length} Kapitel · ${outline.units} Einheiten`)}</summary>
               <ol lang="de" dir="ltr">{outline.lessons.map(name => <li key={name}>{name}</li>)}</ol>

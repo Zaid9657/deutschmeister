@@ -1,5 +1,6 @@
 import Logo from '../components/Logo.jsx';
 import { editionUnit, editionSkill, editionSkills } from '../lib/course/editionSkills.js';
+import GuideCard from '../components/GuideCard.jsx';
 import PlayerGuide from '../components/course/PlayerGuide.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
@@ -95,7 +96,10 @@ function Player({ level, part }) {
         : say('Opening the lesson…', 'Die Lektion wird geöffnet…', 'جارٍ فتح الدرس…')}
       {status === 'failed' && <a className="block p-3 font-bold text-siegel" href={firstPartHref(level)}>{say('Try again', 'Noch einmal versuchen', 'حاول مرة أخرى')}</a>}
     </div>}
-    {over && !status && <FirstPartOver level={level} part={part} lang={frameLang} say={frame} />}
+    {over && !status && <>
+      <FirstPartOver level={level} part={part} lang={frameLang} say={frame} />
+      <GuideCard level={level} nr={1} lang={frameLang} />
+    </>}
     <div className="ed-layout" dir={frameLang === 'ar' ? 'rtl' : 'ltr'}>
       {!status && !over && <PlayerGuide unit={unit} skill={skills[unit.run]} host={node} level={level} language={frameLang} onLanguage={setReading} />}
       <div ref={node} hidden={!!status || over} dir="ltr" lang={lessonLang} data-course-player="" />

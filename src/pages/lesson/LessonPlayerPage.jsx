@@ -39,6 +39,7 @@ import WordOrderItem from '../../components/lesson/WordOrderItem.jsx';
 import ListenSelectItem from '../../components/lesson/ListenSelectItem.jsx';
 import SpeakingStage from '../../components/lesson/SpeakingStage.jsx';
 import WritingStage from '../../components/lesson/WritingStage.jsx';
+import GuideCard from '../../components/GuideCard.jsx';
 import RecapStage from '../../components/lesson/RecapStage.jsx';
 import { FeedbackArabicHelp } from '../../components/lesson/ArabicHelp.jsx';
 import IntroStage from '../../components/lesson/IntroStage.jsx';
@@ -742,6 +743,7 @@ function LessonStages({ initialKey, curriculum, lektion, pool, preview, resumed:
       // No Back: the run is finished, saved and cleared. Back used to start the final check again at
       // its first turn (a writing task at an empty text), and a refresh there lost the Lektion.
       body = (
+        <>
         <RecapStage
           checkShown={checkShown}
           stage={stage}
@@ -763,6 +765,9 @@ function LessonStages({ initialKey, curriculum, lektion, pool, preview, resumed:
             navigate(nextTarget.to);
           }}
         />
+        <GuideCard level={curriculum.level} nr={lektion.nr}
+          lang={typeof window !== 'undefined' && window.dmReviewLanguage === 'ar' ? 'ar' : lang} />
+        </>
       );
       break;
     default:
