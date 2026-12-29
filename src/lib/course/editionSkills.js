@@ -21,6 +21,15 @@ export function editionUnit(level, hash) {
   };
 }
 
+// A1 in the combined player opens a chapter, not a lettered edition unit.
+// Expose the practice controls without reading any other lesson's stored run.
+export function editionPracticeTarget(level, hash) {
+  const unit = editionUnit(level, hash);
+  if (unit || level) return unit;
+  const match = /^#\/learn\/a1([12])\/(0[1-9]|1[0-2])\/play(?:\?[^#]*)?$/.exec(hash);
+  return match ? { level: 'a1.' + match[1], chapter: match[2] } : null;
+}
+
 export function editionSkill(value, now = Date.now()) {
   if (typeof value !== 'string') return null;
   try {

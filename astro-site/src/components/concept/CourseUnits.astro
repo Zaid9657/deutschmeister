@@ -1,0 +1,35 @@
+---
+// The guided lessons have their own checkpoints. The edition courses group
+// chapters in threes. Render both with the same hierarchy and German titles.
+const { outline, about, syllabus } = Astro.props;
+const groups = outline
+  ? about.goals.map((_, index) => {
+      const start = index * 3;
+      return {
+        label: `Chapters ${start + 1}–${start + 3} · Checkpoint ${index + 1}`,
+        items: outline.lessons.slice(start, start + 3).map((german, i) => ({
+          number: start + i + 1, title: about.chapters[start + i], german,
+          note: about.fresh?.[start + i + 1],
+        })),
+      };
+    })
+  : syllabus.units.map(({ lessons, checkpoint }) => ({
+      label: `Lessons ${lessons[0].nr}–${lessons.at(-1).nr} · checkpoint ${checkpoint.nr}`,
+      items: lessons.map(({ nr, titleEn, title }) => ({ number: nr, title: titleEn, german: title })),
+    }));
+---
+<div class="course-parts">
+  {groups.map(({ label, items }) => (
+    <article>
+      <h3>{label}</h3>
+      <ol start={items[0].number}>
+        {items.map(({ number, title, german, note }) => (
+          <li>
+            <b aria-hidden="true">{number}</b>
+            <div><strong>{title}</strong><span lang="de" dir="ltr" translate="no">{german}</span>{note && <span class="fresh">{note}</span>}</div>
+          </li>
+        ))}
+      </ol>
+    </article>
+  ))}
+</div>

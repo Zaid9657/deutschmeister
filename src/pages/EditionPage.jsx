@@ -1,4 +1,4 @@
-import { editionUnit, editionSkill, editionSkills } from '../lib/course/editionSkills.js';
+import { editionPracticeTarget, editionSkill, editionSkills } from '../lib/course/editionSkills.js';
 import { dashboardForCourse } from '../lib/course/anaScene.js';
 import EditionDesk from '../components/course/EditionDesk.jsx';
 import PlayerGuide from '../components/course/PlayerGuide.jsx';
@@ -189,7 +189,7 @@ function Player({ id, level, email, onLogin }) {
       document.removeEventListener('visibilitychange', resume);
     };
   }, [id, level]);
-  const unit = editionUnit(level, hash || '#' + places.recent);
+  const unit = editionPracticeTarget(level, hash || '#' + places.recent);
   const refused = status === 'refused' && !loading;
   // The server refuses, although this account holds the course: never tell a buyer that there is none.
   const holds = refused && Boolean(level) && billingVerified !== false && hasFullCourse(level);
@@ -206,7 +206,7 @@ function Player({ id, level, email, onLogin }) {
     {/* The lesson is written from left to right and brings its own Arabic help. data-course-player keeps the
         Arabic word list of the website out of it (astro-site/arabic.js). */}
     <div className="ed-layout" dir={frameLang === 'ar' ? 'rtl' : 'ltr'}>
-      {!status && <PlayerGuide unit={unit} skill={unit && skills[unit.run]} host={node} level={level} language={frameLang} onLanguage={setReading} />}
+      {!status && <PlayerGuide unit={unit} skill={unit?.run ? skills[unit.run] : null} host={node} level={level} language={frameLang} onLanguage={setReading} />}
       <div ref={node} hidden={!!status} dir="ltr" lang={lessonLang} data-course-player="" />
     </div>
   </div>;

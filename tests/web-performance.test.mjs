@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import viteConfig from '../vite.config.js';
-import { bremen, fontFaces, fontFacesItalic, fontPreloads, signFontFaces, signFontPreloads, tailwindFontFamily, tailwindSignFont } from '../src/data/design-tokens.js';
+import { bremen, font, fontFaces, fontFacesItalic, fontPreloads, signFontFaces, signFontPreloads, tailwindFontFamily, tailwindSignFont } from '../src/data/design-tokens.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const root = new URL('..', import.meta.url).pathname;
@@ -114,12 +114,11 @@ test('both heads preload exactly the token fontPreloads, and nothing points at G
     if (file === join(pagesDir, 'index.astro')) {
       assert.match(src, /import \{ bremen \} from '\.\.\/data\/design-tokens\.js'/);
       assert.match(src, /preloads=\{bremen\.preload\}/);
-      const css = read('astro-site/src/styles/bremen.css');
-      assert.deepEqual(bremen.preload, [...css.matchAll(/url\('([^']+\.woff2)'\)/g)].map(m => m[1]));
-      assert.equal(bremen.preload.length, 2);
-      for (const href of bremen.preload) {
-        assert.match(href, /^\/bremen\/fonts\/[\w-]+\.woff2$/);
-        assert.equal(readFileSync(join(root, 'public', href)).subarray(0, 4).toString(), 'wOF2');
+      assert.deepEqual(bremen.preload, fontPreloads);
+      assert.equal(bremen.font, font.body);
+      assert.equal(bremen.latin, font.body);
+      for (const file of ['bremen.css', 'discovery.css']) {
+        assert.doesNotMatch(read('astro-site/src/styles/' + file), /@font-face|\.woff2/);
       }
       continue;
     }

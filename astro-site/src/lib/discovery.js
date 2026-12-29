@@ -253,12 +253,11 @@ function example(root) {
   const hero=root.closest('.c4-level-hero')
   const offer=hero?.querySelector('[data-buy-start]')
   if(sale.includes(level))courseSignal('viewed',level)
-  pairOption(offer,level)
+  // A bundle is an alternative to this purchase, not a second price inside its card.
+  pairOption(hero,level)
   if (offer?.querySelector('button[data-course-variant]')) {
     explainLaunch(offer.querySelector('[data-course-price-display]'), offer.querySelector('.c4-tax-note[data-buyer-only]'), level, ar)
   }
-  const more=hero?.querySelector('.c4-level-copy .course-facts')
-  if(more)hero.querySelector('.c4-level-price')?.append(more)
   const sibling=hero?.querySelector(':scope > img')
   if(sibling)sibling.hidden=true
 }
@@ -366,13 +365,13 @@ function showPrices(root) {
         element('p',{},t('سعر الإطلاق لغاية ','Launch price until '),today(end),t(' بتوقيت برلين. السعر المخطط من ',' Berlin time. Planned from '),today(end+1000),' · ',ltr(cash(planned))))
     }
     const save=element('div',{'data-save-choice':selected})
-    const link=nav(t('شوف الدورة','Explore the course'),courseLink(selected,key),'primary')
+    const link=nav(t('تفاصيل الدورة','Course details'),courseLink(selected,key))
     summary.replaceChildren(box('tag',ltr(selected.toUpperCase()),' · '+scenes[key][ar?2:3]),heading(exercises[key][ar?4:5]),
       price,text,element('p',{},t('الدورة بتضلّ إلك. التدريب بالذكاء الاصطناعي بحدود مدفوعة لـ '+days+' يوم، بعدها بترجع للحدود المجانية.','Keep the course. AI Practice uses paid limits for '+days+' days, then returns to free limits.')),
-      box('flex',link,nav(t('قارن كل المستويات','Compare all courses'),'#all-offers')),save)
+      box('flex',nav(t('قارن أسعار الدورات','Compare prices'),'#all-offers','primary'),link),save)
     pairOption(summary,selected)
     offer.replaceChildren(box('feature',img,box('quote',say(lessonExample(key).question),say(lessonExample(key).reply))),summary)
-    for(const button of controls.children)button.setAttribute('aria-pressed',String(button.dataset.level===selected))
+    for(const button of controls.querySelectorAll('button[data-level]'))button.setAttribute('aria-pressed',String(button.dataset.level===selected))
     caption.textContent=selected.toUpperCase()+' · '+cash(cost)
     updateSaved()
   }
@@ -386,7 +385,10 @@ function showPrices(root) {
     controls.append(button)
   }
   const ladder=document.querySelector('[data-course-comparison]')
-  if(ladder)ladder.id='all-offers'
+  if(ladder) {
+    ladder.id='all-offers'
+    controls.prepend(nav(t('كل الأسعار','All prices'),'#all-offers','chip'))
+  }
   root.append(controls,offer,caption)
   render()
   centerCurrent(controls)

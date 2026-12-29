@@ -56,7 +56,7 @@ export default function EditionSkills({ host, language, unit, scene, current, co
     <div className="ed-skill-content">
       <div className="ed-unit">
         <bdi>{unit.level.toUpperCase()}</bdi>
-        <strong>{say('Unit','Einheit','الوحدة')} <bdi>{unit.chapter + unit.unit.toUpperCase()}</bdi></strong>
+        <strong>{unit.unit ? say('Unit','Einheit','الوحدة') : say('Lesson','Lektion','الدرس')} <bdi>{unit.chapter + (unit.unit?.toUpperCase() || '')}</bdi></strong>
         {heading && <span lang="de" dir="ltr">{heading}</span>}
       </div>
       <nav aria-label={say('Practice by skill', 'Üben nach Fertigkeit', 'تدريب حسب المهارة')}>
