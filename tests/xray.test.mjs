@@ -116,9 +116,11 @@ test('crawlers and headless renderers are recognised; real browsers are not', ()
   assert.equal(uaClass(undefined), 'none');
 });
 
-test('the ?s= auto-analysis never runs for a crawler, and is labelled as link traffic', () => {
-  assert.match(page, /if \(prefill\?\.trim\(\) && !isLikelyCrawler\(\)\) analyze\(prefill\.trim\(\), 'link'\)/);
-  assert.match(page, /analyze\(ex, 'example'\)/);
+test('prefilled links and examples require explicit submission, including for ordinary browsers', () => {
+  assert.doesNotMatch(page, /analyze\((?:prefill|ex)|useEffect\(/);
+  assert.match(page, /!embedded && prefill\.trim\(\) \? 'link' : 'typed'/);
+  assert.match(page, /prepare\(ex, 'example'\)/);
+  assert.match(page, /onClick=\{analyze\}/);
 });
 
 test('robots.txt keeps rendering crawlers off the paid endpoint', () => {
@@ -183,7 +185,7 @@ async function callFunction({ ua, body }) {
       return { ok: true, json: async () => ({ content: [{ type: 'text', text: '{"words":[],"insight":null,"fullTranslation":"x"}' }] }) };
     },
   });
-  const source = read('netlify/functions/analyze-sentence.mjs').replace(/^import .*;\n/gm, '').replace('export const handler', 'const handler');
+  const source = read('netlify/functions/analyze-sentence.mjs').replace(/^import .*;\n/gm, '').replace(/^export /gm, '');
   const handler = vm.runInContext(`${source}\nhandler;`, context);
   const res = await handler({
     httpMethod: 'POST',
@@ -263,7 +265,7 @@ function meteredDay(providers, { throwOnLog = false } = {}) {
     },
     fetch: async () => providers[Math.min(calls++, providers.length - 1)](),
   });
-  const source = read('netlify/functions/analyze-sentence.mjs').replace(/^import .*;\n/gm, '').replace('export const handler', 'const handler');
+  const source = read('netlify/functions/analyze-sentence.mjs').replace(/^import .*;\n/gm, '').replace(/^export /gm, '');
   const handler = vm.runInContext(`${source}\nhandler;`, context);
   const request = () => handler({
     httpMethod: 'POST',

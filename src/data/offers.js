@@ -21,7 +21,7 @@ import {
   COURSES as EXAM_COURSES, eur, productKeyForLevel, currentPrice, coursePriceLine,
 } from './pricing.js';
 import {
-  LEVELS, LEVEL_COUNT, PRO_DAILY_LIMIT, PRO_WRITING_EVALUATIONS_PER_MONTH,
+  LEVELS, LEVEL_COUNT, PRO_DAILY_LIMIT, PRO_SPEAKING_SESSIONS_PER_MONTH, PRO_INCLUDED_SESSION_MINUTES, PRO_WRITING_EVALUATIONS_PER_MONTH,
   ANON_DAILY_LIMIT, FREE_DAILY_LIMIT, FREE_LESSON_LABEL, PLACEMENT_TEST_MINUTES,
 } from './marketing.js';
 import { outlines } from './courseOutlines.js';
@@ -237,7 +237,7 @@ export const OFFER_FAQ = [
   },
   {
     q: 'How much AI Practice do I get?',
-    a: `AI Practice has limits so that it stays fast. During the ${COURSE_PRO_DAYS} days included with a course you get AI speaking practice, ${PRO_WRITING_EVALUATIONS_PER_MONTH} writing feedbacks a month and ${PRO_DAILY_LIMIT} Sentence X-Ray analyses a day.`,
+    a: `Each course includes ${COURSE_PRO_DAYS} days of AI Practice. Your account shares ${PRO_SPEAKING_SESSIONS_PER_MONTH} speaking sessions of ${PRO_INCLUDED_SESSION_MINUTES} minutes and ${PRO_WRITING_EVALUATIONS_PER_MONTH} writing evaluations per calendar month, plus ${PRO_DAILY_LIMIT} Sentence X-Ray analyses per day. Longer conversations use separate wallet credit.`,
   },
   {
     q: 'I’m nervous about speaking.',

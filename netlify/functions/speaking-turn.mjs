@@ -18,6 +18,41 @@ import { reserveTurn, settleTurn } from './_shared/speakingCloseout.mjs';
 // applies to a clip, checked on the decoded size before the STT provider is called.
 const MAX_AUDIO_BYTES = 1_500_000;
 
+// The provider already requests German. Catch high-confidence language drift
+// before a bad transcript becomes evidence for the next turn or the assessment.
+// Never judge an accent, a surname or a lone non-German character.
+const turkishCues = new Set([
+  'merhaba', 'benim', 'adim', 'ben', 'bir', 'cok', 'iyi', 'gunaydin', 'tesekkur', 'ederim',
+  'tesekkurler', 'nasilsin', 'nasilsiniz', 'almak', 'istiyorum', 'nerede', 'lutfen', 'evet',
+  'hayir', 'yasiyorum', 'geliyorum', 'konusuyorum', 'ogreniyorum', 'almanca', 'saat', 'kac',
+  'bugun', 'nasil', 'misiniz', 'degil', 'anlamiyorum', 'bilmiyorum', 'ediyorum', 'yil',
+]);
+
+class UncertainGerman extends Error {}
+
+function likelyLanguageDrift(text) {
+  const words = typeof text === 'string' && text.normalize('NFC').match(/\p{L}+/gu);
+  if (!words?.length) return false;
+  // Allow a proper name or quoted expression within a German sentence.
+  if (words.some(word => /^(ich|du|wir|sie|er|es|das|die|der|ein|eine|und|ist|auf|aus|bitte|danke|ja|nein|hei(ß|ss)[et]?|komme|möchte|wohne)$/iu.test(word))) return false;
+
+  const arabicScript = words.filter(word => /\p{Script=Arabic}/u.test(word));
+  if (arabicScript.length > words.length / 2) {
+    // Names alone (including multi-part names) are valid answers. Look for
+    // sentence words rather than rejecting a writing system by itself.
+    return arabicScript.some(word =>
+      /^(متشکرم|ممنونم|بله|هستم|اسمم|شما|من|چطور|چطوری|زندگی|خواهش|کنم|کنید|میکنم|است|خوبم|دارم|دوست|میخواهم|نیست|به|در|أنا|اسمي|شكرا|مرحبا|أسكن|أعيش|أريد|كيف|في)$/u.test(word));
+  }
+  // Match both Turkish spelling and unaccented ASR output. Two *different*
+  // cues, or one cue with a Turkish place suffix, are stronger than a name.
+  const folded = words.map(word => word.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i'));
+  const cues = new Set(folded.filter(word => turkishCues.has(word)));
+  // Ben can itself be a first name. Require more than a greeting + Ben.
+  if (folded.length === 2 && cues.has('ben') && (cues.has('gunaydin') || cues.has('merhaba'))) return false;
+  return cues.size >= 2 || (cues.size === 1 && /['’](dan|den|tan|ten|da|de)\b/iu.test(text))
+    || (folded.length === 1 && /^(merhaba|tesekkurler|nasilsiniz|anlamiyorum|bilmiyorum)$/.test(folded[0]));
+}
+
 /**
  * The conversation so far, as THIS server stored it (both sides of every turn
  * go to speaking_messages below): the last HISTORY_MESSAGES rows, oldest first.
@@ -152,6 +187,9 @@ export const handler = async (event) => {
       // Read the stored transcript while the audio is being transcribed.
       const historyRead = storedHistory(sessionToken, user_id);
       userTranscript = await transcribeAudio({ audioBase64, mimeType });
+      if (likelyLanguageDrift(userTranscript)) {
+        throw new UncertainGerman();
+      }
 
       const system = buildTeacherSystemPrompt({ level, mission, isPlacement, courseTask });
       // An unintelligible turn still gets a gentle nudge to repeat.
@@ -162,7 +200,7 @@ export const handler = async (event) => {
         userText,
         maxTokens: 120,
       });
-      if (!replyText) replyText = 'Entschuldigung, kannst du das bitte wiederholen?';
+      if (!replyText || likelyLanguageDrift(replyText)) replyText = 'Entschuldigung, kannst du das bitte wiederholen?';
 
       try {
         replyAudioBase64 = await synthesizeSpeech({ text: replyText, level });
@@ -178,6 +216,9 @@ export const handler = async (event) => {
       }
     } catch (aiErr) {
       await settleTurn(supabase, sessionToken, user_id, turnId, false, reservation.legacy);
+      if (aiErr instanceof UncertainGerman) {
+        return { statusCode: 422, headers, body: JSON.stringify({ stage: 'stt', code: 'uncertain_german' }) };
+      }
       if (aiErr instanceof AIError) {
         return {
           statusCode: aiErr.status || 502,

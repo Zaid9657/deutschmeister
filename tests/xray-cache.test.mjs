@@ -33,7 +33,7 @@ const ANALYSIS = {
  */
 function harness({ lookup = 'ok', store = 'ok', provider = ANALYSIS } = {}) {
   const cache = new Map();
-  const state = { reserved: [], refunds: [], lookups: [], stores: [], providerCalls: 0 };
+  const state = { prompts: [], reserved: [], refunds: [], lookups: [], stores: [], providerCalls: 0 };
   const db = {
     async rpc(name, args) {
       if (name === 'reserve_xray_usage') {
@@ -74,18 +74,19 @@ function harness({ lookup = 'ok', store = 'ok', provider = ANALYSIS } = {}) {
     isMissingSchema, logMigrationPending,
     getAuthenticatedUserId: async () => null,
     console: { log() {}, warn() {}, error() {} },
-    fetch: async () => {
+    fetch: async (_, request) => {
+      state.prompts.push(JSON.parse(request.body).system);
       state.providerCalls++;
       return { ok: true, json: async () => ({ content: [{ type: 'text', text: JSON.stringify(provider) }] }) };
     },
   });
-  const source = read('netlify/functions/analyze-sentence.mjs').replace(/^import .*;\n/gm, '').replace('export const handler', 'const handler');
+  const source = read('netlify/functions/analyze-sentence.mjs').replace(/^import .*;\n/gm, '').replace(/^export /gm, '');
   const { handler, SYSTEM_PROMPT, CLAUDE_MODEL } = vm.runInContext(`${source}\n({ handler, SYSTEM_PROMPT, CLAUDE_MODEL });`, context);
   // A fresh anonymous visitor per call, as the grammar-example traffic is.
-  const analyze = (sentence, entry) => handler({
+  const analyze = (sentence, entry, language) => handler({
     httpMethod: 'POST',
     headers: { origin: 'https://deutsch-meister.de', 'user-agent': CHROME },
-    body: JSON.stringify({ sentence, anonymousId: `visitor-${state.reserved.length + 1}-anon`, source: { ref: 'site:/grammar', entry } }),
+    body: JSON.stringify({ sentence, language, anonymousId: `visitor-${state.reserved.length + 1}-anon`, source: { ref: 'site:/grammar', entry } }),
   });
   return { analyze, state, cache, SYSTEM_PROMPT, CLAUDE_MODEL };
 }
@@ -194,4 +195,22 @@ test('the migration: service-role table, insert-only validated store, ledger row
   assert.match(fn, /\.from\('xray_cache'\)\s*\.select\('analysis'\)\s*\.eq\('sentence_hash', key\)/);
   assert.match(fn, /supabase\.rpc\('store_xray_cache', \{\s*p_sentence_hash: key, p_model: CLAUDE_MODEL, p_analysis: analysis,/);
   assert.match(fn, /const CACHED_ENTRIES = new Set\(\['link', 'example'\]\);/);
+});
+
+test('Arabic explanations have a separate prompt and cache, with stable default keys and the same quota checks', async () => {
+  const h = harness();
+  const sentence = 'Ich helfe dem Kollegen.';
+  for (const language of ['en', 'ar', 'ar', undefined, 'untrusted instruction']) {
+    assert.equal((await h.analyze(sentence, 'link', language)).statusCode, 200);
+  }
+  assert.equal(h.state.prompts.length, 2);
+  assert.equal(h.state.prompts[0], h.SYSTEM_PROMPT);
+  assert.match(h.state.prompts[1], /Modern Standard Arabic/);
+  assert.doesNotMatch(h.state.prompts[1], /English/);
+  assert.equal(h.state.reserved.length, 5);
+  assert.equal(h.state.stores.length, 2);
+  assert.notEqual(h.state.lookups[0], h.state.lookups[1]);
+  assert.equal(h.state.lookups[1], h.state.lookups[2]);
+  assert.equal(h.state.lookups[0], h.state.lookups[3]);
+  assert.equal(h.state.lookups[0], h.state.lookups[4]);
 });

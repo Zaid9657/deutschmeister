@@ -1,4 +1,5 @@
 ---
+import Allowance from '../Allowance.astro';
 import { SELLABLE_LEVELS, courseForLevel, OFFER_PRODUCTS, eur, PRICE_TAX_NOTE } from '../../data/pricing.js';
 import { courseGuide } from '../../../../src/data/courseGuide.js';
 import PurchaseDoor from './PurchaseDoor.astro';
@@ -26,6 +27,7 @@ const bands = [...new Set(SELLABLE_LEVELS.map(bandOf))];
         <h2>{course.code} course</h2>
         <p class="text-graphite">{courseGuide[level].title}</p>
         <div class="cost"><CoursePrice level={level} stacked /></div>
+        <Allowance />
         <details>
           <summary>What’s included?</summary>
           <ul class="c4-checks"><li>This course, yours to keep</li><li>Lessons, checkpoints, final test, review and participation certificate</li><li>{course.proDays} days of AI writing feedback, AI speaking practice and Sentence X-Ray included</li></ul>

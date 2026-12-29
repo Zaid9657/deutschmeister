@@ -406,6 +406,10 @@ export default function GradedWriting({ task, lektionId = null, place = lektionI
           </div>
         )}
 
+        {!done && user && <p className="mt-3 text-sm text-graphite">
+          {lang === 'de' ? 'KI-Feedback kann eine Korrektur verbrauchen. Der Formcheck ist kostenlos.'
+            : 'AI feedback may use one writing evaluation. The form check is free.'}
+        </p>}
         {!done && !user && !authLoading && <FreeAccountNote door="writing" lektionId={place} className="mt-4 border-t border-rule pt-4" />}
         {!done && (
           <div className={`${canSubmit ? 'dm-action-row ' : ''}mt-4 flex justify-end`}>

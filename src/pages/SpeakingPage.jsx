@@ -1,6 +1,6 @@
 import { hasExamPracticeAccess } from '../data/pricing.js';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { useSearchParams, useLocation } from 'react-router-dom';
+import { Link, useSearchParams, useLocation } from 'react-router-dom';
 import {
   Mic, ArrowRight, Loader2, AlertTriangle, Monitor, Lock, Play,
   Wallet, MessageCircle, CheckCircle2, RotateCcw, Clock,
@@ -10,7 +10,7 @@ import { useSubscription } from '../contexts/SubscriptionContext';
 import { supabase, getAuthHeaders } from '../utils/supabase';
 import SEO from '../components/SEO';
 import { seoProps } from '../data/seoRoutes.js';
-import { TRIAL_SPEAKING_SESSIONS, PRO_SPEAKING_SESSIONS_PER_MONTH } from '../data/marketing.js';
+import { TRIAL_DAYS, TRIAL_SPEAKING_SESSIONS, PRO_SPEAKING_SESSIONS_PER_MONTH, PRO_INCLUDED_SESSION_MINUTES } from '../data/marketing.js';
 import { getConfigForLevel } from '../constants/speakingPrompts';
 import { checkSpeakingSupport, acquireMicrophone, releaseMicrophone, micErrorMessage } from '../components/speaking/mediaSupport';
 import SpeakingSession, { requestSpeakingEvaluation } from '../components/speaking/SpeakingSession';
@@ -557,7 +557,7 @@ const SpeakingPage = () => {
             </Reveal>
             <Reveal delay={90}>
               <Card className="p-5 h-full">
-                <h2 className="font-semibold text-ink text-sm mb-1.5">Missions or free talk</h2>
+                <h2 className="font-semibold text-ink text-sm mb-1.5">Missions or open conversation</h2>
                 <p className="text-sm text-graphite leading-relaxed">
                   Guided scenarios — ordering, appointments, small talk — or open
                   conversation. Sessions run 5, 10 or 15 minutes.
@@ -583,7 +583,7 @@ const SpeakingPage = () => {
             </Button>
           </Reveal>
           <p className="text-sm text-graphite mt-4">
-            A free account includes {TRIAL_SPEAKING_SESSIONS} AI speaking sessions — no card needed.
+            {`Your first ${TRIAL_DAYS} days include ${TRIAL_SPEAKING_SESSIONS} AI speaking sessions of ${PRO_INCLUDED_SESSION_MINUTES} minutes each. No card needed.`}
           </p>
           <PracticeAbout page="speaking" />
         </div>
@@ -699,6 +699,11 @@ const SpeakingPage = () => {
       <div className="max-w-lg mx-auto px-4 sm:px-6 pt-4 pb-6 sm:pb-10">
         {!browserSupport.supported && <BrowserUnsupportedBanner browserSupport={browserSupport} />}
 
+        <p className="mb-5 text-sm text-graphite leading-relaxed">
+          Speak German and get feedback at the end. For a level estimate, try the{' '}
+          <Link className="font-semibold text-siegel-deep underline underline-offset-2" to="/level-test">placement test</Link>.
+        </p>
+
         {/* Level */}
         <Reveal>
           <label className={FIELD_LABEL}>Level</label>
@@ -737,6 +742,9 @@ const SpeakingPage = () => {
               </select>
               <Clock className="w-4 h-4 text-graphite absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
+            <p className="text-sm text-graphite -mt-4 mb-6">
+              {`Included sessions last ${PRO_INCLUDED_SESSION_MINUTES} minutes. Longer sessions use wallet credit.`}
+            </p>
           </Reveal>
         )}
 
@@ -783,7 +791,7 @@ const SpeakingPage = () => {
                 className={`p-3.5 text-left ${selectedMissionId === null ? 'ring-2 ring-siegel ring-offset-2 ring-offset-paper' : ''}`}
               >
                 <MessageCircle className={`w-4 h-4 mb-2 ${selectedMissionId === null ? 'text-siegel-deep' : 'text-graphite'}`} />
-                <span className="block text-sm font-bold text-ink">{courseTask?.level === selectedLevel ? 'Lesson practice' : 'Free Conversation'}</span>
+                <span className="block text-sm font-bold text-ink">{courseTask?.level === selectedLevel ? 'Lesson practice' : 'Open conversation'}</span>
               </Card>
               {missions.map((m, i) => {
                 const locked = !m.is_free && !hasLevelAccess(m.level || selectedLevel) && !hasExamPracticeAccess(purchases, m.level || selectedLevel);

@@ -1,3 +1,4 @@
+import { practiceBalance } from './_shared/practiceBalance.mjs';
 import { supabaseKey, supabase } from './_shared/supabase.mjs';
 import { checkUsage } from './_shared/speakingUsage.mjs';
 import { closeOutStaleSessions } from './_shared/speakingCloseout.mjs';
@@ -13,6 +14,7 @@ export const handler = async (event) => {
   const corsOrigin = allowedOrigins.includes(origin) ? origin : allowedOrigins[0];
 
   const headers = {
+    'Cache-Control': 'private, no-store',
     'Access-Control-Allow-Origin': corsOrigin,
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
@@ -37,17 +39,22 @@ export const handler = async (event) => {
       return unauthorizedResponse(headers);
     }
 
-    // Settle the caller's abandoned sessions first, so an allowance reserved by
-    // a session that never got a learner turn is back before it is reported —
-    // otherwise the setup screen shows "0 free left" and the Start button that
-    // would release it is disabled. Never blocks the check.
-    try {
-      await closeOutStaleSessions(supabase, { userId: authUserId });
-    } catch (err) {
-      console.error('check-speaking-usage stale close-out threw:', err.message);
+    // Viewing the dashboard must not settle sessions or change the wallet.
+    const dashboard = event.queryStringParameters?.view === 'dashboard';
+    if (!dashboard) {
+      // Settle the caller's abandoned sessions first, so an allowance reserved by
+      // a session that never got a learner turn is back before it is reported —
+      // otherwise the setup screen shows "0 free left" and the Start button that
+      // would release it is disabled. Never blocks the check.
+      try {
+        await closeOutStaleSessions(supabase, { userId: authUserId });
+      } catch (err) {
+        console.error('check-speaking-usage stale close-out threw:', err.message);
+      }
     }
 
     const result = await checkUsage(authUserId);
+    if (dashboard) result.practice = await practiceBalance(supabase, authUserId, result.tier);
 
     return {
       statusCode: 200,

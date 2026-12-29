@@ -1,5 +1,7 @@
 ---
+import Allowance from '../../components/Allowance.astro';
 import { outlines } from '../../data/courseOutlines.js';
+import CourseUnits from '../../components/concept/CourseUnits.astro';
 import CoursePath from '../../components/concept/CoursePath.astro';
 import Layout from '../../layouts/Layout.astro';
 import CoursePrice from '../../components/CoursePrice.astro';
@@ -91,12 +93,16 @@ const jsonLd = {
       <div class="jd" data-discovery="example" data-level={level}></div>
       <aside class="c4-level-price" aria-label="Course purchase" data-buy-start>
         <p class="c4-price" data-buyer-only><CoursePrice level={level} stacked /></p>
+        <Allowance />
         <PurchaseDoor level={level} surface="level_hero" />
         <p class="c4-small c4-tax-note" data-buyer-only>{PRICE_TAX_NOTE}</p>
         <div class="jd" data-save-choice={level} data-buyer-only></div>
         <OwnerNotes />
         <a href="/level-test/" class="c4-text-link">Check your level for free →</a>
-        <ul class="c4-checks" data-buyer-only>{courseBoxLines(level).map((line) => <li>{line}</li>)}</ul>
+        <details class="course-includes" data-buyer-only>
+          <summary>What is included in the course?</summary>
+          <ul class="c4-checks" data-buyer-only>{courseBoxLines(level).map((line) => <li>{line}</li>)}</ul>
+        </details>
       </aside>
     </section>
     <CoursePath preview={outline ? '#story-h' : '#lesson-preview'} />
@@ -112,12 +118,7 @@ const jsonLd = {
       <div><h2 id="lessons-h">Inside <span class="c4-underline">{code}</span></h2>
       <div><p>{chapterSentence(about.unitsPerChapter)}</p>
       <p>Listen to a conversation, work through practical tasks and give a spoken or written reply. Use each recap to decide what to repeat.</p></div></div>
-      <div class="course-parts">{[0,1,2,3].map((i) => <article>
-        <h3>Chapters {i*3+1}–{i*3+3} · Checkpoint {i+1}</h3>
-        <ol>{outline.lessons.slice(i*3,i*3+3).map((german,j) => <li>
-          <b>{i*3+j+1}</b><div><strong>{about.chapters[i*3+j]}</strong><span lang="de" translate="no">{german}</span>{about.fresh?.[i*3+j+1] && <span class="fresh">{about.fresh[i*3+j+1]}</span>}</div>
-        </li>)}</ol>
-      </article>)}</div>
+      <CourseUnits outline={outline} about={about} />
     </section>
     <section class="c4-wrap c4-faq" aria-labelledby="faq-h"><h2 id="faq-h">Good to know</h2>
       <div><details><summary>Final test and participation certificate</summary>
@@ -131,6 +132,7 @@ const jsonLd = {
       <div data-course-offer>
         <h2 id="close-h">{guide.title}</h2>
         <p class="c4-price" data-buyer-only><CoursePrice level={level} stacked /></p>
+        <Allowance />
         <PurchaseDoor level={level} surface="level_close" />
         <p class="c4-small c4-tax-note" data-buyer-only>{PRICE_TAX_NOTE}</p>
         <OwnerNotes />
@@ -150,12 +152,16 @@ const jsonLd = {
       <div class="jd" data-discovery="example" data-level={level}></div>
       <aside class="c4-level-price" aria-label="Course purchase" data-buy-start>
         <p class="c4-price" data-buyer-only><CoursePrice level={level} stacked /></p>
+        <Allowance />
         <PurchaseDoor level={level} surface="level_hero" />
         <p class="c4-small c4-tax-note" data-buyer-only>{PRICE_TAX_NOTE}</p>
         <div class="jd" data-save-choice={level} data-buyer-only></div>
         <OwnerNotes />
         <a href="/level-test/" class="c4-text-link">Check your level for free →</a>
-        <ul class="c4-checks" data-buyer-only>{courseBoxLines(level).map((line) => <li>{line}</li>)}</ul>
+        <details class="course-includes" data-buyer-only>
+          <summary>What is included in the course?</summary>
+          <ul class="c4-checks" data-buyer-only>{courseBoxLines(level).map((line) => <li>{line}</li>)}</ul>
+        </details>
       </aside>
     </section>
     <CoursePath preview={outline ? '#story-h' : '#lesson-preview'} />
@@ -192,7 +198,12 @@ const jsonLd = {
       <article data-c4-reveal><p class="c4-eyebrow">Lesson preview · a real chat</p><h2>{isFree ? proof.lesson.title : 'At the doctor: a real conversation'}</h2><div class="c4-dialogue">{(isFree ? proof.lesson : doctor).dialog.lines.slice(0, 2).map((line, i) => <blockquote class:list={[i % 2 && 'c4-dialogue-reply']}><p lang="de">{line.de}</p><p class="c4-small">{line.en}</p></blockquote>)}</div><div class="c4-explanation"><Icon name="sparkles" size={28} /><div><strong>Explanation</strong><p>{(isFree ? proof.lesson : doctor).notice.bodyEn.replaceAll('*', '')}</p></div></div></article>
       <article data-c4-reveal><p class="c4-eyebrow">Practice preview · writing task</p><h2>{isFree ? 'Write your first short message' : 'Write a short message to a landlord'}</h2><p class="c4-small">{proof.writing.lesson.schreiben.taskEn}</p><div class="c4-writing-preview"><div><h3>Your text</h3><p lang="de">{proof.writing.draft}</p></div><span aria-hidden="true">→</span><div><h3>Revised model answer</h3><p lang="de">{proof.writing.revision}</p></div></div><div class="c4-writing-feedback"><strong>Course form check:</strong> {proof.writing.before.checks.find((c) => c.key === 'gruss')?.ok ? 'Sign-off present.' : 'Add a sign-off to close your message.'} <span>This preview checks the form of your message. AI writing feedback assesses your language separately.</span></div></article>
     </section>
-    <section class="c4-wrap c4-syllabus" aria-labelledby="lessons-h"><div><h2 id="lessons-h"><span class="c4-underline">Lessons <br />by unit</span></h2><p>A clear and practical course with units built around everyday life in German.</p>{pace && <p class="pace">{pace}</p>}</div><div>{syllabus.units.map((unit) => <article class="c4-unit" data-c4-reveal>{unit.picture && <Scene name={unit.picture.name} alt={unit.picture.alt} sizes="(max-width: 640px) 100px, 250px" />}<div><p class="c4-level-badge">Unit {unit.checkpoint.nr}</p><h3>{unit.lessons[0].titleEn}</h3><p>Lessons {unit.lessons[0].nr}–{unit.lessons.at(-1).nr} · checkpoint {unit.checkpoint.nr}</p></div><ol>{unit.lessons.map((l) => <li><span class="c4-lesson-number">L{l.nr}</span><span>{l.titleEn}<small lang="de">{l.title}</small></span></li>)}</ol></article>)}
+    <section class="c4-wrap c4-syllabus" aria-labelledby="lessons-h">
+      <div class="course-chapters">
+        <div><h2 id="lessons-h">Inside <span class="c4-underline">{code}</span></h2>
+          <div><p>A clear and practical course with units built around everyday life in German.</p>{pace && <p class="pace">{pace}</p>}</div>
+        </div>
+        <CourseUnits syllabus={syllabus} />
       <details class="c4-syllabus-details"><summary>View all lessons and course can-dos</summary>{syllabus.lessons.map((l) => <article><h3>{l.nr}. {l.titleEn}</h3><ul lang="de">{l.canDo.map((c) => <li>{c}</li>)}</ul></article>)}</details><a href={`/course/${level}`} class="c4-text-link">Open the course →</a></div></section>
     <section class="c4-wrap c4-faq" aria-labelledby="faq-h"><div><h2 id="faq-h"><span class="c4-underline">FAQ</span></h2><p>Common questions about the {code} course.</p></div><div>{FAQS.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
     <section class="c4-wrap course-close" aria-labelledby="close-h" data-buy-close>
@@ -201,6 +212,7 @@ const jsonLd = {
         <h2 id="close-h">Take the next step:<br /><span class="c4-underline">Start {code} today.</span></h2>
         <p class="why">{isFree ? BEGINNER_COURSE_COPY.close : 'Build on your German, gain more independence in everyday life, and get closer to your next level.'}</p>
         <p class="c4-price" data-buyer-only><CoursePrice level={level} stacked /></p>
+        <Allowance />
         <PurchaseDoor level={level} surface="level_close" />
         <p class="c4-small c4-tax-note" data-buyer-only>{PRICE_TAX_NOTE}</p>
         <OwnerNotes />

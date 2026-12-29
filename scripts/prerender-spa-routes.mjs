@@ -28,6 +28,7 @@ import {
   READING_LESSON_COUNTS_BY_LEVEL,
   LEVEL_COUNT,
   TRIAL_SPEAKING_SESSIONS,
+  PRO_INCLUDED_SESSION_MINUTES,
   FREE_LEVEL_LABEL,
   PODCAST_LEVELS,
   TRIAL_DAYS,
@@ -302,7 +303,7 @@ const ROUTES = [
       <p class="mt-2 ${SMALL}">The partner adapts its vocabulary and pace to your CEFR level — from first sentences at A1.1 to open discussion at B2.2.</p>
     </div>
     <div class="${CARD_FLAT} p-5">
-      <h2 class="${H_CARD}">Missions or free talk</h2>
+      <h2 class="${H_CARD}">Missions or open conversation</h2>
       <p class="mt-2 ${SMALL}">Guided scenarios — ordering, appointments, small talk — or open conversation. Sessions run 5, 10 or 15 minutes.</p>
     </div>
     <div class="${CARD_FLAT} p-5">
@@ -311,7 +312,7 @@ const ROUTES = [
     </div>
   </div>
   <p class="mt-10"><a href="/signup" class="${BTN_PRIMARY}">Create a free account</a></p>
-  <p class="mt-4 ${DATA_NOTE}">A free account includes ${TRIAL_SPEAKING_SESSIONS} AI speaking sessions — no card needed. Levels: ${LEVELS.join(', ')}.</p>
+  <p class="mt-4 ${DATA_NOTE}">Your first ${TRIAL_DAYS} days include ${TRIAL_SPEAKING_SESSIONS} AI speaking sessions of ${PRO_INCLUDED_SESSION_MINUTES} minutes each. No card needed. <span>Levels: ${LEVELS.join(', ')}.</span></p>
 </div></div>`,
   },
   {

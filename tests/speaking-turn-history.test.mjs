@@ -11,13 +11,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { HISTORY_MESSAGES, teacherReply, synthesizeFixedLine } from '../netlify/functions/_shared/speakingAI.mjs';
+import { AIError, HISTORY_MESSAGES, teacherReply, synthesizeFixedLine } from '../netlify/functions/_shared/speakingAI.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const stripImports = (source) => source.replace(/^import[\s\S]*?from ['"][^'"]+['"];\s*/gm, '');
 const userId = '11111111-1111-4111-8111-111111111111';
 const token = 'sp_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
-class AIError extends Error {}
 
 const at = (minute, ms = 0) => new Date(Date.UTC(2026, 9, 25, 10, minute, 0, ms)).toISOString();
 
@@ -55,16 +54,21 @@ function database({ messages = [], insertFailures = 0 } = {}) {
   return { state, from: (table) => new Query(table) };
 }
 
-function loadTurn(db) {
+function loadTurn(db, transcript = 'Ich wohne in Köln.', reply = 'Schön! Seit wann?') {
   const seen = { history: null, calls: [] };
   const mocks = {
     randomUUID, supabaseKey: 'configured', supabase: db, HISTORY_MESSAGES,
     getAuthenticatedUserId: async () => userId, unauthorizedResponse: () => ({ statusCode: 401 }), AIError,
     buildTeacherSystemPrompt: () => 'system', taskFromSession: () => null, SESSION_GRACE_MINUTES: 2,
-    reserveTurn: async () => ({ ok: true }), settleTurn: async () => { seen.calls.push('settled'); return true; },
-    transcribeAudio: async () => 'Ich wohne in Köln.',
-    teacherReply: async ({ history }) => { seen.history = history; seen.calls.push('teacher'); return 'Schön! Seit wann?'; },
-    synthesizeSpeech: async () => 'audio',
+    reserveTurn: async () => ({ ok: true }),
+    settleTurn: async (_db, _token, _id, _turn, delivered) => {
+      seen.delivered = delivered;
+      seen.calls.push('settled');
+      return true;
+    },
+    transcribeAudio: async () => transcript,
+    teacherReply: async ({ history }) => { seen.history = history; seen.calls.push('teacher'); return reply; },
+    synthesizeSpeech: async ({ text }) => { seen.audioText = text; return 'audio'; },
   };
   const source = stripImports(read('netlify/functions/speaking-turn.mjs')).replace('export const handler', 'const handler');
   return { handler: new Function(...Object.keys(mocks), `${source}; return handler;`)(...Object.values(mocks)), seen };
@@ -175,4 +179,48 @@ test('a mission opening line is synthesized once per warm instance, per voice, w
   const session = read('netlify/functions/speaking-session.mjs');
   assert.match(session, /fixedLine\s*\?\s*await synthesizeFixedLine\(\{ text: openingText, level: effectiveLevel, must: costCents > 0 \}\)/, 'mission openings use the memo');
   assert.match(session, /const fixedLine = isMission && !!mission\.ai_opening_line;/);
+});
+
+test('likely Persian, Arabic or Turkish mishearings never reach the teacher, playback, or graded history', async () => {
+  for (const transcript of [
+    'من در برلین زندگی می‌کنم.', 'سلام، حال شما چطور است؟', 'أنا أسكن في برلين.', 'متشکرم',
+    'Merhaba, benim adım Deniz.', 'Ben Almanya’da yaşıyorum.', 'Teşekkür ederim.',
+    'Günaydın! Nasılsınız?', 'İstanbul’dan geliyorum.', 'Benim adim Ana.', 'Teşekkürler!', 'Merhaba!',
+  ]) {
+    const db = database();
+    const { handler, seen } = loadTurn(db, transcript);
+    const result = await handler(turnEvent());
+    assert.equal(result.statusCode, 422, transcript);
+    assert.deepEqual(JSON.parse(result.body), { stage: 'stt', code: 'uncertain_german' });
+    assert.deepEqual(seen.calls, ['settled']);
+    assert.equal(seen.delivered, false);
+    assert.equal(seen.audioText, undefined);
+    assert.equal(db.state.inserts.length, 0);
+  }
+});
+
+test('short answers, accented German, proper names and embedded language examples still work', async () => {
+  for (const transcript of [
+    'Ja.', 'Özil', 'Ben', 'Süß!', 'Nein, danke.', 'Ich heiße Çağrı Şahin.', 'Ich komme aus İstanbul.',
+    'Ich bin Ben.', 'Auf Türkisch sagt man Teşekkür ederim.', 'Mein Name ist زهرا.', 'Ich lerne Deutsch.',
+    'Ben Özdemir', 'İpek Şahin', 'محمد علي', 'محمد حسن علي', 'Ben Günaydın', '١٢', '',
+  ]) {
+    const { handler, seen } = loadTurn(database(), transcript);
+    const result = await handler(turnEvent());
+    assert.equal(result.statusCode, 200, transcript);
+    assert.equal(seen.delivered, true);
+    assert.deepEqual(seen.calls, ['teacher', 'settled']);
+  }
+});
+
+test('a teacher reply drifting into Turkish or Persian is replaced before speech and persistence', async () => {
+  for (const reply of ['Merhaba, nasılsınız?', 'حال شما چطور است؟']) {
+    const db = database();
+    const { handler, seen } = loadTurn(db, 'Ich bin Ben.', reply);
+    const result = await handler(turnEvent());
+    assert.equal(result.statusCode, 200);
+    assert.equal(seen.audioText, 'Entschuldigung, kannst du das bitte wiederholen?');
+    assert.equal(JSON.parse(result.body).replyText, seen.audioText);
+    assert.equal(db.state.messages.at(-1).content, seen.audioText);
+  }
 });

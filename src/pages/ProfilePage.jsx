@@ -371,6 +371,10 @@ const ProfilePage = () => {
                       </Chip>
                     ))}
                   </div>
+                  <p className="mt-2 text-sm font-semibold text-graphite" translate="no">
+                    <bdi dir="ltr">ÖSD</bdi> · {typeof window !== 'undefined' && window.dmReviewLanguage === 'ar' ? 'دورات التحضير قريبًا' :
+                      i18n.language?.startsWith('de') ? 'Vorbereitungskurse demnächst' : 'Prep courses coming soon'}
+                  </p>
                 </div>
                 <label className="block">
                   <span className="block text-xs text-graphite mb-2">Exam date (optional)</span>

@@ -1,6 +1,6 @@
 import EditionRoom from '../components/course/room/EditionRoom.jsx';
 import { roomHref } from '../lib/course/room.js';
-import { editionUnit, editionSkill, editionSkills } from '../lib/course/editionSkills.js';
+import { editionPracticeTarget, editionSkill, editionSkills } from '../lib/course/editionSkills.js';
 import { dashboardForCourse } from '../lib/course/anaScene.js';
 import EditionDesk from '../components/course/EditionDesk.jsx';
 import GuideCard from '../components/GuideCard.jsx';
@@ -193,7 +193,7 @@ function Player({ id, level, email, onLogin }) {
       document.removeEventListener('visibilitychange', resume);
     };
   }, [id, level]);
-  const unit = editionUnit(level, hash || '#' + places.recent);
+  const unit = editionPracticeTarget(level, hash || '#' + places.recent);
   const params = new URLSearchParams(window.location.search);
   const activeLevel = level || unit?.level || /^#\/learn\/([ab][12])([12])\//.exec(hash)?.slice(1).join('.') || params.get('focus');
   const courseHome = activeLevel && /^[ab][12]\.[12]$/.test(activeLevel)
@@ -214,7 +214,7 @@ function Player({ id, level, email, onLogin }) {
     {/* The lesson is written from left to right and brings its own Arabic help. data-course-player keeps the
         Arabic word list of the website out of it (astro-site/arabic.js). */}
     <div className="ed-layout" dir={frameLang === 'ar' ? 'rtl' : 'ltr'}>
-      {!status && <PlayerGuide unit={unit} skill={unit && skills[unit.run]} host={node} level={level} language={frameLang} onLanguage={setReading} />}
+      {!status && <PlayerGuide unit={unit} skill={unit?.run ? skills[unit.run] : null} host={node} level={level} language={frameLang} onLanguage={setReading} />}
       <div ref={node} hidden={!!status} dir="ltr" lang={lessonLang} data-course-player="" />
     </div>
     {!status && finishedUnit(unit, places) &&

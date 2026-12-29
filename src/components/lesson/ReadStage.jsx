@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import ReadingXRay from './ReadingXRay.jsx';
 import StageShell from './StageShell.jsx';
 import Card from '../ui/Card.jsx';
 import { GlossLine } from './DialogStage.jsx';
@@ -38,6 +39,7 @@ export default function ReadStage({ stage, lektionId, itemIndex, onItemChange, o
     onPrimary={itemIndex === 0 ? () => onItemChange(1) : undefined}>
     <Card className="mb-6 space-y-3 p-5">
       {stage.text.split('\n').map((line, i) => <GlossLine key={i} line={line} lineIndex={`read-${i}`} lexicon={lexicon} lang={lang} openGloss={openGloss} setOpenGloss={setOpenGloss} />)}
+      {itemIndex === 0 && <ReadingXRay key={stage.text} text={stage.text} />}
     </Card>
     {itemIndex === 0 && stage.series && <Series series={stage.series} lektionId={lektionId} lang={lang} />}
     {itemIndex > 0 && <CheckedChoice hintFirst startsHere key={stage.items[itemIndex - 1].id} item={stage.items[itemIndex - 1]} lang={lang} onResult={onResult}

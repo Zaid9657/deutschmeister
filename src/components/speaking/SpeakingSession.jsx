@@ -319,6 +319,14 @@ const SpeakingSession = ({
           endSession();
           return;
         }
+        // Replaying this clip could give the same wrong transcript. Allow a
+        // fresh answer in this session, without sending another request.
+        if (res.status === 422 && data.code === 'uncertain_german') {
+          lastRecordingRef.current = null;
+          setTurnError({ message: 'We may have misheard your German. Tap the microphone and repeat your answer slowly.', stage: 'stt', retryable: false });
+          setRecordState('idle');
+          return;
+        }
         // Too long to send: the same recording would be refused again.
         if (res.status === 413) {
           setTurnError({ message: 'That answer was too long to send. Please record a shorter answer.', stage: 'input', retryable: false });
@@ -549,7 +557,7 @@ const SpeakingSession = ({
                   {msg.role === 'user' ? 'You' : assistantLabel}
                 </span>
                 {/* Marked as German: a screen reader says it right, and the Arabic page neither translates nor reorders it. */}
-                <span lang="de">{msg.content}</span>
+                <bdi dir="ltr" translate="no"><span lang="de">{msg.content}</span></bdi>
               </Card>
             </div>
           ))}
@@ -582,7 +590,7 @@ const SpeakingSession = ({
           </div>
         )}
         {turnError && (
-          <div className="mb-3 p-3 rounded-clay border border-accent-himbeer/30 bg-accent-himbeer-wash text-sm text-accent-himbeer-ink">
+          <div role="alert" className="mb-3 p-3 rounded-clay border border-accent-himbeer/30 bg-accent-himbeer-wash text-sm text-accent-himbeer-ink">
             <div className="flex items-start gap-2">
               <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
               <div className="flex-1">

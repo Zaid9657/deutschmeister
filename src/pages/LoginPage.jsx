@@ -104,12 +104,9 @@ const LoginPage = () => {
   // a static page's door, which cannot hand over state, names its page in ?next=.
   const from = purchase ? postAuthPath() : returnPath(location.state?.from) || nextPath(searchParams.get('next')) || postAuthPath();
 
-  // Carry a one-use intention, never a URL or entitlement. Only an ordinary
-  // sign-in without an explicit return should skip the dashboard.
-  const openDoor = useDoorNavigation();
-  const resume = !purchase && !location.state?.from && !searchParams.has('next') && !checkoutElsewhere;
-  const navigate = useCallback((to, options) => openDoor(to, resume && to === '/dashboard'
-    ? { ...options, state: { resumeLesson: true } } : options), [openDoor, resume]);
+  // An ordinary sign-in lands on the dashboard. Keep explicit course,
+  // purchase and resume destinations, including their search and hash.
+  const navigate = useDoorNavigation();
 
   // A confirmation link that expired (or was already used) lands here with
   // GoTrue's error in the hash. The page used to show "Welcome Back" and a
