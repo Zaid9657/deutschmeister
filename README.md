@@ -113,6 +113,15 @@ both sets of pages available. Any skipped test fails CI.
 The cache age warning (>30 days) means CI may verify a snapshot; refresh it with
 `node scripts/dump-grammar-cache.mjs grammar-content-cache.json` when live content is needed.
 
+The [weekly grammar refresh](.github/workflows/weekly-grammar.yml) runs Mondays
+at 05:17 Europe/Berlin. It reads the published data using the site's anonymous
+client, validates the export and runs this same CI suite. A separate job pushes
+only the verified changes if main is still at the tested revision. Netlify builds
+the exact snapshot on content changes. A date-only update skips deployment.
+Changes to the weekly workflow or export scripts also run a read-only check on main.
+Use **Actions → Weekly grammar refresh → Run workflow** on main for a dry run.
+Enable **Publish verified changes to main** to retry a failed release after review.
+
 Use [the script catalogue](scripts/README.md) for inputs, outputs and effects,
 [the test map](tests/README.md) for focused checks, and [the documentation map](docs/README.md)
 for current authorities and historical records. [The August audit archive](docs/archive/README.md)

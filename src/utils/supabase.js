@@ -5,6 +5,9 @@ const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
+// The weekly public grammar export uses the same anonymous access as a guest.
+export { supabaseUrl, supabaseAnonKey };
+
 // Auth headers for calls to our Netlify functions — they verify this JWT
 // server-side and derive the acting user from it.
 export async function getAuthHeaders() {
