@@ -22,6 +22,12 @@ test('the Berlin schedule calls the full read-only CI before any publish permiss
   const ci = load(read('.github/workflows/ci.yml'));
   assert.deepEqual(flow.on.schedule, [{ cron: '17 5 * * 1', timezone: 'Europe/Berlin' }]);
   assert.equal(flow.on.workflow_dispatch.inputs.publish.default, false);
+  assert.equal(flow.on.workflow_dispatch.inputs.republish.default, false);
+  assert.equal(ci.on.workflow_call.inputs.republish.default, false);
+  const approval = flow.jobs.verify.with.republish;
+  assert.match(approval, /github.event_name == 'workflow_dispatch' && inputs.publish && inputs.republish/);
+  assert.equal(flow.jobs.publish.steps.at(-1).env.REPUBLISH, approval);
+  assert.match(flow.jobs.publish.if, /'replay' && github.event_name == 'workflow_dispatch' && inputs.republish/);
   assert.equal(flow.permissions.contents, 'read');
   assert.equal(ci.permissions.contents, 'read');
   assert.equal(flow.jobs.verify.uses, './.github/workflows/ci.yml');
@@ -48,6 +54,21 @@ test('freshness is independent of row key order and real text changes', () => {
   assert.equal(classify(old, next), 'date');
   next.topics[0].title_en = 'Simple past';
   assert.equal(classify(old, next), 'content');
+});
+
+test('the actual export time alone never triggers a scheduled redeploy', () => {
+  const old = { ...example(), exportedAt: '2026-12-21T04:17:00.000Z' };
+  const next = { ...example(), exportedAt: '2026-12-21T06:17:00.000Z' };
+  assert.equal(classify(old, next), 'current');
+  assert.equal(classify(old, next, true), 'replay');
+  assert.throws(() => classify(old, old, true), /fresh export/);
+  assert.throws(() => classify(old, example(), true), /fresh export/);
+  next.dumpedAt = '2026-12-28';
+  assert.throws(() => classify(old, next, true), /fresh export/);
+  next.exportedAt = '2026-12-28T04:17:00.000Z';
+  assert.equal(classify(old, next), 'date');
+  next.topics[0].title_en = 'Simple past';
+  assert.equal(classify(old, next, true), 'content');
 });
 
 test('reject old, unpublished, incomplete, duplicate, orphaned or newly private data', () => {
@@ -88,7 +109,8 @@ function localCandidate(t, kind, extraFile = false) {
   git('commit', '-qm', 'previous');
   git('push', '-q', 'origin', 'main');
   env.GITHUB_SHA = git('rev-parse', 'HEAD');
-  data.dumpedAt = '2026-12-28';
+  if (kind !== 'replay') data.dumpedAt = '2026-12-28';
+  data.exportedAt = data.dumpedAt + 'T09:00:00.000Z';
   if (kind === 'content') data.topics[0].title_en = 'New';
   write(cache, JSON.stringify(data));
   if (extraFile) write('other.txt', 'unexpected');
@@ -138,4 +160,21 @@ test('a concurrent update to main survives a stale weekly release', (t) => {
   const result = run();
   assert.match(result.stderr, /tested revision changed/);
   assert.equal(remote('%s'), 'concurrent release');
+});
+
+test('same-day redeploy uses the regular content release path only with manual opt-in', (t) => {
+  for (const [event, approved] of [['schedule', 'true'], ['workflow_dispatch', 'false'], ['workflow_dispatch', 'true']]) {
+    const { env, run, remote } = localCandidate(t, 'replay');
+    env.GITHUB_EVENT_NAME = event;
+    env.REPUBLISH = approved;
+    const result = run();
+    if (event === 'workflow_dispatch' && approved === 'true') {
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(remote('%s'), 'Refresh verified weekly grammar');
+      assert.equal(remote('%T'), env.TESTED_TREE);
+    } else {
+      assert.notEqual(result.status, 0);
+      assert.equal(remote('%H'), env.GITHUB_SHA);
+    }
+  }
 });

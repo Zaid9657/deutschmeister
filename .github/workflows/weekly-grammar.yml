@@ -17,6 +17,10 @@ on:
         description: Publish verified changes to main
         type: boolean
         default: false
+      republish:
+        description: Also redeploy unchanged content after verification (requires Publish)
+        type: boolean
+        default: false
 
 concurrency:
   group: weekly-grammar
@@ -31,13 +35,15 @@ jobs:
     uses: ./.github/workflows/ci.yml
     with:
       refresh_grammar: true
+      republish: ${{ github.event_name == 'workflow_dispatch' && inputs.publish && inputs.republish }}
 
   publish:
     needs: verify
     if: >-
       needs.verify.result == 'success' &&
       (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) &&
-      (needs.verify.outputs.kind == 'content' || needs.verify.outputs.kind == 'date')
+      (needs.verify.outputs.kind == 'content' || needs.verify.outputs.kind == 'date' ||
+       (needs.verify.outputs.kind == 'replay' && github.event_name == 'workflow_dispatch' && inputs.republish))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -54,4 +60,5 @@ jobs:
         env:
           REFRESH_KIND: ${{ needs.verify.outputs.kind }}
           TESTED_TREE: ${{ needs.verify.outputs.tree }}
+          REPUBLISH: ${{ github.event_name == 'workflow_dispatch' && inputs.publish && inputs.republish }}
         run: node scripts/weekly-grammar.mjs publish

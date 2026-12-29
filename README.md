@@ -121,6 +121,10 @@ the exact snapshot on content changes. A date-only update skips deployment.
 Changes to the weekly workflow or export scripts also run a read-only check on main.
 Use **Actions → Weekly grammar refresh → Run workflow** on main for a dry run.
 Enable **Publish verified changes to main** to retry a failed release after review.
+For an end-to-end production check with unchanged data, also select **Also redeploy
+unchanged content**. This records the actual UTC export time, regenerates derived
+files and goes through the same checks and Netlify release as a content change.
+Scheduled runs ignore the export time when deciding whether to deploy.
 
 Use [the script catalogue](scripts/README.md) for inputs, outputs and effects,
 [the test map](tests/README.md) for focused checks, and [the documentation map](docs/README.md)

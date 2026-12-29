@@ -72,5 +72,6 @@ const snapshot = {
 };
 
 // dumpedAt lets CI warn when the committed cache goes stale.
-writeFileSync(out, JSON.stringify({ dumpedAt: new Date().toISOString().slice(0, 10), ...snapshot }));
+const exportedAt = new Date().toISOString();
+writeFileSync(out, JSON.stringify({ dumpedAt: exportedAt.slice(0, 10), exportedAt, ...snapshot }));
 console.log(`Wrote ${out}`);
