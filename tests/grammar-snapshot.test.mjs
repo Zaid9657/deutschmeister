@@ -59,7 +59,7 @@ function fakeSupabase(content, onQuery) {
 
 // Exercise the shipped loaders with only their filesystem/network boundaries
 // replaced; no Astro build or Supabase service is needed.
-function loadGrammar({ cache = committedCache, live = fixture([]), offline = false, onQuery } = {}) {
+function loadGrammar({ cache = committedCache, live = fixture([]), offline = false, required = false, onQuery } = {}) {
   const supabase = fakeSupabase(live, onQuery);
   const warnings = [];
   const script = source
@@ -71,7 +71,7 @@ function loadGrammar({ cache = committedCache, live = fixture([]), offline = fal
   const api = vm.runInNewContext(`${script}\n({ getAllTopicPaths, getTopicsForLevel, getAllTopics, getTopicFull });`, {
     supabase, applyGrammarReview,
     readFileSync: () => JSON.stringify(cache),
-    process: { env: offline ? { GRAMMAR_CONTENT_CACHE: 'fixture.json' } : {} },
+    process: { env: offline ? { GRAMMAR_CONTENT_CACHE: 'fixture.json', GRAMMAR_CONTENT_CACHE_REQUIRED: String(required) } : {} },
     URL,
     console: { log() {}, warn: (message) => warnings.push(message), error: (message) => warnings.push(message) },
     setTimeout: (callback) => { callback(); return 1; },
@@ -100,6 +100,31 @@ const mixedPublication = () => fixture([
   topic('first', 1), topic('hidden', 2, { is_published: false }),
   topic('unverified', 3, { is_published: undefined }), topic('last', 4),
 ]);
+
+test('required grammar snapshots never fall through to a different live version', async () => {
+  const api = loadGrammar({ offline: true, required: true, cache: null, live: fixture([topic('new', 1)]) });
+  await assert.rejects(api.getAllTopicPaths(), /topics/);
+  assert.equal(api.calls.length, 0);
+});
+
+test('weekly export rejects truncated, uncounted or inconsistent REST pages before writing', async () => {
+  const dump = readFileSync(new URL('../scripts/dump-grammar-cache.mjs', import.meta.url), 'utf8')
+    .replace(/^import .*;\n/gm, '');
+  for (const range of ['0-0/2', null, '1-1/2', '0-1/2']) {
+    let written = false;
+    await assert.rejects(vm.runInNewContext(`(async () => { ${dump} })()`, {
+      process: { env: { SUPABASE_URL: 'https://example.invalid', SUPABASE_ANON_KEY: 'test' },
+        argv: ['node', 'dump', 'fixture.json', '--verify-counts'] },
+      applyGrammarReview, AbortSignal,
+      fetch: async (_url, { headers }) => {
+        assert.equal(headers.Prefer, 'count=exact');
+        return { ok: true, headers: { get: () => range }, json: async () => [topic('first', 1)] };
+      },
+      writeFileSync() { written = true; }, console: { log() {} },
+    }), /truncated response|incomplete or changing page/);
+    assert.equal(written, false);
+  }
+});
 
 test('offline grammar readers exclude unpublished and unverified topics from paths, hubs, detail and siblings', async () => {
   const api = loadGrammar({ cache: mixedPublication(), offline: true });

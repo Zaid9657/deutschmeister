@@ -14,7 +14,26 @@
   # Build order: SPA first (creates dist/), then Astro, then merge Astro output
   # into the SPA dist/ so grammar files aren't wiped by the Vite build.
   # _astro/ contains Astro's JS/CSS chunks; grammar/ contains the HTML pages.
-  command = "npm run build && cd astro-site && npm install && npm run build && cd .. && node scripts/merge-site-builds.mjs && node scripts/prerender-spa-routes.mjs && node astro-site/build-arabic.mjs && node scripts/check-bundle-secrets.mjs && (node scripts/ping-indexnow.mjs || true)"
+  # A weekly release must use the exact content tested on GitHub, even if the
+  # database changes during the build. Normal releases keep live reads.
+  command = '''
+    set -e
+    subject=$(git log -1 --format=%s)
+    if [ "$subject" = "Refresh verified weekly grammar" ]; then
+      export GRAMMAR_CONTENT_CACHE="$PWD/grammar-content-cache.json"
+      export GRAMMAR_CONTENT_CACHE_REQUIRED=true
+    fi
+    npm run build
+    cd astro-site
+    npm install
+    npm run build
+    cd ..
+    node scripts/merge-site-builds.mjs
+    node scripts/prerender-spa-routes.mjs
+    node astro-site/build-arabic.mjs
+    node scripts/check-bundle-secrets.mjs
+    node scripts/ping-indexnow.mjs || true
+  '''
   publish = "dist"
   functions = "netlify/functions"
   # Skip the build when a push touches only files the site never reads. Every

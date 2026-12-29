@@ -42,6 +42,7 @@ function getCache() {
     contentCache = loadCacheFile(cachePath);
     console.log(`[grammar] Using content cache ${cachePath}: ${contentCache.topics.length} topics`);
   } catch (err) {
+    if (process.env.GRAMMAR_CONTENT_CACHE_REQUIRED === 'true') throw err;
     console.error(`[grammar] Failed to load GRAMMAR_CONTENT_CACHE (${cachePath}): ${err.message}`);
     contentCache = null;
   }

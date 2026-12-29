@@ -21,15 +21,27 @@ if (!url || !key) {
 async function fetchAll(table) {
   const rows = [];
   const page = 1000;
+  const verify = process.argv.includes('--verify-counts');
+  let total;
   for (let from = 0; ; from += page) {
     const res = await fetch(`${url}/rest/v1/${table}?select=*&order=id&offset=${from}&limit=${page}`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      headers: { apikey: key, Authorization: `Bearer ${key}`, ...(verify && { Prefer: 'count=exact' }) },
+      redirect: 'error',
+      signal: verify ? AbortSignal.timeout(30000) : undefined,
     });
-    if (!res.ok) throw new Error(`${table}: HTTP ${res.status} ${await res.text()}`);
+    if (!res.ok) throw new Error(`${table}: HTTP ${res.status}`);
     const batch = await res.json();
+    if (!Array.isArray(batch)) throw new Error(`${table}: expected a page of rows`);
+    if (verify) {
+      const range = res.headers.get('content-range')?.match(/^(\d+)-(\d+)\/(\d+)$/);
+      if (!range || Number(range[1]) !== from || Number(range[2]) !== from + batch.length - 1 ||
+          (total !== undefined && total !== Number(range[3]))) throw new Error(`${table}: incomplete or changing page`);
+      total = Number(range[3]);
+    }
     rows.push(...batch);
-    if (batch.length < page) break;
+    if (batch.length < page || rows.length === total) break;
   }
+  if (verify && rows.length !== total) throw new Error(`${table}: truncated response`);
   console.log(`${table}: ${rows.length} rows`);
   return rows;
 }

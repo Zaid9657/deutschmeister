@@ -4,12 +4,33 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
+    inputs:
+      refresh_grammar:
+        type: boolean
+        default: false
+    outputs:
+      kind:
+        value: ${{ jobs.build.outputs.kind }}
+      tree:
+        value: ${{ jobs.build.outputs.tree }}
+      artifact_id:
+        value: ${{ jobs.build.outputs.artifact_id }}
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      kind: ${{ steps.grammar.outputs.kind }}
+      tree: ${{ steps.grammar.outputs.tree }}
+      artifact_id: ${{ steps.candidate.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -18,6 +39,11 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Prepare and validate the weekly snapshot
+        if: inputs.refresh_grammar
+        id: grammar
+        run: node scripts/weekly-grammar.mjs prepare
 
       - name: Lint
         run: npm run lint
@@ -59,11 +85,13 @@ jobs:
           "
 
       - name: Build Astro site (offline, from the committed cache)
+        env:
+          GRAMMAR_CONTENT_CACHE_REQUIRED: 'true'
+        shell: bash
         run: |
           npm --prefix astro-site ci
           GRAMMAR_CONTENT_CACHE="$PWD/grammar-content-cache.json" npm --prefix astro-site run build | tee /tmp/astro-build.log
-          # The cache loader fails OPEN: a corrupt cache silently falls back to a
-          # live Supabase fetch, which dies much later with a misleading error.
+          # Confirm the built pages used the pinned snapshot.
           grep -q 'Using content cache' /tmp/astro-build.log
 
       - name: Merge Astro output into dist (mirrors netlify.toml)
@@ -96,4 +124,22 @@ jobs:
 
       - name: Keep private keys out of the public files
         run: node scripts/check-bundle-secrets.mjs dist
+
+      - name: Verify the tested files did not change during the build
+        if: inputs.refresh_grammar
+        env:
+          TESTED_TREE: ${{ steps.grammar.outputs.tree }}
+        run: |
+          git diff --quiet
+          test "$(git write-tree)" = "$TESTED_TREE"
+
+      - name: Save only the verified changes
+        id: candidate
+        if: inputs.refresh_grammar && steps.grammar.outputs.kind != 'current'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: weekly-grammar-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/weekly.patch
+          if-no-files-found: error
+          retention-days: 1
 
