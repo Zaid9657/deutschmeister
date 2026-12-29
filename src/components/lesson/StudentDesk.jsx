@@ -1,3 +1,4 @@
+import { roomHref } from '../../lib/course/room.js';
 import { activitiesFor, canChoose, skillActivities } from '../../lib/lesson/activityOrder.js';
 import Logo from '../Logo.jsx';
 import { useRef, useState } from 'react';
@@ -25,6 +26,8 @@ function useDeskLanguage() {
 
 export function DeskNav({ level, active, lessonHref, language = <LangToggle /> }) {
   const { say, direction, lang } = useDeskLanguage();
+  const params = new URLSearchParams(globalThis.location?.search);
+  const course = roomHref(level, 'guided', params.get('via'), lang, params);
   const home = '/dashboard?level=' + level + '&ui=' + lang;
   return <div className="bg-white text-siegel-deep border-b border-rule" dir={direction} lang={lang} translate="no">
     <div className="desk-bar">
@@ -32,7 +35,7 @@ export function DeskNav({ level, active, lessonHref, language = <LangToggle /> }
       <nav className="max-sm:text-siegel-deep" style={{ "--desk-dark": color.siegelDeep, "--desk-wash": color.siegelWash }} aria-label={say('Student navigation','Lernbereich','مساحة الطالب')}>
         <Link aria-current={active === 'lesson' ? 'page' : undefined} to={lessonHref || home}><BookOpen/>{say('Lesson','Lektion','درسي')}</Link>
         <Link aria-current={active === 'review' ? 'page' : undefined} to={'/course/' + level + '/review'}><Bookmark/>{say('Review','Wiederholen','مراجعتي')}</Link>
-        <Link to={'/course/' + level}><BarChart2/>{say('Progress','Fortschritt','تقدّمي')}</Link>
+        <Link to={course} data-back-room=""><BarChart2/>{say('Course','Kurs','الدورة')}</Link>
         <a href={lang === 'ar' ? '/ar/library/' : '/library/'}><Library/>{say('Free library','Bibliothek','المكتبة المجانية')}</a>
       </nav>
       <div className="text-ink">{language}</div>
@@ -143,7 +146,7 @@ export default function StudentDesk({ navigation, curriculum, lektion, stage, st
     <main className="desk-main">
       <aside className="desk-side bg-siegel-deep text-white" translate="no">
         <div className="desk-side-title">
-          <Link className="flex items-center justify-between gap-2" to={link}><bdi>{curriculum.code}</bdi><Map size={17}/>{say('Map','Kursplan','الخريطة')}</Link>
+          <Link className="flex items-center justify-between gap-2" to={roomHref(level, 'guided', 'map', lang)}><bdi>{curriculum.code}</bdi><Map size={17}/>{say('Map','Kursplan','الخريطة')}</Link>
           <strong>{title}</strong>
           <div className="flex gap-1" aria-hidden="true">{steps.map(([key], n) => <i key={key} data-at={finished(key) ? 'past' : n === current ? 'now' : ''} />)}</div>
         </div>

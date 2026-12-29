@@ -220,9 +220,13 @@ test('the A1.2 home renders its path and completion in the selected language', a
     const state = hooks(), stubs = stubsFor(path, state, lang);
     stubs['../contexts/AuthContext'] = { useAuth: () => ({ user: null }) };
     stubs['../contexts/SubscriptionContext'] = { useSubscription: () => ({}) };
-    stubs['react-router-dom'] = { Link: 'Link', useSearchParams: () => [new URLSearchParams()] };
+    const query = new URLSearchParams();
+    stubs['react-router-dom'] = { Link: 'Link', useSearchParams: () => [query] };
     // Phase B resolves orientation by level; use the real A1.2 provider in the rendered home.
     stubs['../data/curricula/meta.js'] = courseMeta;
+    stubs['../lib/course/room.js'] = await import('../src/lib/course/room.js');
+    stubs['../lib/course/roomText.js'] = await import('../src/lib/course/roomText.js');
+    stubs['../lib/uiLanguage.js'] = await import('../src/lib/uiLanguage.js');
     stubs['../data/curricula/index.js'] = { curriculumPath };
     stubs['../config/levels.js'] = { LEVEL_ORDER: ['A1.1', 'A1.2', 'A2.1'] };
     stubs['../config/freeTier.js'] = { isLevelFree: () => false, freeLektionen: () => 0 };
@@ -241,16 +245,20 @@ test('the A1.2 home renders its path and completion in the selected language', a
     const { parts, lo, hi } = courseMeta.lektionPartEstimate(curriculum.lektionen[0]);
     if (!complete) assert.ok(text(tree).includes(lang === 'de'
       ? `${parts} Teile à ca. ${lo}–${hi} Min.` : `${parts} parts, about ${lo}–${hi} min each`));
-    assert.ok(text(tree).includes(courseTestDescription(curriculum.testSlug, lang)));
+    assert.ok(!text(tree).includes(courseTestDescription(curriculum.testSlug, lang)), 'test rules belong in About');
+    query.set('tab', 'about');
+    const about = state.render(Home, { curriculum });
+    assert.ok(text(about).includes(courseTestDescription(curriculum.testSlug, lang)));
+    assert.ok(text(tree).includes(stubs['../lib/course/roomText.js'].roomName(curriculum.level, lang)));
     if (lang === 'de') {
-      assert.match(text(tree), /Deutsch\s+A1.2/);
+      assert.match(text(tree), /In der Stadt/);
       assert.doesNotMatch(text(tree), /\b(?:German|Chapter|words|done|Course|Continue|Final test|Lektionen open)\b/);
       assert.ok(text(tree).includes(complete ? 'Kurs abgeschlossen' : 'Hier starten'));
     } else {
-      assert.match(text(tree), /German\s+A1.2/);
+      assert.match(text(tree), /Around town/);
       assert.doesNotMatch(text(tree), /Checkpoint \d+: Lektion/, 'an English page names lessons');
     }
-    assert.equal(elements(tree, (el) => typeof el.type === 'function' && el.props.label).length, 17);
+    assert.equal(elements(tree, (el) => el.type === 'StepRow' && el.props.item && el.props.level === 'a1.2').length, 17);
   }
 });
 

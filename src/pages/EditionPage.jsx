@@ -1,3 +1,5 @@
+import EditionRoom from '../components/course/room/EditionRoom.jsx';
+import { roomHref } from '../lib/course/room.js';
 import { editionPracticeTarget, editionSkill, editionSkills } from '../lib/course/editionSkills.js';
 import { dashboardForCourse } from '../lib/course/anaScene.js';
 import EditionDesk from '../components/course/EditionDesk.jsx';
@@ -25,7 +27,7 @@ const quiet = 'inline-flex min-h-11 items-center justify-center font-bold text-s
 /** The account has no such course: what to do now, instead of one line on a white page. */
 function NoCourse({ level, email, owned, onLogin, say }) {
   const code = level.toUpperCase();
-  const again = '/course/edition' + (level && '?level=' + level);
+  const again = window.location.search ? '/course/edition' + window.location.search + (window.location.hash || '') : '/course/edition';
   return <section data-no-course={owned ? 'closed' : 'none'} className="mx-auto max-w-lg px-5 py-12 text-center">
     <h1 className="font-display text-3xl font-semibold leading-tight text-siegel-deep">
       {owned ? say(`We can’t open your ${code} course right now.`, `Ihr Kurs ${code} lässt sich gerade nicht öffnen.`, `يتعذّر فتح دورتك ${code} حاليًا.`)
@@ -192,13 +194,17 @@ function Player({ id, level, email, onLogin }) {
     };
   }, [id, level]);
   const unit = editionPracticeTarget(level, hash || '#' + places.recent);
+  const params = new URLSearchParams(window.location.search);
+  const activeLevel = level || unit?.level || /^#\/learn\/([ab][12])([12])\//.exec(hash)?.slice(1).join('.') || params.get('focus');
+  const courseHome = activeLevel && /^[ab][12]\.[12]$/.test(activeLevel)
+    ? roomHref(activeLevel, level ? 'edition' : 'combined', params.get('via'), frameLang, params) : null;
   const refused = status === 'refused' && !loading;
   // The server refuses, although this account holds the course: never tell a buyer that there is none.
   const holds = refused && Boolean(level) && billingVerified !== false && hasFullCourse(level);
   return <div className="min-h-screen bg-paper text-ink">
     {status ? <div data-course-frame="" lang={frameLang} dir={frameLang === 'ar' ? 'rtl' : 'ltr'} translate="no" className="mx-auto max-w-6xl px-4 text-sm">
       <a className="inline-flex min-h-11 items-center font-bold text-siegel" href={back}>{frame('← My courses', '← Meine Kurse', '→ دوراتي')}</a>
-    </div> : <EditionDesk userId={id} lang={frameLang} back={back} level={level} hash={hash} places={places}
+    </div> : <EditionDesk courseHome={courseHome} userId={id} lang={frameLang} back={back} level={level} hash={hash} places={places}
       saveLabel={save && frame(...SAVE[save])} />}
     {refused ? <NoCourse level={level} email={email} owned={holds} onLogin={onLogin} say={say} />
       : status && <div className="mx-auto max-w-lg p-6 text-center" role="status">
@@ -218,9 +224,16 @@ function Player({ id, level, email, onLogin }) {
 
 export default function EditionPage() {
   const { user, signOut } = useAuth();
-  const level = new URLSearchParams(window.location.search).get('level') || '';
+  const params = new URLSearchParams(window.location.search);
+  const level = params.get('level') || '';
+  const focus = level || params.get('focus');
+  const room = params.has('tab') && !window.location.hash && /^[ab][12]\.[12]$/.test(focus);
+  const { hasFullCourse, billingVerified, loading } = useSubscription();
+  const { say } = useUiText();
   if (level && !/^(a2|b[12])\.[12]$/.test(level)) return <a href="/dashboard">Back to dashboard</a>;
   return <><SEO title="My courses" description="Continue your German lessons." path="/course/edition" noindex />
     {/* After signOut, ProtectedRoute opens the login page and brings the learner back to this address. */}
-    {user && <Player key={user.id + level} id={user.id} level={level} email={user.email} onLogin={signOut} />}</>;
+    {user && room && <EditionRoom key={user.id + ':' + level + ':' + focus} id={user.id} level={focus} combined={!level}
+      denied={!loading && <NoCourse level={focus} email={user.email} owned={billingVerified !== false && hasFullCourse(focus)} onLogin={signOut} say={say} />} />}
+    {user && !room && <Player key={user.id + level} id={user.id} level={level} email={user.email} onLogin={signOut} />}</>;
 }

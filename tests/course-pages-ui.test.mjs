@@ -373,9 +373,14 @@ test('the course home says its final-test description once, names no step before
   // „How this course works“; every other level says it in one closed <details> after the next step.
   assert.equal((home.match(/\{courseTestDescription\(/g) || []).length, 1, 'said in one place on this page');
   assert.match(home, /\{!welcomeMeta && \(\s*<details[\s\S]*?<p[^>]*>\{courseTestDescription\(curriculum\.testSlug, lang\)\}<\/p>\s*<\/details>/);
-  const order = ['as="h1"', 'data-review-due', 'hrefFor(level, current)', 'role="progressbar"', '<KannIch', '<details'].map((part) => home.indexOf(part));
+  const order = ['as="h1"', 'data-review-due', 'hrefFor(level, current)', '<KannIch', '<details'].map((part) => home.indexOf(part));
   assert.ok(order.every((at) => at > 0), 'every part is on the page');
-  assert.deepEqual(order, [...order].sort((a, b) => a - b), 'title, review, next step, then progress, can-dos and the test rule');
+  assert.deepEqual(order, [...order].sort((a, b) => a - b), 'title, review, next step, then can-dos and the test rule');
+  const layout = read('src/components/course/room/CourseLayout.jsx');
+  assert.match(home, /<CourseLayout[\s\S]*?<StudyAside>[\s\S]*?data-review-due[\s\S]*?<RoomPanel>/);
+  assert.match(layout, /role="progressbar" aria-label=\{name\}[\s\S]*?aria-valuenow=\{done\} aria-valuemin=\{0\} aria-valuemax=\{total\}/);
+  assert.equal((layout.match(/role="progressbar"/g) || []).length, 1, 'one shared progress indicator');
+  assert.doesNotMatch(home, /role="progressbar"/, 'no repeat of overall progress on About');
   assert.match(home, /\{user && !loaded \? \(\s*<p role="status"/);
   assert.match(home, /const isCurrent = \(!user \|\| loaded\) && current/);
   assert.match(home, /aspect-\[3\/1\] w-full rounded-clay object-cover object-\[50%_20%\]/);
