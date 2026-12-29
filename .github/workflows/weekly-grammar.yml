@@ -1,0 +1,64 @@
+name: Weekly grammar refresh
+
+on:
+  # Exercise the live read path when the automation changes, without publishing.
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/weekly-grammar.yml
+      - scripts/weekly-grammar.mjs
+      - scripts/dump-grammar-cache.mjs
+  schedule:
+    - cron: '17 5 * * 1'
+      timezone: Europe/Berlin
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish verified changes to main
+        type: boolean
+        default: false
+      republish:
+        description: Also redeploy unchanged content after verification (requires Publish)
+        type: boolean
+        default: false
+
+concurrency:
+  group: weekly-grammar
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'Zaid9657/deutschmeister'
+    uses: ./.github/workflows/ci.yml
+    with:
+      refresh_grammar: true
+      republish: ${{ github.event_name == 'workflow_dispatch' && inputs.publish && inputs.republish }}
+
+  publish:
+    needs: verify
+    if: >-
+      needs.verify.result == 'success' &&
+      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish)) &&
+      (needs.verify.outputs.kind == 'content' || needs.verify.outputs.kind == 'date' ||
+       (needs.verify.outputs.kind == 'replay' && github.event_name == 'workflow_dispatch' && inputs.republish))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          artifact-ids: ${{ needs.verify.outputs.artifact_id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}
+      - name: Publish only the tested grammar files
+        env:
+          REFRESH_KIND: ${{ needs.verify.outputs.kind }}
+          TESTED_TREE: ${{ needs.verify.outputs.tree }}
+          REPUBLISH: ${{ github.event_name == 'workflow_dispatch' && inputs.publish && inputs.republish }}
+        run: node scripts/weekly-grammar.mjs publish

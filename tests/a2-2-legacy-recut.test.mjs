@@ -50,13 +50,24 @@ test('the re-cut migration is UPDATE-only and every statement is guarded on the 
   for (const u of grammarUpdates) assert.equal(u.guardField, u.field, `${u.id}: guard must be on the patched field`);
 });
 
-test('every grammar UPDATE mirrors the cache: same id, same field, NEW value present in the cache', () => {
+test('every re-cut matches the cache including the later coordinating conjunction correction', () => {
+  let corrected = 0;
   for (const u of grammarUpdates) {
     const row = cache[TABLES[u.table]].find((r) => r.id === u.id);
     assert.ok(row, `${u.table} ${u.id} not in the cache`);
     const expected = u.raw === 'NULL' ? null : u.jsonb ? JSON.parse(unq(u.value)) : unq(u.value);
+    // The September mnemonic wrongly included und/aber. Verify the exact
+    // historical pair and its published replacement alongside all other fields.
+    if (u.id === 'c9511dce-d0a1-4931-903f-df5fc11bb003' && u.field === 'content') {
+      assert.equal(expected.memory_trick_en, "CONJUNCTION = verb at the end. No exceptions! Think of the conjunction as a 'verb magnet' that pulls the verb to the end.");
+      assert.equal(expected.memory_trick_de, "KONJUNKTION = Verb ans Ende. Die Konjunktion ist wie ein 'Verbmagnet'.");
+      expected.memory_trick_en = "SUBORDINATING conjunction (dass, weil, wenn, ob) = verb at the end. und, aber, oder, denn: no change.";
+      expected.memory_trick_de = "NEBENSATZ-Konjunktion (dass, weil, wenn, ob) = Verb ans Ende. und, aber, oder, denn: keine \u00c4nderung.";
+      corrected++;
+    }
     assert.deepEqual(row[u.field], expected, `${u.table} ${u.id}.${u.field}: cache value differs from the migration's NEW value`);
   }
+  assert.equal(corrected, 1);
 });
 
 test('per-topic row counts of the three re-cut topics are unchanged (25/25/18 exercises; 15/15/12 examples; 11/9/9 rules)', () => {

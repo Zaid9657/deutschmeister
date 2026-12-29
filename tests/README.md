@@ -27,7 +27,7 @@ artifacts. Never loosen an existing assertion or disable a test to make a change
 | Purchases and customer claims | `purchases`, `purchase-route-*.test.mjs`, `claims`, `conversion-trust`, `refund-claims`, `cancel-path`, `dunning-link`, `pro-cta`, `subscription-*.test.mjs`, `trial-end-claims`, `trial-fallback`, `unlimited-claims`, `webhook-*.test.mjs` |
 | SEO, design and static delivery | `astro-*.test.mjs`, `brand`, `concept4-design`, `ai-practice-entitlement`, `first-stop`, `guides`, `head-tags`, `crawl-guard`, `index-budget`, `spa-shell-h1`, `app-shell-counts`, `grammar-topic-ux`, `language-strategy`, `offers`, `llms`, `site-*.test.mjs`, `web-performance`, `seo-performance-release`, `accessibility-security` |
 | Consent, analytics and acquisition | `consent`, `attribution`, `onsite-attribution`, `funnel-events`, `launch-consent`, `launch-email`, `trial-grant` |
-| Email and scheduled operations | `daily-sentence*.test.mjs`, `lifecycle*.test.mjs`, `course-reminder`, `email-*.test.mjs`, `welcome-links`, `weekly-truth`, `sentinel` |
+| Email and scheduled operations | `daily-sentence*.test.mjs`, `lifecycle*.test.mjs`, `course-reminder`, `email-*.test.mjs`, `welcome-links`, `weekly-truth`, `weekly-grammar`, `grammar-snapshot`, `sentinel` |
 | Support and shared content | `support*.test.mjs`, `faq-podcasts`, `social-pack`, `email-social`, `video-library-writes` |
 | Database/security/dependencies | `migration-advisors`, `migrations-ledger`, `db-columns`, `rls-update-check`, `function-grants`, `trial-grant`, `astro-deps`, `unpatched-deps` |
 | Repository maintenance | `repository-guidance` checks current authority/commands/catalogues; shared-data, archive and audit-server regression suites protect the B6 tooling boundaries |

@@ -4,12 +4,36 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
+    inputs:
+      refresh_grammar:
+        type: boolean
+        default: false
+      republish:
+        type: boolean
+        default: false
+    outputs:
+      kind:
+        value: ${{ jobs.build.outputs.kind }}
+      tree:
+        value: ${{ jobs.build.outputs.tree }}
+      artifact_id:
+        value: ${{ jobs.build.outputs.artifact_id }}
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      kind: ${{ steps.grammar.outputs.kind }}
+      tree: ${{ steps.grammar.outputs.tree }}
+      artifact_id: ${{ steps.candidate.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -19,22 +43,18 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Prepare and validate the weekly snapshot
+        if: inputs.refresh_grammar
+        id: grammar
+        env:
+          REPUBLISH: ${{ inputs.republish }}
+        run: node scripts/weekly-grammar.mjs prepare
+
       - name: Lint
         run: npm run lint
 
       - name: Check duplicated data files stay in sync
         run: node scripts/check-duplicates.mjs
-
-      # Guards what the buyer is told: derived pricing figures, no retyped price
-      # literals, no "unlimited" claim on a metered plan, and — the one that
-      # earns its keep — the limits in src/data/marketing.js parsed out of the
-      # Netlify functions that enforce them and compared. See tests/claims.test.mjs.
-      # NOTE: package.json's test script leaves the glob UNQUOTED on purpose, so
-      # the shell expands it to real paths. This job pins Node 20, whose --test
-      # takes file paths rather than glob patterns (glob support landed in Node
-      # 22), and a quoted glob reaches node verbatim and fails to match.
-      - name: Claim + pricing guards
-        run: npm test
 
       - name: Syntax-check Netlify functions
         run: |
@@ -70,11 +90,13 @@ jobs:
           "
 
       - name: Build Astro site (offline, from the committed cache)
+        env:
+          GRAMMAR_CONTENT_CACHE_REQUIRED: 'true'
+        shell: bash
         run: |
           npm --prefix astro-site ci
           GRAMMAR_CONTENT_CACHE="$PWD/grammar-content-cache.json" npm --prefix astro-site run build | tee /tmp/astro-build.log
-          # The cache loader fails OPEN: a corrupt cache silently falls back to a
-          # live Supabase fetch, which dies much later with a misleading error.
+          # Confirm the built pages used the pinned snapshot.
           grep -q 'Using content cache' /tmp/astro-build.log
 
       - name: Merge Astro output into dist (mirrors netlify.toml)
@@ -96,6 +118,33 @@ jobs:
       - name: Find English left on Arabic pages
         run: node astro-site/check-arabic.mjs
 
+      # Some tests need Astro's parser, astro-site/dist/grammar and dist/ar.
+      # Explicit bash enables pipefail, preserving npm's exit status through tee.
+      - name: Run all tests including pricing and built pages
+        shell: bash
+        run: npm test | tee "$RUNNER_TEMP/node-tests.tap"
+
+      - name: Require zero skipped tests
+        run: grep -Fx '# skipped 0' "$RUNNER_TEMP/node-tests.tap"
+
       - name: Keep private keys out of the public files
         run: node scripts/check-bundle-secrets.mjs dist
+
+      - name: Verify the tested files did not change during the build
+        if: inputs.refresh_grammar
+        env:
+          TESTED_TREE: ${{ steps.grammar.outputs.tree }}
+        run: |
+          git diff --quiet
+          test "$(git write-tree)" = "$TESTED_TREE"
+
+      - name: Save only the verified changes
+        id: candidate
+        if: inputs.refresh_grammar && steps.grammar.outputs.kind != 'current'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: weekly-grammar-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/weekly.patch
+          if-no-files-found: error
+          retention-days: 1
 
