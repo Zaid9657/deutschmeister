@@ -95,7 +95,7 @@ const jsonLd = {
       </div>
       <div class="jd" data-discovery="example" data-level={level}></div>
       <aside class="c4-level-price" id="course-offer" aria-label="Course purchase" data-buy-start>
-        <p class="c4-price" data-buyer-only><CoursePrice level={level} stacked /></p>
+        <p class="c4-price" data-track-view="course_price" data-track-level={level} data-buyer-only><CoursePrice level={level} stacked /></p>
         <Allowance />
         <PurchaseDoor level={level} surface="level_hero" />
         <p class="c4-small c4-tax-note" data-buyer-only>{PRICE_TAX_NOTE}</p>
@@ -149,15 +149,27 @@ const jsonLd = {
     <CourseSchema level={level} schema={jsonLd} />
     <section class="c4-wrap c4-level-hero" aria-labelledby="level-h" data-course-offer>
       <Scene name={guide.scene} alt={guide.alt} hero sizes="(max-width: 640px) 100vw, 640px" />
-      <div class="c4-level-copy"><p class="c4-level-badge">German {code} · {guide.band}</p><h1 id="level-h">{isFree ? <>Your first words.<br /><span class="c4-underline">Your first conversations.</span></> : <>You can introduce yourself. Now handle<br /><span class="c4-underline">real everyday situations.</span></>}</h1><p><strong>{guide.title}.</strong> <span>{guide.copy}</span></p><FreePart level={level} surface="free_part_hero" />
+      <div class="c4-level-copy"><p class="c4-level-badge">German {code} · {guide.band}</p><h1 id="level-h">{isFree ? <>Your first words.<br /><span class="c4-underline">Your first conversations.</span></> : <><span class="c4-underline">Ask for directions and read a flat listing</span></>}</h1><p><strong>{guide.title}.</strong> <span>{guide.copy}</span></p><FreePart level={level} surface="free_part_hero" />
         <div class="course-jumps">
           <a class="plan-link" href="#lessons-h"><Icon name="layers" size={18} />To the course plan</a>
           <a class="plan-link offer-jump" href="#course-offer" data-buyer-only>Price and benefits</a>
         </div>
         <p class="course-facts">{COURSE_FACTS_EN}</p></div>
-      <div class="jd" data-discovery="example" data-level={level}></div>
+      {isFree ? <div class="jd" data-discovery="example" data-level={level}></div> : <div id="a12-practice" tabindex="-1">
+        <div class="jd" data-discovery="example" data-level={level}></div>
+        <details class="flat-sample">
+          <summary>Read a flat listing</summary>
+          <p lang="de" dir="ltr" translate="no">Die Wohnung hat zwei Zimmer und ist ab Mai frei.</p>
+          <p>Which month can you move in?</p>
+          <details>
+            <summary>Check your answer</summary>
+            <p lang="de" dir="ltr" translate="no">Ab Mai.</p>
+            <p>You can move in from May. The two refers to the number of rooms.</p>
+          </details>
+        </details>
+      </div>}
       <aside class="c4-level-price" id="course-offer" aria-label="Course purchase" data-buy-start>
-        <p class="c4-price" data-buyer-only><CoursePrice level={level} stacked /></p>
+        <p class="c4-price" data-track-view="course_price" data-track-level={level} data-buyer-only><CoursePrice level={level} stacked /></p>
         <Allowance />
         <PurchaseDoor level={level} surface="level_hero" />
         <p class="c4-small c4-tax-note" data-buyer-only>{PRICE_TAX_NOTE}</p>
@@ -226,9 +238,18 @@ const jsonLd = {
         <div class="founders"><TeamLine /></div>
       </div>
     </section>
-    <section class="c4-wrap c4-course-grammar" aria-labelledby="grammar-h"><details><summary id="grammar-h">Explore the grammar in {code}</summary><ul>{topics.map((t) => <li><a href={`/grammar/${level}/${t.slug}/`}>{t.title_en}</a></li>)}</ul></details><a href="/courses/" class="c4-text-link">← All courses</a></section>
     <CourseCheckout />
   </div>}
+  {!coming && topics.length > 0 && <section class="c4-wrap c4-course-grammar" aria-labelledby="grammar-h">
+    <div class="grammar-doors">
+      <a class="c4-text-link" href={`/grammar/${level}/`}>{code} Grammar</a>
+      <a class="c4-text-link" href="/courses/">← All courses</a>
+    </div>
+    <details>
+      <summary id="grammar-h">Explore the grammar in {code}</summary>
+      <ul>{topics.map(t => <li><a href={`/grammar/${level}/${t.slug}/`}>{t.title_en}</a></li>)}</ul>
+    </details>
+  </section>}
 </Layout>
 
 <style>
