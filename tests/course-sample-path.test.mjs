@@ -36,7 +36,7 @@ test('each language has the matching course, price impression and 84 topic links
       if (level !== 'a1.2') continue;
       assert.equal(html.split('id="practise-a12"').length,2);
       assert.equal(html.split('href="#practise-a12"').length,3);
-      assert.ok(html.includes(prefix ? 'جرّب تمارين A1.2 مجانًا' : 'Practise A1.2 for free'));
+      assert.ok(html.includes(prefix ? 'جرّب تمارين <bdi dir="ltr">A1.2</bdi> مجانًا' : 'Practise A1.2 for free'));
       assert.ok(html.includes('Die Wohnung hat zwei Zimmer und ist ab Mai frei.'));
       assert.ok(html.includes(prefix ? 'من أي شهر' : 'Which month'));
       assert.ok(html.includes('data-track-level="a1.1" data-track-surface="free_part_hero"'));
