@@ -159,6 +159,26 @@ async function page({ level, user = null, owns = false, loading = false, lang = 
   return { live, win, added };
 }
 
+test('Arabic help in the preview starts only for a signed-in learner using Arabic', async t => {
+  t.after(cleanUp);
+  device();
+  for (const lang of ['ar', 'en', 'de']) {
+    for (const user of [null, { id: 'test' }]) {
+      const { win } = await page({ level: 'b1.1', lang, user });
+      assert.equal(win.__dmEdition.local.getItem('dm_ar_help'), lang === 'ar' && user ? '1' : '0');
+    }
+  }
+});
+
+test('both preview exits return to the Arabic course guide on the Arabic site', async t => {
+  t.after(cleanUp);
+  device();
+  const { win, live } = await page({ level: 'a2.2', lang: 'ar' });
+  assert.ok(live.nodes(n => n.type === 'a' && n.props.href === '/ar/courses/a2-2/').length);
+  win.__dmEdition.leave();
+  assert.equal(win.went, '/ar/courses/a2-2/');
+});
+
 test('a visitor without an account gets the lesson, an owner gets the course itself', async (t) => {
   t.after(cleanUp); device();
   const guest = await page({ level: 'b1.1' });
@@ -196,7 +216,7 @@ test('after the free part: how it goes on, the price of today, and the part can 
     assert.equal(JSON.stringify(shown), '[["a2.1",{"surface":"first_part_end"}]]');
     if (lang === 'ar') assert.deepEqual(leftInLatin(live.tree, arabicTranslator('/course/first')).filter((x) => !/^A2\.1$/.test(x)), []);
     live.nodes((n) => n.type === 'button')[0].props.onClick();
-    assert.equal(win.went, firstPartHref('a2.1'));
+    assert.equal(win.went, firstPartHref('a2.1') + (lang === 'ar' ? '&ui=ar' : ''));
     assert.equal(phone.size, 0);
   }
 });

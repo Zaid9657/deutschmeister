@@ -663,3 +663,13 @@ html:not(.js) .fs-form { display: none; }
 @media (max-width:440px) {
   .c4-nav-inner:has(.guide-switch) :is(.c4-brand span,.c4-nav-wordmark) { display:none; }
 }
+
+.c4-doctors-link { white-space:nowrap; color:theme('colors.siegel.deep'); }
+.c4-mobile-panel > .c4-doctors-link {
+  padding-inline:.8rem; margin-bottom:.5rem; border-radius:.75rem;
+  background:theme('colors.siegel.wash'); color:theme('colors.siegel.deep');
+}
+
+.c4-shortcuts { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 .75rem; border-bottom:1px solid theme('colors.rule'); }
+.c4-shortcuts a { display:inline-flex; align-items:center; font-size:1rem; font-weight:750; min-height:44px; color:theme('colors.siegel.deep'); }
+.c4-shortcuts a:hover, .c4-shortcuts a:focus-visible { text-decoration:underline; }

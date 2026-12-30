@@ -21,7 +21,8 @@ const DID = {
 };
 
 /** After the last step of the free part: what was done, where the course goes on, what it holds and what it costs. */
-export default function FirstPartOver({ level, part, lang, say }) {
+export default function FirstPartOver({ level, part, lang, say, siteLang = lang }) {
+  const prefix = siteLang === 'ar' ? '/ar' : '';
   const heading = useRef(null);
   const code = level.toUpperCase();
   const course = courseForLevel(level);
@@ -31,7 +32,7 @@ export default function FirstPartOver({ level, part, lang, say }) {
     window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
   }, [level]);
-  const again = () => { clearFirstPart(level); window.location.assign(firstPartHref(level)); };
+  const again = () => { clearFirstPart(level); window.location.assign(firstPartHref(level) + (prefix ? '&ui=ar' : '')); };
   return <section data-first-part-over={level} className="mx-auto max-w-xl px-4 pb-16 pt-4">
     <Card edge="siegel" className="p-4 sm:p-8">
       <h1 ref={heading} tabIndex={-1} className="font-display text-2xl font-semibold leading-tight text-siegel-deep outline-none sm:text-3xl">
@@ -56,9 +57,9 @@ export default function FirstPartOver({ level, part, lang, say }) {
           `دورة ${code} كاملة: ${chapters} فصلًا فيها ${units} وحدة، و4 اختبارات مرحلية واختبار نهائي. مع ${course.proDays} يومًا من أدوات الذكاء الاصطناعي.`)}
       </p>
       {/* The free step beside the purchase: the level test needs no account and no payment. */}
-      <Button className="mt-3" variant="secondary" href="/level-test/" data-first-part-free="">{say('Check your level with the free test', 'Niveau mit dem kostenlosen Test prüfen', 'تحقّق من مستواك بالاختبار المجاني')}</Button>
+      <Button className="mt-3" variant="secondary" href={prefix + '/level-test/'} data-first-part-free="">{say('Check your level with the free test', 'Niveau mit dem kostenlosen Test prüfen', 'تحقّق من مستواك بالاختبار المجاني')}</Button>
       <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1">
-        <a className={quiet} href={`/courses/${level.replace('.', '-')}/`}>{say('See what is in the course', 'Kurs ansehen', 'اطّلع على محتوى الدورة')}</a>
+        <a className={quiet} href={`${prefix}/courses/${level.replace('.', '-')}/`}>{say('See what is in the course', 'Kurs ansehen', 'اطّلع على محتوى الدورة')}</a>
         <button type="button" className={quiet} onClick={again}>{say('Do this part again', 'Diesen Teil noch einmal machen', 'أعد هذا الجزء')}</button>
       </div>
     </Card>

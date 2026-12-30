@@ -91,3 +91,36 @@ test('A1 chapter players show the six tools without borrowing a lettered run or 
   assert.equal(editionPracticeTarget('b2.2', '#/learn/a11/02/play'), null);
   assert.deepEqual(editionPracticeTarget('', '#/learn/a21/03/a'), editionUnit('', '#/learn/a21/03/a'));
 });
+
+test('reading opens the visible lesson dialogue rather than focusing a line playback button', async () => {
+  const line = (text, visible = true) => ({
+    tagName:'P', getClientRects: () => visible ? [1] : [],
+    get innerText() { assert.ok(visible, 'never read hidden text'); return text; },
+  });
+  const host = { current:{ querySelectorAll(selector) {
+    if (selector === '.j-lines > li p[lang=de]') return [line('Guten Tag!'),line('', false),line('Hallo!')];
+    if (selector === '.j-lines button') return [{ getClientRects:() => [1], focus:() => assert.fail('playback is not reading') }];
+    return [];
+  } } };
+  for (const level of Object.keys(firstParts)) {
+    for (const language of ['en','ar']) {
+      const scene = level.replace('.', '');
+      const props = { host, language, current:'listen', colors:{}, unit:editionUnit(level, '#/learn/'+scene+'/01/a'), scene };
+      const page = await livePage('src/components/course/EditionSkills.jsx', {
+        'src/components/course/EditionPractice.jsx': { default:'EditionPractice' },
+      }, { props, deep:true });
+      page.render();
+      const button = kind => page.nodes(n => n.props?.['data-skill'] === kind)[0];
+      button('read').props.onClick();
+      page.render();
+      assert.deepEqual([...page.nodes(n => n.type === 'EditionPractice')[0].props.dialogue], ['Guten Tag!', 'Hallo!']);
+      assert.equal(button('read').props['aria-current'], 'step');
+      page.nodes(n => n.type === 'dialog')[0].props.onClose();
+      page.render();
+      assert.equal(button('listen').props['aria-current'], 'step');
+      button('write').props.onClick();
+      page.render();
+      assert.equal(page.nodes(n => n.type === 'EditionPractice')[0].props.kind, 'write');
+    }
+  }
+});

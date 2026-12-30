@@ -20,9 +20,7 @@ import FirstPartOver from '../components/course/FirstPartOver.jsx';
 import Button from '../components/ui/Button.jsx';
 import SEO from '../components/SEO';
 
-const coursePage = (level) => '/courses/' + level.replace('.', '-') + '/';
-
-function Player({ level, part }) {
+function Player({ id, level, part }) {
   const node = useRef(null);
   const [skills, setSkills] = useState({});
   const { lang, say } = useUiText();
@@ -35,6 +33,7 @@ function Player({ level, part }) {
   const frameLang = lessonLang === 'de' ? 'de' : reading === 'ar' ? 'ar' : 'en';
   const frame = sayIn(frameLang);
   const site = useRef(lang);
+  const coursePage = (lang === 'ar' ? '/ar' : '') + '/courses/' + level.replace('.', '-') + '/';
   const code = level.toUpperCase();
   useEffect(() => {
     const folder = '/lesson-files/' + level.replace('.', '') + '-first/';
@@ -58,7 +57,7 @@ function Player({ level, part }) {
         if (keepFirstPart(level, key, value)) setKept(true);
       };
       const local = withDeviceChoices(editionStore(places, changed), {
-        siteLang: site.current, arabicSite: site.current === 'ar',
+        siteLang: site.current, accountId: id,
         onChoice: (key, value) => { if (key === LESSON_LANG_KEY && !stopped) setLessonLang(value); }
       });
       window.__dmEdition = {
@@ -70,7 +69,7 @@ function Player({ level, part }) {
           setOver(true);
         },
         // A link to the plan or to another unit: those belong to the course.
-        leave() { window.location.assign(coursePage(level)); }
+        leave() { window.location.assign(coursePage); }
       };
       await Promise.all([loadResource('script', folder + 'engine/recordings.js', owned),
         loadResource('link', folder + 'engine/entry.css', owned)]);
@@ -83,21 +82,21 @@ function Player({ level, part }) {
       if (!done && !Object.keys(places).length) trackFirstPart('opened', level);
     })().catch(() => { if (!stopped) { clear(); setStatus('failed'); } });
     return () => { if (!stopped) clear(); };
-  }, [level]);
+  }, [id, level, coursePage]);
   const unit = editionUnit(level, '#/learn/' + level.replace('.', '') + '/01/a');
   return <div className="min-h-screen bg-paper font-body text-ink">
     <div data-course-frame="" lang={frameLang} dir={frameLang === 'ar' ? 'rtl' : 'ltr'} translate="no" className="ed-sample border-b border-rule bg-white text-siegel-deep">
-      <a className="inline-flex min-h-11 items-center gap-3 font-bold" href={coursePage(level)}><span dir="ltr"><Logo to={null} face="chrome" wordmarkClassName="hidden lg:inline" /></span>{frame(`← ${code} course`, `← Kurs ${code}`, `→ دورة ${code}`)}</a>
+      <a className="inline-flex min-h-11 items-center gap-3 font-bold" href={coursePage}><span dir="ltr"><Logo to={null} face="chrome" wordmarkClassName="hidden lg:inline" /></span>{frame(`← ${code} course`, `← Kurs ${code}`, `→ دورة ${code}`)}</a>
       <span className="font-bold">{frame(`First part, free · about ${part.minutes} minutes`, `Erster Teil, kostenlos · etwa ${part.minutes} Minuten`, `الجزء الأول مجاني · حوالي ${part.minutes} دقيقة`)}</span>
       <span role="status">{kept && !over && frame('Your place is kept on this device', 'Ihre Stelle bleibt auf diesem Gerät gespeichert', 'مكانك محفوظ على هذا الجهاز')}</span>
     </div>
     {status && <div className="mx-auto max-w-lg p-6 text-center" role="status">
       {status === 'failed' ? say('We couldn’t open the lesson. Check your connection and try again.', 'Die Lektion konnte nicht geöffnet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es noch einmal.', 'تعذّر فتح الدرس. تحقّق من اتصالك وحاول مرة أخرى.')
         : say('Opening the lesson…', 'Die Lektion wird geöffnet…', 'جارٍ فتح الدرس…')}
-      {status === 'failed' && <a className="block p-3 font-bold text-siegel" href={firstPartHref(level)}>{say('Try again', 'Noch einmal versuchen', 'حاول مرة أخرى')}</a>}
+      {status === 'failed' && <a className="block p-3 font-bold text-siegel" href={firstPartHref(level) + (lang === 'ar' ? '&ui=ar' : '')}>{say('Try again', 'Noch einmal versuchen', 'حاول مرة أخرى')}</a>}
     </div>}
     {over && !status && <>
-      <FirstPartOver level={level} part={part} lang={frameLang} say={frame} />
+      <FirstPartOver siteLang={lang} level={level} part={part} lang={frameLang} say={frame} />
       <GuideCard level={level} nr={1} lang={frameLang} />
     </>}
     <div className="ed-layout" dir={frameLang === 'ar' ? 'rtl' : 'ltr'}>
@@ -122,5 +121,5 @@ export default function FirstPartPage() {
   // A buyer goes to the course itself. Only a signed-in learner waits for that answer.
   if (signingIn || (user && loading)) return <>{seo}<p role="status" className="p-6 text-center">{say('Opening the lesson…', 'Die Lektion wird geöffnet…', 'جارٍ فتح الدرس…')}</p></>;
   if (user && hasFullCourse(level)) return <Navigate to={courseDestination(level, courseSeat)} replace />;
-  return <>{seo}<Player key={level} level={level} part={part} /></>;
+  return <>{seo}<Player key={level + ':' + (user?.id || 'guest')} id={user?.id} level={level} part={part} /></>;
 }

@@ -97,11 +97,22 @@ test('desktop and compact skill buttons open the actual lesson stage in both int
     assert.equal(buttons().length, 6);
     for (const button of buttons()) button.props.onClick();
     assert.deepEqual(opened, ['scene','wortfeld','read','notice','fluency','writing']);
+    props.stage = stages.find(s => s.key === 'scene');
+    page.render();
+    assert.equal(buttons()[0].props['aria-current'], 'step');
+    for (const i of [0,2,5]) buttons()[i].props.onClick();
+    assert.deepEqual(opened.slice(-3), ['dictation','read','writing']);
+    props.stage = stages.find(s => s.key === 'writing');
+    page.render();
+    assert.equal(buttons()[5].props['aria-current'], 'step');
+    assert.equal(page.nodes(n => n.props?.className === 'desk-task').length, 1);
+    assert.deepEqual(props.navigation.completed, []);
     assert.equal(page.nodes(node => node.props.href === (language === 'ar' ? '/ar/library/' : '/library/')).length, 1);
     props.stage = stages.find(s => s.key === 'check');
     props.restricted = true;
     page.render();
     assert.equal(buttons().every(button => button.props.disabled), true);
+    assert.equal(page.nodes(n => n.props?.className === 'desk-locked').length, 1);
     assert.equal(page.nodes(node => node.type === 'details').length, 0);
   }
 });

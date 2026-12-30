@@ -9,6 +9,13 @@
 .course-page .c4-level-copy [data-free-part] .c4-button:hover { background: theme('colors.siegel.lift'); }
 .course-page .c4-level-copy [data-free-part] p { margin-top: .5rem; }
 .course-page .plan-link { display: inline-flex; align-items: center; gap: .45rem; margin-top: .25rem; font-weight: 800; min-height: 44px; color: theme('colors.siegel.deep'); }
+.course-page .plan-link.offer-jump { display: none; }
+.course-page #course-offer { scroll-margin-top: 5rem; }
+@media (max-width: 800px) {
+  .course-page .course-jumps { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .625rem; }
+  .course-page .course-jumps .plan-link { font-size: .875rem; }
+  .course-page .plan-link.offer-jump { display: inline-flex; text-decoration: underline; text-underline-offset: .2rem; }
+}
 .course-page .plan-link:hover { text-decoration: underline; text-underline-offset: .2rem; }
 .course-page .c4-level-price { border: 1px solid theme('colors.rule'); box-shadow: none; border-radius: 1rem; }
 .course-page .c4-level-hero .c4-button { border-radius: .8rem; }

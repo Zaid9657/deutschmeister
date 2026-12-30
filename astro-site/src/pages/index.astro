@@ -20,7 +20,7 @@ import PracticeLab from '../components/concept/PracticeLab.astro';
 import Tour from '../components/bremen/Tour.astro';
 import Compare from '../components/bremen/Compare.astro';
 import { LEVEL_COUNT } from '../data/marketing.js';
-import { SUPPORT_LINK } from '../data/navigation.js';
+import { SUPPORT_LINK, DOCTORS_LINK } from '../data/navigation.js';
 import TeamLine from '../components/concept/TeamLine.astro';
 import CourseCheckout from '../components/CourseCheckout.astro';
 import '../styles/global.css';
@@ -77,6 +77,14 @@ const pageVars = Object.entries(bremen).filter(([key]) => key !== 'preload').map
       </section>
     </div>
 
+    <a class="doctor-door bremen-wrap" href={DOCTORS_LINK.href}>
+      <Scene name="scene-doctor" alt="" sizes="(max-width: 640px) 88px, 156px" />
+      <span>
+        <strong>German for doctors</strong>
+        <span>From meeting your team to arranging appointments. Explore general German from A1 to B2.</span>
+      </span>
+      <b aria-hidden="true">→</b>
+    </a>
     <Campaign />
     <Tour />
     <PracticeLab />

@@ -2,6 +2,19 @@
 // Older versions use a single text node. Newer ones have a short chip and a
 // separate accessible label. Keep all three labels in sync without touching cards.
 const original = 'مساعدة بالعربية';
+// The package keeps its own React state. When the frame switches languages
+// in place, use the native control rather than rewriting its markup or
+// remounting the lesson (which could lose the current answer).
+export function syncHelpLanguage(root, language, store) {
+  const value = store?.changeHelpLanguage?.(language);
+  if (value === undefined) return;
+  for (const button of root.querySelectorAll('button[aria-pressed]')) {
+    if (button.dataset?.arHelpChip !== 'true' && button.textContent.trim() !== original) continue;
+    if (button.getAttribute('aria-pressed') !== String(value === '1')) button.click();
+    break;
+  }
+}
+
 export function labelHelpSwitch(root, language) {
   const label = language === 'de' ? 'Arabische Hilfe' : 'Arabic help';
   const changed = new Map();

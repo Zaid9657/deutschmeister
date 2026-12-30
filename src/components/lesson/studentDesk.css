@@ -17,6 +17,9 @@
 .desk-skills{display:grid;gap:.45rem;position:sticky;top:1rem}
 .desk-skills button{width:100%;border-radius:.85rem;padding:.8rem;min-height:4rem;font-weight:750;text-align:start;gap:.8rem;line-height:1.4}
 .desk-skills button:not(:disabled):hover{background:rgb(255 255 255 / 14%)}
+.desk-skills button:disabled{opacity:.65;cursor:not-allowed}
+.desk-locked{font-size:.86rem;text-align:center;line-height:1.45;margin:.45rem .2rem}
+.desk-task{color:var(--desk-accent);font-size:.92rem;font-weight:750;margin-bottom:.5rem}
 .desk-skills button[aria-current],.desk-skills button[aria-current]:hover{background:color-mix(in srgb,var(--desk-gold) 17%,white);color:var(--desk-dark)}
 .desk-skills small{display:block;font-size:.78rem;font-weight:550;opacity:.85}
 .desk-skills svg{width:1.3rem;height:1.3rem;flex:none}
@@ -156,5 +159,5 @@
 @media(max-width:960px){
  .desk-side{position:sticky;top:0;z-index:19;padding-block:.22rem}
  .desk-skills button{overflow-wrap:anywhere}
- .desk-work :is(h1,h2,h3,[data-starts-here],input,textarea){scroll-margin-top:5rem}
+ .desk-work,.desk-work :is(h1,h2,h3,[data-starts-here],input,textarea){scroll-margin-top:5rem}
 }

@@ -190,6 +190,14 @@ export const SUPPORT_LINK = {
   kind: 'spa',
 };
 
+export const DOCTORS_LINK = {
+  key: 'doctors',
+  labelEn: 'For doctors',
+  labelDe: 'Für Ärzte',
+  href: '/doctors/',
+  kind: 'static',
+};
+
 export const LEGAL_LINKS = [
   { labelEn: 'Privacy Policy', labelDe: 'Datenschutz', href: '/privacy/', kind: 'static' },
   { labelEn: 'Impressum', labelDe: 'Impressum', href: '/impressum/', kind: 'static' },
@@ -200,5 +208,6 @@ export const ALL_NAV_ITEMS = [
   ...NAV_GROUPS.flatMap((g) => g.items),
   ...FOOTER_GROUPS.flatMap((g) => g.items),
   SUPPORT_LINK,
+  DOCTORS_LINK,
   ...LEGAL_LINKS,
 ];

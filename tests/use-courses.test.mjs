@@ -13,7 +13,7 @@ import { curriculumFor, curriculumPath } from '../src/data/curricula/index.js';
 import { A11_META } from '../src/data/curricula/a11.meta.js';
 import { outlines } from '../src/data/courseOutlines.js';
 import { bookmark, editionStore } from '../src/lib/course/edition.js';
-import { ARABIC_HELP_KEY, HELP_BY_SITE_KEY, lessonStartLang, startArabicHelp, withDeviceChoices } from '../src/lib/course/deviceChoices.js';
+import { ARABIC_HELP_KEY, HELP_BY_SITE_KEY, lessonStartLang, withDeviceChoices } from '../src/lib/course/deviceChoices.js';
 import { editionAction, editionProgress } from '../src/lib/course/editionProgress.js';
 import { dashboardPath } from '../src/lib/dashboardPath.js';
 import { LESSON_LANG_KEY } from '../src/lib/lesson/lessonLang.js';
@@ -53,7 +53,7 @@ test('language and Arabic help stay on the device, and places and finished units
   const plain = []; const wrapped = [];
   const saved = { recent: '/learn/b12/01/a', 'dm-journey-v1-check-b12': 'yes' };
   work(editionStore({ ...saved }, (k, v) => plain.push([k, v])));
-  const store = withDeviceChoices(editionStore({ ...saved }, (k, v) => wrapped.push([k, v])), { siteLang: 'ar', arabicSite: true });
+  const store = withDeviceChoices(editionStore({ ...saved }, (k, v) => wrapped.push([k, v])), { siteLang: 'ar', accountId: 'learner' });
   store.setItem(LESSON_LANG_KEY, 'de');
   store.setItem(ARABIC_HELP_KEY, '0');
   work(store);
@@ -86,27 +86,61 @@ test('the choices are there again at the next visit, for the lesson that reads t
   assert.equal(lessonStartLang('ar'), 'en');
 });
 
-test('on the Arabic website the help starts switched on, until the learner chooses', (t) => {
+test('a stale help preference grants no opt-in to another account, guest, language or visit', (t) => {
+  t.after(cleanUp);
+  const mount = (siteLang, accountId) => withDeviceChoices(editionStore({}, () => assert.fail('device only')), { siteLang, accountId });
+  for (const siteLang of ['en', 'de', 'ar']) {
+    const phone = device({ [ARABIC_HELP_KEY]: '1' });
+    const guest = mount(siteLang);
+    assert.equal(guest.getItem(ARABIC_HELP_KEY), '0');
+    assert.equal(phone.get(ARABIC_HELP_KEY), '0');
+    guest.setItem(ARABIC_HELP_KEY, '1');
+    assert.equal(guest.getItem(ARABIC_HELP_KEY), '1');
+    assert.equal(mount(siteLang, 'one').getItem(ARABIC_HELP_KEY), siteLang === 'ar' ? '1' : '0');
+  }
+  const phone = device();
+  const english = mount('en', 'one');
+  english.setItem(ARABIC_HELP_KEY, '1');
+  assert.equal(mount('en', 'two').getItem(ARABIC_HELP_KEY), '0');
+  mount('en', 'two').setItem(ARABIC_HELP_KEY, '1');
+  assert.equal(mount('de', 'two').getItem(ARABIC_HELP_KEY), '0');
+  const arabic = mount('ar', 'two');
+  assert.equal(arabic.getItem(ARABIC_HELP_KEY), '1');
+  arabic.setItem(ARABIC_HELP_KEY, '0');
+  assert.equal(mount('ar', 'two').getItem(ARABIC_HELP_KEY), '0');
+  device(Object.fromEntries(phone));
+  assert.equal(mount('ar', 'two').getItem(ARABIC_HELP_KEY), '0', 'explicit off survives reload');
+  mount('en', 'two').setItem(ARABIC_HELP_KEY, '1');
+  device({ [ARABIC_HELP_KEY]: '1' });
+  assert.equal(mount('en', 'two').getItem(ARABIC_HELP_KEY), '0', 'a new visit needs opt-in');
+});
+
+test('a language change updates only the native help switch and respects a manual off', async t => {
+  const { syncHelpLanguage } = await import('../src/lib/course/helpSwitch.js');
   t.after(cleanUp);
   const phone = device();
-  startArabicHelp(false);
-  assert.equal(phone.size, 0, 'nothing is switched on elsewhere');
-  startArabicHelp(true);
-  assert.equal(phone.get(ARABIC_HELP_KEY), '1');
-  startArabicHelp(false);
-  assert.equal(phone.size, 0, 'what the website switched on ends with the Arabic website');
-  withDeviceChoices(editionStore({}, () => {}), { siteLang: 'ar', arabicSite: true }).setItem(ARABIC_HELP_KEY, '0');
-  startArabicHelp(true);
-  assert.equal(phone.get(ARABIC_HELP_KEY), '0', 'switched off by the learner stays off');
-  phone.set(ARABIC_HELP_KEY, '1');
-  startArabicHelp(false);
-  assert.equal(phone.get(ARABIC_HELP_KEY), '1', 'switched on by the learner stays on, on every website language');
+  const store = withDeviceChoices(editionStore({}, () => assert.fail('no progress change')), { siteLang: 'ar', accountId: 'one' });
+  let pressed = true;
+  const chip = {
+    dataset: { arHelpChip: 'true' }, getAttribute: () => String(pressed),
+    click() { pressed = !pressed; store.setItem(ARABIC_HELP_KEY, pressed ? '1' : '0'); },
+  };
+  const root = { querySelectorAll: () => [{ textContent: 'Listen', click: () => assert.fail() }, chip] };
+  for (const lang of ['en', 'ar', 'de', 'ar']) {
+    syncHelpLanguage(root, lang, store);
+    assert.equal(pressed, lang === 'ar');
+    assert.equal(phone.get(ARABIC_HELP_KEY), pressed ? '1' : '0');
+  }
+  chip.click();
+  syncHelpLanguage(root, 'en', store);
+  syncHelpLanguage(root, 'ar', store);
+  assert.equal(pressed, false);
 });
 
 test('a device that refuses storage keeps both choices for the visit', (t) => {
   t.after(cleanUp);
   device({}, { refuses: true });
-  const store = withDeviceChoices(editionStore({}, () => assert.fail('nothing is sent')), { siteLang: 'ar', arabicSite: true });
+  const store = withDeviceChoices(editionStore({}, () => assert.fail('nothing is sent')), { siteLang: 'ar', accountId: 'learner' });
   assert.equal(store.getItem(ARABIC_HELP_KEY), '1');
   store.setItem(LESSON_LANG_KEY, 'de');
   store.setItem(ARABIC_HELP_KEY, '0');
@@ -423,7 +457,7 @@ test('the DE / EN switch in a lesson can be tapped', () => {
 test('English and German editions explicitly disable Arabic hints until the learner opts in', (t) => {
   t.after(cleanUp);
   const phone = device();
-  const mount = siteLang => withDeviceChoices(editionStore({}, () => assert.fail('device only')), { siteLang, arabicSite: siteLang === 'ar' });
+  const mount = siteLang => withDeviceChoices(editionStore({}, () => assert.fail('device only')), { siteLang, accountId: 'learner' });
   for (const lang of ['en','ar','en','de','ar','de']) {
     const expected = lang === 'ar' ? '1' : '0';
     assert.equal(mount(lang).getItem(ARABIC_HELP_KEY), expected);

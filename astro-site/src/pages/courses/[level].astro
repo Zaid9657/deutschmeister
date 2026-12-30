@@ -87,11 +87,14 @@ const jsonLd = {
         <h1 id="level-h"><span class="c4-underline">{guide.title}</span></h1>
         <p>{guide.copy}</p>
         <FreePart level={level} surface="free_part_hero" />
-        <a class="plan-link" href="#lessons-h"><Icon name="layers" size={18} />To the course plan</a>
+        <div class="course-jumps">
+          <a class="plan-link" href="#lessons-h"><Icon name="layers" size={18} />To the course plan</a>
+          <a class="plan-link offer-jump" href="#course-offer" data-buyer-only>Price and benefits</a>
+        </div>
         <p class="course-facts">{COURSE_FACTS_EN}</p>
       </div>
       <div class="jd" data-discovery="example" data-level={level}></div>
-      <aside class="c4-level-price" aria-label="Course purchase" data-buy-start>
+      <aside class="c4-level-price" id="course-offer" aria-label="Course purchase" data-buy-start>
         <p class="c4-price" data-buyer-only><CoursePrice level={level} stacked /></p>
         <Allowance />
         <PurchaseDoor level={level} surface="level_hero" />
@@ -147,10 +150,13 @@ const jsonLd = {
     <section class="c4-wrap c4-level-hero" aria-labelledby="level-h" data-course-offer>
       <Scene name={guide.scene} alt={guide.alt} hero sizes="(max-width: 640px) 100vw, 640px" />
       <div class="c4-level-copy"><p class="c4-level-badge">German {code} · {guide.band}</p><h1 id="level-h">{isFree ? <>Your first words.<br /><span class="c4-underline">Your first conversations.</span></> : <>You can introduce yourself. Now handle<br /><span class="c4-underline">real everyday situations.</span></>}</h1><p><strong>{guide.title}.</strong> <span>{guide.copy}</span></p><FreePart level={level} surface="free_part_hero" />
-        <a class="plan-link" href="#lessons-h"><Icon name="layers" size={18} />To the course plan</a>
+        <div class="course-jumps">
+          <a class="plan-link" href="#lessons-h"><Icon name="layers" size={18} />To the course plan</a>
+          <a class="plan-link offer-jump" href="#course-offer" data-buyer-only>Price and benefits</a>
+        </div>
         <p class="course-facts">{COURSE_FACTS_EN}</p></div>
       <div class="jd" data-discovery="example" data-level={level}></div>
-      <aside class="c4-level-price" aria-label="Course purchase" data-buy-start>
+      <aside class="c4-level-price" id="course-offer" aria-label="Course purchase" data-buy-start>
         <p class="c4-price" data-buyer-only><CoursePrice level={level} stacked /></p>
         <Allowance />
         <PurchaseDoor level={level} surface="level_hero" />

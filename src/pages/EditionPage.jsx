@@ -164,7 +164,7 @@ function Player({ id, level, email, onLogin }) {
       setSkills(editionSkills(saved));
       setPlaces(Object.fromEntries(Object.entries(saved).filter(([key]) => key === 'recent' || key.startsWith('pilot-recap-'))));
       const local = withDeviceChoices(editionStore({ ...saved, ...carried }, changed), {
-        siteLang: site.current, arabicSite: site.current === 'ar',
+        siteLang: site.current, accountId: id,
         onChoice: (key, value) => { if (key === LESSON_LANG_KEY && !stopped) setLessonLang(value); }
       });
       window.__dmEdition = { local, tab: editionStore({}, () => {}) };
