@@ -87,6 +87,10 @@
 }
 .ed-skills nav button[aria-current] { background:color-mix(in srgb,var(--ed-gold) 17%,white);color:var(--ed-dark) }
 .ed-skills nav button[aria-current] bdi { color:white;background:var(--ed-dark) }
+.ed-layout [data-course-player] :is(.j-listen button,button.j-gloss-word,button.hunt-open,textarea[lang=de]):focus {
+  outline:3px solid currentColor;
+  outline-offset:3px;
+}
 .ed-layout>[data-course-player] { grid-column:-2;min-width:0 }
 .ed-layout>[data-course-player]>div:has(>.j-sheet) { padding:0;min-width:0 }
 .ed-layout [data-course-player] :is(.j-sheet,.j-outside) { width:100%;max-width:100%;margin-inline:0 }
@@ -167,6 +171,9 @@
 .ed-practice-top { justify-content:space-between;padding:.6rem 1rem;font-size:1.18rem }
 .ed-practice-top button { width:44px;height:44px;display:grid;place-items:center }
 .ed-task { display:grid;gap:1rem;padding:1.35rem;font-size:1.07rem;overflow-wrap:anywhere }
+.ed-dialogue { display:grid;gap:.6rem;line-height:1.55;text-align:left }
+.ed-dialogue li { padding:.7rem 1rem;border-inline-start:3px solid var(--ed-rule) }
+.ed-dialogue li:nth-child(odd) { background:var(--ed-wash);border-color:var(--ed-dark) }
 .ed-task strong { border-radius:.8rem;padding:1rem;background:var(--ed-wash);font-size:1.2rem;text-align:left }
 .ed-task summary { cursor:pointer;font-weight:700;min-height:44px }
 .ed-task textarea { display:block;width:100%;border:1px solid var(--ed-rule);border-radius:.8rem;padding:.75rem;margin-top:.5rem }

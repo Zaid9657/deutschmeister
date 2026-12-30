@@ -441,10 +441,17 @@ function LessonStages({ initialKey, curriculum, lektion, pool, preview, resumed:
   // longer exists. An item that focused its own answer field already (typed items do) keeps it, and so
   // does the Wortfeld's group heading (an h3).
   const bodyRef = useRef(null);
+  const manualSwitch = useRef(Boolean(initialKey && !resumed));
   useKeepFocus(bodyRef);
   useEffect(() => {
     const root = bodyRef.current;
     if (!root) return;
+    if (manualSwitch.current) {
+      manualSwitch.current = false;
+      // On narrow screens the unchanged lesson art sits above the new task.
+      // Land on the activity itself and leave native field focus intact.
+      root.closest?.('.desk-work')?.scrollIntoView({ block: 'start' });
+    }
     const active = typeof document !== 'undefined' ? document.activeElement : null;
     if (active && root.contains(active) && /^(INPUT|TEXTAREA|H3)$/.test(active.tagName)) return;
     // The reading question comes below its text: there the screen starts at the question, not at the title again.
@@ -468,6 +475,7 @@ function LessonStages({ initialKey, curriculum, lektion, pool, preview, resumed:
   const chooseActivity = target => {
     const index = stages.indexOf(target);
     if (index < 0 || index === stageIndex || !canChoose(stage) || !canChoose(target) || pause || writingPending || readAloudBusy()) return;
+    manualSwitch.current = true;
     setTrail(leaveActivity(trail, stage, itemIndex));
     goStage(index);
   };

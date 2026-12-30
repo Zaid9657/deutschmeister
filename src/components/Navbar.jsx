@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Menu, X, User, LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
-import { NAV_GROUPS, SUPPORT_LINK } from '../data/navigation';
+import { NAV_GROUPS, SUPPORT_LINK, DOCTORS_LINK } from '../data/navigation';
 import { STATIONS } from '../data/offers.js';
 import { courseNames } from '../data/courseNames.js';
 import { courseHomeFor } from '../lib/courseEntry.js';
@@ -91,10 +91,12 @@ export default function Navbar() {
       document.removeEventListener('keydown', close);
     };
   }, []);
+  const doctorsLink = <NavItem item={DOCTORS_LINK} className="c4-doctors-link" onClick={() => setIsOpen(false)}>{label(DOCTORS_LINK)}</NavItem>;
   const dashboardLinks = dashboard && <>
     <a href="#main" aria-current={!practiceActive ? 'location' : undefined} className={!practiceActive ? 'underline underline-offset-4' : undefined} onClick={() => setIsOpen(false)}>{isGerman ? 'Heute' : 'Today'}</a>
     <a href="#practice" aria-current={practiceActive ? 'location' : undefined} className={practiceActive ? 'underline underline-offset-4' : undefined} onClick={() => setIsOpen(false)}>{isGerman ? 'Üben' : 'Practice'}</a>
     <a href="/library/">{isGerman ? 'Gratis-Mediathek' : 'Free library'}</a>
+    {doctorsLink}
     <Link to="/intro" onClick={() => setIsOpen(false)}>{isGerman ? 'Einführung ansehen' : 'Watch intro'}</Link>
     <details className="c4-nav-dropdown" ref={libraryRef}>
       <summary>{isGerman ? 'Mehr' : 'More'} <span aria-hidden="true">⌄</span></summary>
@@ -116,13 +118,14 @@ export default function Navbar() {
     <div className="c4-desktop-nav">{dashboard ? dashboardLinks : <><details className="c4-nav-dropdown" ref={libraryRef}><summary>{isGerman ? 'Kurse' : 'Courses'} <span aria-hidden="true">⌄</span></summary><div className="c4-dropdown-panel course-picker">
       <a href="/courses/">{isGerman ? 'Alle Kurse' : 'All courses →'}</a>
       {STATIONS.map(st => <a key={st.level} href={st.coursePage}><bdi dir="ltr">{st.code}</bdi><span>{isGerman ? courseNames[st.level].nameDe : courseNames[st.level].name}</span></a>)}
-    </div></details>{promoted.map((item) => <NavItem key={item.key} item={item} className="whitespace-nowrap">{label(item)}</NavItem>)}<a className="c4-library-link c4-library-wide whitespace-nowrap" href="/library/">{isGerman ? 'Gratis-Mediathek' : 'Free library'}</a></>}</div>
+    </div></details>{promoted.map((item) => <NavItem key={item.key} item={item} className="whitespace-nowrap">{label(item)}</NavItem>)}<a className="c4-library-link c4-library-wide whitespace-nowrap" href="/library/">{isGerman ? 'Gratis-Mediathek' : 'Free library'}</a>{doctorsLink}</>}</div>
     <GuideLink lang={location.pathname === '/germany-practice'
       ? /^#(ar|en|de|es|ru|tr)\//.exec(location.hash)?.[1] || uiLanguage(i18n.language)
       : uiLanguage(i18n.language)} />
     <LanguageMenu />
     <div className="c4-nav-account">{account}</div>
     <div className="c4-mobile-menu" ref={mobileRef}><button type="button" className="c4-menu-toggle" onClick={() => setIsOpen(!isOpen)} aria-expanded={isOpen} aria-controls="app-mobile-menu" aria-label={isGerman ? (isOpen ? 'Menü schließen' : 'Menü öffnen') : isOpen ? 'Close menu' : 'Open menu'}>{isOpen ? <X size={26} /> : <Menu size={26} />}</button>{isOpen && <div id="app-mobile-menu" className={`c4-mobile-panel !right-0 ${user ? 'c4-mobile-panel-authed' : ''}`}>
+      {doctorsLink}
       {dashboard ? <>
         <a href="#practice" aria-current={practiceActive ? 'location' : undefined} className={practiceActive ? 'underline underline-offset-4' : undefined} onClick={() => setIsOpen(false)}>{isGerman ? 'Üben' : 'Practice'}</a>
         <a href="/library/" className="c4-library-item">{isGerman ? 'Gratis-Mediathek' : 'Free library'}</a>

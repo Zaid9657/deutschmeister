@@ -663,3 +663,9 @@ html:not(.js) .fs-form { display: none; }
 @media (max-width:440px) {
   .c4-nav-inner:has(.guide-switch) :is(.c4-brand span,.c4-nav-wordmark) { display:none; }
 }
+
+.c4-doctors-link { white-space:nowrap; color:theme('colors.siegel.deep'); }
+.c4-mobile-panel > .c4-doctors-link {
+  padding-inline:.8rem; margin-bottom:.5rem; border-radius:.75rem;
+  background:theme('colors.siegel.wash'); color:theme('colors.siegel.deep');
+}

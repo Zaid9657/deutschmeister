@@ -155,12 +155,16 @@ export default function StudentDesk({ navigation, curriculum, lektion, stage, st
             const [key, Icon, en, de, ar] = group;
             const name = say(en, de, ar);
             const choices = available(key);
-            const target = choices.find(entry => !navigation.completed.includes(entry.key) &&
-              !['warmup','pretest'].includes(entry.key)) || choices.find(entry => !navigation.completed.includes(entry.key)) || choices[0];
-            return <button key={key} type="button" aria-current={n === current ? 'step' : undefined}
+            const pending = choices.filter(entry => !navigation.completed.includes(entry.key));
+            const core = pending.filter(entry => !['warmup','pretest'].includes(entry.key));
+            // A second tap on a multi-activity skill can visit its next task.
+            // Single-activity skills keep their reference without resetting an answer.
+            const target = core.find(entry => entry !== stage) || core[0] ||
+              pending.find(entry => entry !== stage) || choices.find(entry => entry !== stage) || choices[0];
+            return <button key={key} type="button" aria-current={n === index ? 'step' : undefined}
               aria-label={name} disabled={restricted || recording || !target}
               onClick={() => {
-                if (target === stage && !['warmup','pretest'].includes(target.key)) showReference(group);
+                if (target === stage) showReference(group);
                 else navigation.open(target);
               }}>
               <Icon aria-hidden="true"/><span>{name}{lang !== 'de' && <small dir="ltr">{de}</small>}</span>
@@ -168,6 +172,12 @@ export default function StudentDesk({ navigation, curriculum, lektion, stage, st
             </button>;
           })}
         </div>
+        {(restricted || recording) && <p className="desk-locked" role="status">
+          {recording ? say('Finish recording to switch activities.', 'Zum Wechseln die Aufnahme beenden.', 'أنه التسجيل للتنقل بين الأنشطة.')
+            : !stage ? say('Loading activities…', 'Aufgaben werden geladen…', 'جارٍ تحميل الأنشطة…')
+              : end ? say('Activity switching is off during review.', 'Kein Wechsel im Rückblick.', 'التنقّل بين الأنشطة متوقف أثناء المراجعة.')
+                : say('Finish this step to switch activities.', 'Zum Wechseln diesen Schritt abschließen.', 'أكمل هذه الخطوة للتنقّل بين الأنشطة.')}
+        </p>}
       </aside>
       <div className="desk-content">
         <div className="desk-position">
@@ -190,7 +200,11 @@ export default function StudentDesk({ navigation, curriculum, lektion, stage, st
                 <div className="desk-note" lang="de" dir="ltr">{lektion.dialog.setting}</div>
               </div>}
           </div>
-          <div className="desk-work">{children}</div>
+          <div className="desk-work">
+            {!restricted && stage && activityNames[stage.key] &&
+              <p className="desk-task" role="status" translate="no">{say(...activityNames[stage.key])}</p>}
+            {children}
+          </div>
         </div>
         {status && <p className="desk-save" role="status" translate="no">{say(...saveText[status])}</p>}
       </div>

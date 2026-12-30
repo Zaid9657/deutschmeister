@@ -56,7 +56,13 @@ function Voice({ kind, host, say, prompt }) {
   </>;
 }
 
-export default function EditionPractice({ kind, line, host, say, scene, lines }) {
+export default function EditionPractice({ kind, line, dialogue, host, say, scene, lines }) {
+  if (kind === 'read' && dialogue?.length) return <div className="ed-task">
+    <small>{say('Read the dialogue so far · no score', 'Bisherigen Dialog lesen · ohne Bewertung', 'اقرأ الحوار حتى الآن بلا تقييم')}</small>
+    <ol lang="de" dir="ltr" className="ed-dialogue">
+      {dialogue.map((text, index) => <li key={index}>{text}</li>)}
+    </ol>
+  </div>;
   const [place, prompt, reply, , taskAr, taskEn, , , , , model] = lines;
   const [term, en, ar, example, other] = notes[scene];
   return <div className="ed-task">

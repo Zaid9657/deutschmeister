@@ -1,5 +1,5 @@
 import CharacterAvatar from '../illustrations/CharacterAvatar.jsx';
-import { labelHelpSwitch } from '../../lib/course/helpSwitch.js';
+import { labelHelpSwitch, syncHelpLanguage } from '../../lib/course/helpSwitch.js';
 import { anaScene, followScene } from '../../lib/course/anaScene.js';
 import { useEffect, useState, useRef } from 'react';
 import { localizePlayer } from '../../lib/course/playerArabic.js';
@@ -86,7 +86,9 @@ export default function PlayerGuide({ host, level, language, onLanguage, unit, s
     if (host.current) return followScene(host.current, level, setScene);
   }, [host, level]);
   useEffect(() => {
-    if (host.current) return ar ? localizePlayer(host.current) : labelHelpSwitch(host.current, language);
+    if (!host.current) return;
+    syncHelpLanguage(host.current, language, window.__dmEdition?.local);
+    return ar ? localizePlayer(host.current) : labelHelpSwitch(host.current, language);
   }, [ar, host, language]);
   if (!turns[scene]) return null;
   return <>
