@@ -16,8 +16,8 @@ const resources = [
 // How big the whole library is, and which part of it is open without an account: the same sentence, never apart.
 const n = (count) => count.toLocaleString('en-GB');
 const counts = arabic
-  ? `المكتبة كلها، من A1.1 إلى B2.2: ${n(GRAMMAR_TOPIC_COUNT)} موضوعًا في القواعد · ${n(LISTENING_DIALOGUE_COUNT)} جملة من حوارات الاستماع · ${n(VOCAB_WORD_COUNT)} كلمة · ${n(READING_LESSON_COUNT)} درس قراءة.`
-  : `The whole library, A1.1 to B2.2: ${n(GRAMMAR_TOPIC_COUNT)} grammar topics · ${n(LISTENING_DIALOGUE_COUNT)} listening dialogue lines · ${n(VOCAB_WORD_COUNT)} words · ${n(READING_LESSON_COUNT)} reading lessons.`;
+  ? `المكتبة كلها، من A1.1 إلى B2.2: ${n(GRAMMAR_TOPIC_COUNT)} موضوعًا في القواعد · ${n(LISTENING_DIALOGUE_COUNT)} حوار استماع · ${n(VOCAB_WORD_COUNT)} كلمة · ${n(READING_LESSON_COUNT)} درس قراءة.`
+  : `The whole library, A1.1 to B2.2: ${n(GRAMMAR_TOPIC_COUNT)} grammar topics · ${n(LISTENING_DIALOGUE_COUNT)} listening dialogues · ${n(VOCAB_WORD_COUNT)} words · ${n(READING_LESSON_COUNT)} reading lessons.`;
 const open = arabic
   ? 'شرح القواعد مفتوح في كل المستويات دون حساب، والبقية مفتوحة في المستوى A1.1.'
   : 'Without an account, the grammar explanations are open at every level and the rest at A1.1.';

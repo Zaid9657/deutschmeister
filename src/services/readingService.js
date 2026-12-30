@@ -54,7 +54,13 @@ export async function getReadingLessonsByLevel(level, { throwOnError = false } =
     return [];
   }
 
-  return data.map(mapDbLessonToApp);
+  // Exam parts are sometimes added after the following part. Sort only
+  // those slots so that the list and the reader's Next button agree.
+  const lessons = data.map(mapDbLessonToApp);
+  const number = lesson => Number(lesson.titleDe.match(/wie in der Prüfung, Teil (\d+)/iu)?.[1]);
+  const exam = lessons.filter(number).sort((a, b) => number(a) - number(b));
+  let slot = 0;
+  return lessons.map(lesson => number(lesson) ? exam[slot++] : lesson);
 }
 
 /**

@@ -5,6 +5,7 @@ import { getAuthHeaders } from '../../utils/supabase';
 import SpeakingSession, { requestSpeakingEvaluation } from '../speaking/SpeakingSession';
 import { acquireMicrophone, releaseMicrophone, micErrorMessage } from '../speaking/mediaSupport';
 import { startFailure } from '../../lib/speakingRequest.js';
+import { track } from '../../lib/analytics';
 import Button from '../ui/Button.jsx';
 import Card from '../ui/Card.jsx';
 import Chip from '../ui/Chip.jsx';
@@ -121,6 +122,7 @@ const LevelTestSpeaking = ({ onComplete, onSkip }) => {
       });
       handedOver = true;
       setStage('session');
+      track('ai_session_start', { surface: 'placement' });
     } catch (err) {
       if (cancelled) return;
       console.error('Placement speaking error:', err);

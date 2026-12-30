@@ -12,7 +12,10 @@ import { LETTER_DOOR } from './taskReturn.js';
 // wins and an ordinary page load never reports a phantom purchase.
 const CHECKOUT_FLAG = 'dm_checkout_pending';
 
-export const trackSignupStarted = () => track('signup_started');
+export const trackSignupStarted = () => {
+  track('signup_started');
+  track('signup_start');
+};
 // The panel under an exam letter is the one door that names itself here: its
 // account is the third step of "text started, panel shown, account created".
 export const trackSignupCompleted = () => {
@@ -30,7 +33,10 @@ export const trackOnboardingSlideViewed = (slideNumber) => track('onboarding_sli
 export const trackOnboardingCompleted = (exitPath) => track('onboarding_completed', { exit_path: exitPath });
 export const trackOnboardingSkipped = () => track('onboarding_skipped');
 
-export const trackLessonStarted = (level, topic, runId) => track('lesson_started', { level, topic, run_id: runId });
+export const trackLessonStarted = (level, topic, runId) => {
+  track('lesson_started', { level, topic, run_id: runId });
+  if (level === 'a1.1' && topic === 'a1.1-l01') track('lesson1_start', { level, run_id: runId });
+};
 export const trackLessonCompleted = (level, topic, runId, skills = {}) => track('lesson_completed', { level, topic, run_id: runId, ...skills });
 export const trackFirstSentence = (topic, hit) => track('lesson_first_sentence', { topic, hit });
 export const trackLessonResumed = (level, topic, runId) => track('lesson_resumed', { level, topic, run_id: runId });

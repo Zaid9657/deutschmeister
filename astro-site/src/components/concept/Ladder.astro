@@ -8,7 +8,7 @@ import FreePart from './FreePart.astro';
 import OwnerNotes from './OwnerNotes.astro';
 import CoursePrice from '../CoursePrice.astro';
 import Scene from './Scene.astro';
-const { illustrated = false } = Astro.props;
+const { illustrated = false, pricing = false } = Astro.props;
 const pack = OFFER_PRODUCTS.a1_exam_pack;
 const bandOf = (level) => level.split('.')[0].toUpperCase();
 const bands = [...new Set(SELLABLE_LEVELS.map(bandOf))];
@@ -26,7 +26,7 @@ const bands = [...new Set(SELLABLE_LEVELS.map(bandOf))];
       return <article class="option border border-rule" data-course-offer data-course-band={bandOf(level)}>
         <h2>{course.code} course</h2>
         <p class="text-graphite">{courseGuide[level].title}</p>
-        <div class="cost"><CoursePrice level={level} stacked /></div>
+        <div class="cost"><CoursePrice level={level} stacked pricing={pricing} /></div>
         <Allowance />
         <details>
           <summary>What’s included?</summary>

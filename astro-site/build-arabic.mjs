@@ -1,9 +1,10 @@
 // Generate Arabic counterparts after merging. Only the production context opts into indexing.
+import { launchDates, saving } from './src/lib/launch.js';
 import { guideNav } from '../src/lib/stepGuide.js';
 import { parse, serialize, parseFragment } from 'parse5';
 import { mkdirSync, readFileSync, writeFileSync, readdirSync, copyFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { coursePriceLine, coursePriceFallback } from '../src/data/pricing.js';
+import { coursePriceLine, coursePriceFallback, SELLABLE_LEVELS } from '../src/data/pricing.js';
 import { stampSitemap } from '../scripts/sitemap-lastmod.mjs';
 import { arabicJsonLd, readJsonLd, scriptJson } from './arabic-jsonld.mjs';
 import { arabicHref } from './arabic-links.mjs';
@@ -34,6 +35,12 @@ const load = f => {
   return catalog;
 };
 const manual = Object.assign(Object.create(null), ...catalogs.filter(f => !['choice-labels.json','graded.json','feedback.json'].includes(f) && !f.startsWith('reviewed-') && !f.startsWith('a11-') && !f.startsWith('level-')).map(load));
+// Localize date fragments without duplicating the launch date in a dictionary.
+const enDates = launchDates(), arDates = launchDates(true);
+manual[enDates.until] = arDates.until;
+for (const level of SELLABLE_LEVELS) manual['Save ' + saving(level) + '%'] = 'وفّر ' + saving(level) + '%';
+manual['from ' + enDates.from] = 'ابتداءً من ' + arDates.from;
+manual['From ' + enDates.from + ' ·'] = 'ابتداءً من ' + arDates.from + ' ·';
 const tableTerms = load('snapshot/tables.json');
 // Whole sentences for paragraphs that RichText.astro prints with bold words inside, and
 // the English notes that stand in elements marked as German (arabic-leftovers.mjs says why).
@@ -216,7 +223,7 @@ export default el => (component, props, slots, options) =>
       if (a.name === 'data-track-surface' && a.value === 'hero' && path === '/') a.value = 'ar-hero';
     }
     const level = attr(n,'data-course-price-display');
-    if (level) {
+    if (level && attr(n,'data-pricing-card') === undefined) {
       const ar = coursePriceLine(level,builtAt,'ar');
       // Every amount after the first is one left-to-right unit too, so its euro sign stays put.
       const full = course[coursePriceLine(level,builtAt,'en')]?.replace(/(?<!^|\u2066)€[\d.,]*\d/g, m => '\u2066'+m+'\u2069');
@@ -307,7 +314,7 @@ const dated = stampSitemap('dist');
 console.log('Sitemap lastmod:', dated.stamped, 'of', dated.total, 'URLs carry their page\'s own dateModified');
 const client = Object.assign(Object.create(null), ...catalogs.filter(f => /^reviewed-(curriculum|exercises)/.test(f)).map(load), manual, load('feedback.json'));
 const common = Object.assign(Object.create(null), ...['home','courses','legal','start'].map(n => load(n+'.json')));
-const grammar = Object.assign(Object.create(null), common, load('grammar-ui.json'), load('grammar.json'), load('reviewed-exercises.json'), load('feedback.json'), load('published.json'), load('graded.json'));
+const grammar = Object.assign(Object.create(null), common, load('grammar-ui.json'), load('grammar.json'), load('grammar-application.json'), load('reviewed-exercises.json'), load('feedback.json'), load('published.json'), load('graded.json'));
 function writeClient(name, dict, glossaries = {}) {
   // Questions of the live exercises whose text is English although the player marks it German.
   const german = name === 'grammar' ? { german:load('snapshot/german-marked.json') } : {};

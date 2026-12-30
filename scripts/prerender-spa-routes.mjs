@@ -27,8 +27,6 @@ import {
   READING_LESSON_COUNT,
   READING_LESSON_COUNTS_BY_LEVEL,
   LEVEL_COUNT,
-  TRIAL_SPEAKING_SESSIONS,
-  PRO_INCLUDED_SESSION_MINUTES,
   FREE_LEVEL_LABEL,
   PODCAST_LEVELS,
   TRIAL_DAYS,
@@ -42,6 +40,7 @@ import { SEO_ROUTES, fullTitle } from '../src/data/seoRoutes.js';
 import { ORG_REF, ORGANIZATION_FULL } from '../src/data/organization.js';
 import { FAQ_CATEGORIES, faqAnchor, faqPageJsonLd } from '../src/data/faqContent.js';
 import { practiceAbout } from '../src/data/practiceAbout.js';
+import { speakingGate } from '../src/lib/speakingGate.js';
 import { ABOUT } from '../src/data/aboutPage.js';
 import {
   levelTestFacts, levelTestSteps, LEVEL_TEST_EYEBROW, LEVEL_TEST_FAQS, LEVEL_TEST_LEAD,
@@ -49,6 +48,7 @@ import {
 } from '../src/data/levelTestPage.js';
 import { FREE_COURSE_HREF } from '../src/data/offers.js';
 
+const gate = speakingGate();
 const head = (route) => {
   const e = SEO_ROUTES[route];
   return {
@@ -297,6 +297,15 @@ const ROUTES = [
 <div class="min-h-screen bg-paper px-4 pt-24 pb-16"><div class="mx-auto max-w-2xl text-center">
   <h1 class="${H_PAGE}">German Speaking Practice</h1>
   <p class="mx-auto mt-4 max-w-xl ${LEAD}">Speak German out loud with an AI conversation partner that listens, answers at your level, and tells you afterwards what was right, what to fix, and what a native speaker would have said instead.</p>
+  <section class="mt-6 rounded-xl border border-rule bg-siegel-wash p-4">
+    <h2 class="${H_CARD}">${gate.trial}</h2>
+    <p class="mt-2 ${SMALL}">${gate.terms}</p>
+    <p class="my-4"><a href="/signup?entry=free" class="${BTN_PRIMARY}">${gate.signup}</a></p>
+    <p class="${SMALL}">${gate.disclosure}</p>
+    <p class="mt-2 ${SMALL}">${gate.course}</p>
+  </section>
+  <p class="mt-4 ${SMALL}">${gate.guest}</p>
+  <p class="mt-2"><a class="underline" href="/course/a1.1/l/1">${gate.lesson}</a> · <a class="underline" href="/level-test/">${gate.test}</a></p>
   <div class="mt-10 grid gap-4 text-left sm:grid-cols-3">
     <div class="${CARD_FLAT} p-5">
       <h2 class="${H_CARD}">Every level, A1 to B2</h2>
@@ -311,8 +320,7 @@ const ROUTES = [
       <p class="mt-2 ${SMALL}">After each session: grammar, vocabulary and clarity, with concrete corrections — like a patient tutor who never rushes you.</p>
     </div>
   </div>
-  <p class="mt-10"><a href="/signup" class="${BTN_PRIMARY}">Create a free account</a></p>
-  <p class="mt-4 ${DATA_NOTE}">Your first ${TRIAL_DAYS} days include ${TRIAL_SPEAKING_SESSIONS} AI speaking sessions of ${PRO_INCLUDED_SESSION_MINUTES} minutes each. No card needed. <span>Levels: ${LEVELS.join(', ')}.</span></p>
+  <p class="mt-4 ${DATA_NOTE}">Levels: ${LEVELS.join(', ')}.</p>
 </div></div>`,
   },
   {

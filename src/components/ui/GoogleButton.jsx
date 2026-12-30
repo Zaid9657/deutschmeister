@@ -23,11 +23,12 @@ export default function GoogleButton({ onStart }) {
     setBusy(true);
     onStart?.();
     // On success the browser leaves for Google; only a failure returns here.
-    const { error: failure } = await signInWithGoogle();
-    if (failure) {
-      setBusy(false);
-      setError(say('Google sign-in did not start. Please try again, or use your email below.', 'Die Anmeldung mit Google hat nicht begonnen. Versuchen Sie es noch einmal oder nehmen Sie unten Ihre E-Mail-Adresse.'));
-    }
+    try {
+      const { error: failure } = await signInWithGoogle();
+      if (!failure) return;
+    } catch { /* The same retry and email options apply offline. */ }
+    setBusy(false);
+    setError(say('Google sign-in did not start. Please try again, or use your email below.', 'Die Anmeldung mit Google hat nicht begonnen. Versuchen Sie es noch einmal oder nehmen Sie unten Ihre E-Mail-Adresse.'));
   };
 
   return (

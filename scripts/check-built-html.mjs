@@ -79,6 +79,7 @@ const REQUIRED = [
   'grammar/index.html',
   'library/index.html',
   'doctors/index.html',
+  'library/market/index.html',
   'vergleich/index.html',
   'leitfaden/index.html',
   'leitfaden/telc-b1/index.html',

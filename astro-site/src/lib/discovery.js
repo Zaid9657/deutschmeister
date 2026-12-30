@@ -1,3 +1,4 @@
+import { launchDates, saving } from './launch.js'
 import { ALL_LEVELS, COURSE_PRO_DAYS as days, SELLABLE_LEVELS as sale } from '../data/pricing.js'
 import { sceneFor, lessonExample, scenes, exercises, courseQuote, matchLevels, practiceCalendar } from '../../../src/lib/courseDiscovery.js'
 import { a1Offer, a1Terms } from '../../../src/lib/a1Offer.js'
@@ -16,7 +17,6 @@ const base = ar ? '/ar' : ''
 const params = new URLSearchParams(location.search)
 const goal = Object.prototype.hasOwnProperty.call(scenes,params.get('goal')) ? params.get('goal') : ''
 const courseLink = (level, scene) => base+'/courses/'+level.replace('.','-')+'/'+(scene?'?goal='+scene:'')
-const today = date=>new Intl.DateTimeFormat(t('ar-EG-u-nu-latn','en-GB'),{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Berlin'}).format(date)
 const cash = n=>'€'+n.toFixed(Number.isInteger(n)?0:2)
 const nav = (label,url,cls='link')=>element('a',{href:url,class:'jd-'+cls},label)
 const btn = (label,fn,cls='link')=>element('button',{class:'jd-'+cls,type:'button',onclick:fn},label)
@@ -355,7 +355,7 @@ function showPrices(root) {
   if(!selected)return
   root.id='quote'
   function render() {
-    const {cost:baseCost,difference,offer:launch,planned,end}=courseQuote(selected)
+    const {cost:baseCost,difference,offer:launch,planned}=courseQuote(selected)
     const cost=globalThis.dmPartner?.quote(selected)?.amount ?? baseCost
     const hint=globalThis.dmPartner?.hint(selected,Date.now(),ar?'ar':'en')
     const key=sceneFor(selected,goal)
@@ -364,8 +364,12 @@ function showPrices(root) {
     const text=box('terms')
     if(hint)text.append(note(hint))
     if(launch) {
-      text.append(element('strong',{},t('فرق السعر ','Price difference '),ltr(cash(difference)),t(' عن السعر المخطط',' vs the planned price')),
-        element('p',{},t('سعر الإطلاق لغاية ','Launch price until '),today(end),t(' بتوقيت برلين. السعر المخطط من ',' Berlin time. Planned from '),today(end+1000),' · ',ltr(cash(planned))))
+      const dates=launchDates(ar)
+      const later=element('s',{dir:'ltr'},cash(planned))
+      const terms=element('p',{},t('سعر الإطلاق لغاية ','Launch price until '),
+        element('time',{datetime:LAUNCH_ENDS_AT},dates.until),t('، ثم ','. Then '),later,t(' ابتداءً من ',' from '),dates.from)
+      if(cost===baseCost)text.append(element('strong',{},t('وفّر ','Save '),ltr(saving(selected)+'%'), ' · ', ltr(cash(difference))),terms)
+      else text.append(terms)
     }
     const save=element('div',{'data-save-choice':selected})
     const link=nav(t('تفاصيل الدورة','Course details'),courseLink(selected,key))
@@ -395,11 +399,6 @@ function showPrices(root) {
   root.append(controls,offer,caption)
   render()
   centerCurrent(controls)
-  const intro=document.querySelector('.pricing-intro > div')
-  if(intro){
-    const details=box('more',...intro.querySelectorAll(':scope > :not(h1)'))
-    root.after(details)
-  }
   let last=courseQuote(selected).offer
   const refresh=()=>{
     if(last!==courseQuote(selected).offer){last=!last;render()}
@@ -407,8 +406,12 @@ function showPrices(root) {
   window.addEventListener('dm-partner-change',render)
   window.addEventListener('pageshow',refresh)
   document.addEventListener('visibilitychange',refresh)
-  const wait=courseQuote(selected).end-Date.now()+1200
-  if(wait>0&&wait<2147483647)setTimeout(refresh,wait)
+  const expire=()=>{
+    const wait=courseQuote(selected).end+1000-Date.now()
+    if(wait>0)setTimeout(expire,Math.min(wait,2147483647))
+    else refresh()
+  }
+  expire()
 }
 for (const root of document.querySelectorAll('[data-discovery]')) {
   if(root.dataset.discovery==='example'){example(root);offerBookmark(root)}

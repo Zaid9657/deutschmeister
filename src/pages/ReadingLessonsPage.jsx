@@ -15,11 +15,13 @@ import ReadingLessonCard from '../components/ReadingLessonCard';
 import SEO from '../components/SEO';
 import Reveal from '../components/ui/Reveal.jsx';
 import LibraryIntro from '../components/LibraryIntro.jsx';
+import useUiText from '../hooks/useUiText.js';
 
 const ReadingLessonsPage = () => {
   const { level } = useParams();
   const navigate = useNavigate();
   const { i18n } = useTranslation();
+  const { say } = useUiText();
   const { setCurrentLevel } = useTheme();
   const { isItemLearned } = useProgress();
 
@@ -82,7 +84,7 @@ const ReadingLessonsPage = () => {
           </p>}
           {hasLessons && <div className="mt-3">
             <p className="font-bold">
-              <bdi dir="ltr">{completedCount}/{lessons.length}</bdi> {isGerman ? 'Lektionen abgeschlossen' : 'lessons completed'}
+              <bdi dir="ltr">{completedCount}/{lessons.length}</bdi> {say('texts marked as read', 'Texte als gelesen markiert', 'من النصوص مقروءة')}
             </p>
             <div className="mt-2 h-1.5 overflow-hidden rounded-pill bg-white/25">
               <div className="h-full rounded-pill bg-white" style={{ width: `${progressPercent}%` }} />
@@ -99,7 +101,7 @@ const ReadingLessonsPage = () => {
             {hasLessons && <div className="flex items-center gap-2 font-data text-[0.75rem] text-graphite">
               <CheckCircle className="w-4 h-4 text-accent-limette-ink" />
               <span>
-                {completedCount} {isGerman ? 'abgeschlossen' : 'completed'}
+                {completedCount} {say('read', 'gelesen', 'مقروء')}
               </span>
             </div>}
           </div>
@@ -129,9 +131,9 @@ const ReadingLessonsPage = () => {
         {hasLessons && <Reveal delay={120}>
           <Card tone="sunk" className="mt-8 p-4">
             <p className="text-xs text-graphite text-center">
-              {isGerman
-                ? 'Alle Lektionen dieser Stufe sind offen. Jede enthält einen Text, Vokabular und Verständnisfragen.'
-                : 'All lessons of this level are open. Each one has a text, vocabulary and comprehension questions.'}
+              {say('All texts on this level are open to you. Read, check the key words and try a new situation.',
+                'Sie haben Zugang zu allen Texten dieser Stufe. Lesen Sie den Text, prüfen Sie die Wörter und lösen Sie eine neue Aufgabe.',
+                'كل نصوص هذا المستوى متاحة لك. اقرأ النص وراجع المفردات ثم جرّب موقفًا جديدًا.')}
             </p>
           </Card>
         </Reveal>}

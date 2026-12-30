@@ -1001,7 +1001,9 @@ test('course claims offer only the free first Lektion and never a retired produc
       .replace(/A1\.1 Lektion 1 free/gi, '');
     if (/A1\.1 (?:is |completely |komplett )?(?:free|kostenlos)|free (?:guided )?A1\.1 course/i.test(text)) failures.push(`${file}: whole-course free claim`);
     if (/\/subscription\?buy=(?:monthly|yearly|a1_complete|all_access)(?:['"&]|$)/.test(text)) failures.push(`${file}: retired checkout`);
-    if (/<(?:s|del)(?:\s|>)/i.test(text)) failures.push(`${file}: unlabelled former-price markup`);
+    // The only allowed comparison is explicitly a future price, tied to the same level.
+    const withoutDatedFuture = text.replace(/From \{from\} · <s dir="ltr">\{eur\(regularPrice\(level\)\)\}<\/s>/, '');
+    if (/<(?:s|del)(?:\s|>)/i.test(withoutDatedFuture)) failures.push(`${file}: unlabelled former-price markup`);
   }
   assert.deepEqual(failures, []);
 });

@@ -151,7 +151,7 @@ test('Start fires lesson_started and the recap write fires lesson_completed', ()
   assert.match(player, /return <IntroStage curriculum=\{curriculum\} lektion=\{lektion\} ready=\{ready\} freeDays=\{freeDays\} onStart=\{start\} \/>;/);
   assert.match(player, /setSaved\(true\);\s*trackLessonCompleted\(curriculum\.level, lektion\.id, runId, skillProps\(skillLines\(\{ score, attempts, skills \}\)\)\);/, 'completed is tracked exactly where the lesson is persisted, with what the run measured');
   const funnel = read('src/lib/funnelTracking.js');
-  assert.match(funnel, /export const trackLessonStarted = \(level, topic, runId\) => track\('lesson_started', \{ level, topic, run_id: runId \}\)/);
+  assert.match(funnel, /export const trackLessonStarted = \(level, topic, runId\) => \{\s*track\('lesson_started', \{ level, topic, run_id: runId \}\)/);
   assert.match(funnel, /export const trackLessonCompleted = \(level, topic, runId, skills = \{\}\) => track\('lesson_completed', \{ level, topic, run_id: runId, \.\.\.skills \}\)/);
 });
 

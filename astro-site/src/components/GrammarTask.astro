@@ -1,0 +1,152 @@
+---
+const { task, level, slug, hasCourse } = Astro.props;
+const formal = slug === 'personal-pronouns';
+const park = slug === 'two-way-prepositions';
+const market = ['nouns-gender', 'definite-articles'].includes(slug);
+const direction = formal
+  ? 'You are speaking directly to Frau Müller. Use formal address.'
+  : park
+    ? 'You are running from the street into the park. Which phrase gives your destination?'
+    : 'Choose the missing word or phrase.';
+const choices = [task.correct, task.other];
+if (slug.length % 2) choices.reverse();
+const solution = task.prompt.replace('___', task.correct);
+const german = 'mt-3 font-display text-xl font-semibold leading-snug text-ink';
+const link = 'inline-flex min-h-11 items-center text-sm font-bold text-siegel-deep underline underline-offset-4';
+---
+<section id="quick-practice" aria-labelledby="quick-title" data-level={level}
+  class="mb-6 rounded-xl border border-rule bg-siegel-wash p-5 sm:p-6">
+  <h3 id="quick-title" class="font-display text-xl font-semibold text-ink">{task.models ? 'Write your own version' : 'Try it now'}</h3>
+  {task.models ? (
+    <Fragment>
+      <p class={german} lang="de" dir="ltr">{task.prompt}</p>
+      <p id="quick-direction" class="mt-3 text-ink">{task.task}</p>
+      <label class="mt-4 block text-sm font-bold text-ink" for="quick-answer">Your answer in German</label>
+      <textarea id="quick-answer" lang="de" dir="ltr" rows="3" maxlength="800" aria-describedby="quick-direction quick-privacy"
+        class="mt-2 block w-full resize-y rounded-xl border border-rule bg-white p-3 text-base text-ink"></textarea>
+      <p id="quick-privacy" class="mt-2 text-sm text-graphite">Your writing stays on this page. Compare it yourself with the examples.</p>
+      <details data-models class="mt-3 rounded-xl border border-rule bg-white px-4 py-1">
+        <summary class="cursor-pointer py-3 font-bold text-siegel-deep">Compare two possible answers</summary>
+        <ol class="list-decimal space-y-3 ps-5 text-lg text-ink" lang="de" dir="ltr">
+          {task.models.map((text) => <li>{text}</li>)}
+        </ol>
+        <p class="mt-4 text-sm font-bold text-ink">Check your wording</p>
+        <p class="mt-1 leading-relaxed text-graphite">{task.hint}</p>
+        <div class="my-2 flex flex-wrap gap-x-6">
+          <a data-edit class={link} href="#quick-answer">Edit my answer</a>
+          {hasCourse && <a class={link} href="#course-offer">See the related course lesson</a>}
+        </div>
+      </details>
+    </Fragment>
+  ) : (
+    <Fragment>
+      <p id="quick-direction" class="mt-2 text-graphite">{direction}</p>
+      {park && <p class="mt-3 text-lg text-graphite" lang="de" dir="ltr">Wo? Ich laufe im Park.</p>}
+      <p id="quick-prompt" class={german} lang="de" dir="ltr">{task.prompt}</p>
+      <div data-choices hidden>
+        <div role="group" aria-labelledby="quick-direction quick-prompt" class="mt-4 flex flex-wrap gap-3" dir="ltr">
+          {choices.map((choice) => (
+            <button type="button" lang="de" dir="ltr" data-choice={choice === task.correct ? 'yes' : 'no'}
+              aria-pressed="false" aria-controls="quick-feedback"
+              class="min-h-12 min-w-24 rounded-xl border border-siegel bg-white px-5 py-2 text-lg font-bold text-siegel-deep hover:border-siegel-deep aria-pressed:bg-siegel aria-pressed:text-white">
+              {choice}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div id="quick-feedback" role="status" aria-live="polite" aria-atomic="true">
+        <div data-feedback hidden class="mt-4 rounded-xl border border-rule bg-white p-4">
+          <p data-wrong class="font-bold text-ink">Try again</p>
+          <div data-right>
+            <p class="font-bold text-siegel-deep">Correct</p>
+            <p class="mt-1 text-lg font-semibold text-ink" lang="de" dir="ltr">{solution}</p>
+          </div>
+          <p class="mt-2 leading-relaxed text-graphite">{task.hint}</p>
+        </div>
+      </div>
+      <div data-follow hidden>
+        {formal && (
+          <div class="mt-4 border-t border-rule pt-3">
+            <label for="quick-tom" class="font-semibold text-ink">Now say the same thing to your friend Tom. Change both the pronoun and the verb.</label>
+            <input id="quick-tom" lang="de" dir="ltr" maxlength="160" type="text" autocomplete="off"
+              class="mt-2 block min-h-12 w-full rounded-xl border border-rule bg-white p-3 text-base text-ink" />
+            <details>
+              <summary class="cursor-pointer py-3 font-bold text-siegel-deep">See one answer</summary>
+              <p lang="de" dir="ltr" class="text-lg text-ink">Tom, du bist sehr freundlich.</p>
+            </details>
+          </div>
+        )}
+        <div class="mt-2 flex flex-wrap gap-x-6">
+          {market && <a class={link} href="/library/market/">Practise articles at the market</a>}
+          {hasCourse && <a class={link} href="#course-offer">See the related course lesson</a>}
+        </div>
+      </div>
+      <details data-fallback class="mt-3">
+        <summary class="cursor-pointer py-3 font-bold text-siegel-deep">See one answer</summary>
+        <p class={german} lang="de" dir="ltr">{solution}</p>
+        <p class="mt-2 text-graphite">{task.hint}</p>
+      </details>
+    </Fragment>
+  )}
+</section>
+<script>
+  const task = document.getElementById('quick-practice');
+  if (task) {
+    // An independent attempt counts once. Text, selections and identifiers stay on the page.
+    const sent = new Set();
+    function signal(action, flags = {}) {
+      if (sent.has(action)) return;
+      sent.add(action);
+      window.dispatchEvent(new CustomEvent('dm:resource', {
+        detail: { skill: 'grammar', level: task.dataset.level, action, ...flags },
+      }));
+    }
+    // Keep the solution readable in either language without JavaScript.
+    // The Arabic builder translates ordinary HTML but treats noscript as raw text.
+    task.querySelector('[data-fallback]')?.setAttribute('hidden', '');
+    task.querySelector('[data-choices]')?.removeAttribute('hidden');
+    const choices = task.querySelectorAll('[data-choice]');
+    for (const button of choices) {
+      button.addEventListener('click', () => {
+        const correct = button.dataset.choice === 'yes';
+        signal('start');
+        signal('transfer', { correct, helped: false });
+        if (correct) signal('complete');
+        for (const sibling of choices) sibling.setAttribute('aria-pressed', String(sibling === button));
+        task.querySelector('[data-feedback]').hidden = false;
+        task.querySelector('[data-wrong]').hidden = correct;
+        task.querySelector('[data-right]').hidden = !correct;
+        task.querySelector('[data-follow]').hidden = !correct;
+      });
+    }
+    const models = task.querySelector('[data-models]');
+    const writing = task.querySelector('textarea');
+    writing?.addEventListener('input', () => {
+      if (writing.value.trim()) signal('start');
+    });
+    let seen = false;
+    models?.addEventListener('toggle', () => {
+      if (!models.open) return;
+      signal('start');
+      if (writing.value.trim()) {
+        if (!seen) signal('transfer');
+        signal('complete');
+      }
+      seen = true;
+    });
+    task.querySelector('[data-edit]')?.addEventListener('click', (event) => {
+      event.preventDefault();
+      models.open = false;
+      writing.focus();
+    });
+  }
+</script>
+
+<style>
+  /* The article's scoped margins don't reach the nested activity. Leave
+     room for both sticky rows on mobile, and just the header on desktop. */
+  #quick-practice, #quick-answer { scroll-margin-top: calc(12rem + env(safe-area-inset-top)) }
+  @media (min-width: 64rem), (max-height: 28rem) {
+    #quick-practice, #quick-answer { scroll-margin-top: calc(6rem + env(safe-area-inset-top)) }
+  }
+</style>

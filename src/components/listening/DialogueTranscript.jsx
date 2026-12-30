@@ -61,7 +61,7 @@ export function quotedLine(dialogues, explanation) {
 
 // The transcript is reference material, so it stays FLAT (design-tokens.js
 // rule 3): a hairline card, generous line height, no resting shadow.
-const DialogueTranscript = ({ dialogues, excerpt }) => {
+const DialogueTranscript = ({ dialogues, excerpt, clips }) => {
   const [isOpen, setIsOpen] = useState(false);
   const { lang, say } = useUiText();
   const isGerman = lang === 'de';
@@ -95,6 +95,7 @@ const DialogueTranscript = ({ dialogues, excerpt }) => {
       {isOpen && (
         <div className="px-5 pb-5 space-y-5 border-t border-rule pt-4 animate-pop-in">
           {scenes.map(({ dialogue, lines }, index) => {
+            const n = dialogue.dialogue_number;
             const heading = [
               dialogue.dialogue_number != null ? `${say('Dialogue', 'Dialog', 'الحوار')} ${dialogue.dialogue_number}` : null,
               dialogue.title,
@@ -102,21 +103,40 @@ const DialogueTranscript = ({ dialogues, excerpt }) => {
             return (
               <div key={dialogue.id || dialogue.dialogue_number || index} className="space-y-2">
                 {heading && <p className="text-sm font-bold text-ink">{heading}</p>}
-                {lines.map((line, i) => (
-                  <div key={i} className="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
+                {clips?.available(n) && (
+                  <button type="button" className="min-h-11 rounded-xl bg-siegel-wash px-3 text-sm font-bold text-siegel-deep"
+                    onClick={() => clips.play(n)}>
+                    {clips.playing(n) ? say('Stop', 'Stopp', 'إيقاف')
+                      : say('Play dialogue', 'Dialog abspielen', 'اسمع الحوار')}
+                  </button>
+                )}
+                {clips?.failed === n && <p role="alert">{say('Audio unavailable. Try again.', 'Ton nicht verfügbar. Bitte erneut versuchen.', 'تعذّر التشغيل. حاول مرة أخرى.')}</p>}
+                {lines.map((line, i) => {
+                  const active = clips?.active?.number === n && clips?.active?.current === i;
+                  return (
+                  <div key={i} aria-current={active ? 'true' : undefined}
+                    className={`flex flex-col gap-1 border-s-2 p-2 sm:flex-row sm:items-center sm:gap-3 ${active ? 'border-siegel bg-siegel-wash font-bold' : 'border-transparent'}`}>
                     {line.label && (
                       <span className="flex-shrink-0 font-data text-[0.75rem] font-bold text-siegel sm:w-28 sm:text-right">
                         {line.label}:
                       </span>
                     )}
-                    <div className="flex-1">
+                    <div className="min-w-0 flex-1">
                       <p lang="de" dir="ltr" className="text-left text-ink text-sm leading-relaxed">{line.text}</p>
                       {line.translation && (
                         <p className="text-graphite text-xs mt-0.5 italic">{line.translation}</p>
                       )}
                     </div>
+                    {clips?.available(n, i) && (
+                      <button type="button" onClick={() => clips.play(n, i)}
+                        className="min-h-11 self-start rounded-xl border border-rule bg-white px-3 text-sm font-bold text-siegel-deep">
+                        {clips.playing(n, i) ? say('Stop', 'Stopp', 'إيقاف')
+                          : say('Play line', 'Zeile abspielen', 'اسمع المقطع')} {i + 1}
+                      </button>
+                    )}
                   </div>
-                ))}
+                  );
+                })}
               </div>
             );
           })}

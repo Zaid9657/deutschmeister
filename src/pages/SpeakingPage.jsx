@@ -10,7 +10,7 @@ import { useSubscription } from '../contexts/SubscriptionContext';
 import { supabase, getAuthHeaders } from '../utils/supabase';
 import SEO from '../components/SEO';
 import { seoProps } from '../data/seoRoutes.js';
-import { TRIAL_DAYS, TRIAL_SPEAKING_SESSIONS, PRO_SPEAKING_SESSIONS_PER_MONTH, PRO_INCLUDED_SESSION_MINUTES } from '../data/marketing.js';
+import { PRO_SPEAKING_SESSIONS_PER_MONTH, PRO_INCLUDED_SESSION_MINUTES } from '../data/marketing.js';
 import { getConfigForLevel } from '../constants/speakingPrompts';
 import { checkSpeakingSupport, acquireMicrophone, releaseMicrophone, micErrorMessage } from '../components/speaking/mediaSupport';
 import SpeakingSession, { requestSpeakingEvaluation } from '../components/speaking/SpeakingSession';
@@ -23,6 +23,12 @@ import { LEMONSQUEEZY_CONFIG } from '../config/lemonsqueezy';
 import { isFreeSpeakingCapped, speakingLimitMoment, speakingLimitOffer } from '../lib/speakingOffer.js';
 import SpeakingLimitOffer from '../components/speaking/SpeakingLimitOffer.jsx';
 import Button from '../components/ui/Button.jsx';
+import GoogleButton from '../components/ui/GoogleButton.jsx';
+import useUiText from '../hooks/useUiText.js';
+import { speakingGate } from '../lib/speakingGate.js';
+import { enterTaskDoor } from '../lib/taskReturn.js';
+import { clearBuyIntent } from '../lib/buyIntent.js';
+import { trackSignupStarted } from '../lib/funnelTracking';
 import { createFirstTurnTracker } from '../lib/speakingFirstTurn.js';
 import { startFailure } from '../lib/speakingRequest.js';
 import { track } from '../lib/analytics';
@@ -138,6 +144,7 @@ function evaluationFailureMessage(failure) {
 
 const SpeakingPage = () => {
   const { user } = useAuth();
+  const { lang } = useUiText();
   const { profile, purchases, hasLevelAccess, hasActiveSubscription, loading: subLoading } = useSubscription();
 
   const [phase, setPhase] = useState('setup'); // setup | session | results | eval_failed
@@ -462,6 +469,7 @@ const SpeakingPage = () => {
       handedOver = true;
       setEvaluation(null);
       setPhase('session');
+      track('ai_session_start', { surface: 'speaking' });
     } catch (err) {
       if (cancelled) return;
       console.error('start error:', err);
@@ -529,12 +537,18 @@ const SpeakingPage = () => {
   // them already true in this file (levels, durations, feedback dimensions);
   // the free-session count derives from marketing.js.
   if (!user) {
+    const gate = speakingGate(lang);
+    const rememberSpeaking = () => {
+      // As on the writing gate, an explicit free signup supersedes a stale checkout.
+      clearBuyIntent();
+      enterTaskDoor(location);
+    };
     return (
       <div className="min-h-screen bg-paper text-ink px-4 pt-24 pb-16 relative overflow-hidden">
         {seo}
         <Aurora />
         <div className="relative max-w-2xl mx-auto text-center">
-          <div className="hero-line w-20 h-20 mx-auto mb-6 rounded-clay bg-siegel shadow-raise-siegel flex items-center justify-center" style={{ '--d': '0ms' }}>
+          <div className="hero-line hidden sm:flex w-16 h-16 mx-auto mb-4 rounded-clay bg-siegel items-center justify-center" style={{ '--d': '0ms' }}>
             <Mic className="w-10 h-10 text-white" />
           </div>
           <SectionHeading
@@ -545,6 +559,28 @@ const SpeakingPage = () => {
             lead="Speak German out loud with an AI conversation partner that listens, answers at your level, and tells you afterwards what was right, what to fix, and what a native speaker would have said instead."
             className="mb-8"
           />
+          <Card as="section" aria-labelledby="speaking-trial" tone="wash" className="mb-6 p-4 sm:p-6">
+            <h2 id="speaking-trial" className="text-xl font-extrabold text-ink">{gate.trial}</h2>
+            <p className="mt-2 text-sm text-graphite">{gate.terms}</p>
+            <div className="my-4 mx-auto max-w-md">
+              <GoogleButton onStart={() => { rememberSpeaking(); trackSignupStarted(); }} />
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <Button to="/signup?entry=free" state={{ from: location }} onClick={rememberSpeaking} size="lg">
+                  {gate.signup} <ArrowRight className="w-5 h-5" aria-hidden="true" />
+                </Button>
+                <Button to="/login" state={{ from: location }} onClick={rememberSpeaking} size="lg" variant="secondary">
+                  {gate.login}
+                </Button>
+              </div>
+            </div>
+            <p className="text-sm font-bold text-ink">{gate.disclosure}</p>
+            <p className="mt-2 text-sm text-graphite">{gate.course}</p>
+          </Card>
+          <p className="text-sm text-graphite">{gate.guest}</p>
+          <div className="mt-2 mb-6 flex flex-col sm:flex-row sm:gap-4 justify-center text-sm font-bold text-siegel-deep">
+            <Link to="/course/a1.1/l/1" className="inline-flex items-center min-h-11 justify-center underline">{gate.lesson}</Link>
+            <Link to="/level-test/" className="inline-flex items-center min-h-11 justify-center underline">{gate.test}</Link>
+          </div>
           <div className="grid sm:grid-cols-3 gap-4 text-left mb-8">
             <Reveal delay={0}>
               <Card className="p-5 h-full">
@@ -574,17 +610,6 @@ const SpeakingPage = () => {
               </Card>
             </Reveal>
           </div>
-          <Reveal delay={240} className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button to="/signup" size="lg" shimmer>
-              Create a free account <ArrowRight className="w-5 h-5" />
-            </Button>
-            <Button to="/login" state={{ from: location }} size="lg" variant="secondary">
-              Log in
-            </Button>
-          </Reveal>
-          <p className="text-sm text-graphite mt-4">
-            {`Your first ${TRIAL_DAYS} days include ${TRIAL_SPEAKING_SESSIONS} AI speaking sessions of ${PRO_INCLUDED_SESSION_MINUTES} minutes each. No card needed.`}
-          </p>
           <PracticeAbout page="speaking" />
         </div>
       </div>

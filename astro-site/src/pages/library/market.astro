@@ -1,0 +1,240 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Scene from '../../components/concept/Scene.astro';
+import '../../styles/global.css';
+const title = 'Ask about prices in German | A1.1 practice | DeutschMeister';
+const description = 'Read a German offer, listen to a customer at the bakery and ask about a price yourself. Three steps with hints and a short recording. No account needed.';
+const words = [
+  ['der Apfel', 'the apple', 'Was kostet der Apfel?'],
+  ['das Brot', 'the bread', 'Was kostet das Brot?'],
+  ['die Milch', 'the milk', 'Was kostet die Milch?'],
+];
+---
+<Layout title={title} description={description} canonical="https://deutsch-meister.de/library/market/">
+  <div class="market c4-wrap" data-market>
+    <div class="top">
+      <a class="c4-text-link" href="/library/">Free library</a>
+      <span><bdi>A1.1</bdi> · No account needed</span>
+    </div>
+    <h1>Ask about prices in German</h1>
+    <ol class="steps">
+      {['Read the offer', 'Listen to the price', 'Ask for yourself'].map((label,i) =>
+        <li aria-current={i===0 ? 'step':undefined}><b aria-hidden="true">{i+1}</b><span>{label}</span></li>)}
+    </ol>
+    <div class="board">
+      <aside class="art">
+        <Scene name="cando-market" alt="" hero sizes="(max-width:680px) 100vw, 400px" />
+        <p><strong dir="ltr" lang="de">Im Supermarkt</strong><span>From a shopping list to your first question at the counter.</span></p>
+      </aside>
+      <div class="work">
+        <section>
+          <h2 tabindex="-1">How many kilos can you buy?</h2>
+          <p>You have four euros. Use the offer below to pick the largest amount of apples you can buy.</p>
+          <blockquote dir="ltr" lang="de">Die Äpfel sind heute im Angebot. <strong>Ein Kilo kostet nur zwei Euro.</strong></blockquote>
+          <div class="choices">
+            {[1,2,4].map(kg => <button type="button" aria-pressed="false" data-kg={kg}><bdi dir="ltr" lang="de">{kg} kg</bdi></button>)}
+          </div>
+          <div role="status">
+            <p data-result="1" hidden>You have two euros left after one kilo. Could you get more?</p>
+            <p data-result="4" hidden>Four kilos would cost eight euros. Look at the price of one kilo and try a smaller amount.</p>
+            <p data-result="2" hidden>Exactly. At two euros per kilo, you can buy two kilos for four euros.</p>
+          </div>
+          <button type="button" class="c4-button" data-next="1" hidden>Listen at the bread counter →</button>
+        </section>
+        <section hidden>
+          <h2 tabindex="-1">What price does the seller say?</h2>
+          <p>Listen for the number before and after the word <bdi lang="de">Euro</bdi>.</p>
+          <audio controls preload="metadata" aria-label="Conversation at the bread counter" src="/audio/library/market-dialogue.mp3"></audio>
+          <p class="note">AI voices · 12 seconds</p>
+          <details data-help><summary>Read the dialogue</summary>
+            <div dir="ltr" lang="de" class="lines">
+              <p>– Entschuldigung, was kostet das Brot?</p>
+              <p>– Das Brot kostet zwei Euro fünfzig.</p>
+              <p>– Danke schön.</p>
+            </div>
+          </details>
+          <form data-price>
+            <label for="price">Price in euros</label>
+            <input id="price" type="text" inputmode="decimal" dir="ltr" required maxlength="24" autocomplete="off" />
+            <button type="submit" class="c4-button">Check the price</button>
+          </form>
+          <div role="status">
+            <p data-result="format" hidden>Use digits and a decimal separator. Arabic and Western digits both work.</p>
+            <p data-result="contrast" hidden>Listen for the difference between these two endings.</p><p class="note" dir="ltr" lang="de" data-result="contrast" hidden>fünfzehn (15) · fünfzig (50)</p>
+            <p data-result="listen" hidden>Replay just the reply. Which word tells you the number of cents?</p>
+            <p data-result="right" hidden>Correct. The seller says <bdi lang="de">zwei Euro fünfzig</bdi>. In German you write <bdi dir="ltr" lang="de">2,50 €</bdi>.</p>
+          </div>
+          <div data-replay hidden>
+            <label for="reply">Replay the seller’s answer</label>
+            <audio id="reply" controls preload="metadata" src="/audio/library/market-price.mp3"></audio>
+          </div>
+          <button type="button" data-next="2" class="c4-button" hidden>Now ask a question →</button>
+        </section>
+        <section hidden>
+          <h2 tabindex="-1">How much is the milk?</h2>
+          <p>Use the verb and noun below. Start with one of the two question words.</p><p lang="de" dir="ltr"><strong>Was …? / Wie viel …?</strong> · kosten · die Milch</p>
+          <details data-help><summary>Show a hint</summary>
+            <blockquote dir="ltr" lang="de">Was kostet das Brot?</blockquote>
+            <p>Change the product and its article together. Milk is singular.</p>
+          </details>
+          <form data-ask>
+            <label for="sentence">Your question in German</label>
+            <input id="sentence" type="text" dir="ltr" lang="de" autocomplete="off" required maxlength="100" />
+            <button type="submit" class="c4-button">Check my question</button>
+          </form>
+          <div role="status">
+            <p data-result="article" hidden>Check the article. The word is <bdi lang="de">die Milch</bdi>.</p>
+            <p data-result="singular" hidden>Use the singular verb for milk. Try <bdi lang="de">kostet</bdi>.</p>
+            <p data-result="order" hidden>This check recognises two question patterns. Try the question word, the verb and then the product with its article.</p>
+            <p data-result="noun" hidden>The meaning is clear. Start the German noun with a capital letter and try again.</p>
+            <p data-result="right" hidden>You asked for the price of a different product. Try saying it without looking.</p>
+          </div>
+          <div data-finish hidden>
+            <blockquote lang="de" dir="ltr">Was <strong>kostet</strong> die Milch?<br/>Was <strong>kosten</strong> die Äpfel?</blockquote>
+            <p>Milk is singular. Apples are plural, so the verb changes.</p>
+            <details><summary>Recall three words</summary>
+              <p>Say the article and noun before revealing each card.</p>
+              {words.map(([word,gloss,example]) =>
+                <details class="word"><summary>{gloss}</summary><bdi lang="de">{word}</bdi><p dir="ltr" lang="de">{example}</p></details>)}
+            </details>
+            <h3>Take it to the flea market</h3>
+            <p>In paid lesson 4 of A1.1 you ask about objects and prices, then say what you want to buy. Try the course with the free first lesson on introductions.</p>
+            <a data-resource-course="market" href="/course/a1.1/l/1" class="c4-button">Try lesson 1 free — no account</a>
+            <a data-resource-course="market" href="/courses/a1-1/" class="c4-text-link">See the A1.1 course plan →</a>
+            <a href="/listening/a1.1/2" class="c4-text-link">Keep practising for free at the café →</a>
+          </div>
+        </section>
+        <noscript>Turn on JavaScript to check your answers, or open the full text and listening exercise below.</noscript>
+      </div>
+    </div>
+    <div class="links">
+      <button type="button" data-reset>Start over</button>
+      <a href="/reading/a1.1/def56f5e-64d5-406f-af1d-b1b0d4154b7d">Read the full story</a>
+      <a href="/listening/a1.1/1">More supermarket dialogues</a>
+      <a href="/grammar/a1.1/definite-articles/">Practise German articles</a>
+    </div>
+  </div>
+</Layout>
+<script>
+  import { checkPrice, checkQuestion } from '../../lib/marketPractice.js';
+  const root = document.querySelector('[data-market]');
+  const panels = root.querySelectorAll('.work section');
+  const audio = root.querySelectorAll('audio');
+  const finish = root.querySelector('[data-finish]');
+  const replay = root.querySelector('[data-replay]');
+  const met = new Set();
+  function record(action, extra = {}) {
+    if (met.has(action)) return;
+    met.add(action);
+    window.dispatchEvent(new CustomEvent('dm:resource', { detail: { skill:'market', level:'a1.1', action, ...extra } }));
+  }
+  function show(panel, key, success) {
+    panel.querySelectorAll('[data-result]').forEach(p => {p.hidden = p.dataset.result !== key;});
+    const next = panel.querySelector('[data-next]');
+    if (next) next.hidden = !success;
+  }
+  function step(n) {
+    audio.forEach(a => a.pause());
+    panels.forEach((s,i) => { s.hidden = n !== i; });
+    root.querySelectorAll('.steps li').forEach((el,i) => {
+      if (n === i) el.setAttribute('aria-current','step');
+      else el.removeAttribute('aria-current');
+    });
+    root.classList.toggle('later', n > 0);
+    panels[n].querySelector('h2').focus({preventScroll:true});
+    root.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  audio.forEach(el => el.addEventListener('play', () => audio.forEach(a => { if (el !== a) a.pause(); })));
+  const options = root.querySelectorAll('[data-kg]');
+  options.forEach(b => b.addEventListener('click', () => {
+    record('start');
+    options.forEach(a => a.setAttribute('aria-pressed',String(a === b)));
+    panels[0].querySelector('strong').classList.add('proof');
+    show(panels[0], b.dataset.kg, b.dataset.kg === '2');
+  }));
+  root.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>step(Number(b.dataset.next))));
+  let helped = false;
+  root.querySelectorAll('[data-help]').forEach(help => help.addEventListener('toggle', () => { if (help.open) helped = true; }));
+  panels.forEach((panel,i) => {
+    const form = panel.querySelector('form');
+    if (!form) return;
+    const input = form.querySelector('input');
+    input.addEventListener('input', () => { show(panel, null, false); finish.hidden = true; });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      audio.forEach(a => a.pause());
+      const key = i === 1 ? checkPrice(input.value) : checkQuestion(input.value);
+      const ok = key === 'right';
+      show(panel, key, ok);
+      if (i === 1) replay.hidden = false;
+      if (i === 2) {
+        record('transfer', { correct:ok, helped });
+        finish.hidden = !ok;
+        if (ok) record('complete');
+      }
+    });
+  });
+  root.querySelector('[data-reset]').addEventListener('click', () => {
+    root.querySelectorAll('form').forEach(f=>f.reset());
+    root.querySelectorAll('details').forEach(d=>{d.open=false;});
+    options.forEach(a=>a.setAttribute('aria-pressed','false'));
+    panels.forEach(p=>show(p,null,false));
+    panels[0].querySelector('strong').classList.remove('proof');
+    audio.forEach(a=>{a.pause();a.currentTime=0;});
+    finish.hidden = true;
+    replay.hidden = true;
+    helped = false;
+    step(0);
+  });
+</script>
+<style>
+  .market{max-width:67rem;color:theme('colors.siegel.deep');padding-block:1.6rem 3.5rem;scroll-margin-block-start:5rem}
+  .market [hidden]{display:none}
+  .top,.links{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1.2rem}
+  .top{justify-content:space-between;font-size:.95rem;font-weight:700}
+  .top a{display:inline-flex;align-items:center;gap:.5rem;min-height:44px}
+  h1{font-size:clamp(2rem,4vw,3rem);line-height:1.25;font-weight:880;margin-block:.6rem 1.2rem}
+  ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-block-end:1rem}
+  li{font-weight:750;border-block-end:4px solid theme('colors.rule');color:theme('colors.graphite');display:flex;gap:.6rem;align-items:center;padding-block:.5rem}
+  li[aria-current]{color:theme('colors.siegel.DEFAULT');border-color:currentColor}
+  li b{display:grid;place-items:center;min-width:1.65rem;min-height:1.65rem;border-radius:50%;background:theme('colors.siegel.wash')}
+  li[aria-current] b{background:theme('colors.siegel.DEFAULT');color:white}
+  .board{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);border-radius:1.4rem;overflow:hidden;border:1px solid theme('colors.rule');background:white;align-items:stretch}
+  .art{background:theme('colors.siegel.deep');color:white}
+  .art :global(img){display:block;width:100%;height:auto;max-height:17rem;object-fit:cover;object-position:50% 4%}
+  .art p{padding:1.4rem 1.6rem;line-height:1.65}
+  .art strong{display:block;font-weight:800;font-size:1.45rem}
+  .work{padding:clamp(1.2rem,3vw,2.4rem);min-width:0}
+  h2,h3{font-weight:850;font-size:clamp(1.45rem,3vw,2rem);line-height:1.32;margin-block-end:.8rem}
+  h3{margin-block:1.2rem .65rem;font-size:1.36rem}
+  section>p,[data-finish]>p,details p{color:theme('colors.graphite');line-height:1.65}
+  blockquote{margin-block:1.15rem;line-height:1.55;border-left:4px solid theme('colors.siegel.DEFAULT');padding:1rem;background:theme('colors.siegel.wash');font-size:1.2rem;direction:ltr}
+  .proof{background:white;text-decoration:underline;text-underline-offset:.2em}
+  .choices{display:flex;gap:.7rem;flex-wrap:wrap}
+  .choices button,input{border-radius:.85rem;border:1px solid currentColor;min-height:3rem;padding:.65rem .85rem;font-weight:750}
+  .choices button{color:theme('colors.siegel.DEFAULT');flex:auto}
+  .choices button[aria-pressed=true]{color:white;background:theme('colors.siegel.DEFAULT')}
+  [data-result],.lines,.word{margin-block:1rem;padding:1rem;border-radius:1rem;background:theme('colors.siegel.wash')}
+  [data-result]{border-inline-start:4px solid theme('colors.siegel.DEFAULT')}
+  details{margin-block:.75rem}
+  summary,.links a,.links button,[data-finish] a.c4-text-link{color:theme('colors.siegel.DEFAULT');min-height:44px;line-height:1.55;font-weight:750;padding-block:.65rem;cursor:pointer}
+  .links a,.links button,[data-finish] a.c4-text-link{display:block;text-decoration:underline;text-underline-offset:.23em}
+  audio{width:100%;margin-block:.75rem .4rem;display:block}
+  label,input{display:block;width:100%;font-size:1rem;line-height:1.55;font-weight:700}
+  form,.c4-button,[data-replay]{margin-block:.8rem}
+  input{margin-block:.5rem}
+  .note{font-size:.87rem}
+  @media(max-width:680px){
+    .market{padding-block-start:.7rem}
+    .board{display:block}
+    .art :global(img){height:8.5rem;object-position:50% 27%}
+    .art p,.later .art{display:none}
+    .top,li{font-size:.83rem}
+    li{align-items:flex-start;line-height:1.4;gap:.35rem}
+    li b{display:none}
+    h1{margin-block:.4rem .8rem}
+    .choices{gap:.44rem}
+    .c4-button{width:100%}
+    .links{gap:.05rem .98rem}
+  }
+</style>

@@ -102,7 +102,11 @@ const withoutClosingMark = (text) => String(text ?? '').trim().replace(/[.!?]+$/
 /** True when a typed dictation answer matches the correct answer or any of
  *  its accepted variants. */
 export function dictationMatches(userInput, correctAnswer, acceptableAnswers) {
-  const user = String(userInput ?? '').trim();
+  // Mobile keyboards may use Arabic-Indic or Persian digits. Convert the
+  // glyphs only. The existing clock, phone and amount rules decide meaning.
+  const user = String(userInput ?? '').trim()
+    .replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) & 15))
+    .replace(/(?<=\d)٫(?=\d)/g, ',');
   if (!user) return false;
 
   const accepted =

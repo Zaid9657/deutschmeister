@@ -1,12 +1,11 @@
 import useUiText from '../hooks/useUiText.js';
 import { readingWords, readingMinutes } from '../utils/readingLabels';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
   ChevronLeft,
-  ChevronRight,
   BookOpen,
   Eye,
   EyeOff,
@@ -27,7 +26,8 @@ import { arabicReading } from '../services/arabicReading';
 import VocabularyList from '../components/VocabularyList';
 import ReadingChecks from '../components/ReadingChecks';
 import ComprehensionQuestions from '../components/ComprehensionQuestions';
-import CompletionMoment from '../components/CompletionMoment';
+import ReadingPractice from '../components/ReadingPractice.jsx';
+import { readingEvent } from '../lib/readingPractice.js';
 import SEO from '../components/SEO';
 import Button from '../components/ui/Button.jsx';
 import Card from '../components/ui/Card.jsx';
@@ -51,11 +51,9 @@ const ReadingLessonPage = () => {
   const [showTranslation, setShowTranslation] = useState(false);
   const [showWords, setShowWords] = useState(false);
   const [showQuestions, setShowQuestions] = useState(false);
-  // Completing the lesson is the earned moment; RE-OPENING a finished one is
-  // not. `isCompleted` comes from persisted progress, so the celebration has
-  // to key off this session's click instead (docs/design/playbook.md: pass =
-  // celebrate, and only once).
-  const [justCompleted, setJustCompleted] = useState(false);
+  // Only the read marker persists. The result belongs to this visit.
+  const [summary, setSummary] = useState(null);
+  const activity = useRef({ started: false, helped: false });
 
   const isGerman = i18n.language === 'de';
   const isCompleted = lesson ? isItemLearned(level, 'readingLessons', lesson.id) : false;
@@ -78,7 +76,8 @@ const ReadingLessonPage = () => {
     setShowTranslation(false);
     setShowWords(window.location.hash === '#reading-words');
     setShowQuestions(window.location.hash === '#reading-questions');
-    setJustCompleted(false);
+    setSummary(null);
+    activity.current = { started: false, helped: false };
     const load = async () => {
       const [fetchedLesson, fetchedAll] = await Promise.all([
         getReadingLessonById(lessonId, level).then(row => arabicReading(row, controller.signal)),
@@ -95,22 +94,29 @@ const ReadingLessonPage = () => {
   // Find current lesson index and neighbors
   const currentIndex = allLessons.findIndex((l) => l.id === lessonId);
   const previousLesson = currentIndex > 0 ? allLessons[currentIndex - 1] : null;
-  const nextLesson = currentIndex < allLessons.length - 1 ? allLessons[currentIndex + 1] : null;
+  const nextLesson = currentIndex >= 0 && currentIndex < allLessons.length - 1 ? allLessons[currentIndex + 1] : null;
 
   const handleMarkComplete = async () => {
-    if (!lesson) return;
+    if (!lesson || isCompleted) return;
     await markAsLearned(level, 'readingLessons', lesson.id);
-    setJustCompleted(true);
     if (user) {
       markLessonComplete(user.id, lesson.id);
     }
   };
 
-  // Finishing every "Richtig oder falsch?" check is itself a completion
-  // signal — fire the same flow the "Mark as Complete" button uses, but only
-  // once and only if the lesson isn't already marked (do not double-mark).
-  const handleChecksComplete = () => {
-    if (!isCompleted) handleMarkComplete();
+  const handleChecksComplete = (score) => {
+    setSummary(score);
+    readingEvent(level, 'complete');
+    if (!score.missed.length) handleMarkComplete();
+  };
+
+  const startActivity = (event) => {
+    if (!event.target.closest('button,summary,textarea,a[href^="#"]')) return;
+    if (!activity.current.started) {
+      activity.current.started = true;
+      readingEvent(level);
+    }
+    if (event.target.closest('.dm-translation, [data-reading-help]')) activity.current.helped = true;
   };
 
   const handleNavigateLesson = (targetLesson) => {
@@ -166,6 +172,7 @@ const ReadingLessonPage = () => {
     ['reading-text', say('Text', 'Text', 'النص')],
     lesson.keyVocabulary?.length && ['reading-words', say('Words', 'Wörter', 'المفردات'), setShowWords],
     lesson.checks?.length && ['reading-checks', say('Check', 'Test', 'اختبر فهمك')],
+    ['reading-practice', say('Apply', 'Anwenden', 'طبّق')],
     lesson.questions?.length && ['reading-questions', say('Questions', 'Fragen', 'الأسئلة'), setShowQuestions],
   ].filter(Boolean);
 
@@ -215,6 +222,7 @@ const ReadingLessonPage = () => {
           </Card>
         </div>
 
+        <div onClickCapture={startActivity} onInputCapture={startActivity}>
         {/* Reading Content — reference material, so it stays FLAT: hairlines,
             generous line height, nothing floating (design-tokens.js rule 3). */}
         <nav aria-label={say('Lesson sections', 'Lektionsabschnitte', 'أقسام درس القراءة')}
@@ -233,7 +241,7 @@ const ReadingLessonPage = () => {
               <h2 className="font-display text-[1.0625rem] font-semibold text-ink">
                 {say('Reading text', 'Lesetext', 'نص القراءة')}
               </h2>
-              <Button variant="secondary" size="sm" aria-pressed={showTranslation} disabled={!englishParagraphs.length} onClick={() => setShowTranslation(!showTranslation)}>
+              <Button data-reading-help="" variant="secondary" size="sm" aria-pressed={showTranslation} disabled={!englishParagraphs.length} onClick={() => setShowTranslation(!showTranslation)}>
                 {showTranslation ? (
                   <>
                     <EyeOff className="w-4 h-4" />
@@ -259,7 +267,8 @@ const ReadingLessonPage = () => {
                   <div key={index} className={showTranslation && parallel
                     ? 'grid gap-2 py-4 sm:grid-cols-2 sm:gap-6 first:pt-0 last:pb-0'
                     : 'mb-4 last:mb-0'}>
-                    <p lang="de" dir="ltr" className="text-left text-ink leading-[1.8] text-base sm:text-lg">
+                    <p id={`reading-paragraph-${index}`} tabIndex={-1} lang="de" dir="ltr"
+                      className="scroll-mt-28 text-left text-ink leading-[1.8] text-base sm:text-lg target:bg-siegel-wash">
                       {paragraph}
                     </p>
                     {showTranslation && parallel && (
@@ -289,9 +298,35 @@ const ReadingLessonPage = () => {
         {/* Auto-checkable Richtig/Falsch and exam-style choice items */}
         {lesson.checks?.length > 0 && (
           <Reveal id="reading-checks" tabIndex={-1} delay={120} className="mb-6 scroll-mt-28">
-            <ReadingChecks key={lesson.id} checks={lesson.checks} onAllAnswered={handleChecksComplete} />
+            <ReadingChecks key={routeKey} checks={lesson.checks} paragraphs={germanParagraphs} onAllAnswered={handleChecksComplete} />
           </Reveal>
         )}
+
+        {summary && (
+          <div className="mb-4 rounded-xl bg-siegel-wash p-4 leading-relaxed text-ink" role="status">
+            <p className="font-bold">
+              {say(`${summary.correct} of ${summary.total} correct on this attempt`, `${summary.correct} von ${summary.total} in diesem Durchgang richtig`, `${summary.correct} من ${summary.total} صحيحة في هذه المحاولة`)}
+            </p>
+            {summary.missed.length > 0 ? (
+              <>
+                <p>{say('You finished the text. Revisit the evidence and try a new situation.', 'Sie haben den Text gelesen. Prüfen Sie die Belege und versuchen Sie eine neue Aufgabe.', 'أنهيت النص. راجع الدليل في الجمل ثم جرّب موقفًا جديدًا.')}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {summary.missed.map(index => (
+                    <a key={index} href={`#reading-check-${index}`}
+                      className="inline-flex min-h-11 items-center rounded-xl bg-white px-3 text-sm font-bold text-siegel-deep underline">
+                      {say(`Review ${index + 1}`, `Frage ${index + 1} prüfen`, `راجع السؤال ${index + 1}`)}
+                    </a>
+                  ))}
+                </div>
+              </>
+            ) : <p>{say('Now try a new situation.', 'Jetzt folgt eine neue Aufgabe.', 'جرّب الآن موقفًا جديدًا.')}</p>}
+          </div>
+        )}
+
+        <div id="reading-practice" tabIndex={-1} className="mb-6 scroll-mt-28">
+          <ReadingPractice key={routeKey} lesson={lesson}
+            onFirstChoice={correct => readingEvent(level, { correct, helped: activity.current.helped || Boolean(summary?.missed.length) })} />
+        </div>
 
         {/* Comprehension Questions */}
         <Reveal id="reading-questions" tabIndex={-1} delay={160} className="mb-6 scroll-mt-28">
@@ -301,36 +336,21 @@ const ReadingLessonPage = () => {
         {/* Mark Complete / Navigation */}
         <Reveal delay={240}>
           <Card className="p-6">
-            {/* Mark as Complete — the one primary action on this screen */}
-            {!isCompleted ? (
-              <Button size="lg" shimmer onClick={handleMarkComplete} className="w-full mb-4">
-                <CheckCircle className="w-5 h-5" />
-                {isGerman ? 'Als abgeschlossen markieren' : 'Mark as Complete'}
+            <div className="mb-4 space-y-3">
+              {!isCompleted ? (
+                <Button variant="secondary" onClick={handleMarkComplete} className="w-full">
+                  {say('Mark as read', 'Als gelesen markieren', 'ضع علامة «قرأت النص»')}
+                </Button>
+              ) : (
+                <p role="status" className="text-sm text-graphite">
+                  {user ? say('Marked as read.', 'Als gelesen markiert.', 'وُضعت علامة «قرأت النص».')
+                    : say('Marked as read in this browser.', 'In diesem Browser als gelesen markiert.', 'وُضعت علامة «قرأت النص» في هذا المتصفح.')}
+                </p>
+              )}
+              <Button className="w-full" to={nextLesson ? `/reading/${level}/${nextLesson.id}` : `/reading/${level}`}>
+                {nextLesson ? say('Next text', 'Nächster Text', 'النص التالي') : say('All texts', 'Alle Texte', 'كل النصوص')}
               </Button>
-            ) : (
-              <div className="mb-4">
-                <CompletionMoment
-                  celebrate={justCompleted}
-                  headline={isGerman ? 'Lektion abgeschlossen!' : 'Lesson complete!'}
-                  detail={
-                    // A visitor has no streak and no daily goal; the mark is in this browser only (ProgressContext).
-                    !user
-                      ? isGerman ? 'In diesem Browser gespeichert. Mit einem kostenlosen Konto bleiben Ihre gelesenen Texte auf jedem Gerät markiert.' : 'Saved in this browser. With a free account, the texts you finish stay marked on every device.'
-                      : isGerman
-                      ? 'Das zählt für Ihren Streak und Ihr Tagesziel.'
-                      : 'That counts toward your streak and daily goal.'
-                  }
-                  nextLabel={
-                    nextLesson
-                      ? (isGerman ? 'Nächste Lektion' : 'Next lesson')
-                      : (isGerman ? 'Alle Lektionen' : 'All lessons')
-                  }
-                  onNext={() =>
-                    nextLesson ? handleNavigateLesson(nextLesson) : navigate(`/reading/${level}`)
-                  }
-                />
-              </div>
-            )}
+            </div>
 
             {/* Previous / Next Navigation */}
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -341,25 +361,17 @@ const ReadingLessonPage = () => {
                 disabled={!previousLesson}
               >
                 <ChevronLeft className="w-5 h-5" />
-                {isGerman ? 'Vorherige' : 'Previous'}
+                {say('Previous', 'Vorheriger Text', 'النص السابق')}
               </Button>
 
-              <span className="font-data text-[0.75rem] text-graphite">
+              <span dir="ltr" className="font-data text-[0.75rem] text-graphite">
                 {currentIndex >= 0 ? `${currentIndex + 1} / ${allLessons.length}` : ''}
               </span>
 
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handleNavigateLesson(nextLesson)}
-                disabled={!nextLesson}
-              >
-                {isGerman ? 'Nächste' : 'Next'}
-                <ChevronRight className="w-5 h-5" />
-              </Button>
             </div>
           </Card>
         </Reveal>
+        </div>
       </div>
     </div>
     </LevelSubscriptionGuard>

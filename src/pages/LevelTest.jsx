@@ -16,6 +16,7 @@ import {
 } from '../components/LevelTest/drawQuestions.js';
 import { safeGetJSON, safeSetJSON, safeRemove } from '../utils/safeStorage';
 import { supabase } from '../utils/supabase';
+import { track } from '../lib/analytics';
 import LevelTestLanding from '../components/LevelTest/LevelTestLanding';
 import LevelTestQuestion from '../components/LevelTest/LevelTestQuestion';
 import LevelTestListening from '../components/LevelTest/LevelTestListening';
@@ -93,6 +94,11 @@ const LevelTest = () => {
   // 'result-again' is a result that was opened a second time: the same screen, but nothing is written again.
   const view = accountChanged ? 'landing' : testState === 'result-again' ? 'results' : testState;
   const shownAgain = testState === 'result-again';
+  // Count the transition once, even if a guest skips speaking or signs in
+  // while viewing the result. Scores and answers stay out of analytics.
+  useEffect(() => {
+    if (view === 'results' && !shownAgain) track('level_test_complete');
+  }, [view, shownAgain]);
   useEffect(() => {
     if (!accountChanged) return;
     safeRemove(PLACEMENT_PROGRESS_KEY, SESSION);
@@ -153,6 +159,7 @@ const LevelTest = () => {
     setRunOwner(authLoading ? undefined : userId);
     setQuestions(newDraw());
     setTestState('testing');
+    track('level_test_start');
     setCurrentQuestionIndex(0);
     setAnswers([]);
     setListeningScore(null);

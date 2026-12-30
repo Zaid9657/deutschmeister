@@ -34,8 +34,8 @@ export const PRACTICE_ABOUT = {
     en: {
       title: 'How the listening practice works',
       paragraphs: [
-        `There are ${LISTENING_EXERCISE_COUNT} listening exercises: ${PER_LEVEL} for each of the ${LEVEL_COUNT} levels from A1.1 to B2.2, built from ${LISTENING_DIALOGUE_COUNT} recorded dialogue lines. An exercise is a set of short dialogues with questions, written for its level.`,
-        `You listen, answer the questions for each dialogue, and in some tasks type exactly what you heard. The audio can be played ${LISTENING_MAX_PLAYS} times, so you practise understanding without unlimited repeats, as in an exam. When you hand in your answers you see which were right, and the written text of every dialogue opens for review.`,
+        `There are ${LISTENING_EXERCISE_COUNT} listening exercises: ${PER_LEVEL} for each of the ${LEVEL_COUNT} levels from A1.1 to B2.2, built from ${LISTENING_DIALOGUE_COUNT} recorded dialogues. An exercise is a set of short dialogues with questions, written for its level.`,
+        `You listen, answer the questions for each dialogue, and in some tasks type exactly what you heard. In the test, the audio can be played ${LISTENING_MAX_PLAYS} times, so you practise understanding without unlimited repeats, as in an exam. When you hand in your answers you see which were right, and the written text of every dialogue opens for review.`,
       ],
       pointsTitle: 'Three habits that help',
       points: [
@@ -53,8 +53,8 @@ export const PRACTICE_ABOUT = {
     de: {
       title: 'So funktioniert das Hörtraining',
       paragraphs: [
-        `Es gibt ${LISTENING_EXERCISE_COUNT} Hörübungen: ${PER_LEVEL} für jede der ${LEVEL_COUNT} Stufen von A1.1 bis B2.2, aufgebaut aus ${LISTENING_DIALOGUE_COUNT} aufgenommenen Dialogzeilen. Eine Übung besteht aus kurzen Dialogen mit Fragen, geschrieben für ihre Stufe.`,
-        `Sie hören zu, beantworten die Fragen zu jedem Dialog und schreiben in manchen Aufgaben genau auf, was Sie gehört haben. Die Aufnahme lässt sich ${LISTENING_MAX_PLAYS}-mal abspielen — Sie üben also das Verstehen ohne beliebig viele Wiederholungen, wie in einer Prüfung. Nach dem Abgeben sehen Sie, welche Antworten richtig waren, und den geschriebenen Text jedes Dialogs.`,
+        `Es gibt ${LISTENING_EXERCISE_COUNT} Hörübungen: ${PER_LEVEL} für jede der ${LEVEL_COUNT} Stufen von A1.1 bis B2.2, aufgebaut aus ${LISTENING_DIALOGUE_COUNT} aufgenommenen Dialogen. Eine Übung besteht aus kurzen Dialogen mit Fragen, geschrieben für ihre Stufe.`,
+        `Sie hören zu, beantworten die Fragen zu jedem Dialog und schreiben in manchen Aufgaben genau auf, was Sie gehört haben. Im Test lässt sich die Aufnahme ${LISTENING_MAX_PLAYS}-mal abspielen — Sie üben also das Verstehen ohne beliebig viele Wiederholungen, wie in einer Prüfung. Nach dem Abgeben sehen Sie, welche Antworten richtig waren, und den geschriebenen Text jedes Dialogs.`,
       ],
       pointsTitle: 'Drei Gewohnheiten, die helfen',
       points: [

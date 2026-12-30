@@ -36,7 +36,8 @@ const walk = (dir, out = []) => {
 
 test('registry: every event has a plain-language trigger and a once flag', () => {
   for (const [name, def] of Object.entries(EVENTS)) {
-    assert.match(name, /^[a-z]+(_[a-z]+)*$/, `${name} is snake_case`);
+    // The requested lesson1_start includes the lesson number in the first word.
+    assert.match(name, /^(?:lesson1_start|[a-z]+(_[a-z]+)*)$/, `${name} is snake_case`);
     assert.equal(typeof def.when, 'string');
     assert.ok(def.when.length > 20, `${name} explains when it fires`);
     assert.equal(typeof def.once, 'boolean');
@@ -66,7 +67,7 @@ test('registry: the app fires the registered names for the money path', () => {
 
 // C-138/C-153/X-100: signup_started fired on every /signup view and again on the
 // homepage click, while the registry says "the signup form is submitted".
-test('signup_started has one emitter: the signup form, once per submit that passed its checks', async () => {
+test('email signup fires once per submit that passed its checks', async () => {
   const src = read('src/pages/SignupPage.jsx');
   assert.doesNotMatch(src, /useEffect\(\(\) => \{\s*trackSignupStarted\(\);?\s*\}/, 'not on page view');
   assert.equal((src.match(/trackSignupStarted\(\)/g) || []).length, 1, 'exactly one call');
@@ -89,9 +90,9 @@ test('signup_started has one emitter: the signup form, once per submit that pass
   assert.deepEqual(await run('123456'), ['signup_started', 'signUp'], 'fired once, before the account request');
 });
 
-test('the static site never fires signup_started: it sees a click, never a submitted form', () => {
+test('static signup links never emit a signup milestone', () => {
   const files = walk('astro-site/src').filter((f) => /\.(astro|js|jsx)$/.test(f));
-  const offenders = files.filter((f) => /data-track="signup_started"|track\('signup_started'/.test(read(f)));
+  const offenders = files.filter((f) => /data-track="signup_start(?:ed)?"|track\('signup_start(?:ed)?'/.test(read(f)));
   assert.deepEqual(offenders, []);
   // The homepage account door stays attributed by its tagged href instead.
   assert.match(read('astro-site/src/pages/index.astro'), /<a href=\{HOME_SIGNUP_HREF\} class="c4-text-link" data-anon-only>Create a free account →<\/a>/);
@@ -421,5 +422,105 @@ test('pricing_viewed and verification_email_resent are registered; the unused na
     for (const m of read(file).matchAll(/import \{([^}]*)\} from '[^']*\/funnelTracking(?:\.js)?'/g)) {
       for (const name of m[1].split(',').map((s) => s.trim().split(/\s+as\s+/)[0]).filter(Boolean)) assert.ok(exported.has(name), `${file}: ${name}`);
     }
+  }
+});
+
+test('launch milestones preserve old reports and isolate a fresh A1.1 lesson 1 start', async () => {
+  const { trackSignupStarted, trackLessonStarted, trackLessonResumed, calls } = await loadFunnel();
+  const { curriculumFor } = await import('../src/data/curricula/index.js');
+  const first = curriculumFor('a1.1').lektionen.find(l => l.nr === 1).id;
+  trackSignupStarted();
+  trackLessonStarted('a1.1', first, 'run-one');
+  trackLessonResumed('a1.1', first, 'run-one');
+  trackLessonStarted('a1.1', 'a1.1-l02', 'run-two');
+  trackLessonStarted('a1.2', 'a1.2-l01', 'run-three');
+  assert.deepEqual(calls.map(([name]) => name), [
+    'signup_started', 'signup_start', 'lesson_started', 'lesson1_start',
+    'lesson_resumed', 'lesson_started', 'lesson_started',
+  ]);
+  assert.deepEqual(calls[3][1], { level: 'a1.1', run_id: 'run-one' });
+  const milestones = ['signup_start', 'lesson1_start', 'ai_session_start', 'level_test_start', 'level_test_complete'];
+  for (const consent of [null, 'declined', 'accepted']) {
+    const ga = loadAppAnalytics({ consent });
+    for (const name of milestones) ga.track(name);
+    assert.deepEqual(ga.calls.map(([, name]) => name), consent === 'accepted' ? milestones : []);
+  }
+});
+
+test('a fresh placement result counts without its score, an old result never does', () => {
+  const page = read('src/pages/LevelTest.jsx');
+  const effect = page.match(/useEffect\(\(\) => \{\n( {4}if \(view === 'results'[^\n]+)\n {2}\}, \[view, shownAgain\]\);/)[1];
+  const render = new Function('view', 'shownAgain', 'track', effect);
+  const calls = [];
+  for (const state of [['landing', false], ['results', false], ['results', true]]) {
+    render(...state, (...args) => calls.push(args));
+  }
+  assert.deepEqual(calls, [['level_test_complete']]);
+});
+
+test('launch impressions require current consent, visibility and real film playback', async () => {
+  const { autoTrack, calls } = await loadTrack({ consent: null });
+  const listeners = {};
+  const addEventListener = (name, fn) => { listeners[name] = fn; };
+  let intersect;
+  const watched = new Set();
+  class Observer {
+    constructor(callback) { intersect = (target, ratio) => callback([{ target, isIntersecting: ratio > 0, intersectionRatio: ratio }]); }
+    observe(el) { watched.add(el); }
+    disconnect() { watched.clear(); }
+  }
+  const element = (attrs) => ({
+    getAttribute: name => attrs[name] ?? null,
+    hasAttribute: name => name in attrs,
+    setAttribute: (name, value) => { attrs[name] = value; },
+    matches: selector => selector === 'video[data-launch-film]' && 'data-launch-film' in attrs,
+    addEventListener,
+  });
+  const card = element({ 'data-deadline-card': '', 'data-variant': 'qa' });
+  const control = element({ 'data-experiment-view': 'price', 'data-variant': 'control' });
+  const film = Object.assign(element({ 'data-launch-film': '' }), { paused: true, readyState: 4 });
+  const link = element({ 'data-track': 'film_click', 'data-track-surface': 'pricing' });
+  globalThis.document = {
+    addEventListener,
+    querySelectorAll: selector => selector.startsWith(':is(') ? [card, control, film]
+      : selector.startsWith('[data-track]') ? [link] : [],
+  };
+  Object.assign(window, { addEventListener, IntersectionObserver: Observer });
+  globalThis.IntersectionObserver = Observer;
+  try {
+    autoTrack();
+    listeners.click();
+    assert.equal(watched.size, 0);
+    assert.equal(calls.length, 0);
+    window.localStorage.setItem('dm_cookie_consent', 'accepted');
+    listeners['dm-consent-accepted']();
+    assert.equal(watched.size, 3);
+    intersect(card, 0.49);
+    intersect(film, 1);
+    assert.equal(calls.length, 0);
+    intersect(control, 0.5);
+    intersect(card, 0.5);
+    intersect(card, 1);
+    assert.deepEqual(calls.map(([, name, props]) => [name, props.surface, props.variant]), [
+      ['experiment_view', 'price', 'control'], ['deadline_card_view', 'pricing', 'qa'],
+    ]);
+    document.hidden = true;
+    listeners.visibilitychange();
+    film.paused = false;
+    listeners.playing();
+    assert.equal(calls.length, 2);
+    document.hidden = false;
+    listeners.visibilitychange();
+    intersect(film, 0.5);
+    listeners.playing();
+    listeners.click();
+    window.localStorage.setItem('dm_cookie_consent', 'declined');
+    listeners['dm-consent-declined']();
+    listeners.click();
+    assert.equal(watched.size, 0);
+    assert.deepEqual(calls.slice(2).map(([, name]) => name), ['film_view', 'film_click']);
+  } finally {
+    delete globalThis.document;
+    delete globalThis.IntersectionObserver;
   }
 });

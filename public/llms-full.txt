@@ -82,7 +82,7 @@ vocabulary, reading lessons, and a free sentence analyzer (Sentence X-Ray).
 
 ### Vocabulary & Reading
 - 2,561 vocabulary words organised by level, with 945 example sentences across the library
-- 74 leveled reading passages with comprehension questions
+- 76 leveled reading passages with comprehension questions
 - URLs: https://deutsch-meister.de/vocabulary/ · https://deutsch-meister.de/reading/
 
 ## Exam Prep Hubs (German)

@@ -199,7 +199,7 @@ const authAttrs = (item) =>
     <style is:global set:html={`${rootVars}:focus-visible{outline:3px solid var(--dm-siegel);outline-offset:2px}`}></style>
   </head>
 
-  <body class="font-body bg-paper text-ink antialiased">
+  <body class="font-body bg-paper text-ink antialiased" data-pricing-page={Astro.url.pathname === '/pricing/' || undefined}>
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[60] focus:bg-white focus:px-4 focus:py-2 focus:rounded-lg focus:shadow"
@@ -413,6 +413,8 @@ const authAttrs = (item) =>
       // Funnel events for the static pages (src/data/events.js). Consent-gated
       // inside track(); before Accept every call is a no-op.
       import { autoTrack } from '../lib/track.js';
+      import { track as trackResource } from '../lib/track.js';
+      import { installResourceSignals } from '../../../src/lib/resourceSignals.js';
       import { courseHomeFor } from '../../../src/lib/courseEntry.js';
       import { subscriptionStatus } from '../../../src/lib/subscriptionStatus.js';
       import { courseAccessReason } from '../../../src/lib/levelEntitlement.js';
@@ -480,6 +482,7 @@ const authAttrs = (item) =>
       }
 
       updateContinueLinks().catch(() => { /* keep the free course when account data is unavailable */ });
+      installResourceSignals(window, trackResource);
       autoTrack();
     </script>
   </body>
