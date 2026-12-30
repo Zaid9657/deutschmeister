@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { ORGANIZATION_FULL } from '../data/organization.js';
 import { bremen } from '../data/design-tokens.js';
-import { PROMISE_LINE, PROMISE_REASON } from '../data/marketing.js';
+import { LEVEL_COUNT, PLACEMENT_TEST_MINUTES, PROMISE_LINE, PROMISE_REASON } from '../data/marketing.js';
 import Conversation from '../components/bremen/Conversation.astro';
 import Campaign from '../components/bremen/Campaign.astro';
 import StoryImage from '../components/bremen/StoryImage.astro';
@@ -13,13 +13,13 @@ import Scene from '../components/concept/Scene.astro';
 import FreeLibrary from '../components/concept/FreeLibrary.astro';
 import FirstStop from '../components/linie/FirstStop.astro';
 import HomeDoors from '../components/concept/HomeDoors.astro';
+import Trust from '../components/bremen/Trust.astro';
 import ProofCounts from '../components/concept/ProofCounts.astro';
 import RouteBand from '../components/concept/RouteBand.astro';
 import Offers from '../components/concept/Offers.astro';
 import PracticeLab from '../components/concept/PracticeLab.astro';
 import Tour from '../components/bremen/Tour.astro';
 import Compare from '../components/bremen/Compare.astro';
-import { LEVEL_COUNT } from '../data/marketing.js';
 import { SUPPORT_LINK, DOCTORS_LINK } from '../data/navigation.js';
 import TeamLine from '../components/concept/TeamLine.astro';
 import CourseCheckout from '../components/CourseCheckout.astro';
@@ -64,11 +64,11 @@ const pageVars = Object.entries(bremen).filter(([key]) => key !== 'preload').map
           <p>Practise everyday conversations and get AI feedback on your speaking and writing. Choose explanations in English or Arabic.</p>
         </div>
         <div class="bremen-actions">
-          <a href="/course/a1.1/l/1" class="bremen-start" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="hero">Try lesson 1 free <span aria-hidden="true">→</span></a>
+          <a href="/course/a1.1/l/1" class="bremen-start" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="hero">Try lesson 1 free — no account <span aria-hidden="true">→</span></a>
           <a href="/course/a1.1" class="bremen-start" data-auth-only data-continue-course style="display:none">Continue learning <span aria-hidden="true">→</span></a>
           <a class="bremen-level" href="/level-test/">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 19a10 10 0 1 1 18 0h-4M7 19H3m9-14v2M5 10l2 1m11-1 1-1m-6 7 3-5"/><circle cx="12" cy="17" r="1.7"/></svg>
-            <span>Find your level</span>
+            <span>Find your level — {PLACEMENT_TEST_MINUTES} minutes, free</span>
           </a>
           <a class="bremen-level" href="#levels"><span>Explore courses</span></a>
           <small data-anon-only>Start A1.1 with one free lesson. No account needed.</small>
@@ -88,6 +88,7 @@ const pageVars = Object.entries(bremen).filter(([key]) => key !== 'preload').map
     <Campaign />
     <Tour />
     <PracticeLab />
+    <Trust />
     <AnaLine />
     <section class="bremen-wrap everyday" id="how-it-works" aria-labelledby="scenes-h" data-track-view="offer">
       <h2 id="scenes-h">German for everyday life</h2>
@@ -139,7 +140,7 @@ const pageVars = Object.entries(bremen).filter(([key]) => key !== 'preload').map
         <h2 id="close-h">Start with lesson 1.</h2>
         <p><strong>{PROMISE_LINE}</strong> {PROMISE_REASON}</p>
         <div class="more-actions">
-          <a href="/course/a1.1/l/1" class="c4-button" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="home_close">Try lesson 1 free <span aria-hidden="true">→</span></a>
+          <a href="/course/a1.1/l/1" class="c4-button" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="home_close">Try lesson 1 free — no account <span aria-hidden="true">→</span></a>
           <a href="/courses/" class="c4-text-link">See all courses →</a>
         </div>
       </div>

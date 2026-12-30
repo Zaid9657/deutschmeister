@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronRight, Clock, CheckCircle, BookOpen } from 'lucide-react';
 import Card from './ui/Card.jsx';
 import Chip from './ui/Chip.jsx';
+import useUiText from '../hooks/useUiText.js';
 
 // Difficulty is energy, not semantics — the aprikose accent (design-tokens.js
 // rule 2), never a level hue.
@@ -26,6 +27,7 @@ const DifficultyDots = ({ difficulty }) => {
 // pressed. The gradient it used to take from the level theme is gone.
 const ReadingLessonCard = ({ lesson, level, index, isCompleted }) => {
   const { i18n } = useTranslation();
+  const { say } = useUiText();
   const navigate = useNavigate();
 
   const isGerman = i18n.language === 'de';
@@ -82,7 +84,7 @@ const ReadingLessonCard = ({ lesson, level, index, isCompleted }) => {
             {isCompleted && (
               <div className="flex items-center gap-1 text-accent-limette-ink">
                 <CheckCircle className="w-3.5 h-3.5" />
-                <span>{isGerman ? 'Abgeschlossen' : 'Completed'}</span>
+                <span>{say('Read', 'Gelesen', 'مقروء')}</span>
               </div>
             )}
           </div>

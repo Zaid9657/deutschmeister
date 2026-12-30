@@ -26,7 +26,8 @@ export const SITUATIONAL_COURSES = {
 
 export const COURSE_CONTENTS = {
   'a1.1': {
-    reading: ['I am Anna', 'My Family', 'My Day', 'At the Supermarket', 'The Weather Today', 'My Town', 'Colors and Clothes', 'Breakfast', 'Reading small ads (exam-style, part 2)', 'Signs and notices (exam-style, part 3)'],
+    // Published reading list rechecked 2026-12-30. Other skill snapshots keep their own date.
+    reading: ['I am Anna', 'My Family', 'My Day', 'At the Supermarket', 'The Weather Today', 'My Town', 'Colors and Clothes', 'Breakfast', 'Reading small ads (exam-style, part 2)', 'Signs and notices (exam-style, part 3)', 'Reading an email (exam-style, part 1)', 'The First Day at the Office'],
     listening: ['Im Supermarkt', 'Im Restaurant und Café', 'Am Bahnhof', 'Beim Arzt', 'Am Telefon', 'Im Hotel'],
     listeningQuestions: 138, dictation: 18, words: 339, wordCategories: 15, missions: 8,
     finalTest: { slug: 'abschlusstest-a1-1', format: 'Start Deutsch 1' },

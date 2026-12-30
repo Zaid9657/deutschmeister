@@ -25,14 +25,16 @@ const OnboardingGate = ({ children }) => {
   const location = useLocation();
   const { needsOnboarding, profileLoaded, completeOnboarding } = useOnboarding();
 
-  // Somebody who comes back to the letter they wrote before the account gets
-  // the letter: the intro stood in front of their text (site check 2026-12-25).
-  // It waits for the next page they open. Kept while this address is open, so
-  // that it does not cover the correction once the text has left the device.
+  // Keep the requested speaking setup or the learner's saved letter in front of the intro.
+  // The intro waits for their next destination. No onboarding completion is recorded here.
   const address = `${location.pathname}${location.search}`;
-  const letterAt = useRef(null);
-  if (user && needsOnboarding && draftWaits(taskDoor(location)?.task, user.id)) letterAt.current = address;
-  const showIntro = needsOnboarding && letterAt.current !== address;
+  const deferIntroAt = useRef(null);
+  if (user && needsOnboarding) {
+    const task = taskDoor(location);
+    const returningToSpeaking = task?.kind === 'speaking' && task.path === peekTaskReturn();
+    if (returningToSpeaking || draftWaits(task?.task, user.id)) deferIntroAt.current = address;
+  }
+  const showIntro = needsOnboarding && deferIntroAt.current !== address;
 
   // Consume an email's task only after its onboarding gate has opened. A
   // fresh account must retain it throughout the intro; later logins should
@@ -42,7 +44,7 @@ const OnboardingGate = ({ children }) => {
     if (peekReturnPath() === `${location.pathname}${location.search}`) clearReturnPath();
   }, [user, profileLoaded, needsOnboarding, location.pathname, location.search]);
 
-  // The same for an exam task chosen before signing up: it is done once it opens.
+  // The same for a task chosen before signing up: it is done once it opens.
   useEffect(() => {
     if (!user || !profileLoaded || showIntro) return;
     if (peekTaskReturn() && taskDoor(location)?.path === peekTaskReturn()) clearTaskReturn();

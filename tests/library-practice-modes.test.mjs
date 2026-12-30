@@ -6,6 +6,8 @@ import { loadJsxModule } from './helpers/renderJsx.mjs';
 import { pageHooks, words, elements } from './helpers/screenText.mjs';
 import { sayIn } from '../src/lib/uiLanguage.js';
 import * as helpers from '../src/utils/listeningHelpers.js';
+import * as dictation from '../src/utils/dictationMatch.js';
+import * as practice from '../src/components/listening/dialoguePractice.js';
 import * as groups from '../src/components/listening/questionGroups.js';
 
 const questions = [
@@ -22,33 +24,50 @@ const ui = lang => ({ default: () => ({ lang, say: sayIn(lang) }) });
 const as = name => ({ default: name });
 const find = (tree, type, label) => elements(tree).find(node => node.type === type && (!label || words(node) === label))?.props;
 
-for (const lang of ['en', 'ar']) {
-  test(`${lang}: practice handles each question independently, checks a dictation only on request and never writes grades`, async () => {
+for (const lang of ['en', 'ar', 'de']) {
+  test(`${lang}: a dialogue keeps its draft private until every answer is ready, then freezes the attempt`, async () => {
     const hooks = pageHooks();
     const { default: Practice } = await loadJsxModule('src/components/listening/ListeningPractice.jsx', {
       react: hooks.react, '../../hooks/useUiText.js': ui(lang), '../ui/Button.jsx': as('action'),
       './DialogueTranscript.jsx': as('transcript'), './QuestionCard.jsx': as('question'),
+      './ListeningTransfer.jsx': as('transfer'), './dialoguePractice.js': practice,
+      '../../utils/listeningHelpers.js': helpers, 'lucide-react': {},
     });
-    const render = () => hooks.render(Practice, { questions, dialogues });
-    const question = () => find(render(), 'question');
-    const next = () => find(render(), 'action', lang === 'ar' ? 'السؤال التالي' : 'Next question');
-    assert.equal(next().disabled, true);
-    question().onAnswer('one', 'a) eins');
-    assert.equal(question().showResult, true);
-    assert.equal(question().selectedAnswer, 'a) eins');
-    question().onAnswer('one', 'b) zwei');
-    assert.equal(question().selectedAnswer, 'a) eins', 'an incorrect answer stays visible');
-    assert.equal(find(render(), 'transcript'), undefined, 'full text is not revealed at question one');
-    next().onClick();
-    question().onAnswer('two', 'Brot');
-    assert.equal(question().showResult, false);
-    find(render(), 'action', lang === 'ar' ? 'السابق' : 'Previous').onClick();
-    next().onClick();
-    assert.equal(question().selectedAnswer, 'Brot', 'an unfinished dictation survives moving back');
-    find(render(), 'action', lang === 'ar' ? 'تحقّق من إجابتي' : 'Check my answer').onClick();
-    assert.equal(question().showResult, true);
-    assert.equal(find(render(), 'transcript').dialogues, dialogues);
-    assert.match(words(render()), lang === 'ar' ? /لم تُسجّل/ : /No grade was saved/);
+    const data = [questions[0], { ...questions[1], dialogue_number: 2 }, { ...questions[0], id: 'three', dialogue_number: 3 }];
+    let position = 0;
+    const completions = [];
+    const render = () => hooks.render(Practice, { questions: data, dialogues, position,
+      groups: groups.questionGroups(data), onMove: i => { position = i; }, onStart: () => {},
+      onComplete: n => completions.push(n), clips: { available: () => false, stop() {} },
+    });
+    const field = i => elements(render()).filter(el => el.type === 'question')[i].props;
+    const check = () => elements(render()).find(el => el.props?.['data-check-dialogue'] === '')?.props;
+    const move = i => find(render(), 'select').onChange({ target: { value: i } });
+    assert.equal(check().disabled, true);
+    field(0).onAnswer('one', 'a) eins');
+    check().onClick();
+    assert.equal(field(0).showResult, false);
+    assert.equal(find(render(), 'transcript'), undefined);
+    field(1).onAnswer('two', 'Brot');
+    move(1);
+    move(0);
+    assert.equal(field(1).selectedAnswer, 'Brot');
+    assert.equal(field(0).showResult, false);
+    assert.equal(check().disabled, false);
+    check().onClick();
+    assert.equal(field(0).showResult, true);
+    assert.equal(field(1).showResult, true);
+    field(0).onAnswer('one', 'b) zwei');
+    assert.equal(field(0).selectedAnswer, 'a) eins');
+    assert.equal(find(render(), 'transcript').excerpt, 2);
+    assert.deepEqual(completions, [2]);
+    move(1);
+    assert.equal(field(0).showResult, false);
+    field(0).onAnswer('three', 'b) zwei');
+    check().onClick();
+    assert.deepEqual(completions, [2, 3]);
+    assert.ok(elements(render()).some(el => el.type === 'transcript' && el.props.dialogues === dialogues));
+    assert.match(words(render()), { ar: /لم تُسجّل/, en: /No grade was saved/, de: /Keine Bewertung/ }[lang]);
   });
 }
 
@@ -68,7 +87,7 @@ test('before checking, reveal neither answers nor transcripts. Afterwards use th
   const hooks = pageHooks();
   const { default: Question } = await loadJsxModule('src/components/listening/QuestionCard.jsx', {
     react: hooks.react, '../../hooks/useUiText.js': ui('en'), '../ui/Card.jsx': as('card'),
-    './DialogueTranscript.jsx': { ...as('transcript'), quotedLine: () => null }, '../ui/Reveal.jsx': as('reveal'),
+    '../../utils/dictationMatch.js': dictation, './dialoguePractice.js': practice, './DialogueTranscript.jsx': { ...as('transcript'), quotedLine: () => null }, '../ui/Reveal.jsx': as('reveal'),
     '../lesson/UmlautKeys.jsx': as('keys'), '../../utils/listeningHelpers': helpers, 'lucide-react': {},
   });
   const props = { question: questions[0], index: 0, selectedAnswer: 'a) eins', dialogues };
@@ -86,6 +105,8 @@ test('switching modes cannot transfer answers, reset plays, or write a score bef
   const { default: Player } = await loadJsxModule('src/pages/Listening/ExercisePlayer.jsx', {
     react: h.react, 'react-router-dom': { useParams: () => ({ level: 'a1.1', exerciseNumber: '1' }), useNavigate: () => () => {} },
     'lucide-react': {}, '../../hooks/useUiText.js': ui('en'), '../../components/listening/questionGroups.js': groups,
+    '../../components/listening/dialoguePractice.js': practice,
+    '../../components/listening/useDialogueAudio.js': { default: () => ({ available: () => false, stop() {}, pauseFull() {} }) },
     '../../hooks/useListening': {
       useExerciseDetails: () => ({ exercise: { id: 'demo' }, questions, dialogues }),
       useSaveProgress: () => ({ saveProgress: (...args) => saves.push(args) }),
@@ -99,15 +120,17 @@ test('switching modes cannot transfer answers, reset plays, or write a score bef
   const render = () => elements(h.render(Player));
   const action = (type, label) => render().find(node => node.type === type && (!label || words(node) === label))?.props;
   const submit = () => action('action', 'Submit Answers');
+  assert.ok(action('practice'), 'A1.1 opens on practice');
+  action('button', 'Test · submit together').onClick();
   action('audio').onPlayCountChange(2);
-  action('button', 'Practice one by one').onClick();
+  action('button', 'Dialogue practice').onClick();
   assert.ok(action('practice'));
   assert.equal(submit(), undefined);
   assert.equal(saves.length, 0);
   action('button', 'Test · submit together').onClick();
   assert.equal(action('question').selectedAnswer, undefined);
   action('question').onAnswer('one', 'b) zwei');
-  assert.equal(action('button', 'Practice one by one').disabled, true);
+  assert.equal(action('button', 'Dialogue practice').disabled, true);
   assert.equal(submit().disabled, true);
   await submit().onClick();
   assert.equal(saves.length, 0);
@@ -123,6 +146,7 @@ test('reading feedback shows the right choice, cites the supplied explanation an
   const h = pageHooks();
   let completions = 0;
   const { default: Checks } = await loadJsxModule('src/components/ReadingChecks.jsx', {
+    '../lib/readingPractice.js': await import('../src/lib/readingPractice.js'),
     react: h.react, '../hooks/useUiText.js': ui('ar'), 'react-i18next': { useTranslation: () => ({ i18n: { language: 'en' } }) },
     'lucide-react': {}, './ui/Card.jsx': as('card'), './ui/Chip.jsx': as('chip'),
   }, { window: { dmReviewLanguage: 'ar' } });
@@ -140,6 +164,8 @@ test('reading pairs aligned paragraphs only, keeps every translated line otherwi
   const h = pageHooks();
   let lessonId;
   const { default: Page } = await loadJsxModule('src/pages/ReadingLessonPage.jsx', {
+    '../lib/readingPractice.js': await import('../src/lib/readingPractice.js'),
+    '../components/ReadingPractice.jsx': as('practice'),
     react: h.react, 'react-router-dom': { useParams: () => ({ level: 'a1.1', lessonId }), useNavigate: () => () => {} },
     '../hooks/useUiText.js': ui('en'), '../utils/readingLabels': { readingWords() {}, readingMinutes() {} },
     'react-i18next': { useTranslation: () => ({ t: key => key, i18n: { language: 'en' } }) },

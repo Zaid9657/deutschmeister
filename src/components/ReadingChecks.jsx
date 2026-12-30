@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { CheckCircle, XCircle, ListChecks } from 'lucide-react';
 import Card from './ui/Card.jsx';
 import Chip from './ui/Chip.jsx';
+import { adPair, checkSummary, evidenceFor, matchingAds } from '../lib/readingPractice.js';
 
 /**
  * Auto-checkable comprehension items on a reading lesson: Richtig/Falsch
@@ -18,7 +19,7 @@ import Chip from './ui/Chip.jsx';
  * never colour alone (docs/design/playbook.md). An answer, once given, is
  * locked — this is a check, not a multiple-attempt quiz.
  */
-const ReadingChecks = ({ checks, onAllAnswered }) => {
+const ReadingChecks = ({ checks, paragraphs = [], onAllAnswered }) => {
   const { i18n } = useTranslation();
   const { say } = useUiText();
   const arabic = typeof window !== 'undefined' && window.dmReviewLanguage === 'ar';
@@ -34,9 +35,9 @@ const ReadingChecks = ({ checks, onAllAnswered }) => {
   useEffect(() => {
     if (allAnswered && !firedRef.current) {
       firedRef.current = true;
-      onAllAnswered?.();
+      onAllAnswered?.(checkSummary(checks, answers));
     }
-  }, [allAnswered, onAllAnswered]);
+  }, [allAnswered, onAllAnswered, checks, answers]);
 
   if (!checks || checks.length === 0) return null;
 
@@ -92,29 +93,32 @@ const ReadingChecks = ({ checks, onAllAnswered }) => {
           const isAnswered = selected != null;
           const isCorrect = isAnswered && selected === check.answer;
           const options = check.type === 'choice' ? check.options : ['richtig', 'falsch'];
+          const ads = adPair(paragraphs, check);
+          const adverts = matchingAds(paragraphs, check);
+          const evidence = isAnswered && !isCorrect ? evidenceFor(paragraphs, check, ads, adverts) : null;
           const label = (opt) => {
             if (check.type === 'choice') return opt;
             return opt === 'richtig' ? say('True', 'Richtig', 'صح') : say('False', 'Falsch', 'خطأ');
           };
 
           return (
-            <div key={index} className="rounded-clay border border-rule overflow-hidden">
+            <div key={index} id={`reading-check-${index}`} tabIndex={-1}
+              className="scroll-mt-24 rounded-clay border border-rule overflow-hidden">
               {/* Statement */}
               <div className="px-4 py-3 bg-paper-sunk">
                 <div className="flex items-start gap-3">
                   <span className="flex-shrink-0 w-6 h-6 rounded-pill bg-white border border-rule flex items-center justify-center font-data text-[0.6875rem] font-bold text-ink">
                     {index + 1}
                   </span>
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1 break-words">
                     <p lang="de" dir="ltr" className="font-bold text-ink">{check.statement_de}</p>
-                    {arabic && check.statement_en && (
+                    {check.statement_en && (
                       <details className="dm-translation">
-                        <summary>عرض ترجمة السؤال</summary>
+                        <summary className="cursor-pointer py-2 text-sm text-siegel-deep">
+                          {say('Show question translation', 'Englische Übersetzung anzeigen', 'عرض ترجمة السؤال')}
+                        </summary>
                         <p>{check.statement_en}</p>
                       </details>
-                    )}
-                    {!arabic && check.statement_en && (
-                      <p className="text-sm text-graphite mt-1 italic">{check.statement_en}</p>
                     )}
                   </div>
                   {isAnswered && (
@@ -129,6 +133,27 @@ const ReadingChecks = ({ checks, onAllAnswered }) => {
 
               {/* Answer chips */}
               <div className="px-4 py-3">
+                {adverts && (
+                  <details className="mb-3 rounded-xl bg-paper-sunk p-3 text-sm">
+                    <summary className="cursor-pointer font-bold text-siegel-deep">
+                      {say('Compare the adverts here', 'Hier die Anzeigen vergleichen', 'قارن الإعلانات هنا')}
+                    </summary>
+                    <div className="mt-2 space-y-3 break-words leading-relaxed" dir="ltr" lang="de">
+                      {adverts.map(ad => <p key={ad.key}>{ad.quote}</p>)}
+                    </div>
+                  </details>
+                )}
+                {ads && (
+                  <div dir="ltr" lang="de" className="mb-3 space-y-2 break-words text-start text-sm leading-relaxed">
+                    <p className="font-semibold">{ads.situation}</p>
+                    {check.options.map(opt => (
+                      <p key={opt} className={`rounded-lg border p-2.5 ${isAnswered && opt === check.answer
+                        ? 'border-siegel bg-siegel-wash text-siegel-deep' : 'border-rule'}`}>
+                        {ads[opt]}
+                      </p>
+                    ))}
+                  </div>
+                )}
                 <div className="flex flex-wrap gap-2">
                   {options.map((opt) => {
                     const isThisSelected = selected === opt;
@@ -164,12 +189,23 @@ const ReadingChecks = ({ checks, onAllAnswered }) => {
                       {isCorrect ? say('Correct!', 'Richtig!', 'إجابة صحيحة') : say('Correct answer', 'Richtige Antwort', 'الإجابة الصحيحة') + ' · ' + label(check.answer)}
                     </p>
                     {check.explanation_de && (
-                      <p dir="auto" className={`text-sm mt-1 ${isCorrect ? 'text-accent-limette-ink/80' : 'text-accent-himbeer-ink/80'}`}>
+                      <p dir="auto" className="mt-1 text-sm text-ink">
                         {check.explanation_de}
                       </p>
                     )}
+                    {evidence && !ads && (
+                      <div className="mt-3 rounded-lg bg-white p-3 text-sm text-ink">
+                        <p className="mb-1 font-bold">{say('Evidence in the text', 'Beleg im Text', 'الدليل من النص')}</p>
+                        <p lang="de" dir="ltr" className="leading-relaxed">
+                          {evidence.quote.slice(0, evidence.quote.indexOf(evidence.focus))}
+                          <mark className="bg-siegel-wash font-bold text-siegel-deep">{evidence.focus}</mark>
+                          {evidence.quote.slice(evidence.quote.indexOf(evidence.focus) + evidence.focus.length)}
+                        </p>
+                      </div>
+                    )}
                     {!isCorrect && (
-                      <a href="#reading-text" className="mt-2 inline-block text-sm font-bold text-siegel-deep underline">
+                      <a href={evidence ? `#reading-paragraph-${evidence.paragraph}` : '#reading-text'}
+                        className="mt-2 inline-block text-sm font-bold text-siegel-deep underline">
                         {say('Read the passage again', 'Text noch einmal lesen', 'ارجع إلى النص')}
                       </a>
                     )}

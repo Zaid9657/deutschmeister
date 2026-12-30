@@ -3,7 +3,8 @@ import ReactDOM from 'react-dom/client';
 import { HelmetProvider } from 'react-helmet-async';
 import ErrorBoundary, { reloadForStaleChunk } from './components/ErrorBoundary';
 import App from './App';
-import { initAnalytics, withdrawAnalytics } from './lib/analytics';
+import { installResourceSignals } from './lib/resourceSignals.js';
+import { track, initAnalytics, withdrawAnalytics } from './lib/analytics';
 import { sweepVoices } from './lib/lesson/voiceKeep.js';
 import { clearSupersededBuyIntent } from './lib/buyIntent.js';
 import './utils/i18n';
@@ -11,6 +12,7 @@ import './index.css';
 
 
 clearSupersededBuyIntent(window.location);
+installResourceSignals(window, track);
 
 // No-op until the visitor accepts analytics cookies; consent.js fires
 // dm-consent-accepted when they do (possibly long after page load).

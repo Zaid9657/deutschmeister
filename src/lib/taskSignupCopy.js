@@ -10,11 +10,21 @@ import { writingPractice } from './writingPractice.js';
 import { OFFER_PRODUCTS } from '../data/pricing.js';
 import { taskDoor } from './taskReturn.js';
 import { sayIn } from './uiLanguage.js';
+import { speakingGate } from './speakingGate.js';
 
 export function signupTask(from, lang) {
   const door = taskDoor(from);
   if (!door) return null;
   const say = sayIn(lang);
+  if (door.kind === 'speaking') {
+    const gate = speakingGate(lang);
+    return {
+      path: door.path,
+      title: say('Create a free account for speaking practice', 'Kostenloses Konto für das Sprechtraining erstellen', 'أنشئ حسابًا مجانيًا للتدرّب على المحادثة'),
+      name: gate.trial,
+      lead: gate.terms,
+    };
+  }
   if (door.kind === 'tests') {
     const pack = OFFER_PRODUCTS.a1_exam_pack.name;
     return {

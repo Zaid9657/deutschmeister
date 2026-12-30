@@ -25,7 +25,7 @@ test('pricing separates the free lesson, paid course and preserved billing', () 
   const pricing = read('astro-site/src/pages/pricing.astro');
   assert.match(pricing, /The first A1\.1 lesson is free, with no account needed/);
   // The button beside that sentence opens the lesson itself, not the course's home.
-  assert.match(pricing, /<a href="\/course\/a1\.1\/l\/1" class="c4-button c4-button-outline">Try lesson 1 free /);
+  assert.match(pricing, /<a href="\/course\/a1\.1\/l\/1" class="c4-button">Try lesson 1 free — no account/);
   assert.match(pricing, /Each purchase opens that course only/);
   assert.match(pricing, /Older AI Practice subscription\? <a href=\{BILLING_PORTAL_URL\}>Manage or cancel it here<\/a>/);
   assert.doesNotMatch(pricing, /pro-btn|PLANS/);

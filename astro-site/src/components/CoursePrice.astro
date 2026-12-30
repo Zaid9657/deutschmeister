@@ -1,16 +1,37 @@
 ---
-import { coursePriceLine, coursePriceFallback, LAUNCH_ENDS_AT } from '../data/pricing.js';
-const { level, language = 'en', stacked = false, compact = false, amount = false } = Astro.props;
-// The durable, no-JS fallback never publishes an expired promotion.
+import { launchDates, saving } from '../lib/launch.js';
+import { isLaunchActive, eur, launchPrice, regularPrice, coursePriceLine, coursePriceFallback, LAUNCH_ENDS_AT } from '../data/pricing.js';
+const { level, language = 'en', stacked = false, compact = false, amount = false, pricing = false } = Astro.props;
+// Only pricing routes have a request-time expiry guard for no-script readers.
+const { until, from } = launchDates();
+const active = pricing && isLaunchActive();
 const fallback = coursePriceFallback(level, language);
 const [fallbackAmount, ...fallbackTerms] = fallback.split(' · ');
 // Split in the frontmatter: the Astro compiler misreads nested arrow + ternary markup.
 const termParts = fallbackTerms.map((term) => term.split(/(\d+ \p{L}+ \d{4})/u).map((text, index) => ({ text, isDate: index % 2 === 1 })));
 ---
-<span data-course-price-display={level} data-price-language={language} data-price-layout={amount ? 'amount' : compact ? 'compact' : stacked ? 'stacked' : undefined} data-launch-ends-at={LAUNCH_ENDS_AT}>
+<span data-course-price-display={level} data-pricing-card={pricing || undefined} data-price-language={language} data-price-layout={amount ? 'amount' : compact ? 'compact' : stacked ? 'stacked' : undefined} data-launch-ends-at={LAUNCH_ENDS_AT}>
+  {pricing ? (
+    active ? <dm-launch-price data-level={level}>
+      <span data-price-terms>From {from} · <s dir="ltr">{eur(regularPrice(level))}</s></span>
+      <span class="launch-rate">
+        <strong data-price-amount dir="ltr">{eur(launchPrice(level))}</strong>
+        <span class="saving">{`Save ${saving(level)}%`}</span>
+      </span>
+      <span data-price-terms>Launch price until <time datetime={LAUNCH_ENDS_AT}>{until}</time></span>
+    </dm-launch-price> : <strong data-price-amount dir="ltr">{eur(regularPrice(level))}</strong>
+  ) : <Fragment>
   <span data-price-fallback>{stacked ? (<Fragment><strong data-price-amount>{fallbackAmount}</strong>{termParts.map((parts) => (<Fragment><span data-price-separator>{' · '}</span><span data-price-terms>{parts.map((part) => (part.isDate ? (<span data-price-date>{part.text}</span>) : part.text))}</span></Fragment>))}</Fragment>) : fallback}</span>
   <template data-build-price>{coursePriceLine(level, Date.now(), language)}</template>
+  </Fragment>}
 </span>
+<style>
+  dm-launch-price { display: grid; gap: .3rem; color: theme('colors.ink'); }
+  .launch-rate { display: flex; align-items: center; gap: .5rem .85rem; flex-wrap: wrap; }
+  .saving { font-weight: 750; padding: .2rem .65rem; border-radius: 2rem; background: theme('colors.siegel.wash'); color: theme('colors.siegel.deep'); }
+  dm-launch-price time { display: inline-block; }
+  s { font-weight: 650; text-decoration-thickness: .09em; }
+</style>
 <script>
   import { enhanceCoursePrices } from '../lib/coursePriceDisplay.js';
   enhanceCoursePrices();

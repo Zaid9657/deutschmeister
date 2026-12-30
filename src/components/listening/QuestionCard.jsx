@@ -5,16 +5,25 @@ import Reveal from '../ui/Reveal.jsx';
 import UmlautKeys from '../lesson/UmlautKeys.jsx';
 import useUiText from '../../hooks/useUiText.js';
 import { isQuestionCorrect } from '../../utils/listeningHelpers';
+import { dictationMatches } from '../../utils/dictationMatch.js';
+import { answerLine } from './dialoguePractice.js';
 import DialogueTranscript, { quotedLine } from './DialogueTranscript.jsx';
 
-function Feedback({ question, selectedAnswer, dialogues }) {
+function Feedback({ question, selectedAnswer, dialogues, clips, exercise, grouped }) {
   const { say } = useUiText();
   const correct = isQuestionCorrect(question, selectedAnswer);
-  // Keep the original wording. A transcript can support several questions
-  // and the data has no timestamps or reliable answer-to-line alignment.
+  // Use only a verified turn from this dialogue. A missing match still allows manual review.
   const number = question.dialogue_number;
   const excerpt = number == null ? [] : (dialogues || []).filter(d => d.dialogue_number === number);
-  const line = !correct && quotedLine(excerpt, question.explanation);
+  const quoted = quotedLine(excerpt, question.explanation);
+  const turns = excerpt[0]?.transcript;
+  const manual = exercise ? answerLine(exercise, question, excerpt[0]) : -1;
+  const index = manual >= 0 ? manual : (quoted && Array.isArray(turns) ? turns.findIndex(t => t?.text?.trim() === quoted) : -1);
+  const line = index >= 0 ? turns[index].text : quoted;
+  const audible = index >= 0 && clips?.available(number, index);
+  const active = clips?.active?.number === number && clips?.active?.current === index;
+  const price = question.correct_answer === '2,50' || question.options?.[1] === 'b) 2,50 €';
+  const confusion = price && !correct && dictationMatches(String(selectedAnswer).replace(/^[a-z]\)\s*/, ''), '2,15');
   return (
     <div className="mt-3 space-y-3 sm:ms-10">
       <div role="status" className="rounded-clay bg-paper-sunk p-3 text-sm">
@@ -24,13 +33,28 @@ function Feedback({ question, selectedAnswer, dialogues }) {
             : say('Not quite', 'Leider falsch', 'إجابة غير صحيحة')}
         </p>
         {question.explanation && <p dir="auto" className="mt-1 text-graphite">{question.explanation}</p>}
-        {line && (
-          <blockquote lang="de" dir="ltr" className="mt-2 border-s-2 border-siegel ps-3 text-left font-bold text-siegel-deep">
+        {confusion && (
+          <p className="mt-2 text-sm text-ink">
+            {say('Listen to the ending', 'Achten Sie auf die Endung', 'انتبه لنهاية العدد')}{' '}
+            <bdi dir="ltr" lang="de">fünfzehn (15) · fünfzig (50)</bdi>
+          </p>
+        )}
+        {line && (!correct || audible) && (
+          <blockquote lang="de" dir="ltr" aria-current={active ? 'true' : undefined}
+            className="mt-2 border-s-2 border-siegel ps-3 text-left font-bold text-siegel-deep aria-[current=true]:bg-siegel-wash">
             {line}
           </blockquote>
         )}
       </div>
-      {excerpt.length > 0 && <DialogueTranscript dialogues={excerpt} excerpt={number} />}
+      {audible && (
+        <button type="button" onClick={() => clips.play(number, index)} data-replay-evidence=""
+          className="min-h-11 rounded-xl border border-siegel bg-white px-4 text-sm font-bold text-siegel-deep">
+          {clips.playing(number, index) ? say('Stop', 'Stopp', 'إيقاف')
+            : say('Replay the answer', 'Antwort noch einmal hören', 'أعد سماع الجواب')}
+        </button>
+      )}
+      {audible && clips.failed === number && <p role="alert">{say('Could not play. Try again.', 'Bitte erneut abspielen.', 'تعذّر التشغيل. حاول مرة أخرى.')}</p>}
+      {!grouped && excerpt.length > 0 && <DialogueTranscript dialogues={excerpt} excerpt={number} clips={clips} />}
     </div>
   );
 }
@@ -43,7 +67,7 @@ function Feedback({ question, selectedAnswer, dialogues }) {
 // The badge is the card's position on the page (`index`), not question_number:
 // ExercisePlayer lists one dialogue's questions together, so the stored numbers
 // would read 1, 11, 2, 12, 21 …
-const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, index, hidden = false, dialogues }) => {
+const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, index, hidden = false, dialogues, clips, exercise, grouped }) => {
   const options = question.options || [];
   const { say } = useUiText();
   const questionKey = question.id || question.question_number;
@@ -103,14 +127,14 @@ const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, 
             </div>
             {!showResult && <UmlautKeys forId={`listening-answer-${questionKey}`} value={draft} hint={false}
               onChange={(value) => { setDraft(value); onAnswer(questionKey, value.trim()); }} />}
-            {showResult && !isCorrect && (
+            {showResult && (
               <p className="text-sm text-graphite">
-                {say('Correct answer:', 'Richtig:', 'الإجابة الصحيحة:')} <bdi lang="de" dir="ltr" className="font-bold text-ink">{question.correct_answer}</bdi>
+                {isCorrect ? say('German notation', 'Deutsche Schreibweise', 'الكتابة بالألمانية') : say('Correct answer:', 'Richtig:', 'الإجابة الصحيحة:')} <bdi lang="de" dir="ltr" className="font-bold text-ink">{question.correct_answer}</bdi>
               </p>
             )}
           </div>
 
-          {showResult && <Feedback question={question} selectedAnswer={selectedAnswer} dialogues={dialogues} />}
+          {showResult && <Feedback question={question} selectedAnswer={selectedAnswer} dialogues={dialogues} clips={clips} exercise={exercise} grouped={grouped} />}
         </Card>
       </Reveal>
     );
@@ -168,7 +192,7 @@ const QuestionCard = ({ question, selectedAnswer, onAnswer, showResult = false, 
         </div>
 
         {/* Explanation (shown after submit) */}
-        {showResult && <Feedback question={question} selectedAnswer={selectedAnswer} dialogues={dialogues} />}
+        {showResult && <Feedback question={question} selectedAnswer={selectedAnswer} dialogues={dialogues} clips={clips} exercise={exercise} grouped={grouped} />}
       </Card>
     </Reveal>
   );

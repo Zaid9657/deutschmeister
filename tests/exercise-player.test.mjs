@@ -158,7 +158,7 @@ test('the lock sells the level it locks, on that course page', () => {
   const lock = src.match(/function LockedExercises\([\s\S]*?\n\}/)[0];
   assert.match(lock, /const coursePage = `\/courses\/\$\{levelToSlug\(level\.toLowerCase\(\)\)\}\/`;/);
   assert.match(src, /^import \{ levelToSlug \} from '\.\.\/data\/courseContents\.js';$/m);
-  assert.match(lock, /<a href=\{coursePage\} className=\{primary\}>\s*See the \{code\} course/);
+  assert.match(lock, /<a href=\{coursePage\} className=\{primary\} data-resource-course="grammar">\s*See the \{code\} course/);
   assert.doesNotMatch(lock, /eur\(|course\.price|€|\/pricing\/#pro/, 'the lock prints no unlabelled price or retired Pro offer');
   assert.doesNotMatch(lock, /href="\/pricing\/" className=\{primary\}/);
   // Signed out: a quiet second door to the course, from the same price data.

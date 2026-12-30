@@ -169,6 +169,12 @@ function answerMatches(userInput, exercise) {
 // answer as the key — „Wieso" where the key says „Warum". That rule is the lesson checker's own,
 // shared byte-identical (../data/sameAnswer.js ← src/data/sameAnswer.js), never a widened key.
 function acceptsAnswer(userInput, exercise) {
+  // For a formal address the capital is part of the task. This also covers
+  // a complete question (Haben Sie …?) while normalising its other words.
+  if (exercise.formalAddress) {
+    const required = exercise.correct_answer.match(/\b(?:Sie|Ihnen|Ihr(?:e[nmsr]?)?)\b/)?.[0];
+    if (required && !userInput.split(/[^\p{L}]+/u).includes(required)) return false;
+  }
   return answerMatches(userInput, exercise)
     || [exercise.correct_answer, ...(exercise.acceptable_answers ?? [])].some((a) => sameAnswer(a, userInput));
 }
@@ -176,9 +182,15 @@ function acceptsAnswer(userInput, exercise) {
 function FillBlank({ exercise, onAnswer, answered }) {
   const [value, setValue] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [retry, setRetry] = useState(false);
 
   const submit = () => {
-    if (!value.trim() || submitted) return;
+    if (!value.trim() || submitted || answered) return;
+    // Give a single retry for the case-only miss before recording a grade.
+    if (!retry && exercise.formalAddress && answerMatches(value, exercise) && !acceptsAnswer(value, exercise)) {
+      setRetry(true);
+      return;
+    }
     setSubmitted(true);
     onAnswer(acceptsAnswer(value, exercise));
   };
@@ -199,6 +211,10 @@ function FillBlank({ exercise, onAnswer, answered }) {
       <div className="relative min-w-0 flex-1">
         <input
           id={inputId}
+          lang="de" dir="ltr"
+          autoCapitalize="none"
+          autoComplete="off"
+          aria-describedby={retry && !submitted ? inputId + '-hint' : undefined}
           type="text"
           value={value}
           onChange={(e) => setValue(e.target.value)}
@@ -227,9 +243,14 @@ function FillBlank({ exercise, onAnswer, answered }) {
           Check
         </button>
       )}
+      {retry && !submitted && (
+        <p id={inputId + '-hint'} role="status" className="w-full rounded-lg border border-rule bg-siegel-wash p-3 text-sm font-bold text-siegel-deep">
+          Formal address needs a capital letter. Try once more.
+        </p>
+      )}
       {submitted && !isCorrect && (
-        <span className="flex items-center px-1 text-sm text-graphite">
-          → <strong translate="no" className="ml-1 text-accent-limette-ink">{exercise.correct_answer}</strong>
+        <span className="flex min-w-0 items-center break-words px-1 text-sm text-graphite">
+          → <strong translate="no" dir="ltr" lang="de" className="ml-1 min-w-0 text-accent-limette-ink">{exercise.correct_answer}</strong>
         </span>
       )}
     </div>
@@ -278,7 +299,7 @@ function LockedExercises({ level, signedIn, count, signupHref }) {
         {signedIn ? (
           <>
             {buyable && (
-              <a href={coursePage} className={primary}>
+              <a href={coursePage} className={primary} data-resource-course="grammar">
                 See the {code} course
               </a>
             )}
@@ -296,7 +317,7 @@ function LockedExercises({ level, signedIn, count, signupHref }) {
       </div>
       {!signedIn && buyable && (
         <p className="mt-4 text-sm text-graphite">
-          <a href={coursePage} className="font-bold text-siegel hover:text-siegel-deep">
+          <a href={coursePage} data-resource-course="grammar" className="font-bold text-siegel hover:text-siegel-deep">
             See the {code} course and its price
           </a>{' '}
           — one payment, no subscription.
@@ -488,6 +509,12 @@ function ExerciseRun({ exercises, topicId, nextHref, nextTitle, signupHref }) {
       {/* Question — the German sentence (with the blank) is the task; the
           English is the translation aid. Matches the SPA (GrammarLessonPage)
           which also prefers question_de. */}
+      {(exercise.cue || exercise.verbCue) && (
+        <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.9375rem] font-semibold text-siegel-deep">
+          {exercise.cue && <span>{exercise.cue}</span>}
+          {exercise.verbCue && <span>Use the verb <bdi dir="ltr" lang="de">{exercise.verbCue}</bdi></span>}
+        </div>
+      )}
       <p className="mb-1 font-display text-[1.1875rem] font-semibold leading-snug text-ink" lang="de">
         {exercise.question_de || exercise.question_en}
       </p>

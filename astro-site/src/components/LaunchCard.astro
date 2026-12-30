@@ -1,0 +1,71 @@
+---
+import { LAUNCH_ENDS_AT, isLaunchActive } from '../data/pricing.js';
+import { launchDates, launchRange, regularRange, remaining } from '../lib/launch.js';
+const now = Date.now();
+const { until, from } = launchDates();
+---
+{isLaunchActive(now) && (
+  <dm-deadline data-deadline-card data-launch-ends-at={LAUNCH_ENDS_AT} data-build-days={remaining(now).days}>
+    <div class="range">
+      <span>Launch price per course</span>
+      <strong><bdi dir="ltr">{launchRange}</bdi></strong>
+    </div>
+    <div class="terms">
+      <strong>Until <time datetime={LAUNCH_ENDS_AT}>{until}</time></strong>
+      <span>Then <bdi dir="ltr">{regularRange}</bdi> from {from}</span>
+    </div>
+    <div class="clock">
+      <span>One payment</span>
+      <strong data-countdown dir="ltr" aria-live="off">VAT included</strong>
+    </div>
+  </dm-deadline>
+)}
+<script>
+  import { remaining } from '../lib/launch.js';
+  const card = document.querySelector('[data-deadline-card]');
+  const timer = card?.querySelector('[data-countdown]');
+  if (timer && card) {
+    const ar = document.documentElement.lang === 'ar';
+    let timeout;
+    const update = () => {
+      clearTimeout(timeout);
+      const { seconds, days, clock } = remaining(Date.now());
+      if (!seconds) {
+        card.remove();
+        document.removeEventListener('visibilitychange', update);
+        window.removeEventListener('pageshow', update);
+        return;
+      }
+      const dayLabel = ar ? days + ' يوم' : days + (days === 1 ? ' day' : ' days');
+      timer.textContent = days ? (ar ? clock + '  ·  ' + dayLabel : dayLabel + '  ' + clock) : clock;
+      if (!document.hidden) timeout = setTimeout(update, 1000 - Date.now() % 1000);
+    };
+    timer.previousElementSibling.textContent = ar ? 'الوقت المتبقي' : 'Time left';
+    timer.setAttribute('role', 'timer');
+    document.addEventListener('visibilitychange', update);
+    window.addEventListener('pageshow', update);
+    update();
+  }
+</script>
+<style>
+  dm-deadline {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center;
+    background: theme('colors.siegel.deep'); color: theme('colors.white'); text-align: start;
+    border-radius: 1.25rem; padding: 1.25rem clamp(1.25rem, 3.4vw, 3rem);
+    gap: clamp(1.2rem, 3vw, 3rem); font-family: var(--bremen-font); line-height: 1.45;
+  }
+  .range, .clock, .terms { display: grid; gap: .25rem; }
+  .range span, .clock span { font-size: .88rem; font-weight: 600; }
+  .range strong { font-size: clamp(2.15rem, 3.4vw, 3rem); line-height: 1.12; letter-spacing: normal; }
+  .terms { border-inline-start: 1px solid currentColor; padding-inline-start: clamp(1.2rem, 3vw, 3rem); }
+  .terms strong { font-size: clamp(1rem, 1.6vw, 1.25rem); }
+  .clock { text-align: end; min-width: 13.5rem; }
+  .clock strong { font-variant-numeric: tabular-nums; font-size: 1.35rem; white-space: pre; }
+  @media (max-width: 860px) {
+    dm-deadline { grid-template-columns: 1fr; gap: .6rem; text-align: center; padding: 1.1rem .75rem; }
+    .terms { border: 0; padding: 0; text-wrap: balance; font-size: .92rem; }
+    .clock { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; min-width: 0; border-top: 1px solid currentColor; padding-top: .65rem; }
+    .clock span { inline-size: 6rem; }
+    .clock strong { inline-size: 9.3rem; text-align: start; font-size: 1.05rem; }
+  }
+</style>

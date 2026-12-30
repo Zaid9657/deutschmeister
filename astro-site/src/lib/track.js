@@ -111,10 +111,55 @@ const propsFrom = (el) => ({
   level: el.getAttribute('data-track-level') || undefined,
   choice: el.getAttribute('data-track-choice') || undefined,
   plan: el.getAttribute('data-track-plan') || undefined,
+  variant: el.getAttribute('data-variant') || undefined,
 });
+
+// A shared experiment anchor measures both arms, including the one with
+// no card. Never send a film view for a poster, script or a paused player.
+function observeLaunch(root) {
+  const targets = root.querySelectorAll(':is([data-deadline-card], [data-experiment-view], video[data-launch-film]):not([data-launch-wired])');
+  if (!targets.length || !('IntersectionObserver' in window)) return;
+  const visible = new Set();
+  const measure = (el) => {
+    if (document.hidden || el.hidden || !visible.has(el)) return;
+    const variant = el.getAttribute('data-variant') || 'standard';
+    const surface = el.getAttribute('data-track-surface') || 'pricing';
+    const experiment = el.getAttribute('data-experiment-view');
+    if (experiment) track('experiment_view', { surface: experiment, variant });
+    if (el.hasAttribute('data-deadline-card')) track('deadline_card_view', { surface, variant });
+    if (el.matches('video[data-launch-film]') && !el.paused && !el.ended && el.readyState >= 3) {
+      track('film_view', { surface, variant });
+    }
+  };
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting || entry.intersectionRatio < 0.5) visible.delete(entry.target);
+      else {
+        visible.add(entry.target);
+        measure(entry.target);
+      }
+    }
+  }, { threshold: 0.5 });
+  targets.forEach((el) => {
+    el.setAttribute('data-launch-wired', '');
+    if (el.matches('video[data-launch-film]')) el.addEventListener('playing', () => measure(el));
+  });
+  // Recheck the *current* viewport on consent or tab return. Impressions
+  // before consent are dropped, never remembered or replayed.
+  const refresh = () => {
+    observer.disconnect();
+    visible.clear();
+    if (!document.hidden && consented()) targets.forEach((el) => observer.observe(el));
+  };
+  window.addEventListener('dm-consent-accepted', refresh);
+  window.addEventListener('dm-consent-declined', refresh);
+  document.addEventListener('visibilitychange', refresh);
+  refresh();
+}
 
 /** Wire every data-track / data-track-view element on the page. Idempotent. */
 export function autoTrack(root = document) {
+  observeLaunch(root);
   root.querySelectorAll('[data-track]:not([data-track-wired])').forEach((el) => {
     el.setAttribute('data-track-wired', '');
     el.addEventListener('click', () => track(el.getAttribute('data-track'), propsFrom(el)));

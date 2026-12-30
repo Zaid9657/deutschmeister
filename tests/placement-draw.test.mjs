@@ -125,16 +125,19 @@ test('"Retake Test" starts a new run with a new draw and no old snapshot', () =>
   const run = new Function(
     'safeRemove', 'PLACEMENT_PROGRESS_KEY', 'SESSION', 'newDraw', 'setStoredRun', 'setRunOwner', 'authLoading', 'userId',
     'setQuestions', 'setTestState', 'setCurrentQuestionIndex', 'setAnswers', 'setListeningScore', 'setListeningAnswers', 'setSpeakingScore', 'setFinishedRun',
-    body,
+    'track', body,
   );
   const args = [
     (key, opts) => calls.push(['remove', key, opts]), PLACEMENT_PROGRESS_KEY, { session: true },
     () => { const d = drawQuestions(BANK, { random: seeded(++seed) }); draws.push(d); return d; },
     set('storedRun'), set('owner'), false, 'learner-a',
     set('questions'), set('state'), set('index'), set('answers'), set('listening'), set('listeningAnswers'), set('speaking'), set('finishedRun'),
+    (...event) => calls.push(['track', ...event]),
   ];
   run(...args);
   run(...args);
+  assert.deepEqual(calls.filter(([n]) => n === 'track'), [['track', 'level_test_start'], ['track', 'level_test_start']]);
+  assert.doesNotMatch(page.match(/const resumeTest = [\s\S]*?\n {2}\};/)[0], /track\(/);
   assert.deepEqual(calls.filter(([n]) => n === 'owner').map(([, v]) => v), ['learner-a', 'learner-a'], 'each run belongs to whoever is signed in when it starts');
   const given = calls.filter(([n]) => n === 'questions').map(([, v]) => v);
   assert.equal(given.length, 2);

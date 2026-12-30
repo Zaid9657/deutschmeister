@@ -8,7 +8,7 @@ const title = 'Free German practice | DeutschMeister';
 const description = 'Choose a skill, explore German grammar or take the free level test.';
 const skills = [
   ['/grammar/', 'layers', 'Grammar', 'All explanations free', 'Find a rule, see it in a sentence and try the A1.1 exercises.'],
-  ['/listening/', 'headphones', 'Listening', 'Free practice at A1.1', 'Listen to a conversation. Practise one question at a time or take a test.'],
+  ['/listening/', 'headphones', 'Listening', 'Free practice at A1.1', 'Practise one dialogue at a time. Replay a reply or take the full test.'],
   ['/reading/', 'book', 'Reading', 'Free practice at A1.1', 'Read a short story, check key words and test your understanding.'],
   ['/vocabulary', 'repeat', 'Vocabulary', 'Free practice at A1.1', 'Choose a topic and recall each word before revealing the meaning.'],
   ['/podcasts/', 'podcast', 'Podcasts', 'Browse episodes', 'Explore spoken German by level.'],
@@ -21,9 +21,14 @@ const skills = [
       <div>
         <h1 id="library-h">Free library</h1>
         <p>Start without an account. Choose a skill or find your level first.</p>
-        <a class="c4-button" href="/level-test/"><Icon name="target" size={22} />Free level test →</a>
+        <aside aria-label="Try a real situation">
+          <strong>At the market · A1.1</strong>
+          <p>Read the offer, listen to a customer and ask about a price yourself.</p>
+          <a class="c4-button" href="/library/market/">Try the market challenge →</a>
+          <a class="c4-text-link" href="/level-test/"><Icon name="target" size={18} />Free level test →</a>
+        </aside>
       </div>
-      <Scene name="scene-cafe" alt="" hero sizes="(max-width:640px) 34vw, 380px" />
+      <Scene name="cando-market" alt="" hero sizes="(max-width:640px) 34vw, 380px" />
     </header>
     <h2>Choose a skill</h2>
     <ul>
@@ -47,10 +52,15 @@ const skills = [
   .shelf {padding-block:1.5rem 4rem;color:theme('colors.siegel.deep')}
   header {background:theme('colors.siegel.wash');border-radius:1.25rem;display:grid;grid-template-columns:1.5fr 1fr;align-items:center;overflow:hidden}
   header div {padding:clamp(1.2rem,3vw,2.2rem)}
-  header :global(img) {height:100%;width:100%;max-height:17rem;object-fit:cover}
+  header :global(img) {height:100%;width:100%;max-height:23rem;object-fit:cover;object-position:50% 30%}
   h1 {font-size:clamp(2rem,4vw,3.25rem);font-weight:900;line-height:1.2}
   p {line-height:1.55;color:theme('colors.graphite')}
-  header p {margin:.65rem 0 1rem}
+  header p {margin:.5rem 0 .85rem}
+  aside {padding-block-start:1rem;border-block-start:1px solid theme('colors.siegel.deep')}
+  aside strong {font-size:1.26rem}
+  aside a {min-height:44px;display:inline-flex;align-items:center;gap:.45rem}
+  aside a + a {margin-inline-start:.85rem}
+  @media(max-width:720px){aside a + a{margin:.5rem 0 0;display:flex;width:fit-content}}
   h2 {font-weight:850;font-size:1.5rem;margin:1.5rem 0 .85rem}
   ul {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
   li a {display:block;padding:1.3rem;background:theme('colors.white');border:1px solid theme('colors.rule');border-radius:1rem;height:100%}

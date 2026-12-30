@@ -122,7 +122,8 @@ function mirrorToGa(event, props) {
 export function track(event, props) {
   mirrorToGa(event, props);
   if (!hasConsent() || !initialized || !posthog) return;
-  posthog.capture(event, props);
+  // A provider error must never interrupt a signup, test or speaking session.
+  try { posthog.capture(event, props); } catch { /* optional analytics */ }
 }
 
 export function resetAnalytics() {

@@ -10,7 +10,7 @@ const ladder = read('components/concept/Ladder.astro');
 test('course prices are initially accessible without scripting, with an independent exam offer', () => {
   assert.match(ladder, /role="group" aria-label="Show course prices by level" hidden/);
   assert.match(ladder, /data-course-band=\{bandOf\(level\)\}>/);
-  assert.match(ladder, /<CoursePrice level=\{level\} stacked \/>/);
+  assert.match(ladder, /<CoursePrice level=\{level\} stacked pricing=\{pricing\} \/>/);
   assert.match(ladder, /<PurchaseDoor level=\{level\}/);
   assert.match(ladder, /<ProductDoor productKey=\{pack.key\}/);
   assert.doesNotMatch(ladder.split('<article class="exam')[1].split('</article>')[0], /data-course-band/);

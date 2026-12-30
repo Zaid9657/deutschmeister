@@ -1,6 +1,10 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 import ExercisePlayer, { dealOptions } from '../../../components/ExercisePlayer.jsx';
+import GrammarTask from '../../../components/GrammarTask.astro';
+import { grammarApplications } from '../../../lib/grammarApplications.js';
+import { prepareGrammarExercise } from '../../../lib/grammarInstruction.js';
+import { outlines } from '../../../data/courseOutlines.js';
 import RuleContent from '../../../components/RuleContent.astro';
 import RichText from '../../../components/RichText.astro';
 import CoursePrice from '../../../components/CoursePrice.astro';
@@ -73,7 +77,11 @@ if (!data) {
   return Astro.redirect('/grammar', 302);
 }
 
-const { topic, rules, examples, exercises, prev, next } = data;
+const { topic, rules, examples, prev, next } = data;
+const exercises = data.exercises.map((ex) => prepareGrammarExercise(ex, slug));
+const task = grammarApplications[slug];
+const relatedChapter = task?.chapter ? outlines[level]?.lessons[task.chapter - 1] : null;
+const freePractice = level === FREE_LEVEL_LABEL.toLowerCase();
 const meta = LEVEL_META[level] ?? LEVEL_META['a1.1'];
 
 // Related topics: prefer the DB `related_slugs` column when populated, otherwise
@@ -198,6 +206,8 @@ const xrayHref = xraySentence
 // time. The island and its lock are unchanged.
 const PREVIEW_COUNT = 3;
 const previewExercises = exercises.slice(0, PREVIEW_COUNT).map((ex) => ({
+  cue: ex.cue,
+  verbCue: ex.verbCue,
   prompt: ex.question_de || ex.question_en,
   german: Boolean(ex.question_de),
   translation: ex.question_de && ex.question_en ? ex.question_en : null,
@@ -362,8 +372,13 @@ const courseOffer = station?.status === 'ticket'
         {examples.length > 0 && <li>{examples.length} worked {examples.length === 1 ? 'example' : 'examples'}</li>}
         {exercises.length > 0 && <li>{exercises.length} interactive {exercises.length === 1 ? 'exercise' : 'exercises'}</li>}
       </ul>
+      {!freePractice && exercises.length > 0 && (
+        <p class="mt-3 text-sm font-semibold leading-relaxed text-ink">Explanations and the short task are free. The full exercise set requires course access to this level.</p>
+      )}
       <div class="mt-5 flex flex-wrap gap-3">
-        {exercises.length > 0 && <a href="#practice" class={BTN_LEARNING}>Jump to practice</a>}
+        {task && <a href="#quick-practice" class={BTN_LEARNING}>Free practice task</a>}
+        {freePractice && exercises.length > 0 && <a href="#practice" class={BTN_SECONDARY}>Jump to practice</a>}
+        {!freePractice && previewExercises.length === PREVIEW_COUNT && <a href="#question-preview" class={BTN_SECONDARY}>Preview 3 questions</a>}
         <a href={xrayHref} rel={xraySentence ? 'nofollow' : undefined} class={BTN_SECONDARY}>Open {xraySentence ? 'an example' : 'a sentence'} in Sentence X-Ray</a>
       </div>
       {courseOffer && (
@@ -531,6 +546,7 @@ const courseOffer = station?.status === 'ticket'
     {examples.length > 0 && (
       <section id="examples" class="dm-defer mb-12 scroll-mt-24">
         <h2 class={`reveal ${H2} mb-6`}>Examples</h2>
+        {task && <GrammarTask task={task} level={level} slug={slug} hasCourse={Boolean(courseOffer)} />}
         <div class="space-y-4">
           {examples.map((ex, ei) => {
             // word_breakdown can be:
@@ -654,13 +670,15 @@ const courseOffer = station?.status === 'ticket'
           />
         </div>
         {previewExercises.length > 0 && (
-          <details class={`mt-4 px-5 py-4 ${CARD_FLAT}`}>
+          <details id="question-preview" class={`mt-4 scroll-mt-24 px-5 py-4 ${CARD_FLAT}`}>
             <summary class="cursor-pointer text-sm font-bold text-ink">Read the first {previewExercises.length} {previewExercises.length === 1 ? 'question' : 'questions'}</summary>
             <ol class="mt-3 space-y-4">
               {previewExercises.map((q, qi) => (
                 <li data-static-exercise>
                   <p class="font-display text-[1.0625rem] font-semibold leading-snug text-ink"><span class="font-body text-sm text-graphite">{qi + 1}.</span> <span lang={q.german ? 'de' : undefined}>{q.prompt}</span></p>
                   {q.translation && <p class="mt-1 text-sm italic text-graphite">{q.translation}</p>}
+                  {q.cue && <div class="mt-1 text-sm font-semibold text-siegel-deep">{q.cue}</div>}
+                  {q.verbCue && <div class="mt-1 text-sm font-semibold text-siegel-deep">Use the verb <bdi dir="ltr" lang="de">{q.verbCue}</bdi></div>}
                   {q.options.length > 0 && (
                     <ul class="mt-2 flex flex-wrap gap-2" aria-label="Options">
                       {q.options.map((opt) => <li class="rounded-pill border border-rule px-3 py-1 text-sm text-ink" lang="de">{opt}</li>)}
@@ -744,12 +762,19 @@ const courseOffer = station?.status === 'ticket'
             <Fragment> This topic is practised in lesson {courseLektion.nr} (<span lang="de">{courseLektion.title}</span>).</Fragment>
           )}
         </p>
+        {relatedChapter && (
+          <div class="mt-3 rounded-xl border border-rule bg-white p-4">
+            <p class="text-sm font-bold text-siegel-deep">A related situation in the course</p>
+            <p class="mt-1 font-semibold text-ink" dir="ltr" lang="de">{task.chapter}. {relatedChapter}</p>
+            {freePart && <p class="mt-1 text-sm text-graphite">The free preview starts in the first lesson.</p>}
+          </div>
+        )}
         <div class="mt-4 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap [&_[data-free-part]_p]:mt-2">
           {offerFreeCourse && (
-            <a href={onsiteHref('freeCourse', 'grammar', slug)} class="c4-button">Try {FREE_LEVEL_LABEL} lesson 1 free</a>
+            <a href={onsiteHref('freeCourse', 'grammar', slug)} class="c4-button" data-resource-course="grammar">Try {FREE_LEVEL_LABEL} lesson 1 free</a>
           )}
           {freePart && <FreePart level={level} surface="grammar" solid />}
-          <a href={courseOffer.href} class="c4-button">See the {courseOffer.code} course</a>
+          <a href={courseOffer.href} class="c4-button" data-resource-course="grammar">See the {courseOffer.code} course</a>
         </div>
         <p class="mt-4 text-sm text-ink"><CoursePrice level={level} /></p>
         <p class="mt-1 text-sm text-graphite">{courseOffer.terms}</p>
@@ -884,6 +909,16 @@ const courseOffer = station?.status === 'ticket'
     schedule();
   </script>
 
+  <script>
+    const preview = document.getElementById('question-preview');
+    if (preview instanceof HTMLDetailsElement) {
+      if (location.hash === '#question-preview') preview.open = true;
+      document.querySelectorAll('a[href="#question-preview"]').forEach((link) => {
+        link.addEventListener('click', () => { preview.open = true; });
+      });
+    }
+  </script>
+
   <!-- Fill the momentum score recap once the exercises are finished. The
        ExercisePlayer island dispatches `grammar:done` with the tally (and,
        for signed-in users, records progress to user_grammar_progress). -->
@@ -924,7 +959,7 @@ const courseOffer = station?.status === 'ticket'
   .topic-links [aria-current] {color:theme('colors.white');background:theme('colors.siegel.DEFAULT')}
   .topic-links [aria-current]:focus-visible {outline-color:theme('colors.gold')}
   .topic-course {margin-block-start:.8rem}
-  .topic-body :is(section[id],h3[id]) {scroll-margin-top:calc(12rem + env(safe-area-inset-top))}
+  .topic-body :is(section[id],h3[id],#question-preview) {scroll-margin-top:calc(12rem + env(safe-area-inset-top))}
   @media (max-width:23rem) { .topic-links a {font-size:.8125rem} }
   @media (min-width:40rem) {
     .topic-links {display:flex;flex-wrap:wrap}
@@ -952,11 +987,11 @@ const courseOffer = station?.status === 'ticket'
       margin-block:2rem;
     }
     .topic-links {display:grid;grid-template-columns:minmax(0,1fr)}
-    .topic-body :is(section[id],h3[id]) {scroll-margin-top:calc(6rem + env(safe-area-inset-top))}
+    .topic-body :is(section[id],h3[id],#question-preview) {scroll-margin-top:calc(6rem + env(safe-area-inset-top))}
   }
   @media (max-height:28rem), print {
     .topic-toc {position:static}
-    .topic-body :is(section[id],h3[id]) {scroll-margin-top:calc(5rem + env(safe-area-inset-top))}
+    .topic-body :is(section[id],h3[id],#question-preview) {scroll-margin-top:calc(5rem + env(safe-area-inset-top))}
   }
   @media print { .topic-layout {display:block} .topic-toc {display:none} }
 </style>

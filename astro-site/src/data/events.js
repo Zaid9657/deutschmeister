@@ -28,7 +28,15 @@
  * (per `surface`/`product`) }. Keep `when` precise: it is what the report means.
  */
 export const EVENTS = {
+  resource_start: { when: 'First interaction with a free-library activity. Excludes simple visits.', once: false },
+  resource_transfer: { when: 'First response to an application task. The result and whether help was used are finite labels.', once: false },
+  resource_complete: { when: 'A learner finishes a practice activity. Completion is not an exam pass.', once: false },
+  resource_course_click: { when: 'A course outline or free course entry was chosen from a resource. Measure actual starts separately.', once: false },
   // --- Marketing site (Astro) -------------------------------------------------
+  deadline_card_view: { when: 'The launch deadline card is at least half visible in the active tab.', once: true },
+  experiment_view: { when: 'The common comparison area is at least half visible in the active tab. Surface names the test and variant names the arm.', once: true },
+  film_view: { when: 'The launch film is playing and at least half visible in the active tab. A poster alone never counts.', once: true },
+  film_click: { when: 'The visitor activates a link tagged as the launch film CTA.', once: false },
   offer_viewed: {
     when: 'An offer surface (the station line, a ticket, a pricing column) is at least half on screen.',
     once: true,
@@ -45,9 +53,14 @@ export const EVENTS = {
   checkout_opened: { when: 'The Lemon Squeezy checkout is opened for a signed-in buyer (overlay or same tab).', once: false },
 
   // --- App (SPA) — names already in use since 2026-08 ---------------------------
-  // One emitter: SignupPage's submit handler, after the client-side checks. The
-  // homepage's account door is a tagged link (ref=home), not a second emitter.
-  signup_started: { when: 'The signup form is submitted.', once: false },
+  // Keep the historical names for existing reports. Use just one name
+  // per milestone in a funnel, never sum the two signup events.
+  signup_started: { when: 'A validated signup form is submitted or the visitor starts Google signup.', once: false },
+  signup_start: { when: 'Same start as signup_started, including Google signup from the speaking gate.', once: false },
+  lesson1_start: { when: 'A new A1.1 lesson 1 run starts in the player. A visit or resume does not count.', once: false },
+  level_test_start: { when: 'A new placement test starts, including a retake. A resume does not count.', once: false },
+  level_test_complete: { when: 'A placement result is first displayed, including skipped sections. Reopening results does not count.', once: false },
+  ai_session_start: { when: 'A live speaking session starts after microphone and server checks. Surface is speaking or placement.', once: false },
   signup_completed: { when: 'A new account is confirmed and signed in for the first time on this browser (surface = save-letter when the panel under an exam letter was the last door).', once: true },
   letter_started: { when: 'A visitor without an account types the first words of an exam letter (topic = the task key; never the text). Once per task and page view.', once: false },
   letter_ask_shown: { when: 'A visitor without an account asks for the assessment of a letter and sees the panel that offers the account (topic = the task key).', once: false },

@@ -174,3 +174,6 @@ html[dir='ltr'] .bremen-underline { bottom:-.16em; }
   .doctor-door strong { font-size:1rem; line-height:1.35; }
   .doctor-door span span { font-size:.875rem; }
 }
+/* Keep the guest action and placement estimate readable at phone widths. */
+.bremen-actions a, .bremen-close .more-actions a { text-align: center; text-wrap: balance; white-space: normal; }
+.bremen-actions .bremen-start { gap: .55rem; }

@@ -1,7 +1,6 @@
-import { coursePriceLine, courseOffer, LAUNCH_ENDS_AT } from '../data/pricing.js';
+import { eur, regularPrice, isLaunchActive, coursePriceLine, courseOffer, LAUNCH_ENDS_AT } from '../data/pricing.js';
 
-// The later price is said in words, never crossed out: it has not been charged yet, and a
-// struck-through amount reads as a price the course used to have.
+// Compact tiles carry the effective date in prose outside the amount.
 const launchSentence = (line) => {
   const [first = '', ...rest] = line.split(' · ').slice(1);
   if (!first) return '';
@@ -56,6 +55,7 @@ let initialized = false;
 export function enhanceCoursePrices() {
   if (initialized) return;
   initialized = true;
+  const publicRates = new WeakMap();
   const refresh = () => {
     document.querySelectorAll('[data-course-price-display]').forEach((node) => {
       const line = coursePriceLine(node.dataset.coursePriceDisplay, Date.now(), node.dataset.priceLanguage);
@@ -68,6 +68,24 @@ export function enhanceCoursePrices() {
       // never written into the public structured-data offer below.
       const personal = offer?.source === 'partner'
         ? globalThis.dmPartner.priceLine(level, Date.now(), lang) : '';
+      // Keep the server markup in place. Restore it after a private partner quote
+      // disappears, but never restore an expired launch offer.
+      if (node.dataset.pricingCard !== undefined) {
+        if (!personal && !isLaunchActive()) {
+          publicRates.delete(node);
+          const amount = eur(regularPrice(level));
+          if (node.textContent.trim() !== amount) renderCoursePrice(node, amount);
+          return;
+        }
+        if (!personal) {
+          if (publicRates.has(node)) {
+            node.replaceChildren(...publicRates.get(node));
+            publicRates.delete(node);
+          }
+          return;
+        }
+        if (!publicRates.has(node)) publicRates.set(node, [...node.childNodes]);
+      }
       const stacked = node.dataset.priceLayout === 'stacked' && node.closest('.course-page');
       const compact = node.dataset.priceLayout === 'compact';
       const shown = personal && (stacked || compact) ? personal.split(' · ')[0] : personal;
@@ -91,6 +109,6 @@ export function enhanceCoursePrices() {
   };
   schedule();
   window.addEventListener('dm-partner-change', refresh);
-  window.addEventListener('pageshow', refresh, { once: true });
+  window.addEventListener('pageshow', refresh);
   document.addEventListener('visibilitychange', refresh);
 }

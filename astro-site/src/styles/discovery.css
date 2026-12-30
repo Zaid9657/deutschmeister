@@ -1,8 +1,8 @@
-/* Keep the palette and use the site’s existing type styles. */
-body:has([data-discovery]){background:var(--bremen-cream)}
+/* Pricing needs the final header width before the parser reaches the chooser. */
+body:is([data-pricing-page], :has([data-discovery])){background:var(--bremen-cream)}
 html body .jd,html body .jd :is(span,p,small,strong,button,bdi,input,a,summary) {font-family:var(--bremen-font);letter-spacing:normal}
-body:has([data-discovery]) .c4-wrap {width:min(72rem,100% - 3rem)}
-body:has([data-discovery]) .c4-wrap :is(h1,h2,h3) {line-height:1.35;color:var(--bremen-deep)}
+body:is([data-pricing-page], :has([data-discovery])) .c4-wrap {width:min(72rem,100% - 3rem)}
+body:is([data-pricing-page], :has([data-discovery])) .c4-wrap :is(h1,h2,h3) {line-height:1.35;color:var(--bremen-deep)}
 html body .jd {position:relative;color:var(--bremen-text);font-size:1rem;text-align:start;line-height:1.65;min-width:0}
 html body .jd :is(button,a,summary){min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;line-height:1.55;font-weight:650;font-size:.88rem;text-decoration:none}
 html body .jd [hidden],html body .jd[hidden],html body .goal-picker [hidden] {display:none!important}
@@ -48,7 +48,7 @@ html body .directory .guide strong small {display:block;margin:.42rem 0 0;color:
 .jd-caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #main [data-launch-hint] { display:block; font-size:.84rem; line-height:1.55; margin-block-start:.35rem; color:var(--bremen-action); font-weight:600 }
 #quote,#all-offers{scroll-margin-block-start:6rem}
-html body:has([data-discovery=price]) .pricing-intro {padding-block:1.6rem 1rem;text-align:center}
+html body[data-pricing-page] .pricing-intro {padding-block:1.6rem 1rem;text-align:center}
 html body .jd[data-discovery=price] > .jd-flex:first-child {justify-content:center;flex-wrap:wrap;overflow:visible}
 html body .jd[data-discovery=price] > .jd-flex .jd-chip{font-size:1rem;font-weight:800;padding-inline:1rem}
 html body .jd[data-discovery=price] > .jd-flex a.jd-chip{background:var(--bremen-mint);border-color:var(--bremen-action)}
@@ -57,8 +57,7 @@ html body .jd[data-discovery=price] > .jd-flex a.jd-chip{background:var(--bremen
   html body .jd[data-discovery=price] > .jd-flex a.jd-chip{grid-column:1/-1}
   html body .jd[data-discovery=price] > .jd-flex .jd-chip{min-width:0;padding-inline:.2rem}
 }
-html body:has([data-discovery=price]) .pricing-intro h1{font-size:clamp(1.55rem,3vw,2.45rem)}
-html body:has([data-discovery=price]) .pricing-intro p {line-height:1.65;margin-top:.5rem;font-size:.94rem;max-width:none}
+html body[data-pricing-page] .pricing-intro h1{font-size:clamp(1.55rem,3vw,2.45rem)}
 html body .course-page .c4-level-hero:has(.jd-practice){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr) minmax(0,.92fr);align-items:start;gap:1.5rem;padding-block:1.25rem;width:min(78rem,100% - 3rem)}
 .c4-level-hero:has(.jd-practice)::after,.c4-level-hero:has(.jd-practice)>img{display:none}
 html body .course-page .c4-level-hero:has(.jd-practice)>:is(.c4-level-copy,.c4-level-price){grid-column:auto;width:100%;min-width:0;padding:0;max-width:none;margin:0}
@@ -88,7 +87,7 @@ html body .jd .jd-help summary{display:flex;justify-content:space-between;text-d
   html body .course-page .c4-level-hero:has(.jd-practice)> .c4-level-price{grid-column:1/-1}
 }
 @media(max-width:730px){
-  body:has([data-discovery]) .c4-wrap,html body .course-page .c4-level-hero:has(.jd-practice){width:calc(100% - 2rem)}
+  body:is([data-pricing-page], :has([data-discovery])) .c4-wrap,html body .course-page .c4-level-hero:has(.jd-practice){width:calc(100% - 2rem)}
   html body .course-page .c4-level-hero:has(.jd-practice){grid-template-columns:minmax(0,1fr);padding-block:1.1rem 1.4rem;gap:1rem}
   .jd-suggestion,.jd-offer{grid-template-columns:minmax(0,1fr);margin-block:.8rem 1rem}
   html body .jd-suggestion>img,html body .jd-feature img{height:auto;width:100%;aspect-ratio:1.95;max-height:14rem}
@@ -121,8 +120,8 @@ html body .course-page .c4-level-hero:has(.jd-practice) .c4-level-copy h1{line-h
   html body .course-page .c4-level-hero:has(.jd-practice){padding-block-start:.8rem}
   html body .jd[data-discovery=example] img {max-height:10rem;object-position:center 36%}
   html body .jd-practice{padding:.8rem .9rem}
-  html body:has([data-discovery=price]) .pricing-intro {padding-block:1rem .5rem}
-  html body:has([data-discovery=price]) .pricing-intro h1{font-size:1.75rem}
+  html body[data-pricing-page] .pricing-intro {padding-block:1rem .5rem}
+  html body[data-pricing-page] .pricing-intro h1{font-size:1.75rem}
 }
 html body .jd-gift .jd-help{max-height:88dvh;overflow:auto}
 html body .jd-gift input{display:block;width:100%;padding:.55rem .8rem;min-height:44px;border:1px solid var(--bremen-rule);border-radius:.7rem;margin-block:.6rem;font:inherit}

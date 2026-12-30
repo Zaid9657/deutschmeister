@@ -30,8 +30,12 @@ function startup(path, name, { delayMic = false, delayAuth = false } = {}) {
   const pendingStartRef = { current: null };
   const calls = [];
   const updates = [];
+  const sessions = [];
   const context = {
-    createFirstTurnTracker, track() {},
+    createFirstTurnTracker,
+    track(event, props) {
+      if (event === 'ai_session_start') sessions.push({ ...props });
+    },
     startDisabled: false, pendingStartRef, user: { id: 'user' },
     selectedLevel: 'A1.1', selectedMinutes: 5, selectedMissionId: null,
     courseTaskActive: false, activeMission: null, walletCents: 0, selectedCost: 0,
@@ -50,7 +54,7 @@ function startup(path, name, { delayMic = false, delayAuth = false } = {}) {
   }
   const run = vm.runInNewContext(`${action}; ${name}`, context);
   return {
-    run, calls, updates, pendingStartRef, stops: () => stops,
+    run, calls, updates, sessions, pendingStartRef, stops: () => stops,
     grantMic: () => mic.resolve(stream),
     authorize: () => auth.resolve({ Authorization: 'Bearer jwt' }),
     reply: () => response.resolve({ ok: true, status: 200, json: async () => ({ session_token: 'created-session', planned_minutes: 5 }) }),
@@ -96,6 +100,7 @@ for (const [label, path, name] of entries) {
     assert.deepEqual(h.calls.map((call) => call.body.action), ['start', 'end']);
     assert.equal(h.calls[1].body.session_token, 'created-session');
     assert.equal(h.calls[1].init.keepalive, true);
+    assert.deepEqual(h.sessions, [], 'an abandoned reservation is not a session start');
     assert.equal(h.updates.length, updatesBefore);
   });
 
@@ -108,6 +113,7 @@ for (const [label, path, name] of entries) {
     h.reply();
     await running;
     assert.equal(h.stops(), 0);
+    assert.deepEqual(h.sessions, [{ surface: label === 'practice' ? 'speaking' : 'placement' }]);
     assert.equal(h.updates.find((u) => u.key === 'setSession').value.sessionToken, 'created-session');
   });
 }

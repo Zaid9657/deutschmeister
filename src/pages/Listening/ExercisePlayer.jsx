@@ -6,6 +6,8 @@ import { answeredIn, questionGroups } from '../../components/listening/questionG
 import { useExerciseDetails, useSaveProgress } from '../../hooks/useListening';
 import { hasRecording } from '../../lib/listeningRecording.js';
 import { calculateScore, allQuestionsAnswered, exerciseAudioUrl } from '../../utils/listeningHelpers';
+import useDialogueAudio from '../../components/listening/useDialogueAudio.js';
+import { listeningPrompts } from '../../components/listening/dialoguePractice.js';
 import ListeningPractice from '../../components/listening/ListeningPractice.jsx';
 import AudioPlayer from '../../components/listening/AudioPlayer';
 import QuestionCard from '../../components/listening/QuestionCard';
@@ -32,7 +34,23 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
   const { exercise, dialogues, questions, loading, error } = useExerciseDetails(level, exerciseNumber);
   const { saveProgress } = useSaveProgress();
 
-  const [practice, setPractice] = useState(false);
+  const query = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const levelSlug = levelKey.toLowerCase();
+  const launch = query?.get('mode');
+  const [practice, setPractice] = useState(() => launch !== 'test'
+    && (levelSlug === 'a1.1' || launch === 'practice' || query?.has('dialogue')));
+  const [dialogue, setDialogue] = useState(() => Number(query?.get('dialogue')));
+  const exerciseKey = levelSlug === 'a1.1' ? Number(exerciseNumber) : null;
+  const events = useRef(new Set());
+  const record = (action, number = '', flags = {}) => {
+    const key = action + number;
+    if (events.current.has(key) || typeof window === 'undefined') return;
+    events.current.add(key);
+    window.dispatchEvent(new CustomEvent('dm:resource', { detail: { skill: 'listening', action, level: levelSlug, mode: practice ? 'practice' : 'test', ...flags } }));
+  };
+  const start = () => record('start');
+  const audioUrl = exerciseAudioUrl(exercise, level, exerciseNumber);
+  const clips = useDialogueAudio(audioUrl, levelSlug, exerciseNumber, dialogues, start);
   const [answers, setAnswers] = useState({});
   const [playsUsed, setPlaysUsed] = useState(0);
   const [submitted, setSubmitted] = useState(false);
@@ -44,13 +62,25 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
   // instead of needing a full play per block of question numbers (plays are
   // capped). question_number orders within a dialogue; answers and the score
   // are keyed by question id, so the order changes nothing else.
-  const orderedQuestions = useMemo(
+  const sortedQuestions = useMemo(
     () => [...questions].sort((a, b) => (a.dialogue_number ?? 1e9) - (b.dialogue_number ?? 1e9) || a.question_number - b.question_number),
     [questions]
   );
 
+  const orderedQuestions = useMemo(
+    () => listeningPrompts(sortedQuestions, levelSlug, exerciseNumber, practice),
+    [sortedQuestions, levelSlug, exerciseNumber, practice]
+  );
   const groups = useMemo(() => questionGroups(orderedQuestions), [orderedQuestions]);
   const [part, setPart] = useState(0);
+  const position = Math.max(0, groups.findIndex(g => g.dialogue === dialogue));
+  const shortAudio = practice && clips.available(groups[position]?.dialogue);
+  const changeMode = next => {
+    if (next === practice) return;
+    clips.stop();
+    clips.pauseFull();
+    setPractice(next);
+  };
   const groupHeading = useRef(null);
   const current = groups.length > 1 ? groups[part] : null;
   const missing = groups.findIndex(group => answeredIn(group, answers) < group.keys.length);
@@ -66,12 +96,12 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
   const testStarted = Object.keys(answers).length > 0;
   const groupCopy = {
     mode: say('Correction mode', 'Korrekturmodus', 'طريقة التصحيح'),
-    practice: say('Practice one by one', 'Einzeln üben', 'تدريب سؤالًا بسؤال'),
-    test: say('Test · submit together', 'Test · alles abgeben', 'اختبار بتسليم كامل'),
+    practice: say('Dialogue practice', 'Dialogtraining', 'تدريب بالحوار'),
+    test: say('Test · submit together', 'Test · alles abgeben', 'الاختبار الكامل'),
     modeHelp: practice
-      ? say('Immediate feedback, no grade. Switching to the test clears practice answers and keeps the play count.',
-        'Sofortige Rückmeldung ohne Note. Beim Teststart werden die Übungsantworten gelöscht. Die Wiedergaben zählen weiter.',
-        'تصحيح فوري بلا درجة. الانتقال للاختبار يمسح إجابات التدريب ويُبقي عدّاد الاستماع.')
+      ? say('No grade. Switching to the test clears practice answers. Only full recordings count towards the test limit.',
+        'Ohne Note. Beim Teststart werden Übungsantworten gelöscht. Nur die ganze Aufnahme zählt zum Testlimit.',
+        'اسمع الحوار كما تشاء دون درجة. عند بدء الاختبار تُمسح إجابات التدريب. يقتصر حدّ التشغيل على التسجيل الكامل.')
       : testStarted
       ? say('Finish the test to see the answers. Practice is available on your next attempt.',
         'Nach der Abgabe sehen Sie die Lösungen. Beim nächsten Versuch können Sie üben.',
@@ -106,6 +136,8 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
   const handleSubmit = async () => {
     if (practice || submitted || !allQuestionsAnswered(questions, answers)) return;
 
+    clips.stop();
+    record('complete', 'test');
     const calculatedScore = calculateScore(questions, answers);
     setScore(calculatedScore);
     setSubmitted(true);
@@ -123,6 +155,7 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
   };
 
   const handleRetry = () => {
+    clips.stop();
     setAnswers({});
     setPlaysUsed(0);
     setPart(0);
@@ -160,7 +193,6 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
     );
   }
 
-  const audioUrl = exerciseAudioUrl(exercise, level, exerciseNumber);
   const allAnswered = allQuestionsAnswered(questions, answers);
 
   return (
@@ -192,6 +224,8 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
             dialogues={dialogues}
             audioUrl={audioUrl}
             playsUsed={playsUsed}
+            clips={clips}
+            exerciseKey={exerciseKey}
             onRetry={handleRetry}
             nextExerciseHref={
               // 6 exercises per level (listening_exercises, marketing.js);
@@ -211,16 +245,17 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
                 title={exercise.title || `${isGerman ? 'Übung' : 'Exercise'} ${exerciseNumber}`}
                 lead={exercise.description || undefined}
               />
+              <p className="mt-1 text-sm text-graphite">{say('AI voices', 'KI-Stimmen', 'أصوات مولّدة بالذكاء الاصطناعي')}</p>
             </div>
 
             {orderedQuestions.length > 0 && (
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-1 rounded-clay border border-rule bg-paper-sunk p-1"
                   role="group" aria-label={groupCopy.mode}>
-                  {[false, true].map(isPractice => (
+                  {[true, false].map(isPractice => (
                     <button key={String(isPractice)} type="button" aria-pressed={practice === isPractice}
                       disabled={isPractice && testStarted}
-                      onClick={() => setPractice(isPractice)}
+                      onClick={() => changeMode(isPractice)}
                       className="min-h-11 rounded-xl px-2 py-2 text-sm font-bold text-siegel-deep aria-pressed:bg-siegel aria-pressed:text-white disabled:opacity-50">
                       {isPractice ? groupCopy.practice : groupCopy.test}
                     </button>
@@ -233,14 +268,17 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
             )}
 
             {/* Audio player */}
-            <div className="top-16 z-20 bg-paper py-1 [@media(min-height:640px)]:sticky [body:has([data-urgency])_&]:!static">
+            <div ref={clips.full} hidden={shortAudio} onPlayCapture={clips.stop} className="top-16 z-20 bg-paper py-1 [@media(min-height:640px)]:sticky [body:has([data-urgency])_&]:!static">
               <AudioPlayer
                 src={audioUrl}
-                onPlayCountChange={setPlaysUsed}
+                onPlayCountChange={count => { start(); setPlaysUsed(count); }}
               />
             </div>
             {practice ? (
-              <ListeningPractice questions={orderedQuestions} dialogues={dialogues} />
+              <ListeningPractice questions={orderedQuestions} dialogues={dialogues} groups={groups} clips={clips}
+                exercise={exerciseKey} position={position} onMove={index => setDialogue(groups[index].dialogue)}
+                onTransfer={correct => record('transfer', '', { correct, helped: false })}
+                onStart={start} onComplete={number => record('complete', number)} />
             ) : (
               <>
                 <div className="space-y-4">
@@ -274,7 +312,7 @@ const ExerciseAttempt = ({ level, exerciseNumber }) => {
                       hidden={Boolean(current && (i < current.first || i >= current.first + current.keys.length))}
                       question={q}
                       selectedAnswer={answers[q.id || q.question_number]}
-                      onAnswer={handleAnswer}
+                      onAnswer={(key, value) => { if (value) start(); handleAnswer(key, value); }}
                       index={i}
                     />
                   ))}

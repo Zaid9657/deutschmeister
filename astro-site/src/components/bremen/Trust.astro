@@ -1,0 +1,42 @@
+---
+import { COURSE_PRO_DAYS } from '../../data/pricing.js';
+import {
+  COURSE_UNIT_COUNT, LEVEL_COUNT, PRO_SPEAKING_SESSIONS_PER_MONTH, PRO_INCLUDED_SESSION_MINUTES,
+} from '../../data/marketing.js';
+---
+<section class="bremen-wrap trust" aria-labelledby="trust-title">
+  <div>
+    <h2 id="trust-title">No fake reviews</h2>
+    <p>We do not invent reviews. You will see one here only when a real learner wrote it and agreed.</p>
+    <a class="c4-text-link" href="/share-your-story/">Share your story →</a>
+  </div>
+  <div>
+    <dl>
+      <div><dt>Courses</dt><dd>{LEVEL_COUNT}</dd></div>
+      <div><dt>Lessons and units</dt><dd>{COURSE_UNIT_COUNT}</dd></div>
+      <div><dt>Days of AI Practice per purchase</dt><dd>{COURSE_PRO_DAYS}</dd></div>
+      <div><dt>AI speaking sessions per month</dt><dd>{PRO_SPEAKING_SESSIONS_PER_MONTH}</dd></div>
+    </dl>
+    <p>Each included session lasts {PRO_INCLUDED_SESSION_MINUTES} minutes. The limit is shared across your account. Longer sessions use wallet credit.</p>
+    <p>AI feedback can contain mistakes. A1 recordings use AI voices. No live teacher.</p>
+    <a class="c4-text-link" href="/level-test/">Free level test and result →</a>
+  </div>
+</section>
+<style>
+  .trust { display: grid; grid-template-columns: 1fr 2fr; gap: clamp(2rem, 5vw, 4rem); padding-block: clamp(2rem, 4vw, 3rem); color: var(--bremen-text); }
+  .trust h2 { font-size: clamp(1.6rem, 3vw, 2rem); font-weight: 750; line-height: 1.2; color: var(--bremen-deep); }
+  .trust p { font-size: .94rem; line-height: 1.55; margin-block-start: .65rem; }
+  .trust a { display: inline-flex; align-items: center; min-height: 44px; margin-block-start: .3rem; }
+  dl { display: grid; grid-template-columns: .7fr .95fr 1.2fr 1.3fr; gap: .75rem; }
+  dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .22rem; }
+  dl div + div { border-inline-start: 1px solid var(--bremen-rule); padding-inline-start: .8rem; }
+  dt { font-weight: 600; font-size: .875rem; line-height: 1.35; }
+  dd { color: var(--bremen-action); font-size: 2rem; font-weight: 750; line-height: 1; }
+  @media (max-width: 860px) {
+    .trust { grid-template-columns: 1fr; gap: 1.25rem; }
+  }
+  @media (max-width: 560px) {
+    dl { grid-template-columns: 1fr 1fr; gap: 1rem; }
+    dl div:nth-child(odd) { padding: 0; border: 0; }
+  }
+</style>

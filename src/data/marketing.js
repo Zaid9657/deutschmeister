@@ -19,17 +19,8 @@
 //      the page was selling. Use UNLIMITED_CONTENT_LINE, which says what is
 //      actually unlimited, or name the metered figure.
 //
-//   2. A COUNT THAT READS PLAUSIBLE IS THE ONE THAT ROTS. Only counts verified
-//      against a live table appear below. Reading-lesson totals used to be
-//      deliberately ABSENT here because the three audit documents disagreed
-//      (52 / 66 / 74) while the per-level figures hardcoded in
-//      scripts/prerender-spa-routes.mjs and src/pages/ReadingSectionPage.jsx were
-//      a smooth 3,4,5,6,7,8,9,10 ramp matching no measurement. That re-count has
-//      now been done (2026-08-24, see READING_LESSON_COUNT): the true total is 66
-//      and the true shape is flat — 8 per level, 10 at B2.2. Every one of the
-//      three audited totals was wrong, and so was the ramp; /reading/ had been
-//      publishing "52 Total Lessons" and "3 reading lessons" for A1.1, which
-//      actually holds 8.
+//   2. Recount published content before changing any claim. Reading counts
+//      must be the same in the index, course lists, landing copy and metadata.
 
 import { MONTHLY_PRICE_EUR, YEARLY_PRICE_EUR, deEur, eur } from './pricing.js';
 
@@ -160,7 +151,7 @@ export const COURSE_UNIT_COUNT = 219;
 /** Grammar topics (A1.1, A1.2, A2.1, A2.2 and B1.1 have 12; every other level has 8). Source: counted against grammar-content-cache.json on 2026-09-07 (Wave 7 PR A). */
 export const GRAMMAR_TOPIC_COUNT = 84;
 
-/** Listening dialogue lines, audio confirmed in Storage. Source: EVALUATION.md content audit (2026-08-16).
+/** Listening dialogues, including monologues. 48 completed recordings × 10 segments, checked 2026-12-30.
  *  NOTE: never call them native speakers. Every exercise stores a computer-voice speed (-20 %), and no
  *  human speaker is on record (measured 2026-12-22). */
 export const LISTENING_DIALOGUE_COUNT = 480;
@@ -196,24 +187,14 @@ export const VOCAB_WORD_COUNT = 2561;
 /** Vocabulary example sentences. Source: sentences count via Supabase (2026-08-24). */
 export const VOCAB_SENTENCE_COUNT = 945;
 
-/**
- * Reading lessons per level, and the total. Source: reading_lessons count via
- * Supabase (2026-08-24) — `select level, count(*) group by level`.
- *
- * This replaces the 3,4,5,6,7,8,9,10 ramp that rule 2 above disowned. The real
- * distribution is flat, so a rising ramp was never a rounding error — it was
- * invented. Re-measure before changing; do not interpolate.
- */
+// Published reading_lessons grouped by level on 2026-12-30. These include the
+// extra A1.1 email and workplace story. Tests compare against the course index.
 export const READING_LESSON_COUNTS_BY_LEVEL = {
-  'a1.1': 10, 'a1.2': 10, 'a2.1': 10, 'a2.2': 10,
+  'a1.1': 12, 'a1.2': 10, 'a2.1': 10, 'a2.2': 10,
   'b1.1': 8, 'b1.2': 8, 'b2.1': 8, 'b2.2': 10,
 };
-/** a1.1 went 8 → 10 with the exam-format lessons added 2026-09-05 (Course
- *  Factory Wave 2, PR C: migrations/2026-09-05-a1-1-reading.sql). a1.2 went
- *  8 → 10 the same way on 2026-09-05 (Course Factory Wave 3, PR C:
- *  migrations/2026-09-05-a1-2-reading.sql), and a2.1 on 2026-09-06 (Course
- *  Factory Wave 4, PR C: migrations/2026-09-06-a2-1-reading.sql). */
-export const READING_LESSON_COUNT = 74;
+export const READING_LESSON_COUNT = Object.values(READING_LESSON_COUNTS_BY_LEVEL)
+  .reduce((sum, count) => sum + count, 0);
 
 /** Levels readable without paying, and without an account. Source: FREE_LEVELS, src/config/freeTier.js. */
 export const FREE_LEVEL_LABEL = 'A1.1';

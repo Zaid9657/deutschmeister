@@ -69,7 +69,7 @@ test('pricing presents the free entry and both paid options in matching reading 
   const page = read('astro-site/src/pages/pricing.astro');
   const ladder = read('astro-site/src/components/concept/Ladder.astro');
   assert.ok(page.indexOf('class="c4-free-banner"') >= 0);
-  assert.ok(page.indexOf('class="c4-free-banner"') < page.indexOf('<Ladder illustrated />'));
+  assert.ok(page.indexOf('class="c4-free-banner"') < page.indexOf('<Ladder illustrated pricing />'));
   assert.match(ladder, /SELLABLE_LEVELS\.map\(\(level\) =>/);
   assert.match(ladder, /<h2>\{course\.code\} course<\/h2>/);
   assert.match(ladder, /const pack = OFFER_PRODUCTS\.a1_exam_pack/);

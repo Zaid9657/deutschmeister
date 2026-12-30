@@ -103,8 +103,10 @@ test('the chooser opens the existing course guide and leaves checkout there', ()
   assert.match(read('astro-site/src/pages/courses/[level].astro'), /<PurchaseDoor level=\{level\} surface="level_hero"/);
 });
 
-test('no price is crossed out and no price line opens with a dot', () => {
-  for (const file of files) assert.doesNotMatch(said(file), /<s>|<del>|line-through[^'"`]*(?:price|Price)/, file);
+test('only a dated future amount may be struck on pricing, and no price line opens with a dot', () => {
+  const component = 'astro-site/src/components/CoursePrice.astro';
+  assert.match(said(component), /From \{from\} · <s dir="ltr">\{eur\(regularPrice\(level\)\)\}<\/s>/);
+  for (const file of files) if (file !== component) assert.doesNotMatch(said(file), /<s[ >]|<del[ >]|line-through[^'"`]*(?:price|Price)/, file);
   const display = read('astro-site/src/lib/coursePriceDisplay.js');
   assert.doesNotMatch(display, /createElement\('(?:s|del)'\)/);
   assert.match(css, /\[data-price-separator\] \{ display: none; \}/);
@@ -120,11 +122,9 @@ test('buttons on the static pages share one shape', () => {
   }
 });
 
-test('the pricing page puts the course first and the free lesson second', () => {
+test('pricing leads with the free first lesson followed by the free level test', () => {
   const pricing = read('astro-site/src/pages/pricing.astro');
-  assert.match(pricing, /class="[^"]*c4-button c4-button-outline[^"]*"[^>]*>Try lesson 1 free|Try lesson 1 free/);
-  const free = pricing.match(/<a[^>]*>Try lesson 1 free[^<]*/)[0];
-  assert.match(free, /c4-button-outline/, 'the free lesson is the quiet button');
+  assert.match(pricing, /<LaunchCard \/>[\s\S]*class="c4-button">Try lesson 1 free — no account<\/a>\s*<a href="\/level-test\/" class="c4-button c4-button-outline">Find your level — \{PLACEMENT_TEST_MINUTES\} minutes, free/);
 });
 
 test('a unit shows a picture of its own topic, or none', () => {

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import useUiText from '../../hooks/useUiText.js';
 import { useListeningLevels } from '../../hooks/useListening';
 import EmptyState from '../../components/EmptyState';
 import Button from '../../components/ui/Button.jsx';
@@ -17,6 +18,7 @@ import { LEVEL_COUNT, LISTENING_EXERCISE_COUNT } from '../../data/marketing.js';
 
 const ListeningHome = () => {
   const { i18n } = useTranslation();
+  const { lang, say } = useUiText();
   const { levels, loading, error, retry, progressUnavailable } = useListeningLevels();
   const isGerman = i18n.language === 'de';
   const { hasLevelAccess } = useSubscription();
@@ -51,6 +53,23 @@ const ListeningHome = () => {
         <LibraryIntro skill="listening" lead={isGerman
                 ? 'Verbessern Sie Ihr Hörverständnis mit Alltagsdialogen und Übungen.'
                 : 'Improve your listening skills with everyday dialogues and exercises.'} />
+
+        {levels.some(row => row.level === 'A1.1') && (
+          <section className="mb-6 space-y-3 rounded-clay border border-rule bg-siegel-wash p-4 sm:p-5">
+            <h2 className="text-xl font-extrabold"><bdi dir="ltr">A1.1</bdi> · {say('At the supermarket', 'Im Supermarkt', 'في السوبرماركت')}</h2>
+            <p>{say('Which item? What price? Listen to one short dialogue. No account needed.',
+              'Welches Produkt? Welcher Preis? Hören Sie einen kurzen Dialog ohne Konto.',
+              'ما السلعة وكم سعرها؟ اسمع حوارًا قصيرًا بدون حساب.')}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button to="/listening/a1.1/1?dialogue=1">{say('Try one dialogue', 'Einen Dialog üben', 'جرّب حوارًا واحدًا')}</Button>
+              <Button variant="secondary" to="/listening/a1.1/1?mode=test">{say('Take the full test', 'Zum ganzen Test', 'الاختبار الكامل')}</Button>
+              <a className="inline-flex min-h-11 items-center px-2 font-bold text-siegel-deep underline"
+                href={(lang === 'ar' ? '/ar' : '') + '/library/market/'}>
+                {say('Read and practise shopping', 'Lesen und Einkaufen üben', 'اقرأ وتدرّب على التسوّق')}
+              </a>
+            </div>
+          </section>
+        )}
 
         {levels.length > 0 && progressUnavailable && (
           <div role="status" className="mb-5 flex flex-wrap items-center justify-between gap-2">
