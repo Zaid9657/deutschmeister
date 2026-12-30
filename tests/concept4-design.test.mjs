@@ -49,7 +49,7 @@ test('the money pages use the approved compositions and no replaced train board 
   assert.match(home, /<FirstStop/); assert.match(home, /<RouteBand/); assert.match(home, /<Offers/);
   const pricing = read('astro-site/src/pages/pricing.astro');
   assert.match(pricing, /Pay once for/); assert.match(pricing, /your next course/);
-  assert.match(read('astro-site/src/pages/courses/[level].astro'), /You can introduce yourself\. Now handle/);
+  assert.match(read('astro-site/src/pages/courses/[level].astro'), /Ask for directions and read a flat listing/);
   for (const file of ['LineBoard.astro', 'StationArt.astro', 'Ticket.astro', 'LineSection.astro']) assert.equal(existsSync(new URL(`../astro-site/src/components/linie/${file}`, import.meta.url)), false);
 });
 test('all eight courses are sold individually and missing checkout IDs still fail closed', () => {

@@ -7,7 +7,7 @@ const built = {skip: !existsSync('dist/ar/index.html') && 'needs bilingual build
 
 test('A1.2 highlights its own practice and keeps the full A1.1 lesson separately', () => {
   const free = read('astro-site/src/components/concept/FreePart.astro');
-  const sample = free.indexOf('#a12-practice');
+  const sample = free.indexOf('#practise-a12');
   assert.ok(sample >= 0 && sample < free.lastIndexOf('Try A1.1 lesson 1 free'));
   assert.doesNotMatch(free, /\/course\/a1\.2\/l\//);
 });
@@ -16,6 +16,8 @@ test('each language has the matching course, price impression and 84 topic links
   for (const prefix of ['', '/ar']) {
     const doctors = read('dist' + prefix + '/doctors/index.html');
     assert.equal(doctors.split('data-track-surface="doctors_trial"').length, 2);
+    const pricing = read('dist' + prefix + '/pricing/index.html');
+    assert.ok(pricing.includes('href="' + prefix + '/courses/a1-2/#practise-a12"'));
     const topics = new Set();
     for (const {level,coursePage} of STATIONS) {
       const html = read('dist' + prefix + coursePage + 'index.html');
@@ -32,8 +34,9 @@ test('each language has the matching course, price impression and 84 topic links
         topics.add(href);
       }
       if (level !== 'a1.2') continue;
-      assert.equal(html.split('id="a12-practice"').length,2);
-      assert.equal(html.split('href="#a12-practice"').length,3);
+      assert.equal(html.split('id="practise-a12"').length,2);
+      assert.equal(html.split('href="#practise-a12"').length,3);
+      assert.ok(html.includes(prefix ? 'جرّب تمارين A1.2 مجانًا' : 'Practise A1.2 for free'));
       assert.ok(html.includes('Die Wohnung hat zwei Zimmer und ist ab Mai frei.'));
       assert.ok(html.includes(prefix ? 'من أي شهر' : 'Which month'));
       assert.ok(html.includes('data-track-level="a1.1" data-track-surface="free_part_hero"'));
