@@ -141,8 +141,12 @@ export default function Navbar() {
           <button type="button" className="min-h-11 font-bold" onClick={handleSignOut}>{isGerman ? 'Abmelden' : 'Log out'}</button>
         </div>
       </> : <>
+      <div className="c4-shortcuts">
+        <a href="/library/" className="c4-library-item" onClick={() => setIsOpen(false)}>{isGerman ? 'Gratis-Mediathek' : 'Free library'}</a>
+        {!user && <Link to="/login" onClick={() => setIsOpen(false)} state={{ from: location }}>{isGerman ? 'Anmelden' : 'Log in'}</Link>}
+      </div>
       <a href="/courses/" className="c4-menu-heading">{isGerman ? 'Kurse' : 'Courses'}</a><ol className="c4-mobile-levels" aria-label={isGerman ? 'Kurse nach Niveau' : 'Courses by level'}>{STATIONS.map((st) => <li key={st.level}><a href={st.coursePage}><strong>{st.code}</strong><span>{st.status === 'building' ? isGerman ? 'Als Nächstes' : 'Coming next' : st.level === 'a1.1' ? isGerman ? 'Lektion 1 gratis' : 'Lesson 1 free' : isGerman ? courseNames[st.level].nameDe : courseNames[st.level].name}</span></a></li>)}</ol>
-      {promoted.map((item) => <NavItem key={item.key} item={item} onClick={() => setIsOpen(false)}>{label(item)}</NavItem>)}<a href="/library/" className="c4-library-item" onClick={() => setIsOpen(false)}>{isGerman ? 'Gratis-Mediathek' : 'Free library'}</a><details><summary>{isGerman ? 'Mehr zum Lernen' : 'More ways to learn'}</summary>{others.map((item) => <NavItem key={item.key} item={item} onClick={() => setIsOpen(false)}>{label(item)}</NavItem>)}</details>
+      {promoted.map((item) => <NavItem key={item.key} item={item} onClick={() => setIsOpen(false)}>{label(item)}</NavItem>)}<details><summary>{isGerman ? 'Mehr zum Lernen' : 'More ways to learn'}</summary>{others.map((item) => <NavItem key={item.key} item={item} onClick={() => setIsOpen(false)}>{label(item)}</NavItem>)}</details>
       {user ? <Link to={continueHref} className="c4-button" onClick={() => setIsOpen(false)}>{isGerman ? 'Weiterlernen' : 'Continue learning'}</Link> : <Link to="/course/a1.1/l/1" className="c4-button" onClick={() => setIsOpen(false)}>{isGerman ? 'Lektion 1 kostenlos testen' : 'Try lesson 1 free'}</Link>}
       {!user && <a href="/signup?entry=free">{isGerman ? 'Kostenloses Konto erstellen' : 'Create a free account'}</a>}
       {user ? <>
@@ -151,7 +155,7 @@ export default function Navbar() {
         {supportLink}
         {isAdmin && <Link to="/admin">Admin</Link>}
         <button className="min-h-11 font-bold" type="button" onClick={handleSignOut}>{isGerman ? 'Abmelden' : 'Log out'}</button>
-      </> : <Link to="/login" state={{ from: location }}>{isGerman ? 'Anmelden' : 'Log in'}</Link>}
+      </> : null}
       </>}
     </div>}</div>
   </div></nav>;

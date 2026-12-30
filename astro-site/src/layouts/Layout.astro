@@ -239,14 +239,14 @@ const authAttrs = (item) =>
         </div>
         <details class="c4-mobile-menu"><summary aria-label="Menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg></summary><div class="c4-mobile-panel">
           <a class="c4-doctors-link" href={DOCTORS_LINK.href}>{DOCTORS_LINK.labelEn}</a>
+          <div class="c4-shortcuts"><a href={libraryHref} lang={libraryLang} class="c4-library-item">{libraryLabel}</a><a href="/login" data-anon-only data-login-next>Log in</a></div>
           <a href="/courses/" class="c4-menu-heading">Courses</a>
           <ol class="c4-mobile-levels" aria-label="Courses by level">{STATIONS.map((st) => <li><a href={st.coursePage}><strong>{st.code}</strong><span>{st.status === 'building' ? 'Coming next' : st.level === 'a1.1' ? 'Lesson 1 free' : courseNames[st.level].name}</span></a></li>)}</ol>
           {promoted.map((item) => <a href={item.href} {...authAttrs(item)}>{item.labelEn}</a>)}
-          <a href={libraryHref} lang={libraryLang} class="c4-library-item">{libraryLabel}</a>
           <details><summary>More ways to learn</summary>{navItems.filter((item) => !PROMOTED.includes(item.key) && item.key !== 'courses' && item.key !== 'ai-practice').map((item) => <a href={item.href} {...authAttrs(item)}>{item.labelEn}</a>)}</details>
           <a href="/course/a1.1/l/1" data-anon-only class="c4-button">Try lesson 1 free</a><a href={FREE_COURSE_HREF} data-auth-only data-continue-course style="display:none" class="c4-button">Continue learning →</a>
           <a href={navSignupHref} data-anon-only>Create a free account</a><a href="/pricing/" data-upgrade style="display:none">Upgrade</a>{accountPlan && <a href={accountPlan.href} data-auth-only style="display:none">{accountPlan.labelEn}</a>}
-          <a href="/login" data-anon-only data-login-next>Log in</a><a href={SUPPORT_LINK.href}>{SUPPORT_LINK.labelEn}</a>
+          <a href={SUPPORT_LINK.href}>{SUPPORT_LINK.labelEn}</a>
         </div></details>
       </div>
     </nav>
