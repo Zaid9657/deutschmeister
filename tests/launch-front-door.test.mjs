@@ -38,10 +38,36 @@ test('the founders’ experience has a full Arabic reading and the comparison is
     assert.ok(text.de && text.en && /[ء-ي]/.test(ar[text.en]));
   }
   const compare = readFileSync('astro-site/src/components/bremen/Compare.astro', 'utf8');
-  assert.equal(compare.match(/<article\b/g).length, 3);
+  assert.match(compare, /<table [^>]*aria-labelledby="compare-heading"/);
+  assert.equal(compare.match(/<th scope="col"/g).length, 3);
+  assert.match(compare, /scope="rowgroup" colspan="3"/);
+  assert.match(compare, /href="#practice-lab"/);
   assert.match(compare, /href="\/ueber-uns\/"/);
   assert.match(compare, /has usage limits/);
   for (const file of ['components/bremen/Tour.astro', 'pages/pricing.astro']) {
     assert.match(readFileSync('astro-site/src/' + file, 'utf8'), /href="\/?#compare"/);
   }
 });
+
+for (const prefix of ['', 'ar/']) {
+  const file = 'dist/' + prefix + 'index.html';
+  if (!existsSync(file)) continue;
+  test(file + ' compares the same three formats for each question on wide and narrow screens', () => {
+    const section = readFileSync(file, 'utf8').split('id="compare"')[1].split('</section>')[0];
+    const table = section.match(/<table\b[\s\S]*?<\/table>/)[0];
+    const labels = [...table.matchAll(/<th\b[^>]*scope="col"[^>]*>(.*?)<\/th>/gs)]
+      .map(([, label]) => label.replace(/<[^>]+>/g, '').trim());
+    assert.deepEqual(labels.slice(1), prefix ? ['دورة حضورية', 'درس مسجّل', 'DeutschMeister'] : ['Group class', 'Recorded lesson', 'DeutschMeister']);
+    const rows = [...table.matchAll(/<tbody\b[^>]*>(.*?)<\/tbody>/gs)];
+    assert.equal(rows.length, 4);
+    for (const [, row] of rows) {
+      const questions = [...row.matchAll(/<th\b[^>]*scope="row(?:group)?"[^>]*>(.*?)<\/th>/gs)];
+      assert.equal(questions.length, 2);
+      assert.equal(questions[0][1], questions[1][1]);
+      const answers = [...row.matchAll(/<td\b[^>]*>(.*?)<\/td>/gs)];
+      assert.equal(answers.length, 3);
+      for (const [, text] of [...questions, ...answers]) assert.match(text, prefix ? /[ء-ي]/ : /[a-z]/);
+    }
+    assert.match(section, /id="compare-limits"/);
+  });
+}
