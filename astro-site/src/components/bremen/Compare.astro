@@ -1,38 +1,72 @@
+---
+import Icon from '../concept/Icon.astro';
+
+const rows = [
+  ['When can I practise?', 'At class times', 'Any time', 'Any time'],
+  ['Who replies to me?', 'A classmate or teacher', 'No live reply', 'An AI partner'],
+  ['How do I get feedback?', 'Ask the teacher', 'Compare with the recording', 'AI feedback after the conversation'],
+  ['How do I try again?', 'Take another turn', 'Replay the same call', 'Try a different reply with AI'],
+];
+---
 <section id="compare" aria-labelledby="compare-heading" class="bremen-wrap">
   <p class="c4-eyebrow">One goal, three ways to practise</p>
   <h2 id="compare-heading">Which way of learning fits your day?</h2>
   <p>You need to move an appointment. How would you practise that phone call?</p>
   <div class="formats">
-    <article>
-      <h3>In a group class</h3>
-      <p>You can take turns with a classmate and ask your teacher for help. The group meets at set times.</p>
-    </article>
-    <article>
-      <h3>With a recorded lesson</h3>
-      <p>Listen to a model call and replay it whenever you like. A recording on its own cannot respond to your suggestion.</p>
-    </article>
-    <article class="ours">
-      <h3>With DeutschMeister</h3>
-      <p>Listen again, try your own reply and practise a conversation with AI. After the conversation, review the feedback and try again at your own pace.</p>
-      <a href="#practice-lab" class="c4-text-link">See a sample correction</a>
-    </article>
+    <table aria-labelledby="compare-heading" aria-describedby="compare-limits">
+      <thead>
+        <tr>
+          <th class="wide" scope="col">Your practice</th>
+          <th scope="col"><Icon name="chat" size={21} />Group class</th>
+          <th scope="col"><Icon name="headphones" size={21} />Recorded lesson</th>
+          <th scope="col"><Icon name="sparkles" size={21} /><bdi lang="de" dir="ltr" translate="no">Deutsch<wbr />Meister</bdi></th>
+        </tr>
+      </thead>
+      {rows.map(([question, group, recorded, dm]) => (
+        <tbody>
+          <tr class="compact"><th scope="rowgroup" colspan="3">{question}</th></tr>
+          <tr>
+            <th class="wide" scope="row">{question}</th>
+            <td>{group}</td>
+            <td>{recorded}</td>
+            <td>{dm}</td>
+          </tr>
+        </tbody>
+      ))}
+    </table>
   </div>
-  <footer>
-    <small>Self-paced courses with no live teacher. AI practice requires sign-in and has usage limits.</small>
-    <a class="c4-text-link" href="/ueber-uns/">Read our story</a>
-  </footer>
+  <small id="compare-limits">Self-paced courses with no live teacher. AI practice requires sign-in and has usage limits.</small>
+  <div class="actions">
+    <a href="#practice-lab" class="c4-button">See a sample correction</a>
+    <a href="/ueber-uns/" class="c4-text-link">Read our story</a>
+  </div>
 </section>
 <style>
-  section{scroll-margin-top:6rem;padding-block:clamp(2rem,5vw,4rem)}
-  h2,h3{font-weight:750;color:var(--bremen-deep);line-height:1.32}
-  h2{font-size:clamp(1.55rem,3vw,2.2rem);margin-block:.45rem}
-  h3{font-size:1.17rem;margin-bottom:.55rem}
-  p,small{line-height:1.65}
-  .formats{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:1rem;margin-block:1.4rem .5rem}
-  article{padding:1.3rem;border:1px solid var(--bremen-rule);border-radius:1rem;background:white}
-  .ours{background:var(--bremen-mint);border-color:var(--bremen-action)}
-  a{display:inline-flex;align-items:center;min-height:44px}
-  footer{display:flex;align-items:center;justify-content:space-between;gap:.4rem 1rem;flex-wrap:wrap;padding-block:.55rem}
-  small{font-size:.93rem}
-  @media(max-width:760px){.formats{grid-template-columns:1fr;gap:.65rem}article{padding:1rem}}
+  section { scroll-margin-top: 5rem; padding-block: clamp(1.5rem, 4vw, 3rem); }
+  h2 { font-weight: 750; line-height: 1.28; font-size: clamp(1.55rem, 3vw, 2.2rem); margin-block: .45rem; color: var(--bremen-deep); }
+  p, small { line-height: 1.55; }
+  .formats { margin-block: 1.25rem .75rem; border: 1px solid var(--bremen-rule); border-radius: 1rem; overflow: hidden; }
+  table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+  th, td { padding: 1rem .85rem; text-align: center; vertical-align: middle; line-height: 1.45; overflow-wrap: anywhere; }
+  th { color: var(--bremen-deep); font-weight: 750; }
+  table th:not(.wide) { text-align: center; }
+  thead th, .compact th { background: var(--bremen-cream); }
+  th :global(svg) { display: block; margin: 0 auto .35rem; }
+  .wide { width: 23%; text-align: start; }
+  th + th, td + td, .wide + td { border-inline-start: 1px solid var(--bremen-rule); }
+  tbody th, td { border-top: 1px solid var(--bremen-rule); }
+  thead th:last-child { background: var(--bremen-deep); color: white; }
+  td:last-child { background: var(--bremen-mint); color: var(--bremen-deep); font-weight: 700; }
+  .compact { display: none; }
+  small { display: block; color: var(--bremen-muted); font-size: .93rem; }
+  .actions { display: flex; align-items: center; gap: .5rem 1.5rem; flex-wrap: wrap; margin-top: 1rem; }
+  a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (max-width: 740px) {
+    .wide { display: none; }
+    .compact { display: table-row; }
+    .compact th { padding: .45rem; font-size: .96rem; }
+    .wide + td, .wide + th { border-inline-start: 0; }
+    th, td { font-size: clamp(.875rem, 3.65vw, 1rem); padding: .7rem .25rem; line-height: 1.38; }
+    .actions { justify-content: center; }
+  }
 </style>
