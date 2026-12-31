@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>Privacy policy | Meister Studio - Deutsch Meister</title>
+<meta name="description" content="See how Meister Studio uses YouTube data on Windows and how to revoke access, remove credentials and delete local records.">
+<link rel="canonical" href="https://deutsch-meister.de/meister-studio/privacy/">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:white;color:rgb(67 83 78);font:1.06rem/1.65 system-ui,sans-serif;overflow-wrap:anywhere}
+header,main,footer{width:min(90%,50rem);margin:auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;font-size:.96rem;padding:1.2rem 0}
+header{border-bottom:1px solid rgb(220 231 226)}
+footer{border-top:1px solid rgb(220 231 226);padding-bottom:3rem}
+a,h1,h2,b{color:rgb(3 94 83)}
+a{text-underline-offset:.22em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid rgb(188 53 36);outline-offset:4px}
+header a:first-child{text-decoration:none;font-size:1.15rem;font-weight:800;letter-spacing:-.04em}
+main{padding:clamp(2rem,6vw,4.8rem) 0 3rem}
+h1{font:600 clamp(2.2rem,7vw,4rem)/1.04 Georgia,serif;letter-spacing:-.04em;margin:.6rem 0 1.4rem;text-wrap:balance}
+h2{font-size:1.25rem;line-height:1.35;margin:2rem 0 .5rem;letter-spacing:-.025em}
+p{margin:.5rem 0 1rem}
+small{font-weight:700;text-transform:uppercase;letter-spacing:.11em;font-size:.76rem}
+aside{padding:1.3rem 1.5rem;background:rgb(237 248 243);border-left:4px solid rgb(3 94 83);margin:2rem 0}
+aside h2{margin:0 0 .5rem}
+aside p:last-child{margin-bottom:0}
+li{margin:.6rem 0}
+ul,ol{padding-left:1.4rem}
+code{font-size:.94em}
+</style>
+</head>
+<body>
+<header><a href="/meister-studio/">Meister Studio</a><a href="/meister-studio/privacy/">Privacy policy</a></header>
+<main>
+<small>Meister Studio - Deutsch Meister</small>
+<h1>Privacy policy</h1>
+<p>This policy covers the Meister Studio Windows app for the Deutsch Meister editorial team. The app uses YouTube API Services to verify the channel, show performance data and upload videos you approve.</p>
+<h2>What the app accesses</h2>
+<ul>
+<li><b>Channel and video details.</b> Read access lets the app check the channel ID and name, show subscriber numbers and compare a proposed upload with recent video titles and IDs.</li>
+<li><b>YouTube Analytics.</b> Read access lets the app display aggregate views, likes, comments and estimated minutes watched for the previous seven days. It keeps no local copy of the report.</li>
+<li><b>Uploads.</b> After you confirm, the app sends the selected video, its metadata and any release time directly to YouTube. A scheduled video becomes public at its release time. A private upload remains private unless its visibility changes.</li>
+</ul>
+<h2>Where data goes</h2>
+<p>You sign in through Google in your browser. Google handles your password and may use cookies during sign-in. The desktop app uses the authorization you grant to communicate with Google and YouTube. It does not send your YouTube data to a Meister Studio server, serve ads, sell your data or share it with advertisers or other third parties.</p>
+<p>Meister Studio uses Google API data only to provide the features described here. Its use and transfer of that data follow the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including its Limited Use requirements. Google describes its own processing in the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
+<h2>What stays on your computer</h2>
+<p>Windows Credential Manager stores the authorization needed to reconnect. The app reads the OAuth client file you select. Local job records can include the file fingerprint, title and time to track submissions and prevent duplicates. These local records remain on your computer until deleted. Anyone with access to your Windows session may be able to use the saved connection.</p>
+<aside>
+<h2>Disconnect and delete local data</h2>
+<ol>
+<li>Close the app. In <a href="https://security.google.com/settings/security/permissions">Google security settings</a>, select Meister Studio - Deutsch Meister and remove its access.</li>
+<li>Open Windows Credential Manager, choose Windows Credentials and remove the generic credential named <code>MeisterStudio.meister-studio-youtube</code>.</li>
+<li>In File Explorer, open <code>%LOCALAPPDATA%&#92;MeisterStudio&#92;jobs</code> and delete the records. Delete any downloaded OAuth client file you no longer need and empty the Recycle Bin.</li>
+</ol>
+<p>Revoking access does not cancel scheduled releases or delete uploaded videos. Manage those separately in <a href="https://studio.youtube.com/">YouTube Studio</a>.</p>
+</aside>
+<h2>Questions or complaints</h2>
+<p>Contact the Meister Studio team at <a href="mailto:kontakt@medmeister.eu">kontakt@medmeister.eu</a>. Keep your password, authorization tokens and OAuth client file private.</p>
+<p>By using Meister Studio, you agree to be bound by the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>.</p>
+</main>
+<footer><a href="/meister-studio/">About the app</a><a href="/impressum/">Legal notice</a><a href="mailto:kontakt@medmeister.eu">kontakt@medmeister.eu</a></footer>
+</body>
+</html>
