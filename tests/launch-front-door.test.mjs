@@ -19,8 +19,20 @@ for (const prefix of ['', 'ar/']) {
   test(file + ' gives beginners, returning learners and doctors distinct entry points', () => {
     const html = readFileSync(file, 'utf8');
     const intro = html.split('class="bremen-intro"')[1].split('</section>')[0];
-    for (const path of ['/course/a1.1/l/1','/level-test/', '#levels']) assert.ok(intro.includes('href="' + path), path);
-    assert.match(intro, /data-continue-course/);
+    const actions = intro.split('class="bremen-actions"')[1].split('</div>')[0];
+    const links = actions.match(/<a\b[^>]*>/g);
+    const guestLinks = links.filter(link => !link.includes('data-auth-only'));
+    assert.equal(guestLinks.length, 2);
+    assert.ok(guestLinks[0].includes('data-anon-only') && guestLinks[0].includes('href="/course/a1.1/l/1'));
+    assert.ok(guestLinks[1].includes('href="/level-test/'));
+    assert.ok(links.some(link => link.includes('data-auth-only') && link.includes('data-continue-course')));
+    assert.ok(!intro.includes('href="#levels"'));
+    const browse = html.indexOf('href="#levels"');
+    assert.ok(browse > html.indexOf(intro) + intro.length && browse < html.indexOf('id="levels"'));
+    const trust = html.split('id="trust-title"')[1].split('</section>')[0];
+    assert.ok(trust.includes(prefix ? 'جرّب الدرس واحكم بنفسك.' : 'Try the lesson and decide for yourself.'));
+    assert.ok(trust.includes('href="/course/a1.1/l/1') && trust.includes('data-continue-course'));
+    assert.doesNotMatch(html, /No fake reviews|لا ننشر تقييمات وهمية/);
     assert.ok(intro.includes(prefix ? 'تعلّم الألمانية' : 'Learn German'));
     assert.ok(html.includes('href="/' + prefix + 'doctors/"'));
     assert.ok(html.includes('id="levels"'));
