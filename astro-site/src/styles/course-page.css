@@ -145,3 +145,19 @@
   .course-page .course-chapters > div:first-child, .course-page .course-parts { grid-template-columns: minmax(0,1fr); }
   .course-page .course-parts ol { padding-inline: 1rem; }
 }
+
+.course-page #practise-a12 { min-width:0; scroll-margin-top:5rem; border-radius:1rem; }
+.course-page #practise-a12:target { outline:2px solid var(--bremen-action); outline-offset:4px; }
+.course-page .flat-sample { margin-top:.65rem; padding:.25rem 1rem; border-radius:1rem; background:theme('colors.siegel.wash'); }
+.course-page .flat-sample summary { cursor:pointer; font-weight:800; padding-block:.65rem; min-height:44px; }
+.course-page .flat-sample p { margin-block:.4rem; }
+.course-page .flat-sample [lang=de] { font-weight:700; text-align:left; }
+.course-page .c4-level-copy .sample-link { margin-top:1rem; background:theme('colors.siegel.deep'); color:theme('colors.white'); }
+.course-page .sample-link + [data-free-part] { margin-top:.25rem; }
+.course-page .sample-link + [data-free-part] a { min-height:44px; font-size:.9rem; }
+.c4-course-grammar .grammar-doors { display:flex; justify-content:space-between; gap:.5rem; flex-wrap:wrap; }
+.c4-course-grammar .grammar-doors a, .c4-course-grammar li a { display:inline-flex; align-items:center; min-height:44px; }
+@media (max-width:640px) {
+  .course-page .c4-level-copy .sample-link { width:100%; }
+  .c4-course-grammar ul { grid-template-columns:1fr; }
+}

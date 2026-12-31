@@ -18,6 +18,7 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntit
   <section class="c4-wrap pricing-intro" aria-labelledby="pricing-h">
     <h1 id="pricing-h">Pay once for <span class="c4-underline">your next course.</span></h1>
     <LaunchCard />
+    <p class="course-term">One payment unlocks your chosen course. The included AI practice lasts {COURSE_PRO_DAYS} days, with limits shared across your account.</p>
     <div class="trial-actions">
       <a href="/course/a1.1/l/1" class="c4-button">Try lesson 1 free — no account</a>
       <a href="/level-test/" class="c4-button c4-button-outline">Find your level — {PLACEMENT_TEST_MINUTES} minutes, free</a>
@@ -37,6 +38,7 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntit
   <CourseCheckout />
 </Layout>
 <style>
+  .course-term { max-width: 58ch; margin: .75rem auto; text-align: center; line-height: 1.5; color: theme('colors.siegel.deep'); }
   .pricing-intro { padding-top: clamp(1.5rem, 4vw, 3rem); }
   .pricing-intro h1 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.18; margin-block-end: 1rem; text-wrap: balance; }
   /* Reserve the chooser's first screen while the module loads. With scripting off,

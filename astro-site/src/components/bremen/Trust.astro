@@ -6,9 +6,10 @@ import {
 ---
 <section class="bremen-wrap trust" aria-labelledby="trust-title">
   <div>
-    <h2 id="trust-title">No fake reviews</h2>
-    <p>We do not invent reviews. You will see one here only when a real learner wrote it and agreed.</p>
-    <a class="c4-text-link" href="/share-your-story/">Share your story →</a>
+    <h2 id="trust-title">Try the lesson and decide for yourself.</h2>
+    <p>Listen to a conversation, introduce yourself in German and check your answer.</p>
+    <a class="c4-button" href="/course/a1.1/l/1" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="trust_lesson">Try lesson 1 free — no account <span aria-hidden="true">→</span></a>
+    <a class="c4-button" href="/course/a1.1" data-auth-only data-continue-course style="display:none">Continue learning <span aria-hidden="true">→</span></a>
   </div>
   <div>
     <dl>
@@ -24,6 +25,7 @@ import {
 </section>
 <style>
   .trust { display: grid; grid-template-columns: 1fr 2fr; gap: clamp(2rem, 5vw, 4rem); padding-block: clamp(2rem, 4vw, 3rem); color: var(--bremen-text); }
+  .trust .c4-button { margin-block-start: 1rem; white-space: normal; text-align: center; }
   .trust h2 { font-size: clamp(1.6rem, 3vw, 2rem); font-weight: 750; line-height: 1.2; color: var(--bremen-deep); }
   .trust p { font-size: .94rem; line-height: 1.55; margin-block-start: .65rem; }
   .trust a { display: inline-flex; align-items: center; min-height: 44px; margin-block-start: .3rem; }
