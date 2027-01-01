@@ -19,12 +19,14 @@ for (const prefix of ['', 'ar/']) {
   test(file + ' gives beginners, returning learners and doctors distinct entry points', () => {
     const html = readFileSync(file, 'utf8');
     const intro = html.split('class="bremen-intro"')[1].split('</section>')[0];
-    const actions = intro.split('class="bremen-actions"')[1].split('</div>')[0];
+    // The Arabic catalogue link is in a nested div. Read up to Ana's exercise.
+    const actions = intro.split('class="bremen-actions"')[1].split('id="first-stop"')[0];
     const links = actions.match(/<a\b[^>]*>/g);
     const guestLinks = links.filter(link => !link.includes('data-auth-only'));
-    assert.equal(guestLinks.length, 2);
+    assert.equal(guestLinks.length, prefix ? 3 : 2);
     assert.ok(guestLinks[0].includes('data-anon-only') && guestLinks[0].includes('href="/course/a1.1/l/1'));
-    assert.ok(guestLinks[1].includes('href="/level-test/'));
+    if (prefix) assert.ok(guestLinks[1].includes('href="/ar/courses/"'));
+    assert.ok(guestLinks.at(-1).includes('href="/level-test/'));
     assert.ok(links.some(link => link.includes('data-auth-only') && link.includes('data-continue-course')));
     assert.ok(!intro.includes('href="#levels"'));
     const browse = html.indexOf('href="#levels"');

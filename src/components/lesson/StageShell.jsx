@@ -82,7 +82,8 @@ export default function StageShell({
     </footer>
   );
   return (
-    <section className={`flex min-h-[60vh] flex-col ${wash ? `-mx-4 rounded-clay px-4 pt-4 sm:-mx-6 sm:px-6 ${wash}` : ''}`}>
+    <section data-first-sentence={stage?.kind === 'pretest' && stage.pretest?.modelFirst ? '' : undefined}
+      className={`flex min-h-[60vh] flex-col ${wash ? `-mx-4 rounded-clay px-4 pt-4 sm:-mx-6 sm:px-6 ${wash}` : ''}`}>
       <header className="mb-5">
         {eyebrow && (
           <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel-deep">{eyebrow}</p>

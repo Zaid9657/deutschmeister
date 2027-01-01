@@ -151,3 +151,14 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',start,{once:true});
   else start();
 })();
+
+// Show the three-turn counter only once a word is selected. Keep it on undo.
+(() => {
+  const demo = document.querySelector('#first-stop');
+  const first = demo?.querySelector('[data-turn="name"]');
+  if (!first?.querySelector('.lesson-invite')) return;
+  demo.addEventListener('click', event => {
+    if (event.target.closest('[data-restart]')) first.removeAttribute('data-engaged');
+    if (event.target.closest('[data-word]') && first.contains(event.target)) first.setAttribute('data-engaged', '');
+  });
+})();

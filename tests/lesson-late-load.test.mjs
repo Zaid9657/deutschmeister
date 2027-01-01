@@ -131,7 +131,8 @@ test('Start waits for the pool, the cards and the count — at most START_WAIT_M
   assert.doesNotMatch(stages, /fetchDueCards\(|countCompletedRuns\(|setDueCards|setAttempt\(/, 'nothing inside the run can change its inputs');
   assert.match(stages, /buildLesson\(\{ curriculum, lektion, pool, dueCards, attempt \}\)/);
   const intro = read('src/components/lesson/IntroStage.jsx');
-  assert.match(intro, /primaryLabel=\{ti\(ready \? 'intro\.start' : 'intro\.loading', lang\)\}/);
+  assert.match(intro, /primaryLabel=\{ready \? startLabel : ti\('intro\.loading', lang\)\}/);
+  assert.match(intro, /const startLabel = firstGuest[\s\S]*?: ti\('intro\.start', lang\)/);
   assert.match(intro, /primaryDisabled=\{!ready\}/);
   for (const lang of ['en', 'de']) assert.ok(new RegExp(`'intro\\.loading': '[^']+'`).test(intro.slice(intro.indexOf(`${lang}: {`))), `intro.loading (${lang})`);
 });

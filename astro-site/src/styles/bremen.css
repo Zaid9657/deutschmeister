@@ -47,7 +47,7 @@ html[dir='ltr'] .bremen-underline { bottom:-.16em; }
 .bremen-actions { display:flex; gap:1.4rem; align-items:center; flex-wrap:wrap; align-self:start; padding-block-end:2.75rem; }
 .bremen-actions a { display:inline-flex; min-height:44px; align-items:center; gap:.6rem; justify-content:center; font-weight:600; }
 .bremen-actions .bremen-start { min-height:56px; padding:.7rem 1.55rem; background:var(--bremen-action); color:theme('colors.white'); font-size:1.015rem; border-radius:.78rem; gap:1.15rem; }
-.bremen-start span { font-size:1.45rem; line-height:1; }
+.bremen-start span[aria-hidden] { font-size:1.45rem; line-height:1; }
 .bremen-actions .bremen-level { font-size:.94rem; color:var(--bremen-action); }
 .bremen-level span { text-decoration:underline; text-underline-offset:.32em; }
 .bremen-home summary { cursor:pointer; }
@@ -136,7 +136,7 @@ html[dir='ltr'] .bremen-underline { bottom:-.16em; }
   .bremen-copy > p { font-size:.875rem; }
 }
 
-/* Keep the choices ahead of the mini exercise in reading and tab order. */
+/* Default layout for desktop and returning learners. */
 .bremen-home .bremen-copy h1 {font-size:clamp(2rem, 4vw, 3rem);line-height:1.24}
 .bremen-kicker {flex-wrap:wrap}
 .bremen-home .bremen-actions {gap:.1rem 1.35rem}
@@ -175,3 +175,54 @@ html[dir='ltr'] .bremen-underline { bottom:-.16em; }
 /* Keep the guest action and placement estimate readable at phone widths. */
 .bremen-actions a, .bremen-close .more-actions a { text-align: center; text-wrap: balance; white-space: normal; }
 .bremen-actions .bremen-start { gap: .55rem; }
+
+/* Keep the unenhanced, desktop and returning-learner routes unchanged. */
+.bremen-copy .practice-intro, .bremen-actions :is(.direct-start, .start-icon, .no-signup) { display:none; }
+@media (max-width:760px) {
+  html.js .bremen-home .c4-home-hero[data-exercise-first] {
+    padding-block: 1rem 1.2rem; gap: .75rem;
+  }
+  html.js [data-exercise-first] .bremen-copy :is(.bremen-kicker, .course-intro) { display:none; }
+  html.js .bremen-home [data-exercise-first] .bremen-copy h1 {
+    margin: 0 0 .625rem; font-size: clamp(1.5rem, 7.3vw, 2rem);
+  }
+  html.js [data-exercise-first] .bremen-copy .practice-intro {
+    display:block; font-size:1rem; color:var(--bremen-muted); font-weight:520;
+  }
+  html.js [data-exercise-first] .bremen-actions { gap:.7rem; }
+  /* Reserve the final layout while the secondary link moves below the card. */
+  html.js [data-exercise-first] .bremen-actions .bremen-level { display:none; }
+  html.js [data-exercise-first] .bremen-actions .bremen-start[data-anon-only] {
+    flex:0 1 auto; min-height:3.5rem; border-radius:1rem; gap:.75rem;
+    padding:.4rem 1.4rem; border:solid var(--bremen-deep); border-width:0 0 5px;
+    font-weight:750; font-size:1.125rem; line-height:1.4;
+    background:var(--bremen-action); color:theme('colors.white'); touch-action:manipulation;
+  }
+  html.js [data-exercise-first] .bremen-start :is(.standard-start,.start-arrow) { display:none; }
+  html.js [data-exercise-first] .bremen-start :is(.direct-start,.start-icon) { display:block; }
+  html.js [data-exercise-first] .start-icon { flex:none; }
+  html.js [data-exercise-first] .bremen-actions .bremen-start[data-anon-only]:is(:active,[data-contact]) {
+    border-bottom-width:2px; padding-top:calc(.4rem + 3px); background:var(--bremen-deep);
+  }
+  html.js [data-exercise-first] > .bremen-level {
+    display:inline-flex; align-items:center; justify-content:center; gap:.4rem;
+    min-height:44px; margin-top:-.25rem; font-size:.875rem; font-weight:600; color:var(--bremen-muted);
+  }
+  html.js [data-exercise-first] .bremen-town { display:none; }
+}
+@media (max-width:760px) and (max-height:795px), (min-width:400px) and (max-width:760px) and (max-height:835px) {
+  html.js .bremen-home .c4-home-hero[data-exercise-first] { padding-block-start:.5rem; gap:.5rem; }
+  html.js .bremen-home [data-exercise-first] .bremen-copy h1 { font-size:1.425rem; margin-bottom:.2rem; }
+  html.js [data-exercise-first] .bremen-copy .practice-intro { display:none; }
+  html.js [data-exercise-first] .bremen-actions .no-signup { display:block; font-weight:600; font-size:.875rem; color:var(--bremen-muted); }
+  html.js [data-exercise-first] .bremen-actions .bremen-start[data-anon-only] {
+    min-height:3rem; padding-inline:1rem; font-size:1rem; gap:.5rem;
+  }
+  html.js [data-exercise-first] .start-icon { width:1.5rem; height:1.5rem; }
+}
+@media (max-width:760px) and (max-height:650px) {
+  html.js .bremen-home .c4-home-hero[data-exercise-first] { padding-block-start:.25rem; gap:.375rem; }
+  html.js .bremen-home [data-exercise-first] .bremen-copy h1 { font-size:1.125rem; }
+  html.js .bremen-home [data-exercise-first] .bremen-copy h1 span { display:inline-block; }
+  html.js [data-exercise-first] .bremen-actions .bremen-start[data-anon-only] { padding-inline:.75rem; }
+}

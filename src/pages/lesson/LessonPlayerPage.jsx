@@ -16,6 +16,7 @@ import { clearCourseContext, courseHome } from '../../lib/courseFlow.js';
 import { hasLocalProgress, localRunCount, mergeLocalProgress, recordLocalLesson, retryLocalProgressSave } from '../../lib/course/localProgress.js';
 import { buildCardIndex, fetchDueCards, warmupCards } from '../../services/reviewService.js';
 import { enqueueRun, flushOutbox, outboxIsDurable, pendingRuns } from '../../lib/course/syncOutbox.js';
+import { isFirstLesson, guestFirstRun, homeLessonEntry } from '../../lib/lesson/firstVisit.js';
 import { clearRun, migrateRun, RUN_MAX_AGE_MS, stageItemCounts, packRun, readRun, resumeStageIndex, saveRun } from '../../lib/lesson/runState.js';
 import LessonProgressBar from '../../components/lesson/LessonProgressBar.jsx';
 import ComboChip, { nextCombo } from '../../components/lesson/ComboChip.jsx';
@@ -135,12 +136,22 @@ function AccountRun({ owner, ...props }) {
   return <LessonRun {...props} accountRun={snapshot} />;
 }
 
+// The hand-off is a Start request. Reuse its readiness and once-only guards.
+function HomeLessonStart({ start }) {
+  useEffect(() => { start(); }, [start]);
+  return <PlayerLoading />;
+}
+
 function LessonRun({ curriculum, lektion, pool, preview = false, accountRun }) {
   const { user } = useAuth();
   // The run this tab was in the middle of, if any (read once, on mount).
   // LessonPlayer waits for auth and remounts this run when the owner changes.
   const owner = user ? user.id : null;
-  const [localRun] = useState(() => (preview ? null : readRun(curriculum.level, lektion.id, Date.now(), owner, lektion.flow || 'legacy')));
+  const [localRun] = useState(() => {
+    if (preview) return null;
+    if (!owner && isFirstLesson(curriculum.level, lektion.id)) return guestFirstRun();
+    return readRun(curriculum.level, lektion.id, Date.now(), owner, lektion.flow || 'legacy');
+  });
   const resumed = accountRun === undefined ? localRun : accountRun;
   // The DRAW attempt, derived from how often this learner has already finished
   // this Lektion — never a constant. It was `useState(1)` with no setter, which
@@ -242,6 +253,11 @@ function LessonRun({ curriculum, lektion, pool, preview = false, accountRun }) {
 
   // A visitor's free Lektion: free, no account, and how many days this browser keeps the place (runState.js).
   const freeDays = !user && lektion.nr <= freeLektionen(curriculum.level) ? RUN_MAX_AGE_MS / 86400000 : 0;
+  const [fromHome] = useState(() => homeLessonEntry({
+    level: curriculum.level, lektion, owner, preview, resumed,
+    search: typeof window === 'undefined' ? '' : window.location.search,
+  }));
+  if (!introDone && fromHome && freeDays) return <HomeLessonStart start={start} />;
   if (!introDone && !preview) {
     const available = ready ? buildLesson({ curriculum, lektion, pool, dueCards, attempt }).stages : [];
     return <StudentDesk curriculum={curriculum} lektion={lektion} restricted={!ready}
@@ -632,7 +648,7 @@ function LessonStages({ initialKey, curriculum, lektion, pool, preview, resumed:
       ) : null;
       break;
     case 'pretest':
-      body = <PretestStage resumeRecall={pretestRecall && resumed?.stageKey === stage.key} onRecall={() => setPretestRecall(true)} onName={lektion.flow === 'guided' ? (full) => setNames((prev) => ({ ...prev, full })) : undefined} stage={stage} lektionId={lektion.id} onBack={back} onDone={advance} />;
+      body = <PretestStage onSupportedHit={!owner && !preview ? () => setPretestRecall(true) : undefined} resumeRecall={pretestRecall && resumed?.stageKey === stage.key} onRecall={() => setPretestRecall(true)} onName={lektion.flow === 'guided' ? (full) => setNames((prev) => ({ ...prev, full })) : undefined} stage={stage} lektionId={lektion.id} onBack={back} onDone={advance} />;
       break;
     case 'scene':
       body = (

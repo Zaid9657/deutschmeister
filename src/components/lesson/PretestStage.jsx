@@ -10,6 +10,71 @@ import { t, useLessonLang } from '../../lib/lesson/strings.js';
 import { introductionHit } from '../../lib/lesson/pretest.js';
 import { trackFirstSentence } from '../../lib/funnelTracking.js';
 
+// On phones the fixed student navigation sits above consent, while a software
+// keyboard can move the visible bottom edge higher still. Reveal the form only
+// on a step change or when typing. Leave focus and manual scrolling alone.
+function useSentenceViewport(input, phase, checked, showExample, hasAnswer) {
+  useEffect(() => {
+    const field = input.current;
+    const section = field?.closest('[data-first-sentence]');
+    const desk = section?.closest('.student-desk');
+    if (!desk) return;
+    const viewport = window.visualViewport;
+    const nav = desk.querySelector('.desk-bar nav');
+    const side = desk.querySelector('.desk-side');
+    // On browsers that shrink just the visual viewport a short document has
+    // too little scroll range to lift the last action over the keyboard.
+    const reserveSpace = () => {
+      const gap = viewport && viewport.scale <= 1 ? document.documentElement.clientHeight - viewport.height : 0;
+      if (gap > 0) desk.style.setProperty('--sentence-keyboard-h', `${gap}px`);
+      else desk.style.removeProperty('--sentence-keyboard-h');
+    };
+    let frame;
+    const reveal = () => {
+      const mobile = window.matchMedia('(max-width: 740px)').matches;
+      const bar = document.getElementById('dm-cookie-banner');
+      if (viewport?.scale > 1 || (!mobile && !bar && !checked)) return;
+      const offset = viewport?.offsetTop || 0;
+      const strip = window.matchMedia('(max-width: 960px)').matches && !window.matchMedia('(max-width: 740px) and (max-height: 630px)').matches;
+      const top = Math.max(offset, strip ? side?.getBoundingClientRect().height || 0 : 0) + 8;
+      const bottom = Math.min(offset + (viewport?.height || window.innerHeight),
+        mobile ? nav?.getBoundingClientRect().top ?? Infinity : Infinity,
+        bar?.getBoundingClientRect().top ?? Infinity) - 8;
+      if (bottom <= top) return;
+      // Measure the section's natural end, since the sticky footer itself can
+      // already be on screen while the answer or correction lies behind it.
+      const end = section.getBoundingClientRect().bottom;
+      const start = field.getBoundingClientRect().top;
+      const feedback = checked && section.querySelector('#pretest-feedback');
+      const priority = feedback && end - start > bottom - top ? feedback.getBoundingClientRect().top : start;
+      // If the brand row must scroll away, align to the skills strip so
+      // the top edge never bisects the wordmark.
+      const overflow = end - bottom;
+      const shift = overflow > 1 ? Math.max(overflow, strip ? side?.getBoundingClientRect().top || 0 : 0) : 0;
+      const delta = Math.min(priority - top, shift);
+      if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+    };
+    const queue = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(reveal);
+    };
+    const resize = () => {
+      reserveSpace();
+      if (document.activeElement === field) queue();
+    };
+    reserveSpace();
+    queue();
+    field.addEventListener('focus', queue);
+    (viewport || window).addEventListener('resize', resize);
+    return () => {
+      cancelAnimationFrame(frame);
+      desk.style.removeProperty('--sentence-keyboard-h');
+      field.removeEventListener('focus', queue);
+      (viewport || window).removeEventListener('resize', resize);
+    };
+  }, [input, phase, checked, showExample, hasAnswer]);
+}
+
 /**
  * Stage 1 — one production attempt BEFORE anything is taught, then the model
  * answer. The point is the attempt, not the score: a pretest is scored
@@ -32,7 +97,7 @@ import { trackFirstSentence } from '../../lib/funnelTracking.js';
  * order is reversed — see and hear the model, write it with your own name while it is in view,
  * then once more with it hidden. Never blocking: a miss shows how to start and lets them go on.
  */
-function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRecall, onRecall }) {
+function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRecall, onRecall, onSupportedHit }) {
   const [phase, setPhase] = useState(resumeRecall ? 'recall' : 'supported'); // supported → recall
   const [values, setValues] = useState({ supported: '', recall: '' });
   const [checked, setChecked] = useState(null); // null | { hit } for the current phase
@@ -47,6 +112,7 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRe
   const input = useRef(null);
   const focusRetry = useRef(false);
   const recallReported = useRef(false);
+  useSentenceViewport(input, phase, checked, showExample, Boolean(value.trim()));
 
   // Focus after React enables the input. Preserve the text for editing.
   useEffect(() => {
@@ -61,6 +127,9 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRe
       setShowExample(false);
       const hit = introductionHit(value, openings);
       setChecked({ hit });
+      // Bookmark only the next phase. Leaving while reading the positive
+      // feedback should not make a guest repeat the supported answer.
+      if (phase === 'supported' && hit) onSupportedHit?.();
       const name = nameFromIntroduction(value, openings);
       if (name) onName?.(name);
       // Corrections after a hint are not another unaided first attempt.
@@ -103,7 +172,7 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRe
         </button>
       )}
       {step === 'supported' && (
-        <Card tone="wash" className="p-5">
+        <Card className="sentence-example p-5">
           <p className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-siegel-deep">{t('pretest.first.listen', lang)}</p>
           <p className="mt-2 text-[1.125rem] font-semibold text-ink" lang="de" dir="ltr">{pretest.model}</p>
           {typeof window !== 'undefined' && window.dmReviewLanguage === 'ar' && pretest.model === 'Ich heiße Ana.' && (
@@ -112,23 +181,30 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRe
           <div className="mt-3"><PlayButton lektionId={id} audioKey="pretest" text={pretest.model} label={t('action.listen', lang)} /></div>
         </Card>
       )}
-      <Card className="mt-4 p-5">
-        <label htmlFor={`pretest-${phase}`} className="font-data text-[0.6875rem] font-bold uppercase tracking-[0.13em] text-graphite">
-          {t(step === 'supported' ? 'pretest.first.yourTurn' : 'pretest.first.again', lang)}
+      <Card tone="wash" className="sentence-answer mt-4 p-5">
+        <label htmlFor={`pretest-${phase}`} className="block text-base font-bold text-ink">
+          {phase === 'supported'
+            ? (ar ? 'اكتب جملة بالألمانية وضع اسمك مكان آنا.'
+              : de ? 'Schreiben Sie den Satz mit Ihrem Namen statt Ana.'
+              : 'Write the sentence in German with your name in place of Ana.')
+            : t('pretest.first.again', lang)}
         </label>
         <textarea dir="ltr"
           ref={input}
           key={phase}
           id={`pretest-${phase}`}
+          aria-describedby="pretest-feedback"
+          autoComplete="off"
+          placeholder={phase === 'supported' && !value ? `${openings[0]} …` : undefined}
           rows={2}
           lang="de"
           value={value}
           onChange={(e) => setValues((v) => ({ ...v, [phase]: e.target.value }))}
           disabled={Boolean(checked)}
-          className="mt-2 w-full resize-none rounded-clay border border-rule bg-white px-4 py-3 text-[1.0625rem] text-ink outline-none focus:border-siegel disabled:bg-paper-sunk"
+          className="ph-no-capture mt-2 w-full resize-none rounded-clay border-2 border-siegel bg-white px-4 py-3 text-[1.0625rem] text-ink placeholder:text-graphite focus:border-siegel-deep disabled:border-rule disabled:bg-paper-sunk"
         />
-        <UmlautKeys forId={`pretest-${step}`} value={value} onChange={(next) => setValues((v) => ({ ...v, [step]: next }))} disabled={Boolean(checked)} />
-        <p role="status" className="mt-2 text-[0.875rem] font-bold text-siegel-deep">
+        <UmlautKeys forId={`pretest-${phase}`} value={value} onChange={(next) => setValues((v) => ({ ...v, [phase]: next }))} disabled={Boolean(checked)} />
+        <p id="pretest-feedback" role="status" className="mt-2 text-[0.875rem] font-bold text-siegel-deep">
           {checked && (checked.hit
             ? <span className="flex items-center gap-2"><Check className="h-4 w-4" aria-hidden="true" /> {t('pretest.first.done', lang)}</span>
             : <span className="text-graphite">{t('pretest.first.hint', lang, { start: openings[0] || '' })}</span>)}
@@ -154,10 +230,10 @@ function ModelFirstPretest({ pretest, id, part, onBack, onDone, onName, resumeRe
   );
 }
 
-export default function PretestStage({ stage, lektionId, onBack, onDone, onName, resumeRecall, onRecall }) {
+export default function PretestStage({ stage, lektionId, onBack, onDone, onName, resumeRecall, onRecall, onSupportedHit }) {
   const pretest = stage.pretest || {};
   const id = lektionId || stage.lektionId || null;
-  if (pretest.modelFirst) return <ModelFirstPretest resumeRecall={resumeRecall} onRecall={onRecall} onName={onName} pretest={pretest} id={id} part={stage.part} onBack={onBack} onDone={onDone} />;
+  if (pretest.modelFirst) return <ModelFirstPretest resumeRecall={resumeRecall} onRecall={onRecall} onSupportedHit={onSupportedHit} onName={onName} pretest={pretest} id={id} part={stage.part} onBack={onBack} onDone={onDone} />;
   return <RetrievalPretest pretest={pretest} id={id} part={stage.part} onBack={onBack} onDone={onDone} />;
 }
 
