@@ -43,7 +43,22 @@ function installAudio(root) {
   return stop;
 }
 
-export function initConversation(root, offerGift) {
+// A fixed consent bar can cover perfectly "in viewport" content. Reveal just
+// the missing part, leaving the choice open and the editable words in reach.
+function reveal(element, first = element) {
+  const bar = document.getElementById('dm-cookie-banner');
+  const viewport = window.visualViewport;
+  const bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+  const limit = bar ? Math.min(bottom, bar.getBoundingClientRect().top) : bottom;
+  const overflow = element.getBoundingClientRect().bottom + 12 - limit;
+  const header = document.querySelector?.('.c4-site-nav')?.getBoundingClientRect();
+  const top = Math.max(viewport?.offsetTop || 0, header?.bottom || 0);
+  const clipped = first.getBoundingClientRect().top - top;
+  if (overflow > 0) window.scrollBy({ top: Math.ceil(overflow), behavior: 'instant' });
+  else if (clipped < 0) window.scrollBy({ top: Math.floor(clipped - 8), behavior: 'instant' });
+}
+
+export function initConversation(root) {
   const arabic = document.documentElement.lang === 'ar';
   const questions = root.querySelectorAll('[data-question]');
   const steps = [...root.querySelectorAll('[data-turn]')];
@@ -58,6 +73,7 @@ export function initConversation(root, offerGift) {
       questions[i].hidden = i !== index;
     });
     steps[index].querySelector('h2').focus({ preventScroll: true });
+    reveal(steps[index].querySelector('[data-check]'), steps[index].querySelector('h2'));
   }
 
   const reset = steps.map((step, index) => {
@@ -69,11 +85,61 @@ export function initConversation(root, offerGift) {
     const message = step.querySelector('[data-feedback]');
     const help = step.querySelector('[data-help]');
     const answer = step.querySelector('[data-model]').textContent.trim();
+    const words = answer.replace(/\.$/, '').split(' ');
     const picked = [];
     let checking = false;
+    let coaching = false;
+    let target;
+
+    // Tiles can only be appended. Removing the first mismatch preserves every
+    // word that can stay in the answer, including a prefix after the mismatch.
+    // Offer one edit at a time, never moving words or submitting for the learner.
+    function coach() {
+      if (target) {
+        target.removeAttribute('data-coach');
+        target.removeAttribute('aria-describedby');
+      }
+      target = null;
+      if (!coaching) {
+        message.textContent = '';
+        return;
+      }
+      const current = picked.map(tile => tile.textContent);
+      const index = current.findIndex((word, i) => word !== words[i]);
+      const quote = word => arabic ? `«\u2066${word}\u2069»` : `“${word}”`;
+      let action;
+      if (index >= 0) {
+        target = slots[index];
+        action = 'remove';
+        const remove = quote(current[index] + ' ×');
+        const kept = current.filter((_, i) => i !== index);
+        const moveLast = kept.length === words.length - 1 && kept.every((word, i) => word === words[i]);
+        if (moveLast) {
+          message.textContent = arabic
+            ? `اضغط ${remove} في السطر السفلي. أبقِ ${quote(kept.join(' '))} ثم أعد الكلمة في النهاية.`
+            : `Tap ${remove} in the lower row. Keep ${quote(kept.join(' '))}, then add the word at the end.`;
+        } else {
+          message.textContent = arabic
+            ? `اضغط ${remove} في السطر السفلي لإزالتها. مكانها هنا كلمة ${quote(words[index])}.`
+            : `Tap ${remove} in the lower row to remove it. ${quote(words[index])} belongs here.`;
+        }
+      } else if (current.length < words.length) {
+        const next = words[current.length];
+        target = tiles.find(tile => tile.textContent === next);
+        action = 'add';
+        message.textContent = arabic
+          ? `اختر ${quote(next)} من السطر العلوي لإضافتها إلى إجابتك.`
+          : `Choose ${quote(next)} from the top row to add it to your answer.`;
+      } else {
+        target = check;
+        action = 'check';
+        message.textContent = arabic ? 'اضغط «تحقّق» لمراجعة إجابتك.' : 'Press Check to review your answer.';
+      }
+      target.setAttribute('data-coach', action);
+      target.setAttribute('aria-describedby', message.id);
+    }
 
     function redraw() {
-      message.textContent = '';
       tiles.forEach(tile => { tile.disabled = picked.includes(tile); });
       slots.forEach((slot, i) => {
         const word = picked[i]?.textContent;
@@ -88,20 +154,28 @@ export function initConversation(root, offerGift) {
         }
       });
       check.disabled = picked.length !== slots.length;
+      coach();
     }
 
     tiles.forEach(tile => tile.addEventListener('click', event => {
       if (checking) return;
       picked.push(tile);
       redraw();
-      if (!event.detail) (tiles.find(t => !t.disabled) || check).focus({ preventScroll: true });
+      if (target) reveal(message, target);
+      else if (!check.disabled) reveal(check);
+      if (!event.detail) (target || tiles.find(t => !t.disabled) || check).focus({ preventScroll: true });
     }));
     slots.forEach((slot, i) => slot.addEventListener('click', event => {
       if (checking) return;
       const [removed] = picked.splice(i, 1);
       redraw();
-      if (!event.detail) removed.focus({ preventScroll: true });
+      if (target) reveal(message, target);
+      if (!event.detail) (target || removed).focus({ preventScroll: true });
     }));
+
+    help.addEventListener('toggle', () => {
+      if (help.open) reveal(help, slots[0]);
+    });
 
     check.addEventListener('click', async () => {
       if (checking || check.disabled) return;
@@ -121,6 +195,7 @@ export function initConversation(root, offerGift) {
           ? 'تعذّر تحميل أداة التصحيح. اضغط على «تحقّق» للمحاولة مجددًا.'
           : 'The checker could not load. Press Check to try again.';
         help.hidden = false;
+        reveal(help, slots[0]);
         return;
       } finally {
         checking = false;
@@ -128,20 +203,22 @@ export function initConversation(root, offerGift) {
       }
       if (verdict.result !== 'correct') {
         allRight = false;
-        message.textContent = arabic
-          ? 'ابدأ بكلمة Ich ثم اختر الفعل. اضغط على أي كلمة في إجابتك لإزالتها.'
-          : 'Start with Ich, then the verb. Tap a word in your answer to remove it.';
+        coaching = true;
+        coach();
         help.hidden = false;
-        slots[0].focus({ preventScroll: true });
+        target.focus({ preventScroll: true });
+        reveal(help, slots[0]);
         return;
       }
       stop();
+      coaching = false;
+      coach();
       puzzle.hidden = true;
       success.hidden = false;
       success.querySelector('p').focus({ preventScroll: true });
+      reveal(success);
       if (index + 1 === steps.length) {
         track('demo_completed', { surface: 'first_stop', result: allRight ? 'correct' : 'wrong' });
-        offerGift?.(success);
       }
     });
 
@@ -155,6 +232,7 @@ export function initConversation(root, offerGift) {
     help.hidden = true;
     return () => {
       picked.length = 0;
+      coaching = false;
       help.open = false;
       help.hidden = true;
       puzzle.hidden = false;

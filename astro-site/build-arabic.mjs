@@ -1,3 +1,4 @@
+import { addLessonEntry } from './arabic-lesson-entry.mjs';
 // Generate Arabic counterparts after merging. Only the production context opts into indexing.
 import { launchDates, saving } from './src/lib/launch.js';
 import { guideNav } from '../src/lib/stepGuide.js';
@@ -269,6 +270,7 @@ export default el => (component, props, slots, options) =>
     }
   }
   walk(doc);
+  if (path === '/') addLessonEntry(doc);
   // German words, endings and brackets inside the Arabic sentences keep their own direction.
   row.isolated = isolateGerman(doc).count;
   const original = read('astro-site/dist/' + file);

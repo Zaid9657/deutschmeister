@@ -47,9 +47,67 @@ const pageVars = Object.entries(bremen).filter(([key]) => key !== 'preload').map
     // An expired sign-in redirect belongs to the login page, even when it returns to /.
     if (/[?&#]error(_code)?=/.test(location.search + location.hash)) location.replace('/login' + location.search + location.hash);
   </script>
+  <script>
+    import { guestResumeUntil } from '../../../src/lib/lesson/firstVisit.js';
+    // One localized hero link. Only the mobile guest starts writing immediately.
+    const phone = window.matchMedia('(max-width: 760px)');
+    const hero = document.querySelector('.bremen-intro .c4-home-hero');
+    const actions = hero?.querySelector('.bremen-actions');
+    const placement = actions?.querySelector('.bremen-level');
+    const conversation = hero?.querySelector('#first-stop');
+    const guestLink = actions?.querySelector<HTMLAnchorElement>('[data-anon-only]');
+    const standardHref = guestLink?.getAttribute('href');
+    function placeActions(resuming: boolean) {
+      if (!hero || !actions || !placement || !conversation || !guestLink || !standardHref) return;
+      const first = !resuming && guestLink.style.display !== 'none';
+      hero.toggleAttribute('data-exercise-first', first);
+      const direct = first && phone.matches;
+      const destination = new URL(standardHref, location.href);
+      if (direct) destination.searchParams.set('from', 'hero');
+      const href = direct ? destination.pathname + destination.search : standardHref;
+      if (guestLink.getAttribute('href') !== href) guestLink.setAttribute('href', href);
+      // The level test follows the exercise in both reading and focus order.
+      if ((conversation.nextElementSibling === placement) === direct) return;
+      const focused = document.activeElement === placement;
+      if (direct) conversation.after(placement);
+      else actions.append(placement);
+      if (focused && placement instanceof HTMLElement) placement.focus({ preventScroll: true });
+    }
+    if (guestLink) {
+      const release = () => guestLink.removeAttribute('data-contact');
+      guestLink.addEventListener('pointerdown', event => {
+        if (event.pointerType === 'touch' && event.isPrimary) guestLink.setAttribute('data-contact', '');
+      });
+      for (const type of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture', 'blur']) {
+        guestLink.addEventListener(type, release);
+      }
+    }
+    const labels = Array.from(document.querySelectorAll('a[data-anon-only][href^="/course/a1.1/l/1"]'))
+      .filter(link => new URL(link.getAttribute('href')!, location.href).pathname === '/course/a1.1/l/1')
+      .map(link => Array.from((link.querySelector('.standard-start') || link).childNodes).find(n => n.nodeType === Node.TEXT_NODE && n.textContent?.trim()))
+      .filter((node): node is ChildNode => !!node)
+      .map(node => ({ node, initial: node.textContent }));
+    const newGuestCue = document.querySelector<HTMLElement>('#first-stop .your-turn');
+    let expiry: number;
+    function refreshGuestLinks() {
+      window.clearTimeout(expiry);
+      const until = guestResumeUntil();
+      placeActions(Boolean(until));
+      // A returning guest could be far beyond the introduction.
+      if (newGuestCue) newGuestCue.hidden = Boolean(until);
+      const resume = document.documentElement.lang === 'ar' ? 'كمّل من وين وقفت' : 'Continue where you left off';
+      for (const { node, initial } of labels) node.textContent = until ? resume + ' ' : initial;
+      if (until) expiry = window.setTimeout(refreshGuestLinks, Math.max(1, until - Date.now() + 1));
+    }
+    refreshGuestLinks();
+    phone.addEventListener('change', refreshGuestLinks);
+    window.addEventListener('pageshow', refreshGuestLinks);
+    window.addEventListener('storage', refreshGuestLinks);
+    document.addEventListener('visibilitychange', refreshGuestLinks);
+  </script>
   <div class="bremen-home">
     <div class="bremen-intro">
-      <section class="c4-home-hero bremen-wrap" aria-labelledby="hero-h">
+      <section class="c4-home-hero bremen-wrap" data-exercise-first aria-labelledby="hero-h">
         <div class="bremen-town"><Skyline /></div>
         <div class="bremen-copy">
           <div class="bremen-kicker">
@@ -61,10 +119,19 @@ const pageVars = Object.entries(bremen).filter(([key]) => key !== 'preload').map
           <h1 id="hero-h" tabindex="-1">Learn German <span>for life in Germany<svg viewBox="0 0 270 16" preserveAspectRatio="none" fill="currentColor" aria-hidden="true" class="bremen-underline"><path d="M2 12Q112-8 265 9Q273 11 267 15Q125-1 4 15Q0 15 2 12Z" /></svg>
             <svg class="bremen-rays" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="m32 17-2-12m-8 17L10 11m6 21L3 30"/></svg>
           </span></h1>
-          <p>Listen to Ana and try your first reply. Practise speaking and writing with AI feedback and explanations in English or Arabic.</p>
+          <p class="practice-intro">Write your first sentence. No sign-up.</p>
+          <p class="course-intro">Listen to Ana and try your first reply. Practise speaking and writing with AI feedback and explanations in English or Arabic.</p>
         </div>
         <div class="bremen-actions">
-          <a href="/course/a1.1/l/1" class="bremen-start" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="hero">Try lesson 1 free — no account <span aria-hidden="true">→</span></a>
+          <a href="/course/a1.1/l/1" class="bremen-start" data-anon-only data-track="course_selected" data-track-level="a1.1" data-track-surface="hero">
+            <span class="standard-start">Try lesson 1 free — no account</span><span class="start-arrow" aria-hidden="true">→</span>
+            <svg class="start-icon" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+              <circle cx="15" cy="15" r="15" fill="currentColor"/>
+              <path d="M12 9.9a1 1 0 0 1 1.53-.85l8 5.1a1 1 0 0 1 0 1.7l-8 5.1A1 1 0 0 1 12 20.1Z" fill="var(--bremen-action)"/>
+            </svg>
+            <span class="direct-start">Start lesson 1 free</span>
+          </a>
+          <small class="no-signup">No sign-up</small>
           <a href="/course/a1.1" class="bremen-start" data-auth-only data-continue-course style="display:none">Continue learning <span aria-hidden="true">→</span></a>
           <a class="bremen-level" href="/level-test/">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 19a10 10 0 1 1 18 0h-4M7 19H3m9-14v2M5 10l2 1m11-1 1-1m-6 7 3-5"/><circle cx="12" cy="17" r="1.7"/></svg>

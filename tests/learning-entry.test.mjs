@@ -16,6 +16,29 @@ test('the next step precedes the purchase panel and the current saved lesson has
 const flatten = (node) => Array.isArray(node) ? node.flatMap(flatten)
   : node?.props ? [node, ...flatten(node.props.children)] : [];
 
+test('the first guest action names the writing step only when ready, preserving other starts', async () => {
+  for (const language of ['ar', 'en', 'de']) {
+    const { default: Intro, INTRO_STRINGS } = await loadJsxModule('src/components/lesson/IntroStage.jsx', {
+      'lucide-react': {}, 'react-router-dom': { Link: 'Link' }, './StageShell.jsx': { default: 'StageShell' },
+      '../illustrations/OtterSays.jsx': {}, '../illustrations/CharacterAvatar.jsx': {},
+      '../illustrations/SituationScene.jsx': {}, '../../data/curricula/meta.js': metadata,
+      '../../lib/courseFlow.js': { courseHome: (level) => '/course/' + level },
+      '../../lib/lesson/strings.js': { ...strings, useLessonLang: () => [language === 'de' ? 'de' : 'en'] },
+    }, { window: { dmReviewLanguage: language } });
+    const curriculum = CURRICULA['a1.1'];
+    const intro = overrides => flatten(Intro({ curriculum, lektion: curriculum.lektionen[0], freeDays: 7, ...overrides }))
+      .find(el => el.type === 'StageShell').props;
+    const standard = INTRO_STRINGS[language === 'de' ? 'de' : 'en'];
+    assert.equal(intro({ ready: false }).primaryLabel, standard['intro.loading']);
+    assert.equal(intro({ ready: false }).primaryDisabled, true);
+    assert.equal(intro({ freeDays: 0 }).primaryLabel, standard['intro.start']);
+    assert.equal(intro({ lektion: curriculum.lektionen[1] }).primaryLabel, standard['intro.start']);
+    assert.equal(intro().primaryLabel, {
+      ar: 'ابدأ بكتابة جملتك', en: 'Start writing your sentence', de: 'Schreiben Sie Ihren ersten Satz',
+    }[language]);
+  }
+});
+
 test('guided lesson Start precedes the map and cast but remains disabled while loading', async () => {
   const shared = {
     'lucide-react': {},

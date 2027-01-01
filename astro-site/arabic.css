@@ -53,3 +53,63 @@ html[dir=rtl] bdi[data-word-part] { white-space:nowrap; }
 /* The free library is as wide as every other part of the page. */
 html[lang=ar][dir=rtl] section#free-library { max-width:none; }
 html[dir=rtl] #free-library a > bdi { text-align:right; }
+
+/* Only the Arabic mobile guest hero offers direct writing. */
+.bremen-home .lesson-details, #first-stop .lesson-invite { display:none; }
+@media (max-width:760px) {
+  html.js .bremen-home .c4-home-hero[data-exercise-first] { padding-block-start:10px; row-gap:8px; }
+  html.js .bremen-home [data-exercise-first] .bremen-copy h1#hero-h { font-size:clamp(1.25rem,7.25vw,1.95rem); margin:0; }
+  html.js .bremen-home [data-exercise-first] #hero-h span { display:inline-block; }
+  html.js .bremen-home [data-exercise-first] .bremen-copy .practice-intro { display:block; margin:5px auto 0; font-size:clamp(.9375rem,4.24vw,1.08rem); line-height:1.4; color:var(--bremen-text); font-weight:450; }
+  html.js [data-exercise-first] .practice-intro strong { font-weight:750; color:var(--bremen-deep); }
+  html.js .bremen-home [data-exercise-first] .bremen-actions { flex-direction:column; gap:0; }
+  html.js .bremen-home [data-exercise-first] .no-signup { display:none; }
+  html.js .bremen-home [data-exercise-first] .lesson-details {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+    column-gap:clamp(.5rem,3vw,.875rem); color:var(--bremen-muted); font-weight:550; font-size:clamp(.8125rem,3.8vw,1rem);
+  }
+  html.js [data-exercise-first] .lesson-details .lesson-range {
+    color:var(--bremen-action); font-weight:650; font-size:inherit;
+    min-height:44px; min-inline-size:8.55em; flex-direction:column; gap:0;
+    line-height:1.3; text-decoration:none;
+  }
+  html.js [data-exercise-first] .lesson-range strong {
+    text-decoration:underline; text-underline-offset:.2em; font-weight:750;
+  }
+  html.js [data-exercise-first] .lesson-range small {
+    display:inline-flex; gap:.3em; font-size:.9em; color:var(--bremen-deep);
+  }
+  html.js [data-exercise-first] #first-stop [data-turn="name"] { position:relative; }
+  html.js [data-exercise-first] #first-stop [data-turn="name"] .status { position:absolute; inset-inline-end:0; top:0; font-size:.8125rem; }
+  html.js [data-exercise-first] #first-stop [data-turn="name"] .status > span,
+  html.js [data-exercise-first] #first-stop [data-turn="name"]:not([data-engaged]) .status { display:none; }
+  html.js [data-exercise-first] #first-stop [data-turn="name"]:not([data-engaged]) .lesson-invite { display:inline; font-weight:500; color:var(--bremen-muted); }
+  html.js [data-exercise-first] #first-stop #task-name { margin:0 0 .65rem; }
+  html.js [data-exercise-first] #first-stop [data-engaged] #task-name { padding-inline:2.3rem; }
+  html.js [data-exercise-first] #first-stop .practice:has([data-turn="name"]:not([hidden])) { padding-top:.625rem; }
+  html.js [data-exercise-first] #first-stop [data-engaged] [data-success] { padding-top:1.55rem; }
+  html.js .bremen-home [data-exercise-first]:has([data-turn="name"] [data-success]:not([hidden])) .bremen-start[data-anon-only] {
+    background:transparent; color:var(--bremen-action); border-color:transparent; text-decoration:underline; text-underline-offset:.3rem;
+  }
+  html.js [data-exercise-first]:has([data-turn="name"] [data-success]:not([hidden])) .start-icon { display:none; }
+}
+@media (max-width:760px) and (max-height:700px) {
+  html.js:has(.lesson-details):has([data-exercise-first]) .c4-site-nav .c4-nav-inner { height:48px; }
+  html.js main:has([data-exercise-first] .lesson-details) { padding-top:calc(48px + env(safe-area-inset-top)); }
+  html.js .bremen-home .c4-home-hero[data-exercise-first] { padding-block-start:4px; row-gap:4px; }
+  html.js .bremen-home [data-exercise-first] .bremen-copy h1#hero-h { font-size:1.375rem; }
+  html.js .bremen-home [data-exercise-first] .bremen-copy .practice-intro { margin-top:3px; line-height:1.34; }
+  html.js [data-exercise-first] #first-stop .scene { height:clamp(94px,18.3svh,122px); }
+}
+@media (max-width:760px) and (max-height:610px) {
+  html.js .bremen-home .c4-home-hero[data-exercise-first] { row-gap:3px; }
+  html.js .bremen-home [data-exercise-first] .bremen-copy h1#hero-h { font-size:1.125rem; }
+  html.js .bremen-home [data-exercise-first] .bremen-copy .practice-intro { margin-top:2px; line-height:1.22; }
+  html.js [data-exercise-first] #first-stop .scene { height:76px; }
+  html.js [data-exercise-first] #first-stop #task-name { margin:2px 0; line-height:1.3; }
+  html.js [data-exercise-first] #first-stop .practice:has([data-turn="name"]:not([hidden])) { padding-block:5px 4px; }
+  html.js [data-exercise-first] #first-stop .status { min-height:1.125rem; font-size:.75rem; line-height:1.37; }
+  html.js [data-exercise-first] #first-stop [data-turn="name"]:not([data-engaged]) .lesson-invite { font-size:.8125rem; }
+  html.js [data-exercise-first] #first-stop .submission { margin-top:5px; }
+  html.js [data-exercise-first] #first-stop .bank { margin:4px 0; }
+}

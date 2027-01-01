@@ -113,6 +113,18 @@ export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(c
 
   const arrival = quickStart && lektion.id === 'a1.1-l01';
   const ar = typeof window !== 'undefined' && window.dmReviewLanguage === 'ar';
+  // A returning member may have review cards before writing. Only the free
+  // guest entry is guaranteed to open directly on the sentence.
+  const firstGuest = arrival && freeDays > 0;
+  const startLabel = firstGuest
+    ? (ar ? 'ابدأ بكتابة جملتك' : de ? 'Schreiben Sie Ihren ersten Satz' : 'Start writing your sentence')
+    : ti('intro.start', lang);
+  const duration = quickStart && (
+    <span className="mt-3 flex items-start gap-2 text-sm text-graphite">
+      <Clock3 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      {ti('intro.parts', lang, lektionPartEstimate(lektion))}
+    </span>
+  );
   const overview = (
     <>
       <OtterSays lektionId={lektion.id} className="mb-5">{lektion.guided?.opening?.[de ? 'de' : 'en']}</OtterSays>
@@ -203,21 +215,18 @@ export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(c
           title={ti('intro.lektion', lang, { nr: lektion.nr, title: lektion.title })}
           lead={quickStart ? <>
             {arrival ? (
-              <span data-first-minutes>
-                {ar ? 'وصلت آنا إلى النُّزل. استمع إليها عند الاستقبال، ثم عرّف بنفسك مثلها.'
+              <span data-first-minutes data-first-guest={firstGuest ? '' : undefined}>
+                {ar ? 'استمع إلى آنا وهي تعرّف بنفسها عند الاستقبال، ثم اكتب جملة بالألمانية باسمك أنت.'
                   : de ? 'Ana kommt im Hostel an. Hören Sie, wie sie sich an der Rezeption vorstellt. Schreiben Sie den Satz mit Ihrem Namen und sagen Sie ihn laut.'
-                  : 'Ana has just arrived at the hostel. Listen at reception, then introduce yourself just like her.'}
+                  : 'Listen to Ana introduce herself at reception, then write a sentence in German with your own name.'}
               </span>
             ) : situation}
             {/* For a visitor at a free Lektion, said before Start (2026-12-26). `freeDays`: how long a run waits (runState.js). */}
             {freeDays > 0 && <span className="mt-3 block text-sm font-bold text-ink" data-intro-free>{t('intro.free', lang, { days: freeDays })}</span>}
-            <span className="mt-3 flex items-start gap-2 text-sm text-graphite">
-              <Clock3 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              {ti('intro.parts', lang, lektionPartEstimate(lektion))}
-            </span>
+            {!firstGuest && duration}
           </> : situation}
           primaryFirst={quickStart}
-          primaryLabel={ti(ready ? 'intro.start' : 'intro.loading', lang)}
+          primaryLabel={ready ? startLabel : ti('intro.loading', lang)}
           onPrimary={onStart}
           primaryDisabled={!ready}
         >
@@ -226,6 +235,7 @@ export default function IntroStage({ curriculum, lektion, meta = courseMetaFor(c
               <summary className="cursor-pointer py-4 font-bold text-siegel">
                 {ar ? 'خطة الدرس والشخصيات' : de ? 'Lektionsplan und Personen' : 'Lesson plan and characters'}
               </summary>
+              {firstGuest && <p className="mb-3">{duration}</p>}
               <p className="mb-3 text-sm text-graphite">{situation}</p>
               {overview}
             </details>
